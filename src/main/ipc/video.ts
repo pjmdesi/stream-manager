@@ -121,7 +121,9 @@ export function registerVideoIPC(): void {
     // session's waveforms resident in main's memory.
     waveformCache.clear()
     if (failed.length > 0) console.warn('[cache] clear left files behind:', failed)
-    const remaining = audioCacheManager.getTotalSize() + thumbnailCacheManager.getTotalSize() + waveformCacheManager.getTotalSize()
+    // Exact: every file still there is measured, recorded strip sizes are
+    // not trusted right after a clear.
+    const remaining = audioCacheManager.getTotalSize() + await thumbnailCacheManager.getTotalSize(true) + waveformCacheManager.getTotalSize()
     return { failed, remaining }
   })
 
@@ -136,7 +138,7 @@ export function registerVideoIPC(): void {
   ipcMain.handle('video:getHelperCopy', async (): Promise<HelperCopyState | null> => getHelperCopyState())
 
   ipcMain.handle('video:getAudioCacheSize', async () => {
-    return audioCacheManager.getTotalSize() + thumbnailCacheManager.getTotalSize() + waveformCacheManager.getTotalSize()
+    return audioCacheManager.getTotalSize() + await thumbnailCacheManager.getTotalSize() + waveformCacheManager.getTotalSize()
   })
 
   ipcMain.handle('video:getThumbnailCache', async (_event, filePath: string) => {
@@ -148,7 +150,7 @@ export function registerVideoIPC(): void {
   })
 
   ipcMain.handle('video:finalizeThumbnailCache', async (_event, filePath: string, timecodes: number[]) => {
-    thumbnailCacheManager.finalizeMeta(filePath, timecodes)
+    await thumbnailCacheManager.finalizeMeta(filePath, timecodes)
     scheduleCacheEnforcement()
   })
 

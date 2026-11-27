@@ -696,7 +696,11 @@
 
 - **APP-61** [bug] [perf] [impact:2]
   The cache limit pass freezes the whole app for about 1.3 s. It walks every cached file with synchronous calls in the main process (21,145 files in the thumbnail cache on the development machine; 3.5 GB in all under a 10 GB limit, so nothing is removed), a minute after every launch and five seconds after anything new is cached: a row thumbnail, a video's keystone frame, a finished player strip, a waveform, an extracted audio track. Found 2026-11-18 with a CPU profile of the main process: one unbroken stretch of 1.3 to 1.4 s inside enforceCacheLimit in every run, 1.2 s of it the per-file stat of the strip folders.
-  Fix shape: walk without blocking (asynchronous calls, a few at a time), and record a strip's size in its meta.json when it is finalized so that a pass reads one file per strip instead of 300.
+  Built 2026-11-27, awaiting review. Measured on the portable build: the stall a minute after launch went from 1.9 s to none, and the cache size request in Settings, which held the app for 1.9 s by the same walk, now answers in 0.16 s without holding it.
+
+- **APP-64** [bug] [impact:1]
+  A player strip that never finished generating stays in the thumbnail cache for good. A strip folder has no meta.json until its last frame is saved, and the cache limit pass only lists folders that have one, so a strip abandoned midway (the video was closed first) is never counted against the limit and never removed; it is only replaced if the same video is opened again long enough. On the development machine 2026-11-27: 38 such folders, 4,463 files, 20 MB, the oldest from 2026-09-29. Small in bytes, but it only grows. Found with APP-61.
+  Built 2026-11-27, awaiting review: the cache limit pass removes a strip folder that has no meta.json once its newest file is older than a day. On the development machine the first pass removed all 38 and left the 53 finished strips as they were.
 
 - **APP-62** [ui] [impact:3]
   Escape sweep: the Escape key is missing or inconsistent in several places. Known cases:
