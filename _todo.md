@@ -495,6 +495,23 @@
 - **RULE-1** [needs-design] [maybe]
   Add more settings for auto-rules to allow for the auto-archival of stream item files. It should be able to schedule based on age of stream.
 
+- **RULE-2** [bug] [impact:1]
+  A recording that starts shortly before midnight for a stream item dated the next day is not filed. Seen 2026-11-25: a charity stream with a midnight slot (item dated 2026-11-26) went live early, the recording was named 2026-11-25 23-39-59.mp4, and the auto rule failed with "Could not find a matching stream folder for the date in the filename". The file stayed in the watch folder.
+  Cause: the auto destination takes the date from the file name and has one cross-midnight fallback, backward only (fileWatcher, resolveAutoDestination): with no item on the file's date, a recording that starts before 06:00 goes to the previous day's last item. Nothing looks forward. The relay's auto-pick already accepts a broadcast on another calendar day within three hours of now, in both directions (activeBroadcast, CROSS_DAY_WINDOW_MS), so the two disagree.
+  Fix shape, agreed 2026-11-27 with 21:00 as the cutoff, not built: mirror the fallback. With no item on the file's date, a recording that starts at 21:00 or later goes to the next day's first item. An item on the file's own date still wins, and the two fallbacks cover different hours, so they cannot collide. The decision belongs in a pure function beside recordingStart (shared/streamKey) with tests for both directions. The right hours can only be learned from use, so the two cutoffs could become settings in the auto-rules panel one day.
+  Known limits: when the file's own date has an item too, the file goes there (telling the two apart needs a scheduled time, which an item carries only when one was set in SM); a late-evening recording made for no stream would be filed under the next day's item when one exists.
+
+- **RULE-3** [ui] [needs-design] [impact:3]
+  When an auto-rule fails, or files a recording somewhere unexpected, the only sign is a red row in the Activity list on the Auto-rules page, and the file has to be moved by hand outside SM. The failure should be visible from anywhere in the app and resolvable from its row, so that SM still does the move. Raised 2026-11-27 with RULE-2.
+  Requested shape:
+    a. The Auto-rules nav item replaces its "Running • x/n" line with "Error" and a red dot while a failed row is unresolved.
+    b. The failed row in the Activity list offers ways to resolve it. When no stream item matched the date in the file name, it offers the app's best guess as a button; for the RULE-2 case that would read "Move to 11/26/2026" (wording open).
+    c. The same goes for a file that was moved to a place the user did not expect: its row lets the user send it somewhere else.
+  Open: what the best guess is built from (the nearest stream item by date, the RULE-2 cutoffs), which other choices a row offers (pick any stream item, leave the file), when the nav item's error clears, and what a row offers after a move that succeeded.
+
+- **RULE-4** [impact:2]
+  Auto-rules activity is not logged. What a rule matched, where it sent the file and why it failed exist only in the Activity list on the Auto-rules page, which is held in memory and is gone when the app closes. Write it to the same place as the other logs (the logs folder under the config directory, through services/appLogs, as the conversion history is): one record per rule event with the time, the rule, the file, the action, the destination chosen and the outcome or error. Raised 2026-11-27 with RULE-2, where the only trace of the failed move was a row in a running app.
+
 ### AI assistance
 
 - **AI-1**
