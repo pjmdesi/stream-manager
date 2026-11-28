@@ -2296,7 +2296,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
   // Pending "open in clip editor" — applied once the requested source video finishes loading.
   // draftId=null means start a fresh draft on the first edit (e.g. reopening a clip output).
   const [pendingClipOpen, setPendingClipOpen] = useState<{ sourceName: string; state: ClipState; draftId: string | null } | null>(null)
-  const loadDraft = useCallback((draft: import('../../types').ClipDraft) => {
+  const loadDraft = useCallback(async (draft: import('../../types').ClipDraft) => {
     const dir = folderPathRef.current
     if (!dir) return
     const sep = dir.includes('\\') ? '\\' : '/'
@@ -2310,6 +2310,9 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
       // extracting, and refuse BEFORE arming pendingClipOpen so a blocked
       // open can't leave a dangling pending.
       if (isExtractingRef.current) { setExtractionBlocked(true); return }
+      // The source is gone: loadFile says so by name. Nothing is armed, so
+      // a later load cannot pick this draft's state up by accident (PLR-40).
+      if (!(await window.api.fileExists(sourcePath).catch(() => true))) { void loadFile(sourcePath); return }
       // Persist the current clip session's tail against the CURRENT path
       // before switching — the central guard can't flush once
       // state.filePath has moved on to the new video.
@@ -2321,7 +2324,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
 
   // Reopen an already-exported clip in the editor using its saved state. Does NOT bind to the
   // exported file's entry — a brand-new draft is created on the first edit (if any).
-  const reopenClipOutput = useCallback((sourceName: string, savedState: ClipState) => {
+  const reopenClipOutput = useCallback(async (sourceName: string, savedState: ClipState) => {
     const dir = folderPathRef.current
     if (!dir) return
     const sep = dir.includes('\\') ? '\\' : '/'
@@ -2333,6 +2336,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
     } else {
       // Same refusal + tail-flush as loadDraft above.
       if (isExtractingRef.current) { setExtractionBlocked(true); return }
+      // And the same early out for a source that is gone.
+      if (!(await window.api.fileExists(sourcePath).catch(() => true))) { void loadFile(sourcePath); return }
       void flushDraftSaveRef.current()
       setPendingClipOpen({ sourceName, state: savedState, draftId: null })
       loadFile(sourcePath)
@@ -2547,6 +2552,15 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
   const persistDraftState = useCallback(async (stateToSave: ClipState, sourceFilePath: string | null, dir: string | null) => {
     if (!sourceFilePath || !dir) return
     const sourceName = sourceFilePath.replace(/.*[\\/]/, '')
+    // A draft is saved in the stream that holds its source video, worked out
+    // from the video's own path (PLR-40). It used to go to whatever stream
+    // the session panel was on: `dir` and folderMetaKeyRef, and the key ref
+    // switches the instant another stream is selected, ahead of the folder
+    // and draft refs. A save in that gap wrote the previous video's draft
+    // into the newly selected stream, where it showed as a draft that could
+    // not open (its source is not in that stream).
+    const home = resolveStreamContext(sourceFilePath, config.streamsDir)
+    const panelShowsHome = home.metaKey === folderMetaKeyRef.current
     const hasContent = clipStateHasContent(stateToSave)
     const currentId = activeDraftIdRef.current
     if (hasContent) {
@@ -2556,7 +2570,14 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
       // Guard against resurrection: if we have an id bound but the draft is no longer in the
       // folder (e.g. user just deleted it or it was cleared after export), don't recreate it.
       if (id && !existing) return
+      // The bound draft belongs to another video: never rewrite it under
+      // this one's name.
+      if (existing && existing.sourceName !== sourceName) return
       if (!id) {
+        // A new draft takes the next free number among its stream's drafts,
+        // and the list in hand is the panel's. If the panel is on another
+        // stream, a number from it could overwrite a draft at home.
+        if (!panelShowsHome) return
         id = nextDraftIdFor(sourceName, folderDraftsRef.current)
         setActiveDraftId(id)
         activeDraftIdRef.current = id // sync so immediate reads (e.g. in exportClips flush) see the new id
@@ -2570,18 +2591,24 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
         createdAt: existing?.createdAt ?? now,
         updatedAt: now,
       }
-      await window.api.saveClipDraft(dir, draft, folderMetaKeyRef.current ?? undefined).catch(() => {})
-      setFolderDrafts(prev => {
-        const idx = prev.findIndex(d => d.id === id)
-        if (idx >= 0) { const copy = [...prev]; copy[idx] = draft; return copy }
-        return [...prev, draft]
-      })
+      await window.api.saveClipDraft(home.dir, draft, home.metaKey).catch(() => {})
+      // The panel's list changes only while it shows the draft's own stream.
+      if (home.metaKey === folderMetaKeyRef.current) {
+        setFolderDrafts(prev => {
+          const idx = prev.findIndex(d => d.id === id)
+          if (idx >= 0) { const copy = [...prev]; copy[idx] = draft; return copy }
+          return [...prev, draft]
+        })
+      }
     } else if (currentId) {
-      await window.api.deleteClipDraft(dir, currentId, folderMetaKeyRef.current ?? undefined).catch(() => {})
-      setFolderDrafts(prev => prev.filter(d => d.id !== currentId))
+      // Only a draft of THIS video is removed when its content empties.
+      const bound = folderDraftsRef.current.find(d => d.id === currentId)
+      if (bound && bound.sourceName !== sourceName) return
+      await window.api.deleteClipDraft(home.dir, currentId, home.metaKey).catch(() => {})
+      if (home.metaKey === folderMetaKeyRef.current) setFolderDrafts(prev => prev.filter(d => d.id !== currentId))
       setActiveDraftId(null)
     }
-  }, [clipStateHasContent, nextDraftIdFor])
+  }, [clipStateHasContent, nextDraftIdFor, config.streamsDir])
 
   // Debounced autosave while in clip mode
   useEffect(() => {

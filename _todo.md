@@ -303,8 +303,8 @@
 
 - **PLR-40** [bug] [impact:2]
   A clip draft can be saved into a stream it does not belong to, where it shows as a draft that fails to open. Found 2026-11-27 in the library: the 2026-09-24 item holds a copy of the 2026-09-16 recording's "Clip 1" (created 2026-10-06 17:43 in its own stream, saved again into 2026-09-24 two minutes later), and the 2026-01-11 item holds the only copy of a draft for a 2026-01-12 recording (2026-07-06).
-  Cause, from the code: a draft is saved under the stream the Player's session panel is showing (folderPathRef and folderMetaKeyRef, both switched the moment another stream is selected), while the clip state and the loaded file can still be the previous video's. The destination should come from the draft's own source file (resolveStreamContext of its path). Not reproduced on the current build.
-  Also: opening a draft whose source file is missing shows the raw ffprobe output. It should say that the source video is missing, and name it.
+  Cause, from the code: a draft was saved under the stream the Player's session panel was showing (folderPathRef and folderMetaKeyRef, the key switching the moment another stream is selected), while the clip state and the loaded file could still be the previous video's.
+  Built 2026-11-27, awaiting review: a draft is saved in the stream that holds its source video, worked out from the video's own path; and a video file that is missing is reported by name before the current video is touched. Not driven in the app.
 
 ### Thumbnail editor
 
@@ -445,7 +445,7 @@
 
 - **CONV-31** [bug] [impact:3]
   Archiving a recording detaches what the stream item had recorded for that video. The archive swap replaces `X.mp4` with `X.mkv`, and the records keyed by the old file name are not carried over: clip drafts (sourceName), exported clips' source link (clipOf), video markers and audio settings. Nothing is deleted; the records stay under a name that no longer exists, so drafts fail to open and markers and audio settings stop showing. Found 2026-11-27 in the library: 5 drafts, 2 clip links, markers on 2 videos and audio settings on 5, from archive runs since 2026-10-16. Rescheduling a stream has the same gap: it re-keys the video list and clipOf for the renamed files, but not drafts, markers or audio settings.
-  Fix shape: one function that re-keys every per-video record of a stream from an old file name to a new one, called by the archive swap and by the reschedule rename; and a one-time repair of existing libraries that matches a missing name to the file with the same base name and another extension.
+  Built 2026-11-27, awaiting review: the scan hands a record whose video is gone to the one file with the same name and another extension in the same stream (which also repairs libraries archived before this, at their next launch), and rescheduling moves drafts, markers and audio settings with the renamed files (shared/videoRecords, with tests). Checked on a throwaway library; an archive run was not driven end to end. A record whose only match carries a suffix (an older `_archive-av1` output) is not moved.
 
 ### Combine
 

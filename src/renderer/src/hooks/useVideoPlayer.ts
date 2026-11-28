@@ -165,6 +165,16 @@ export function useVideoPlayer() {
     filePath: string,
     savedSettings?: Record<number, AudioTrackSetting>,
   ) => {
+    // A file that is not there is said so by name, and before anything of
+    // the current video is torn down. This used to surface as the whole of
+    // ffprobe's output with "No such file or directory" at its end (a clip
+    // draft whose source had been renamed, PLR-40).
+    const exists = await window.api.fileExists(filePath).catch(() => true)
+    if (!exists) {
+      const name = filePath.split(/[\\/]/).pop() ?? filePath
+      setState(prev => ({ ...prev, error: `The video file is missing: ${name}. It may have been renamed, moved or deleted.`, errorAt: null }))
+      return
+    }
     setState(prev => ({ ...prev, error: null, errorAt: null }))
     recoverSkipRef.current = null
     loadSessionRef.current++

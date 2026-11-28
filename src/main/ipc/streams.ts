@@ -13,6 +13,7 @@ import { isInFlightWrite } from '../services/inFlightWrites'
 import { broadcast } from '../services/broadcast'
 import { isVideoExtension } from '../../shared/videoExts'
 import { DATE_IN_NAME_RE, isStreamFolderName, streamFolderDate, streamFolderIndex, relativeKey, streamKeyOfFolder, streamKeyOfFile, isThumbnailAssetsPath } from '../../shared/streamKey'
+import { adoptOrphanedVideoRecords, repointVideoRecords } from '../../shared/videoRecords'
 import { consumeSelfWrite, expectSelfWrite } from '../services/selfWrites'
 
 export type VideoCategory = 'full' | 'short' | 'clip' | 'combined'
@@ -915,6 +916,33 @@ function pruneStaleVideoMapEntries(
   return changed
 }
 
+/**
+ * Hand the records of a video that is no longer in its stream to the file
+ * that replaced it (CONV-31): clip drafts, exported clips' source links,
+ * markers and audio settings are tied to a video by its file name, and
+ * archiving replaces X.mp4 with X.mkv. Each such record moves to the one
+ * current video with the same name and another extension; anything else is
+ * left alone (shared/videoRecords spells out the rules). Scan-time
+ * bookkeeping like the prune above, and it runs right beside it, in the
+ * same read, change and write step. Returns true if anything moved.
+ */
+function adoptOrphanedRecords(
+  entries: Array<{ key: string; folderPath: string; videos: string[] }>,
+  allMeta: Record<string, StreamMeta>,
+): boolean {
+  let changed = false
+  for (const { key, folderPath, videos } of entries) {
+    const entry = allMeta[key]
+    if (!entry) continue
+    const { meta, moved } = adoptOrphanedVideoRecords(entry, videos.map(v => relativeKey(folderPath, v)))
+    if (moved.length === 0) continue
+    allMeta[key] = meta
+    changed = true
+    console.log(`[streams] ${key}: records followed their renamed videos:`, moved)
+  }
+  return changed
+}
+
 // ── What a scan saw of each file (STR-56) ──────────────────────────────
 // Inside a cloud sync folder a file being READ gets a new change time as
 // well as a new access time (measured 2026-11-18 in a Synology Drive
@@ -1171,9 +1199,14 @@ export function registerStreamsIPC(): void {
     // decisions from a minutes-old file listing applied to a fresh future
     // _meta.json could wrongly delete entries for files that appeared in
     // the meantime (e.g. a clip exported mid-probe).
-    if (!light && pruneStaleVideoMapEntries(videoEntries, allMeta)) {
-      try { writeAllMeta(dir, allMeta) }
-      catch (err) { console.error('[streams:list] prune write failed:', err) }
+    if (!light) {
+      // Both always run; `||` on the calls themselves would skip the second.
+      const pruned = pruneStaleVideoMapEntries(videoEntries, allMeta)
+      const adopted = adoptOrphanedRecords(videoEntries, allMeta)
+      if (pruned || adopted) {
+        try { writeAllMeta(dir, allMeta) }
+        catch (err) { console.error('[streams:list] prune write failed:', err) }
+      }
     }
 
     // Compute thumbnail local-flags so the renderer can skip rendering an <img>
@@ -1391,9 +1424,13 @@ export function registerStreamsIPC(): void {
     const videoEntry = !folder.isMissing && folder.videos.length > 0
       ? { key: folder.relativePath, folderPath: folder.folderPath, date: folder.date, videos: folder.videos }
       : null
-    if (videoEntry && pruneStaleVideoMapEntries([videoEntry], allMeta)) {
-      try { writeAllMeta(dir, allMeta) }
-      catch (err) { console.error('[streams:listOne] prune write failed:', err) }
+    if (videoEntry) {
+      const pruned = pruneStaleVideoMapEntries([videoEntry], allMeta)
+      const adopted = adoptOrphanedRecords([videoEntry], allMeta)
+      if (pruned || adopted) {
+        try { writeAllMeta(dir, allMeta) }
+        catch (err) { console.error('[streams:listOne] prune write failed:', err) }
+      }
     }
 
     // Thumbnail cloud classification for just this folder — same safety net
@@ -2246,7 +2283,7 @@ export function registerStreamsIPC(): void {
     const allMeta = readAllMeta(streamsDir)
     const entry = allMeta[oldKey]
     if (entry) {
-      const updated: StreamMeta = { ...entry, date: newDate }
+      let updated: StreamMeta = { ...entry, date: newDate }
       // Re-key videoMap entries for renamed files + repoint clipOf refs.
       if (entry.videoMap) {
         const remap = new Map(performed.map(r => [r.fromRelKey, r.toRelKey]))
@@ -2259,6 +2296,10 @@ export function registerStreamsIPC(): void {
         }
         updated.videoMap = newVideoMap
       }
+      // Clip drafts, markers and audio settings name their video too, and
+      // used to be left on the old names here (CONV-31). clipOf was already
+      // repointed above; a second pass over it finds nothing.
+      updated = repointVideoRecords(updated, performed.map(r => ({ from: r.fromRelKey, to: r.toRelKey }))).meta
       // Rewrite preferredThumbnail to track its rename — the file on
       // disk was renamed (date prefix updated), so the stored basename
       // would otherwise point at a non-existent file and the row +
