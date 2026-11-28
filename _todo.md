@@ -50,6 +50,7 @@
 ## Next up
 
 1. LIVE-5
+2. PLR-39
 
 ## Improvement ideas
 
@@ -224,6 +225,9 @@
 - **STR-61** [bug] [ui] [impact:1]
   The description's line spacing differs by about 1 px between stream items that share the same boilerplate text, visible when jumping from one item to the next. Seen 2026-11-19. Very minor.
 
+- **STR-62** [impact:2] [feature] [needs-design]
+  If a user opts to not save their full stream video files due to cost constraints or any other reason, it would be great to eb able to offer the ability to open the video files straight from YouTube or Twitch using an iframe player built into SM. Not sure if it should open in a modal or in the actual player page (player page would be more consistent, but what features could we even offer for an embedded video?). This would require cataloging Twitch VODs (or maybe that's a separate ticket later). Maybe a separate section of the stream page detail sidebar called "Online media" or something with the 2 (or possibly more in the future).
+
 ### Player
 
 - **PLR-3** [perf] [maybe]
@@ -292,6 +296,15 @@
 
 - **PLR-38** [ui] [impact:2]
   Built 2026-10-26, awaiting review. The timecode and the playheads advance once per presented frame during playback. Cause of the old cadence: the media element's timeupdate event fires about four times a second, so the readouts moved in steps of several frames. The player hook now takes the time from requestVideoFrameCallback while playing (every presented frame, with its exact media time), with an animation-frame loop sampling currentTime where the callback is missing; paused updates keep coming from the seek paths, and a frame landing mid-seek is skipped so the display never steps back. ClpChk does the same (its media container). Follow-up 2026-10-26: at a high playback rate the playhead hopped between two spots drifting apart, since two writers fed the time, the frame loop with the presented frame's media time and the old timeupdate handler with the element's clock, and at speed the picture falls behind the clock and catches up in bursts. The loop now reads the clock, which the audio follows and every seek path writes, and timeupdate stands down while the loop runs. Cost to judge on a dist: the player page re-renders per frame while playing where it re-rendered four times a second; if that stutters on a weaker machine, the fallback is to drive the playheads and the timecode from refs and keep the page's state at a lower rate. Requested 2026-10-26.
+
+- **PLR-39** [impact:3]
+  Resume a player strip that did not finish. Today a strip that is interrupted (the video is closed before the last frame is saved) is useless: its frames stay on disk, but their times are written only at the end, in meta.json, and frames that land on the same keyframe are skipped, so neither the moment each frame shows nor how far generation got can be recovered. The next open starts again from the first frame, seeking through the whole video while it is being watched. On the development machine 38 of 91 strips were unfinished (2026-11-27).
+  Shape: while generating, write a progress record into the strip's folder every few frames (the source's modified time, the cache version, the times saved so far, the next position). On reopening, a record that matches the video loads the frames already there, shows them at once, and generation carries on from that position. In the cache limit pass a partial strip with a record becomes a normal entry with a last-used time; only a folder with no record stays subject to the one-day removal of APP-64.
+
+- **PLR-40** [bug] [impact:2]
+  A clip draft can be saved into a stream it does not belong to, where it shows as a draft that fails to open. Found 2026-11-27 in the library: the 2026-09-24 item holds a copy of the 2026-09-16 recording's "Clip 1" (created 2026-10-06 17:43 in its own stream, saved again into 2026-09-24 two minutes later), and the 2026-01-11 item holds the only copy of a draft for a 2026-01-12 recording (2026-07-06).
+  Cause, from the code: a draft is saved under the stream the Player's session panel is showing (folderPathRef and folderMetaKeyRef, both switched the moment another stream is selected), while the clip state and the loaded file can still be the previous video's. The destination should come from the draft's own source file (resolveStreamContext of its path). Not reproduced on the current build.
+  Also: opening a draft whose source file is missing shows the raw ffprobe output. It should say that the source video is missing, and name it.
 
 ### Thumbnail editor
 
@@ -429,6 +442,10 @@
 
 - **CONV-30** [impact:1]
   Converter needs to show active state when anything is in the queue, it can say simple "[N] Items queued" in the nav button subtitle when nothing has been started or finished.
+
+- **CONV-31** [bug] [impact:3]
+  Archiving a recording detaches what the stream item had recorded for that video. The archive swap replaces `X.mp4` with `X.mkv`, and the records keyed by the old file name are not carried over: clip drafts (sourceName), exported clips' source link (clipOf), video markers and audio settings. Nothing is deleted; the records stay under a name that no longer exists, so drafts fail to open and markers and audio settings stop showing. Found 2026-11-27 in the library: 5 drafts, 2 clip links, markers on 2 videos and audio settings on 5, from archive runs since 2026-10-16. Rescheduling a stream has the same gap: it re-keys the video list and clipOf for the renamed files, but not drafts, markers or audio settings.
+  Fix shape: one function that re-keys every per-video record of a stream from an old file name to a new one, called by the archive swap and by the reschedule rename; and a one-time repair of existing libraries that matches a missing name to the file with the same base name and another extension.
 
 ### Combine
 
@@ -694,11 +711,11 @@
   Observed 2026-10-23 on the 2.7.1 release build and on a current dist: the release build shows little of it (a slight increase while a conversion runs); the dist stutters at idle, most of all for a few seconds right after the files grid's cloud status lands (scrolling the detail sidebar or the streams list shows it), and much more often while a conversion runs. Task Manager lists the app as four processes plus a background one, so which one is busy is not known yet. A later look showed no process above 10 percent during a stall, and the rows cannot be told apart by name, so Task Manager alone will not settle it. Deferred until the next release shows how much of an issue it is there. Observed 2026-10-26: after the machine restarted (a bugcheck on 2026-10-25, 0x50: the minidump shows NTFS faulting on a bad pointer inside a file query that the Malwarebytes anti-ransomware filter, farflt11.sys, updated 2026-10-16, and the Mullvad split-tunnel driver were handling as a process started; the dist launch was that process start, the trigger and not the cause; the machine had been up for 74 hours), the same dist ran without the hangs, so the machine's state matters to the stalls; worth noting the uptime and the running apps the next time they appear.
   Cause found 2026-11-18 (STR-58): in the portable build every start of ffprobe or ffmpeg holds the main process for 0.7 to 1.8 s, because the build runs from a new folder under %TEMP%, where the security software on the development machine rescans an executable at every start (360 ms for ffprobe.exe from a bare script, 5 ms from the repo folder). Also measured: the sync-root check at launch is a blocking PowerShell call of 0.55 s, and the cache limit pass takes 1.3 s (APP-61).
 
-- **APP-61** [bug] [perf] [impact:2]
+- **APP-61** [bug] [perf] [done] [impact:2]
   The cache limit pass freezes the whole app for about 1.3 s. It walks every cached file with synchronous calls in the main process (21,145 files in the thumbnail cache on the development machine; 3.5 GB in all under a 10 GB limit, so nothing is removed), a minute after every launch and five seconds after anything new is cached: a row thumbnail, a video's keystone frame, a finished player strip, a waveform, an extracted audio track. Found 2026-11-18 with a CPU profile of the main process: one unbroken stretch of 1.3 to 1.4 s inside enforceCacheLimit in every run, 1.2 s of it the per-file stat of the strip folders.
   Built 2026-11-27, awaiting review. Measured on the portable build: the stall a minute after launch went from 1.9 s to none, and the cache size request in Settings, which held the app for 1.9 s by the same walk, now answers in 0.16 s without holding it.
 
-- **APP-64** [bug] [impact:1]
+- **APP-64** [bug] [done] [impact:1]
   A player strip that never finished generating stays in the thumbnail cache for good. A strip folder has no meta.json until its last frame is saved, and the cache limit pass only lists folders that have one, so a strip abandoned midway (the video was closed first) is never counted against the limit and never removed; it is only replaced if the same video is opened again long enough. On the development machine 2026-11-27: 38 such folders, 4,463 files, 20 MB, the oldest from 2026-09-29. Small in bytes, but it only grows. Found with APP-61.
   Built 2026-11-27, awaiting review: the cache limit pass removes a strip folder that has no meta.json once its newest file is older than a day. On the development machine the first pass removed all 38 and left the 53 finished strips as they were.
 
@@ -711,6 +728,9 @@
 
 - **APP-63** [perf] [maybe] [impact:4]
   Start helper processes (ffprobe, ffmpeg, PowerShell) from a worker so that the main process never waits on a process start, on any machine. Background in STR-58: a start is a blocking call, and where security software scans an executable at every start it holds the whole app (0.7 to 1.8 s per start in the portable build on the development machine). About 28 call sites in 7 files; the ffmpeg ones read progress from the process and kill it directly, so each needs a relay through the worker. Not yet proven: that starting a process from a worker works in Electron's main process. Only worth doing if starts are still slow somewhere once the helper copy from STR-58 is in.
+
+- **APP-65** [investigate] [impact:1]
+  The bundled ffprobe is version 4.0.2 from 2018 (ffprobe-static 3.1.0), while the bundled ffmpeg is 6.1.1 from 2023. Every duration, codec and track reading in the app comes from the older tool. Nothing wrong has been traced to it; check what a five-year gap means for the containers and codecs the app writes (AV1 in MKV, Opus, chapters), and whether the ffprobe that ships with the ffmpeg build can replace it. Noticed 2026-11-27 in an error message.
 
 ### Onboarding & Setup
 

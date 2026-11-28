@@ -58,13 +58,13 @@ Every item below is checked in the packaged build, not the dev server. An item t
 
 ### Player (PLR-31, PLR-35, PLR-26, PLR-30, PLR-32, PLR-38)
 
-- [ ] Move to a previous or next stream whose videos are all in the cloud: no download starts on its own and no error shows; the stream opens with its videos and their cloud status, a click downloads one, a second click opens it once it has landed.
-- [ ] Session Videos fills in at once when a video opens or the stream changes, with each file's cloud status following a moment later, never the previous stream's files.
-- [ ] Click the Selected Stream title or thumbnail, in the open panel and in the collapsed rail: the Streams page opens on that stream; the prev, next and jump controls still change the player's stream and never leave the page.
-- [ ] Drag a track's volume slider, release, press Space or an arrow: the player responds, not the slider; the same when the drag ends off the slider; a slider reached with Tab keeps the arrow keys until a click elsewhere.
-- [ ] The clip toolbar ends with Export Clip and shows no timecodes or zoom readout; the zoom bar's handles read their bound and the zoom on hover, the thumb its visible length, the needle the playhead time; each tooltip stays up through its own drag and follows the handle; while one part is dragged the others show neither tooltip nor hover tint, and the cursor keeps the drag's shape; the markers show as ticks in their colors above the thumb and under the needle; the needle and the timeline's playhead move in step with the cursor; the 0 key still resets the zoom.
-- [ ] Zoom the video stage to the maximum in clip mode with a crop on: the percentage badge stays above the crop controls and resets the zoom on click.
-- [ ] Play at 1x: the timecode's frame digits count every frame and both playheads move continuously; at 2x and 0.25x the same; at 8x one playhead, moving steadily, with the decoder's own hiccups only.
+- [x] Move to a previous or next stream whose videos are all in the cloud: no download starts on its own and no error shows; the stream opens with its videos and their cloud status, a click downloads one, a second click opens it once it has landed.
+- [x] Session Videos fills in at once when a video opens or the stream changes, with each file's cloud status following a moment later, never the previous stream's files.
+- [x] Click the Selected Stream title or thumbnail, in the open panel and in the collapsed rail: the Streams page opens on that stream; the prev, next and jump controls still change the player's stream and never leave the page.
+- [x] Drag a track's volume slider, release, press Space or an arrow: the player responds, not the slider; the same when the drag ends off the slider; a slider reached with Tab keeps the arrow keys until a click elsewhere.
+- [x] The clip toolbar ends with Export Clip and shows no timecodes or zoom readout; the zoom bar's handles read their bound and the zoom on hover, the thumb its visible length, the needle the playhead time; each tooltip stays up through its own drag and follows the handle; while one part is dragged the others show neither tooltip nor hover tint, and the cursor keeps the drag's shape; the markers show as ticks in their colors above the thumb and under the needle; the needle and the timeline's playhead move in step with the cursor; the 0 key still resets the zoom.
+- [x] Zoom the video stage to the maximum in clip mode with a crop on: the percentage badge stays above the crop controls and resets the zoom on click.
+- [x] Play at 1x: the timecode's frame digits count every frame and both playheads move continuously; at 2x and 0.25x the same; at 8x one playhead, moving steadily, with the decoder's own hiccups only.
 
 ### Combine (COMB-6)
 
