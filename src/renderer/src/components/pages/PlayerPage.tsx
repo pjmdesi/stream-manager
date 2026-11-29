@@ -32,6 +32,7 @@ import { formatTimecode } from '../../lib/formatTimecode'
 import { injectSdpBandwidth, waitForIceComplete } from '../../lib/webrtc'
 import { VIDEO_EXTENSIONS, isVideoExtension } from '../../../../shared/videoExts'
 import { streamKeyOfFile, dateInName } from '../../../../shared/streamKey'
+import { nextClipDraftId } from '../../../../shared/clipDraftId'
 import { seriesNavFor, EMPTY_SERIES_NAV, type SeriesNav } from '../../lib/seriesNav'
 import { StreamNavButtons } from '../streams/StreamNavButtons'
 import { resolveTrackName } from '../../lib/trackNames'
@@ -2523,29 +2524,14 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
     s.cropAspect !== 'off'
   ), [])
 
-  const nextDraftIdFor = useCallback((sourceName: string, existing: import('../../types').ClipDraft[]) => {
-    const prefix = `${sourceName}-clip-`
-    const taken = new Set<number>()
-    for (const d of existing) {
-      if (!d.id.startsWith(prefix)) continue
-      const n = Number(d.id.slice(prefix.length))
-      if (Number.isFinite(n)) taken.add(n)
-    }
-    // Clips already EXPORTED from this source count too: the draft is
-    // deleted on export, but its number lives on in the exported file
-    // (default export suffix "-Clip N"). Without this, the next draft
-    // became "Clip 1" again and its default export path collided with —
-    // and could overwrite — the finished clip. Numbers are parsed from
-    // the exported filenames, so exports from before this fix count too.
-    for (const s of siblingFilesRef.current) {
-      if (s.clipOf !== sourceName) continue
-      const m = s.name.match(/clip[ _-]*(\d+)/i)
-      if (m) taken.add(Number(m[1]))
-    }
-    let n = 1
-    while (taken.has(n)) n++
-    return `${prefix}${n}`
-  }, [])
+  // The rule (which numbers count as taken, exported clips included) lives
+  // in shared/clipDraftId: the main process applies the same one when it
+  // has to pick the number itself (see persistDraftState).
+  const nextDraftIdFor = useCallback((sourceName: string, existing: import('../../types').ClipDraft[]) => nextClipDraftId(
+    sourceName,
+    existing.map(d => d.id),
+    siblingFilesRef.current.filter(s => s.clipOf === sourceName).map(s => s.name),
+  ), [])
 
   const draftSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -2574,10 +2560,19 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
       // this one's name.
       if (existing && existing.sourceName !== sourceName) return
       if (!id) {
-        // A new draft takes the next free number among its stream's drafts,
-        // and the list in hand is the panel's. If the panel is on another
-        // stream, a number from it could overwrite a draft at home.
-        if (!panelShowsHome) return
+        // A new draft takes the next free number among its stream's drafts
+        // and exported clips, and the lists in hand are the panel's. If the
+        // panel is on another stream, a number from them could overwrite a
+        // draft at home, so the main process picks it from the home
+        // stream's own records in the same step as the write. This is a
+        // clip session's first save arriving after the stream was switched
+        // (the switch came inside the autosave's half second after the last
+        // change); the session is over, so the new id is not bound to
+        // anything here.
+        if (!panelShowsHome) {
+          await window.api.saveNewClipDraft(home.dir, { sourceName, state: stateToSave, createdAt: now, updatedAt: now }, home.metaKey).catch(() => {})
+          return
+        }
         id = nextDraftIdFor(sourceName, folderDraftsRef.current)
         setActiveDraftId(id)
         activeDraftIdRef.current = id // sync so immediate reads (e.g. in exportClips flush) see the new id

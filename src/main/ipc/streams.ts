@@ -14,6 +14,7 @@ import { broadcast } from '../services/broadcast'
 import { isVideoExtension } from '../../shared/videoExts'
 import { DATE_IN_NAME_RE, isStreamFolderName, streamFolderDate, streamFolderIndex, relativeKey, streamKeyOfFolder, streamKeyOfFile, isThumbnailAssetsPath } from '../../shared/streamKey'
 import { adoptOrphanedVideoRecords, repointVideoRecords } from '../../shared/videoRecords'
+import { nextClipDraftId } from '../../shared/clipDraftId'
 import { consumeSelfWrite, expectSelfWrite } from '../services/selfWrites'
 
 export type VideoCategory = 'full' | 'short' | 'clip' | 'combined'
@@ -1652,6 +1653,29 @@ export function registerStreamsIPC(): void {
     allMeta[key] = { ...existing, clipDrafts: drafts }
     writeAllMeta(streamsDir, allMeta)
     notifyClipDraftChange(key)
+  })
+
+  // A draft saved before it has a number: this side picks the next free one
+  // from the stream's own records, in the same step as the write (read,
+  // number, write, with no await between them), and returns the id it gave.
+  // The Player uses it for a clip session's first save when its panel has
+  // already moved to another stream, where its own list of drafts and
+  // exported clips is that other stream's and cannot give a free number
+  // (PLR-40). The key always comes from the caller: the draft's home is
+  // worked out from its source video's path.
+  ipcMain.handle('clipDraft:saveNew', async (_event, folderPath: string, draft: Omit<ClipDraft, 'id'>, metaKeyOverride?: string): Promise<string> => {
+    const streamsDir = getStreamsDir() || path.dirname(folderPath)
+    const key = metaKeyOverride || streamKeyOfFolder(streamsDir, folderPath)
+    const allMeta = readAllMeta(streamsDir)
+    const existing = allMeta[key] ?? ({} as StreamMeta)
+    const exported = Object.entries(existing.videoMap ?? {})
+      .filter(([, entry]) => entry.clipOf === draft.sourceName)
+      .map(([relKey]) => relKey.split(/[\\/]/).pop() ?? relKey)
+    const id = nextClipDraftId(draft.sourceName, Object.keys(existing.clipDrafts ?? {}), exported)
+    allMeta[key] = { ...existing, clipDrafts: { ...(existing.clipDrafts ?? {}), [id]: { ...draft, id } } }
+    writeAllMeta(streamsDir, allMeta)
+    notifyClipDraftChange(key)
+    return id
   })
 
   ipcMain.handle('clipDraft:delete', async (_event, folderPath: string, draftId: string, metaKeyOverride?: string) => {

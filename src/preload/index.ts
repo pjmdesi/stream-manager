@@ -389,6 +389,9 @@ contextBridge.exposeInMainWorld('api', {
   saveClipDraft: (folderPath: string, draft: any, metaKey?: string) =>
     ipcRenderer.invoke('clipDraft:save', folderPath, draft, metaKey),
 
+  saveNewClipDraft: (folderPath: string, draft: any, metaKey?: string): Promise<string> =>
+    ipcRenderer.invoke('clipDraft:saveNew', folderPath, draft, metaKey),
+
   deleteClipDraft: (folderPath: string, draftId: string, metaKey?: string) =>
     ipcRenderer.invoke('clipDraft:delete', folderPath, draftId, metaKey),
 

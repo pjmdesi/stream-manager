@@ -219,6 +219,9 @@ declare global {
       updateStreamMeta(folderPath: string, partial: Partial<StreamMeta>, metaKey?: string): Promise<void>
       backfillThumbnailHashes(dir: string, mode?: 'folder-per-stream' | 'dump-folder'): Promise<{ updated: number; skippedNoThumb: number }>
       saveClipDraft(folderPath: string, draft: ClipDraft, metaKey?: string): Promise<void>
+      /** Saves a draft that has no number yet; the main process picks the
+       *  next free one in the stream and returns the id it gave. */
+      saveNewClipDraft(folderPath: string, draft: Omit<ClipDraft, 'id'>, metaKey?: string): Promise<string>
       deleteClipDraft(folderPath: string, draftId: string, metaKey?: string): Promise<void>
       saveVideoMarkers(folderPath: string, videoKey: string, markers: VideoMarker[], metaKey?: string): Promise<void>
       clipTagExport(folderPath: string, outputFilename: string, sourceName: string, clipState: unknown, draftId?: string | null, metaKey?: string): Promise<void>

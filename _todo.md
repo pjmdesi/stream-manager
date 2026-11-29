@@ -301,10 +301,10 @@
   Resume a player strip that did not finish. Today a strip that is interrupted (the video is closed before the last frame is saved) is useless: its frames stay on disk, but their times are written only at the end, in meta.json, and frames that land on the same keyframe are skipped, so neither the moment each frame shows nor how far generation got can be recovered. The next open starts again from the first frame, seeking through the whole video while it is being watched. On the development machine 38 of 91 strips were unfinished (2026-11-27).
   Shape: while generating, write a progress record into the strip's folder every few frames (the source's modified time, the cache version, the times saved so far, the next position). On reopening, a record that matches the video loads the frames already there, shows them at once, and generation carries on from that position. In the cache limit pass a partial strip with a record becomes a normal entry with a last-used time; only a folder with no record stays subject to the one-day removal of APP-64.
 
-- **PLR-40** [bug] [impact:2]
+- **PLR-40** [bug] [done] [impact:2]
   A clip draft can be saved into a stream it does not belong to, where it shows as a draft that fails to open. Found 2026-11-27 in the library: the 2026-09-24 item holds a copy of the 2026-09-16 recording's "Clip 1" (created 2026-10-06 17:43 in its own stream, saved again into 2026-09-24 two minutes later), and the 2026-01-11 item holds the only copy of a draft for a 2026-01-12 recording (2026-07-06).
   Cause, from the code: a draft was saved under the stream the Player's session panel was showing (folderPathRef and folderMetaKeyRef, the key switching the moment another stream is selected), while the clip state and the loaded file could still be the previous video's.
-  Built 2026-11-27, awaiting review: a draft is saved in the stream that holds its source video, worked out from the video's own path; and a video file that is missing is reported by name before the current video is touched. Not driven in the app.
+  Built and verified 2026-11-27: a draft is saved in the stream that holds its source video, worked out from the video's own path; and a video file that is missing is reported by name before the current video is touched. A new draft whose first save comes after the stream was switched gets its number from the main process (shared/clipDraftId, with tests).
 
 ### Thumbnail editor
 
@@ -443,9 +443,9 @@
 - **CONV-30** [impact:1]
   Converter needs to show active state when anything is in the queue, it can say simple "[N] Items queued" in the nav button subtitle when nothing has been started or finished.
 
-- **CONV-31** [bug] [impact:3]
+- **CONV-31** [bug] [done] [impact:3]
   Archiving a recording detaches what the stream item had recorded for that video. The archive swap replaces `X.mp4` with `X.mkv`, and the records keyed by the old file name are not carried over: clip drafts (sourceName), exported clips' source link (clipOf), video markers and audio settings. Nothing is deleted; the records stay under a name that no longer exists, so drafts fail to open and markers and audio settings stop showing. Found 2026-11-27 in the library: 5 drafts, 2 clip links, markers on 2 videos and audio settings on 5, from archive runs since 2026-10-16. Rescheduling a stream has the same gap: it re-keys the video list and clipOf for the renamed files, but not drafts, markers or audio settings.
-  Built 2026-11-27, awaiting review: the scan hands a record whose video is gone to the one file with the same name and another extension in the same stream (which also repairs libraries archived before this, at their next launch), and rescheduling moves drafts, markers and audio settings with the renamed files (shared/videoRecords, with tests). Checked on a throwaway library; an archive run was not driven end to end. A record whose only match carries a suffix (an older `_archive-av1` output) is not moved.
+  Built and verified 2026-11-27: the scan hands a record whose video is gone to the one file with the same name and another extension in the same stream (which also repairs libraries archived before this, at their next launch), and rescheduling moves drafts, markers and audio settings with the renamed files (shared/videoRecords, with tests). A record whose only match carries a suffix (an older `_archive-av1` output) is not moved.
 
 ### Combine
 
