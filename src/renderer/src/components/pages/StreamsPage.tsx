@@ -18,6 +18,8 @@ import { TopicSelect } from '../ui/TopicSelect'
 import { Modal } from '../ui/Modal'
 import { DumpRetirementStrip } from '../DumpRetirement'
 import { PathList } from '../ui/PathList'
+import { RecycleBinNote } from '../ui/RecycleBinNote'
+import { getCachedHydration, rememberHydration, stalePaths } from '../../lib/hydrationCache'
 import { useStore } from '../../hooks/useStore'
 import { formatBytes } from '../../lib/formatBytes'
 import { useThumbnailEditor } from '../../context/ThumbnailEditorContext'
@@ -4815,6 +4817,7 @@ export function StreamsPage({
           <DeleteModal
             target={target}
             isDumpMode={isDumpMode}
+            cloudSyncActive={cloudSyncActive}
             linkedVideoMissing={!!target.meta?.ytVideoId && effectiveYtVideoStatusMap[target.meta.ytVideoId]?.missing === true}
             onClose={() => setDeleteTargetKey(null)}
             onConfirmStart={() => handleDeleteConfirmStart(target.relativePath)}
@@ -10993,6 +10996,7 @@ function RescheduleModal({
 function DeleteModal({
   target,
   isDumpMode,
+  cloudSyncActive,
   linkedVideoMissing,
   onClose,
   onConfirmStart,
@@ -11001,6 +11005,9 @@ function DeleteModal({
 }: {
   target: StreamFolder
   isDumpMode: boolean
+  /** The library sits in a cloud sync root, so some of the stream's files
+   *  may be offloaded and the dialog must check before promising an undo. */
+  cloudSyncActive: boolean
   /** The linked YT video is known-deleted on YouTube — the "also delete
    *  on YouTube" option is pointless (and fails) so it's suppressed. */
   linkedVideoMissing: boolean
@@ -11086,6 +11093,32 @@ function DeleteModal({
     }
   }, [isDumpMode, target.folderPath, target.date, target.videos])
   useEffect(() => { loadFiles() }, [loadFiles])
+
+  // How many of the listed files are offloaded, so the dialog does not
+  // promise an undo it cannot keep (see RecycleBinNote). null = not known
+  // yet, and no claim is shown either way. Without a cloud sync root every
+  // file is local. The shared hydration cache answers for files seen in the
+  // last moments; the rest take one attribute read, the same source the
+  // files grid's cloud icons use. A failed read leaves it unknown.
+  const [offloadedCount, setOffloadedCount] = useState<number | null>(null)
+  useEffect(() => {
+    if (filesInFolder === null || listFailed) { setOffloadedCount(null); return }
+    if (!cloudSyncActive || filesInFolder.length === 0) { setOffloadedCount(0); return }
+    let cancelled = false
+    setOffloadedCount(null)
+    const flags = getCachedHydration(filesInFolder)
+    const unknown = stalePaths(filesInFolder)
+    const count = () => filesInFolder.filter(p => flags[p] === false).length
+    if (unknown.length === 0) { setOffloadedCount(count()); return }
+    window.api.checkLocalFiles(unknown).then(fresh => {
+      if (cancelled) return
+      const updates: Record<string, boolean> = {}
+      unknown.forEach((p, i) => { updates[p] = fresh[i] ?? true; flags[p] = updates[p] })
+      rememberHydration(updates)
+      setOffloadedCount(count())
+    }).catch(() => { /* stays unknown: no undo is promised */ })
+    return () => { cancelled = true }
+  }, [filesInFolder, listFailed, cloudSyncActive])
 
   // Keep the disabled state in sync as files open/close or jobs start/finish.
   useEffect(() => {
@@ -11221,7 +11254,13 @@ function DeleteModal({
           </span>
         ) : undefined}
       </PathList>
-      <p className="text-xs text-gray-400 mb-3">This action can be undone from the Recycle Bin.</p>
+      {/* Nothing is said about an undo until the files' status is known. An
+          empty folder still moves to the Recycle Bin, so it keeps the line. */}
+      {offloadedCount !== null && (
+        filesInFolder && filesInFolder.length > 0
+          ? <RecycleBinNote total={filesInFolder.length} offloaded={offloadedCount} className="mb-3" />
+          : <p className="text-xs text-gray-400 mb-3">This action can be undone from the Recycle Bin.</p>
+      )}
 
       {linkedVideoId && videoMissing && (
         <div className="border-t border-white/10 pt-3">

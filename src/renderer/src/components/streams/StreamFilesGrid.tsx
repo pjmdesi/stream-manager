@@ -10,6 +10,7 @@ import { rowActionClass } from '../ui/rowAction'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
 import { PathList } from '../ui/PathList'
+import { RecycleBinNote } from '../ui/RecycleBinNote'
 import { useCloudOps } from '../../context/CloudOpsContext'
 import { useInUse } from '../../hooks/useInUse'
 import { formatBytes } from '../../lib/formatBytes'
@@ -1470,22 +1471,9 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
                 struck: !!i.reason,
               }))}
             />
-            {/* An offloaded file's delete may never reach the local
-                Recycle Bin (Synology Drive moves it to the NAS recycle bin
-                instead; other clients differ). Say so instead of promising
-                an undo that is not there. */}
-            {offloaded > 0 && (
-              <div className="mb-3 rounded-lg border border-amber-300/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
-                {offloaded === 1 && deletable.length === 1
-                  ? 'This file is offloaded, so it may not appear in your local recycle bin once deleted.'
-                  : `${offloaded} of these files are offloaded, so they may not appear in your local recycle bin once deleted.`}
-              </div>
-            )}
-            {deletable.length > offloaded && (
-              <p className="text-xs text-gray-400">
-                {offloaded > 0 ? 'The local files can be undone from the Recycle Bin.' : 'This action can be undone from the Recycle Bin.'}
-              </p>
-            )}
+            {/* Offloaded files may never reach the local Recycle Bin: the
+                note says so, in the same words as the stream delete. */}
+            <RecycleBinNote total={deletable.length} offloaded={offloaded} />
           </Modal>
         )
       })()}

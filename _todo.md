@@ -233,6 +233,10 @@
   Proposal: a video is a Recording when its video track carries OBS's mark (handler name "OBS Video Handler", which SM's archive output keeps) or its name starts with a recording timestamp (shared/streamKey already reads those; this covers other recording software and files without the mark). Any other video SM did not make gets a neutral label such as "Video", with a manual switch on the file card for a wrong guess. Read on real files 2026-11-28: an OBS mp4 and two archived mkv files carry the mark, the renders and the .mov do not. Not checked: recordings OBS wrote straight to mkv.
   Open, the tray color of the neutral label: the existing neutral tone (the hover tray of unpicked thumbnail candidates), perhaps a little lighter, or blue, the one tag color still unassigned. It should stay quiet: such files matter to some users and not to others, and here they have little to do with the stream.
 
+- **STR-64** [bug] [ui] [impact:1]
+  Deleting a whole stream always says "This action can be undone from the Recycle Bin.", also when files of the stream are offloaded and may never reach the local Recycle Bin. The file delete in the files grid already warns about this. Reported 2026-11-28 while the website's cloud page was written.
+  Built 2026-11-28, awaiting review.
+
 ### Player
 
 - **PLR-3** [perf] [maybe]
