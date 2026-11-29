@@ -228,6 +228,11 @@
 - **STR-62** [impact:2] [feature] [needs-design]
   If a user opts to not save their full stream video files due to cost constraints or any other reason, it would be great to eb able to offer the ability to open the video files straight from YouTube or Twitch using an iframe player built into SM. Not sure if it should open in a modal or in the actual player page (player page would be more consistent, but what features could we even offer for an embedded video?). This would require cataloging Twitch VODs (or maybe that's a separate ticket later). Maybe a separate section of the stream page detail sidebar called "Online media" or something with the 2 (or possibly more in the future).
 
+- **STR-63** [ui] [needs-design] [impact:3]
+  Every landscape or square video that SM did not make itself is labelled a Recording, whatever made it. Seen 2026-11-28 on a stream whose folder also holds 22 other videos (renders and a .mov): all show as recordings. The label is more than a badge: Archive takes every video labelled Recording (it would re-encode those files and replace the originals), and the Player and "send to Player" prefer one when opening a stream.
+  Proposal: a video is a Recording when its video track carries OBS's mark (handler name "OBS Video Handler", which SM's archive output keeps) or its name starts with a recording timestamp (shared/streamKey already reads those; this covers other recording software and files without the mark). Any other video SM did not make gets a neutral label such as "Video", with a manual switch on the file card for a wrong guess. Read on real files 2026-11-28: an OBS mp4 and two archived mkv files carry the mark, the renders and the .mov do not. Not checked: recordings OBS wrote straight to mkv.
+  Open, the tray color of the neutral label: the existing neutral tone (the hover tray of unpicked thumbnail candidates), perhaps a little lighter, or blue, the one tag color still unassigned. It should stay quiet: such files matter to some users and not to others, and here they have little to do with the stream.
+
 ### Player
 
 - **PLR-3** [perf] [maybe]

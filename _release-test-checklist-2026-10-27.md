@@ -70,12 +70,12 @@ Every item below is checked in the packaged build, not the dev server. An item t
 
 ### Combine (COMB-6)
 
-- [ ] A file dropped from outside a stream shows an "External file" line where a stream's name would be, and every row has the same height.
+- [x] A file dropped from outside a stream shows an "External file" line where a stream's name would be, and every row has the same height.
 
 ### Cloud sync (SYNC-8, SYNC-9)
 
 - [ ] Offload a file the sync client has not finished uploading, or whose cloud copy the client registered at another size: the file stays and its row in the Cloud sync window says why; retry after the client has caught up and it offloads.
-- [ ] In a dump-folder library, Offload and Pin local on one stream act on that stream's files only.
+- [x] In a dump-folder library, Offload and Pin local on one stream act on that stream's files only.
 
 ### Thumbnail editor (THU-40, THU-42, THU-45, NAV-1, THU-35, THU-43, STR-39's nav)
 
