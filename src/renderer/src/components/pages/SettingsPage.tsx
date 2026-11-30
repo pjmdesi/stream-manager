@@ -329,6 +329,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
     window.api.getGitBranch?.().then(b => setOnDevBranch(!!b && b !== 'master')).catch(() => {})
   }, [])
   const isDev = import.meta.env.DEV || onDevBranch
+  const [resetOnboardingError, setResetOnboardingError] = useState<string | null>(null)
   const aiConnected = !!(config.claudeApiKey ?? '').trim()
   const sections = SETTINGS_SECTIONS.filter(s => (!s.dev || isDev) && (s.id !== 'ai' || aiConnected))
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -981,13 +982,24 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                 variant="ghost"
                 size="sm"
                 onClick={async () => {
-                  await window.api.resetOnboarding()
+                  // A failed call used to end here in silence, with no
+                  // reload: the button looked dead.
+                  setResetOnboardingError(null)
+                  try {
+                    await window.api.resetOnboarding()
+                  } catch (err) {
+                    setResetOnboardingError(err instanceof Error ? err.message : String(err))
+                    return
+                  }
                   window.location.reload()
                 }}
               >
                 Reset onboarding
               </Button>
               <p className="text-xs text-gray-400">Clears streamsDir and streamerName, then reloads the app to trigger the onboarding flow. Not visible in production builds.</p>
+              {resetOnboardingError && (
+                <p className="text-xs text-red-400">Could not reset onboarding: {resetOnboardingError}</p>
+              )}
             </div>
             <div className="flex flex-col gap-1">
               <Button

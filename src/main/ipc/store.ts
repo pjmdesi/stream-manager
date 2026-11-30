@@ -3,6 +3,7 @@ import Store from 'electron-store'
 import { app } from 'electron'
 import { canEncryptSecrets, encryptSecret, isEncryptedSecret, readSecretOrEmpty } from '../services/secretStorage'
 import { broadcast } from '../services/broadcast'
+import { isDevBuild } from '../env'
 import { CONFIG_DEFAULTS, type AppConfig, type StreamMode } from '../../shared/config'
 
 export interface YTTitleTemplate { id: string; name: string; template: string }
@@ -260,7 +261,8 @@ export function registerStoreIPC(): void {
     return { startWithWindows: config.startWithWindows, startMinimized: config.startMinimized }
   })
 
-  if (!app.isPackaged) {
+  // Dev Tools only. Registered wherever that section shows (see isDevBuild).
+  if (isDevBuild()) {
     ipcMain.handle('store:resetOnboarding', async () => {
       const s = getStore()
       const current = s.get('config', getDefaultConfig())

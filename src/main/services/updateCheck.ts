@@ -1,7 +1,6 @@
 import { app, ipcMain } from 'electron'
-import fs from 'fs'
-import { join } from 'path'
 import { getStore, getConfig } from '../ipc/store'
+import { getGitBranch } from '../env'
 
 const REPO_OWNER = 'pjmdesi'
 const REPO_NAME = 'stream-manager'
@@ -122,27 +121,6 @@ export async function checkForUpdate(force = false): Promise<UpdateCheckResult> 
     hasUpdate: compareVersions(entry.latest, current) > 0,
     releaseUrl: entry.releaseUrl,
     releaseNotes: entry.releaseNotes,
-  }
-}
-
-/** Branch label for non-release runs, so the sidebar can flag a build that
- *  isn't the RC. Dev runs read .git/HEAD from the project root. Packaged
- *  builds carry no .git — but _DEV builds ship a dev-branch.txt marker
- *  (written by scripts/dist.cjs into extraResources) naming the branch they
- *  were built from. Release builds are packaged from master WITHOUT the
- *  marker, so the badge remains impossible in a release. */
-function getGitBranch(): string | null {
-  try {
-    if (app.isPackaged) {
-      const marker = join(process.resourcesPath, 'dev-branch.txt')
-      if (!fs.existsSync(marker)) return null
-      return fs.readFileSync(marker, 'utf8').trim() || null
-    }
-    const head = fs.readFileSync(join(app.getAppPath(), '.git', 'HEAD'), 'utf8').trim()
-    const m = head.match(/^ref: refs\/heads\/(.+)$/)
-    return m ? m[1] : null
-  } catch {
-    return null
   }
 }
 

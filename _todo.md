@@ -741,6 +741,10 @@
 - **APP-65** [investigate] [impact:1]
   The bundled ffprobe is version 4.0.2 from 2018 (ffprobe-static 3.1.0), while the bundled ffmpeg is 6.1.1 from 2023. Every duration, codec and track reading in the app comes from the older tool. Nothing wrong has been traced to it; check what a five-year gap means for the containers and codecs the app writes (AV1 in MKV, Opus, chapters), and whether the ffprobe that ships with the ffmpeg build can replace it. Noticed 2026-11-27 in an error message.
 
+- **APP-66** [bug] [impact:1]
+  The Reset onboarding button in Settings, Dev Tools, does nothing in a _DEV build. The section shows there since APP-55, but the button's handler was registered for unpackaged runs only, and the failed call ended in silence. Found 2026-11-30 during the dump-mode checks.
+  Built 2026-11-30, awaiting review.
+
 ### Onboarding & Setup
 
 - **ONB-1** [investigate]
