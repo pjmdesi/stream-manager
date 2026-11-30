@@ -10,7 +10,7 @@ Open an issue using the **Bug report** template. Please include:
 - Windows version
 - Steps to reproduce
 - What you expected vs. what happened
-- Anything printed in the dev tools console if you can get it: press **Ctrl+`** in the running app, then copy the Console tab. The app writes no log files.
+- Anything printed in the dev tools console if you can get it: press **Ctrl+`** in the running app, then copy the Console tab. The app keeps one log, of the jobs its converter ran (Settings, under System, has an Open logs folder button); for a problem with a conversion, archive, clip export or combine, the records around the failure help.
 
 ## Requesting features
 
@@ -24,7 +24,7 @@ Check `_todo.md` first; the feature you want may already be planned.
 2. Run the dev environment (see README → Getting Started as a dev).
 3. Keep changes focused: one feature or fix per PR.
 4. Match the existing code style. TypeScript strict, functional React components, Tailwind for styling.
-5. Test your change manually against the affected workflows. There's no automated test suite yet.
+5. Test your change manually against the affected workflows. Automated tests cover only the shared rules in `src/shared`; run `npm test` if you touch that folder.
 6. Open a PR with a clear description of what changed and why.
 
 ## Scope

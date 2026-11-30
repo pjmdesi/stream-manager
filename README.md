@@ -34,7 +34,7 @@ Stream Manager is designed to be the central hub for everything pre- and post-st
 **Before starting:** Stream Manager requires consistent naming of files that must include the stream date (preferably as the first part of the filename). The default OBS naming format (`YYYY-MM-DD HH-MM-SS`) is recommended and works out of the box.
 
 1. Download the latest release for Windows from the [Releases](https://github.com/pjmdesi/stream-manager/releases) page.
-2. Run the portable `.exe`. No installation required, runs from anywhere. Settings live in AppData; stream item data is stored next to your stream files.
+2. Run the portable `.exe`. No installation required, runs from anywhere. Settings live in AppData, along with a copy of ffmpeg (about 190 MB) that the app keeps there so its video tools start quickly; stream item data is stored next to your stream files.
 3. Select your main "Streams" folder when prompted. The app scans it, auto-detects your folder structure, and groups your recordings, thumbnails, and related files into stream items.
 4. (Optional) Set up an auto-rule to watch your recording software's output folder, and connect YouTube and Twitch for metadata sync and the Stream Relay. YouTube connection is a guided, in-app walkthrough (also published at [stream-manager.app/youtube-setup](https://stream-manager.app/youtube-setup)).
 
@@ -55,7 +55,7 @@ More about the project and the person behind it is on the website's [about page]
 
 Stream Manager keeps everything about your stream sessions in one place: the recording, metadata, clips, and publishing destinations all collected and organized. Here are some brief highlights. The [feature tour](https://stream-manager.app/features) on the website has the screenshots and more detail.
 
-**Streams.** The main hub for your local recordings. Video files, thumbnails, and related assets are scanned and grouped into stream items automatically, with two-way YouTube and Twitch metadata sync (per-field out-of-sync indicators show exactly what differs), import and bulk-link from your existing YouTube channel, game/topic tagging, and episode series tracking with merge-field templates (`{topic}`, `{season}`, `{episode}`, and more). Cloud-aware: files offloaded by a sync client (Windows online-only files) are detected, and you can offload or pin local in bulk. This is developed and tested with Synology Drive and a NAS on the same local network; other clients that use the same Windows feature should work but are unverified. Metadata lives in a single `_meta.json` beside your files, so your library can move freely.
+**Streams.** The main hub for your local recordings. Video files, thumbnails, and related assets are scanned and grouped into stream items automatically, with two-way YouTube and Twitch metadata sync (per-field out-of-sync indicators show exactly what differs), import and bulk-link from your existing YouTube channel, a link picker that lists your channel's videos and suggests the match for each stream, game/topic tagging, and episode series tracking with merge-field templates (`{topic}`, `{season}`, `{episode}`, and more). Cloud-aware: files offloaded by a sync client (Windows online-only files) are detected, and you can offload or pin local in bulk. This is developed and tested with Synology Drive and a NAS on the same local network; other clients that use the same Windows feature should work but are unverified. Metadata lives in a single `_meta.json` beside your files, so your library can move freely.
 
 **Stream Relay.** The app sits between your encoder (OBS, etc.) and YouTube as a local relay and manages the broadcast lifecycle: it binds your chosen (or soonest-scheduled) broadcast, takes it live when your encoder connects, and ends it when you stop, with a grace period so a momentary encoder drop doesn't kill your stream. It can also roll your Twitch title and category forward to the next scheduled broadcast after each session. The relay forwards your already-encoded stream without re-encoding.
 
@@ -89,7 +89,7 @@ npm run dev
 
 On Windows, `npm ci` also downloads ffmpeg (gyan.dev's full 6.1.1 build, about 150 MB, pinned by hash in `scripts/fetch-ffmpeg.cjs`) in place of the smaller build that `ffmpeg-static` installs; the full build carries SVT-AV1, which the Archive (AV1) preset needs.
 
-`npm run typecheck` and `npm run lint` are the gate every build passes through; run them before opening a PR.
+`npm run typecheck` and `npm run lint` are the gate every build passes through; run them before opening a PR. `npm test` runs the unit tests for the shared rules in `src/shared`.
 
 ### Build portable executable (Windows)
 
@@ -139,6 +139,7 @@ src/
 │   ├── ipc/         # One module per feature area (streams, converter, combine, youtube, twitch, claude, cloud sync, relay, ...)
 │   └── services/    # ffmpeg/ffprobe wrappers, caches, auth + API clients, secret storage, the stream relay
 ├── preload/         # Context bridges (main window + the video pop-out)
+├── shared/          # Rules both processes use (config defaults, stream keys, video extensions, a video's records), with unit tests
 └── renderer/src/
     ├── components/  # Pages (one per nav item), modals, widgets, and the shared ui/ primitives
     ├── constants/   # Tag colors and other fixed tables

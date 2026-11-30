@@ -21,6 +21,7 @@ Sweep fixes so far (each needs a fresh build; update the hash above when cut):
 - 2026-11-27: the CONV-31 and PLR-40 checks passed in the app, and the three records the scan could not place (a draft in the wrong stream, markers and audio settings under a name with an archive suffix) were moved by hand. One limit of the PLR-40 fix closed the same day: a new draft that had not had its first save yet was dropped when the stream was switched inside the autosave's half second, because the Player's own lists were by then another stream's and could not give it a number. The main process now picks the number from the draft's own stream in the same step as the write. Driven on a throwaway library on the portable exe: first region and next stream in the same instant, and the draft landed in its own stream as number 3 (1 held by an exported clip, 2 by a draft), the other stream untouched, the draft opening from the panel. Too fast to do by hand, so there is no manual check for it.
 - 2026-11-28: the stream delete dialog no longer promises an undo for offloaded files (STR-64). It always said "This action can be undone from the Recycle Bin.", while the file delete already warned that an offloaded file may not reach the local Recycle Bin. Both dialogs now show the same note from one component. Read in a throwaway library on the portable exe, with files marked offline by hand: all local, two of three offloaded, and a single offloaded file each showed the right text, and the file delete read as before. No delete was confirmed in that run. The README's cloud line now says what is tested (Synology Drive) and what is unverified. Needs a fresh build; check: Delete on a stream with offloaded files shows the amber note and, if some files are local, "The local files can be undone from the Recycle Bin."; a stream with only local files shows the plain undo line.
 - 2026-11-30: Reset onboarding in Settings, Dev Tools, did nothing in a _DEV build (APP-66). The section shows there since APP-55, but the button's handler existed in unpackaged runs only, so the click failed in silence. The handler now registers wherever the section shows, and a failed reset says so under the button. Typecheck and lint only; not run in a dist, the app was open. Needs a fresh build; check: the button clears the library folder, the streamer name and the mode, reloads, and the onboarding opens.
+- 2026-11-30: docs pass. README: every link answers and the Discord invite opens to the server; Node, Electron, React, Tailwind and the ffmpeg pin match the repo; the layout block gained `shared/`, the dev section `npm test`, Quick Start the ffmpeg copy kept in AppData, and Features one clause for the link picker. CONTRIBUTING: "writes no log files" and "no automated test suite" were both out of date and are corrected. PRINCIPLES: every cited file, name and style guide heading resolves; three points need a decision before release and are not edited (the dump-library notice on launch against "no modal on launch to announce a change"; the relay's connection to YouTube's ingest server missing from the list of hosts; "any request on a timer" against the two YouTube status checks, both older than the principles). Style guide: the six rules of this cycle match the code; the image fallback sweep (APP-57) is still open and the rule says so. `npm audit`: 21 in all (17 moderate, 4 high, build tooling), 3 moderate in the shipped set (fast-uri through electron-store, and glob with its minimatch; glob is a dependency that nothing imports). Release notes draft caught up with the fixes since 2026-11-18.
 
 FROZEN 2026-10-26: the queue is fully built. Code changes from here are limited to bugs and fixes found during this sweep.
 
@@ -105,23 +106,23 @@ Every item below is checked in the packaged build, not the dev server. An item t
 
 ### Dump-folder libraries (APP-54)
 
-- [ ] On a test library in the dump layout, first launch of this build: the retirement notice shows once; Not now leaves a yellow strip at the top of the Streams page; Convert on the strip opens the conversion modal; after converting, the strip is gone and the library opens as folder-per-stream.
-- [ ] Settings in dump mode shows the retirement line beside Convert to folder-per-stream and the button opens the same modal.
-- [ ] Settings, run setup again on a folder of dated files: one banner with the stream count, "Dump folder detected" and the retirement line; no mode cards; Next opens the Convert step with the same banner, Update structure (Recommended) stacked on two lines, and Skip for now as the way past it; a folder-per-stream library sets up with no mention of modes.
-- [ ] A folder-per-stream library shows no notice and no strip anywhere.
+- [x] On a test library in the dump layout, first launch of this build: the retirement notice shows once; Not now leaves a yellow strip at the top of the Streams page; Convert on the strip opens the conversion modal; after converting, the strip is gone and the library opens as folder-per-stream.
+- [x] Settings in dump mode shows the retirement line beside Convert to folder-per-stream and the button opens the same modal.
+- [x] Settings, run setup again on a folder of dated files: one banner with the stream count, "Dump folder detected" and the retirement line; no mode cards; Next opens the Convert step with the same banner, Update structure (Recommended) stacked on two lines, and Skip for now as the way past it; a folder-per-stream library sets up with no mention of modes.
+- [x] A folder-per-stream library shows no notice and no strip anywhere.
 
 ## Core regression (every release)
 
 - [ ] Relay: full lifecycle on a real or test stream, bind, ingest, live, complete; post-stream Twitch auto-update fires (60 s delay) and the Twitch channel panel reflects it.
-- [ ] Watcher/auto-rules: drop a recording into the watch folder; it lands in the right stream item.
-- [ ] New stream + New episode: correct season and episode, templates render.
-- [ ] YouTube: push and pull a stream's details; thumbnail push; out-of-sync panel clean afterward.
-- [ ] Converter: one job start to finish; pause and resume; output plays.
-- [ ] Player: open a video, clip draft, export.
-- [ ] Thumbnail editor: open, edit, export; variant creation; a saved canvas from v2.7.1 opens unchanged.
-- [ ] Cloud: pin local and offload one item; statuses update everywhere.
-- [ ] Launcher: run a launch group (window and tray).
-- [ ] Quit/relaunch: no orphaned processes, state restored.
+- [x] Watcher/auto-rules: drop a recording into the watch folder; it lands in the right stream item.
+- [x] New stream + New episode: correct season and episode, templates render.
+- [x] YouTube: push and pull a stream's details; thumbnail push; out-of-sync panel clean afterward.
+- [x] Converter: one job start to finish; pause and resume; output plays.
+- [x] Player: open a video, clip draft, export.
+- [x] Thumbnail editor: open, edit, export; variant creation; a saved canvas from v2.7.1 opens unchanged.
+- [x] Cloud: pin local and offload one item; statuses update everywhere.
+- [x] Launcher: run a launch group (window and tray).
+- [x] Quit/relaunch: no orphaned processes, state restored.
 
 ## Docs (every release)
 
