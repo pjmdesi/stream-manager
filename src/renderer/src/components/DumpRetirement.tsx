@@ -6,44 +6,16 @@ import { DumpConvertExplainer } from './DumpConvertExplainer'
 
 // The dump-folder layout is being retired (APP-54). This release still
 // opens a dump library; version 3.0.0 will open a library only in the
-// folder-per-stream layout, with no date set for it. Three pieces say so
-// and lead to the one-click conversion: a notice on the first launch in
-// dump mode (acknowledged once, like the first-archive notice), a strip at
-// the top of the Streams page that stays until the library is converted,
-// and the conversion modal itself, shared with Settings.
-
-/** The one-time notice on the first launch of a dump library. */
-export function DumpRetirementModal({ isOpen, onConvert, onLater }: {
-  isOpen: boolean
-  /** Acknowledge and open the conversion. */
-  onConvert: () => void
-  /** Acknowledge and close; the Streams page strip keeps the reminder. */
-  onLater: () => void
-}) {
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onLater}
-      title="Dump-folder libraries are being retired"
-      width="lg"
-      footer={
-        <div className="flex items-center justify-end gap-2 w-full">
-          <Button variant="ghost" onClick={onLater}>Not now</Button>
-          <Button variant="primary" onClick={onConvert}>Convert now</Button>
-        </div>
-      }
-    >
-      <div className="flex flex-col gap-3 text-sm text-gray-300 leading-relaxed">
-        <p>
-          Your library uses the dump-folder layout: every stream's files in one folder, told apart by the date in their names. Stream Manager 3.0.0 will open a library only in the folder-per-stream layout, so this one will have to be converted first. No date is set for that release; until then the app keeps opening the dump folder as it does today.
-        </p>
-        <p>
-          The conversion moves each file into a folder named after its date. It takes one click and can be undone. Files with no date in their name stay where they are, and the app tells you how many.
-        </p>
-      </div>
-    </Modal>
-  )
-}
+// folder-per-stream layout, with no date set for it. Two pieces here say so
+// and lead to the one-click conversion: a strip at the top of the Streams
+// page that stays until the library is converted, and the conversion modal
+// itself, shared with Settings. Setup and the Settings page carry the same
+// line in their own places.
+//
+// There is no notice on launch. One was built with the strip and removed
+// before release (2026-11-30): PRINCIPLES.md rules out "any modal that
+// appears on launch to announce a change", and the strip says it where the
+// library is shown.
 
 /** The standing reminder at the top of the Streams page in dump mode. */
 export function DumpRetirementStrip({ onConvert }: { onConvert: () => void }) {
@@ -63,8 +35,8 @@ type ConvertResult = { moved: number; skipped: number; manifest: ConvertManifest
 type ConvertStatus = 'idle' | 'converting' | 'done' | 'undoing' | 'undone'
 
 /** The conversion itself: the explainer, Update structure, then Undo or
- *  Close. Moved here from the Settings page so the first-launch notice and
- *  the Streams page strip open the same modal. A finished conversion sets
+ *  Close. Moved here from the Settings page so the Streams page strip and
+ *  Settings open the same modal. A finished conversion sets
  *  the stream mode; the caller refreshes its config on close. */
 export function DumpConvertModal({ isOpen, onClose, streamsDir }: {
   isOpen: boolean

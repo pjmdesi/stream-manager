@@ -45,11 +45,21 @@ after a failure.
 
 *Where this lives:* `src/main/services/updateCheck.ts` (6 hour cache TTL,
 honors the `checkForUpdates` setting); `src/main/ipc/net.ts` (the two
-connectivity probes, reactive only, 30 second result cache). No analytics or
-telemetry package is a dependency.
+connectivity probes, reactive only, 30 second result cache; while a connection
+problem is shown the check repeats once a minute until it clears). No analytics
+or telemetry package is a dependency. "On its own" above means without a
+service you connected: requests to YouTube, Twitch, and Claude are the next
+principle's subject. A few of those repeat while they are of use. With YouTube
+connected, the linked video of the stream you have open is read again every
+five minutes, and a video YouTube is still processing every ten
+(`src/renderer/src/components/pages/StreamsPage.tsx`); and when the Stream
+Relay takes a broadcast live it asks every two seconds, for up to 90 seconds,
+whether your stream has arrived
+(`src/main/services/streamRelay/relayOrchestrator.ts`).
 
 *What would break it:* any usage reporting, any crash reporter that transmits,
-any request on a timer that is not the update check.
+any request on a timer to a host you did not connect, other than the update
+check.
 
 ## It only talks to services you connect
 
@@ -63,10 +73,16 @@ Manager has no server of its own for anything to be sent to.
 
 *Where this lives:* the complete set of hosts the app contacts is
 `api.github.com` (updates), `googleapis.com` / `accounts.google.com` (YouTube,
-user's OAuth app) plus YouTube's image servers when a video's thumbnail is
-downloaded into your library during import or linking (the URL comes from the
-YouTube API response), `api.twitch.tv` / `id.twitch.tv` (Twitch),
-`api.anthropic.com` (user's key), and the two connectivity probes above. Links
+user's OAuth app), YouTube's ingest server while the Stream Relay forwards your
+stream (the address YouTube's API gives for it, `a.rtmp.youtube.com` when it
+gives none), YouTube's image servers when thumbnails of your channel's videos
+are shown (the link picker, a linked stream's sidebar, the import and bulk-link
+lists) or downloaded into your library during import or linking (the URLs come
+from the YouTube API response), `api.twitch.tv` / `id.twitch.tv` (Twitch),
+`api.anthropic.com` (user's key), the site of any website you add to a launch
+group, asked for its own `/favicon.ico` to show as the item's icon
+(`src/main/ipc/launcher.ts`; no third-party icon service), and the two
+connectivity probes above (`cloudflare.com` and `www.gstatic.com`). Links
 the app offers (GitHub, YouTube Studio, the Google Cloud console) open in your
 own browser and are not requests the app makes. Encryption at rest is
 `src/main/services/secretStorage.ts` (Electron `safeStorage`, DPAPI on Windows,

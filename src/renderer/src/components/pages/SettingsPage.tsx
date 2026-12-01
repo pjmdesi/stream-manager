@@ -1009,12 +1009,12 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                   // Every flag a one-time notice sets once the user has
                   // seen it (APP-55); the store follows config:changed, so
                   // the notices arm again without a reload.
-                  void window.api.setConfig({ archiveNoticeAcknowledged: false, dumpRetirementNoticeAcknowledged: false, hasOpenedHelp: false })
+                  void window.api.setConfig({ archiveNoticeAcknowledged: false, hasOpenedHelp: false })
                 }}
               >
                 Reset one-time notices
               </Button>
-              <p className="text-xs text-gray-400">Brings back the notice before the first archive, the dump-folder retirement notice, and the Help nudge, as a fresh install would see them.</p>
+              <p className="text-xs text-gray-400">Brings back the notice before the first archive and the Help nudge, as a fresh install would see them.</p>
             </div>
             <Checkbox
               checked={!!local.slowAnimations}

@@ -29,7 +29,7 @@ import { StreamRelayWidget } from './components/StreamRelayWidget'
 import { useStore } from './hooks/useStore'
 import { useAnimationConfig } from './hooks/useAnimationConfig'
 import { OnboardingModal } from './components/OnboardingModal'
-import { DumpRetirementModal, DumpConvertModal } from './components/DumpRetirement'
+import { DumpConvertModal } from './components/DumpRetirement'
 import { HelpModal, type HelpTarget } from './components/HelpModal'
 import { isAnyModalOpen, isTypingTarget } from './lib/shortcuts'
 import { PostStreamTwitchModal } from './components/PostStreamTwitchModal'
@@ -862,8 +862,8 @@ function AppInner() {
   // opens wherever it last was, exactly as before.
   const [helpTarget, setHelpTarget] = useState<HelpTarget | null>(null)
   const [onboardingOpen, setOnboardingOpen] = useState(false)
-  // The dump-to-folders conversion, opened by the retirement notice below
-  // and by the Streams page strip (APP-54).
+  // The dump-to-folders conversion, opened by the Streams page strip
+  // (APP-54).
   const [dumpConvertOpen, setDumpConvertOpen] = useState(false)
   // Per-service integration state for the Integrations nav indicator (nav
   // redesign Pass C sub-item m). setUp = the user connected it; healthy =
@@ -1636,15 +1636,10 @@ function AppInner() {
         </PageErrorBoundary>
         </main>
       </div>
-      {/* The dump-folder layout is being retired (APP-54): a one-time
-          notice on the first launch of a dump library, and the shared
-          conversion modal the notice and the Streams page strip open. The
-          store follows the mode change itself (config:changed). */}
-      <DumpRetirementModal
-        isOpen={!loading && !!config.streamsDir && config.streamMode === 'dump-folder' && !config.dumpRetirementNoticeAcknowledged && !onboardingOpen}
-        onConvert={() => { updateConfig({ dumpRetirementNoticeAcknowledged: true }); setDumpConvertOpen(true) }}
-        onLater={() => updateConfig({ dumpRetirementNoticeAcknowledged: true })}
-      />
+      {/* The dump-folder layout is being retired (APP-54): the shared
+          conversion modal the Streams page strip opens. Nothing opens on
+          launch to say so (see DumpRetirement.tsx). The store follows the
+          mode change itself (config:changed). */}
       <DumpConvertModal isOpen={dumpConvertOpen} onClose={() => setDumpConvertOpen(false)} streamsDir={config.streamsDir} />
       <OnboardingModal
         isOpen={onboardingOpen}
