@@ -151,12 +151,13 @@ straight from the public code, and only publishes if that code passes its
 checks. The full build log is public and a SHA-256 checksum sits beside the
 download, so the file you run can be matched to the code that produced it.
 
-*Where this lives:* `.github/workflows/release.yml` (typecheck and lint gate,
-then build, on every `v*` tag) and `_release-process.md`. The pipeline builds
-from the tag, which is what ties a download to an exact commit; the public copy
-says "the public code" deliberately, for readers who do not use GitHub. The
-SHA-256 digest beside each download is computed and shown by GitHub for every
-release asset, not produced by the build, so the build cannot alter it.
+*Where this lives:* `.github/workflows/release.yml` (typecheck, lint and test
+gate, then build, on every `v*` tag) and `_release-process.md`. The pipeline
+builds from the tag, which is what ties a download to an exact commit; the
+public copy says "the public code" deliberately, for readers who do not use
+GitHub. The SHA-256 digest beside each download is computed and shown by GitHub
+for every release asset, not produced by the build, so the build cannot alter
+it.
 
 *What would break it:* publishing an exe that was built or uploaded outside the
 pipeline, since its digest would then match no public build log, or a release

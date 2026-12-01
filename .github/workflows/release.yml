@@ -1,7 +1,7 @@
 # Release build (GitHub todo #1): every version-tag push gets a clean-room
-# Windows build — checkout, npm ci, typecheck + lint gate, then the full
-# `npm run dist` chain (electron-vite build + electron-builder) — and the
-# portable exe is attached to a DRAFT GitHub release for that tag.
+# Windows build (checkout, npm ci, the typecheck, lint and test gate, then
+# the full `npm run dist` chain: electron-vite build + electron-builder), and
+# the portable exe is attached to a DRAFT GitHub release for that tag.
 # Publishing stays manual: notes are pasted and the draft flipped live by
 # hand, exactly as before. Builds are unsigned by design (no certificate
 # exists; electron-builder's "signing with signtool" log lines are no-ops),
@@ -48,11 +48,14 @@ jobs:
       # packager fetches its own copy regardless.
       - run: npm ci
 
-      # The gate: no artifact if either fails. `npm run dist` re-runs the
-      # typecheck as part of the local command chain (cheap); the explicit
+      # The gate: no artifact if any of the three fails. `npm run dist` re-runs
+      # the typecheck as part of the local command chain (cheap); the explicit
       # steps here keep a failure's cause readable at a glance in the run.
+      # `npm test` runs the rule tests in src/shared with Node's own runner
+      # (no extra dependency, about a second).
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm test
 
       - run: npm run dist
 
