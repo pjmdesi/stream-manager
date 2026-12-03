@@ -53,6 +53,7 @@
 1. LIVE-5
 2. PLR-39
 3. THU-53
+4. STR-66
 
 ## Improvement ideas
 
@@ -243,6 +244,10 @@
   The library scan deletes the record of a video that is not on disk, in every stream that still has at least one video on disk (`pruneStaleVideoMapEntries`). The rule is meant for files deleted or renamed outside the app, but a file that is only absent for now is treated the same: a library still being copied or synced to a new location, a drive that is not connected yet. Found 2026-12-02 on a library opened while its move to a new folder was still running: 75 records in 15 streams were removed. Streams, links, drafts, markers and audio settings were untouched.
   Probing the file again restores what the file itself carries. Lost for good: the link from an exported clip to its source with the clip's editor state, and the converted mark and category of files made before those were stamped into the file. A stream with no video on disk at all keeps its records, but only because the scan skips it.
   Open: how to tell a deleted file from an absent one. Candidates: keep the record detached, as drafts and markers already are, or remove it only once the file has stayed absent for some time.
+
+- **STR-66** [bug] [impact:2]
+  A stream that loses its last video without the app seeing it (a delete or move in Explorer) keeps that video's record for good, so its row goes on counting a recording or clip that is not there. The row's counts come from the records, and the scan clears the records of missing files only in streams that still have at least one video on disk; a stream with none is skipped, and nothing else in the app removes the record. Seen 2026-12-02 on a stream with an empty folder that had shown one clip for over a week; a second stream held three such records.
+  The other half of STR-65, where the same rule removes too much in a stream that still has some videos. One decision on how the scan treats a missing file should settle both.
 
 ### Player
 
