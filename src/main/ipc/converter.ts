@@ -1992,17 +1992,22 @@ export function registerConverterIPC(): void {
 
     const win = BrowserWindow.fromWebContents(event.sender)
 
-    const sendProgress = (percent: number) => {
+    // outputBytes: what the encoder has written so far, for the size beside
+    // the output name and the row's final-size estimate. A clip export
+    // reported neither, so its row said "estimating…" until the end and
+    // showed no size once done (CONV-32).
+    const sendProgress = (percent: number, outputBytes?: number) => {
       const j = jobs.get(id)
       if (j) jobs.set(id, { ...j, progress: percent })
-      if (win && !win.isDestroyed()) win.webContents.send('converter:jobProgress', { jobId: id, percent })
+      if (win && !win.isDestroyed()) win.webContents.send('converter:jobProgress', { jobId: id, percent, outputBytes })
       noteJobProgress(id, percent)
     }
     const onComplete = () => {
-      jobs.set(id, { ...jobs.get(id)!, status: 'done', progress: 100 })
-      endJobLog(id, 'done', { outputBytes: fileSizeOrZero(job.outputFile) })
+      const outputSize = fileSizeOrZero(job.outputFile)
+      jobs.set(id, { ...jobs.get(id)!, status: 'done', progress: 100, outputSize })
+      endJobLog(id, 'done', { outputBytes: outputSize })
       cancellers.delete(id); pausers.delete(id); resumers.delete(id)
-      if (win && !win.isDestroyed()) win.webContents.send('converter:jobComplete', { jobId: id, outputPath: job.outputFile })
+      if (win && !win.isDestroyed()) win.webContents.send('converter:jobComplete', { jobId: id, outputPath: job.outputFile, outputSize })
       notifyStreamOutput(job.outputFile)
       // Free the slot for whatever's waiting — finished exports never used
       // to kick the scheduler, leaving queued jobs sitting.

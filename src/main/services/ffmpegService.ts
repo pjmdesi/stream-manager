@@ -913,6 +913,25 @@ export function extractSegmentToFile(
 }
 
 /**
+ * The newest status line in ffmpeg's stderr: the output time, and the bytes
+ * written so far when the line carries them. A line reads
+ * "frame= 225 fps=0.0 q=24.0 size=     140kB time=00:00:09.28 bitrate=…"
+ * (checked on the bundled 6.1.1; the closing line says "Lsize=", ffmpeg 7
+ * prints KiB, and the first lines can say "time=N/A"). Null until a line
+ * has a time.
+ */
+export function latestFfmpegStatus(text: string): { seconds: number; outputBytes?: number } | null {
+  const times = [...text.matchAll(/time=(\d{2}):(\d{2}):(\d{2})[.,](\d+)/g)]
+  const last = times[times.length - 1]
+  if (!last || last.index === undefined) return null
+  const seconds = parseInt(last[1]) * 3600 + parseInt(last[2]) * 60 + parseInt(last[3]) + parseInt(last[4]) / 100
+  // The size sits earlier on the same line as the time.
+  const lineStart = Math.max(text.lastIndexOf('\r', last.index), text.lastIndexOf('\n', last.index)) + 1
+  const size = /size=\s*(\d+)\s*(?:kB|KiB)/i.exec(text.slice(lineStart, last.index))
+  return { seconds, outputBytes: size ? parseInt(size[1]) * 1024 : undefined }
+}
+
+/**
  * Encodes clip regions using `filter_complex` applied to pre-extracted temp
  * segment files.  Call `extractSegmentToFile` for each region first, then
  * pass the resulting paths as `inputFiles`.
@@ -926,7 +945,7 @@ export function runClipConversion(params: {
   filterComplex: string
   outputArgs: string[]    // e.g. ['-map','[vout]','-map','[aout]','-c:v','libx264',...]
   totalDuration: number   // sum of all segment durations, for progress calculation
-  onProgress: (percent: number) => void
+  onProgress: (percent: number, outputBytes?: number) => void
   onComplete: () => void
   onError: (err: Error) => void
   owner: ChildOwner
@@ -957,11 +976,14 @@ export function runClipConversion(params: {
 
   proc.stderr!.on('data', (chunk: Buffer) => {
     stderrBuf += chunk.toString()
-    // FFmpeg writes progress as: "… time=HH:MM:SS.ss …"
-    const m = /time=(\d{2}):(\d{2}):(\d{2})[.,](\d+)/.exec(stderrBuf)
-    if (m && totalDuration > 0) {
-      const secs = parseInt(m[1]) * 3600 + parseInt(m[2]) * 60 + parseInt(m[3]) + parseInt(m[4]) / 100
-      onProgress(Math.min(100, Math.round((secs / totalDuration) * 1000) / 10))
+    // Read the LATEST status line in the buffer. This used to take the
+    // first match, a line up to 8000 characters old, so the percentage
+    // stood still and then moved in steps of many seconds. The bytes
+    // written come from the same line as the time: the row's size estimate
+    // divides one by the other (CONV-32).
+    const status = latestFfmpegStatus(stderrBuf)
+    if (status && totalDuration > 0) {
+      onProgress(Math.min(100, Math.round((status.seconds / totalDuration) * 1000) / 10), status.outputBytes)
     }
     if (stderrBuf.length > 8000) stderrBuf = stderrBuf.slice(-4000)
   })

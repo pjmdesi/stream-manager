@@ -75,6 +75,7 @@ Target: TBD · emptied 2026-10-02 after the v2.7.0 release. The "Questions and b
 - A clip draft could be saved into the wrong stream when you moved to another stream with the clip editor open; it then showed there as a draft that would not open. Drafts now stay with their own video, and a video file that is missing is reported by name.
 - Dropping a folder on the Converter, Combine or Player brings in the video files inside it, subfolders included; it used to arrive as a single item that then failed. Files of other types are left out, and the drop zone says what it skipped; a pick from the browse dialog goes through the same check.
 - The thumbnail editor no longer rewrites a thumbnail's saved image while one of its image layers cannot be loaded; it used to write a new image without that layer over the good one. It now pauses the image as it does for a missing font, says which layers are affected and where it looked, and keeps saving your layer edits.
+- A clip export's progress now moves as the export does; the percentage and the time remaining used to stand still for a while and then jump. Its row also shows the sizes other conversions show: the output growing beside its name and the estimated final size.
 - A canceled conversion whose partial file is kept no longer takes the name of an existing file; it is kept as a "-partial" sibling instead. With the delete-partials setting on, a canceled re-export no longer deletes the previous finished file.
 
 ## Across the app

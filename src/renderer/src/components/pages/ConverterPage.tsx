@@ -872,14 +872,18 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
     // until 5 percent because a stream's opening minutes are not
     // representative; the final size and ratio once the job is done; and
     // the kept-original note with its countdown.
+    // A clip export's source is the whole recording, of which the clip is a
+    // few minutes, so its share of the source says nothing (it reads "0%")
+    // and is left out (CONV-32).
+    const sourceBytesForShare = job.isClipExport ? undefined : job.inputSize
     const sizeEstimate = (() => {
       if (!isActive || !job.outputBytes || !Number.isFinite(job.progress) || job.progress < 5) return null
       const est = job.outputBytes / (job.progress / 100)
-      const ratio = job.inputSize ? ` (${Math.round((est / job.inputSize) * 100)}% of source)` : ''
+      const ratio = sourceBytesForShare ? ` (${Math.round((est / sourceBytesForShare) * 100)}% of source)` : ''
       return `~${formatBytes(est)}${ratio}`
     })()
     const finalSizeText = isDone && job.outputSize && !job.keptOriginal
-      ? `${formatBytes(job.outputSize)}${job.inputSize ? ` (${Math.round((job.outputSize / job.inputSize) * 100)}% of source)` : ''}`
+      ? `${formatBytes(job.outputSize)}${sourceBytesForShare ? ` (${Math.round((job.outputSize / sourceBytesForShare) * 100)}% of source)` : ''}`
       : null
     const kept = job.keptOriginal
     const keptText = kept ? (() => {

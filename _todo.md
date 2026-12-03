@@ -47,6 +47,7 @@
 43. STR-59
 44. CONV-30
 45. THU-54
+46. CONV-32
 
 ## Next up
 
@@ -478,6 +479,10 @@
 - **CONV-31** [bug] [done] [impact:3]
   Archiving a recording detaches what the stream item had recorded for that video. The archive swap replaces `X.mp4` with `X.mkv`, and the records keyed by the old file name are not carried over: clip drafts (sourceName), exported clips' source link (clipOf), video markers and audio settings. Nothing is deleted; the records stay under a name that no longer exists, so drafts fail to open and markers and audio settings stop showing. Found 2026-11-27 in the library: 5 drafts, 2 clip links, markers on 2 videos and audio settings on 5, from archive runs since 2026-10-16. Rescheduling a stream has the same gap: it re-keys the video list and clipOf for the renamed files, but not drafts, markers or audio settings.
   Built and verified 2026-11-27: the scan hands a record whose video is gone to the one file with the same name and another extension in the same stream (which also repairs libraries archived before this, at their next launch), and rescheduling moves drafts, markers and audio settings with the renamed files (shared/videoRecords, with tests). A record whose only match carries a suffix (an older `_archive-av1` output) is not moved.
+
+- **CONV-32** [bug] [ui] [impact:1]
+  A clip export's row shows "Final size: estimating…" for the whole run and no size beside the output name, while it runs or once it is done. The clip export never reported how much it had written. Its percentage also stood still and then jumped, because it was read from an old line of the encoder's output. Reported 2026-12-03.
+  Built 2026-12-03, awaiting review.
 
 ### Combine
 
