@@ -355,6 +355,28 @@ function collectMissingFonts(layers: ThumbnailLayer[], installed: Set<string>): 
   return [...missing]
 }
 
+/** The files the visible image layers draw from, each once. A hidden layer,
+ *  or one inside a hidden group, paints nothing, so its file does not count. */
+function paintableImageSrcs(layers: ThumbnailLayer[]): string[] {
+  return [...new Set(paintableLayers(layers).filter(l => l.type === 'image' && !!l.src).map(l => l.src!))]
+}
+
+/** Which of these files cannot be loaded as an image: gone, unreadable, or
+ *  not an image. A file that is only slow (a cloud placeholder downloading)
+ *  is waited for and not reported. */
+async function findUnloadableImages(srcs: string[]): Promise<string[]> {
+  const loaded = await Promise.all(srcs.map(src => {
+    const img = new Image()
+    img.src = `file://${src}`
+    return img.decode().then(() => img.naturalWidth > 0, () => false)
+  }))
+  return srcs.filter((_, i) => !loaded[i])
+}
+
+function sameMembers(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every(x => b.includes(x))
+}
+
 // ── Konva node rendering ──────────────────────────────────────────────────────
 
 interface KonvaLayerNodeProps {
@@ -6166,6 +6188,38 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
     () => (fontsLoaded ? collectMissingFonts(layers, installedFontSet) : []),
     [fontsLoaded, layers, installedFontSet],
   )
+  // Files of visible image layers that could not be loaded (THU-54). While
+  // non-empty the autosave withholds the PNG, as it does for a missing font:
+  // rendering now would write the thumbnail without those images over the
+  // last good one. A design stores full paths, so this is every image of
+  // every design after a library is moved (THU-53). Checked each time the
+  // editor is entered and whenever the set of files changes (an image is
+  // added or replaced), and again by every save, which also looks at what
+  // the canvas actually drew. `mode` is in the key because Close session
+  // keeps the layers: reopening the same design must ask again, or a file
+  // that has come back would still be reported as missing.
+  const [missingImages, setMissingImages] = useState<string[]>([])
+  const imageSrcKey = useMemo(() => paintableImageSrcs(layers).sort().join('\n'), [layers])
+  useEffect(() => {
+    if (mode !== 'editor' || !imageSrcKey) { setMissingImages(prev => (prev.length === 0 ? prev : [])); return }
+    let cancelled = false
+    void findUnloadableImages(imageSrcKey.split('\n')).then(failed => {
+      if (!cancelled) setMissingImages(prev => (sameMembers(prev, failed) ? prev : failed))
+    })
+    return () => { cancelled = true }
+  }, [imageSrcKey, mode])
+  const missingImageLayers = useMemo(
+    () => (missingImages.length === 0
+      ? []
+      : paintableLayers(layers).filter(l => l.type === 'image' && !!l.src && missingImages.includes(l.src))),
+    [layers, missingImages],
+  )
+  // The one folder the missing files were expected in, when they share it
+  // (the usual case: the library's own assets folder at its old location).
+  const missingImagesDir = useMemo(() => {
+    const dirs = new Set(missingImageLayers.map(l => l.src!.replace(/[\\/][^\\/]*$/, '')))
+    return dirs.size === 1 ? [...dirs][0] : null
+  }, [missingImageLayers])
 
   // ── Auto-save timer ───────────────────────────────────────────────────────
   const autoSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -6554,6 +6608,26 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
     }))
   }, [])
 
+  // Files of visible image layers whose bitmap is not on the stage. The
+  // last word before a capture (THU-54): a file can pass its own load check
+  // and still be missing from the canvas, because a layer whose first load
+  // failed does not try again when the file comes back.
+  const undrawnImageSrcs = useCallback((ls: ThumbnailLayer[]): string[] => {
+    const stage = stageRef.current
+    if (!stage) return []
+    const undrawn = paintableLayers(ls).filter(l => {
+      if (l.type !== 'image' || !l.src) return false
+      const group = stage.findOne((n: Konva.Node) => n.id() === l.id) as Konva.Container | undefined
+      if (!group || typeof group.find !== 'function') return true
+      const nodes = group.find('Image')
+      return nodes.length === 0 || nodes.some(node => {
+        const im = (node as Konva.Image).image()
+        return !im || (im instanceof HTMLImageElement && (!im.complete || im.naturalWidth === 0))
+      })
+    })
+    return [...new Set(undrawn.map(l => l.src!))]
+  }, [])
+
   // Export the canvas at full 1:1 resolution regardless of current view
   const getCanvasDataUrl = useCallback((): string => {
     const stage = stageRef.current
@@ -6634,10 +6708,24 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
       // Missing font → save the layer JSON only and leave the last good PNG
       // on disk. Rendering now would silently bake a substitute font into
       // the image (the banner in the editor tells the user this is paused).
-      const withholdPng = !forcePng && fontsLoaded && collectMissingFonts(saveLayers, installedFontSet).length > 0
+      let withholdPng = !forcePng && fontsLoaded && collectMissingFonts(saveLayers, installedFontSet).length > 0
       if (!withholdPng) {
         await preloadLayerImages(saveLayers)
-        await waitForStageImages()
+        // Missing image → the same pause (THU-54). A visible image layer
+        // whose file cannot be loaded, or whose bitmap never reached the
+        // stage, would be absent from the render, and that render would
+        // replace the last good PNG. The file check runs first so a design
+        // with missing files does not sit out the stage wait on every save.
+        let blocked = forcePng ? [] : await findUnloadableImages(paintableImageSrcs(saveLayers))
+        if (blocked.length === 0) {
+          await waitForStageImages()
+          if (!forcePng) blocked = undrawnImageSrcs(saveLayers)
+        }
+        if (!forcePng && saveEpochRef.current === epoch) {
+          const found = blocked
+          setMissingImages(prev => (sameMembers(prev, found) ? prev : found))
+        }
+        if (blocked.length > 0) withholdPng = true
       }
       // The stage is shared. If another stream/variant mounted while the
       // image waits ran (up to 5s with a broken asset), its pixels are on
@@ -6684,7 +6772,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
     } finally {
       if (pendingSaveRef.current === run) pendingSaveRef.current = null
     }
-  }, [getCanvasDataUrl, waitForStageImages, preloadLayerImages, currentStream, fontsLoaded, installedFontSet])
+  }, [getCanvasDataUrl, waitForStageImages, preloadLayerImages, undrawnImageSrcs, currentStream, fontsLoaded, installedFontSet])
 
   // Flush everything the autosave owes: turn a pending debounce into an
   // immediate save, then await whatever save is in flight. Session-retiring
@@ -8569,12 +8657,14 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               <Tooltip
                 content={missingFonts.length > 0
                   ? `Export paused — missing font${missingFonts.length > 1 ? 's' : ''}: ${missingFonts.join(', ')}`
-                  : 'Export PNG'}
+                  : missingImageLayers.length > 0
+                    ? `Export paused: ${missingImageLayers.length === 1 ? 'an image' : `${missingImageLayers.length} images`} could not be loaded`
+                    : 'Export PNG'}
                 side="bottom"
               >
                 <button
                   onClick={exportPng}
-                  disabled={missingFonts.length > 0}
+                  disabled={missingFonts.length > 0 || missingImageLayers.length > 0}
                   className="p-1.5 rounded hover:bg-white/10 text-gray-400 hover:text-gray-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   <Download size={14} />
@@ -8636,6 +8726,37 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               </span>
               {currentStream && (
                 <Tooltip content="Write the thumbnail image once with the substitute font. Automatic updates stay paused." side="bottom">
+                  <button
+                    onClick={() => void forcePngExportOnce()}
+                    disabled={forceExporting}
+                    className="shrink-0 flex items-center gap-1.5 px-2 py-1 rounded border border-amber-500/40 text-amber-300 hover:bg-amber-500/15 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-[11px] font-medium"
+                  >
+                    {forceExporting && <Loader2 size={11} className="animate-spin" />}
+                    {forceExporting ? 'Exporting…' : 'Manually export anyway'}
+                  </button>
+                </Tooltip>
+              )}
+            </div>
+          )}
+
+          {/* Missing-image warning (THU-54), the same pause for the same
+              reason: while a visible image layer's file cannot be loaded,
+              the thumbnail image is not rewritten (layer data keeps
+              saving). The folder is named because the usual cause is a
+              library that was moved: its designs still point at the old
+              place (THU-53). */}
+          {missingImageLayers.length > 0 && (
+            <div className="flex items-start gap-2 px-4 py-2 border-b border-amber-500/30 bg-amber-500/10 text-xs text-amber-300 shrink-0">
+              <AlertTriangle size={13} className="shrink-0 mt-0.5" />
+              <span className="flex-1 min-w-0">
+                {missingImageLayers.length === 1
+                  ? <>The image for the layer <span className="font-semibold">{missingImageLayers[0].name}</span> could not be loaded.</>
+                  : <>The images for {missingImageLayers.length} layers could not be loaded.</>}
+                {missingImagesDir && <> Stream Manager looked in <span className="font-semibold break-all">{missingImagesDir}</span>.</>}
+                {' '}Thumbnail image updates are paused so the saved image isn't overwritten without {missingImageLayers.length === 1 ? 'it' : 'them'} (your layer edits are still being saved). Once the {missingImageLayers.length === 1 ? 'file is' : 'files are'} back, close this thumbnail and open it again, or replace or remove the {missingImageLayers.length === 1 ? 'layer' : 'layers'}.
+              </span>
+              {currentStream && (
+                <Tooltip content="Write the thumbnail image once without the missing images. Automatic updates stay paused." side="bottom">
                   <button
                     onClick={() => void forcePngExportOnce()}
                     disabled={forceExporting}

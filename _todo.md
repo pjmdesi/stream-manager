@@ -46,11 +46,13 @@
 42. THU-52
 43. STR-59
 44. CONV-30
+45. THU-54
 
 ## Next up
 
 1. LIVE-5
 2. PLR-39
+3. THU-53
 
 ## Improvement ideas
 
@@ -237,6 +239,11 @@
   Deleting a whole stream always says "This action can be undone from the Recycle Bin.", also when files of the stream are offloaded and may never reach the local Recycle Bin. The file delete in the files grid already warns about this. Reported 2026-11-28 while the website's cloud page was written.
   Built 2026-11-28, awaiting review.
 
+- **STR-65** [bug] [needs-design] [impact:3]
+  The library scan deletes the record of a video that is not on disk, in every stream that still has at least one video on disk (`pruneStaleVideoMapEntries`). The rule is meant for files deleted or renamed outside the app, but a file that is only absent for now is treated the same: a library still being copied or synced to a new location, a drive that is not connected yet. Found 2026-12-02 on a library opened while its move to a new folder was still running: 75 records in 15 streams were removed. Streams, links, drafts, markers and audio settings were untouched.
+  Probing the file again restores what the file itself carries. Lost for good: the link from an exported clip to its source with the clip's editor state, and the converted mark and category of files made before those were stamped into the file. A stream with no video on disk at all keeps its records, but only because the scan skips it.
+  Open: how to tell a deleted file from an absent one. Candidates: keep the record detached, as drafts and markers already are, or remove it only once the file has stayed absent for some time.
+
 ### Player
 
 - **PLR-3** [perf] [maybe]
@@ -403,6 +410,17 @@
 
 - **THU-52** [impact:3]
   When multiple items with the same property options are selected, we should allow the properties panel to show mixed values (maybe by leterally saying "mixed" or "???" in the inputs), and allow the user to set the values on those selected items all at the same time.
+
+- **THU-53** [bug] [impact:2]
+  A thumbnail design stores each image layer as a full path into the library's `_thumbnail-assets` folder. A library that is moved, or opened on another PC under a different path, loses the images of every design made before the move: 94 of 95 designs in the library where this was found (2026-12-02). The image files themselves move with the library, so a stored path that is gone can be resolved against the current library's assets folder, and saved relative to it from then on. Templates with image layers are affected the same way. Until this is fixed, THU-54 keeps such a design from overwriting its saved image.
+
+- **THU-54** [bug] [impact:2]
+  The editor saves a design while an image layer's file cannot be loaded, and writes a new thumbnail image without that layer over the good one. A missing font already pauses the image; a missing image file does not. Found 2026-12-02 on a moved library (THU-53), where every design lost its image files at once.
+  Built 2026-12-02, awaiting review.
+
+- **THU-55** [needs-design] [impact:3]
+  Opening a thumbnail in the editor downloads every offloaded image the Assets panel lists: the stream's own images and, with the Season or Topic/Game option on, those of every related stream. Each tile is drawn straight from the full file, so an image is downloaded just to show its preview, and nothing says a download is running. Seen 2026-12-02 on a library whose files were all offloaded after a move. The Streams page checks first and shows a cloud tile for an offloaded thumbnail.
+  Open: whether the panel should download them. The images the open design uses must be local; the previews may not need to be. If the download stays, the panel should say it is happening; if not, offloaded images could show as cloud tiles that download when used.
 
 ### Converter
 

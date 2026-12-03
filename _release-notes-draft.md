@@ -74,6 +74,7 @@ Target: TBD · emptied 2026-10-02 after the v2.7.0 release. The "Questions and b
 - Archiving a recording, or rescheduling a stream, no longer detaches what the stream had recorded for that video: its clip drafts, markers, per-track mute, solo and volume settings, and the link from exported clips back to their source. Anything an earlier archive detached is re-attached the first time this version opens the library.
 - A clip draft could be saved into the wrong stream when you moved to another stream with the clip editor open; it then showed there as a draft that would not open. Drafts now stay with their own video, and a video file that is missing is reported by name.
 - Dropping a folder on the Converter, Combine or Player brings in the video files inside it, subfolders included; it used to arrive as a single item that then failed. Files of other types are left out, and the drop zone says what it skipped; a pick from the browse dialog goes through the same check.
+- The thumbnail editor no longer rewrites a thumbnail's saved image while one of its image layers cannot be loaded; it used to write a new image without that layer over the good one. It now pauses the image as it does for a missing font, says which layers are affected and where it looked, and keeps saving your layer edits.
 - A canceled conversion whose partial file is kept no longer takes the name of an existing file; it is kept as a "-partial" sibling instead. With the delete-partials setting on, a canceled re-export no longer deletes the previous finished file.
 
 ## Across the app
@@ -93,6 +94,11 @@ Target: TBD · emptied 2026-10-02 after the v2.7.0 release. The "Questions and b
 ## Dump-folder libraries
 
 - The dump-folder layout (every stream's files in one folder, told apart by the date in their names) is being retired. Stream Manager 3.0.0 will open a library only in the folder-per-stream layout; no date is set for that release, and this version keeps opening a dump folder as before. A dump library gets a standing reminder at the top of the Streams page, leading to the one-click conversion that was already in Settings. Setup no longer offers the dump layout as a choice: a folder that uses it is recognized, the retirement is explained, and the conversion is offered as the next step, with undo. It is not required until 3.0.0.
+
+## Known issues
+
+- Let a library finish copying or syncing to a new folder before opening it in Stream Manager. For a stream that has only some of its videos there, the app forgets what it had recorded about the missing ones (their details, and for an exported clip the link back to its source). Streams, YouTube links, clip drafts and markers are not affected. A fix is planned.
+- After a library is moved to a different folder, thumbnails designed in the editor before the move look for their images in the old folder. The saved thumbnail images are not affected, and the editor says so and leaves them as they are. A fix that makes designs follow their library is planned.
 
 ## Questions and bug reports
 
