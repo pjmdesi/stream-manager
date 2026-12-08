@@ -3,31 +3,70 @@ name: Discord release announcement
 on:
   release:
     types: [published]
+  # A manual run for a release that is already published: to send its
+  # announcement again after a failed run, or to try a change to this file
+  # (the release event is the only other way in, and it cannot be rehearsed).
+  # With dry_run on, the message is printed in the log and nothing is posted.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of a published release, such as v2.8.0
+        required: true
+        type: string
+      dry_run:
+        description: Print the message in the log and post nothing
+        type: boolean
+        default: true
 
 jobs:
   announce:
-    if: ${{ !github.event.release.prerelease }}
+    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.release.prerelease }}
     runs-on: ubuntu-latest
-    permissions: {}
+    permissions:
+      # Only the manual run reads anything: the release it was given, by tag.
+      contents: read
     steps:
       - name: Post to Discord
+        # `shell: bash` runs with pipefail, and the message is built before
+        # anything is sent, so a failure in jq stops the step with jq's own
+        # error. The first real run (v2.8.0) lost its message to a jq error
+        # and went on to post an empty one, which Discord refused with a 400.
+        shell: bash
         env:
           WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           ROLE_ID: ${{ vars.DISCORD_SM_ROLE_ID }}
-          TAG: ${{ github.event.release.tag_name }}
-          NAME: ${{ github.event.release.name }}
-          URL: ${{ github.event.release.html_url }}
-          BODY: ${{ github.event.release.body }}
+          EVENT: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          REL_TAG: ${{ github.event.release.tag_name }}
+          REL_NAME: ${{ github.event.release.name }}
+          REL_URL: ${{ github.event.release.html_url }}
+          REL_BODY: ${{ github.event.release.body }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          jq -n \
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            release=$(gh api "repos/$REPO/releases/tags/$INPUT_TAG")
+            TAG=$(jq -r '.tag_name' <<<"$release")
+            NAME=$(jq -r '.name // ""' <<<"$release")
+            URL=$(jq -r '.html_url' <<<"$release")
+            BODY=$(jq -r '.body // ""' <<<"$release")
+          else
+            TAG=$REL_TAG; NAME=$REL_NAME; URL=$REL_URL; BODY=$REL_BODY
+          fi
+
+          # The announcement carries the release notes' opening lines, up to
+          # the first heading. A backslash in a jq string must be doubled:
+          # "\s" is not a valid string escape, "\\s" is the regex \s.
+          payload=$(jq -n \
             --arg role "$ROLE_ID" \
             --arg tag "$TAG" \
             --arg name "$NAME" \
             --arg url "$URL" \
             --arg body "$BODY" \
             '($body | gsub("\r\n"; "\n") | split("\n")) as $lines
-            | ([ $lines | to_entries[] | select(.value | test("^#{1,6}\s")) | .key ] | first // ($lines | length)) as $cut
-            | ($lines[0:$cut] | join("\n") | gsub("^\s+|\s+$"; "")) as $intro
+            | ([ $lines | to_entries[] | select(.value | test("^#{1,6}\\s")) | .key ] | first // ($lines | length)) as $cut
+            | ($lines[0:$cut] | join("\n") | gsub("^\\s+|\\s+$"; "")) as $intro
             | {
                 content: "<@&\($role)> **Stream Manager \($tag)** is out.",
                 allowed_mentions: { parse: [], roles: [$role] },
@@ -43,5 +82,11 @@ jobs:
                         else $intro end)
                     } end)
                 ]
-              }' \
-          | curl -sSf --retry 3 -H "Content-Type: application/json" -d @- "$WEBHOOK"
+              }')
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run, nothing is posted. The message would be:"
+            jq . <<<"$payload"
+            exit 0
+          fi
+          curl -sSf --retry 3 -H "Content-Type: application/json" -d @- "$WEBHOOK" <<<"$payload"
