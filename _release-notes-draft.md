@@ -7,7 +7,7 @@ Target: TBD · emptied 2026-10-02 after the v2.7.0 release. The "Questions and b
 ## Under the hood
 
 - The download is about a third smaller. [Confirm the figure against the CI exe at promotion; 2.7.1 was 226.6 MB.] The packaged app carried ffprobe builds for macOS and Linux and a 32-bit Windows one that could never run; only the one for your machine ships now.
-- Routine dependency update: Electron 44.5.1 and current versions of the build and UI libraries, which clears every known advisory in the packages the app ships except one in the auto-rules file watcher that only a rule pattern you write yourself could trigger. [Re-check at promotion with `npm audit --omit=dev`: on 2026-11-30 it listed three newer moderate advisories in the shipped set, in fast-uri and in glob with its minimatch.]
+- Routine dependency update: Electron 44.5.1 and current versions of the build and UI libraries. An unused dependency was removed. One known advisory remains in the packages the app ships: a moderate one, in a library that comes with the settings store and that the app never runs. [Read from `npm audit --omit=dev` on 2026-12-07.]
 - The portable app now keeps a copy of ffmpeg and ffprobe (about 190 MB) in its own folder under AppData and starts them from there. Started from the temporary folder a portable app unpacks into, every start held the app for most of a second: at launch, in the player and in the converter. The app is ready sooner after launch, and Settings, under Cache, shows the copy's folder and size.
 
 ## Converter

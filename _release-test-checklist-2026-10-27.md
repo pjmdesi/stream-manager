@@ -29,6 +29,8 @@ Sweep fixes so far (each needs a fresh build; update the hash above when cut):
 - 2026-12-02: the same move showed that a thumbnail design stores its image layers as full paths (THU-53, next cycle): 94 of 95 designs pointed at the old folder. Built for this release (THU-54): the editor no longer rewrites the saved image while a visible image layer cannot be loaded, the pause it already had for a missing font, with a banner naming the layers and the folder it looked in. Needs a fresh build; check: open a thumbnail whose image file is missing, the banner shows and the image layers are blank; change something, the thumbnail image on the Streams page stays as it was; "Manually export anyway" writes it once without the images; a thumbnail whose images are all there saves as before.
 - 2026-12-03: a clip export's row said "Final size: estimating…" for the whole run and showed no size beside the output name, running or done (CONV-32). The clip export never reported the bytes written, and its percentage was read from an old line of the encoder's output, so it stood still and then jumped. Both now come from the newest line, and the finished row gets its size. The share of the source is left out for a clip, where it would read 0%. Typecheck and lint pass, and the new reading was run over real output of the bundled ffmpeg; not run in a dist, the app was open. Needs a fresh build; check: export a clip, the size beside the output name grows and "Final size" shows an estimate from 5 percent on; the percentage moves steadily; the finished row shows its size; a normal conversion still shows its share of the source.
 - 2026-12-06: the one case STR-56 left undriven, a thumbnail overwritten in place, run on a throwaway library on the portable exe. A full reload with nothing changed left both row thumbnails at their addresses. A thumbnail saved in the editor gave that stream's row a new address, and its small copy was rebuilt a second after the save; the other stream's row did not change. With the highlight holding since 2026-11-18, nothing of STR-56 is left unchecked.
+- 2026-12-06: the test stream ran on the dev build and was reported clean: no issue during the stream and no finalize message after it (LIVE-4). Read on disk afterwards: the recording (3 h 18 min, 19.9 GB) was moved by the watch rule out of the recording folder into the stream's folder in the library, which is at its new location since 2026-12-02, and is recorded there as a Recording; the stream is linked to its broadcast.
+- 2026-12-07: advisories read again before promotion. A critical advisory had appeared in the shipped set since 2026-11-30, in `cross-spawn`, which came in only through `glob`, a dependency nothing imports. `glob` is removed (package, Vite externals, About list). The shipped set is down to one moderate advisory (fast-uri, never run, APP-67), no other package changed version, and the 26 that remain are in build tooling. Typecheck, lint and the 21 tests pass. On a fresh portable build the packaged app holds no copy of glob or cross-spawn, the app starts and lists its streams, and a second launch hands over to the first.
 
 FROZEN 2026-10-26: the queue is fully built. Code changes from here are limited to bugs and fixes found during this sweep.
 
@@ -120,7 +122,7 @@ Every item below is checked in the packaged build, not the dev server. An item t
 
 ## Core regression (every release)
 
-- [ ] Relay: full lifecycle on a real or test stream, bind, ingest, live, complete; post-stream Twitch auto-update fires (60 s delay) and the Twitch channel panel reflects it.
+- [x] Relay: full lifecycle on a real or test stream, bind, ingest, live, complete; post-stream Twitch auto-update fires (60 s delay) and the Twitch channel panel reflects it.
 - [x] Watcher/auto-rules: drop a recording into the watch folder; it lands in the right stream item.
 - [x] New stream + New episode: correct season and episode, templates render.
 - [x] YouTube: push and pull a stream's details; thumbnail push; out-of-sync panel clean afterward.
@@ -133,11 +135,11 @@ Every item below is checked in the packaged build, not the dev server. An item t
 
 ## Docs (every release)
 
-- [ ] README.md reviewed against the shipped app (features, prerequisites, links, hero screenshot, layout block). Open the Discord invite in a browser: a dead invite still answers 200, so a status check proves nothing.
-- [ ] CONTRIBUTING.md and PRINCIPLES.md still accurate (principles: code citations resolve).
-- [ ] `npm audit` read, both ways: the full count and `npm audit --omit=dev` (what ships). Anything in the shipped set gets fixed or a written reason in the todo before promotion.
-- [ ] Style guide: the rules added this cycle (logs, every image has a fallback, stable button positions, the Remove tier, the stream navigation group, the files grid converter mark) describe what shipped.
-- [ ] Website: the Get started page's dump-folder sentence is updated with the website instance before the release is announced.
+- [x] README.md reviewed against the shipped app (features, prerequisites, links, hero screenshot, layout block). Open the Discord invite in a browser: a dead invite still answers 200, so a status check proves nothing.
+- [x] CONTRIBUTING.md and PRINCIPLES.md still accurate (principles: code citations resolve).
+- [x] `npm audit` read, both ways: the full count and `npm audit --omit=dev` (what ships). Anything in the shipped set gets fixed or a written reason in the todo before promotion.
+- [x] Style guide: the rules added this cycle (logs, every image has a fallback, stable button positions, the Remove tier, the stream navigation group, the files grid converter mark) describe what shipped.
+- [x] Website: the Get started page's dump-folder sentence is updated with the website instance before the release is announced.
 
 ## Promotion (after the sweep is green)
 

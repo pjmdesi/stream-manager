@@ -143,7 +143,6 @@ const THIRD_PARTY_LIBS: { name: string; url: string; role: string }[] = [
   { name: 'chokidar', url: 'https://github.com/paulmillr/chokidar', role: 'File watching for auto-rules and the streams library' },
   { name: 'electron-store', url: 'https://github.com/sindresorhus/electron-store', role: 'Settings storage' },
   { name: 'fluent-ffmpeg', url: 'https://github.com/fluent-ffmpeg/node-fluent-ffmpeg', role: 'ffmpeg command plumbing' },
-  { name: 'glob', url: 'https://github.com/isaacs/node-glob', role: 'File matching' },
   { name: 'micromatch', url: 'https://github.com/micromatch/micromatch', role: 'Glob pattern matching for auto-rules' },
   // image-size's GitHub repo is archived-in-spirit; the README says the
   // project's future home is Codeberg, so link there.
