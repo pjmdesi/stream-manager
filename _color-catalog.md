@@ -147,7 +147,9 @@ These hold color that belongs to the user's content or to someone else's brand.
 
 ## Values outside Tailwind
 
-Each of these needs its own line of attention when the tokens become switchable, since no class change reaches them.
+Each of these needs its own line of attention when the tokens become switchable, since no class change reaches them. The table is the list as scanned.
+
+Since the token step (2026-12-09) these read theme variables: every `assets/index.css` row, `theme.ts` (it takes its values from the theme file), the `PlayerPage.tsx` and `StreamsPage.tsx` rows, and the white in `ui/VideoThumb.tsx`. Still literal: the splash screen, the window background, `#171c2b` in `ui/VideoThumb.tsx`, the gray chevron drawn into `.select-themed`, and every `ThumbnailPage.tsx` row.
 
 | Where | Value | What it is |
 |---|---|---|
@@ -170,7 +172,7 @@ Each of these needs its own line of attention when the tokens become switchable,
 
 ## What this means for themes
 
-1. **The Tailwind config can carry the whole change.** `gray`, `white`, `black` and each hue can be defined there through CSS variables, the same way as `navy` and `accent`, so the classes in the 78 files can follow a theme without being edited. This is the plan for the next step and is not proven yet.
+1. **The Tailwind config carries the whole change.** `gray`, `white` and each hue are defined there through CSS variables, the same way as `navy` and `accent`, so the classes in the 78 files follow a theme without being edited (`black` stays literal). Done in the token step (2026-12-09): the built stylesheet came out the same, rule for rule.
 2. **A theme defines ramps, not single colors.** In use today: `navy` 5 shades, `accent` 10, `gray` 7 (100 to 700), plus white, black and a dozen hues with up to 10 shades each.
 3. **Some classes do more than one job.** `bg-navy-900` is the page and the form field. `text-white` is on-color text, over-media text and strong text. `white/10` is a border and a fill. `text-gray-400` is text and icons. Where a theme needs the jobs to differ, the class has to be split first.
 4. **Dark is assumed in many places.** White overlays for borders and fills (737 uses) disappear on a light background, and the status sets pair light text with dark fills.
@@ -178,12 +180,12 @@ Each of these needs its own line of attention when the tokens become switchable,
 
 ## Mismatches met on the way
 
-Found while reading, left untouched.
+Found while reading. They are handled inside the theme work (APP-14); the state after the token step (2026-12-09) is in brackets.
 
-- The window background in `src/main/index.ts` (`#1a1a2e`) does not match the app background (`#0a0f1a`).
-- The thumbnail editor's checkerboards use values from before the current slate palette.
-- `text-twitch-200` in `PostStreamTwitchModal.tsx` names a shade the config does not define, so the class does nothing.
-- The style guide lists `surface-100` to `surface-400` as the button and input fills. In the code they appear 7 times, on secondary buttons; inputs use `navy-900`.
-- Yellow and amber both carry warnings.
-- The six base colors are written in three files, and the sync dot pulse colors in three places of one file.
-- The `theme` setting in `src/shared/config.ts` is read by nothing.
+- The window background in `src/main/index.ts` (`#1a1a2e`) does not match the app background (`#0a0f1a`). [open]
+- The thumbnail editor's checkerboards use values from before the current slate palette. [open]
+- `text-twitch-200` in `PostStreamTwitchModal.tsx` names a shade the config does not define, so the class does nothing. [open]
+- The style guide listed `surface-100` to `surface-400` as the button and input fills. In the code they sit on secondary buttons only; inputs use `navy-900`. [style guide corrected]
+- Yellow and amber both carry warnings. [open]
+- The six base colors were written in three files, and the sync dot pulse colors in three places of one file. [`index.css` and `theme.ts` now read the theme file, and the pulse colors read theme variables; the splash screen keeps its own copy]
+- The `theme` setting in `src/shared/config.ts` is read by nothing. [open, it becomes the theme picker's setting]

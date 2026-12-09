@@ -4788,7 +4788,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                     const h = videoInfo.height * fit
                     return (
                       <div
-                        className="absolute pointer-events-none border border-white/10 shadow-[0_0_14px_rgba(255,255,255,0.07)]"
+                        className="absolute pointer-events-none border border-white/10 shadow-[0_0_14px_rgb(var(--c-white)/0.07)]"
                         style={{ left: (vcSize.w - w) / 2, top: (vcSize.h - h) / 2, width: w, height: h }}
                       />
                     )
@@ -5435,9 +5435,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                     // and Tailwind's arbitrary-value parser
                                     // chokes on linear-gradient() commas
                                     // when nested in a pseudo-element
-                                    // selector. Fill color is the project's
-                                    // accent-500 (#c9d5e3) — slate light-grey
-                                    // per tailwind.config.js.
+                                    // selector. Fill color is the theme's
+                                    // accent-500.
                                     const draft = volumeInputs[track.index]
                                     const displayed = draft ?? String(pct)
                                     const commit = (raw: string) => {
@@ -5470,7 +5469,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                             window.addEventListener('pointerup', () => el.blur(), { once: true })
                                           }}
                                           style={{
-                                            background: `linear-gradient(to right, #c9d5e3 ${pct}%, rgba(255,255,255,0.1) ${pct}%)`,
+                                            background: `linear-gradient(to right, var(--color-accent) ${pct}%, rgb(var(--c-white) / 0.1) ${pct}%)`,
                                           }}
                                           className="volume-slider-mt w-[100px] h-1 rounded-full cursor-pointer appearance-none"
                                         />
@@ -5761,7 +5760,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                               onMouseDown={e => startSegmentHandleDrag(e, seg.id, 'in')}
                             >
                               <div
-                                className={`absolute inset-y-0 transition-colors ${selectedRegionId === seg.id ? 'bg-blue-300 shadow-[-1px_0_2px_rgba(147,197,253,0.6)]' : 'bg-blue-400 shadow-[-1px_0_2px_rgba(96,165,250,0.6)]'}`}
+                                className={`absolute inset-y-0 transition-colors ${selectedRegionId === seg.id ? 'bg-blue-300 shadow-[-1px_0_2px_rgb(var(--c-blue-300)/0.6)]' : 'bg-blue-400 shadow-[-1px_0_2px_rgb(var(--c-blue-400)/0.6)]'}`}
                                 style={{ left: `${snapDev(inX - 1) - inX + 6}px`, width: `${handleW}px` }}
                               />
                             </div>
@@ -5776,7 +5775,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                               onMouseDown={e => startSegmentHandleDrag(e, seg.id, 'out')}
                             >
                               <div
-                                className={`absolute inset-y-0 transition-colors ${selectedRegionId === seg.id ? 'bg-blue-300 shadow-[1px_0_2px_rgba(147,197,253,0.6)]' : 'bg-blue-400 shadow-[1px_0_2px_rgba(96,165,250,0.6)]'}`}
+                                className={`absolute inset-y-0 transition-colors ${selectedRegionId === seg.id ? 'bg-blue-300 shadow-[1px_0_2px_rgb(var(--c-blue-300)/0.6)]' : 'bg-blue-400 shadow-[1px_0_2px_rgb(var(--c-blue-400)/0.6)]'}`}
                                 style={{ left: `${snapDev(outX - 1) - outX + 6}px`, width: `${handleW}px` }}
                               />
                             </div>

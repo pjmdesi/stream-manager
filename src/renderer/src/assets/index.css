@@ -55,13 +55,16 @@
   font-display: swap;
 }
 
+/* Plain-CSS names for a few theme colors. The --c-* variables they read are
+   the theme's values, written by tailwind.config.js from the theme file
+   (src/renderer/src/themes); nothing here holds a color of its own. */
 :root {
-  --color-bg:           #0a0f1a; /* navy-900 */
-  --color-bg-elevated:  #131825; /* navy-800 */
-  --color-panel:        #1c2333; /* navy-700 */
-  --color-text:         #e2e8f0;
-  --color-accent:       #c9d5e3; /* accent-500 */
-  --color-accent-light: #f1f5fa; /* accent-300 */
+  --color-bg:           rgb(var(--c-navy-900));
+  --color-bg-elevated:  rgb(var(--c-navy-800));
+  --color-panel:        rgb(var(--c-navy-700));
+  --color-text:         rgb(var(--c-base-text));
+  --color-accent:       rgb(var(--c-accent-500));
+  --color-accent-light: rgb(var(--c-accent-300));
 }
 
 * {
@@ -97,11 +100,11 @@ input, textarea, select, .selectable {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.1);
+  background: rgb(var(--c-white) / 0.1);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255,255,255,0.2);
+  background: rgb(var(--c-white) / 0.2);
 }
 /* The corner square where horizontal + vertical scrollbars meet defaults
    to white — invisible chrome everywhere else, a bright dot on our dark
@@ -128,7 +131,7 @@ input[type=range]::-webkit-slider-thumb {
   margin-top: -5px;
 }
 input[type=range]::-webkit-slider-runnable-track {
-  background: rgba(255,255,255,0.1);
+  background: rgb(var(--c-white) / 0.1);
   height: 4px;
   border-radius: 2px;
 }
@@ -146,7 +149,7 @@ input.volume-slider-mt::-webkit-slider-thumb {
   height: 12px;
   border: 2px solid var(--color-accent-light);
   margin-top: -4px;
-  background: #c9d5e3; /* project accent-500 — one notch darker than the border */
+  background: var(--color-accent); /* accent-500, one notch darker than the border */
 }
 input.volume-slider-mt::-webkit-slider-runnable-track {
   background: transparent;
@@ -160,10 +163,10 @@ input.volume-slider-mt::-webkit-slider-runnable-track {
    90% / 30% alpha respectively. Halos use box-shadow so they don't
    participate in layout (no width change, no clipping by content-box). */
 .playhead-line {
-  background: rgba(224, 231, 240, 0.9);
+  background: rgb(var(--c-accent-400) / 0.9);
   box-shadow:
-    1px 0 0 0 rgba(224, 231, 240, 0.3),
-    -1px 0 0 0 rgba(224, 231, 240, 0.3);
+    1px 0 0 0 rgb(var(--c-accent-400) / 0.3),
+    -1px 0 0 0 rgb(var(--c-accent-400) / 0.3);
 }
 
 /* Shared outline-pulse keyframe. Color is controlled per-class via --pulse-color.
@@ -179,11 +182,11 @@ input.volume-slider-mt::-webkit-slider-runnable-track {
   }
 }
 .survivor-pulse {
-  --pulse-color: rgba(250, 204, 21, 0.65);
+  --pulse-color: rgb(var(--c-yellow-400) / 0.65);
   animation: outline-pulse 1.8s linear infinite;
 }
 .save-attention {
-  --pulse-color: rgba(255, 255, 255, 0.45);
+  --pulse-color: rgb(var(--c-white) / 0.45);
   animation: outline-pulse 1.8s linear infinite;
 }
 /* Keyboard-shortcut ring (player transport/speed buttons). The base rule
@@ -197,7 +200,7 @@ input.volume-slider-mt::-webkit-slider-runnable-track {
   transition: outline-color 120ms ease;
 }
 .kbd-ring-on {
-  outline-color: rgba(224, 231, 240, 0.8);
+  outline-color: rgb(var(--c-accent-400) / 0.8);
 }
 
 /* Smaller-ring variant tuned for the 6px direction-aware mismatch dots.
@@ -236,7 +239,7 @@ input[type='time']::-webkit-calendar-picker-indicator {
   border-radius: 4px;
 }
 input[type='time']::-webkit-calendar-picker-indicator:hover {
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: rgb(var(--c-white) / 0.12);
 }
 
 /* TemplateBodyEditor placeholder. Native <input placeholder> doesn't
@@ -246,7 +249,7 @@ input[type='time']::-webkit-calendar-picker-indicator:hover {
    we want to show the placeholder for. */
 .template-body-editor:empty::before {
   content: attr(data-placeholder);
-  color: rgb(107 114 128); /* gray-500 */
+  color: rgb(var(--c-gray-500));
   pointer-events: none;
 }
 
@@ -256,14 +259,14 @@ input[type='time']::-webkit-calendar-picker-indicator:hover {
    (TemplateBodyEditor's selectionchange listener) so inclusion is visible.
    Purple for normal/value chips, red-flavored for inapplicable chips. */
 .template-body-editor [data-token][data-selected] {
-  background-color: rgb(107 33 168); /* real purple-800 — deliberately vivid, NOT the slate accent */
-  border-color: rgb(192 132 252);    /* purple-400 */
-  color: rgb(243 232 255);           /* purple-100 */
+  background-color: rgb(var(--c-purple-800)); /* real purple, deliberately vivid, not the slate accent */
+  border-color: rgb(var(--c-purple-400));
+  color: rgb(var(--c-purple-100));
 }
 .template-body-editor [data-token][data-inapplicable][data-selected] {
-  background-color: rgb(153 27 27); /* red-800 */
-  border-color: rgb(248 113 113);   /* red-400 */
-  color: rgb(254 226 226);          /* red-100 */
+  background-color: rgb(var(--c-red-800));
+  border-color: rgb(var(--c-red-400));
+  color: rgb(var(--c-red-100));
 }
 
 /* Fade-in utility for elements whose CSS opacity transition should fire
@@ -289,11 +292,11 @@ input[type='time']::-webkit-calendar-picker-indicator:hover {
    contrast, so it reads regardless of color perception or display issues) and
    brightens the text. Hovering settles it so the click feels deliberate. */
 .help-attention {
-  --pulse-color: rgba(192, 132, 252, 0.9);
-  color: rgb(229 231 235);
+  --pulse-color: rgb(var(--c-purple-400) / 0.9);
+  color: rgb(var(--c-gray-200));
   animation: outline-pulse 1.8s linear infinite;
 }
 .help-attention:hover {
   animation: none;
-  color: rgb(243 244 246);
+  color: rgb(var(--c-gray-100));
 }

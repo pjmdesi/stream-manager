@@ -30,8 +30,8 @@ export function releaseThumbDecodes(paths: string[]): void {
 export const CHECKER: React.CSSProperties = {
   backgroundColor: '#171c2b',
   backgroundImage:
-    'linear-gradient(45deg, rgba(255,255,255,0.06) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.06) 75%),' +
-    'linear-gradient(45deg, rgba(255,255,255,0.06) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.06) 75%)',
+    'linear-gradient(45deg, rgb(var(--c-white) / 0.06) 25%, transparent 25%, transparent 75%, rgb(var(--c-white) / 0.06) 75%),' +
+    'linear-gradient(45deg, rgb(var(--c-white) / 0.06) 25%, transparent 25%, transparent 75%, rgb(var(--c-white) / 0.06) 75%)',
   backgroundSize: '12px 12px',
   backgroundPosition: '0 0, 6px 6px',
 }

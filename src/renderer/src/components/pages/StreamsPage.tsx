@@ -7946,10 +7946,10 @@ function SidebarDetail({
                   : dir === 'remote' ? 'bg-orange-400'
                   : dir === 'both' ? 'bg-gradient-to-br from-blue-400 to-orange-400'
                   : 'bg-gray-400'
-                const pulseColor = dir === 'local' ? 'rgba(96, 165, 250, 0.7)'
-                  : dir === 'remote' ? 'rgba(251, 146, 60, 0.7)'
-                  : dir === 'both' ? 'rgba(168, 85, 247, 0.7)'
-                  : 'rgba(156, 163, 175, 0.7)'
+                const pulseColor = dir === 'local' ? 'rgb(var(--c-blue-400) / 0.7)'
+                  : dir === 'remote' ? 'rgb(var(--c-orange-400) / 0.7)'
+                  : dir === 'both' ? 'rgb(var(--c-purple-500) / 0.7)'
+                  : 'rgb(var(--c-gray-400) / 0.7)'
                 return (
                   <span
                     className={`inline-block w-1.5 h-1.5 rounded-full mismatch-dot-pulse ${cls} ml-0.5`}
@@ -9674,10 +9674,10 @@ function MetaRow({ label, mergeHint, right, attachRight, highlighted, mismatched
   // surface direction without forcing the user to remember whether
   // they touched that field.
   const dotConfig: Record<NonNullable<typeof mismatched>, { cls: string; pulseColor: string; tip: string }> = {
-    local:   { cls: 'bg-blue-400',     pulseColor: 'rgba(96, 165, 250, 0.7)',  tip: 'You changed this in SM since last sync — push to update YouTube.' },
-    remote:  { cls: 'bg-orange-400',   pulseColor: 'rgba(251, 146, 60, 0.7)',  tip: 'YouTube has a newer value than what SM last sync’d — pull to update SM, or push to overwrite YouTube with your local value.' },
-    both:    { cls: 'bg-gradient-to-br from-blue-400 to-orange-400', pulseColor: 'rgba(168, 85, 247, 0.7)', tip: 'Both SM and YouTube have changed since the last sync — pulling will overwrite your local edits; pushing will overwrite YouTube’s.' },
-    unknown: { cls: 'bg-gray-400',     pulseColor: 'rgba(156, 163, 175, 0.7)', tip: 'Doesn’t match YouTube. Direction unknown — this stream hasn’t been sync’d since the per-field tracker was added.' },
+    local:   { cls: 'bg-blue-400',     pulseColor: 'rgb(var(--c-blue-400) / 0.7)',  tip: 'You changed this in SM since last sync — push to update YouTube.' },
+    remote:  { cls: 'bg-orange-400',   pulseColor: 'rgb(var(--c-orange-400) / 0.7)',  tip: 'YouTube has a newer value than what SM last sync’d — pull to update SM, or push to overwrite YouTube with your local value.' },
+    both:    { cls: 'bg-gradient-to-br from-blue-400 to-orange-400', pulseColor: 'rgb(var(--c-purple-500) / 0.7)', tip: 'Both SM and YouTube have changed since the last sync — pulling will overwrite your local edits; pushing will overwrite YouTube’s.' },
+    unknown: { cls: 'bg-gray-400',     pulseColor: 'rgb(var(--c-gray-400) / 0.7)', tip: 'Doesn’t match YouTube. Direction unknown — this stream hasn’t been sync’d since the per-field tracker was added.' },
   }
   const mismatchDot = mismatched ? (
     <Tooltip content={dotConfig[mismatched].tip} side="top">
@@ -10402,10 +10402,10 @@ function BroadcastTimePrivacyRow({
   // than imported from MetaRow because MetaRow's render shape (label +
   // single child below) doesn't fit a lockup of segments.
   const dotConfig: Record<'local' | 'remote' | 'both' | 'unknown', { cls: string; pulseColor: string; tip: string }> = {
-    local:   { cls: 'bg-blue-400',     pulseColor: 'rgba(96, 165, 250, 0.7)',  tip: 'You changed this in SM since last sync — push to update YouTube.' },
-    remote:  { cls: 'bg-orange-400',   pulseColor: 'rgba(251, 146, 60, 0.7)',  tip: 'YouTube has a newer value than what SM last sync’d — pull to update SM, or push to overwrite YouTube with the SM value.' },
-    both:    { cls: 'bg-gradient-to-br from-blue-400 to-orange-400', pulseColor: 'rgba(168, 85, 247, 0.7)', tip: 'Both SM and YouTube have changed since the last sync — pulling will overwrite your local edits, pushing will overwrite YouTube’s.' },
-    unknown: { cls: 'bg-gray-400',     pulseColor: 'rgba(156, 163, 175, 0.7)', tip: 'Doesn’t match YouTube. Direction unknown — this stream hasn’t been sync’d since the per-field tracking was added.' },
+    local:   { cls: 'bg-blue-400',     pulseColor: 'rgb(var(--c-blue-400) / 0.7)',  tip: 'You changed this in SM since last sync — push to update YouTube.' },
+    remote:  { cls: 'bg-orange-400',   pulseColor: 'rgb(var(--c-orange-400) / 0.7)',  tip: 'YouTube has a newer value than what SM last sync’d — pull to update SM, or push to overwrite YouTube with the SM value.' },
+    both:    { cls: 'bg-gradient-to-br from-blue-400 to-orange-400', pulseColor: 'rgb(var(--c-purple-500) / 0.7)', tip: 'Both SM and YouTube have changed since the last sync — pulling will overwrite your local edits, pushing will overwrite YouTube’s.' },
+    unknown: { cls: 'bg-gray-400',     pulseColor: 'rgb(var(--c-gray-400) / 0.7)', tip: 'Doesn’t match YouTube. Direction unknown — this stream hasn’t been sync’d since the per-field tracking was added.' },
   }
   // The dots sit by the label, one per field that differs, each tooltip
   // naming its field; beside the fields they crowded the lockup.

@@ -1,17 +1,27 @@
-// Mirrors the CSS custom properties defined in src/renderer/src/assets/index.css.
-// Use this where a literal color string is required (e.g. canvas/Konva fills)
-// and CSS var() references aren't supported.
+// Theme colors as literal strings, for places that cannot read a CSS variable
+// (canvas and Konva fills). The values come from the default theme file, the
+// same source tailwind.config.js turns into the --c-* CSS variables, so they
+// are not written twice.
+import slate from './themes/slate.json'
+
+const colors = slate.colors
+
 export const theme = {
-  bg: '#0a0f1a',           // --color-bg / navy-900
-  bgElevated: '#131825',   // --color-bg-elevated / navy-800
-  panel: '#1c2333',        // --color-panel / navy-700
-  text: '#e2e8f0',         // --color-text
-  accent: '#c9d5e3',       // --color-accent / accent-500
-  accentLight: '#f1f5fa',  // --color-accent-light / accent-300
+  bg: colors.navy['900'],
+  bgElevated: colors.navy['800'],
+  panel: colors.navy['700'],
+  text: slate.base.text,
+  accent: colors.accent['500'],
+  accentLight: colors.accent['300'],
 } as const
+
+const withAlpha = (hex: string) => {
+  const n = parseInt(hex.slice(1), 16)
+  return (alpha: number) => `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
+}
 
 // Convenience: rgba helpers from the same palette
 export const rgba = {
-  bg: (alpha: number) => `rgba(10, 15, 26, ${alpha})`,
-  panel: (alpha: number) => `rgba(28, 35, 51, ${alpha})`,
+  bg: withAlpha(colors.navy['900']),
+  panel: withAlpha(colors.navy['700']),
 }

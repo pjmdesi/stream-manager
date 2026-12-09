@@ -26,7 +26,14 @@ When adding UI: reach for a primitive → if it doesn't fit, extend the primitiv
 
 ## Foundations
 
-### Color tokens (`tailwind.config.js`)
+### Color tokens (`src/renderer/src/themes/slate.json`)
+
+**Where colors live (APP-14, 2026-12).** Every themed color is written once, as a hex value, in a theme file. Slate, the default theme, is `src/renderer/src/themes/slate.json`. `tailwind.config.js` turns each value into a CSS variable on `:root` (`--c-navy-900: 10 15 26`) and defines the color classes on top of those variables, so `bg-navy-900`, `text-gray-400`, `border-white/10` and every other color class follow the theme. The values below are Slate's.
+
+- Use color classes wherever a class works.
+- Where a class does not work (plain CSS, an inline style, a bracketed shadow), write `rgb(var(--c-family-shade))` or `rgb(var(--c-family-shade) / 0.5)`. A hex or `rgb()` literal of a themed color does not follow the theme.
+- Canvas and Konva code takes its color strings from `src/renderer/src/theme.ts`, which reads the same theme file.
+- `black`, `transparent` and the brand tokens (`twitch-*`, `claude-*`) are not themed.
 
 `navy-*` is a legacy name for the slate-flavored background grays. `accent-*` is the app's semantic accent (slate-with-extra-blue). Until APP-16 (2026-09) the accent was remapped OVER Tailwind's `purple-*` classes ("the purple hack"); that remap is gone: `purple-*` is Tailwind's real purple again and appears only where actual purple is intended (the true-purple tag color, the merge-field chip selection tint).
 
@@ -36,7 +43,7 @@ When adding UI: reach for a primitive → if it doesn't fit, extend the primitiv
 | `navy-800` `#131825` | elevated background |
 | `navy-700` `#1c2333` | panels, **modal body** |
 | `navy-600` `#283447` / `navy-500` `#34425a` | raised surfaces, borders-as-fills |
-| `surface-100..400` `#2a3447` `#243043` `#1c2538` `#161e2c` | button/input fills (`surface-100` = secondary button bg) |
+| `surface-100..400` `#2a3447` `#243043` `#1c2538` `#161e2c` | secondary button fill (`surface-100`, hover `surface-200`); form fields use `navy-900` |
 | `accent-950/900` `#1b273c` `#30415a` | chip fills (merge-field chips), deep accent backgrounds |
 | `accent-800` `#44566f` | **primary button** bg (hover `accent-700` `#5f7491`) |
 | `accent-600` `#8fa2bc` | accent fill |
@@ -63,7 +70,7 @@ Orange is spoken for and none of its meanings is Claude:
 
 Also in the config: a `wide` breakpoint (1200px) and a `roboto` font family (thumbnail-editor YouTube preview mockups only).
 
-CSS vars in `index.css` (`--color-bg`, `--color-bg-elevated`, `--color-panel`, `--color-text`, `--color-accent`, `--color-accent-light`) mirror a subset for non-Tailwind contexts (sliders, playhead). Keep them in sync with the Tailwind tokens.
+CSS vars in `index.css` (`--color-bg`, `--color-bg-elevated`, `--color-panel`, `--color-text`, `--color-accent`, `--color-accent-light`) are plain-CSS names for six theme colors (the page body, sliders, the playhead). They read the `--c-*` variables, so there is nothing to keep in sync.
 
 ### Typography
 

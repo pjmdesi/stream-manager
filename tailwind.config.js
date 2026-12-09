@@ -1,4 +1,46 @@
 /** @type {import('tailwindcss').Config} */
+const plugin = require('tailwindcss/plugin')
+
+// Themed colors. Every color the app's classes use is written once, as a hex
+// value, in a theme file. Slate is the default theme: its values become CSS
+// variables on :root (`--c-navy-900: 10 15 26`), and the color classes read
+// those variables (`bg-navy-900` is `rgb(var(--c-navy-900) / <alpha>)`), so
+// a theme recolors the app by redefining variables and no class changes.
+//
+// The families in the file:
+// - navy: slate-flavored neutral grays for backgrounds. The name is a legacy
+//   one, kept so the JSX does not need to change site-wide.
+// - surface: fills for secondary buttons.
+// - accent: the app's semantic accent, a slate hue with +5pp HSL saturation
+//   over Tailwind's slate scale. Until APP-16 (2026-09) these values were
+//   remapped over the purple-* family; purple-* is Tailwind's real purple
+//   again and accent-* is the only name for the app's accent.
+// - white, gray and the hues (red, amber, blue, ...): Tailwind's own names
+//   and, in Slate, Tailwind's own values.
+// `black`, `transparent` and the brand colors below are not themed.
+const slate = require('./src/renderer/src/themes/slate.json')
+
+const channels = (hex, where) => {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) throw new Error(`theme color ${where} must be a six-digit hex value, got ${hex}`)
+  const n = parseInt(hex.slice(1), 16)
+  return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`
+}
+
+const themedColors = {}
+const rootVariables = { '--c-base-text': channels(slate.base.text, 'base.text') }
+for (const [family, value] of Object.entries(slate.colors)) {
+  if (typeof value === 'string') {
+    rootVariables[`--c-${family}`] = channels(value, family)
+    themedColors[family] = `rgb(var(--c-${family}) / <alpha-value>)`
+    continue
+  }
+  themedColors[family] = {}
+  for (const [shade, hex] of Object.entries(value)) {
+    rootVariables[`--c-${family}-${shade}`] = channels(hex, `${family}.${shade}`)
+    themedColors[family][shade] = `rgb(var(--c-${family}-${shade}) / <alpha-value>)`
+  }
+}
+
 module.exports = {
   content: [
     './src/renderer/index.html',
@@ -10,33 +52,7 @@ module.exports = {
         wide: '1200px',
       },
       colors: {
-        // Slate-flavored neutral grays for backgrounds. Class names kept (navy-*)
-        // so JSX doesn't need to change site-wide.
-        navy: {
-          900: '#0a0f1a',
-          800: '#131825',
-          700: '#1c2333',
-          600: '#283447',
-          500: '#34425a',
-        },
-        // The app's semantic accent: a slate hue with +5pp HSL saturation over
-        // Tailwind's slate scale. Historically these values were remapped OVER
-        // the purple-* family (the "purple hack", removed 2026-09 by APP-16);
-        // purple-* is Tailwind's real purple again and accent-* is the only
-        // name for the app's accent.
-        accent: {
-          950: '#1b273c',
-          900: '#30415a',
-          800: '#44566f', // primary button bg (hover: 700)
-          700: '#5f7491',
-          600: '#8fa2bc', // accent fill
-          500: '#c9d5e3', // hover / slider thumb (--color-accent)
-          400: '#e0e7f0', // accent text
-          300: '#f1f5fa', // lightest
-          200: '#f7f9fc', // near-white with cool tint — for active/highlighted text
-          100: '#fbfcfe',
-          50:  '#ffffff',
-        },
+        ...themedColors,
         // Twitch brand purple — kept literal so Twitch-related UI doesn't pick up the
         // theme's slate accent and lose its brand cue.
         twitch: {
@@ -54,12 +70,13 @@ module.exports = {
           400: '#e19279',
           300: '#e8ad9a',
         },
-        surface: {
-          100: '#2a3447',
-          200: '#243043',
-          300: '#1c2538',
-          400: '#161e2c',
-        }
+      },
+      // Tailwind's default ring color is blue-500 at 50%. It works that out
+      // from a color it can parse, and a variable is not one (the build fell
+      // back to blue-300), so the default is given here in a form that takes
+      // the opacity as an argument.
+      ringColor: {
+        DEFAULT: ({ opacityValue }) => `rgb(var(--c-blue-500) / ${opacityValue})`,
       },
       fontFamily: {
         sans: ['Recursive', 'system-ui', 'sans-serif'],
@@ -83,5 +100,7 @@ module.exports = {
   },
   plugins: [
     require('@tailwindcss/container-queries'),
+    // The default theme's values, as variables every color class reads.
+    plugin(({ addBase }) => addBase({ ':root': rootVariables })),
   ]
 }
