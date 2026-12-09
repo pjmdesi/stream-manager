@@ -2,55 +2,57 @@
 
 ## Queue
 
-1. APP-68
-2. APP-8
-3. APP-52
-4. INTG-1
-5. APP-31
-6. IDEA-6
-7. APP-20
-8. APP-2
-9. STR-34
-10. SYNC-10
-11. STR-32
-12. APP-38
-13. APP-19
-14. APP-39
-15. STR-36
-16. STR-31
-17. STR-30
-18. STR-11
-19. STR-26
-20. STR-25
-21. PLR-25
-22. THU-38
-23. THU-36
-24. THU-37
-25. THU-39
-26. APP-25
-27. APP-26
-28. APP-34
-29. APP-35
-30. SYNC-7
-31. STR-44
-32. THU-41
-33. STR-48
-34. STR-49
-35. STR-50
-36. APP-58
-37. THU-44
-38. APP-60
-39. CONV-27
-40. CONV-29
-41. THU-48
-42. THU-51
-43. THU-50
-44. THU-49
-45. THU-52
-46. STR-59
-47. CONV-30
-48. THU-54
-49. CONV-32
+1. APP-15
+2. APP-14
+3. APP-68
+4. APP-8
+5. APP-52
+6. INTG-1
+7. APP-31
+8. IDEA-6
+9. APP-20
+10. APP-2
+11. STR-34
+12. SYNC-10
+13. STR-32
+14. APP-38
+15. APP-19
+16. APP-39
+17. STR-36
+18. STR-31
+19. STR-30
+20. STR-11
+21. STR-26
+22. STR-25
+23. PLR-25
+24. THU-38
+25. THU-36
+26. THU-37
+27. THU-39
+28. APP-25
+29. APP-26
+30. APP-34
+31. APP-35
+32. SYNC-7
+33. STR-44
+34. THU-41
+35. STR-48
+36. STR-49
+37. STR-50
+38. APP-58
+39. THU-44
+40. APP-60
+41. CONV-27
+42. CONV-29
+43. THU-48
+44. THU-51
+45. THU-50
+46. THU-49
+47. THU-52
+48. STR-59
+49. CONV-30
+50. THU-54
+51. CONV-32
 
 ## Next up
 
@@ -639,6 +641,7 @@
 
 - **APP-15** [ui]
   Catalog colors across SM. Find and record all uses of color in the app and catalog based on how they are used. Background variants, accents, borders, warnings, text variants. Only need to exclude things that are already UI customization elements such as the tag color picker and various thumbnail editor items. This will be used to build the themes in the APP-14 task.
+  Built 2026-12-09, awaiting review: the catalog is `_color-catalog.md`.
 
 - **APP-14** [blocked:APP-15] [ui] [impact:5]
   Add theme options to SM UI. 4 Options to start with:
@@ -647,6 +650,7 @@
     - Pure Black (OLED)
     - Clown Vomit (stupid/silly theme)
   Eventually, allow users to create their own theme. This would probably be a modal in the settings page which lists all the editable colors in the app. It would need to change them on the fly, have dummy versions of commin elements, and warn against hard-to-read combinations using accessibility standards.
+  Decided 2026-12-09: the four names stand as the names users see, and more themes are to follow. The picker is the first item in the Appearance section of Settings and is not held behind Dev Tools. Colors are chosen in the app: a live editor in Dev Tools changes a token and the app recolors at once, starting from a drafted first pass for each theme. Planned order: the catalog (APP-15), then switchable tokens with Slate looking exactly as it does now, then the editor and the drafts, with Light last (borders and hover tints are white overlays today, which vanish on a light background).
 
 - **APP-19** [impact:2]
   Promote the tag color palette to a shared app-level palette module. constants/tagColors.ts is already the de-facto shared content-color palette (tag chips, audio track colors, waveform fills, and future consumers like player markers and milestone cards), so rename and reshape it as the app's reusable palette (e.g. constants/palette.ts) with the color KEYS byte-stable, since they are persisted in users' tag and track color data. Pure refactor, no visual change. Deliberately NOT part of the theming chain (APP-16/15/14): this palette is user-content color choice, which the APP-15 catalog explicitly excludes. Two coordination notes: the Gray entry's purple-* utility classes will be renamed by APP-16's sweep, so whichever of these lands second touches that file; and when APP-14 themes land, give this palette a quick contrast check on Light and OLED. No blockers either direction: marker or card work landing first simply imports tagColors and this refactor updates the import later.
