@@ -44,7 +44,7 @@ function ComboTagChip({
 }) {
   const [truncated, setTruncated] = useState(false)
   // Callback ref so the observer follows whichever inner span is
-  // currently mounted — see DisplayTagChip in legacyStreamsShared for
+  // currently mounted — see streams/DisplayTagChip.tsx for
   // the long version. useRef + useLayoutEffect would leave the
   // observer bound to the previous detached span across the
   // wrap-toggle remount.
@@ -116,7 +116,7 @@ function ComboTagChip({
         : 'Click to set as active topic / game · Drag to reorder')
     : (truncated ? text : null)
   // inline-block + max-w-full + min-w-0 on the Tooltip wrapper — see
-  // DisplayTagChip in legacyStreamsShared for the long version. Default
+  // streams/DisplayTagChip.tsx for the long version. Default
   // inline-flex wrapper would collapse to chip natural width and break
   // the truncation cascade; min-w-0 overrides the flex-item
   // min-content default so max-w-full actually cascades.
