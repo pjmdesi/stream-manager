@@ -43,8 +43,11 @@ standard connectivity endpoints to work out whether your internet connection is
 down or if YouTube is. This request sends nothing about you, and it only runs
 after a failure.
 
-*Where this lives:* `src/main/services/updateCheck.ts` (6 hour cache TTL,
-honors the `checkForUpdates` setting); `src/main/ipc/net.ts` (the two
+*Where this lives:* `src/main/services/updateCheck.ts` (one request at launch
+and one every six hours while the app stays open, the timer being in
+`src/renderer/src/App.tsx`; the last answer is kept as the fallback when GitHub
+cannot be reached; honors the `checkForUpdates` setting);
+`src/main/ipc/net.ts` (the two
 connectivity probes, reactive only, 30 second result cache; while a connection
 problem is shown the check repeats once a minute until it clears). No analytics
 or telemetry package is a dependency. "On its own" above means without a

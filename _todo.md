@@ -2,52 +2,55 @@
 
 ## Queue
 
-1. IDEA-6
-2. APP-20
-3. APP-2
-4. STR-34
-5. SYNC-10
-6. STR-32
-7. APP-38
-8. APP-19
-9. APP-39
-10. STR-36
-11. STR-31
-12. STR-30
-13. STR-11
-14. STR-26
-15. STR-25
-16. PLR-25
-17. THU-38
-18. THU-36
-19. THU-37
-20. THU-39
-21. INTG-1
-22. APP-25
-23. APP-26
-24. APP-31
-25. APP-34
-26. APP-35
-27. SYNC-7
-28. STR-44
-29. THU-41
-30. STR-48
-31. STR-49
-32. STR-50
-33. APP-58
-34. THU-44
-35. APP-60
-36. CONV-27
-37. CONV-29
-38. THU-48
-39. THU-51
-40. THU-50
-41. THU-49
-42. THU-52
-43. STR-59
-44. CONV-30
-45. THU-54
-46. CONV-32
+1. APP-68
+2. APP-8
+3. APP-52
+4. INTG-1
+5. APP-31
+6. IDEA-6
+7. APP-20
+8. APP-2
+9. STR-34
+10. SYNC-10
+11. STR-32
+12. APP-38
+13. APP-19
+14. APP-39
+15. STR-36
+16. STR-31
+17. STR-30
+18. STR-11
+19. STR-26
+20. STR-25
+21. PLR-25
+22. THU-38
+23. THU-36
+24. THU-37
+25. THU-39
+26. APP-25
+27. APP-26
+28. APP-34
+29. APP-35
+30. SYNC-7
+31. STR-44
+32. THU-41
+33. STR-48
+34. STR-49
+35. STR-50
+36. APP-58
+37. THU-44
+38. APP-60
+39. CONV-27
+40. CONV-29
+41. THU-48
+42. THU-51
+43. THU-50
+44. THU-49
+45. THU-52
+46. STR-59
+47. CONV-30
+48. THU-54
+49. CONV-32
 
 ## Next up
 
@@ -249,6 +252,9 @@
 - **STR-66** [bug] [impact:2]
   A stream that loses its last video without the app seeing it (a delete or move in Explorer) keeps that video's record for good, so its row goes on counting a recording or clip that is not there. The row's counts come from the records, and the scan clears the records of missing files only in streams that still have at least one video on disk; a stream with none is skipped, and nothing else in the app removes the record. Seen 2026-12-02 on a stream with an empty folder that had shown one clip for over a week; a second stream held three such records.
   The other half of STR-65, where the same rule removes too much in a stream that still has some videos. One decision on how the scan treats a missing file should settle both.
+
+- **STR-67** [feature] [needs-design] [impact:3]
+  Planning streams ahead. A stream that is not decided yet has no home of its own today. Seen 2026-11-11: two games were candidates for one date, so the date held two stream items (the second as its `-2` item), and sorting them out afterwards took several reschedules. To discuss before anything is designed: how the app could let a user plan streams, including several candidates for one slot. Filed 2026-12-09.
 
 ### Player
 
@@ -788,6 +794,11 @@
 - **APP-67** [cleanup] [impact:2]
   Advisories left for after 2.8.0, read from `npm audit` on 2026-12-07. In the shipped packages, one moderate: `fast-uri`, reached through electron-store, conf and ajv. conf only builds its ajv validator when a store is given a schema, and the app's store has none, so the code is never run; `npm audit fix` clears it without a breaking change. In build tooling, which never runs on a user's machine, 26 more (undici, vite, zod and others), one of them critical, in `cross-spawn`; `npm audit fix` covers those that need no breaking change. After the fix: typecheck, lint, tests, a `_DEV` dist and the two-launch check.
   Done 2026-12-07, before the release: `glob`, a leftover dependency nothing imported, is removed from the package, the Vite externals and the About list. It had brought `cross-spawn` into the shipped packages, where the critical advisory appeared that week, beside two moderate ones in glob itself.
+
+- **APP-68** [investigate] [impact:3]
+  Windows shows a security warning when a downloaded copy of the app is first opened, and again for every new version, since each update is a fresh download through the browser. The app is unsigned, so the warning on the very first download stays unless the app gets a signing identity. The warning on updates might not have to: if the app fetched and installed its own update (APP-8), the new copy would not arrive through the browser. Investigate what exactly triggers the warning, whether a copy the app downloads itself escapes it, and what an update in place would take for the portable build. Filed 2026-12-09.
+  Findings 2026-12-09. (a) The warning needs two things: the file carries the mark a browser puts on a download, and it is started from Explorer. A file the app downloads with its own code gets no mark (tested on the development machine), so an update the app fetches itself opens without the warning. (b) Smart App Control in Windows 11 is a separate check: where it is on, it judges every unsigned program wherever it came from and can block it outright, with nothing for the user to click past. Only a signature answers that. It can now be switched on for any Windows 11 install. (c) electron-builder's updater does not support the portable build. That leaves an updater of our own for the portable exe (download beside the running exe, check it against the SHA-256 GitHub publishes for the file, swap, restart), or a move to an installed app with the stock updater (APP-8), which would also end the unpacking at every start (APP-52) and the firewall prompt per build (APP-31) but gives up "no installer", which the README and the website promise. (d) The first download keeps its warning under every signing option except the Microsoft Store: a new certificate, paid or free, still warns until it has a reputation.
+  Open: portable with an updater of our own, or an installed app; what the exe is called, since its name carries the version today; and one test still to run, swapping a running copy of the portable exe for a new one in the same folder.
 
 ### Onboarding & Setup
 
