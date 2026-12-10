@@ -18,7 +18,14 @@ const plugin = require('tailwindcss/plugin')
 // - white, gray and the hues (red, amber, blue, ...): Tailwind's own names
 //   and, in Slate, Tailwind's own values.
 // `black`, `transparent` and the brand colors below are not themed.
+//
+// Any other theme lists only the colors it changes. Its values are written
+// under :root[data-theme="<id>"], which the app sets on <html> (see
+// src/renderer/src/themes/index.ts, which lists the same files).
 const slate = require('./src/renderer/src/themes/slate.json')
+const otherThemes = [
+  require('./src/renderer/src/themes/black.json'),
+]
 
 const channels = (hex, where) => {
   if (!/^#[0-9a-f]{6}$/i.test(hex)) throw new Error(`theme color ${where} must be a six-digit hex value, got ${hex}`)
@@ -26,19 +33,37 @@ const channels = (hex, where) => {
   return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`
 }
 
+// A theme file's colors as CSS variables.
+const variablesOf = theme => {
+  const vars = {}
+  if (theme.base?.text) vars['--c-base-text'] = channels(theme.base.text, `${theme.id} base.text`)
+  for (const [family, value] of Object.entries(theme.colors ?? {})) {
+    if (typeof value === 'string') { vars[`--c-${family}`] = channels(value, `${theme.id} ${family}`); continue }
+    for (const [shade, hex] of Object.entries(value)) vars[`--c-${family}-${shade}`] = channels(hex, `${theme.id} ${family}.${shade}`)
+  }
+  return vars
+}
+
+const rootVariables = variablesOf(slate)
 const themedColors = {}
-const rootVariables = { '--c-base-text': channels(slate.base.text, 'base.text') }
 for (const [family, value] of Object.entries(slate.colors)) {
   if (typeof value === 'string') {
-    rootVariables[`--c-${family}`] = channels(value, family)
     themedColors[family] = `rgb(var(--c-${family}) / <alpha-value>)`
     continue
   }
   themedColors[family] = {}
-  for (const [shade, hex] of Object.entries(value)) {
-    rootVariables[`--c-${family}-${shade}`] = channels(hex, `${family}.${shade}`)
-    themedColors[family][shade] = `rgb(var(--c-${family}-${shade}) / <alpha-value>)`
+  for (const shade of Object.keys(value)) themedColors[family][shade] = `rgb(var(--c-${family}-${shade}) / <alpha-value>)`
+}
+
+// Every other theme may only change colors Slate defines, so a typo in a
+// theme file stops the build.
+const themeRules = { ':root': rootVariables }
+for (const theme of otherThemes) {
+  const vars = variablesOf(theme)
+  for (const name of Object.keys(vars)) {
+    if (!(name in rootVariables)) throw new Error(`theme ${theme.id} sets ${name}, which the default theme does not define`)
   }
+  themeRules[`:root[data-theme="${theme.id}"]`] = vars
 }
 
 module.exports = {
@@ -100,7 +125,7 @@ module.exports = {
   },
   plugins: [
     require('@tailwindcss/container-queries'),
-    // The default theme's values, as variables every color class reads.
-    plugin(({ addBase }) => addBase({ ':root': rootVariables })),
+    // The themes' values, as variables every color class reads.
+    plugin(({ addBase }) => addBase(themeRules)),
   ]
 }

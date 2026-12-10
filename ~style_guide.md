@@ -34,6 +34,7 @@ When adding UI: reach for a primitive → if it doesn't fit, extend the primitiv
 - Where a class does not work (plain CSS, an inline style, a bracketed shadow), write `rgb(var(--c-family-shade))` or `rgb(var(--c-family-shade) / 0.5)`. A hex or `rgb()` literal of a themed color does not follow the theme.
 - Canvas and Konva code takes its color strings from `src/renderer/src/theme.ts`, which reads the same theme file.
 - `black`, `transparent` and the brand tokens (`twitch-*`, `claude-*`) are not themed.
+- Any other theme is a file in the same folder that lists only the colors it changes (`black.json` is Pure Black). Its values land under `:root[data-theme="<id>"]`, and the app sets `data-theme` on `<html>` from the `theme` setting. A new theme is a new file plus one line each in `src/renderer/src/themes/index.ts` and `tailwind.config.js`; a color Slate does not define stops the build.
 
 `navy-*` is a legacy name for the slate-flavored background grays. `accent-*` is the app's semantic accent (slate-with-extra-blue). Until APP-16 (2026-09) the accent was remapped OVER Tailwind's `purple-*` classes ("the purple hack"); that remap is gone: `purple-*` is Tailwind's real purple again and appears only where actual purple is intended (the true-purple tag color, the merge-field chip selection tint).
 

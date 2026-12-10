@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react'
 import { FolderOpen, Save, ChevronDown, AlertTriangle, Trash2, AlertCircle, Bot, FolderTree, User, HardDrive, Radio, Film, Zap, Palette, MonitorCog, Shuffle, FlaskConical, ArrowRight } from 'lucide-react'
 import { Youtube, Twitch, Claude } from '../ui/BrandIcons'
 import { useStore } from '../../hooks/useStore'
+import { THEMES, applyTheme, resolveThemeId } from '../../themes'
 import { formatBytes } from '../../lib/formatBytes'
 import { useOnlineStatus } from '../../hooks/useOnlineStatus'
 import { Button } from '../ui/Button'
@@ -289,6 +290,17 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
   }
 
   const isDirty = JSON.stringify(local) !== JSON.stringify(config)
+
+  // Theme preview (APP-14): the window follows the draft's theme, so a choice
+  // shows before it is saved. The cleanup puts the stored theme back; it is
+  // what ends the preview when the page is left with the draft discarded,
+  // because the page unmounts before a reset draft could run the effect.
+  const storedThemeRef = useRef(config.theme)
+  storedThemeRef.current = config.theme
+  useEffect(() => {
+    applyTheme(local.theme)
+    return () => applyTheme(storedThemeRef.current)
+  }, [local.theme])
 
   // Bubble the dirty state up so App can intercept nav clicks. Single
   // signal (boolean) — App doesn't need the local diff itself.
@@ -754,6 +766,29 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
 
         {/* Appearance */}
         <Section id="appearance" icon={<Palette size={14} />} title="Appearance" registerRef={registerSection}>
+          <div className="flex flex-col gap-1.5">
+            <div>
+              <div className="text-sm font-medium text-gray-200">Theme {dirtyDot('theme')}</div>
+              <div className="text-xs text-gray-400">The colors of the whole app. A choice shows right away as a preview; Save keeps it.</div>
+            </div>
+            <div className="flex bg-navy-800 border border-white/10 rounded-lg overflow-hidden w-fit">
+              {THEMES.map(theme => {
+                const selected = resolveThemeId(local.theme) === theme.id
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    onClick={() => set('theme', theme.id)}
+                    className={`px-4 py-1.5 text-sm transition-colors ${
+                      selected ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'
+                    }`}
+                  >
+                    {theme.name}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
           <Checkbox
             checked={!!local.disableAnimations}
             onChange={v => set('disableAnimations', v)}

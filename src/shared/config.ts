@@ -13,7 +13,10 @@ export type StreamMode = 'folder-per-stream' | 'dump-folder' | ''
 export interface AppConfig {
   /** Pre-fills the watch folder when a new auto-rule is added. */
   defaultWatchDir: string
-  theme: 'dark' | 'light'
+  /** The id of the app's theme (`src/renderer/src/themes`). A value that
+   *  names no theme, such as the 'dark' older versions stored, reads as the
+   *  default theme. */
+  theme: string
   autoStartWatcher: boolean
   streamerName: string
   streamsDir: string
@@ -166,7 +169,7 @@ export interface AppConfig {
  *  Videos folder once main overlays it. */
 export const CONFIG_DEFAULTS: AppConfig = {
   defaultWatchDir: '',
-  theme: 'dark',
+  theme: 'slate',
   autoStartWatcher: false,
   streamerName: '',
   streamsDir: '',

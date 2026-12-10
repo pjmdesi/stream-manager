@@ -27,6 +27,7 @@ import { CloudOpsModal } from './components/CloudOpsModal'
 import { CloudOpsWidget } from './components/CloudOpsWidget'
 import { StreamRelayWidget } from './components/StreamRelayWidget'
 import { useStore } from './hooks/useStore'
+import { applyTheme } from './themes'
 import { useAnimationConfig } from './hooks/useAnimationConfig'
 import { OnboardingModal } from './components/OnboardingModal'
 import { DumpConvertModal } from './components/DumpRetirement'
@@ -882,6 +883,9 @@ function AppInner() {
   // launchGroup calls (each repeat opened another browser tab per URL item).
   const launchHotkeyBusyRef = useRef(false)
   const { config, loading, updateConfig, refreshConfig } = useStore()
+  // The stored theme, applied to the whole window (APP-14). Settings applies
+  // its unsaved choice the same way while that choice is open as a preview.
+  useEffect(() => { applyTheme(config.theme) }, [config.theme])
   // UI zoom overlay state (APP-12): the strip positions flashed
   // center-screen on a zoom change. Holds ~1.2s, then fades out (fade
   // skipped when animations are disabled). Re-zooming mid-fade snaps back

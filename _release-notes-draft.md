@@ -4,6 +4,10 @@
 
 Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and bug reports" section at the bottom is standing copy: it stays through every emptying and closes every release.
 
+## Themes
+
+- Settings has a theme picker at the top of Appearance. The first new theme is Pure Black, for OLED screens. (In progress: its colors are a first draft and more themes follow; at startup the splash still shows the default colors.)
+
 ## Questions and bug reports
 
 - Ask in the Discord server at https://discord.gg/MMjuHe6ZM2, or open an issue at https://github.com/pjmdesi/stream-manager/issues. A bug report is most useful with the Stream Manager version, your Windows version, and the steps that led to it.
