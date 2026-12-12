@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import ReactDOM from 'react-dom'
-import { Palette, X, RotateCcw, Copy, Check, ChevronRight } from 'lucide-react'
+import { Palette, X, RotateCcw, Copy, Check, ChevronRight, LayoutGrid } from 'lucide-react'
 import { useStore } from '../hooks/useStore'
+import { useIsDevBuild } from '../hooks/useIsDevBuild'
 import { THEMES, resolveThemeId } from '../themes'
 import {
   EDITOR_TOKENS, TOKEN_USES, type ThemeToken, type Draft, tokenTitle, tokenValue, setToken, resetToken, resetDraft, useDraft, draftSize,
@@ -141,8 +142,14 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
   )
 }
 
-export function ThemeEditorPanel() {
+export function ThemeEditorPanel({ onOpenElements }: {
+  /** Goes to the Elements page, where every color can be seen in use. */
+  onOpenElements: () => void
+}) {
   const open = useThemeEditorOpen()
+  // The color ramps are the raw values under the named colors. They are for
+  // development; a release build shows the named colors only.
+  const isDev = useIsDevBuild()
   const { config, updateConfig } = useStore()
   const themeId = resolveThemeId(config.theme)
   const draft = useDraft(themeId)
@@ -198,7 +205,7 @@ export function ThemeEditorPanel() {
         onPointerUp={onHeaderUp}
         className="flex items-center gap-2 pl-3 pr-1.5 py-1.5 border-b border-white/10 cursor-move select-none"
       >
-        <Palette size={14} className="text-yellow-600 shrink-0" />
+        <Palette size={14} className="text-white shrink-0" />
         <span className="text-sm font-semibold">Theme editor</span>
         <select
           value={themeId}
@@ -208,6 +215,16 @@ export function ThemeEditorPanel() {
         >
           {THEMES.map(t => <option key={t.id} value={t.id} className="bg-field">{t.name}</option>)}
         </select>
+        <Tooltip content="Go to the Elements page" side="bottom">
+          <button
+            type="button"
+            onClick={onOpenElements}
+            aria-label="Go to the Elements page"
+            className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors"
+          >
+            <LayoutGrid size={14} />
+          </button>
+        </Tooltip>
         <Tooltip content="Close. The draft stays applied." side="bottom">
           <button
             type="button"
@@ -229,6 +246,7 @@ export function ThemeEditorPanel() {
           <h3 className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 pb-1">Text</h3>
           {TEXT.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
         </section>
+        {isDev && (
         <section className="flex flex-col gap-0.5">
           <button
             type="button"
@@ -241,6 +259,7 @@ export function ThemeEditorPanel() {
           </button>
           {rampsOpen && FAMILIES.map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
         </section>
+        )}
       </div>
 
       <div className="flex items-center gap-2 px-3 py-2 border-t border-white/10">

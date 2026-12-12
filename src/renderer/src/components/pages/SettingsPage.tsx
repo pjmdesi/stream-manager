@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react'
 import { FolderOpen, Save, ChevronDown, AlertTriangle, Trash2, AlertCircle, Bot, FolderTree, User, HardDrive, Radio, Film, Zap, Palette, MonitorCog, Shuffle, FlaskConical, ArrowRight } from 'lucide-react'
 import { Youtube, Twitch, Claude } from '../ui/BrandIcons'
 import { useStore } from '../../hooks/useStore'
+import { useIsDevBuild } from '../../hooks/useIsDevBuild'
 import { THEMES, applyTheme, resolveThemeId } from '../../themes'
 import { setThemeEditorOpen } from '../../themes/editor'
 import { formatBytes } from '../../lib/formatBytes'
@@ -341,15 +342,8 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
   }
 
   // ── Jump-nav ───────────────────────────────────────────────────────────
-  // Dev Tools show on the dev server and in a packaged _DEV build alike
-  // (APP-55): the branch badge's source, a branch other than master, is
-  // what tells a _DEV build apart, since import.meta.env.DEV is false in
-  // any packaged build.
-  const [onDevBranch, setOnDevBranch] = useState(false)
-  useEffect(() => {
-    window.api.getGitBranch?.().then(b => setOnDevBranch(!!b && b !== 'master')).catch(() => {})
-  }, [])
-  const isDev = import.meta.env.DEV || onDevBranch
+  // Dev Tools show on the dev server and in a packaged _DEV build alike (APP-55).
+  const isDev = useIsDevBuild()
   const [resetOnboardingError, setResetOnboardingError] = useState<string | null>(null)
   const aiConnected = !!(config.claudeApiKey ?? '').trim()
   const sections = SETTINGS_SECTIONS.filter(s => (!s.dev || isDev) && (s.id !== 'ai' || aiConnected))

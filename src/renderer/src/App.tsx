@@ -1772,7 +1772,7 @@ function AppInner() {
       <HelpModal isOpen={helpOpen} onClose={() => { setHelpOpen(false); setHelpTarget(null) }} openTo={helpTarget} />
 
       {/* Dev Tools: renders nothing until it is opened from Settings. */}
-      <ThemeEditorPanel />
+      <ThemeEditorPanel onOpenElements={() => setPage('elements')} />
 
       <Modal
         isOpen={secondInstanceOpen}
