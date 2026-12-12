@@ -7,7 +7,7 @@
 // It ends when it is reset, or when its values are copied into the theme's
 // file (the editor's Copy button gives that file's text).
 import { useSyncExternalStore } from 'react'
-import { generateRamp, isRampHandles, type RampHandles } from '../../../shared/themeRamp'
+import { generateRamp, isRampHandles, tagRamp, type RampHandles } from '../../../shared/themeRamp'
 import { SLATE, THEME_FILES, type SurfaceValue, type ThemeFile } from './files'
 
 export interface ThemeToken {
@@ -18,14 +18,17 @@ export interface ThemeToken {
   /** Set on a ramp's three colors (lightest, middle, darkest): the family
    *  whose shades they produce. */
   ramp?: string
+  /** Set on a tag color, with `ramp`: the family's shades are worked out
+   *  from this one color (tagRamp), where a color ramp takes three. */
+  single?: boolean
   /** CSS variable that holds the opacity; surfaces only. */
   alphaVar?: string
-  /** 'surfaces', 'lines', 'tints', 'text', or a color family's name
-   *  (`tag-<name>` for a color of the tag palette). */
+  /** 'surfaces', 'lines', 'tints', 'text', 'tags' (a color of the tag
+   *  palette), or a color family's name. */
   group: string
   label: string
   /** Where the value sits in a theme file. */
-  path: ['base', string] | ['surfaces', string] | ['colors', string] | ['colors', string, string] | ['tags', string, string]
+  path: ['base', string] | ['surfaces', string] | ['colors', string] | ['colors', string, string] | ['tags', string]
 }
 
 export interface TokenValue {
@@ -51,12 +54,10 @@ export const TOKENS: ThemeToken[] = (() => {
     const ramp = isRampHandles(value) ? family : undefined
     for (const key of Object.keys(value)) out.push({ varName: `--c-${family}-${key}`, group: family, label: key, path: ['colors', family, key], ...(ramp ? { ramp } : {}) })
   }
-  // The tag palette is a section of its own in the theme file. Its colors
-  // are families like the others, under the names `tag-<name>`.
-  for (const [name, value] of Object.entries(SLATE.tags ?? {})) {
-    const family = `tag-${name}`
-    const ramp = isRampHandles(value) ? family : undefined
-    for (const key of Object.keys(value)) out.push({ varName: `--c-${family}-${key}`, group: family, label: key, path: ['tags', name, key], ...(ramp ? { ramp } : {}) })
+  // The tag palette is a section of its own in the theme file: one color
+  // per tag color, from which the shades of `tag-<name>` are worked out.
+  for (const name of Object.keys(SLATE.tags ?? {})) {
+    out.push({ varName: `--c-tag-${name}`, ramp: `tag-${name}`, single: true, group: 'tags', label: name, path: ['tags', name] })
   }
   return out
 })()
@@ -107,7 +108,7 @@ function fileValue(file: ThemeFile, token: ThemeToken): TokenValue | undefined {
     if (v === undefined) return undefined
     return typeof v === 'string' ? { hex: v, alpha: 1 } : { hex: v.color, alpha: v.alpha }
   }
-  if (section === 'tags') { const hex = file.tags?.[a]?.[b]; return hex ? { hex, alpha: 1 } : undefined }
+  if (section === 'tags') { const hex = file.tags?.[a]; return hex ? { hex, alpha: 1 } : undefined }
   const family = file.colors?.[a]
   if (family === undefined) return undefined
   if (typeof family === 'string') return b === undefined ? { hex: family, alpha: 1 } : undefined
@@ -264,8 +265,11 @@ export function rampHandles(themeId: string, family: string, draft: Draft = getD
   return { from: of('from'), mid: of('mid'), to: of('to') }
 }
 
-/** The eleven shades a ramp has right now, draft included. */
+/** The eleven shades a ramp has right now, draft included: from its three
+ *  colors, or for a tag color from its one. */
 export function rampShades(themeId: string, family: string, draft: Draft = getDraft(themeId)): Record<string, string> {
+  const single = TOKENS.find(t => t.single && t.ramp === family)
+  if (single) return tagRamp(tokenValue(themeId, single, draft).hex)
   return generateRamp(rampHandles(themeId, family, draft))
 }
 
@@ -309,7 +313,7 @@ export function exportThemeFile(themeId: string): string {
     const [section, a, b] = token.path
     if (section === 'base') out.base = { ...out.base, text: v.hex }
     else if (section === 'surfaces') (out.surfaces ??= {})[a] = v.alpha === 1 ? v.hex : { color: v.hex, alpha: v.alpha }
-    else if (section === 'tags') { const tags = (out.tags ??= {}); tags[a] = { ...tags[a], [b]: v.hex } }
+    else if (section === 'tags') (out.tags ??= {})[a] = v.hex
     else if (b === undefined) (out.colors ??= {})[a] = v.hex
     else {
       const colors = (out.colors ??= {})

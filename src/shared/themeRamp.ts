@@ -16,6 +16,10 @@
 // tailwind.config.js uses this at build time and the theme editor uses it
 // while a color is being changed, so both always agree.
 //
+// A tag color is built from ONE color (tagRamp, at the end of this file):
+// its middle shade. Its lightest and darkest shade are worked out from that
+// one, so a tag can never be given a ramp that swings between colors.
+//
 // The gray ramp is not built this way. It is the text ramp, its steps are
 // uneven on purpose, and a theme lists its shades one by one.
 
@@ -131,4 +135,27 @@ export function generateRamp(handles: RampHandles): Record<string, string> {
     ])
   })
   return out
+}
+
+// Where a tag color's two ends sit: the lightness of each, and how much of
+// the middle color's colorfulness each keeps. Both ends keep its hue. Fitted
+// 2026-12-12 to the eleven hue ramps the tag palette used until then: the
+// shades the palette draws with land within about one visible step of where
+// they were, on average.
+const TAG_LIGHTEST = { lightness: 0.98, chroma: 0.04 }
+const TAG_DARKEST = { lightness: 0.28, chroma: 0.5 }
+
+/** The eleven shades of a tag color, from the one color a theme gives it.
+ *  That color is shade 500, the one a color picker shows. A color lighter
+ *  than the usual lightest shade, or darker than the usual darkest, has
+ *  nowhere further to go on that side, so those shades stay at the color's
+ *  own lightness (a white tag has no lighter shades, a black one no darker). */
+export function tagRamp(color: string): Record<string, string> {
+  if (!HEX.test(color)) throw new Error(`a tag color must be a six-digit hex value, got ${color}`)
+  const [L, C, h] = toLch(color)
+  return generateRamp({
+    from: toHex([Math.max(TAG_LIGHTEST.lightness, L), C * TAG_LIGHTEST.chroma, h]),
+    mid: color,
+    to: toHex([Math.min(TAG_DARKEST.lightness, L), C * TAG_DARKEST.chroma, h]),
+  })
 }

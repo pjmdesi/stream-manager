@@ -14,9 +14,10 @@ export interface ThemeFile {
   surfaces?: Record<string, SurfaceValue>
   /** A family is a list of shades, or three colors a ramp is built from. */
   colors?: Record<string, string | Record<string, string>>
-  /** The tag palette: one family per tag color, apart from `colors` so that
-   *  changing a color ramp does not recolor every tag. Used as `tag-<name>`. */
-  tags?: Record<string, Record<string, string>>
+  /** The tag palette: one color per tag color, apart from `colors` so that
+   *  changing a color ramp does not recolor every tag. A tag's shades are
+   *  worked out from its one color and used as `tag-<name>-<shade>`. */
+  tags?: Record<string, string>
 }
 
 export const SLATE: ThemeFile = slate

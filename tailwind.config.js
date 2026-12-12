@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 const plugin = require('tailwindcss/plugin')
-const { generateRamp, isRampHandles } = require('./src/shared/themeRamp.ts')
+const { generateRamp, isRampHandles, tagRamp } = require('./src/shared/themeRamp.ts')
 
 // Themed colors. Every color the app's classes use is written once, as a hex
 // value, in a theme file. Slate is the default theme: its values become CSS
@@ -47,18 +47,22 @@ const channels = (hex, where) => {
 //   are worked out (src/shared/themeRamp.ts). Every color ramp is this kind.
 // Another theme that changes a three-color ramp gives the colors it changes;
 // the rest come from Slate.
-// The tag palette has a section of its own in the theme file, `tags`, so
-// that changing a color ramp does not recolor every tag. Its entries are
-// families like the others, under the names `tag-<name>`.
-const familiesOf = theme => {
-  for (const family of Object.keys(theme.colors ?? {})) {
-    if (family.startsWith('tag-')) throw new Error(`theme ${theme.id}: ${family} belongs in the tags section`)
+// The tag palette has a section of its own in the theme file, `tags`: one
+// color per tag color. A tag's shades are worked out from that one color
+// (tagRamp), so changing a color ramp does not recolor every tag and a tag
+// can never be given a ramp that swings between colors. The classes read
+// `tag-<name>-<shade>`.
+const tagVariables = theme => {
+  const vars = {}
+  for (const [name, color] of Object.entries(theme.tags ?? {})) {
+    if (typeof color !== 'string') throw new Error(`theme ${theme.id}: tag color ${name} is one hex value`)
+    for (const [shade, hex] of Object.entries(tagRamp(color))) vars[`--c-tag-${name}-${shade}`] = channels(hex, `${theme.id} tags.${name}`)
   }
-  return { ...(theme.colors ?? {}), ...Object.fromEntries(Object.entries(theme.tags ?? {}).map(([name, value]) => [`tag-${name}`, value])) }
+  return vars
 }
 
 const shadesOf = (theme, family, value) => {
-  const base = familiesOf(slate)[family]
+  const base = slate.colors[family]
   if (!isRampHandles(base)) return value
   for (const key of Object.keys(value)) {
     if (!['from', 'mid', 'to'].includes(key)) throw new Error(`theme ${theme.id}: ${family} is built from three colors (from, mid, to); ${key} is not one of them`)
@@ -77,22 +81,27 @@ const variablesOf = theme => {
     vars[`--c-${name}`] = channels(color, `${theme.id} surfaces.${name}`)
     vars[`--c-${name}-a`] = String(alpha)
   }
-  for (const [family, value] of Object.entries(familiesOf(theme))) {
+  for (const [family, value] of Object.entries(theme.colors ?? {})) {
+    if (family.startsWith('tag-')) throw new Error(`theme ${theme.id}: ${family} belongs in the tags section`)
     if (typeof value === 'string') { vars[`--c-${family}`] = channels(value, `${theme.id} ${family}`); continue }
     for (const [shade, hex] of Object.entries(shadesOf(theme, family, value))) vars[`--c-${family}-${shade}`] = channels(hex, `${theme.id} ${family}.${shade}`)
   }
-  return vars
+  return { ...vars, ...tagVariables(theme) }
 }
 
 const rootVariables = variablesOf(slate)
 const themedColors = {}
-for (const [family, value] of Object.entries(familiesOf(slate))) {
+for (const [family, value] of Object.entries(slate.colors)) {
   if (typeof value === 'string') {
     themedColors[family] = `rgb(var(--c-${family}) / <alpha-value>)`
     continue
   }
   themedColors[family] = {}
   for (const shade of Object.keys(shadesOf(slate, family, value))) themedColors[family][shade] = `rgb(var(--c-${family}-${shade}) / <alpha-value>)`
+}
+for (const [name, color] of Object.entries(slate.tags ?? {})) {
+  themedColors[`tag-${name}`] = {}
+  for (const shade of Object.keys(tagRamp(color))) themedColors[`tag-${name}`][shade] = `rgb(var(--c-tag-${name}-${shade}) / <alpha-value>)`
 }
 for (const name of Object.keys(slate.surfaces)) {
   if (name in themedColors) throw new Error(`surface ${name} has the name of a color family`)

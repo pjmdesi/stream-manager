@@ -33,15 +33,13 @@ const TEXT = EDITOR_TOKENS.filter(t => t.group === 'text').sort((a, b) => Number
 // Ramps in the theme file's order, one group per family.
 const FAMILIES: { name: string; tokens: ThemeToken[] }[] = []
 for (const t of EDITOR_TOKENS) {
-  if (t.group === 'surfaces' || t.group === 'lines' || t.group === 'tints' || t.group === 'text') continue
+  if (t.group === 'surfaces' || t.group === 'lines' || t.group === 'tints' || t.group === 'text' || t.group === 'tags') continue
   const last = FAMILIES[FAMILIES.length - 1]
   if (last && last.name === t.group) last.tokens.push(t)
   else FAMILIES.push({ name: t.group, tokens: [t] })
 }
-// The tag palette's colors are families too (`tag-<name>`), with a section
-// of their own.
-const TAG_FAMILIES = FAMILIES.filter(f => f.name.startsWith('tag-'))
-const RAMP_FAMILIES = FAMILIES.filter(f => !f.name.startsWith('tag-'))
+// The tag palette: one color per tag color, in a section of its own.
+const TAGS = EDITOR_TOKENS.filter(t => t.group === 'tags')
 const OPEN_KEY = 'sm.themeEditor.open'
 
 function loadPos(): { x: number; y: number } {
@@ -180,7 +178,7 @@ const RAMP_LABELS: Record<string, string> = { from: 'lightest', mid: 'middle', t
 /** A color family: a strip of its shades that unfolds into its colors. A
  *  ramp built from three colors shows those three; a listed ramp shows one
  *  row per shade. */
-function Family({ themeId, name, title = tokenTitle(name), tokens, draft }: { themeId: string; name: string; title?: string; tokens: ThemeToken[]; draft: Draft }) {
+function Family({ themeId, name, tokens, draft }: { themeId: string; name: string; tokens: ThemeToken[]; draft: Draft }) {
   const [open, setOpen] = useState(false)
   const values = tokens.map(t => tokenValue(themeId, t, draft))
   const changed = values.filter(v => v.changed).length
@@ -201,13 +199,13 @@ function Family({ themeId, name, title = tokenTitle(name), tokens, draft }: { th
         <button type="button" aria-expanded={open} className="flex items-center gap-2 text-left">
           <ChevronRight size={11} className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
           <span className="w-[70px] shrink-0 truncate text-[11px] text-gray-300">
-            {title}
+            {tokenTitle(name)}
             {changed > 0 && <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 ml-1.5 align-middle" />}
           </span>
         </button>
         <span className="flex items-center gap-[3px]">
           {strip.map(({ shade, hex }, i) => (
-            <Tooltip key={i} side="top" content={<span>{title}{shade ? ` ${shade}` : ''} <span className="font-mono">{hex}</span></span>}>
+            <Tooltip key={i} side="top" content={<span>{tokenTitle(name)}{shade ? ` ${shade}` : ''} <span className="font-mono">{hex}</span></span>}>
               <span className="block w-[14px] h-[14px] rounded-sm border border-line-strong" style={{ backgroundColor: hex }} />
             </Tooltip>
           ))}
@@ -428,23 +426,24 @@ export function ThemeEditorPanel({ onOpenElements }: {
         </Section>
         {/* The tag palette stands apart from the theme's other colors (its
             own section of the theme file), hence the lines above and below
-            it. Each tag color opens like a ramp. */}
+            it. A tag color is one color: its lighter and darker shades are
+            worked out from it, so a tag never gets a ramp of mixed colors. */}
         <Section
           id="tags"
           title="Tag palette"
           defaultOpen={false}
           divided
-          tooltip="The colors a tag can have. They are kept apart from the rest of the theme, so changing another color never recolors your tags."
+          tooltip="The colors a tag can have. Each is one color: its lighter and darker shades follow it. They are kept apart from the rest of the theme, so changing another color never recolors your tags."
           aside={<TagSwatches themeId={themeId} draft={draft} />}
         >
-          {TAG_FAMILIES.map(f => <Family key={f.name} themeId={themeId} name={f.name} title={tokenTitle(f.name.slice('tag-'.length))} tokens={f.tokens} draft={draft} />)}
+          {TAGS.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
         </Section>
         {isDev && (
           <Section id="ramps" title="Color ramps" defaultOpen={false} divided>
-            {RAMP_FAMILIES.filter(f => !f.tokens[0]?.ramp).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
+            {FAMILIES.filter(f => !f.tokens[0]?.ramp).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
             {/* Listed ramps above, ramps built from three colors below. */}
             <div className="border-t border-line my-1.5" />
-            {RAMP_FAMILIES.filter(f => f.tokens[0]?.ramp).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
+            {FAMILIES.filter(f => f.tokens[0]?.ramp).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
           </Section>
         )}
       </div>

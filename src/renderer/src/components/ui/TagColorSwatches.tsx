@@ -16,7 +16,8 @@ const SIZES = {
  *  The pick is taken on mouse down with the default prevented, so a text
  *  field that has the focus keeps it while a color is chosen. */
 export function TagColorSwatches({ columns, size, currentKey, onPick }: {
-  /** 4 for a picker that hangs from a small button, 8 for a wide popup. */
+  /** 8 is the usual grid, two rows of eight, and has one width wherever it
+   *  shows. 4 is the narrow one that hangs from a small button. */
   columns: 4 | 8
   size: keyof typeof SIZES
   currentKey?: string
@@ -24,7 +25,7 @@ export function TagColorSwatches({ columns, size, currentKey, onPick }: {
 }) {
   const { box, check } = SIZES[size]
   return (
-    <div className={columns === 8 ? 'grid grid-cols-8 gap-1' : 'grid grid-cols-4 gap-1.5'}>
+    <div className={columns === 8 ? 'grid grid-cols-8 gap-1 w-[216px]' : 'grid grid-cols-4 gap-1.5'}>
       {TAG_COLORS.map(c => (
         <Tooltip key={c.key} content={c.label}>
           <button

@@ -144,7 +144,7 @@ The modal backdrop is `bg-black/60 backdrop-blur-sm`, in `Modal.tsx` and written
 
 These hold color that belongs to the user's content or to someone else's brand.
 
-- **Tag palette** (`constants/tagColors.ts`, 152 uses): tag chips, audio track colors, waveform fills. APP-19 covers its future. Until 2026-12-12 it drew on the color ramps, the accent and the text ramp, so it did follow a theme; since then its colors are a section of their own in the theme file (`tags`, used as `tag-<name>-<shade>`).
+- **Tag palette** (`constants/tagColors.ts`, 152 uses): tag chips, audio track colors, waveform fills. APP-19 covers its future. Until 2026-12-12 it drew on the color ramps, the accent and the text ramp, so it did follow a theme; since then its colors are a section of their own in the theme file (`tags`, one color per tag color, its shades worked out from that color and used as `tag-<name>-<shade>`).
 - **Thumbnail editor content**: layer fills and strokes, the swatch list, the gradient tool, and the YouTube preview mockups, which copy YouTube's own colors (`#0f0f0f`, `#606060`, `#aaaaaa`).
 - **Brand colors**: `twitch-*` (16), `claude-*` (2), YouTube red, and the logo gradient in the splash screen. YouTube's red was the themed `red-400` until 2026-12-12; it is `youtube-*` now, fixed like the other two.
 - **Video surfaces**: the black behind a video, in the player, the pop-out window and `popup.html`.

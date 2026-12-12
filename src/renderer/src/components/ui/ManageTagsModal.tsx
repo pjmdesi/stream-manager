@@ -48,7 +48,7 @@ function SwatchPicker({
       style={{ position: 'fixed', top: rect.bottom + 6, left: rect.left, zIndex: 10000 }}
       className="bg-panel border border-line rounded-xl shadow-2xl p-2"
     >
-      <TagColorSwatches columns={4} size="lg" currentKey={currentKey} onPick={onPick} />
+      <TagColorSwatches columns={8} size="sm" currentKey={currentKey} onPick={onPick} />
     </div>,
     document.body
   )

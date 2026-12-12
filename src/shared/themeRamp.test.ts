@@ -3,7 +3,7 @@
 // its extension for Node.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { generateRamp, isRampHandles, RAMP_STOPS } from './themeRamp.ts'
+import { generateRamp, isRampHandles, tagRamp, RAMP_STOPS } from './themeRamp.ts'
 
 const RED = { from: '#fef2f2', mid: '#ef4444', to: '#450a0a' }
 
@@ -56,4 +56,38 @@ test('three colors are told apart from a list of shades', () => {
   assert.equal(isRampHandles({ '50': '#fef2f2', '500': '#ef4444' }), false)
   assert.equal(isRampHandles('#ffffff'), false)
   assert.equal(isRampHandles({ from: '#fef2f2', mid: '#ef4444' }), false)
+})
+
+test('a tag color is shade 500 of its ramp, and the ramp runs from light to dark', () => {
+  const ramp = tagRamp('#3B82F6')
+  assert.deepEqual(Object.keys(ramp), [...RAMP_STOPS])
+  assert.equal(ramp['500'], '#3b82f6')
+  const stops = [...RAMP_STOPS]
+  for (let i = 1; i < stops.length; i++) assert.ok(lightness(ramp[stops[i]]) < lightness(ramp[stops[i - 1]]), `${stops[i]} is not darker than ${stops[i - 1]}`)
+})
+
+test('a tag ramp stays close to the hand-made ramp of the same color', () => {
+  // Red as the tag palette had it until 2026-12-12, at the shades a tag chip draws with.
+  const was = generateRamp(RED)
+  const now = tagRamp(RED.mid)
+  const channels = (hex: string): number[] => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))
+  for (const shade of ['300', '400', '600', '900']) {
+    const gap = Math.max(...channels(was[shade]).map((v, i) => Math.abs(v - channels(now[shade])[i])))
+    assert.ok(gap <= 12, `red ${shade} moved by ${gap} of 255`)
+  }
+})
+
+test('white and black tag colors give whole ramps that never get lighter on the way down', () => {
+  // Shades that share a lightness may differ by one step of rounding.
+  const ROUNDING = 0.001
+  for (const color of ['#ffffff', '#f3f4f6', '#030712', '#000000']) {
+    const ramp = tagRamp(color)
+    for (const hex of Object.values(ramp)) assert.match(hex, /^#[0-9a-f]{6}$/)
+    const stops = [...RAMP_STOPS]
+    for (let i = 1; i < stops.length; i++) assert.ok(lightness(ramp[stops[i]]) <= lightness(ramp[stops[i - 1]]) + ROUNDING, `${color}: ${stops[i]} is lighter than ${stops[i - 1]}`)
+  }
+})
+
+test('a tag color that is not a hex value is refused', () => {
+  assert.throws(() => tagRamp('red'))
 })

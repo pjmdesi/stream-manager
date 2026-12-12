@@ -67,11 +67,11 @@ export const TAG_COLORS: TagColor[] = [
   {
     key: 'yellow',
     label: 'Yellow',
-    chip: 'bg-tag-yellow-900/40 text-tag-yellow-300 border-tag-yellow-300/30',
-    text: 'text-tag-yellow-300',
+    chip: 'bg-tag-yellow-900/40 text-tag-yellow-400 border-tag-yellow-400/30',
+    text: 'text-tag-yellow-400',
     highlight: 'bg-tag-yellow-600/30',
-    swatch: 'bg-tag-yellow-400',
-    ring: 'ring-tag-yellow-400/70',
+    swatch: 'bg-tag-yellow-500',
+    ring: 'ring-tag-yellow-500/70',
   },
   {
     key: 'lime',
@@ -155,12 +155,12 @@ export const TAG_COLORS: TagColor[] = [
     // the default white check would vanish, hence the check override.
     key: 'white',
     label: 'White',
-    chip: 'bg-tag-white-100/90 text-tag-white-800 border-tag-white-500/40',
-    text: 'text-tag-white-100',
+    chip: 'bg-tag-white-500/90 text-tag-white-950 border-tag-white-800/40',
+    text: 'text-tag-white-500',
     highlight: 'bg-white/20',
-    swatch: 'bg-tag-white-100',
+    swatch: 'bg-tag-white-500',
     ring: 'ring-white/80',
-    check: 'text-tag-white-800',
+    check: 'text-tag-white-950',
   },
   {
     // Renders GRAY: this is the app's slate accent (accent-*). Key stays
@@ -169,20 +169,20 @@ export const TAG_COLORS: TagColor[] = [
     // #c9d5e3, nearly white — indistinguishable from the White swatch).
     key: 'purple',
     label: 'Gray',
-    chip: 'bg-tag-gray-900/40 text-tag-gray-300 border-tag-gray-300/30',
-    text: 'text-tag-gray-300',
-    highlight: 'bg-tag-gray-600/30',
-    swatch: 'bg-tag-gray-600',
-    ring: 'ring-tag-gray-400/70',
+    chip: 'bg-tag-gray-900/40 text-tag-gray-50 border-tag-gray-50/30',
+    text: 'text-tag-gray-50',
+    highlight: 'bg-tag-gray-500/30',
+    swatch: 'bg-tag-gray-500',
+    ring: 'ring-tag-gray-200/70',
   },
   {
     // Drawn with the gray shades since 2026-12-12: the slate ramp sat within
     // a few steps of gray on every shade, and this was its only use.
     key: 'slate',
     label: 'Slate',
-    chip: 'bg-tag-slate-800/60 text-tag-slate-300 border-tag-slate-300/30',
-    text: 'text-tag-slate-300',
-    highlight: 'bg-tag-slate-600/30',
+    chip: 'bg-tag-slate-950/60 text-tag-slate-200 border-tag-slate-200/30',
+    text: 'text-tag-slate-200',
+    highlight: 'bg-tag-slate-700/30',
     swatch: 'bg-tag-slate-500',
     ring: 'ring-tag-slate-400/70',
   },
@@ -191,11 +191,11 @@ export const TAG_COLORS: TagColor[] = [
     // picker background.
     key: 'black',
     label: 'Black',
-    chip: 'bg-black/60 text-tag-black-300 border-white/25',
-    text: 'text-tag-black-300',
+    chip: 'bg-black/60 text-tag-black-100 border-white/25',
+    text: 'text-tag-black-100',
     highlight: 'bg-white/10',
-    swatch: 'bg-tag-black-950 border border-white/30',
-    ring: 'ring-tag-black-400/70',
+    swatch: 'bg-tag-black-500 border border-white/30',
+    ring: 'ring-tag-black-200/70',
   },
 ]
 
@@ -295,20 +295,20 @@ const WAVEFORM_FILL: Record<string, string> = {
   red: 'fill-tag-red-400/70',
   orange: 'fill-tag-orange-400/70',
   amber: 'fill-tag-amber-400/70',
-  yellow: 'fill-tag-yellow-400/70',
+  yellow: 'fill-tag-yellow-500/70',
   lime: 'fill-tag-lime-400/70',
   green: 'fill-tag-green-400/70',
   teal: 'fill-tag-teal-400/70',
   cyan: 'fill-tag-cyan-400/70',
   blue: 'fill-tag-blue-400/70',
-  purple: 'fill-tag-gray-400/70',
+  purple: 'fill-tag-gray-200/70',
   pink: 'fill-tag-pink-400/70',
   'true-purple': 'fill-tag-purple-400/70',
   brown: 'fill-tag-brown-400/70',
   // Black's literal fill would be invisible on the bg-black/60 waveform
   // strip — a mid gray keeps the waveform readable while staying "black
   // flavored". White is fine as-is.
-  black: 'fill-tag-black-500/70',
+  black: 'fill-tag-black-300/70',
   white: 'fill-white/70',
 }
 
@@ -325,7 +325,7 @@ const MARKER_FILL: Record<string, string> = {
   red: 'fill-tag-red-500',
   orange: 'fill-tag-orange-500',
   amber: 'fill-tag-amber-500',
-  yellow: 'fill-tag-yellow-400',
+  yellow: 'fill-tag-yellow-500',
   lime: 'fill-tag-lime-500',
   green: 'fill-tag-green-500',
   teal: 'fill-tag-teal-500',
@@ -334,10 +334,10 @@ const MARKER_FILL: Record<string, string> = {
   'true-purple': 'fill-tag-purple-500',
   pink: 'fill-tag-pink-500',
   brown: 'fill-tag-brown-500',
-  white: 'fill-tag-white-100',
-  purple: 'fill-tag-gray-600',
+  white: 'fill-tag-white-500',
+  purple: 'fill-tag-gray-500',
   slate: 'fill-tag-slate-500',
-  black: 'fill-tag-black-950',
+  black: 'fill-tag-black-500',
 }
 
 /** Default color for player markers: SM-added markers with no explicit
