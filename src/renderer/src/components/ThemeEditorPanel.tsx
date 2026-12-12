@@ -81,6 +81,21 @@ function highlightUses(token: ThemeToken | null): void {
   }
 }
 
+/** Marks every element that still takes plain white as a background, at
+ *  rest or in some state: the fills that follow no color of the theme.
+ *  Temporary (2026-12-12): it serves the row of the same name, which goes
+ *  once those fills have names or are settled as staying white. */
+function highlightUnnamed(on: boolean): void {
+  for (const el of document.querySelectorAll(`[${HIGHLIGHT}]`)) el.removeAttribute(HIGHLIGHT)
+  if (!on) return
+  const uses = /(^|[\s:])!?bg-white(?=$|[\s/])/
+  for (const el of document.querySelectorAll('[class*="bg-white"]')) {
+    if (el.closest('[data-theme-editor]')) continue
+    const cls = el.getAttribute('class')
+    if (cls && uses.test(cls)) el.setAttribute(HIGHLIGHT, '')
+  }
+}
+
 /** The colors that only show under the pointer or in focus. index.css has a
  *  rule for each, which paints it on an element marked with its name. */
 const POINTER_TINTS = new Set(['hover', 'hover-strong'])
@@ -324,6 +339,18 @@ export function ThemeEditorPanel({ onOpenElements }: {
         <section className="flex flex-col gap-0.5">
           <h3 className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 pb-1">Hover and fill</h3>
           {TINTS.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
+          {/* Temporary (2026-12-12): shows the fills that are still plain white. */}
+          <div className="flex items-center gap-2 h-7" onMouseEnter={() => highlightUnnamed(true)} onMouseLeave={() => highlightUnnamed(false)}>
+            <Tooltip
+              content="Fills that are still plain white and follow no color of the theme, such as faint cards, buttons that get stronger under the pointer, a switched-on state, and controls that sit over a picture. Hover to outline them."
+              side="left"
+              maxWidth="max-w-[240px]"
+              triggerClassName="flex shrink-0"
+            >
+              <span className="shrink-0 text-xs text-gray-200">Not Named Yet</span>
+            </Tooltip>
+            <span className="flex-1 min-w-0 truncate text-[11px] text-gray-500">plain white fills, nothing to set</span>
+          </div>
         </section>
         <section className="flex flex-col gap-0.5">
           <h3 className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 pb-1">Text</h3>
