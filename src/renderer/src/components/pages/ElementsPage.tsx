@@ -135,9 +135,7 @@ export function ElementsPage() {
   const [modal, setModal] = useState(false)
 
   return (
-    // data-elements-page: the theme editor looks here for the elements to
-    // mark when one of its rows is hovered.
-    <div data-elements-page className="flex flex-col h-full overflow-hidden">
+    <div className="flex flex-col h-full overflow-hidden">
       <div className="flex items-center justify-between px-6 py-4 border-b border-line-soft shrink-0">
         <div>
           <h1 className="text-lg font-semibold">Elements</h1>

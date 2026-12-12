@@ -54,18 +54,24 @@ const clampPos = (p: { x: number; y: number }): { x: number; y: number } => ({
 
 const HIGHLIGHT = 'data-theme-highlight'
 
-/** Marks the elements of the Elements page that use a color, while that
- *  color's row is hovered here (the outline itself is in index.css). Only
- *  the Elements page is searched, so on any other page nothing happens. */
+/** Marks every element on screen that uses a color, while that color's row
+ *  is hovered here (the outline itself is in index.css). It goes by class
+ *  names, so it finds a color that only shows under the pointer too, on any
+ *  page and in an open dialog or menu. The editor's own panel is left out.
+ *  A color set in the stylesheet (scrollbars, slider tracks) or drawn on a
+ *  canvas has no class to find and is not marked. */
 function highlightUses(token: ThemeToken | null): void {
   for (const el of document.querySelectorAll(`[${HIGHLIGHT}]`)) el.removeAttribute(HIGHLIGHT)
-  const root = token && document.querySelector('[data-elements-page]')
-  if (!token || !root) return
+  if (!token) return
   // "--c-field" is used as bg-field, bg-field/70, focus:bg-field, ring-offset-field ...
   // ... and one of a ramp's three colors stands for every shade of its family.
   const name = token.ramp ? `${token.ramp}-\\d{2,3}` : token.varName.slice('--c-'.length)
-  const uses = new RegExp(`(^|[\\s:])(bg|text|border(-[trblxyse])?|ring|ring-offset|from|via|to|fill|stroke|divide|outline|placeholder|caret|decoration|shadow|accent)-${name}(?=$|[\\s/])`)
-  for (const el of root.querySelectorAll('*')) {
+  const uses = new RegExp(`(^|[\\s:])!?(bg|text|border(-[trblxyse])?|ring|ring-offset|from|via|to|fill|stroke|divide|outline|placeholder|caret|decoration|shadow|accent)-${name}(?=$|[\\s/])`)
+  // The browser narrows the search to the classes that hold the name at
+  // all, which keeps a page of many thousand elements quick.
+  const hint = token.ramp ?? token.varName.slice('--c-'.length)
+  for (const el of document.querySelectorAll(`[class*="-${hint}"]`)) {
+    if (el.closest('[data-theme-editor]')) continue
     const cls = el.getAttribute('class')
     if (cls && uses.test(cls)) el.setAttribute(HIGHLIGHT, '')
   }
