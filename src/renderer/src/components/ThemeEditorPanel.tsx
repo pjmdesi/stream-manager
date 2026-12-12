@@ -59,7 +59,11 @@ const HIGHLIGHT = 'data-theme-highlight'
  *  names, so it finds a color that only shows under the pointer too, on any
  *  page and in an open dialog or menu. The editor's own panel is left out.
  *  A color set in the stylesheet (scrollbars, slider tracks) or drawn on a
- *  canvas has no class to find and is not marked. */
+ *  canvas has no class to find and is not marked.
+ *
+ *  A hover tint only shows under the pointer, and the pointer is here. So
+ *  for those colors the mark carries the color's name, and index.css paints
+ *  the tint on the element as if the pointer were on it. */
 function highlightUses(token: ThemeToken | null): void {
   for (const el of document.querySelectorAll(`[${HIGHLIGHT}]`)) el.removeAttribute(HIGHLIGHT)
   if (!token) return
@@ -73,8 +77,28 @@ function highlightUses(token: ThemeToken | null): void {
   for (const el of document.querySelectorAll(`[class*="-${hint}"]`)) {
     if (el.closest('[data-theme-editor]')) continue
     const cls = el.getAttribute('class')
-    if (cls && uses.test(cls)) el.setAttribute(HIGHLIGHT, '')
+    if (cls && uses.test(cls)) el.setAttribute(HIGHLIGHT, shownInPlace(el, cls, hint) ? hint : '')
   }
+}
+
+/** The colors that only show under the pointer or in focus. index.css has a
+ *  rule for each, which paints it on an element marked with its name. */
+const POINTER_TINTS = new Set(['hover', 'hover-strong'])
+
+/** Whether hovering the color's row should paint the color on `el`: the
+ *  element takes it as a background in some state (`hover:bg-hover`,
+ *  `group-hover/nav:bg-hover`, `focus:bg-hover`), and that state is one it
+ *  can be in (`enabled:hover:` asks for a control that is not disabled,
+ *  `disabled:hover:` for one that is). */
+function shownInPlace(el: Element, cls: string, name: string): boolean {
+  if (!POINTER_TINTS.has(name)) return false
+  const use = new RegExp(`(?:^|\\s)((?:[^\\s:]+:)+)!?bg-${name}(?=$|\\s)`).exec(cls)
+  if (!use) return false
+  const states = use[1].split(':')
+  const disabled = el.matches(':disabled')
+  if (states.includes('enabled') && disabled) return false
+  if (states.includes('disabled') && !disabled) return false
+  return true
 }
 
 /** One color of the theme: its name, the shared color field, and a reset.
