@@ -301,7 +301,7 @@ export function ElementsPage() {
 
         <Group title="Tag palette">
           <Spec label="The colors a tag, an audio track or a marker can have, as the Player's marker editor lists them">
-            <TagColorSwatches columns={8} size="sm" currentKey={tagColor} onPick={setTagColor} />
+            <TagColorSwatches currentKey={tagColor} onPick={setTagColor} />
           </Spec>
         </Group>
 

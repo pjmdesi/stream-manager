@@ -4,7 +4,7 @@ import { SwatchBook, Trash2, Star, X, GitMerge, Check, Plus, Layers, PencilLine,
 import { Modal } from './Modal'
 import { Button } from './Button'
 import { Tooltip } from './Tooltip'
-import { TagColorSwatches } from './TagColorSwatches'
+import { TagColorSwatches, TAG_SWATCHES_WIDTH } from './TagColorSwatches'
 import { getTagColor, pickColorForNewTag, TAG_TEXTURES, getTagTextureStyle, pickTextureForNewTag, DEFAULT_TAG_TEXTURE } from '../../constants/tagColors'
 import { normalizeStreamTypes } from '../../lib/streamTitle'
 import type { StreamFolder } from '../../types'
@@ -45,10 +45,12 @@ function SwatchPicker({
   return ReactDOM.createPortal(
     <div
       ref={pickerRef}
-      style={{ position: 'fixed', top: rect.bottom + 6, left: rect.left, zIndex: 10000 }}
+      // The popup is the grid plus its own padding and border; near the
+      // window's right edge it moves left to stay inside.
+      style={{ position: 'fixed', top: rect.bottom + 6, left: Math.max(8, Math.min(rect.left, window.innerWidth - (TAG_SWATCHES_WIDTH + 18) - 8)), zIndex: 10000 }}
       className="bg-panel border border-line rounded-xl shadow-2xl p-2"
     >
-      <TagColorSwatches columns={8} size="sm" currentKey={currentKey} onPick={onPick} />
+      <TagColorSwatches currentKey={currentKey} onPick={onPick} />
     </div>,
     document.body
   )

@@ -23,7 +23,7 @@ import { Button } from '../ui/Button'
 import { CollapsibleLabel } from '../ui/CollapsibleLabel'
 import { Modal } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
-import { TagColorSwatches } from '../ui/TagColorSwatches'
+import { TagColorSwatches, TAG_SWATCHES_WIDTH } from '../ui/TagColorSwatches'
 import { TruncatedText } from '../ui/TruncatedText'
 import { Checkbox } from '../ui/Checkbox'
 import { VideoRow } from '../ui/VideoRow'
@@ -411,10 +411,12 @@ function TrackColorPicker({
   return ReactDOM.createPortal(
     <div
       ref={pickerRef}
-      style={{ position: 'fixed', top: rect.bottom + 6, left: rect.left, zIndex: 10000 }}
+      // The popup is the grid plus its own padding and border; near the
+      // window's right edge it moves left to stay inside.
+      style={{ position: 'fixed', top: rect.bottom + 6, left: Math.max(8, Math.min(rect.left, window.innerWidth - (TAG_SWATCHES_WIDTH + 18) - 8)), zIndex: 10000 }}
       className="bg-panel border border-line rounded-xl shadow-2xl p-2"
     >
-      <TagColorSwatches columns={4} size="md" currentKey={currentKey} onPick={onPick} />
+      <TagColorSwatches currentKey={currentKey} onPick={onPick} />
     </div>,
     document.body
   )
@@ -666,7 +668,7 @@ function MarkerEditPopup({
       onDoubleClick={e => e.stopPropagation()}
     >
       <div className="bg-panel border border-line rounded-lg shadow-2xl p-2 w-[232px] flex flex-col gap-2">
-        <TagColorSwatches columns={8} size="sm" currentKey={marker.color ?? DEFAULT_MARKER_COLOR} onPick={color => onApply({ color })} />
+        <TagColorSwatches currentKey={marker.color ?? DEFAULT_MARKER_COLOR} onPick={color => onApply({ color })} />
         <input
           value={nameInput}
           onChange={e => setNameInput(e.target.value)}
