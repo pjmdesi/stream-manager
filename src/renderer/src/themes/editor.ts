@@ -40,6 +40,28 @@ export const TOKENS: ThemeToken[] = (() => {
   return out
 })()
 
+/** A token's name as the editor shows it: "texture-ink" reads "Texture Ink". */
+export const tokenTitle = (label: string): string =>
+  label.split('-').map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ')
+
+/** Where a named color is used, for the editor's tooltips. Examples, not a
+ *  full list. Keyed by the token's label. */
+export const TOKEN_USES: Record<string, string> = {
+  page: 'The main background behind a page\'s content, such as the streams list and the Player.',
+  sidebar: 'Bars and side panels, such as the navigation, the title bar, the stream details sidebar and toolbars.',
+  panel: 'Things that float over the app, such as dialogs, menus, dropdown lists and popovers.',
+  card: 'Boxes that sit on a page, such as the Settings and Integrations sections, Converter jobs and auto-rules.',
+  field: 'Inputs and controls drawn like them, such as text fields, dropdowns, number fields and segmented controls.',
+  well: 'Inset areas, such as file lists, previews, thumbnail placeholders and the Stream Relay strip in the navigation.',
+  tray: 'The backing behind a group of small buttons, such as the arrows that step through streams.',
+  text: 'The default text color, used wherever text has no color of its own.',
+}
+
+/** Tokens the editor does not list. A theme sets them once in its file.
+ *  `texture-ink` only colors the six swatches of the tag texture picker. */
+const NOT_IN_EDITOR = new Set(['--c-texture-ink'])
+export const EDITOR_TOKENS: ThemeToken[] = TOKENS.filter(t => !NOT_IN_EDITOR.has(t.varName))
+
 const themeFile = (themeId: string): ThemeFile => THEME_FILES.find(t => t.id === themeId) ?? SLATE
 
 function fileValue(file: ThemeFile, token: ThemeToken): TokenValue | undefined {
@@ -96,9 +118,33 @@ export function getDraft(themeId: string): Draft {
       const parsed: unknown = raw ? JSON.parse(raw) : null
       if (parsed && typeof parsed === 'object') d = parsed as Draft
     } catch { /* an unreadable draft counts as none */ }
+    d = withoutSettled(themeId, d)
     drafts.set(themeId, d)
   }
   return d
+}
+
+/** A draft without the values its theme's file already holds. Once a
+ *  draft has been copied into the file, it empties itself this way. */
+function withoutSettled(themeId: string, draft: Draft): Draft {
+  let out = draft
+  for (const token of TOKENS) {
+    const base = themeValue(themeId, token)
+    const drop = (name: string | undefined, same: (raw: string) => boolean): void => {
+      if (name === undefined || out[name] === undefined || !same(out[name])) return
+      if (out === draft) out = { ...draft }
+      delete out[name]
+    }
+    drop(token.varName, raw => raw === toChannels(base.hex))
+    drop(token.alphaVar, raw => Number(raw) === base.alpha)
+  }
+  if (out !== draft) {
+    try {
+      if (Object.keys(out).length) localStorage.setItem(STORAGE_PREFIX + themeId, JSON.stringify(out))
+      else localStorage.removeItem(STORAGE_PREFIX + themeId)
+    } catch { /* the cleaned draft still applies for this run */ }
+  }
+  return out
 }
 
 function storeDraft(themeId: string, draft: Draft): void {

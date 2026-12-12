@@ -300,3 +300,11 @@ input[type='time']::-webkit-calendar-picker-indicator:hover {
   animation: none;
   color: rgb(var(--c-gray-100));
 }
+
+/* Theme editor: the outline on the Elements page's elements that use the
+   color whose row is hovered in the editor. It is drawn inside the element,
+   so a parent that clips its content cannot cut it off. */
+[data-theme-highlight] {
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: -2px !important;
+}

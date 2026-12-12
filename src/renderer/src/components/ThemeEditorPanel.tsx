@@ -4,7 +4,7 @@ import { Palette, X, RotateCcw, Copy, Check, ChevronRight } from 'lucide-react'
 import { useStore } from '../hooks/useStore'
 import { THEMES, resolveThemeId } from '../themes'
 import {
-  TOKENS, type ThemeToken, type Draft, tokenValue, setToken, resetToken, resetDraft, useDraft, draftSize,
+  EDITOR_TOKENS, TOKEN_USES, type ThemeToken, type Draft, tokenTitle, tokenValue, setToken, resetToken, resetDraft, useDraft, draftSize,
   exportThemeFile, setThemeEditorOpen, useThemeEditorOpen,
 } from '../themes/editor'
 import { Button } from './ui/Button'
@@ -20,11 +20,11 @@ import { Tooltip } from './ui/Tooltip'
 const POS_KEY = 'sm.themeEditor.pos'
 const PANEL_W = 340
 
-const SURFACES = TOKENS.filter(t => t.group === 'surfaces')
-const TEXT = TOKENS.filter(t => t.group === 'text')
+const SURFACES = EDITOR_TOKENS.filter(t => t.group === 'surfaces')
+const TEXT = EDITOR_TOKENS.filter(t => t.group === 'text')
 // Ramps in the theme file's order, one group per family.
 const FAMILIES: { name: string; tokens: ThemeToken[] }[] = []
-for (const t of TOKENS) {
+for (const t of EDITOR_TOKENS) {
   if (t.group === 'surfaces' || t.group === 'text') continue
   const last = FAMILIES[FAMILIES.length - 1]
   if (last && last.name === t.group) last.tokens.push(t)
@@ -45,17 +45,41 @@ const clampPos = (p: { x: number; y: number }): { x: number; y: number } => ({
   y: Math.min(Math.max(44, p.y), window.innerHeight - 60),
 })
 
+const HIGHLIGHT = 'data-theme-highlight'
+
+/** Marks the elements of the Elements page that use a color, while that
+ *  color's row is hovered here (the outline itself is in index.css). Only
+ *  the Elements page is searched, so on any other page nothing happens. */
+function highlightUses(token: ThemeToken | null): void {
+  for (const el of document.querySelectorAll(`[${HIGHLIGHT}]`)) el.removeAttribute(HIGHLIGHT)
+  const root = token && document.querySelector('[data-elements-page]')
+  if (!token || !root) return
+  // "--c-field" is used as bg-field, bg-field/70, focus:bg-field, ring-offset-field ...
+  const name = token.varName.slice('--c-'.length)
+  const uses = new RegExp(`(^|[\\s:])(bg|text|border(-[trblxyse])?|ring|ring-offset|from|via|to|fill|stroke|divide|outline|placeholder|caret|decoration|shadow|accent)-${name}(?=$|[\\s/])`)
+  for (const el of root.querySelectorAll('*')) {
+    const cls = el.getAttribute('class')
+    if (cls && uses.test(cls)) el.setAttribute(HIGHLIGHT, '')
+  }
+}
+
 /** One color of the theme: its name, the shared color field, and a reset.
  *  A token with an opacity of its own shows the field's opacity part. */
 function TokenRow({ themeId, token, label, draft }: { themeId: string; token: ThemeToken; label: string; draft: Draft }) {
   const v = tokenValue(themeId, token, draft)
   const hasAlpha = !!token.alphaVar
+  const uses = TOKEN_USES[token.label]
+  const name = (
+    <span className="w-[84px] shrink-0 truncate text-xs text-gray-200">
+      {tokenTitle(label)}
+      {v.changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 ml-1.5 align-middle" />}
+    </span>
+  )
   return (
-    <div className="flex items-center gap-2 h-7">
-      <span className="w-[84px] shrink-0 truncate text-xs text-gray-200">
-        {label}
-        {v.changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 ml-1.5 align-middle" />}
-      </span>
+    <div className="flex items-center gap-2 h-7" onMouseEnter={() => highlightUses(token)} onMouseLeave={() => highlightUses(null)}>
+      {uses
+        ? <Tooltip content={uses} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{name}</Tooltip>
+        : name}
       <div className="flex-1 min-w-0 flex">
         <ColorAlphaField
           value={hasAlpha ? joinColorAlpha(v.hex, v.alpha) : v.hex}
@@ -74,7 +98,7 @@ function TokenRow({ themeId, token, label, draft }: { themeId: string; token: Th
           type="button"
           disabled={!v.changed}
           onClick={() => resetToken(themeId, token)}
-          aria-label={`Reset ${label}`}
+          aria-label={`Reset ${tokenTitle(label)}`}
           className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:opacity-25 disabled:hover:text-gray-400 disabled:hover:bg-transparent"
         >
           <RotateCcw size={11} />
@@ -99,7 +123,7 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
       >
         <ChevronRight size={11} className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
         <span className="w-[70px] shrink-0 truncate text-[11px] text-gray-300">
-          {name}
+          {tokenTitle(name)}
           {changed > 0 && <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 ml-1.5 align-middle" />}
         </span>
         <span className="flex items-center gap-[3px]">
@@ -133,6 +157,7 @@ export function ThemeEditorPanel() {
 
   useEffect(() => { if (!confirmReset) return; const t = setTimeout(() => setConfirmReset(false), 3000); return () => clearTimeout(t) }, [confirmReset])
   useEffect(() => { if (!copied) return; const t = setTimeout(() => setCopied(false), 1500); return () => clearTimeout(t) }, [copied])
+  useEffect(() => { if (!open) highlightUses(null) }, [open])
   useEffect(() => {
     if (!open) return
     const onResize = (): void => setPos(p => clampPos(p))
