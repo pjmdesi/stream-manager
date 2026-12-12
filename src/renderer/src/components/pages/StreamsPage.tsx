@@ -3792,7 +3792,7 @@ export function StreamsPage({
           transition is for the collapse-rail toggle (no-selection
           case only). */}
       <div
-        className="@container absolute top-0 left-0 bottom-0 flex flex-col overflow-hidden border-r border-white/5 transition-[width] ease-linear"
+        className="@container absolute top-0 left-0 bottom-0 flex flex-col overflow-hidden border-r border-line-soft transition-[width] ease-linear"
         style={{ width: listWidthCss, transitionDuration: `${animDurationMs}ms` }}
       >
         {/* Page header — when a stream is selected the sidebar overlays
@@ -3812,7 +3812,7 @@ export function StreamsPage({
             to switch mid-slide once the header's animating width
             crossed the breakpoint — visibly late vs. the slide.) */}
         <div
-          className="px-6 py-4 border-b border-white/5 shrink-0 flex flex-col gap-3 transition-[width] ease-linear"
+          className="px-6 py-4 border-b border-line-soft shrink-0 flex flex-col gap-3 transition-[width] ease-linear"
           style={{
             width: selectedStreamKey ? `${rowWidth}px` : '100%',
             transitionDuration: `${animDurationMs}ms`,
@@ -4139,7 +4139,7 @@ export function StreamsPage({
                   onFocus={() => setSearchFocused(true)}
                   onBlur={() => setSearchFocused(false)}
                   placeholder="Search title, topics, notes…  /"
-                  className="w-full bg-field border border-white/10 text-gray-200 text-xs rounded-lg pl-3 pr-8 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40"
+                  className="w-full bg-field border border-line text-gray-200 text-xs rounded-lg pl-3 pr-8 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40"
                 />
                 {searchQuery && (
                   <button
@@ -4157,7 +4157,7 @@ export function StreamsPage({
             <select
               value={sortMode}
               onChange={e => setSortMode(e.target.value as typeof sortMode)}
-              className="select-themed bg-field border border-white/10 text-gray-200 text-xs rounded-lg pl-2 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40"
+              className="select-themed bg-field border border-line text-gray-200 text-xs rounded-lg pl-2 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40"
             >
               <option value="date-desc">Newest first</option>
               <option value="date-asc">Oldest first</option>
@@ -4252,7 +4252,7 @@ export function StreamsPage({
                           {openFilter === 'type' && (
                             <>
                               <div className="fixed inset-0 z-20" onClick={() => setOpenFilter(null)} />
-                              <div className="absolute top-full left-0 mt-1 z-30 bg-panel border border-white/10 rounded-lg shadow-xl overflow-hidden min-w-[160px] overflow-y-auto" style={{ maxHeight: typeFilterMaxHeight }}>
+                              <div className="absolute top-full left-0 mt-1 z-30 bg-panel border border-line rounded-lg shadow-xl overflow-hidden min-w-[160px] overflow-y-auto" style={{ maxHeight: typeFilterMaxHeight }}>
                                 {allStreamTypes.length === 0 ? (
                                   <p className="px-3 py-2 text-xs text-gray-400">No types tagged yet</p>
                                 ) : (
@@ -4260,7 +4260,7 @@ export function StreamsPage({
                                     <button
                                       onClick={() => { setFilterTypes(new Set()); setOpenFilter(null) }}
                                       disabled={filterTypes.size === 0}
-                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-white/5 transition-colors disabled:opacity-30 disabled:cursor-default text-accent-400 hover:text-accent-300 hover:bg-white/5 disabled:hover:bg-transparent disabled:hover:text-accent-400"
+                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-line-soft transition-colors disabled:opacity-30 disabled:cursor-default text-accent-400 hover:text-accent-300 hover:bg-white/5 disabled:hover:bg-transparent disabled:hover:text-accent-400"
                                     >
                                       <X size={11} className="shrink-0" />
                                       Clear filters
@@ -4281,7 +4281,7 @@ export function StreamsPage({
                                           }`}
                                         >
                                           <span
-                                            className={`w-3.5 h-3.5 rounded border shrink-0 flex items-center justify-center ${filterTypes.has(t) ? `${color.highlight} border-transparent` : 'border-white/20'}`}
+                                            className={`w-3.5 h-3.5 rounded border shrink-0 flex items-center justify-center ${filterTypes.has(t) ? `${color.highlight} border-transparent` : 'border-line-strong'}`}
                                             style={filterTypes.has(t) ? getTagTextureStyle(tagTextures[t], tagColors[t]) : undefined}
                                           >
                                             {filterTypes.has(t) && <span className={`text-[9px] leading-none ${color.text}`}>✓</span>}
@@ -4311,7 +4311,7 @@ export function StreamsPage({
                           {openFilter === 'games' && (
                             <>
                               <div className="fixed inset-0 z-20" onClick={() => setOpenFilter(null)} />
-                              <div className="absolute top-full left-0 mt-1 z-30 bg-panel border border-white/10 rounded-lg shadow-xl overflow-hidden min-w-[160px] overflow-y-auto" style={{ maxHeight: gameFilterMaxHeight }}>
+                              <div className="absolute top-full left-0 mt-1 z-30 bg-panel border border-line rounded-lg shadow-xl overflow-hidden min-w-[160px] overflow-y-auto" style={{ maxHeight: gameFilterMaxHeight }}>
                                 {allGames.length === 0 ? (
                                   <p className="px-3 py-2 text-xs text-gray-400">No games tagged yet</p>
                                 ) : (
@@ -4322,12 +4322,12 @@ export function StreamsPage({
                                       onChange={e => setGameFilterSearch(e.target.value)}
                                       onKeyDown={e => { if (e.key === 'Escape') setOpenFilter(null) }}
                                       placeholder="Filter topics…"
-                                      className="w-full bg-field border-b border-white/10 text-gray-200 text-xs px-3 py-2 focus:outline-none placeholder-gray-500 sticky top-0 font-normal"
+                                      className="w-full bg-field border-b border-line text-gray-200 text-xs px-3 py-2 focus:outline-none placeholder-gray-500 sticky top-0 font-normal"
                                     />
                                     <button
                                       onClick={() => { setFilterGames(new Set()); setOpenFilter(null) }}
                                       disabled={filterGames.size === 0}
-                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-white/5 transition-colors disabled:opacity-30 disabled:cursor-default text-blue-400 hover:text-blue-300 hover:bg-white/5 disabled:hover:bg-transparent disabled:hover:text-blue-400"
+                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-line-soft transition-colors disabled:opacity-30 disabled:cursor-default text-blue-400 hover:text-blue-300 hover:bg-white/5 disabled:hover:bg-transparent disabled:hover:text-blue-400"
                                     >
                                       <X size={11} className="shrink-0" />
                                       Clear filters
@@ -4348,7 +4348,7 @@ export function StreamsPage({
                                                 : 'text-gray-300 hover:bg-white/5'
                                           }`}
                                         >
-                                          <span className={`w-3.5 h-3.5 rounded border shrink-0 flex items-center justify-center ${filterGames.has(g) ? 'bg-blue-500 border-blue-500' : 'border-white/20'}`}>
+                                          <span className={`w-3.5 h-3.5 rounded border shrink-0 flex items-center justify-center ${filterGames.has(g) ? 'bg-blue-500 border-blue-500' : 'border-line-strong'}`}>
                                             {filterGames.has(g) && <span className="text-white text-[9px] leading-none">✓</span>}
                                           </span>
                                           {g}
@@ -5250,11 +5250,11 @@ export function StreamsPage({
               {pendingArchiveDecision.taggedFiles.length === 1 ? 's' : 've'}
               {' '}an "Archived Stream" tag in their container metadata, meaning they were encoded by a previous archive run. Re-encoding will lose quality without benefit.
             </p>
-            <div className="border border-white/10 rounded-lg overflow-hidden bg-well/40">
-              <div className="px-3 py-2 border-b border-white/10 text-[10px] uppercase tracking-wide text-gray-400">
+            <div className="border border-line rounded-lg overflow-hidden bg-well/40">
+              <div className="px-3 py-2 border-b border-line text-[10px] uppercase tracking-wide text-gray-400">
                 Already archived
               </div>
-              <div className="max-h-[40vh] overflow-y-auto divide-y divide-white/5">
+              <div className="max-h-[40vh] overflow-y-auto divide-y divide-line-soft">
                 {pendingArchiveDecision.taggedFiles.map(p => {
                   const name = p.split(/[\\/]/).pop() ?? p
                   return (
@@ -5628,7 +5628,7 @@ const StreamListItem = memo(function StreamListItem({
           ? (isToday
               ? 'border-b border-blue-900/30 bg-blue-900/15 hover:bg-blue-900/30'
               : 'border-b border-teal-900/30 bg-teal-900/15 hover:bg-teal-900/30')
-          : 'border-b border-white/10 hover:bg-white/[0.03]'
+          : 'border-b border-line hover:bg-white/[0.03]'
       } ${selected ? (
         // Right-edge indicator lives on the date cell below (search for
         // `selected-row-indicator`) so it stays visible when the sidebar
@@ -6240,7 +6240,7 @@ function SidebarMonthCalendar({
         {pickerOpen && (
           <div
             ref={pickerRef}
-            className="absolute top-full left-1/2 -translate-x-1/2 mt-1 z-30 bg-navy-900 border border-white/10 rounded-lg shadow-lg p-2 w-56"
+            className="absolute top-full left-1/2 -translate-x-1/2 mt-1 z-30 bg-navy-900 border border-line rounded-lg shadow-lg p-2 w-56"
           >
             {/* Year nav */}
             <div className="flex items-center justify-between mb-2">
@@ -6489,11 +6489,11 @@ function SidebarMonthCalendar({
           // the calendar widget's px-3 inset, same as the day grid),
           // so the popover's width naturally matches the calendar
           // content width regardless of the sidebar's overall width.
-          <div className="absolute top-full left-0 right-0 mt-1.5 z-20 bg-navy-900 border border-white/10 rounded-lg shadow-lg p-2.5 flex flex-col gap-2.5">
+          <div className="absolute top-full left-0 right-0 mt-1.5 z-20 bg-navy-900 border border-line rounded-lg shadow-lg p-2.5 flex flex-col gap-2.5">
             {/* First day of week — two-button segmented control */}
             <div className="flex flex-col gap-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-gray-400">First day of week</span>
-              <div className="flex bg-card border border-white/5 rounded overflow-hidden">
+              <div className="flex bg-card border border-line-soft rounded overflow-hidden">
                 {(['sunday', 'monday'] as const).map(opt => {
                   const selected = (config.calendarFirstDayOfWeek || 'sunday') === opt
                   return (
@@ -7898,7 +7898,7 @@ function SidebarDetail({
           surfaced as a metadata row below rather than here, since it's
           part of the metadata content and the header is for identity +
           navigation chrome. */}
-      <div className="ps-4 pe-2 pt-3 pb-4 border-b border-white/5 shrink-0 flex flex-col gap-2">
+      <div className="ps-4 pe-2 pt-3 pb-4 border-b border-line-soft shrink-0 flex flex-col gap-2">
         {/* Title row — identity leads the header (sidebar cleanup,
             2026-08-29), with the close button beside it. items-center:
             the close button is taller than a one-line title, and
@@ -8139,7 +8139,7 @@ function SidebarDetail({
                     <span className={`${activeTitleMergeKeys.has('season') ? MERGE_FIELD_CHIP_CLASS : MERGE_FIELD_CHIP_GHOST} normal-case tracking-normal`}>season</span>
                     <span className={`${activeTitleMergeKeys.has('episode') ? MERGE_FIELD_CHIP_CLASS : MERGE_FIELD_CHIP_GHOST} normal-case tracking-normal`}>episode</span>
                   </span>
-                  <div className="flex items-stretch w-fit bg-field/70 border border-white/10 rounded-lg overflow-hidden">
+                  <div className="flex items-stretch w-fit bg-field/70 border border-line rounded-lg overflow-hidden">
                     {/* Shared TogglePill (unified 2026-08-30 — the
                         hand-rolled twin and the Twitch pills could drift).
                         Also clears the auto-detect pending flag — a manual
@@ -8177,7 +8177,7 @@ function SidebarDetail({
                         className="w-12"
                       />
                     </div>
-                    <div className={`flex items-center border-l border-white/10 ${isStandalone(meta) ? 'opacity-50' : ''}`}>
+                    <div className={`flex items-center border-l border-line ${isStandalone(meta) ? 'opacity-50' : ''}`}>
                       <span className="pl-2 pr-0.5 text-[10px] font-medium text-gray-500 select-none">E</span>
                       <NumberStepperField
                         frameless
@@ -8347,7 +8347,7 @@ function SidebarDetail({
                 <div className="w-full flex flex-col">
                   <div
                     ref={descPreviewRef}
-                    className="relative z-10 w-full bg-field/70 border border-white/10 rounded-lg rounded-tr-none px-2 py-1 text-xs text-gray-200 leading-relaxed whitespace-pre-wrap overflow-y-auto"
+                    className="relative z-10 w-full bg-field/70 border border-line rounded-lg rounded-tr-none px-2 py-1 text-xs text-gray-200 leading-relaxed whitespace-pre-wrap overflow-y-auto"
                     style={{ minHeight: 96, height: descHeight ?? undefined }}
                   >
                     {(meta?.ytDescription ?? '') || <span className="italic text-gray-500">Description for YouTube upload…</span>}
@@ -8490,7 +8490,7 @@ function SidebarDetail({
                   ref={ytCategorySelectRef}
                   value={meta?.ytCategoryId ?? ''}
                   onChange={e => onUpdateMeta({ ytCategoryId: e.target.value || undefined })}
-                  className="select-themed w-full bg-field border border-white/10 text-gray-200 text-xs rounded-lg pl-2 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="select-themed w-full bg-field border border-line text-gray-200 text-xs rounded-lg pl-2 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40 disabled:opacity-40 disabled:cursor-not-allowed"
                   disabled={!ytConnected || ytCategories.length === 0}
                 >
                   <option value="">— None —</option>
@@ -8573,7 +8573,7 @@ function SidebarDetail({
                              it left-aligns with the INSERT/PREVIEW lines
                              below, BELOW the box like the YouTube field. */
                           <div className="grid grid-cols-[auto_minmax(0,1fr)]">
-                            <div className={`flex bg-field/70 border border-r-0 rounded-l-lg overflow-hidden ${twitchTitleTplId ? 'border-white/[0.18]' : 'border-white/10'}`}>
+                            <div className={`flex bg-field/70 border border-r-0 rounded-l-lg overflow-hidden ${twitchTitleTplId ? 'border-line-strong' : 'border-line'}`}>
                               {pill}
                             </div>
                             <div className="contents [&>p]:col-start-1 [&>p]:col-span-2">
@@ -8597,7 +8597,7 @@ function SidebarDetail({
                              a read-only view of the inherited YouTube title
                              (what the push actually sends). No hint sibling
                              here, so plain flex is safe. */
-                          <div className="flex items-stretch bg-field/70 border border-white/10 rounded-lg overflow-hidden">
+                          <div className="flex items-stretch bg-field/70 border border-line rounded-lg overflow-hidden">
                             {pill}
                             <div className="flex-1 min-w-0 flex items-center">
                               <div className="w-full px-2 py-1 text-xs text-gray-500 truncate cursor-not-allowed select-none">
@@ -8642,7 +8642,7 @@ function SidebarDetail({
                             none, a read-only view of the resolved tag.
                             Override mode swaps in the free-text field,
                             frameless the same way. */}
-                        <div className="flex items-stretch bg-field/70 border border-white/10 rounded-lg overflow-hidden">
+                        <div className="flex items-stretch bg-field/70 border border-line rounded-lg overflow-hidden">
                           <TogglePill
                             segment
                             checked={override}
@@ -8762,7 +8762,7 @@ function SidebarDetail({
           (Delete, Archive) are last in the visual flow — and the
           broadcast-picker → push-pills publishing path reads
           top-to-bottom uninterrupted. */}
-      <div className="shrink-0 border-t border-white/5 bg-navy-700 px-3 py-2 flex flex-col gap-2">
+      <div className="shrink-0 border-t border-line-soft bg-navy-700 px-3 py-2 flex flex-col gap-2">
         {/* Banner stack — multiple entries can coexist (e.g. a YouTube
             success and a Twitch success from the same Push-to-all),
             each rendering as its own row. Each banner is a flex row
@@ -8933,7 +8933,7 @@ function SidebarDetail({
                 local meta so the link does not read as missing;
                 selectedBroadcast, which drives the mismatch dots, stays
                 null so nothing pretends to be in sync. */}
-            <div className={`bg-well border border-white/10 rounded-lg overflow-hidden ${quotaExceeded ? 'opacity-70' : ''}`}>
+            <div className={`bg-well border border-line rounded-lg overflow-hidden ${quotaExceeded ? 'opacity-70' : ''}`}>
               {/* The same row the link modal draws (VideoRow), so the
                   footer shows the thumbnail, date and privacy to confirm
                   the link against. */}
@@ -8985,7 +8985,7 @@ function SidebarDetail({
                 // footer once the async lookup lands. Hidden entirely when the
                 // linked video no longer exists — otherwise it sits on
                 // "Loading…" forever (the lookup can never resolve).
-                <div className="border-t border-white/5">
+                <div className="border-t border-line-soft">
                 <BroadcastTimePrivacyRow
                   flush
                   showTime={isUpcomingBroadcast}
@@ -9010,10 +9010,10 @@ function SidebarDetail({
                   geometry linked or not. It comes before the options a
                   future stream adds below it. */}
               {!linkedId && (
-                <div className="border-t border-white/5">
+                <div className="border-t border-line-soft">
                   <div className="flex flex-col gap-1 min-w-0 pt-1.5">
                     <span className="text-[10px] uppercase tracking-wide text-gray-400 flex items-center gap-1.5 px-2">Link by URL or ID</span>
-                    <div className="h-[30px] bg-field/70 border-t border-white/10">
+                    <div className="h-[30px] bg-field/70 border-t border-line">
                       <input
                         value={manualUrl}
                         onChange={e => handleManualUrlChange(e.target.value)}
@@ -9028,7 +9028,7 @@ function SidebarDetail({
                   time and privacy the broadcast will be created with
                   when Push to YouTube runs; there is no Create button. */}
               {!linkedId && streamDateInFuture && (
-                <div className="border-t border-white/5">
+                <div className="border-t border-line-soft">
                   <BroadcastTimePrivacyRow
                     flush
                     date={folder.date}
@@ -9571,7 +9571,7 @@ function SidebarDetail({
             whole-stream Combine removed outright in the cleanup pass —
             rarely used, and a combine should be a deliberate file
             SELECTION, which the grid's select mode covers. */}
-        <div className="flex items-center justify-center gap-0.5 border-t border-white/15 pt-2">
+        <div className="flex items-center justify-center gap-0.5 border-t border-line-strong pt-2">
             {videoCount > 0 && !meta?.archived && (
               <Tooltip content={isArchiving ? 'Already in the converter — archive in progress' : 'Archive'}>
                 {/* Permanent icon+label (no CollapsibleLabel): with only
@@ -9892,7 +9892,7 @@ function EditableTextField({
     finally { setSaving(false) }
   }
 
-  const borderCls = tabActive ? 'border-white/[0.18]' : 'border-white/10'
+  const borderCls = tabActive ? 'border-line-strong' : 'border-line'
   const cornerCls = tabAttached ? 'rounded-lg rounded-tr-none' : 'rounded-lg'
   const sharedCls = `w-full bg-field/70 border ${borderCls} ${cornerCls} px-2 py-1 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors ${saving ? 'opacity-60' : ''} ${className ?? ''}`
 
@@ -10114,12 +10114,12 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
         <div
           ref={dropdownRef}
           style={{ position: 'fixed', top: rect.bottom + 4, right: window.innerWidth - rect.right, zIndex: 9999, minWidth: 160, width: 'max-content', maxWidth: 320 }}
-          className="bg-panel border border-white/10 rounded-lg shadow-xl overflow-hidden max-h-72 overflow-y-auto"
+          className="bg-panel border border-line rounded-lg shadow-xl overflow-hidden max-h-72 overflow-y-auto"
           onMouseDown={e => e.preventDefault()}
         >
           {value && !labelOverride && (
             <button
-              className="w-full text-left px-3 py-2 text-xs text-gray-400 hover:bg-white/5 transition-colors border-b border-white/5"
+              className="w-full text-left px-3 py-2 text-xs text-gray-400 hover:bg-white/5 transition-colors border-b border-line-soft"
               onClick={() => { onChange(''); close() }}
             >
               — Clear —
@@ -10247,7 +10247,7 @@ function NumberStepperField({
         disabled={disabled}
         className={frameless
           ? `w-full bg-transparent px-1.5 py-1 text-xs text-gray-200 placeholder-gray-500 text-center focus:outline-none focus:bg-white/5 transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`
-          : `w-full bg-field/70 border border-r-0 border-white/10 rounded-l-lg px-2 py-1 text-xs text-gray-200 placeholder-gray-500 text-center focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`}
+          : `w-full bg-field/70 border border-r-0 border-line rounded-l-lg px-2 py-1 text-xs text-gray-200 placeholder-gray-500 text-center focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`}
       />
       <div className="flex flex-col">
         <Tooltip content="Increment (Shift = ×10)" side="right" triggerClassName="flex-1 flex min-h-0">
@@ -10257,8 +10257,8 @@ function NumberStepperField({
           disabled={disabled}
           onClick={e => step(e.shiftKey ? 10 : 1)}
           className={frameless
-            ? 'flex-1 flex items-center justify-center w-4 border-l border-white/10 text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'
-            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-b-0 border-white/10 rounded-tr-lg text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'}
+            ? 'flex-1 flex items-center justify-center w-4 border-l border-line text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'
+            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-b-0 border-line rounded-tr-lg text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'}
           aria-label="Increment"
         >
           <ChevronUp size={10} strokeWidth={2.5} />
@@ -10271,8 +10271,8 @@ function NumberStepperField({
           disabled={disabled}
           onClick={e => step(e.shiftKey ? -10 : -1)}
           className={frameless
-            ? 'flex-1 flex items-center justify-center w-4 border-l border-t border-white/10 text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'
-            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-white/10 rounded-br-lg text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'}
+            ? 'flex-1 flex items-center justify-center w-4 border-l border-t border-line text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'
+            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-line rounded-br-lg text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'}
           aria-label="Decrement"
         >
           <ChevronDown size={10} strokeWidth={2.5} />
@@ -10325,7 +10325,7 @@ function DateTooltipCalendar({ streamDate }: { streamDate: string }) {
   const DOW = firstDayMondayBased ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S']
   const monthLabel = first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
   return (
-    <div className="flex flex-col gap-1 pt-1.5 mt-1.5 border-t border-white/10">
+    <div className="flex flex-col gap-1 pt-1.5 mt-1.5 border-t border-line">
       <span className="text-[10px] uppercase tracking-wide text-gray-400 text-center">{monthLabel}</span>
       <div className="grid grid-cols-7 gap-0.5">
         {DOW.map((d, i) => (
@@ -10425,7 +10425,7 @@ function BroadcastTimePrivacyRow({
   // Privacy comes first: a past stream shows it alone, so leading with
   // it keeps it in the same place when the user steps from a past
   // stream to an upcoming one, whose date and time follow it.
-  const segment = 'flex items-center gap-1 px-2 border-l border-white/10'
+  const segment = 'flex items-center gap-1 px-2 border-l border-line'
   return (
     <div className={`flex flex-col gap-1 min-w-0 ${flush ? 'pt-1.5' : ''}`}>
       <span className={`text-[10px] uppercase tracking-wide text-gray-400 flex items-center gap-1.5 ${flush ? 'px-2' : ''}`}>
@@ -10435,7 +10435,7 @@ function BroadcastTimePrivacyRow({
         {renderDot('Privacy', privacyMismatch)}
       </span>
       <div className={`flex items-stretch max-w-full h-[30px] bg-field/70 overflow-hidden ${
-        flush ? 'border-t border-white/10' : 'border border-white/10 rounded-lg'
+        flush ? 'border-t border-line' : 'border border-line rounded-lg'
       }`}>
         {/* The labels need more room beside the date and time than on
             their own, so the lockup with those gives them up sooner. */}
@@ -10471,7 +10471,7 @@ function BroadcastTimePrivacyRow({
             />
           </div>
         )}
-        {trailing && <div className="flex items-center gap-0.5 px-1 border-l border-white/10">{trailing}</div>}
+        {trailing && <div className="flex items-center gap-0.5 px-1 border-l border-line">{trailing}</div>}
       </div>
     </div>
   )
@@ -10506,7 +10506,7 @@ function PrivacySegments({ value, onChange, disabled, loading, expandClass = '@[
               disabled={disabled || loading}
               onClick={() => onChange(opt.value)}
               className={`flex items-center gap-1 px-2 text-xs transition-colors disabled:cursor-not-allowed ${
-                i < PRIVACY_OPTIONS.length - 1 ? 'border-r border-white/10' : ''
+                i < PRIVACY_OPTIONS.length - 1 ? 'border-r border-line' : ''
               } ${selected ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'}`}
             >
               <Icon size={11} />
@@ -10930,7 +10930,7 @@ function RescheduleModal({
           </p>
 
           {canShowYouTube && linkedBroadcast && (
-            <div className="flex flex-col gap-2 p-3 rounded-lg border border-white/10 bg-well/50">
+            <div className="flex flex-col gap-2 p-3 rounded-lg border border-line bg-well/50">
               <Checkbox
                 checked={pushYoutube}
                 onChange={setPushYoutube}
@@ -10948,14 +10948,14 @@ function RescheduleModal({
                       value={pushTime}
                       onChange={e => setPushTime(e.target.value)}
                       disabled={pushing}
-                      className="bg-field border border-white/10 text-gray-200 text-xs rounded-lg px-2 pt-[5px] pb-1 focus:outline-none focus:ring-2 focus:ring-red-500/40 disabled:opacity-50 [color-scheme:dark]"
+                      className="bg-field border border-line text-gray-200 text-xs rounded-lg px-2 pt-[5px] pb-1 focus:outline-none focus:ring-2 focus:ring-red-500/40 disabled:opacity-50 [color-scheme:dark]"
                     />
                   </div>
                   <div className="flex items-center gap-1.5">
                     <label className="text-[10px] text-gray-400 shrink-0">Privacy</label>
                     {/* The same three-way radio the footer's Broadcast
                         options use; @container so its labels show here. */}
-                    <div className="@container flex items-stretch h-[30px] bg-field/70 border border-white/10 rounded-lg overflow-hidden">
+                    <div className="@container flex items-stretch h-[30px] bg-field/70 border border-line rounded-lg overflow-hidden">
                       <PrivacySegments value={pushPrivacy} onChange={setPushPrivacy} disabled={pushing} />
                     </div>
                   </div>
@@ -10965,7 +10965,7 @@ function RescheduleModal({
           )}
 
           {canShowTwitch && (
-            <div className="flex flex-col gap-2 p-3 rounded-lg border border-white/10 bg-well/50">
+            <div className="flex flex-col gap-2 p-3 rounded-lg border border-line bg-well/50">
               <Checkbox
                 checked={pushTwitch}
                 onChange={setPushTwitch}
@@ -11269,14 +11269,14 @@ function DeleteModal({
       )}
 
       {linkedVideoId && videoMissing && (
-        <div className="border-t border-white/10 pt-3">
+        <div className="border-t border-line pt-3">
           <p className="text-xs text-gray-400">
             The linked YouTube video (<span className="font-mono">{linkedVideoId}</span>) no longer exists on YouTube, so there is nothing to delete there.
           </p>
         </div>
       )}
       {linkedVideoId && !videoMissing && (
-        <div className="border-t border-white/10 pt-3 flex flex-col gap-2">
+        <div className="border-t border-line pt-3 flex flex-col gap-2">
           <Checkbox
             checked={alsoDeleteYt}
             onChange={setAlsoDeleteYt}

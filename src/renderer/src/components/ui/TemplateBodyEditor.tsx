@@ -882,7 +882,7 @@ export function TemplateBodyEditor({
     if (target?.dataset?.inapplicable) setHoveredInapplicable(null)
   }
 
-  const borderCls = tabActive ? 'border-white/[0.18]' : 'border-white/10'
+  const borderCls = tabActive ? 'border-line-strong' : 'border-line'
   const cornerCls = `rounded-lg${tabAttached ? ' rounded-tr-none' : ''}${attachLeft ? ' rounded-l-none' : ''}`
   // overflow-y-auto lets content scroll once the user drags a height shorter
   // than the content; with no explicit height it just grows. The drag handle

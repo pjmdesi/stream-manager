@@ -86,7 +86,7 @@ export function SaveAsTemplateButton({
         // names aren't truncated, with a floor that matches the
         // placeholder width.
         size={Math.max(14, name.length + 1)}
-        className={`text-xs bg-field border ${isDuplicate ? 'border-amber-500/40' : 'border-white/10'} text-gray-200 rounded-lg px-1.5 py-0.5 focus:outline-none focus:ring-1 ${isDuplicate ? 'focus:ring-amber-500/40' : 'focus:ring-accent-500/40'}`}
+        className={`text-xs bg-field border ${isDuplicate ? 'border-amber-500/40' : 'border-line'} text-gray-200 rounded-lg px-1.5 py-0.5 focus:outline-none focus:ring-1 ${isDuplicate ? 'focus:ring-amber-500/40' : 'focus:ring-accent-500/40'}`}
       />
       <Tooltip content={isDuplicate ? (confirmOverwrite ? 'Click to confirm overwrite' : 'A template with this name exists — click to overwrite') : 'Save'}>
       <button

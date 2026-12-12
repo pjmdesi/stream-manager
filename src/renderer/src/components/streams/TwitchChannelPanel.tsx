@@ -46,7 +46,7 @@ export function TwitchChannelPanel({
   const tagCount = channel?.tags.length ?? 0
 
   return (
-    <div className="border-t border-white/5">
+    <div className="border-t border-line-soft">
       <div className="flex items-center justify-between gap-2 px-3 py-2">
         <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 truncate">{heading}</span>
         <Tooltip

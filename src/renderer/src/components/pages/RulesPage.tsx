@@ -90,7 +90,7 @@ function RuleModal({
           <label className="text-sm font-medium text-gray-300">Watch Path</label>
           <div className="flex gap-2">
             <input
-              className="flex-1 bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+              className="flex-1 bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
               value={watchPath}
               onChange={e => setWatchPath(e.target.value)}
               placeholder="Folder to watch…"
@@ -166,7 +166,7 @@ function RuleModal({
             {destinationMode === 'static' && (
               <div className="flex gap-2">
                 <input
-                  className="flex-1 bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                  className="flex-1 bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                   value={destination}
                   onChange={e => setDestination(e.target.value)}
                   placeholder="Destination folder…"
@@ -204,7 +204,7 @@ function RuleModal({
           hint="Variables: {name} {ext} {date} {year} {month} {day} {time}"
         />
 
-        <div className="border-t border-white/5 pt-4 flex flex-col gap-1.5">
+        <div className="border-t border-line-soft pt-4 flex flex-col gap-1.5">
           <Checkbox checked={onlyNewFiles} onChange={setOnlyNewFiles} label="Only apply to new files" />
           {onlyNewFiles && (
             <p className="text-xs text-gray-400 pl-6">The rule will only apply to files created when the watcher is active.</p>
@@ -263,7 +263,7 @@ export function RulesPage() {
       {/* Left column: header + rules list. The right sidebar spans full height
           (matching the rest of the app); the header sits over the content only. */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-      <div className="@container flex items-center justify-between gap-3 px-6 py-4 border-b border-white/5 shrink-0">
+      <div className="@container flex items-center justify-between gap-3 px-6 py-4 border-b border-line-soft shrink-0">
         <div className="min-w-0">
           <h1 className="text-lg font-semibold">Auto-Rules</h1>
           <p className="text-xs text-gray-400 mt-0.5 truncate">Watch folders and automatically move, copy, or rename files</p>
@@ -288,7 +288,7 @@ export function RulesPage() {
           {rules.map(rule => (
             <div
               key={rule.id}
-              className={`bg-card border rounded-lg p-4 flex items-center gap-3 ${rule.enabled ? 'border-white/5' : 'border-white/5 opacity-50'}`}
+              className={`bg-card border rounded-lg p-4 flex items-center gap-3 ${rule.enabled ? 'border-line-soft' : 'border-line-soft opacity-50'}`}
             >
               <Checkbox checked={rule.enabled} onChange={() => toggleRule(rule.id)} />
               <div className="flex-1 min-w-0">
@@ -331,8 +331,8 @@ export function RulesPage() {
       </div>
 
         {/* Event log — full-height sidebar on the right */}
-        <div className="w-72 bg-sidebar border-l border-white/5 flex flex-col shrink-0">
-          <div className="px-4 py-3 border-b border-white/5 flex items-center justify-between">
+        <div className="w-72 bg-sidebar border-l border-line-soft flex flex-col shrink-0">
+          <div className="px-4 py-3 border-b border-line-soft flex items-center justify-between">
             <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Activity</h3>
             {running && (
               <span className="flex items-center gap-1 text-xs text-green-400">
@@ -346,7 +346,7 @@ export function RulesPage() {
               <div className="text-center text-xs text-gray-400 py-8">No events yet</div>
             )}
             {events.map((ev) => (
-              <div key={ev.id} className="px-3 py-2 border-b border-white/5 flex items-start gap-2">
+              <div key={ev.id} className="px-3 py-2 border-b border-line-soft flex items-start gap-2">
                 <EventBadge status={ev.status} />
                 <div className="min-w-0 w-full">
                   <div className="text-xs text-gray-300 truncate">{ev.filePath.split(/[\\/]/).pop()}</div>

@@ -33,7 +33,7 @@ export function parseSmThumbnailOrdinal(path: string): number | null {
   return m[1] ? parseInt(m[1], 10) : 1
 }
 
-const CARD = 'group/file relative flex gap-3 p-2 rounded-lg bg-white/[0.03] border border-white/5 hover:bg-white/5 transition-colors'
+const CARD = 'group/file relative flex gap-3 p-2 rounded-lg bg-white/[0.03] border border-line-soft hover:bg-white/5 transition-colors'
 const ACTION_ROW = 'mt-auto flex items-center justify-end gap-0.5 opacity-0 group-hover/file:opacity-100 transition-opacity'
 const TYPE_ICON = 'shrink-0 relative -top-0.5'
 const META_LINE = 'text-[11px] text-gray-400 mt-0.5 flex items-center gap-1 min-w-0'
@@ -1170,7 +1170,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
   // bar of chevron + summary + stream ops.
   if (collapsed) {
     return (
-      <div className="bg-well border border-white/10 rounded-[20px] px-3 py-1.5 flex items-center gap-1.5 flex-wrap">
+      <div className="bg-well border border-line rounded-[20px] px-3 py-1.5 flex items-center gap-1.5 flex-wrap">
         <Tooltip content="Expand the files grid" side="top">
           <button onClick={() => setCollapsedPersist(false)} className={COLLAPSE_BTN}>
             <ChevronRight size={14} />{ZWSP}
@@ -1183,8 +1183,8 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
   }
 
   const gridBody = (
-    <div className="bg-well border border-white/10 rounded-[20px] p-2">
-      <div className="flex items-center gap-1.5 flex-wrap px-1 pb-1.5 border-b border-white/5">
+    <div className="bg-well border border-line rounded-[20px] p-2">
+      <div className="flex items-center gap-1.5 flex-wrap px-1 pb-1.5 border-b border-line-soft">
         <Tooltip content="Collapse the files grid" side="top">
           <button
             onClick={() => { if (selectMode) exitSelectMode(); setCollapsedPersist(true) }}
@@ -1343,7 +1343,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
           <button
             type="button"
             onClick={() => onEditThumbnail()}
-            className="flex flex-col items-center justify-center gap-1 p-2 min-h-[74px] rounded-lg border-2 border-dashed border-white/10 text-gray-400 text-center transition-colors hover:border-accent-500/50 hover:bg-accent-600/5 hover:text-gray-300"
+            className="flex flex-col items-center justify-center gap-1 p-2 min-h-[74px] rounded-lg border-2 border-dashed border-line text-gray-400 text-center transition-colors hover:border-accent-500/50 hover:bg-accent-600/5 hover:text-gray-300"
           >
             <FileImage size={16} />
             <span className="text-[11px]">Create thumbnail</span>
@@ -1402,8 +1402,8 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
             disabled={importBusy}
             className={`flex flex-col items-center justify-center gap-1 p-2 min-h-[74px] rounded-lg border-2 border-dashed text-center transition-colors ${
               importBusy
-                ? 'border-white/10 text-gray-500 cursor-default'
-                : 'border-white/10 text-gray-400 hover:border-accent-500/50 hover:bg-accent-600/5 hover:text-gray-300'
+                ? 'border-line text-gray-500 cursor-default'
+                : 'border-line text-gray-400 hover:border-accent-500/50 hover:bg-accent-600/5 hover:text-gray-300'
             }`}
           >
             {importBusy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
@@ -1498,7 +1498,7 @@ function FilterToggle({ active, onClick, icon, label }: { active: boolean; onCli
       className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] border transition-colors ${
         active
           ? 'text-accent-200 border-accent-500/40 bg-accent-500/15'
-          : 'text-gray-500 border-white/10 hover:text-gray-300'
+          : 'text-gray-500 border-line hover:text-gray-300'
       }`}
     >
       {/* Label folds with the rest of the files-header row (@[600px] vs

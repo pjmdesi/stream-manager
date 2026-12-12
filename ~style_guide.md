@@ -49,9 +49,13 @@ When adding UI: reach for a primitive → if it doesn't fit, extend the primitiv
 | `field` | inputs, selects, text areas, and controls drawn like them (segmented tracks, bordered icon buttons) | `#0a0f1a` |
 | `well` | inset boxes: lists, previews, image placeholders, the widget strips in the nav | `#0a0f1a` |
 | `tray` | the container around a group of small buttons | black at 20% |
+| `line` | the standard border: inputs, dialogs, menus, buttons | white at 10% |
+| `line-soft` | quiet borders and dividers: cards, sections, rows, bars | white at 5% |
+| `line-strong` | emphasized borders: a control under the pointer, an active tab | white at 20% |
 | `texture-ink` | not a background: the ink of a tag texture drawn straight on a panel (the texture picker's swatches) | black at 50% |
 
 - A new background takes the surface name that says what it is. Pick by job, since several names share a color in Slate.
+- Borders use the three line names (`border-line`, `border-line-soft`, `border-line-strong`, also with `divide-` and state prefixes). A white border at another strength is for outlines that must stay light, such as swatch tiles and handles over a picture.
 - A surface may carry its own opacity in the theme file (`{ "color": "#000000", "alpha": 0.2 }`), which a class modifier multiplies (`bg-tray/50` is half of the theme's value).
 - About 40 backgrounds still use `navy-*` or `surface-*`: their Slate shade is not the one their kind of surface normally has (a popover in `navy-900`, an input in `navy-800`, placeholders in `navy-700`), so giving them the surface name would change Slate. They follow the theme's `navy` ramp until each is decided.
 
@@ -73,7 +77,7 @@ When adding UI: reach for a primitive → if it doesn't fit, extend the primitiv
 | `twitch-500/400/300` `#9146ff…` | **Twitch-only** UI, literal brand purple, never themed |
 | `claude-500/400/300` `#d97757…` | **Claude-only** UI (the logo terracotta); 400/300 are white-mixed tints for hover/text |
 
-Text ramp: `gray-200` primary · `gray-300` field labels · `gray-400` secondary · `gray-500/600` muted/placeholder. Borders: `border-white/5` (subtle) · `border-white/10` (standard).
+Text ramp: `gray-200` primary · `gray-300` field labels · `gray-400` secondary · `gray-500/600` muted/placeholder. Borders: `border-line-soft` (quiet borders, dividers) · `border-line` (standard) · `border-line-strong` (emphasis, hover).
 
 Semantic colors: red = danger **and** YouTube brand (`red-400`); green = success; the slate `accent-*` = primary accent; `twitch-*` = Twitch brand; `claude-*` = Claude brand. Real `purple-*` appears in exactly two places: the true-purple tag color (`constants/tagColors.ts`) and the merge-field chip selection tint in `index.css`.
 
@@ -138,7 +142,7 @@ CSS vars in `index.css` (`--color-bg`, `--color-bg-elevated`, `--color-panel`, `
 
 ### Inputs (`Input.tsx`)
 
-Shared field skin: `bg-field` · `border-white/10` · `rounded-lg` · focus `ring-2 ring-accent-500/50 + border-accent-500/50` · error `border-red-500/50`. Labels `text-sm font-medium text-gray-300`. Error text `text-xs text-red-400`; hint `text-xs text-gray-400`.
+Shared field skin: `bg-field` · `border-line` · `rounded-lg` · focus `ring-2 ring-accent-500/50 + border-accent-500/50` · error `border-red-500/50`. Labels `text-sm font-medium text-gray-300`. Error text `text-xs text-red-400`; hint `text-xs text-gray-400`.
 
 - **`Input`**: label/error/hint/prefix/suffix slots.
 - **`ColorAlphaField`** (`ColorField.tsx`): the color input for the whole app (rule, 2026-12-12). One frame holds the swatch, the hex value and the opacity; `showHex` adds the hex part, `showAlpha={false}` drops the opacity for a color that has none. Values are `#rrggbb` or `#rrggbbaa`. Inside the thumbnail editor it also offers the palette and recents, which that editor provides through `PaletteContext`; elsewhere the palette button is absent. A bare `<input type="color">` is not used anywhere else.
@@ -161,13 +165,13 @@ The other checkbox. Used when the toggle OWNS an adjacent field or push behavior
 
 - **On:** primary Button chrome, `bg-accent-800 hover:bg-accent-700 text-white` (the same look as "New stream"). **Off:** `text-gray-500 hover:text-gray-300 hover:bg-white/5`, check at 30% opacity, plus `bg-navy-900/70` when standalone.
 - **Focus:** a focus-VISIBLE inset ring (`focus-visible:ring-2 ring-inset ring-accent-500/40`), never a background swap: a focus background outranked the checked state and a just-clicked pill read as unchecked.
-- **Two variants.** *Standalone*: its own `rounded-lg border border-white/10` box (`px-2.5 py-1.5`); no current user since the thumbnail-upload toggle left with the 2026-08-30 picker removal. *Segment* (`segment` prop): the LEFT segment of a bordered lockup, no box of its own, full height, a hairline on the right, squared corners; the host group supplies the border, background and rounding. Live instances: the Series lockup [toggle | S | E] (pill + two `NumberStepperField`s), the Twitch title override (pill attached to a `TemplateBodyEditor` via its `attachLeft` prop), and the Twitch category override.
+- **Two variants.** *Standalone*: its own `rounded-lg border border-line` box (`px-2.5 py-1.5`); no current user since the thumbnail-upload toggle left with the 2026-08-30 picker removal. *Segment* (`segment` prop): the LEFT segment of a bordered lockup, no box of its own, full height, a hairline on the right, squared corners; the host group supplies the border, background and rounding. Live instances: the Series lockup [toggle | S | E] (pill + two `NumberStepperField`s), the Twitch title override (pill attached to a `TemplateBodyEditor` via its `attachLeft` prop), and the Twitch category override.
 - **Choosing between the two checkboxes:** a plain yes/no setting gets `Checkbox`; a switch that enables, seeds, or takes over the field next to it gets `TogglePill` in the segment form. Do not put a square checkbox inside a field lockup.
 - Moved to `components/ui/TogglePill.tsx` on 2026-10-24, when the link modal became its second user: a list filter that reads as a pressed or unpressed button (the modal's "Show already linked videos (N)") takes the standalone form; a plain yes/no setting still gets `Checkbox`.
 
 ### Card (`Card.tsx`)
 
-`Card` is a box on a page (`bg-card`, `border-white/5`, `rounded-lg`); `CardHeader` is its optional top strip, which takes layout classes for an icon and a title (`flex items-center gap-2`; the title is `text-xs font-medium text-gray-400`, the icon `text-accent-400`). The content keeps its own padding, normally `px-4 py-4 flex flex-col gap-4`. The Settings sections and the Integrations cards are built from it, and both pages limit their content to `max-w-2xl`, centered, with `p-6` and `gap-6`. A control track that sits on a card uses `bg-field`.
+`Card` is a box on a page (`bg-card`, `border-line-soft`, `rounded-lg`); `CardHeader` is its optional top strip, which takes layout classes for an icon and a title (`flex items-center gap-2`; the title is `text-xs font-medium text-gray-400`, the icon `text-accent-400`). The content keeps its own padding, normally `px-4 py-4 flex flex-col gap-4`. The Settings sections and the Integrations cards are built from it, and both pages limit their content to `max-w-2xl`, centered, with `p-6` and `gap-6`. A control track that sits on a card uses `bg-field`.
 
 ### Modal (`Modal.tsx`)
 

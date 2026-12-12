@@ -54,10 +54,10 @@ const TRANSFORM: Record<TooltipSide, string> = {
 }
 
 const ARROW: Record<TooltipSide, string> = {
-  top:    'absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-white/10',
-  bottom: 'absolute bottom-full left-1/2 -translate-x-1/2 border-4 border-transparent border-b-white/10',
-  left:   'absolute left-full top-1/2 -translate-y-1/2 border-4 border-transparent border-l-white/10',
-  right:  'absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-white/10',
+  top:    'absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-line',
+  bottom: 'absolute bottom-full left-1/2 -translate-x-1/2 border-4 border-transparent border-b-line',
+  left:   'absolute left-full top-1/2 -translate-y-1/2 border-4 border-transparent border-l-line',
+  right:  'absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-line',
 }
 
 // Fallback order when the preferred side doesn't fit
@@ -233,7 +233,7 @@ export function Tooltip({ content, side = 'top', width = 'w-max', maxWidth = 'ma
       {effectiveVisible && createPortal(
         <div
           ref={tooltipRef}
-          className={`fixed ${interactive ? 'pointer-events-auto' : 'pointer-events-none'} z-[10001] ${width} ${maxWidth} rounded-lg bg-navy-800 border border-white/10 px-3 py-2.5 text-xs text-gray-300 leading-relaxed shadow-xl`}
+          className={`fixed ${interactive ? 'pointer-events-auto' : 'pointer-events-none'} z-[10001] ${width} ${maxWidth} rounded-lg bg-navy-800 border border-line px-3 py-2.5 text-xs text-gray-300 leading-relaxed shadow-xl`}
           style={{ top: pos.top, left: pos.left, transform: TRANSFORM[side] }}
           onMouseEnter={interactive ? cancelClose : undefined}
           onMouseLeave={interactive ? close : undefined}

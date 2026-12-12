@@ -78,7 +78,7 @@ function DetectionBanner({ detection }: { detection: DetectedStructure }) {
   const colorClasses =
     tone === 'ok'   ? 'border-emerald-400/20 bg-emerald-400/5 text-emerald-200' :
     tone === 'warn' ? 'border-yellow-500/20 bg-yellow-500/5 text-yellow-200' :
-                      'border-white/10 bg-white/5 text-gray-200'
+                      'border-line bg-white/5 text-gray-200'
   const Icon = tone === 'ok' ? CheckCircle : tone === 'warn' ? AlertTriangle : Info
   return (
     <div className={`flex items-start gap-2.5 rounded-lg border px-4 py-3 ${colorClasses}`}>
@@ -96,7 +96,7 @@ function SamplesList({ samples, total }: { samples: DetectedStructure['samples']
   if (samples.length === 0) return null
   const overflow = total - samples.length
   return (
-    <div className="flex flex-col divide-y divide-white/5 rounded-xl border border-white/10 overflow-hidden">
+    <div className="flex flex-col divide-y divide-line-soft rounded-xl border border-line overflow-hidden">
       {samples.map(s => (
         <div key={s.relativePath} className="flex items-center justify-between gap-4 px-4 py-2.5">
           <span className="text-sm text-gray-300 font-medium tabular-nums shrink-0">{s.date}</span>
@@ -126,7 +126,7 @@ function StepSetup({ streamsDir, detection, scanning, onPickDir }: StepSetupProp
 
       <div className="flex gap-2">
         <input
-          className="flex-1 bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+          className="flex-1 bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
           value={streamsDir}
           readOnly
           placeholder="Select your streams folder…"
@@ -263,7 +263,7 @@ function StepConvert({ dir, result, onResult, onConverted }: StepConvertProps) {
       )}
 
       {status === 'undone' && (
-        <div className="flex items-start gap-2 text-sm text-gray-400 bg-white/5 border border-white/10 rounded-lg px-4 py-3">
+        <div className="flex items-start gap-2 text-sm text-gray-400 bg-white/5 border border-line rounded-lg px-4 py-3">
           <CheckCircle size={16} className="shrink-0 mt-0.5" />
           <span>Undone — files have been moved back to their original locations.</span>
         </div>
@@ -307,7 +307,7 @@ function StepAutoRule({ streamsDir, recordingsDir, pattern, onRecordingsDirChang
           <label className="text-sm font-medium text-gray-300">Recordings folder <span className="text-gray-400 font-normal">(where your streaming software saves files)</span></label>
           <div className="flex gap-2">
             <input
-              className="flex-1 bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+              className="flex-1 bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
               value={recordingsDir}
               readOnly
               placeholder="Select your recordings folder…"
@@ -331,7 +331,7 @@ function StepAutoRule({ streamsDir, recordingsDir, pattern, onRecordingsDirChang
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-gray-300">Destination <span className="text-gray-400 font-normal">(your streams folder)</span></label>
           <input
-            className="flex-1 bg-field/50 border border-white/10 text-gray-400 text-sm rounded-lg px-3 py-2 cursor-not-allowed"
+            className="flex-1 bg-field/50 border border-line text-gray-400 text-sm rounded-lg px-3 py-2 cursor-not-allowed"
             value={streamsDir}
             readOnly
           />
@@ -358,7 +358,7 @@ function StepAutoRule({ streamsDir, recordingsDir, pattern, onRecordingsDirChang
             </Tooltip>
           </div>
           <input
-            className="w-48 bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+            className="w-48 bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
             value={pattern}
             onChange={e => onPatternChange(e.target.value)}
             placeholder="e.g. *.mkv"
@@ -384,7 +384,7 @@ function StepDone({ mode, streamsDir, convertResult, autoRule }: StepDoneProps) 
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400">Summary</h3>
-        <div className="flex flex-col divide-y divide-white/5 rounded-xl border border-white/10 overflow-hidden">
+        <div className="flex flex-col divide-y divide-line-soft rounded-xl border border-line overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3">
             <span className="text-sm text-gray-400">Mode</span>
             <span className="text-sm text-gray-200 font-medium">
@@ -414,7 +414,7 @@ function StepDone({ mode, streamsDir, convertResult, autoRule }: StepDoneProps) 
 
       <div className="flex flex-col gap-2">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400">Suggested next steps</h3>
-        <div className="flex flex-col divide-y divide-white/5 rounded-xl border border-white/10 overflow-hidden">
+        <div className="flex flex-col divide-y divide-line-soft rounded-xl border border-line overflow-hidden">
           <div className="flex items-start gap-3 px-4 py-3">
             <span className="shrink-0 w-5 h-5 rounded-full bg-accent-600/30 text-accent-200 text-xs font-semibold flex items-center justify-center mt-0.5">1</span>
             <p className="text-sm text-gray-300 leading-relaxed">

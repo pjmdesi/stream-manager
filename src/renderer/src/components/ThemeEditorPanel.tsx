@@ -22,11 +22,12 @@ const POS_KEY = 'sm.themeEditor.pos'
 const PANEL_W = 340
 
 const SURFACES = EDITOR_TOKENS.filter(t => t.group === 'surfaces')
+const LINES = EDITOR_TOKENS.filter(t => t.group === 'lines')
 const TEXT = EDITOR_TOKENS.filter(t => t.group === 'text')
 // Ramps in the theme file's order, one group per family.
 const FAMILIES: { name: string; tokens: ThemeToken[] }[] = []
 for (const t of EDITOR_TOKENS) {
-  if (t.group === 'surfaces' || t.group === 'text') continue
+  if (t.group === 'surfaces' || t.group === 'lines' || t.group === 'text') continue
   const last = FAMILIES[FAMILIES.length - 1]
   if (last && last.name === t.group) last.tokens.push(t)
   else FAMILIES.push({ name: t.group, tokens: [t] })
@@ -129,7 +130,7 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
         </span>
         <span className="flex items-center gap-[3px]">
           {values.map((v, i) => (
-            <span key={tokens[i].varName} className="w-[14px] h-[14px] rounded-sm border border-white/20" style={{ backgroundColor: v.hex }} />
+            <span key={tokens[i].varName} className="w-[14px] h-[14px] rounded-sm border border-line-strong" style={{ backgroundColor: v.hex }} />
           ))}
         </span>
       </button>
@@ -197,13 +198,13 @@ export function ThemeEditorPanel({ onOpenElements }: {
     <div
       data-theme-editor
       style={{ position: 'fixed', left: pos.x, top: pos.y, width: PANEL_W, zIndex: 9000 }}
-      className="max-h-[80vh] flex flex-col bg-panel border border-white/20 rounded-xl shadow-2xl shadow-black/50 text-gray-200"
+      className="max-h-[80vh] flex flex-col bg-panel border border-line-strong rounded-xl shadow-2xl shadow-black/50 text-gray-200"
     >
       <div
         onPointerDown={onHeaderDown}
         onPointerMove={onHeaderMove}
         onPointerUp={onHeaderUp}
-        className="flex items-center gap-2 pl-3 pr-1.5 py-1.5 border-b border-white/10 cursor-move select-none"
+        className="flex items-center gap-2 pl-3 pr-1.5 py-1.5 border-b border-line cursor-move select-none"
       >
         <Palette size={14} className="text-white shrink-0" />
         <span className="text-sm font-semibold">Theme editor</span>
@@ -211,7 +212,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
           value={themeId}
           onChange={e => { void updateConfig({ theme: e.target.value }) }}
           aria-label="Theme to edit"
-          className="select-themed ml-auto bg-field border border-white/10 text-gray-200 text-xs rounded-lg pl-2 pr-7 py-1 focus:outline-none focus:ring-1 focus:ring-accent-500/50"
+          className="select-themed ml-auto bg-field border border-line text-gray-200 text-xs rounded-lg pl-2 pr-7 py-1 focus:outline-none focus:ring-1 focus:ring-accent-500/50"
         >
           {THEMES.map(t => <option key={t.id} value={t.id} className="bg-field">{t.name}</option>)}
         </select>
@@ -243,6 +244,10 @@ export function ThemeEditorPanel({ onOpenElements }: {
           {SURFACES.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
         </section>
         <section className="flex flex-col gap-0.5">
+          <h3 className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 pb-1">Lines</h3>
+          {LINES.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
+        </section>
+        <section className="flex flex-col gap-0.5">
           <h3 className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 pb-1">Text</h3>
           {TEXT.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
         </section>
@@ -262,7 +267,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
         )}
       </div>
 
-      <div className="flex items-center gap-2 px-3 py-2 border-t border-white/10">
+      <div className="flex items-center gap-2 px-3 py-2 border-t border-line">
         <Tooltip content="Changes are kept as a draft on your PC, also after a restart, until they are reset" side="top" maxWidth="max-w-[240px]" triggerClassName="flex-1 min-w-0 flex">
           <span className="truncate text-[11px] text-gray-400">
             {changes === 0 ? 'No changes' : `${changes} changed`}

@@ -211,7 +211,7 @@ function SuggestionsPortal({
   return ReactDOM.createPortal(
     <div
       style={{ position: 'fixed', top: rect.bottom + 4, left: rect.left, width: rect.width, zIndex: 9999 }}
-      className="bg-panel border border-white/10 rounded-lg shadow-xl overflow-hidden max-h-44 overflow-y-auto"
+      className="bg-panel border border-line rounded-lg shadow-xl overflow-hidden max-h-44 overflow-y-auto"
     >
       {children}
     </div>,
@@ -309,7 +309,7 @@ export function TagComboBox({
   return (
     <div
       ref={containerRef}
-      className="flex flex-wrap items-center gap-1.5 min-h-[38px] w-full bg-field border border-white/10 rounded-lg px-2 py-1.5 cursor-text focus-within:ring-2 focus-within:ring-accent-500/50"
+      className="flex flex-wrap items-center gap-1.5 min-h-[38px] w-full bg-field border border-line rounded-lg px-2 py-1.5 cursor-text focus-within:ring-2 focus-within:ring-accent-500/50"
       onClick={() => inputRef.current?.focus()}
     >
       {values.map((v, idx) => {
@@ -389,7 +389,7 @@ export function TagComboBox({
             <button
               type="button"
               onMouseDown={e => { e.preventDefault(); add(input.trim()) }}
-              className="w-full text-left px-3 py-2 text-sm text-accent-400 hover:bg-accent-600/20 transition-colors border-t border-white/5"
+              className="w-full text-left px-3 py-2 text-sm text-accent-400 hover:bg-accent-600/20 transition-colors border-t border-line-soft"
             >
               Add "{input.trim()}"
             </button>

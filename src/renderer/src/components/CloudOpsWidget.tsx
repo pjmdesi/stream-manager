@@ -41,7 +41,7 @@ export function CloudOpsWidget({ collapsed }: { collapsed: boolean }) {
           // (count, refresh spinner) centered below. Mirrors the
           // ConversionWidget / AutoRulesWidget split between primary
           // icons (left) and decorative status content (centered).
-          className="w-full py-2.5 bg-well border-y border-white/5 hover:border-white/10 hover:bg-white/5 transition-colors"
+          className="w-full py-2.5 bg-well border-y border-line-soft hover:border-line hover:bg-white/5 transition-colors"
         >
           <div className="flex items-center px-4 mb-0.5">
             <Cloud size={14} className="text-cyan-300" />
@@ -63,7 +63,7 @@ export function CloudOpsWidget({ collapsed }: { collapsed: boolean }) {
   return (
     <button
       onClick={openModal}
-      className="w-full p-3 bg-well border-y border-white/5 hover:border-white/10 hover:bg-white/5 transition-colors text-left whitespace-nowrap"
+      className="w-full p-3 bg-well border-y border-line-soft hover:border-line hover:bg-white/5 transition-colors text-left whitespace-nowrap"
     >
       <div className="flex items-center justify-between mb-2">
         <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">

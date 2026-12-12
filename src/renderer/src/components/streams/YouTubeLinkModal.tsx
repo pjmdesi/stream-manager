@@ -9,7 +9,7 @@ import { ThumbImage } from './ThumbImage'
 import { useStore } from '../../hooks/useStore'
 
 const SELECT_CLS =
-  'appearance-none bg-field border border-white/10 text-gray-200 text-xs rounded-lg px-2 py-1.5 max-w-[260px] truncate focus:outline-none focus:ring-2 focus:ring-accent-500/50'
+  'appearance-none bg-field border border-line text-gray-200 text-xs rounded-lg px-2 py-1.5 max-w-[260px] truncate focus:outline-none focus:ring-2 focus:ring-accent-500/50'
 
 // A stream crossing midnight gets a YouTube date one day off its folder date
 // (broadcast start vs. recording date), so pairing treats same-day OR
@@ -201,7 +201,7 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
             Linked {okCount} stream{okCount === 1 ? '' : 's'}
             {failCount > 0 && <span className="text-amber-300 font-normal"> · {failCount} failed</span>}
           </p>
-          <div className="w-full max-w-md max-h-[220px] overflow-y-auto rounded-lg border border-white/5 divide-y divide-white/5 text-left">
+          <div className="w-full max-w-md max-h-[220px] overflow-y-auto rounded-lg border border-line-soft divide-y divide-line-soft text-left">
             {summary.map((r, i) => (
               <div key={i} className="flex items-center gap-2 px-3 py-1.5">
                 {r.ok ? <Check size={12} className="text-green-400 shrink-0" /> : <X size={12} className="text-red-400 shrink-0" />}
@@ -233,7 +233,7 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
           </div>
         </div>
 
-        <div className="flex-1 min-h-[300px] max-h-[46vh] overflow-y-auto rounded-lg border border-white/5 divide-y divide-white/5">
+        <div className="flex-1 min-h-[300px] max-h-[46vh] overflow-y-auto rounded-lg border border-line-soft divide-y divide-line-soft">
           {loading && (
             <div className="h-[300px] flex items-center justify-center text-gray-400 text-sm gap-2">
               <Loader2 size={16} className="animate-spin" /> Loading streams &amp; videos…

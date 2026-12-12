@@ -42,7 +42,7 @@ function shortenDir(dir: string): string {
 // every row. Raw themed selects rather than the Select primitive: the
 // preset list needs optgroups and both need the compact row size, which
 // the primitive does not offer yet (style guide, open decision 5).
-const ROW_SELECT = 'appearance-none bg-field border border-white/10 text-gray-200 text-xs rounded-lg pl-2 pr-6 py-1 focus:outline-none focus:ring-2 focus:ring-accent-500/50'
+const ROW_SELECT = 'appearance-none bg-field border border-line text-gray-200 text-xs rounded-lg pl-2 pr-6 py-1 focus:outline-none focus:ring-2 focus:ring-accent-500/50'
 
 function PresetSelect({ value, onChange, builtinPresets, importedPresets }: {
   value: string
@@ -932,7 +932,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
       : undefined
 
     return (
-      <div key={job.id} className={`@container relative isolate overflow-hidden px-4 py-3 border-b border-white/5 last:border-0 flex items-stretch gap-3 ${indented ? 'pl-7' : ''}`}>
+      <div key={job.id} className={`@container relative isolate overflow-hidden px-4 py-3 border-b border-line-soft last:border-0 flex items-stretch gap-3 ${indented ? 'pl-7' : ''}`}>
         {/* Progress paints as the row background — the app's accent tint,
             growing behind the content. */}
         <RowProgressFill percent={job.progress} status={job.status} tint="bg-accent-500/10" />
@@ -1184,7 +1184,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
     <>
     <div className="flex flex-col h-full overflow-hidden">
       {/* Header */}
-      <div className="px-6 py-4 border-b border-white/5 flex items-center gap-3 shrink-0">
+      <div className="px-6 py-4 border-b border-line-soft flex items-center gap-3 shrink-0">
         <h1 className="text-lg font-semibold flex-1">Converter</h1>
         <Button variant="secondary" size="sm" icon={<SlidersHorizontal size={14} />} onClick={() => setPresetsModalOpen(true)}>
           Manage presets
@@ -1192,8 +1192,8 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
       </div>
 
         <div className="flex-1 overflow-hidden pr-2"><div ref={pageScrollRef} className="h-full overflow-y-auto p-4 flex flex-col gap-4">
-          <div className="bg-card border border-white/5 rounded-lg overflow-hidden shrink-0">
-              <div className="flex items-center flex-wrap gap-x-3 gap-y-2 px-4 py-2 border-b border-white/5">
+          <div className="bg-card border border-line-soft rounded-lg overflow-hidden shrink-0">
+              <div className="flex items-center flex-wrap gap-x-3 gap-y-2 px-4 py-2 border-b border-line-soft">
                 <span className="text-xs font-medium text-gray-400">{queuedFiles.length} file(s) ready</span>
                 {/* Set all: left-aligned after the count so its dropdowns line
                     up over the rows' own; wraps under the count when the
@@ -1258,7 +1258,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
                     onDragOver={e => readyReorder.onDragOver(e, index)}
                     onDrop={readyReorder.onDrop}
                     onDragEnd={readyReorder.onDragEnd}
-                    className="@container relative flex items-stretch gap-3 px-4 py-2.5 border-b border-white/5 last:border-0"
+                    className="@container relative flex items-stretch gap-3 px-4 py-2.5 border-b border-line-soft last:border-0"
                   >
                     {readyReorder.markers(index, queuedFiles.length)}
                     {queuedFiles.length > 1 && <DragHandle className="-ms-2" />}
@@ -1319,7 +1319,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
                               <div className="relative shrink-0">
                                 <select
                                   disabled
-                                  className="appearance-none max-w-[200px] bg-field border border-white/10 text-gray-400 text-xs rounded-lg pl-2 pr-6 py-1 opacity-60 cursor-not-allowed"
+                                  className="appearance-none max-w-[200px] bg-field border border-line text-gray-400 text-xs rounded-lg pl-2 pr-6 py-1 opacity-60 cursor-not-allowed"
                                 >
                                   <option>Audio track…</option>
                                 </select>
@@ -1338,7 +1338,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
                             <select
                               value={String(file.audioTrackIndex ?? 0)}
                               onChange={e => setFileAudioTrack(path, Number(e.target.value))}
-                              className="appearance-none max-w-[200px] bg-field border border-white/10 text-gray-200 text-xs rounded-lg pl-2 pr-6 py-1 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                              className="appearance-none max-w-[200px] bg-field border border-line text-gray-200 text-xs rounded-lg pl-2 pr-6 py-1 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                             >
                               {audioTracksByPath[path].map(t => (
                                 <option key={t.index} value={String(t.index)}>{audioTrackLabel(t, config.defaultAudioTrackNames, trackOverrideFor(path, t.index))}</option>
@@ -1394,8 +1394,8 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
           </div>
 
           {convertingJobs.length > 0 && (
-            <div className="bg-card border border-white/5 rounded-lg overflow-hidden shrink-0">
-              <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-white/5">
+            <div className="bg-card border border-line-soft rounded-lg overflow-hidden shrink-0">
+              <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-line-soft">
                 <span className="text-xs font-medium text-gray-400">Converting ({convertingJobs.length})</span>
                 <div className="flex items-center gap-1">
                   {(() => {
@@ -1451,8 +1451,8 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
           )}
 
           {finishedJobs.length > 0 && (
-            <div className="bg-card border border-white/5 rounded-lg overflow-hidden shrink-0">
-              <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-white/5">
+            <div className="bg-card border border-line-soft rounded-lg overflow-hidden shrink-0">
+              <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-line-soft">
                 <span className="text-xs font-medium text-gray-400">
                   Finished ({finishedJobs.length})
                   {(() => {
@@ -1626,7 +1626,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
             ? `${doneN}/${total} complete${keptN > 0 ? `, ${keptN} original kept` : ''}${errN > 0 ? `, ${errN} failed` : ''}${cancelledN > 0 ? `, ${cancelledN} cancelled` : ''}`
             : `${finishedN}/${total} done`
         items.push(
-          <div key={`g:${job.groupId}`} className="border-b border-white/5 last:border-0">
+          <div key={`g:${job.groupId}`} className="border-b border-line-soft last:border-0">
             <div className="relative isolate overflow-hidden flex items-center gap-2 px-4 py-2 bg-green-500/5 border-l-2 border-green-500/40">
               {/* Aggregate progress as the header background — a
                   stronger green fill over the resting green tint.

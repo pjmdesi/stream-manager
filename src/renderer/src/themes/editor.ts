@@ -14,7 +14,7 @@ export interface ThemeToken {
   varName: string
   /** CSS variable that holds the opacity; surfaces only. */
   alphaVar?: string
-  /** 'surfaces', 'text', or a color family's name. */
+  /** 'surfaces', 'lines', 'text', or a color family's name. */
   group: string
   label: string
   /** Where the value sits in a theme file. */
@@ -30,7 +30,9 @@ export interface TokenValue {
 export const TOKENS: ThemeToken[] = (() => {
   const out: ThemeToken[] = []
   for (const name of Object.keys(SLATE.surfaces ?? {})) {
-    out.push({ varName: `--c-${name}`, alphaVar: `--c-${name}-a`, group: 'surfaces', label: name, path: ['surfaces', name] })
+    // The theme file keeps every named color in one list; the editor shows
+    // the border colors as a group of their own.
+    out.push({ varName: `--c-${name}`, alphaVar: `--c-${name}-a`, group: name.startsWith('line') ? 'lines' : 'surfaces', label: name, path: ['surfaces', name] })
   }
   out.push({ varName: '--c-base-text', group: 'text', label: 'text', path: ['base', 'text'] })
   for (const [family, value] of Object.entries(SLATE.colors ?? {})) {
@@ -54,6 +56,9 @@ export const TOKEN_USES: Record<string, string> = {
   field: 'Inputs and controls drawn like them, such as text fields, dropdowns, number fields and segmented controls.',
   well: 'Inset areas, such as file lists, previews, thumbnail placeholders and the Stream Relay strip in the navigation.',
   tray: 'The backing behind a group of small buttons, such as the arrows that step through streams.',
+  line: 'The standard border, such as around inputs, dialogs, menus and buttons.',
+  'line-soft': 'Quiet borders and dividers, such as around cards and between sections, rows and bars.',
+  'line-strong': 'Emphasized borders, such as a control\'s border while the pointer is on it, or an active tab.',
   text: 'The default text color, used wherever text has no color of its own.',
 }
 

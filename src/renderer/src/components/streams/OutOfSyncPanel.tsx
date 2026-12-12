@@ -348,7 +348,7 @@ export function OutOfSyncPanel({
   return (
     // Flows inside the parent's scroll container (StreamsPage); the header and
     // action bar stick to the top/bottom of that scroll area.
-    <div className="border-t border-white/5">
+    <div className="border-t border-line-soft">
       {/* Header */}
       <div className="sticky top-0 z-10 bg-sidebar flex items-center justify-between gap-2 px-3 py-2">
         {selectMode ? (
@@ -470,7 +470,7 @@ export function OutOfSyncPanel({
 
       {/* Select-mode action bar */}
       {selectMode && selected.size > 0 && (
-        <div className="sticky bottom-0 z-10 border-t border-white/5 px-2 py-1.5 flex items-center gap-1 bg-sidebar">
+        <div className="sticky bottom-0 z-10 border-t border-line-soft px-2 py-1.5 flex items-center gap-1 bg-sidebar">
           {selPush.length > 0 && selPull.length > 0 && !quotaExceeded && !netProblem && (
             <ActionBtn icon={<ArrowUpDown size={12} />} label="Sync" onClick={() => requestResolve(selPush, selPull)} />
           )}
@@ -516,13 +516,13 @@ export function OutOfSyncPanel({
               ))}
             </div>
             {confirm.pushItems.length > 0 && (
-              <div className="flex flex-col gap-1.5 text-[11px] text-gray-300 bg-well/60 border border-white/10 rounded-md px-3 py-2 leading-snug">
+              <div className="flex flex-col gap-1.5 text-[11px] text-gray-300 bg-well/60 border border-line rounded-md px-3 py-2 leading-snug">
                 <p>Pushing overwrites each video's YouTube title, description, tags, category{confirm.pushItems.some(i => i.folder.meta?.ytPrivacyStatus) ? ', privacy' : ''}{confirm.pushItems.some(i => i.mismatch.has('thumbnail')) ? ', and thumbnail' : ''} with your local values.</p>
                 <p>Estimated API quota: <strong className="text-gray-100">~{estUnits.toLocaleString()} units</strong> of the {DAILY_QUOTA.toLocaleString()}/day default. Exceeding the daily limit blocks YouTube push/pull until it resets (~midnight Pacific). YouTube doesn't report remaining quota, so this is an estimate.</p>
               </div>
             )}
             {confirm.pullItems.length > 0 && (
-              <p className="text-[11px] text-gray-300 bg-well/60 border border-white/10 rounded-md px-3 py-2 leading-snug">
+              <p className="text-[11px] text-gray-300 bg-well/60 border border-line rounded-md px-3 py-2 leading-snug">
                 Pulling overwrites local title, description, game, tags, category, and privacy for {confirm.pullItems.length} stream{confirm.pullItems.length === 1 ? '' : 's'} with YouTube's current values. No API quota — local change.
               </p>
             )}
@@ -530,7 +530,7 @@ export function OutOfSyncPanel({
               <label className="flex flex-col gap-1 text-[11px] text-amber-300">
                 <span>This is a large push. Type <strong className="text-amber-200">confirm</strong> to proceed.</span>
                 <input value={confirmText} onChange={e => setConfirmText(e.target.value)} placeholder="confirm" autoFocus
-                  className="bg-field border border-white/10 rounded-md px-2 py-1 text-xs text-gray-200 placeholder-gray-600 outline-none focus:border-amber-500/50 w-40" />
+                  className="bg-field border border-line rounded-md px-2 py-1 text-xs text-gray-200 placeholder-gray-600 outline-none focus:border-amber-500/50 w-40" />
               </label>
             )}
           </div>

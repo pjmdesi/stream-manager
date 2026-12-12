@@ -39,8 +39,8 @@ export function TogglePill({ checked, onChange, tooltip, label, segment }: {
         // just-clicked pill showed the focus tint instead of its checked
         // accent-tinted until blur — reading as a broken/mismatched state.
         className={segment
-          ? `flex items-center gap-2 px-2.5 border-r border-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500/40 text-left ${stateCls}`
-          : `flex items-center gap-2 max-w-full px-2.5 py-1.5 rounded-lg border border-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/40 text-left ${stateCls}`}
+          ? `flex items-center gap-2 px-2.5 border-r border-line transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500/40 text-left ${stateCls}`
+          : `flex items-center gap-2 max-w-full px-2.5 py-1.5 rounded-lg border border-line transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/40 text-left ${stateCls}`}
       >
         <Check size={12} strokeWidth={3} className={`shrink-0 ${checked ? '' : 'opacity-30'}`} />
         {label != null && <span className="min-w-0">{label}</span>}

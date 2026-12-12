@@ -75,9 +75,9 @@ const STATUS_TEXT: { cls: string; label: string }[] = [
 ]
 
 const BORDERS: { cls: string; label: string }[] = [
-  { cls: 'border-white/5', label: 'white/5: subtle' },
-  { cls: 'border-white/10', label: 'white/10: standard' },
-  { cls: 'border-white/20', label: 'white/20: strong' },
+  { cls: 'border-line-soft', label: 'line-soft: quiet borders, dividers' },
+  { cls: 'border-line', label: 'line: standard' },
+  { cls: 'border-line-strong', label: 'line-strong: emphasis, hover' },
   { cls: 'border-accent-500/50', label: 'accent-500/50: focus, selected' },
 ]
 
@@ -100,7 +100,7 @@ const LONG_TEXT = 'A long line of sample text that does not fit in the space it 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-300 border-b border-white/5 pb-2">{title}</h2>
+      <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-300 border-b border-line-soft pb-2">{title}</h2>
       {children}
     </section>
   )
@@ -135,7 +135,7 @@ export function ElementsPage() {
     // data-elements-page: the theme editor looks here for the elements to
     // mark when one of its rows is hovered.
     <div data-elements-page className="flex flex-col h-full overflow-hidden">
-      <div className="flex items-center justify-between px-6 py-4 border-b border-white/5 shrink-0">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-line-soft shrink-0">
         <div>
           <h1 className="text-lg font-semibold">Elements</h1>
           <p className="text-xs text-gray-400 mt-0.5">Every reusable piece of the UI, with sample content. Nothing here touches your library.</p>
@@ -146,7 +146,7 @@ export function ElementsPage() {
         <Group title="Surfaces">
           <div className="grid grid-cols-2 wide:grid-cols-4 gap-3">
             {SURFACES.map(s => (
-              <div key={s.name} className={`${s.cls} border border-white/10 rounded-lg px-3 py-3 flex flex-col gap-0.5`}>
+              <div key={s.name} className={`${s.cls} border border-line rounded-lg px-3 py-3 flex flex-col gap-0.5`}>
                 <span className="text-sm font-medium text-gray-200">{s.name}</span>
                 <span className="text-xs text-gray-400">{s.note}</span>
               </div>
@@ -159,7 +159,7 @@ export function ElementsPage() {
                 <span className="text-xs font-medium text-gray-400">A card title</span>
               </CardHeader>
               <div className="px-4 py-4 flex flex-col gap-4">
-                <div className="bg-well border border-white/5 rounded-lg px-3 py-2 text-xs text-gray-400">A well inside the card</div>
+                <div className="bg-well border border-line-soft rounded-lg px-3 py-2 text-xs text-gray-400">A well inside the card</div>
                 <Input value={text} onChange={e => setText(e.target.value)} placeholder="A field inside the card" />
               </div>
             </Card>
@@ -321,11 +321,11 @@ export function ElementsPage() {
               </div>
             </Spec>
             <Spec label="Menu (a panel with rows)">
-              <div className="bg-panel border border-white/10 rounded-lg shadow-xl py-1 w-56">
+              <div className="bg-panel border border-line rounded-lg shadow-xl py-1 w-56">
                 <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-gray-200 hover:bg-white/5 transition-colors">A menu row</button>
                 <button type="button" className="w-full text-left px-3 py-1.5 text-xs bg-accent-600/25 text-accent-200">The selected row</button>
                 <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-gray-200 hover:bg-white/5 transition-colors">Another row</button>
-                <div className="border-t border-white/10 my-1" />
+                <div className="border-t border-line my-1" />
                 <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-red-400 hover:bg-red-500/10 transition-colors">A destructive row</button>
               </div>
             </Spec>

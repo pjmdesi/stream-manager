@@ -11,7 +11,7 @@
  *  padding, because some cards hold full-width rows. */
 export function Card({ className = '', children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div {...rest} className={`bg-card border border-white/5 rounded-lg overflow-hidden ${className}`.trimEnd()}>
+    <div {...rest} className={`bg-card border border-line-soft rounded-lg overflow-hidden ${className}`.trimEnd()}>
       {children}
     </div>
   )
@@ -21,7 +21,7 @@ export function Card({ className = '', children, ...rest }: React.HTMLAttributes
  *  (`flex items-center gap-2` for an icon and a title). */
 export function CardHeader({ className = '', children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div {...rest} className={`px-4 py-2.5 border-b border-white/5 ${className}`.trimEnd()}>
+    <div {...rest} className={`px-4 py-2.5 border-b border-line-soft ${className}`.trimEnd()}>
       {children}
     </div>
   )

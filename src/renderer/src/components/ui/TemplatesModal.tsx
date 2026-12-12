@@ -49,7 +49,7 @@ function TitleForm({ initial, onSave, onCancel }: {
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-gray-400">Template name</label>
         <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Gaming — Standard" autoFocus
-          className="w-full bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
+          className="w-full bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
       </div>
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-gray-400">Title template</label>
@@ -89,7 +89,7 @@ function DescriptionForm({ initial, onSave, onCancel }: {
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-gray-400">Template name</label>
         <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Standard stream description" autoFocus
-          className="w-full bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
+          className="w-full bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
       </div>
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-gray-400">Description</label>
@@ -138,7 +138,7 @@ function TagForm({ initial, onSave, onCancel }: {
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-gray-400">Template name</label>
         <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Elden Ring tags" autoFocus
-          className="w-full bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
+          className="w-full bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
       </div>
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-gray-400">Tags</label>
@@ -183,7 +183,7 @@ function TwitchTagForm({ initial, onSave, onCancel }: {
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-gray-400">Template name</label>
         <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. EldenRing tags" autoFocus
-          className="w-full bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
+          className="w-full bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
       </div>
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-gray-400">Tags</label>
@@ -263,7 +263,7 @@ function TemplateList<T extends { id: string; name: string }>({
             {renderForm(t, handleSave, () => setEditingId(null))}
           </div>
         ) : (
-          <div key={t.id} className="flex items-start justify-between gap-3 px-4 py-3 rounded-lg bg-white/[0.03] border border-white/5">
+          <div key={t.id} className="flex items-start justify-between gap-3 px-4 py-3 rounded-lg bg-white/[0.03] border border-line-soft">
             <div className="min-w-0 flex-1 flex items-start gap-2">
               {onSetDefault && (
                 <Tooltip content={defaultId === t.id ? 'Default for new streams (click to clear)' : 'Set as default for new streams'} side="top">
@@ -484,7 +484,7 @@ export function TemplatesModal({ isOpen, onClose, onSaved, folders, onBulkBindYt
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Templates" width="2xl">
       {/* Tab bar */}
-      <div className="flex gap-1 border-b border-white/5 -mx-6 px-6 mb-5">
+      <div className="flex gap-1 border-b border-line-soft -mx-6 px-6 mb-5">
         {TABS.map(t => (
           <button
             key={t.id}

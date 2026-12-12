@@ -45,7 +45,7 @@ function SwatchPicker({
     <div
       ref={pickerRef}
       style={{ position: 'fixed', top: rect.bottom + 6, left: rect.left, zIndex: 10000 }}
-      className="bg-panel border border-white/10 rounded-xl shadow-2xl p-2"
+      className="bg-panel border border-line rounded-xl shadow-2xl p-2"
     >
       <div className="grid grid-cols-4 gap-1.5">
         {TAG_COLORS.map(c => (
@@ -100,7 +100,7 @@ function TexturePicker({
     <div
       ref={pickerRef}
       style={{ position: 'fixed', top: rect.bottom + 6, left: rect.left, zIndex: 10000 }}
-      className="bg-panel border border-white/10 rounded-xl shadow-2xl p-2"
+      className="bg-panel border border-line rounded-xl shadow-2xl p-2"
     >
       <div className="grid grid-cols-3 gap-1.5">
         {TAG_TEXTURES.map((t, i) => (
@@ -109,7 +109,7 @@ function TexturePicker({
               type="button"
               onMouseDown={e => { e.preventDefault(); onPick(t.key) }}
               className={`w-14 h-9 rounded-md border transition-colors flex items-center justify-center relative overflow-hidden ${
-                t.key === currentKey ? 'border-accent-400/70 ring-1 ring-accent-400/50' : 'border-white/10 hover:border-white/30'
+                t.key === currentKey ? 'border-accent-400/70 ring-1 ring-accent-400/50' : 'border-line hover:border-line-strong'
               }`}
               style={{ backgroundColor: TEXTURE_PREVIEW_BG, ...getTagTextureStyle(t.key, undefined, true) }}
             >
@@ -173,7 +173,7 @@ function TagTemplateLinkPicker({
     <div
       ref={pickerRef}
       style={{ position: 'fixed', top: rect.bottom + 6, left, width, zIndex: 10000 }}
-      className="bg-panel border border-white/10 rounded-xl shadow-2xl p-2 max-h-72 overflow-y-auto"
+      className="bg-panel border border-line rounded-xl shadow-2xl p-2 max-h-72 overflow-y-auto"
     >
       <p className="text-[11px] text-gray-400 px-2 py-1">Link YT tags template</p>
       {templates.length === 0 ? (
@@ -473,7 +473,7 @@ function TagListPanel({
                   ? 'bg-navy-700/80 border-yellow-700/40 survivor-pulse'
                   : isDying
                   ? 'bg-navy-700/80 border-red-700/30'
-                  : 'bg-card/60 border-white/5 hover:border-white/10'
+                  : 'bg-card/60 border-line-soft hover:border-line'
                 }
               `}
             >
@@ -494,7 +494,7 @@ function TagListPanel({
                       ? 'bg-yellow-500/20 border-yellow-500/60 text-yellow-300'
                       : isDying
                       ? 'bg-red-500/20 border-red-500/60 text-red-400 cursor-pointer'
-                      : 'bg-white/5 border-white/20 hover:border-white/40'
+                      : 'bg-white/5 border-line-strong hover:border-white/40'
                     }
                   `}
                 >
@@ -516,7 +516,7 @@ function TagListPanel({
                       if (e.key === 'Enter') { e.preventDefault(); commitRename() }
                       else if (e.key === 'Escape') { e.preventDefault(); cancelRename() }
                     }}
-                    className="bg-field border border-white/10 text-sm text-gray-100 rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-accent-500/40 w-full min-w-0"
+                    className="bg-field border border-line text-sm text-gray-100 rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-accent-500/40 w-full min-w-0"
                   />
                   {renameError && (
                     <span className="text-[11px] text-red-400">{renameError}</span>
@@ -660,7 +660,7 @@ function TagListPanel({
                   <button
                     type="button"
                     onClick={() => onSetDeleteTarget(null)}
-                    className="px-2 py-0.5 rounded bg-white/5 text-gray-400 border border-white/10 hover:bg-white/10 transition-colors"
+                    className="px-2 py-0.5 rounded bg-white/5 text-gray-400 border border-line hover:bg-white/10 transition-colors"
                   >
                     Cancel
                   </button>
@@ -703,7 +703,7 @@ function TagListPanel({
 
       {/* ── New tag row — mirrors existing list item layout ──────────────── */}
       {newTag && (
-        <div className="flex items-center gap-3 mt-1 px-3 py-2.5 rounded-lg border bg-card/60 border-white/10">
+        <div className="flex items-center gap-3 mt-1 px-3 py-2.5 rounded-lg border bg-card/60 border-line">
           {/* Chip with inline input */}
           <span
             className={`inline-flex items-center text-xs px-2 py-0.5 rounded-full border font-medium ${newTagError ? 'bg-red-900/30 text-red-300 border-red-700/50' : getTagColor(newTag.colorKey).chip}`}
@@ -806,7 +806,7 @@ function TagListPanel({
         <button
           type="button"
           onClick={openNewTag}
-          className="mt-2 w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-dashed border-white/15 text-xs text-gray-400 hover:text-gray-300 hover:border-white/30 transition-colors"
+          className="mt-2 w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-dashed border-line-strong text-xs text-gray-400 hover:text-gray-300 hover:border-line-strong transition-colors"
         >
           <Plus size={12} />
           Add Tag
@@ -815,7 +815,7 @@ function TagListPanel({
 
       {/* Combine summary */}
       {combineMode && (
-        <div className="mt-3 px-3 py-2.5 rounded-lg bg-navy-700/60 border border-white/10 text-xs text-gray-400 flex items-center gap-2">
+        <div className="mt-3 px-3 py-2.5 rounded-lg bg-navy-700/60 border border-line text-xs text-gray-400 flex items-center gap-2">
           <GitMerge size={13} className="text-gray-400 shrink-0" />
           {selected.length === 0 && (
             <span>Select items to combine. The first item you pick becomes the survivor.</span>

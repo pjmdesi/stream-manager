@@ -185,7 +185,7 @@ function AppDropZone({ onClick, onFileDrop, compact = false }: {
         className={`flex items-center justify-center gap-3 border border-dashed rounded-lg px-4 py-3 cursor-pointer transition-all
           ${isDragging
             ? 'border-accent-500 bg-accent-600/10'
-            : 'border-white/10 hover:border-accent-500/40'
+            : 'border-line hover:border-accent-500/40'
           }`}
       >
         <div className={`shrink-0 transition-colors ${isDragging ? 'text-accent-400' : 'text-gray-400'}`}>
@@ -206,7 +206,7 @@ function AppDropZone({ onClick, onFileDrop, compact = false }: {
       className={`flex flex-col items-center justify-center gap-3 p-8 border-2 border-dashed rounded-xl cursor-pointer transition-all duration-200
         ${isDragging
           ? 'border-accent-500 bg-accent-600/10'
-          : 'border-white/10 hover:border-accent-500/50 hover:bg-accent-600/5'
+          : 'border-line hover:border-accent-500/50 hover:bg-accent-600/5'
         }`}
     >
       <div className="p-3 rounded-full transition-colors pointer-events-none">
@@ -340,7 +340,7 @@ function AddAppModal({
               ref={anchorRef}
               type="button"
               onClick={() => setDropdownOpen(v => !v)}
-              className="w-full flex items-center gap-2 bg-field border border-white/10 rounded-lg px-3 py-2 text-sm text-left hover:border-white/20 focus:outline-none focus:ring-2 focus:ring-accent-500/50 transition-colors"
+              className="w-full flex items-center gap-2 bg-field border border-line rounded-lg px-3 py-2 text-sm text-left hover:border-line-strong focus:outline-none focus:ring-2 focus:ring-accent-500/50 transition-colors"
             >
               {selectedExisting ? (
                 <>
@@ -364,12 +364,12 @@ function AddAppModal({
                   width: anchorRef.current.getBoundingClientRect().width,
                   zIndex: 9999,
                 }}
-                className="bg-panel border border-white/10 rounded-lg shadow-xl overflow-hidden"
+                className="bg-panel border border-line rounded-lg shadow-xl overflow-hidden"
                 onMouseDown={e => e.preventDefault()}
               >
                 {selectedExistingId && (
                   <button
-                    className="w-full text-left px-3 py-2 text-xs text-gray-400 hover:bg-white/5 transition-colors border-b border-white/5"
+                    className="w-full text-left px-3 py-2 text-xs text-gray-400 hover:bg-white/5 transition-colors border-b border-line-soft"
                     onClick={() => { setSelectedExistingId(''); setDropdownOpen(false) }}
                   >
                     — Clear selection —
@@ -401,7 +401,7 @@ function AddAppModal({
 
         {/* App vs. Website toggle — only when adding a new item */}
         {newAppMode && (
-          <div className="flex gap-1 p-0.5 bg-field border border-white/10 rounded-lg w-fit">
+          <div className="flex gap-1 p-0.5 bg-field border border-line rounded-lg w-fit">
             {([['app', 'App'], ['url', 'Website']] as const).map(([t, lbl]) => (
               <button
                 key={t}
@@ -423,7 +423,7 @@ function AddAppModal({
           <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Application</label>
           <div className="flex gap-2">
             <div
-              className="flex-1 flex items-center gap-2 bg-field border border-white/10 rounded-lg px-3 py-2 cursor-pointer hover:border-white/20 transition-colors"
+              className="flex-1 flex items-center gap-2 bg-field border border-line rounded-lg px-3 py-2 cursor-pointer hover:border-line-strong transition-colors"
               onClick={newAppMode ? browse : undefined}
             >
               {path ? (
@@ -458,7 +458,7 @@ function AddAppModal({
             onKeyDown={e => { if (e.key === 'Enter') confirm() }}
             placeholder="https://example.com"
             autoFocus
-            className="bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+            className="bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-accent-500/50"
           />
           <p className="text-[11px] text-gray-400 px-1">Opens in your default browser when the group launches.</p>
         </div>
@@ -479,7 +479,7 @@ function AddAppModal({
               onKeyDown={e => { if (e.key === 'Enter') confirm() }}
               placeholder={itemType === 'url' ? 'Website name (optional)' : 'App name'}
               disabled={!newAppMode}
-              className="flex-1 bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:cursor-not-allowed"
+              className="flex-1 bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:cursor-not-allowed"
             />
           </div>
         </div>
@@ -667,7 +667,7 @@ function GroupRow({
   return (
     <div
       onClick={onSelect}
-      className={`group/row flex items-stretch border-b border-white/5 cursor-pointer transition-colors ${
+      className={`group/row flex items-stretch border-b border-line-soft cursor-pointer transition-colors ${
         selected ? 'bg-accent-600/15' : 'hover:bg-white/5'
       }`}
     >
@@ -989,7 +989,7 @@ export function LauncherPage() {
             left with it and animates to icon-only, staying visible in the strip
             (mirrors the Streams header's collapsing buttons). */}
         <div
-          className="flex items-center justify-between px-6 py-4 border-b border-white/5 shrink-0 transition-[width] ease-linear"
+          className="flex items-center justify-between px-6 py-4 border-b border-line-soft shrink-0 transition-[width] ease-linear"
           style={{ width: selectedId ? `${GROUP_ROW_WIDTH}px` : '100%', transitionDuration: `${animMs}ms` }}
         >
           <h1 className="text-lg font-semibold shrink-0">Launcher</h1>
@@ -1038,7 +1038,7 @@ export function LauncherPage() {
           list rows and the header. Constant width so its content doesn't reflow
           mid-slide; only the left GROUP_ROW_WIDTH strip is left uncovered. */}
       <aside
-        className="absolute top-0 right-0 bottom-0 bg-sidebar border-l border-white/10 overflow-hidden shadow-2xl shadow-black/30"
+        className="absolute top-0 right-0 bottom-0 bg-sidebar border-l border-line overflow-hidden shadow-2xl shadow-black/30"
         style={{
           width: `calc(100% - ${GROUP_ROW_WIDTH}px)`,
           transform: selectedId ? 'translateX(0)' : 'translateX(100%)',
@@ -1049,7 +1049,7 @@ export function LauncherPage() {
         {sidebarGroup && (
           <div className="h-full flex flex-col">
             {/* Detail header — aligns with the page header band it overlays. */}
-            <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-white/5 shrink-0">
+            <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-line-soft shrink-0">
               <div className="flex items-center gap-3 min-w-0">
                 <Tooltip content="Change icon" side="bottom">
                   <button

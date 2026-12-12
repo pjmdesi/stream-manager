@@ -118,7 +118,7 @@ export function DumpConvertModal({ isOpen, onClose, streamsDir }: {
       )}
 
       {status === 'undone' && (
-        <div className="mt-5 flex items-start gap-2 text-sm text-gray-400 bg-white/5 border border-white/10 rounded-lg px-4 py-3">
+        <div className="mt-5 flex items-start gap-2 text-sm text-gray-400 bg-white/5 border border-line rounded-lg px-4 py-3">
           <CheckCircle size={16} className="shrink-0 mt-0.5" />
           <span>Undone — files have been moved back to their original locations.</span>
         </div>

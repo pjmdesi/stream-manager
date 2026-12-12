@@ -124,7 +124,7 @@ export function BroadcastPicker({
         type="button"
         onClick={handleOpen}
         disabled={loading}
-        className={`w-full bg-field border border-white/10 text-gray-200 text-xs rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:opacity-50 ${cursorCls} text-left relative ${
+        className={`w-full bg-field border border-line text-gray-200 text-xs rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:opacity-50 ${cursorCls} text-left relative ${
           open ? 'ring-2 ring-accent-500/50' : ''
         } ${disableOpen ? 'opacity-70' : ''}`}
       >
@@ -181,7 +181,7 @@ export function BroadcastPicker({
                     ? { bottom: window.innerHeight - rect.top + 4, maxHeight: Math.max(160, rect.top - 16) }
                     : { top: rect.bottom + 4, maxHeight: Math.max(160, window.innerHeight - rect.bottom - 16) }),
                 }}
-                className="bg-panel border border-white/10 rounded-lg shadow-xl overflow-y-auto"
+                className="bg-panel border border-line rounded-lg shadow-xl overflow-y-auto"
               >
                 {broadcasts.length === 0 ? (
                   <p className="px-3 py-3 text-xs text-gray-400 italic">
@@ -195,13 +195,13 @@ export function BroadcastPicker({
                       key={b.id}
                       type="button"
                       onClick={() => pick(b.id)}
-                      className={`flex flex-col items-start w-full px-3 py-2 text-left transition-colors border-b border-white/5 last:border-b-0 ${
+                      className={`flex flex-col items-start w-full px-3 py-2 text-left transition-colors border-b border-line-soft last:border-b-0 ${
                         isCurrent ? 'bg-white/10 hover:bg-white/15 text-gray-100' : 'text-gray-300 hover:bg-white/5'
                       }`}
                     >
                       <RowContent broadcast={b} showDateOnly={showDateOnly} />
                       {isLikelyDefaultBroadcast(b) && (
-                        <span className="mt-1 inline-flex items-start gap-1 text-[10px] text-gray-300 bg-white/5 border border-white/10 rounded px-1.5 py-0.5">
+                        <span className="mt-1 inline-flex items-start gap-1 text-[10px] text-gray-300 bg-white/5 border border-line rounded px-1.5 py-0.5">
                           <Radio size={9} className="shrink-0 mt-0.5" />
                           <span>Default livestream (no scheduled time)</span>
                         </span>

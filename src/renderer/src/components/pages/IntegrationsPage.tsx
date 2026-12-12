@@ -396,7 +396,7 @@ export function IntegrationsPage({ initialStatus }: {
   return (
     <div className="flex flex-col h-full overflow-hidden">
       {/* Header */}
-      <div className="flex items-center gap-3 px-6 py-4 border-b border-white/5 shrink-0">
+      <div className="flex items-center gap-3 px-6 py-4 border-b border-line-soft shrink-0">
         <div>
           <h1 className="text-lg font-semibold">Integrations</h1>
           <p className="text-xs text-gray-400 mt-0.5">Connect and manage your streaming platform accounts.</p>
@@ -501,7 +501,7 @@ export function IntegrationsPage({ initialStatus }: {
           {/* Import from YouTube — requires folder-per-stream mode (dump mode has
               no per-stream folders to organize recordings into). */}
           {ytConnected && ytTokenValid && (
-            <div className="bg-card border border-white/5 rounded-lg px-4 py-3 flex items-center gap-3">
+            <div className="bg-card border border-line-soft rounded-lg px-4 py-3 flex items-center gap-3">
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium text-gray-300">Import from YouTube</p>
                 <p className="text-[11px] text-gray-400 mt-0.5">
@@ -550,7 +550,7 @@ export function IntegrationsPage({ initialStatus }: {
                     value={config.youtubeClientId ?? ''}
                     onChange={e => updateConfig({ youtubeClientId: e.target.value })}
                     placeholder="…apps.googleusercontent.com"
-                    className="w-full bg-field border border-white/10 text-gray-200 text-xs font-mono rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                    className="w-full bg-field border border-line text-gray-200 text-xs font-mono rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                   />
                 </div>
                 <div className="flex flex-col gap-1">
@@ -561,7 +561,7 @@ export function IntegrationsPage({ initialStatus }: {
                       value={config.youtubeClientSecret ?? ''}
                       onChange={e => updateConfig({ youtubeClientSecret: e.target.value })}
                       placeholder="GOCSPX-…"
-                      className="w-full bg-field border border-white/10 text-gray-200 text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                      className="w-full bg-field border border-line text-gray-200 text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                     />
                     <button onClick={() => requestReveal('yt-secret')} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-400 transition-colors">
                       {revealed.has('yt-secret') ? <EyeOff size={13} /> : <Eye size={13} />}
@@ -677,7 +677,7 @@ export function IntegrationsPage({ initialStatus }: {
               const showStats = streaming && srStats && !transitional
               if (!lifecycleMsg && !showStats && !errorMsg) return null
               return (
-                <div className="px-4 py-2 border-b border-white/5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <div className="px-4 py-2 border-b border-line-soft flex flex-wrap items-center gap-x-3 gap-y-1">
                   {lifecycleMsg && (
                     <span className={`text-[11px] tabular-nums ${lc?.stage === 'no-broadcast' ? 'text-gray-400' : 'text-amber-400'}`}>
                       {lifecycleMsg}
@@ -818,7 +818,7 @@ export function IntegrationsPage({ initialStatus }: {
                       }}
                       placeholder="xxxx-xxxx-xxxx-xxxx"
                       disabled={srFieldsLocked}
-                      className="w-full bg-field border border-white/10 text-gray-200 text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full bg-field border border-line text-gray-200 text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
                     />
                     <button
                       onClick={() => requestReveal('sr-key')}
@@ -902,7 +902,7 @@ export function IntegrationsPage({ initialStatus }: {
                     value={config.twitchClientId ?? ''}
                     onChange={e => updateConfig({ twitchClientId: e.target.value })}
                     placeholder="Twitch Client ID"
-                    className="w-full bg-field border border-white/10 text-gray-200 text-xs font-mono rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                    className="w-full bg-field border border-line text-gray-200 text-xs font-mono rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                   />
                 </div>
                 <div className="flex flex-col gap-1">
@@ -913,7 +913,7 @@ export function IntegrationsPage({ initialStatus }: {
                       value={config.twitchClientSecret ?? ''}
                       onChange={e => updateConfig({ twitchClientSecret: e.target.value })}
                       placeholder="Twitch Client Secret"
-                      className="w-full bg-field border border-white/10 text-gray-200 text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                      className="w-full bg-field border border-line text-gray-200 text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                     />
                     <button onClick={() => requestReveal('tw-secret')} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-400 transition-colors">
                       {revealed.has('tw-secret') ? <EyeOff size={13} /> : <Eye size={13} />}
@@ -945,7 +945,7 @@ export function IntegrationsPage({ initialStatus }: {
                   users discover it exists. Tri-state: Always silently
                   pushes, Ask shows the post-stream modal, Never skips
                   entirely. Mirrors the buttons shown inside the modal. */}
-              <div className="pt-3 border-t border-white/5 flex flex-col gap-2">
+              <div className="pt-3 border-t border-line-soft flex flex-col gap-2">
                 <div>
                   <div className="text-sm font-medium text-gray-200">After a stream ends, push the next stream's Twitch details</div>
                   <div className="text-xs text-gray-400">When a SM-orchestrated stream completes, the next-upcoming stream item's title, game, and tags can be pushed to your Twitch channel.</div>
@@ -966,7 +966,7 @@ export function IntegrationsPage({ initialStatus }: {
                           className={`flex items-center justify-center px-3 py-1 rounded-lg text-xs font-medium border transition-colors ${
                             active
                               ? 'bg-accent-600/25 border-accent-500/40 text-accent-200'
-                              : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10 hover:text-gray-200'
+                              : 'bg-white/5 border-line text-gray-400 hover:bg-white/10 hover:text-gray-200'
                           } disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/5 disabled:hover:text-gray-400`}
                         >
                           {label}
@@ -1009,7 +1009,7 @@ export function IntegrationsPage({ initialStatus }: {
                     value={config.claudeApiKey ?? ''}
                     onChange={e => updateConfig({ claudeApiKey: e.target.value })}
                     placeholder="sk-ant-…"
-                    className="w-full bg-field border border-white/10 text-gray-200 text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                    className="w-full bg-field border border-line text-gray-200 text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                   />
                   <button onClick={() => requestReveal('claude-key')} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-400 transition-colors">
                     {revealed.has('claude-key') ? <EyeOff size={13} /> : <Eye size={13} />}
@@ -1023,7 +1023,7 @@ export function IntegrationsPage({ initialStatus }: {
                     <select
                       value={config.claudeModel ?? ''}
                       onChange={e => updateConfig({ claudeModel: e.target.value })}
-                      className="w-full appearance-none bg-field border border-white/10 text-gray-200 text-xs rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                      className="w-full appearance-none bg-field border border-line text-gray-200 text-xs rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                     >
                       <option value="">Default (Claude Sonnet 4.6)</option>
                       {/* Stored model that isn't in the fetched list (not loaded

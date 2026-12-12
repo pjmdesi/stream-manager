@@ -224,7 +224,7 @@ export function SwatchPopoverBody({ onApplySolid, onApplyGradient }: {
       )}
       {rec.length > 0 && (
         <>
-          <div className="border-t border-white/20" />
+          <div className="border-t border-line-strong" />
           <p className="text-[9px] uppercase tracking-wider text-gray-400">Recent</p>
           <div className="flex flex-wrap gap-1.5">
             {rec.map(e => (
@@ -413,7 +413,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
       {/* Unified input: swatch | hex | opacity share ONE frame (single
           border/background, thin internal dividers) so the row reads as a
           single control instead of three boxes. */}
-      <div className="flex items-stretch flex-1 min-w-0 h-6 bg-field border border-white/10 rounded-lg overflow-visible focus-within:border-accent-500/50 transition-colors">
+      <div className="flex items-stretch flex-1 min-w-0 h-6 bg-field border border-line rounded-lg overflow-visible focus-within:border-accent-500/50 transition-colors">
         {/* Checker sits BEHIND the swatch (opaque wrapper + alpha-faded
             input on top), so a transparent color reveals the pattern
             rather than the panel background. */}
@@ -434,7 +434,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
           />
         </div>
         {stopPos !== undefined && onStopPosChange && (
-          <Tooltip content="Stop position on the bar" triggerClassName="flex w-12 shrink-0 border-l border-white/10">
+          <Tooltip content="Stop position on the bar" triggerClassName="flex w-12 shrink-0 border-l border-line">
             <NumberInput
               min={0}
               max={1}
@@ -498,13 +498,13 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
             // instead, which shows the user what's wrong rather than
             // swallowing a keystroke.
             maxLength={9}
-            className={`flex-1 min-w-0 bg-transparent border-l border-white/10 px-1 text-xs text-gray-200 focus:outline-none h-6 font-mono ${
+            className={`flex-1 min-w-0 bg-transparent border-l border-line px-1 text-xs text-gray-200 focus:outline-none h-6 font-mono ${
               hexInvalid ? 'ring-1 ring-inset ring-red-500' : ''
             }`}
           />
         )}
         {showAlpha && (
-        <Tooltip content="Opacity % — Esc clears to 0" triggerClassName="flex w-11 shrink-0 border-l border-white/10">
+        <Tooltip content="Opacity % — Esc clears to 0" triggerClassName="flex w-11 shrink-0 border-l border-line">
           <NumberInput
             min={0}
             max={100}
@@ -551,7 +551,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
       {paletteOpen && popPos && createPortal(
         <div
           ref={popRef}
-          className="fixed z-50 w-[246px] bg-navy-800 border border-white/10 rounded-lg shadow-xl p-2 flex flex-col gap-2"
+          className="fixed z-50 w-[246px] bg-navy-800 border border-line rounded-lg shadow-xl p-2 flex flex-col gap-2"
           style={{ top: popPos.top, bottom: popPos.bottom, right: popPos.right }}
           onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); setPaletteOpen(false) } }}
         >

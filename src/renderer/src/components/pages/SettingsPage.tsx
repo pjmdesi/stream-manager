@@ -40,7 +40,7 @@ function DirInput({
       <label className="text-sm font-medium text-gray-300">{label}</label>
       <div className="flex gap-2">
         <input
-          className="flex-1 bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+          className="flex-1 bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
           value={value}
           onChange={e => onChange(e.target.value)}
           placeholder="Select a folder…"
@@ -453,7 +453,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      <div className="flex items-center justify-between px-6 py-4 border-b border-white/5 shrink-0">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-line-soft shrink-0">
         <div>
           <h1 className="text-lg font-semibold">Settings</h1>
           <p className="text-xs text-gray-400 mt-0.5">Configure default paths and preferences</p>
@@ -473,7 +473,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
       {/* Jump-nav — always visible below the header. Clicking a chip
           scrolls the content to that section; the active chip tracks the
           section in view; a dot marks sections with unsaved changes. */}
-      <nav className="shrink-0 border-b border-white/5 overflow-x-auto">
+      <nav className="shrink-0 border-b border-line-soft overflow-x-auto">
         {/* `w-max mx-auto` centers the chips when they fit and falls back
             to left-anchored + horizontal scroll when they don't (narrow
             window), so the first chip is always reachable. */}
@@ -568,7 +568,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               <div className="text-sm font-medium text-gray-200">Theme {dirtyDot('theme')}</div>
               <div className="text-xs text-gray-400">The colors of the whole app. A choice shows right away as a preview; Save keeps it.</div>
             </div>
-            <div className="flex bg-field border border-white/10 rounded-lg overflow-hidden w-fit">
+            <div className="flex bg-field border border-line rounded-lg overflow-hidden w-fit">
               {THEMES.map(theme => {
                 const selected = resolveThemeId(local.theme) === theme.id
                 return (
@@ -596,7 +596,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               <div className="text-sm font-medium text-gray-200">First day of the week {dirtyDot('calendarFirstDayOfWeek')}</div>
               <div className="text-xs text-gray-400">Sets the starting day for every calendar and date picker across the app, including the streams sidebar calendar. The sidebar calendar's own settings stay in sync with this.</div>
             </div>
-            <div className="flex bg-field border border-white/10 rounded-lg overflow-hidden w-48">
+            <div className="flex bg-field border border-line rounded-lg overflow-hidden w-48">
               {(['sunday', 'monday'] as const).map(opt => {
                 const selected = (local.calendarFirstDayOfWeek || 'sunday') === opt
                 return (
@@ -661,7 +661,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               <select
                 value={local.archivePresetId ?? ''}
                 onChange={e => set('archivePresetId', e.target.value)}
-                className="w-full appearance-none bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                className="w-full appearance-none bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
               >
                 <option value="">— None selected —</option>
                 {allPresets.map(p => (
@@ -691,7 +691,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               type="time"
               value={local.defaultBroadcastTime || '19:00'}
               onChange={e => set('defaultBroadcastTime', e.target.value || '19:00')}
-              className="w-32 bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50 [color-scheme:dark]"
+              className="w-32 bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50 [color-scheme:dark]"
             />
             <p className="text-xs text-gray-400">Pre-fills the start time when scheduling a YouTube broadcast — both when creating one from a stream item and when rescheduling. You can still change it per-broadcast.</p>
           </div>
@@ -703,7 +703,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                 value={local.defaultYouTubeCategoryId ?? ''}
                 onChange={e => set('defaultYouTubeCategoryId', e.target.value)}
                 disabled={!ytStatus?.connected || ytCategories.length === 0}
-                className="w-full appearance-none bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 [color-scheme:dark] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-full appearance-none bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 [color-scheme:dark] disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <option value="">— None —</option>
                 {ytCategories.filter(c => c.assignable).map(c => (
@@ -730,7 +730,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               <select
                 value={local.clipPresetId ?? ''}
                 onChange={e => set('clipPresetId', e.target.value)}
-                className="w-full appearance-none bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                className="w-full appearance-none bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
               >
                 <option value="">— Default (H.264 CRF 18 + AAC 192k) —</option>
                 {allPresets.filter(p => isClipExportCompatible(p.ffmpegArgs)).map(p => (

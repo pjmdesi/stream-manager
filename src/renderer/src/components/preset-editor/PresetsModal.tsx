@@ -90,7 +90,7 @@ export function PresetsModal({
     const isArchive = archiveId === p.id
     const isRecommended = recommendedId === p.id
     return (
-      <div key={p.id} className="flex items-start justify-between gap-3 px-4 py-3 rounded-lg bg-white/[0.03] border border-white/5">
+      <div key={p.id} className="flex items-start justify-between gap-3 px-4 py-3 rounded-lg bg-white/[0.03] border border-line-soft">
         <div className="min-w-0 flex-1 flex items-start gap-2">
           <div className="flex items-center gap-0.5 mt-0.5 shrink-0">
             <Tooltip content={isDefault ? 'Default for new conversions (click to clear)' : 'Set as default for new conversions'} side="top">

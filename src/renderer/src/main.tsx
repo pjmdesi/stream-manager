@@ -20,7 +20,7 @@ class AppErrorBoundary extends Component<{ children: React.ReactNode }, { error:
       return (
         <div className="flex flex-col h-screen bg-page text-gray-200">
           <div
-            className="flex items-center justify-between h-10 bg-sidebar border-b border-white/5 px-4 shrink-0"
+            className="flex items-center justify-between h-10 bg-sidebar border-b border-line-soft px-4 shrink-0"
             style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
           >
             <span className="text-sm font-semibold text-accent-400 tracking-wide">Stream Manager</span>

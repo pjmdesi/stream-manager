@@ -367,7 +367,7 @@ export function YouTubeSetupWizard({
         <span className={`w-5 h-5 rounded-full border flex items-center justify-center text-[10px] tabular-nums shrink-0 transition-colors ${
           isDone ? 'bg-green-600/25 border-green-500/50 text-green-300'
             : isUnverified ? 'bg-amber-600/15 border-amber-500/50 text-amber-300'
-            : isActive ? 'border-accent-400 text-accent-300' : 'border-white/20 text-gray-400'
+            : isActive ? 'border-accent-400 text-accent-300' : 'border-line-strong text-gray-400'
         }`}>
           {/* The check glyph's ink sits up-left of its box (the stroke's
               tail reaches the top-right corner), so mathematical centering
@@ -411,7 +411,7 @@ export function YouTubeSetupWizard({
         </p>
 
         {CONSOLE_STEPS.map((step, i) => (
-          <div key={step.key} className="border-b border-white/5 last:border-b-0">
+          <div key={step.key} className="border-b border-line-soft last:border-b-0">
             {stepHeader(step.key, i, step.title)}
             {effectiveActive === step.key && (
               <div className="pl-[30px] pb-3 flex flex-col gap-2.5">
@@ -452,7 +452,7 @@ export function YouTubeSetupWizard({
         ))}
 
         {/* Step 6 — import the credentials */}
-        <div className="border-b border-white/5">
+        <div className="border-b border-line-soft">
           {stepHeader('import', CONSOLE_STEPS.length, 'Hand the credentials to SM')}
           {effectiveActive === 'import' && (
             <div className="pl-[30px] pb-3 flex flex-col gap-2.5">

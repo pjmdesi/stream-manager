@@ -81,6 +81,8 @@ Since 2026-12-11 these surfaces have names of their own (`page`, `sidebar`, `pan
 
 ### Borders and dividers
 
+Since 2026-12-13 the white borders up to 30% are three named colors (`line`, `line-soft`, `line-strong`; see the style guide). The table is the list as scanned.
+
 | Role | Carried by | Uses |
 |---|---|---|
 | Standard border | `border-white/10` | 231 |

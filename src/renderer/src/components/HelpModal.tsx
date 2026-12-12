@@ -27,7 +27,7 @@ function MF({ k, inapplicable }: { k: string; inapplicable?: boolean }) {
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="inline-flex items-center justify-center min-w-[1.4rem] h-[1.4rem] px-1.5 rounded border border-white/10 bg-white/5 font-mono text-[11px] text-gray-200 leading-none shrink-0">
+    <kbd className="inline-flex items-center justify-center min-w-[1.4rem] h-[1.4rem] px-1.5 rounded border border-line bg-white/5 font-mono text-[11px] text-gray-200 leading-none shrink-0">
       {children}
     </kbd>
   )
@@ -544,7 +544,7 @@ export function HelpModal({ isOpen, onClose, openTo }: { isOpen: boolean; onClos
     <Modal isOpen={isOpen} onClose={onClose} title="How to use Stream Manager" width="2xl">
       <div className="flex gap-4 items-stretch h-[65vh]">
         {/* Sidebar nav */}
-        <nav className="w-44 shrink-0 flex flex-col gap-0.5 border-r border-white/5 pr-2 overflow-y-auto -ms-4">
+        <nav className="w-44 shrink-0 flex flex-col gap-0.5 border-r border-line-soft pr-2 overflow-y-auto -ms-4">
           {items.map(i => {
             const isActive = i.id === active
             return (

@@ -85,7 +85,7 @@ function ApplyModal({
             <label className="text-sm font-medium text-gray-300">Base Directory</label>
             <div className="flex gap-2">
               <input
-                className="flex-1 bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                className="flex-1 bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                 value={basePath}
                 onChange={e => setBasePath(e.target.value)}
                 placeholder="Select or type a path…"
@@ -106,7 +106,7 @@ function ApplyModal({
             />
           ))}
 
-          <div className="border border-white/10 rounded-lg p-3 bg-well">
+          <div className="border border-line rounded-lg p-3 bg-well">
             <div className="text-xs text-gray-400 mb-2">Preview structure:</div>
             <FolderTree nodes={template.structure} />
           </div>
@@ -213,7 +213,7 @@ export function TemplatesPage() {
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      <div className="flex items-center justify-between px-6 py-4 border-b border-white/5 shrink-0">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-line-soft shrink-0">
         <div>
           <h1 className="text-lg font-semibold">Folder Templates</h1>
           <p className="text-xs text-gray-400 mt-0.5">Create folder structures for new streaming sessions</p>
@@ -234,13 +234,13 @@ export function TemplatesPage() {
         ) : (
           <div className="grid grid-cols-2 gap-4">
             {templates.map(t => (
-              <div key={t.id} className="bg-card border border-white/5 rounded-xl p-4 flex flex-col gap-3">
+              <div key={t.id} className="bg-card border border-line-soft rounded-xl p-4 flex flex-col gap-3">
                 <div>
                   <div className="font-medium text-gray-200">{t.name}</div>
                   {t.description && <div className="text-xs text-gray-400 mt-0.5">{t.description}</div>}
                 </div>
 
-                <div className="border border-white/5 rounded-lg p-2 bg-well flex-1">
+                <div className="border border-line-soft rounded-lg p-2 bg-well flex-1">
                   <FolderTree nodes={t.structure} />
                 </div>
 

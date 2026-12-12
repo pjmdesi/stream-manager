@@ -1226,7 +1226,7 @@ function AppInner() {
           icon ≈ 26–30px, centered in 40px). Left side keeps `pl-4`
           so the logo + app name have room to breathe. */}
       <div
-        className="flex items-center justify-between h-10 bg-sidebar border-b border-white/5 pl-4 pr-1.5 shrink-0"
+        className="flex items-center justify-between h-10 bg-sidebar border-b border-line-soft pl-4 pr-1.5 shrink-0"
         style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
       >
         <div className="flex items-center gap-2">
@@ -1525,10 +1525,10 @@ function AppInner() {
               <div className="flex-1 min-h-0 flex flex-col">
                 {NAV_GROUP_CREATE.map(renderNavItem)}
                 {/* Create ↔ Utilities separator. */}
-                <div className="my-1 mx-3 border-t border-white/10" />
+                <div className="my-1 mx-3 border-t border-line" />
                 {NAV_GROUP_UTILITIES.map(renderNavItem)}
                 {/* Utilities ↔ Session separator. */}
-                <div className="my-1 mx-3 border-t border-white/10" />
+                <div className="my-1 mx-3 border-t border-line" />
                 {NAV_GROUP_SESSION.map(renderNavItem)}
                 {/* Flexible gap — floats the System group to the bottom
                     of the nav's item zone, directly above the widget
@@ -1540,7 +1540,7 @@ function AppInner() {
             )
           })()}
 
-          <div className="border-t border-white/5" />
+          <div className="border-t border-line-soft" />
           {/* Widget stack — the two permanent residents (per the redesign
               spec: these get their own pages one day, but stay widgets
               until there's enough content to justify it). Everything else
@@ -1851,7 +1851,7 @@ function AppInner() {
                   <button
                     type="button"
                     onClick={() => window.api.openUrl(lib.url)}
-                    className="px-2 py-0.5 rounded bg-field border border-white/10 text-[11px] text-gray-300 hover:text-accent-200 hover:border-white/25 hover:bg-white/5 transition-colors"
+                    className="px-2 py-0.5 rounded bg-field border border-line text-[11px] text-gray-300 hover:text-accent-200 hover:border-line-strong hover:bg-white/5 transition-colors"
                   >
                     {lib.name}
                   </button>
