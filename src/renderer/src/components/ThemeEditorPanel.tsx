@@ -5,7 +5,7 @@ import { useStore } from '../hooks/useStore'
 import { useIsDevBuild } from '../hooks/useIsDevBuild'
 import { THEMES, resolveThemeId } from '../themes'
 import {
-  EDITOR_TOKENS, TOKEN_USES, type ThemeToken, type Draft, tokenTitle, tokenValue, setToken, resetToken, resetDraft, useDraft, draftSize,
+  EDITOR_TOKENS, TOKEN_USES, type ThemeToken, type Draft, tokenTitle, tokenValue, rampShades, setToken, resetToken, resetDraft, useDraft, draftSize,
   exportThemeFile, setThemeEditorOpen, useThemeEditorOpen,
 } from '../themes/editor'
 import { Button } from './ui/Button'
@@ -57,7 +57,8 @@ function highlightUses(token: ThemeToken | null): void {
   const root = token && document.querySelector('[data-elements-page]')
   if (!token || !root) return
   // "--c-field" is used as bg-field, bg-field/70, focus:bg-field, ring-offset-field ...
-  const name = token.varName.slice('--c-'.length)
+  // ... and one of a ramp's three colors stands for every shade of its family.
+  const name = token.ramp ? `${token.ramp}-\\d{2,3}` : token.varName.slice('--c-'.length)
   const uses = new RegExp(`(^|[\\s:])(bg|text|border(-[trblxyse])?|ring|ring-offset|from|via|to|fill|stroke|divide|outline|placeholder|caret|decoration|shadow|accent)-${name}(?=$|[\\s/])`)
   for (const el of root.querySelectorAll('*')) {
     const cls = el.getAttribute('class')
@@ -110,11 +111,19 @@ function TokenRow({ themeId, token, label, draft }: { themeId: string; token: Th
   )
 }
 
-/** A color family: a strip of its shades that unfolds into one row per shade. */
+/** What a ramp's three colors are called in the editor. */
+const RAMP_LABELS: Record<string, string> = { from: 'lightest', mid: 'middle', to: 'darkest' }
+
+/** A color family: a strip of its shades that unfolds into its colors. A
+ *  ramp built from three colors shows those three; a listed ramp shows one
+ *  row per shade. */
 function Family({ themeId, name, tokens, draft }: { themeId: string; name: string; tokens: ThemeToken[]; draft: Draft }) {
   const [open, setOpen] = useState(false)
   const values = tokens.map(t => tokenValue(themeId, t, draft))
   const changed = values.filter(v => v.changed).length
+  // A ramp built from three colors shows the shades those three produce.
+  const generated = !!tokens[0]?.ramp
+  const strip = generated ? Object.values(rampShades(themeId, name, draft)) : values.map(v => v.hex)
   return (
     <div className="flex flex-col">
       <button
@@ -129,14 +138,14 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
           {changed > 0 && <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 ml-1.5 align-middle" />}
         </span>
         <span className="flex items-center gap-[3px]">
-          {values.map((v, i) => (
-            <span key={tokens[i].varName} className="w-[14px] h-[14px] rounded-sm border border-line-strong" style={{ backgroundColor: v.hex }} />
+          {strip.map((hex, i) => (
+            <span key={i} className="w-[14px] h-[14px] rounded-sm border border-line-strong" style={{ backgroundColor: hex }} />
           ))}
         </span>
       </button>
       {open && (
         <div className="pl-[19px] pb-1 flex flex-col">
-          {tokens.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={tokens.length > 1 ? t.label : name} draft={draft} />)}
+          {tokens.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={generated ? RAMP_LABELS[t.label] ?? t.label : tokens.length > 1 ? t.label : name} draft={draft} />)}
         </div>
       )}
     </div>

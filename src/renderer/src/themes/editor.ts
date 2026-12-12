@@ -7,11 +7,17 @@
 // It ends when it is reset, or when its values are copied into the theme's
 // file (the editor's Copy button gives that file's text).
 import { useSyncExternalStore } from 'react'
+import { generateRamp, isRampHandles, type RampHandles } from '../../../shared/themeRamp'
 import { SLATE, THEME_FILES, type SurfaceValue, type ThemeFile } from './files'
 
 export interface ThemeToken {
-  /** CSS variable that holds the color as channels ("10 15 26"). */
+  /** CSS variable that holds the color as channels ("10 15 26"). For one
+   *  of a ramp's three colors it is only the name the draft keeps it under:
+   *  no such variable exists, the ramp's shades are worked out from it. */
   varName: string
+  /** Set on a ramp's three colors (lightest, middle, darkest): the family
+   *  whose shades they produce. */
+  ramp?: string
   /** CSS variable that holds the opacity; surfaces only. */
   alphaVar?: string
   /** 'surfaces', 'lines', 'text', or a color family's name. */
@@ -37,7 +43,10 @@ export const TOKENS: ThemeToken[] = (() => {
   out.push({ varName: '--c-base-text', group: 'text', label: 'text', path: ['base', 'text'] })
   for (const [family, value] of Object.entries(SLATE.colors ?? {})) {
     if (typeof value === 'string') { out.push({ varName: `--c-${family}`, group: family, label: family, path: ['colors', family] }); continue }
-    for (const shade of Object.keys(value)) out.push({ varName: `--c-${family}-${shade}`, group: family, label: shade, path: ['colors', family, shade] })
+    // A ramp built from three colors is edited through those three; a
+    // listed ramp shade by shade.
+    const ramp = isRampHandles(value) ? family : undefined
+    for (const key of Object.keys(value)) out.push({ varName: `--c-${family}-${key}`, group: family, label: key, path: ['colors', family, key], ...(ramp ? { ramp } : {}) })
   }
   return out
 })()
@@ -66,6 +75,9 @@ export const TOKEN_USES: Record<string, string> = {
  *  `texture-ink` only colors the six swatches of the tag texture picker. */
 const NOT_IN_EDITOR = new Set(['--c-texture-ink'])
 export const EDITOR_TOKENS: ThemeToken[] = TOKENS.filter(t => !NOT_IN_EDITOR.has(t.varName))
+
+/** The draft name of each ramp color, to the family it belongs to. */
+const RAMP_OF = new Map(TOKENS.filter(t => t.ramp).map(t => [t.varName, t.ramp as string]))
 
 const themeFile = (themeId: string): ThemeFile => THEME_FILES.find(t => t.id === themeId) ?? SLATE
 
@@ -170,8 +182,20 @@ export function applyDraft(themeId: string): void {
   const style = document.documentElement.style
   for (const name of applied) style.removeProperty(name)
   const draft = getDraft(themeId)
-  applied = Object.keys(draft)
-  for (const name of applied) style.setProperty(name, draft[name])
+  const vars: Record<string, string> = {}
+  const ramps = new Set<string>()
+  for (const [name, value] of Object.entries(draft)) {
+    const ramp = RAMP_OF.get(name)
+    if (ramp) ramps.add(ramp)
+    else vars[name] = value
+  }
+  // A changed ramp color changes the ramp's shades, which are the variables
+  // the app reads.
+  for (const family of ramps) {
+    for (const [stop, hex] of Object.entries(rampShades(themeId, family, draft))) vars[`--c-${family}-${stop}`] = toChannels(hex)
+  }
+  applied = Object.keys(vars)
+  for (const name of applied) style.setProperty(name, vars[name])
   appliedTheme = themeId
 }
 
@@ -210,6 +234,20 @@ export function setToken(themeId: string, token: ThemeToken, value: Partial<Toke
       else draft[token.alphaVar] = String(a)
     }
   })
+}
+
+/** A ramp's three colors as they stand: the draft's where it has them. */
+export function rampHandles(themeId: string, family: string, draft: Draft = getDraft(themeId)): RampHandles {
+  const of = (key: string): string => {
+    const token = TOKENS.find(t => t.ramp === family && t.label === key)
+    return token ? tokenValue(themeId, token, draft).hex : '#000000'
+  }
+  return { from: of('from'), mid: of('mid'), to: of('to') }
+}
+
+/** The eleven shades a ramp has right now, draft included. */
+export function rampShades(themeId: string, family: string, draft: Draft = getDraft(themeId)): Record<string, string> {
+  return generateRamp(rampHandles(themeId, family, draft))
 }
 
 export function resetToken(themeId: string, token: ThemeToken): void {

@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 const plugin = require('tailwindcss/plugin')
+const { generateRamp, isRampHandles } = require('./src/shared/themeRamp.ts')
 
 // Themed colors. Every color the app's classes use is written once, as a hex
 // value, in a theme file. Slate is the default theme: its values become CSS
@@ -41,6 +42,21 @@ const channels = (hex, where) => {
 // (`{ "color": "#000000", "alpha": 0.2 }`); the opacity is a second variable
 // (`--c-tray-a`) that the class multiplies in.
 //
+// A color family is written one of two ways, and Slate decides which:
+// - a list of shades (gray, the text ramp, and the short background ramps),
+// - three colors, lightest, middle and darkest, from which the eleven shades
+//   are worked out (src/shared/themeRamp.ts). Every color ramp is this kind.
+// Another theme that changes a three-color ramp gives the colors it changes;
+// the rest come from Slate.
+const shadesOf = (theme, family, value) => {
+  const base = slate.colors[family]
+  if (!isRampHandles(base)) return value
+  for (const key of Object.keys(value)) {
+    if (!['from', 'mid', 'to'].includes(key)) throw new Error(`theme ${theme.id}: ${family} is built from three colors (from, mid, to); ${key} is not one of them`)
+  }
+  return generateRamp({ ...base, ...value })
+}
+
 // A theme file's colors as CSS variables.
 const variablesOf = theme => {
   const vars = {}
@@ -54,7 +70,7 @@ const variablesOf = theme => {
   }
   for (const [family, value] of Object.entries(theme.colors ?? {})) {
     if (typeof value === 'string') { vars[`--c-${family}`] = channels(value, `${theme.id} ${family}`); continue }
-    for (const [shade, hex] of Object.entries(value)) vars[`--c-${family}-${shade}`] = channels(hex, `${theme.id} ${family}.${shade}`)
+    for (const [shade, hex] of Object.entries(shadesOf(theme, family, value))) vars[`--c-${family}-${shade}`] = channels(hex, `${theme.id} ${family}.${shade}`)
   }
   return vars
 }
@@ -67,7 +83,7 @@ for (const [family, value] of Object.entries(slate.colors)) {
     continue
   }
   themedColors[family] = {}
-  for (const shade of Object.keys(value)) themedColors[family][shade] = `rgb(var(--c-${family}-${shade}) / <alpha-value>)`
+  for (const shade of Object.keys(shadesOf(slate, family, value))) themedColors[family][shade] = `rgb(var(--c-${family}-${shade}) / <alpha-value>)`
 }
 for (const name of Object.keys(slate.surfaces)) {
   if (name in themedColors) throw new Error(`surface ${name} has the name of a color family`)
