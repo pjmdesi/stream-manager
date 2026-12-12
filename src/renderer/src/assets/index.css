@@ -304,18 +304,20 @@ input[type='time']::-webkit-calendar-picker-indicator:hover {
 /* Theme editor: the outline on the elements that use the color whose row
    is hovered in the editor, on any page. It is drawn inside the element,
    so a parent that clips its content cannot cut it off. Drawn there it
-   covers the element's own border, so it fades in and out and rests on
-   nothing for a quarter of a second: the border shows part of the time.
+   covers the element's own border, so it fades in and out, a quarter of
+   a second at full and a quarter of a second at nothing: the border
+   shows part of the time.
    The color is left to the animation: a color marked important would win
    over the keyframes and the outline would never fade. */
 [data-theme-highlight] {
   outline-style: solid !important;
   outline-width: 2px !important;
   outline-offset: -2px !important;
-  animation: theme-highlight-fade 1.4s ease-in-out infinite !important;
+  animation: theme-highlight-fade 1.1s ease-in-out infinite !important;
 }
 @keyframes theme-highlight-fade {
-  0%, 36% { outline-color: #38bdf8; }
-  56%, 74% { outline-color: transparent; }
+  /* 250 ms at full, 300 ms out, 250 ms at nothing, 300 ms in. */
+  0%, 22.7% { outline-color: #38bdf8; }
+  50%, 72.7% { outline-color: transparent; }
   100% { outline-color: #38bdf8; }
 }
