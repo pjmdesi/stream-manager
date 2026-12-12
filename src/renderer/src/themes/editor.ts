@@ -20,11 +20,12 @@ export interface ThemeToken {
   ramp?: string
   /** CSS variable that holds the opacity; surfaces only. */
   alphaVar?: string
-  /** 'surfaces', 'lines', 'tints', 'text', or a color family's name. */
+  /** 'surfaces', 'lines', 'tints', 'text', or a color family's name
+   *  (`tag-<name>` for a color of the tag palette). */
   group: string
   label: string
   /** Where the value sits in a theme file. */
-  path: ['base', string] | ['surfaces', string] | ['colors', string] | ['colors', string, string]
+  path: ['base', string] | ['surfaces', string] | ['colors', string] | ['colors', string, string] | ['tags', string, string]
 }
 
 export interface TokenValue {
@@ -49,6 +50,13 @@ export const TOKENS: ThemeToken[] = (() => {
     // listed ramp shade by shade.
     const ramp = isRampHandles(value) ? family : undefined
     for (const key of Object.keys(value)) out.push({ varName: `--c-${family}-${key}`, group: family, label: key, path: ['colors', family, key], ...(ramp ? { ramp } : {}) })
+  }
+  // The tag palette is a section of its own in the theme file. Its colors
+  // are families like the others, under the names `tag-<name>`.
+  for (const [name, value] of Object.entries(SLATE.tags ?? {})) {
+    const family = `tag-${name}`
+    const ramp = isRampHandles(value) ? family : undefined
+    for (const key of Object.keys(value)) out.push({ varName: `--c-${family}-${key}`, group: family, label: key, path: ['tags', name, key], ...(ramp ? { ramp } : {}) })
   }
   return out
 })()
@@ -99,6 +107,7 @@ function fileValue(file: ThemeFile, token: ThemeToken): TokenValue | undefined {
     if (v === undefined) return undefined
     return typeof v === 'string' ? { hex: v, alpha: 1 } : { hex: v.color, alpha: v.alpha }
   }
+  if (section === 'tags') { const hex = file.tags?.[a]?.[b]; return hex ? { hex, alpha: 1 } : undefined }
   const family = file.colors?.[a]
   if (family === undefined) return undefined
   if (typeof family === 'string') return b === undefined ? { hex: family, alpha: 1 } : undefined
@@ -260,13 +269,12 @@ export function rampShades(themeId: string, family: string, draft: Draft = getDr
   return generateRamp(rampHandles(themeId, family, draft))
 }
 
-/** One color of the tag palette as the theme has it. The palette is a
- *  section of its own in the theme file (`tags`), apart from the colors the
- *  editor changes; a theme that leaves a tag color out takes Slate's. */
-export function tagPaletteHex(themeId: string, name: string, shade: string): string | undefined {
-  const value = { ...SLATE.tags?.[name], ...themeFile(themeId).tags?.[name] }
-  const shades: Record<string, string> = isRampHandles(value) ? generateRamp(value) : value
-  return shades[shade]
+/** One shade of a family right now, draft included: a shade of a ramp built
+ *  from three colors, or a listed shade. */
+export function shadeHex(themeId: string, family: string, shade: string, draft: Draft = getDraft(themeId)): string | undefined {
+  if (TOKENS.some(t => t.ramp === family)) return rampShades(themeId, family, draft)[shade]
+  const token = TOKENS.find(t => t.varName === `--c-${family}-${shade}`)
+  return token ? tokenValue(themeId, token, draft).hex : undefined
 }
 
 export function resetToken(themeId: string, token: ThemeToken): void {
@@ -301,6 +309,7 @@ export function exportThemeFile(themeId: string): string {
     const [section, a, b] = token.path
     if (section === 'base') out.base = { ...out.base, text: v.hex }
     else if (section === 'surfaces') (out.surfaces ??= {})[a] = v.alpha === 1 ? v.hex : { color: v.hex, alpha: v.alpha }
+    else if (section === 'tags') { const tags = (out.tags ??= {}); tags[a] = { ...tags[a], [b]: v.hex } }
     else if (b === undefined) (out.colors ??= {})[a] = v.hex
     else {
       const colors = (out.colors ??= {})

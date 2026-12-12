@@ -4,7 +4,8 @@ import { SwatchBook, Trash2, Star, X, GitMerge, Check, Plus, Layers, PencilLine,
 import { Modal } from './Modal'
 import { Button } from './Button'
 import { Tooltip } from './Tooltip'
-import { TAG_COLORS, getTagColor, pickColorForNewTag, TAG_TEXTURES, getTagTextureStyle, pickTextureForNewTag, DEFAULT_TAG_TEXTURE } from '../../constants/tagColors'
+import { TagColorSwatches } from './TagColorSwatches'
+import { getTagColor, pickColorForNewTag, TAG_TEXTURES, getTagTextureStyle, pickTextureForNewTag, DEFAULT_TAG_TEXTURE } from '../../constants/tagColors'
 import { normalizeStreamTypes } from '../../lib/streamTitle'
 import type { StreamFolder } from '../../types'
 
@@ -47,19 +48,7 @@ function SwatchPicker({
       style={{ position: 'fixed', top: rect.bottom + 6, left: rect.left, zIndex: 10000 }}
       className="bg-panel border border-line rounded-xl shadow-2xl p-2"
     >
-      <div className="grid grid-cols-4 gap-1.5">
-        {TAG_COLORS.map(c => (
-          <Tooltip key={c.key} content={c.label}>
-          <button
-            type="button"
-            onMouseDown={e => { e.preventDefault(); onPick(c.key) }}
-            className={`w-7 h-7 rounded-full ${c.swatch} transition-transform hover:scale-110 flex items-center justify-center`}
-          >
-            {c.key === currentKey && <Check size={12} className={c.check ?? 'text-white drop-shadow'} />}
-          </button>
-          </Tooltip>
-        ))}
-      </div>
+      <TagColorSwatches columns={4} size="lg" currentKey={currentKey} onPick={onPick} />
     </div>,
     document.body
   )

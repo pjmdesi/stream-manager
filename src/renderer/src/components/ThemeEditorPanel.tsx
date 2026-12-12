@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import ReactDOM from 'react-dom'
 import { Palette, X, RotateCcw, Copy, Check, ChevronRight, LayoutGrid } from 'lucide-react'
 import { useStore } from '../hooks/useStore'
@@ -6,7 +6,7 @@ import { useIsDevBuild } from '../hooks/useIsDevBuild'
 import { THEMES, resolveThemeId } from '../themes'
 import {
   EDITOR_TOKENS, TOKEN_USES, type ThemeToken, type Draft, tokenTitle, tokenValue, rampShades, setToken, resetToken, resetDraft, useDraft, draftSize,
-  exportThemeFile, setThemeEditorOpen, useThemeEditorOpen, tagPaletteHex,
+  exportThemeFile, setThemeEditorOpen, useThemeEditorOpen, shadeHex,
 } from '../themes/editor'
 import { Button } from './ui/Button'
 import { ColorAlphaField, joinColorAlpha, splitColorAlpha } from './ui/ColorField'
@@ -38,6 +38,11 @@ for (const t of EDITOR_TOKENS) {
   if (last && last.name === t.group) last.tokens.push(t)
   else FAMILIES.push({ name: t.group, tokens: [t] })
 }
+// The tag palette's colors are families too (`tag-<name>`), with a section
+// of their own.
+const TAG_FAMILIES = FAMILIES.filter(f => f.name.startsWith('tag-'))
+const RAMP_FAMILIES = FAMILIES.filter(f => !f.name.startsWith('tag-'))
+const OPEN_KEY = 'sm.themeEditor.open'
 
 function loadPos(): { x: number; y: number } {
   try {
@@ -175,7 +180,7 @@ const RAMP_LABELS: Record<string, string> = { from: 'lightest', mid: 'middle', t
 /** A color family: a strip of its shades that unfolds into its colors. A
  *  ramp built from three colors shows those three; a listed ramp shows one
  *  row per shade. */
-function Family({ themeId, name, tokens, draft }: { themeId: string; name: string; tokens: ThemeToken[]; draft: Draft }) {
+function Family({ themeId, name, title = tokenTitle(name), tokens, draft }: { themeId: string; name: string; title?: string; tokens: ThemeToken[]; draft: Draft }) {
   const [open, setOpen] = useState(false)
   const values = tokens.map(t => tokenValue(themeId, t, draft))
   const changed = values.filter(v => v.changed).length
@@ -196,13 +201,13 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
         <button type="button" aria-expanded={open} className="flex items-center gap-2 text-left">
           <ChevronRight size={11} className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
           <span className="w-[70px] shrink-0 truncate text-[11px] text-gray-300">
-            {tokenTitle(name)}
+            {title}
             {changed > 0 && <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 ml-1.5 align-middle" />}
           </span>
         </button>
         <span className="flex items-center gap-[3px]">
           {strip.map(({ shade, hex }, i) => (
-            <Tooltip key={i} side="top" content={<span>{tokenTitle(name)}{shade ? ` ${shade}` : ''} <span className="font-mono">{hex}</span></span>}>
+            <Tooltip key={i} side="top" content={<span>{title}{shade ? ` ${shade}` : ''} <span className="font-mono">{hex}</span></span>}>
               <span className="block w-[14px] h-[14px] rounded-sm border border-line-strong" style={{ backgroundColor: hex }} />
             </Tooltip>
           ))}
@@ -240,6 +245,68 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
   )
 }
 
+/** Which sections of the editor are open, kept between sessions. */
+function loadOpen(): Record<string, boolean> {
+  try { return JSON.parse(localStorage.getItem(OPEN_KEY) ?? '{}') ?? {} } catch { return {} }
+}
+
+/** One section of the editor: a title that opens and closes what is under
+ *  it. `aside` sits at the right of the title row (the tag palette's
+ *  swatches). `divided` draws a line above a section that holds another
+ *  kind of thing than the one before it. */
+function Section({ id, title, defaultOpen, divided, tooltip, aside, children }: {
+  id: string
+  title: string
+  defaultOpen: boolean
+  divided?: boolean
+  tooltip?: string
+  aside?: ReactNode
+  children: ReactNode
+}) {
+  const [open, setOpen] = useState(() => loadOpen()[id] ?? defaultOpen)
+  const toggle = (): void => {
+    const next = !open
+    setOpen(next)
+    try { localStorage.setItem(OPEN_KEY, JSON.stringify({ ...loadOpen(), [id]: next })) } catch { /* the choice then lasts for this session only */ }
+  }
+  const heading = (
+    <button type="button" aria-expanded={open} className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400 group-hover/section:text-gray-200 transition-colors">
+      <ChevronRight size={11} className={`shrink-0 transition-transform ${open ? 'rotate-90' : ''}`} />
+      {title}
+    </button>
+  )
+  return (
+    <section className={`flex flex-col gap-0.5 ${divided ? 'border-t border-line pt-2' : ''}`}>
+      {/* The whole title row opens the section. What sits beside the title
+          is outside the button, since it carries tooltips of its own. */}
+      <div onClick={toggle} className="group/section flex items-center gap-2 pb-1 cursor-pointer">
+        {tooltip
+          ? <Tooltip content={tooltip} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{heading}</Tooltip>
+          : heading}
+        {aside && <span className="flex-1 min-w-0 flex items-center justify-end">{aside}</span>}
+      </div>
+      {open && children}
+    </section>
+  )
+}
+
+/** The tag palette at a glance: every tag color as a small round swatch,
+ *  with its name and hex on hover. */
+function TagSwatches({ themeId, draft }: { themeId: string; draft: Draft }) {
+  return (
+    <span className="flex items-center gap-[2px]">
+      {TAG_SWATCHES.map(s => {
+        const hex = s.name && s.shade ? shadeHex(themeId, `tag-${s.name}`, s.shade, draft) : undefined
+        return (
+          <Tooltip key={s.key} side="top" content={<span>{s.label}{hex && <> <span className="font-mono">{hex}</span></>}</span>}>
+            <span className="block w-[11px] h-[11px] rounded-full border border-line-strong" style={{ backgroundColor: hex }} />
+          </Tooltip>
+        )
+      })}
+    </span>
+  )
+}
+
 export function ThemeEditorPanel({ onOpenElements }: {
   /** Goes to the Elements page, where every color can be seen in use. */
   onOpenElements: () => void
@@ -254,7 +321,6 @@ export function ThemeEditorPanel({ onOpenElements }: {
   const changes = draftSize(themeId, draft)
 
   const [pos, setPos] = useState(loadPos)
-  const [rampsOpen, setRampsOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   // Reset asks once more before it throws a draft away.
   const [confirmReset, setConfirmReset] = useState(false)
@@ -336,16 +402,13 @@ export function ThemeEditorPanel({ onOpenElements }: {
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2 flex flex-col gap-3">
-        <section className="flex flex-col gap-0.5">
-          <h3 className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 pb-1">Surfaces</h3>
+        <Section id="surfaces" title="Surfaces" defaultOpen>
           {SURFACES.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
-        </section>
-        <section className="flex flex-col gap-0.5">
-          <h3 className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 pb-1">Lines</h3>
+        </Section>
+        <Section id="lines" title="Lines" defaultOpen>
           {LINES.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
-        </section>
-        <section className="flex flex-col gap-0.5">
-          <h3 className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 pb-1">Hover and fill</h3>
+        </Section>
+        <Section id="tints" title="Hover and fill" defaultOpen>
           {TINTS.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
           {/* Temporary (2026-12-12): shows the fills that are still plain white. */}
           <div className="flex items-center gap-2 h-7" onMouseEnter={() => highlightUnnamed(true)} onMouseLeave={() => highlightUnnamed(false)}>
@@ -359,56 +422,30 @@ export function ThemeEditorPanel({ onOpenElements }: {
             </Tooltip>
             <span className="flex-1 min-w-0 truncate text-[11px] text-gray-500">plain white fills, nothing to set</span>
           </div>
-        </section>
-        <section className="flex flex-col gap-0.5">
-          <h3 className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 pb-1">Text</h3>
+        </Section>
+        <Section id="text" title="Text" defaultOpen>
           {TEXT.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
-        </section>
+        </Section>
         {/* The tag palette stands apart from the theme's other colors (its
-            own section of the theme file), hence the divider. The row shows
-            the palette; it sets nothing yet. */}
-        <section className="border-t border-line pt-2">
-          <div className="flex items-center gap-2 h-7">
-            <Tooltip
-              content="The colors a tag can have. They are kept apart from the rest of the theme, so changing another color never recolors your tags."
-              side="left"
-              maxWidth="max-w-[240px]"
-              triggerClassName="flex shrink-0"
-            >
-              <span className="shrink-0 text-xs text-gray-200">Tag Palette</span>
-            </Tooltip>
-            <span className="flex-1 min-w-0 flex items-center justify-end gap-[2px]">
-              {TAG_SWATCHES.map(s => {
-                const hex = s.name && s.shade ? tagPaletteHex(themeId, s.name, s.shade) : undefined
-                return (
-                  <Tooltip key={s.key} side="top" content={<span>{s.label}{hex && <> <span className="font-mono">{hex}</span></>}</span>}>
-                    <span className="block w-[12px] h-[14px] rounded-sm border border-line-strong" style={{ backgroundColor: hex }} />
-                  </Tooltip>
-                )
-              })}
-            </span>
-          </div>
-        </section>
+            own section of the theme file), hence the lines above and below
+            it. Each tag color opens like a ramp. */}
+        <Section
+          id="tags"
+          title="Tag palette"
+          defaultOpen={false}
+          divided
+          tooltip="The colors a tag can have. They are kept apart from the rest of the theme, so changing another color never recolors your tags."
+          aside={<TagSwatches themeId={themeId} draft={draft} />}
+        >
+          {TAG_FAMILIES.map(f => <Family key={f.name} themeId={themeId} name={f.name} title={tokenTitle(f.name.slice('tag-'.length))} tokens={f.tokens} draft={draft} />)}
+        </Section>
         {isDev && (
-        <section className="flex flex-col gap-0.5">
-          <button
-            type="button"
-            onClick={() => setRampsOpen(o => !o)}
-            aria-expanded={rampsOpen}
-            className="flex items-center gap-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400 hover:text-gray-200 transition-colors"
-          >
-            <ChevronRight size={11} className={`transition-transform ${rampsOpen ? 'rotate-90' : ''}`} />
-            Color ramps
-          </button>
-          {rampsOpen && (
-            <>
-              {FAMILIES.filter(f => !f.tokens[0]?.ramp).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
-              {/* Listed ramps above, ramps built from three colors below. */}
-              <div className="border-t border-line my-1.5" />
-              {FAMILIES.filter(f => f.tokens[0]?.ramp).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
-            </>
-          )}
-        </section>
+          <Section id="ramps" title="Color ramps" defaultOpen={false} divided>
+            {RAMP_FAMILIES.filter(f => !f.tokens[0]?.ramp).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
+            {/* Listed ramps above, ramps built from three colors below. */}
+            <div className="border-t border-line my-1.5" />
+            {RAMP_FAMILIES.filter(f => f.tokens[0]?.ramp).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
+          </Section>
         )}
       </div>
 

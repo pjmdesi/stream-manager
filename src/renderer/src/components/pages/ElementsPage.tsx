@@ -26,7 +26,8 @@ import { rowActionClass, type RowActionTone } from '../ui/rowAction'
 import { DisplayTagChip } from '../streams/DisplayTagChip'
 import { ClampedComment } from '../streams/ClampedComment'
 import { SaveAsTemplateButton } from '../streams/SaveAsTemplateButton'
-import { TAG_COLORS, TAG_TEXTURES, getTagTextureStyle } from '../../constants/tagColors'
+import { TAG_COLORS, TAG_TEXTURES, getTagTextureStyle, DEFAULT_TAG_COLOR } from '../../constants/tagColors'
+import { TagColorSwatches } from '../ui/TagColorSwatches'
 
 // The Elements page (Dev Tools): every reusable piece of the UI on one page,
 // with fixed sample content, so a theme can be judged against all of them at
@@ -123,6 +124,7 @@ export function ElementsPage() {
   const [choice, setChoice] = useState('b')
   const [num, setNum] = useState(42)
   const [date, setDate] = useState('2026-12-12')
+  const [tagColor, setTagColor] = useState(DEFAULT_TAG_COLOR)
   const [color, setColor] = useState('#8fa2bcb3')
   const [plain, setPlain] = useState('#44566f')
   const [spineTop, setSpineTop] = useState('#f59e0b')
@@ -295,6 +297,15 @@ export function ElementsPage() {
               <Slider value={25} min={0} max={100} onChange={() => {}} color="green" />
             </Spec>
           </div>
+        </Group>
+
+        <Group title="Tag palette">
+          <Spec label="The colors a tag, an audio track or a marker can have, as the Player's marker editor lists them">
+            {/* The width of the marker editor's popup, which spaces the swatches. */}
+            <div className="w-[216px]">
+              <TagColorSwatches columns={8} size="sm" currentKey={tagColor} onPick={setTagColor} />
+            </div>
+          </Spec>
         </Group>
 
         <Group title="Tag chips">

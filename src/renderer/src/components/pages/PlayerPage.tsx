@@ -1,7 +1,7 @@
 import React, { useRef, useCallback, useEffect, useLayoutEffect, useState, useMemo } from 'react'
 import ReactDOM from 'react-dom'
 import { Play, Pause, FolderOpen, Info, Layers, Check, RotateCcw, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ChevronUp, ChevronDown, Camera, X, Loader2, Scissors, Crop, AudioWaveform, AudioLines, VolumeX, Upload, Tv2, Lock, Unlock, Repeat, PlusSquare, PencilLine, Trash2, GitMerge, Film, Cloud, SkipBack, SkipForward, Bookmark, TriangleAlert, GripVertical, CircleHelp } from 'lucide-react'
-import { TAG_COLORS, TAG_COLOR_MAP, DEFAULT_TRACK_COLORS, getWaveformFillClass, getMarkerFillClass, DEFAULT_MARKER_COLOR } from '../../constants/tagColors'
+import { TAG_COLOR_MAP, DEFAULT_TRACK_COLORS, getWaveformFillClass, getMarkerFillClass, DEFAULT_MARKER_COLOR } from '../../constants/tagColors'
 import { v4 as uuidv4 } from 'uuid'
 import { useConversionJobs } from '../../context/ConversionContext'
 import { useOpenItems } from '../../context/OpenItemsContext'
@@ -23,6 +23,7 @@ import { Button } from '../ui/Button'
 import { CollapsibleLabel } from '../ui/CollapsibleLabel'
 import { Modal } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
+import { TagColorSwatches } from '../ui/TagColorSwatches'
 import { TruncatedText } from '../ui/TruncatedText'
 import { Checkbox } from '../ui/Checkbox'
 import { VideoRow } from '../ui/VideoRow'
@@ -413,19 +414,7 @@ function TrackColorPicker({
       style={{ position: 'fixed', top: rect.bottom + 6, left: rect.left, zIndex: 10000 }}
       className="bg-panel border border-line rounded-xl shadow-2xl p-2"
     >
-      <div className="grid grid-cols-4 gap-1.5">
-        {TAG_COLORS.map(c => (
-          <Tooltip key={c.key} content={c.label}>
-          <button
-            type="button"
-            onMouseDown={e => { e.preventDefault(); onPick(c.key) }}
-            className={`w-6 h-6 rounded-full ${c.swatch} transition-transform hover:scale-110 flex items-center justify-center`}
-          >
-            {c.key === currentKey && <Check size={11} className={c.check ?? 'text-white drop-shadow'} />}
-          </button>
-          </Tooltip>
-        ))}
-      </div>
+      <TagColorSwatches columns={4} size="md" currentKey={currentKey} onPick={onPick} />
     </div>,
     document.body
   )
@@ -677,19 +666,7 @@ function MarkerEditPopup({
       onDoubleClick={e => e.stopPropagation()}
     >
       <div className="bg-panel border border-line rounded-lg shadow-2xl p-2 w-[232px] flex flex-col gap-2">
-        <div className="grid grid-cols-8 gap-1">
-          {TAG_COLORS.map(c => (
-            <Tooltip key={c.key} content={c.label}>
-              <button
-                type="button"
-                onMouseDown={e => { e.preventDefault(); onApply({ color: c.key }) }}
-                className={`w-5 h-5 rounded-full ${c.swatch} transition-transform hover:scale-110 flex items-center justify-center`}
-              >
-                {(marker.color ?? DEFAULT_MARKER_COLOR) === c.key && <Check size={10} className={c.check ?? 'text-white drop-shadow'} />}
-              </button>
-            </Tooltip>
-          ))}
-        </div>
+        <TagColorSwatches columns={8} size="sm" currentKey={marker.color ?? DEFAULT_MARKER_COLOR} onPick={color => onApply({ color })} />
         <input
           value={nameInput}
           onChange={e => setNameInput(e.target.value)}
