@@ -353,7 +353,7 @@ export function RulesPage() {
                   <div className="text-xs text-gray-400">{ev.action} · {new Date(ev.timestamp).toLocaleTimeString()}</div>
                   {ev.progress !== undefined && ev.status !== 'applied' && ev.status !== 'error' && ev.status !== 'cancelled' && (
                     <div className="mt-1">
-                      <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+                      <div className="w-full h-1 bg-fill rounded-full overflow-hidden">
                         <div
                           className="h-full bg-accent-500 rounded-full transition-all duration-200"
                           style={{ width: `${ev.progress}%` }}
@@ -383,7 +383,7 @@ export function RulesPage() {
                     <button
                       type="button"
                       onClick={() => { void window.api.cancelWatcherEvent(ev.id) }}
-                      className="p-1 rounded text-gray-400 hover:text-red-400 hover:bg-white/5 transition-colors"
+                      className="p-1 rounded text-gray-400 hover:text-red-400 hover:bg-hover transition-colors"
                     >
                       <X size={12} />
                     </button>

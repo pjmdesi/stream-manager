@@ -260,7 +260,7 @@ function CloudOpsSection({ direction, items, active, hasPending, cancelling, onC
               <div
                 key={`${it.batchId}:${it.path}`}
                 data-row={it.path}
-                className="grid grid-cols-[1fr_auto_auto] gap-x-4 px-3 h-7 text-xs items-center hover:bg-white/5 transition-colors"
+                className="grid grid-cols-[1fr_auto_auto] gap-x-4 px-3 h-7 text-xs items-center hover:bg-hover transition-colors"
               >
                 <Tooltip content={it.path} maxWidth="max-w-md" triggerClassName="block min-w-0">
                   <span className="block truncate text-gray-300">{it.name}</span>

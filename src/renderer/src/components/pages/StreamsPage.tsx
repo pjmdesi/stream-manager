@@ -3924,7 +3924,7 @@ export function StreamsPage({
                       }
                     }}
                     disabled={loading}
-                    className="p-1 rounded text-gray-400 hover:text-gray-300 hover:bg-white/5 transition-colors disabled:opacity-50"
+                    className="p-1 rounded text-gray-400 hover:text-gray-300 hover:bg-hover transition-colors disabled:opacity-50"
                   >
                     <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
                   </button>
@@ -4043,7 +4043,7 @@ export function StreamsPage({
                     divider-delimited) once the toolbar runs out of width — the
                     bulk actions stay on the first row until labels collapse. */}
                 <div className="flex items-center gap-1">
-                  <div className="w-px h-5 bg-white/10 mx-1 self-center" />
+                  <div className="w-px h-5 bg-line mx-1 self-center" />
                   <Tooltip content="Select all visible streams" side="bottom" shortcut={allVisibleSelected ? undefined : 'Ctrl+A'}>
                     <Button
                       variant="ghost"
@@ -4070,7 +4070,7 @@ export function StreamsPage({
                       Clear
                     </Button>
                   </Tooltip>
-                  <div className="w-px h-5 bg-white/10 mx-1 self-center" />
+                  <div className="w-px h-5 bg-line mx-1 self-center" />
                   <Tooltip content="Exit selection mode" side="bottom" shortcut="Ctrl+Shift+A">
                     <Button variant="ghost" size="sm" icon={<X size={14} />} onClick={toggleSelectMode} collapsibleLabel="@2xl:grid-cols-[1fr] @2xl:ms-0"
                       labelCollapsed={selectedStreamKey ? true : undefined}>
@@ -4145,7 +4145,7 @@ export function StreamsPage({
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-gray-500 hover:text-gray-300 hover:bg-white/5"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-gray-500 hover:text-gray-300 hover:bg-hover"
                     aria-label="Clear search"
                   >
                     <X size={12} />
@@ -4260,7 +4260,7 @@ export function StreamsPage({
                                     <button
                                       onClick={() => { setFilterTypes(new Set()); setOpenFilter(null) }}
                                       disabled={filterTypes.size === 0}
-                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-line-soft transition-colors disabled:opacity-30 disabled:cursor-default text-accent-400 hover:text-accent-300 hover:bg-white/5 disabled:hover:bg-transparent disabled:hover:text-accent-400"
+                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-line-soft transition-colors disabled:opacity-30 disabled:cursor-default text-accent-400 hover:text-accent-300 hover:bg-hover disabled:hover:bg-transparent disabled:hover:text-accent-400"
                                     >
                                       <X size={11} className="shrink-0" />
                                       Clear filters
@@ -4276,8 +4276,8 @@ export function StreamsPage({
                                             !viable && !filterTypes.has(t)
                                               ? 'opacity-30 cursor-default'
                                               : filterTypes.has(t)
-                                                ? `${color.text} hover:bg-white/5`
-                                                : 'text-gray-300 hover:bg-white/5'
+                                                ? `${color.text} hover:bg-hover`
+                                                : 'text-gray-300 hover:bg-hover'
                                           }`}
                                         >
                                           <span
@@ -4327,7 +4327,7 @@ export function StreamsPage({
                                     <button
                                       onClick={() => { setFilterGames(new Set()); setOpenFilter(null) }}
                                       disabled={filterGames.size === 0}
-                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-line-soft transition-colors disabled:opacity-30 disabled:cursor-default text-blue-400 hover:text-blue-300 hover:bg-white/5 disabled:hover:bg-transparent disabled:hover:text-blue-400"
+                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-line-soft transition-colors disabled:opacity-30 disabled:cursor-default text-blue-400 hover:text-blue-300 hover:bg-hover disabled:hover:bg-transparent disabled:hover:text-blue-400"
                                     >
                                       <X size={11} className="shrink-0" />
                                       Clear filters
@@ -4344,8 +4344,8 @@ export function StreamsPage({
                                             !viable && !filterGames.has(g)
                                               ? 'opacity-30 cursor-default'
                                               : filterGames.has(g)
-                                                ? 'text-blue-300 hover:bg-white/5'
-                                                : 'text-gray-300 hover:bg-white/5'
+                                                ? 'text-blue-300 hover:bg-hover'
+                                                : 'text-gray-300 hover:bg-hover'
                                           }`}
                                         >
                                           <span className={`w-3.5 h-3.5 rounded border shrink-0 flex items-center justify-center ${filterGames.has(g) ? 'bg-blue-500 border-blue-500' : 'border-line-strong'}`}>
@@ -4483,7 +4483,7 @@ export function StreamsPage({
             (z-20) renders on top at the same position with the same
             color — visually identical — and replaces this with the
             accent hover state. */}
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-px bg-white/5 z-10" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-px bg-line-soft z-10" />
 
         {/* Edge toggle — only present when no stream is selected. The
             sidebar isn't collapsible while a stream is open (the user
@@ -4500,7 +4500,7 @@ export function StreamsPage({
               className="absolute inset-0 cursor-col-resize"
               aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             />
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-px bg-white/5 group-hover/edge:w-0.5 group-hover/edge:bg-accent-500 transition-all duration-150" />
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-px bg-line-soft group-hover/edge:w-0.5 group-hover/edge:bg-accent-500 transition-all duration-150" />
           </Tooltip>
         )}
 
@@ -4518,7 +4518,7 @@ export function StreamsPage({
             <button
               type="button"
               onClick={toggleSidebar}
-              className="flex flex-col items-center justify-start pt-4 gap-2 h-full w-full text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors"
+              className="flex flex-col items-center justify-start pt-4 gap-2 h-full w-full text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
               aria-label="Expand sidebar"
             >
               <ChevronLeft size={16} />
@@ -5708,7 +5708,7 @@ const StreamListItem = memo(function StreamListItem({
               })()}
             </>
           ) : (
-            <div className="w-full h-full bg-white/5 flex flex-col items-center justify-center gap-0.5">
+            <div className="w-full h-full bg-fill-soft flex flex-col items-center justify-center gap-0.5">
               <ImageOff size={14} className="text-gray-400" />
               <span className="text-[9px] text-gray-400 leading-none">none</span>
             </div>
@@ -6216,7 +6216,7 @@ function SidebarMonthCalendar({
           type="button"
           onClick={prevMonth}
           disabled={prevMonthDisabled}
-          className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+          className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
           aria-label="Previous month"
         >
           <ChevronLeft size={14} />
@@ -6224,14 +6224,14 @@ function SidebarMonthCalendar({
         <button
           type="button"
           onClick={openPicker}
-          className="text-xs font-medium text-gray-200 hover:text-white px-2 py-0.5 rounded hover:bg-white/5 transition-colors"
+          className="text-xs font-medium text-gray-200 hover:text-strong px-2 py-0.5 rounded hover:bg-hover transition-colors"
         >
           {monthLabel}
         </button>
         <button
           type="button"
           onClick={nextMonth}
-          className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors"
+          className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
           aria-label="Next month"
         >
           <ChevronRight size={14} />
@@ -6248,7 +6248,7 @@ function SidebarMonthCalendar({
                 type="button"
                 onClick={() => setPickerYear(pickerYear - 1)}
                 disabled={prevPickerYearDisabled}
-                className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
                 aria-label="Previous year"
               >
                 <ChevronLeft size={14} />
@@ -6257,7 +6257,7 @@ function SidebarMonthCalendar({
               <button
                 type="button"
                 onClick={() => setPickerYear(pickerYear + 1)}
-                className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors"
+                className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
                 aria-label="Next year"
               >
                 <ChevronRight size={14} />
@@ -6280,7 +6280,7 @@ function SidebarMonthCalendar({
                         ? 'text-gray-700 cursor-not-allowed'
                         : isSelected
                           ? 'bg-accent-600/30 text-accent-200 border border-accent-500/40'
-                          : 'text-gray-300 hover:bg-white/5',
+                          : 'text-gray-300 hover:bg-hover',
                     ].join(' ')}
                   >
                     {m}
@@ -6385,7 +6385,7 @@ function SidebarMonthCalendar({
               // reflowed). Height stays constant since the calendar box is fixed.
               className={[
                 'relative w-full h-full flex items-center justify-center rounded transition-colors',
-                has ? 'cursor-pointer hover:bg-white/10' : 'cursor-default',
+                has ? 'cursor-pointer hover:bg-hover-strong' : 'cursor-default',
                 c.isToday ? 'ring-1 ring-accent-500/50' : '',
               ].join(' ')}
             >
@@ -6434,7 +6434,7 @@ function SidebarMonthCalendar({
                     key={f.relativePath}
                     type="button"
                     onClick={() => onSelectStream(f)}
-                    className="text-left text-xs text-gray-100 hover:bg-white/10 rounded px-2 py-1 truncate max-w-[260px] transition-colors"
+                    className="text-left text-xs text-gray-100 hover:bg-hover-strong rounded px-2 py-1 truncate max-w-[260px] transition-colors"
                   >
                     {title}
                   </button>
@@ -6476,8 +6476,8 @@ function SidebarMonthCalendar({
             onClick={() => setSettingsOpen(v => !v)}
             className={`p-1.5 rounded transition-colors ${
               settingsOpen
-                ? 'bg-white/10 text-gray-200'
-                : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'
+                ? 'bg-fill text-gray-200'
+                : 'text-gray-400 hover:text-gray-200 hover:bg-hover'
             }`}
             aria-label="Calendar settings"
           >
@@ -6502,7 +6502,7 @@ function SidebarMonthCalendar({
                       type="button"
                       onClick={() => updateConfig({ calendarFirstDayOfWeek: opt })}
                       className={`flex-1 py-1 text-xs capitalize transition-colors ${
-                        selected ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'
+                        selected ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'
                       }`}
                     >
                       {opt}
@@ -7931,7 +7931,7 @@ function SidebarDetail({
             <button
               type="button"
               onClick={() => onReschedule(broadcastMismatches.get('date'))}
-              className="text-xs text-gray-400 font-mono tabular-nums hover:text-accent-300 hover:bg-white/5 rounded px-1.5 py-0.5 -ml-1.5 transition-colors flex items-center gap-1"
+              className="text-xs text-gray-400 font-mono tabular-nums hover:text-accent-300 hover:bg-hover rounded px-1.5 py-0.5 -ml-1.5 transition-colors flex items-center gap-1"
             >
               <span>{folder.date}</span>
               <PencilLine size={9} />
@@ -8311,7 +8311,7 @@ function SidebarDetail({
                       <button
                         type="button"
                         onClick={() => setDescPreview(p => !p)}
-                        className={`p-1 rounded transition-colors ${descPreview ? 'bg-white/10 text-gray-200' : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'}`}
+                        className={`p-1 rounded transition-colors ${descPreview ? 'bg-fill text-gray-200' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'}`}
                         aria-label={descPreview ? 'Back to editing' : 'Preview rendered text'}
                       >
                         {descPreview ? <PencilLine size={13} /> : <Eye size={13} />}
@@ -8365,7 +8365,7 @@ function SidebarDetail({
                       window.addEventListener('mouseup', onUp)
                     }}
                     onDoubleClick={() => setDescHeight(null)}
-                    className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover:bg-white/5 transition-colors pt-[8px] mt-[-8px]"
+                    className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover:bg-hover transition-colors pt-[8px] mt-[-8px]"
                   >
                     <Tooltip content="Drag to resize · double-click to reset" side="bottom">
                       <GripHorizontal size={10} className="text-gray-500 group-hover:text-gray-300" />
@@ -8659,7 +8659,7 @@ function SidebarDetail({
                                 value={meta?.twitchGameName ?? ''}
                                 placeholder="Twitch category override…"
                                 onSave={v => onUpdateMeta({ twitchGameName: v })}
-                                className="!bg-transparent !border-0 !rounded-none focus:!bg-white/5"
+                                className="!bg-transparent !border-0 !rounded-none focus:!bg-hover"
                               />
                             ) : (meta?.games?.length ?? 0) > 1 ? (
                               <TopicSelect
@@ -9946,7 +9946,7 @@ function EditableTextField({
       <div
         onMouseDown={handleResizeStart}
         onDoubleClick={handleResizeReset}
-        className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover:bg-white/5 transition-colors pt-[8px] mt-[-8px]"
+        className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover:bg-hover transition-colors pt-[8px] mt-[-8px]"
       >
         <Tooltip content="Drag to resize · double-click to reset" side="bottom">
           <GripHorizontal size={10} className="text-gray-500 group-hover:text-gray-300" />
@@ -10101,7 +10101,7 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
             ? `flex items-center gap-1 text-[10px] transition-colors focus:outline-none px-2 pt-0.5 pb-px rounded-t ${
                 tabActive
                   ? 'bg-white/[0.18] text-gray-200 hover:bg-white/[0.22]'
-                  : 'bg-white/10 text-gray-400 hover:bg-white/15 hover:text-gray-200'
+                  : 'bg-fill text-gray-400 hover:bg-white/15 hover:text-gray-200'
               }`
             : 'flex items-center gap-1 text-[10px] text-gray-400 hover:text-gray-200 transition-colors focus:outline-none'
         }
@@ -10119,7 +10119,7 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
         >
           {value && !labelOverride && (
             <button
-              className="w-full text-left px-3 py-2 text-xs text-gray-400 hover:bg-white/5 transition-colors border-b border-line-soft"
+              className="w-full text-left px-3 py-2 text-xs text-gray-400 hover:bg-hover transition-colors border-b border-line-soft"
               onClick={() => { onChange(''); close() }}
             >
               — Clear —
@@ -10132,7 +10132,7 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
             <button
               key={t.id}
               className={`w-full text-left px-3 py-2 text-xs transition-colors ${
-                t.id === value ? 'text-accent-300 bg-accent-600/20' : 'text-gray-300 hover:bg-white/5'
+                t.id === value ? 'text-accent-300 bg-accent-600/20' : 'text-gray-300 hover:bg-hover'
               }`}
               onClick={() => { onChange(t.id); close() }}
             >
@@ -10246,7 +10246,7 @@ function NumberStepperField({
         // commit on the next blur, so concurrent edits aren't lost.
         disabled={disabled}
         className={frameless
-          ? `w-full bg-transparent px-1.5 py-1 text-xs text-gray-200 placeholder-gray-500 text-center focus:outline-none focus:bg-white/5 transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`
+          ? `w-full bg-transparent px-1.5 py-1 text-xs text-gray-200 placeholder-gray-500 text-center focus:outline-none focus:bg-hover transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`
           : `w-full bg-field/70 border border-r-0 border-line rounded-l-lg px-2 py-1 text-xs text-gray-200 placeholder-gray-500 text-center focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`}
       />
       <div className="flex flex-col">
@@ -10257,8 +10257,8 @@ function NumberStepperField({
           disabled={disabled}
           onClick={e => step(e.shiftKey ? 10 : 1)}
           className={frameless
-            ? 'flex-1 flex items-center justify-center w-4 border-l border-line text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'
-            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-b-0 border-line rounded-tr-lg text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'}
+            ? 'flex-1 flex items-center justify-center w-4 border-l border-line text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'
+            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-b-0 border-line rounded-tr-lg text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'}
           aria-label="Increment"
         >
           <ChevronUp size={10} strokeWidth={2.5} />
@@ -10271,8 +10271,8 @@ function NumberStepperField({
           disabled={disabled}
           onClick={e => step(e.shiftKey ? -10 : -1)}
           className={frameless
-            ? 'flex-1 flex items-center justify-center w-4 border-l border-t border-line text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'
-            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-line rounded-br-lg text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'}
+            ? 'flex-1 flex items-center justify-center w-4 border-l border-t border-line text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'
+            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-line rounded-br-lg text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'}
           aria-label="Decrement"
         >
           <ChevronDown size={10} strokeWidth={2.5} />
@@ -10507,7 +10507,7 @@ function PrivacySegments({ value, onChange, disabled, loading, expandClass = '@[
               onClick={() => onChange(opt.value)}
               className={`flex items-center gap-1 px-2 text-xs transition-colors disabled:cursor-not-allowed ${
                 i < PRIVACY_OPTIONS.length - 1 ? 'border-r border-line' : ''
-              } ${selected ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'}`}
+              } ${selected ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'}`}
             >
               <Icon size={11} />
               <CollapsibleLabel expandClass={expandClass} collapsedMarginStart="-ms-1">{opt.label}</CollapsibleLabel>

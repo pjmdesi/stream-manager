@@ -27,7 +27,7 @@ function MF({ k, inapplicable }: { k: string; inapplicable?: boolean }) {
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="inline-flex items-center justify-center min-w-[1.4rem] h-[1.4rem] px-1.5 rounded border border-line bg-white/5 font-mono text-[11px] text-gray-200 leading-none shrink-0">
+    <kbd className="inline-flex items-center justify-center min-w-[1.4rem] h-[1.4rem] px-1.5 rounded border border-line bg-fill-soft font-mono text-[11px] text-gray-200 leading-none shrink-0">
       {children}
     </kbd>
   )
@@ -554,7 +554,7 @@ export function HelpModal({ isOpen, onClose, openTo }: { isOpen: boolean; onClos
                 className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm transition-colors text-left ${
                   isActive
                     ? 'bg-accent-700/30 text-accent-200 border border-accent-700/40'
-                    : 'text-gray-400 hover:text-gray-200 hover:bg-white/5 border border-transparent'
+                    : 'text-gray-400 hover:text-gray-200 hover:bg-hover border border-transparent'
                 }`}
               >
                 <span className={isActive ? 'text-accent-300' : 'text-gray-400'}>{i.icon}</span>

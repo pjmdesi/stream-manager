@@ -196,12 +196,12 @@ export function BroadcastPicker({
                       type="button"
                       onClick={() => pick(b.id)}
                       className={`flex flex-col items-start w-full px-3 py-2 text-left transition-colors border-b border-line-soft last:border-b-0 ${
-                        isCurrent ? 'bg-white/10 hover:bg-white/15 text-gray-100' : 'text-gray-300 hover:bg-white/5'
+                        isCurrent ? 'bg-fill hover:bg-white/15 text-gray-100' : 'text-gray-300 hover:bg-hover'
                       }`}
                     >
                       <RowContent broadcast={b} showDateOnly={showDateOnly} />
                       {isLikelyDefaultBroadcast(b) && (
-                        <span className="mt-1 inline-flex items-start gap-1 text-[10px] text-gray-300 bg-white/5 border border-line rounded px-1.5 py-0.5">
+                        <span className="mt-1 inline-flex items-start gap-1 text-[10px] text-gray-300 bg-fill-soft border border-line rounded px-1.5 py-0.5">
                           <Radio size={9} className="shrink-0 mt-0.5" />
                           <span>Default livestream (no scheduled time)</span>
                         </span>

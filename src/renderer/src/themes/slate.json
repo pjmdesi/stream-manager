@@ -27,6 +27,23 @@
       "color": "#ffffff",
       "alpha": 0.2
     },
+    "hover": {
+      "color": "#ffffff",
+      "alpha": 0.05
+    },
+    "hover-strong": {
+      "color": "#ffffff",
+      "alpha": 0.1
+    },
+    "fill": {
+      "color": "#ffffff",
+      "alpha": 0.1
+    },
+    "fill-soft": {
+      "color": "#ffffff",
+      "alpha": 0.05
+    },
+    "strong": "#ffffff",
     "texture-ink": {
       "color": "#000000",
       "alpha": 0.5
@@ -59,7 +76,6 @@
       "900": "#30415a",
       "950": "#1b273c"
     },
-    "white": "#ffffff",
     "gray": {
       "50": "#f9fafb",
       "100": "#f3f4f6",

@@ -85,7 +85,7 @@ export function IconPickerModal({ isOpen, onClose, value, onChange }: IconPicker
                       className={`w-full flex flex-col items-center justify-center h-12 rounded-lg transition-colors ${
                         isSelected
                           ? 'bg-accent-600/30 text-accent-300 ring-1 ring-accent-500/50'
-                          : 'text-gray-300 hover:bg-white/5 hover:text-white'
+                          : 'text-gray-300 hover:bg-hover hover:text-strong'
                       }`}
                     >
                       <Icon size={18} />

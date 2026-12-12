@@ -490,7 +490,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                   type="button"
                   onClick={() => jumpTo(s.id)}
                   className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs whitespace-nowrap transition-colors ${
-                    active ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'
+                    active ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'
                   }`}
                 >
                   <span className={active ? 'text-accent-300' : (s.dev ? 'text-yellow-600' : 'text-gray-500')}>{s.icon}</span>
@@ -577,7 +577,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                     type="button"
                     onClick={() => set('theme', theme.id)}
                     className={`px-4 py-1.5 text-sm transition-colors ${
-                      selected ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'
+                      selected ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'
                     }`}
                   >
                     {theme.name}
@@ -605,7 +605,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                     type="button"
                     onClick={() => set('calendarFirstDayOfWeek', opt)}
                     className={`flex-1 py-1.5 text-sm capitalize transition-colors ${
-                      selected ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'
+                      selected ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'
                     }`}
                   >
                     {opt}

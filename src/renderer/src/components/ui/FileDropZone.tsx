@@ -181,7 +181,7 @@ export const FileDropZone: React.FC<FileDropZoneProps> = ({
       onDrop={handleDrop}
       onClick={handleBrowse}
     >
-      <div className={`p-4 rounded-full transition-colors ${isDragging ? 'bg-accent-600/20' : 'bg-white/5'}`}>
+      <div className={`p-4 rounded-full transition-colors ${isDragging ? 'bg-accent-600/20' : 'bg-fill-soft'}`}>
         {isDragging ? (
           <Upload size={32} className="text-accent-400" />
         ) : (

@@ -30,8 +30,8 @@ export function releaseThumbDecodes(paths: string[]): void {
 export const CHECKER: React.CSSProperties = {
   backgroundColor: '#171c2b',
   backgroundImage:
-    'linear-gradient(45deg, rgb(var(--c-white) / 0.06) 25%, transparent 25%, transparent 75%, rgb(var(--c-white) / 0.06) 75%),' +
-    'linear-gradient(45deg, rgb(var(--c-white) / 0.06) 25%, transparent 25%, transparent 75%, rgb(var(--c-white) / 0.06) 75%)',
+    'linear-gradient(45deg, rgb(255 255 255 / 0.06) 25%, transparent 25%, transparent 75%, rgb(255 255 255 / 0.06) 75%),' +
+    'linear-gradient(45deg, rgb(255 255 255 / 0.06) 25%, transparent 25%, transparent 75%, rgb(255 255 255 / 0.06) 75%)',
   backgroundSize: '12px 12px',
   backgroundPosition: '0 0, 6px 6px',
 }
@@ -157,7 +157,7 @@ export function VideoThumb({ path, width, height = 56, checker = false, rounded 
   const H = height
   const W = width ?? Math.round(H * aspect)
   return (
-    <div className={`relative shrink-0 ${rounded} overflow-hidden flex items-center justify-center ${checker ? '' : 'bg-white/5'}`} style={checker ? { width: W, height: H, ...CHECKER } : { width: W, height: H }}>
+    <div className={`relative shrink-0 ${rounded} overflow-hidden flex items-center justify-center ${checker ? '' : 'bg-fill-soft'}`} style={checker ? { width: W, height: H, ...CHECKER } : { width: W, height: H }}>
       {thumbnail
         ? (
           <img

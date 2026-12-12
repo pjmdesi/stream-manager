@@ -55,6 +55,8 @@ The app's own tokens (`navy`, `surface`, `accent`) carry 781 of the 4,280 classe
 
 Since 2026-12-11 these surfaces have names of their own (`page`, `sidebar`, `panel`, `card`, `field`, `well`, `tray`; see the style guide), and 226 of the 266 `navy` uses carry one. The table is the list as scanned.
 
+Since 2026-12-12 the hover tints and resting fills at exactly 5% and 10% are four named colors (`hover`, `hover-strong`, `fill`, `fill-soft`; see the style guide), and thin dividers drawn as fills use the line names. Other strengths are still white. The table is the list as scanned.
+
 | Role | Carried by | Uses |
 |---|---|---|
 | App background | `bg-navy-900` | 129 |
@@ -77,7 +79,7 @@ Since 2026-12-11 these surfaces have names of their own (`page`, `sidebar`, `pan
 | Strong text | `text-gray-100` 35, `text-white` 53 | 88 |
 | Accent text (active, highlighted, links) | `accent-300` 71, `accent-200` 52, `accent-400` 37, with a few alpha steps | 176 |
 
-`text-white` does three jobs: about 23 uses sit on a solid color (check marks, the primary button, toggle pills), about 15 sit over media or a black badge, and about 15 are the strongest text on a normal surface (modal titles, hover on gray text). A light theme needs the three told apart.
+Since 2026-12-12 the strong-text uses (18) are `text-strong`, a named color; the uses on a solid color and over media stay `text-white`, and white itself is no longer a theme color. As scanned: `text-white` does three jobs: about 23 uses sit on a solid color (check marks, the primary button, toggle pills), about 15 sit over media or a black badge, and about 15 are the strongest text on a normal surface (modal titles, hover on gray text). A light theme needs the three told apart.
 
 ### Borders and dividers
 

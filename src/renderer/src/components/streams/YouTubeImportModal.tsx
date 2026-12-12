@@ -265,7 +265,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
           <span className="text-gray-600">·</span>
           <button
             onClick={() => setSelected(allSelected ? new Set() : new Set(selectableIds))}
-            className="text-gray-300 hover:text-white transition-colors"
+            className="text-gray-300 hover:text-strong transition-colors"
           >
             {allSelected ? 'Clear' : 'Select all'}
           </button>
@@ -297,7 +297,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
                 key={v.videoId}
                 onClick={imported ? undefined : (e) => toggle(v.videoId, e.shiftKey)}
                 className={`flex items-center gap-3 px-3 py-2 select-none ${
-                  imported ? 'opacity-50' : `cursor-pointer ${isSelected ? 'bg-accent-500/10' : 'hover:bg-white/5'}`
+                  imported ? 'opacity-50' : `cursor-pointer ${isSelected ? 'bg-accent-500/10' : 'hover:bg-hover'}`
                 }`}
               >
                 <div className={`w-4 h-4 shrink-0 rounded border-2 flex items-center justify-center transition-colors ${
@@ -332,7 +332,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
                 <button
                   type="button"
                   onClick={e => { e.stopPropagation(); window.api.openUrl(`https://studio.youtube.com/video/${v.videoId}/edit`) }}
-                  className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-white/10 transition-colors"
+                  className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover-strong transition-colors"
                 >
                   <ExternalLink size={13} />
                 </button>

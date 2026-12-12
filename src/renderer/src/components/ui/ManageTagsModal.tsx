@@ -184,7 +184,7 @@ function TagTemplateLinkPicker({
             <button
               type="button"
               onClick={() => { onPick(''); onClose() }}
-              className="flex items-center gap-2 px-2 py-1.5 rounded-md text-xs text-gray-400 hover:bg-white/5 hover:text-gray-200 transition-colors text-left"
+              className="flex items-center gap-2 px-2 py-1.5 rounded-md text-xs text-gray-400 hover:bg-hover hover:text-gray-200 transition-colors text-left"
             >
               <Link2Off size={12} />
               Clear link
@@ -202,7 +202,7 @@ function TagTemplateLinkPicker({
                   flex items-center justify-between gap-2 px-2 py-1.5 rounded-md text-xs transition-colors text-left
                   ${isCurrent
                     ? 'bg-blue-500/15 text-blue-200'
-                    : 'text-gray-300 hover:bg-white/5 hover:text-gray-100'
+                    : 'text-gray-300 hover:bg-hover hover:text-gray-100'
                   }
                 `}
               >
@@ -494,7 +494,7 @@ function TagListPanel({
                       ? 'bg-yellow-500/20 border-yellow-500/60 text-yellow-300'
                       : isDying
                       ? 'bg-red-500/20 border-red-500/60 text-red-400 cursor-pointer'
-                      : 'bg-white/5 border-line-strong hover:border-white/40'
+                      : 'bg-fill-soft border-line-strong hover:border-white/40'
                     }
                   `}
                 >
@@ -555,7 +555,7 @@ function TagListPanel({
                       <button
                         type="button"
                         onClick={() => startRename(item)}
-                        className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-white/10 transition-colors"
+                        className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover-strong transition-colors"
                       >
                         <PencilLine size={14} />
                       </button>
@@ -567,7 +567,7 @@ function TagListPanel({
                         ref={el => { swatchBtnRefs.current[item] = el }}
                         type="button"
                         onClick={() => { setOpenColorPicker(prev => prev === item ? null : item); setOpenTexturePicker(null) }}
-                        className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-white/10 transition-colors"
+                        className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover-strong transition-colors"
                       >
                         <SwatchBook size={14} />
                       </button>
@@ -579,7 +579,7 @@ function TagListPanel({
                         ref={el => { textureBtnRefs.current[item] = el }}
                         type="button"
                         onClick={() => { setOpenTexturePicker(prev => prev === item ? null : item); setOpenColorPicker(null) }}
-                        className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-white/10 transition-colors"
+                        className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover-strong transition-colors"
                       >
                         <Layers size={14} />
                       </button>
@@ -600,7 +600,7 @@ function TagListPanel({
                           className={`p-1.5 rounded transition-colors ${
                             linkedTpl
                               ? 'text-blue-400 hover:text-blue-300 hover:bg-blue-500/10'
-                              : 'text-gray-400 hover:text-gray-200 hover:bg-white/10'
+                              : 'text-gray-400 hover:text-gray-200 hover:bg-hover-strong'
                           }`}
                         >
                           <Link2 size={14} />
@@ -636,7 +636,7 @@ function TagListPanel({
                     <button
                       type="button"
                       onClick={cancelRename}
-                      className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-white/10 transition-colors"
+                      className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover-strong transition-colors"
                     >
                       <X size={14} />
                     </button>
@@ -660,7 +660,7 @@ function TagListPanel({
                   <button
                     type="button"
                     onClick={() => onSetDeleteTarget(null)}
-                    className="px-2 py-0.5 rounded bg-white/5 text-gray-400 border border-line hover:bg-white/10 transition-colors"
+                    className="px-2 py-0.5 rounded bg-fill-soft text-gray-400 border border-line hover:bg-hover-strong transition-colors"
                   >
                     Cancel
                   </button>
@@ -738,7 +738,7 @@ function TagListPanel({
                     ref={newTagSwatchRef}
                     type="button"
                     onClick={() => { setNewTagColorOpen(p => !p); setNewTagTextureOpen(false) }}
-                    className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-white/10 transition-colors"
+                    className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover-strong transition-colors"
                   >
                     <SwatchBook size={14} />
                   </button>
@@ -761,7 +761,7 @@ function TagListPanel({
                     ref={newTagTextureRef}
                     type="button"
                     onClick={() => { setNewTagTextureOpen(p => !p); setNewTagColorOpen(false) }}
-                    className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-white/10 transition-colors"
+                    className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover-strong transition-colors"
                   >
                     <Layers size={14} />
                   </button>
@@ -1029,7 +1029,7 @@ export function ManageTagsModal({
             `}
           >
             {t.label}
-            <span className={`text-xs px-1.5 py-0.5 rounded-full ${activeTab === t.key ? 'bg-white/10 text-gray-300' : 'bg-white/5 text-gray-400'}`}>
+            <span className={`text-xs px-1.5 py-0.5 rounded-full ${activeTab === t.key ? 'bg-fill text-gray-300' : 'bg-fill-soft text-gray-400'}`}>
               {t.count}
             </span>
           </button>

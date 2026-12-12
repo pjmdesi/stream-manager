@@ -33,7 +33,7 @@ export function parseSmThumbnailOrdinal(path: string): number | null {
   return m[1] ? parseInt(m[1], 10) : 1
 }
 
-const CARD = 'group/file relative flex gap-3 p-2 rounded-lg bg-white/[0.03] border border-line-soft hover:bg-white/5 transition-colors'
+const CARD = 'group/file relative flex gap-3 p-2 rounded-lg bg-white/[0.03] border border-line-soft hover:bg-hover transition-colors'
 const ACTION_ROW = 'mt-auto flex items-center justify-end gap-0.5 opacity-0 group-hover/file:opacity-100 transition-opacity'
 const TYPE_ICON = 'shrink-0 relative -top-0.5'
 const META_LINE = 'text-[11px] text-gray-400 mt-0.5 flex items-center gap-1 min-w-0'
@@ -83,7 +83,7 @@ const TRAY_CLS = 'flex w-full items-center justify-center gap-1 px-1.5 rounded-b
 // box recipe (py-1 + 1px border + text-[11px] line metrics via the ZWSP
 // child below) so the header row keeps the same height whether the filter
 // buttons render or not, expanded or collapsed — nothing below ever shifts.
-const COLLAPSE_BTN = 'inline-flex items-center px-1.5 py-1 rounded-md border border-transparent text-[11px] text-gray-400 hover:text-gray-200 hover:bg-white/10 transition-colors'
+const COLLAPSE_BTN = 'inline-flex items-center px-1.5 py-1 rounded-md border border-transparent text-[11px] text-gray-400 hover:text-gray-200 hover:bg-hover-strong transition-colors'
 // Zero-width space: gives the icon-only button a real text line box, so its
 // content height matches the text-bearing FilterToggles exactly.
 const ZWSP = <span className="w-0 overflow-hidden select-none">&#8203;</span>
@@ -1210,7 +1210,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
           {/* Select controls are pointless on an empty (import-only) grid. */}
           {(hasVideos || hasImages) && (!selectMode ? (
             <>
-              <div className="w-px h-5 bg-white/10 mx-1 self-center" />
+              <div className="w-px h-5 bg-line mx-1 self-center" />
               <Tooltip content="Select multiple files for bulk actions" side="top" shortcut="Ctrl+Shift+A">
                 <button onClick={() => setSelectMode(true)} className={rowActionClass('gray', 'sm')}><ListChecks size={12} /><CollapsibleLabel expandClass="@[600px]:grid-cols-[1fr] @[600px]:ms-0" collapsedMarginStart="-ms-1">Select</CollapsibleLabel></button>
               </Tooltip>
@@ -1264,7 +1264,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
               {/* Selection management + exit — grouped with dividers so they
                   wrap together, mirroring the stream-row toolbar. */}
               <div className="flex items-center gap-0.5">
-                <div className="w-px h-5 bg-white/10 mx-1 self-center" />
+                <div className="w-px h-5 bg-line mx-1 self-center" />
                 <Tooltip content="Select all visible files" side="top" shortcut={allVisibleSelected ? undefined : 'Ctrl+A'}>
                   <button
                     onClick={() => setSelected(new Set(visiblePaths))}
@@ -1283,7 +1283,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
                     <Square size={12} /><CollapsibleLabel expandClass="@[920px]:grid-cols-[1fr] @[920px]:ms-0" collapsedMarginStart="-ms-1">Clear</CollapsibleLabel>
                   </button>
                 </Tooltip>
-                <div className="w-px h-5 bg-white/10 mx-1 self-center" />
+                <div className="w-px h-5 bg-line mx-1 self-center" />
                 <Tooltip content="Exit selection mode" side="top" shortcut="Ctrl+Shift+A">
                   <button onClick={exitSelectMode} className={rowActionClass('gray', 'sm')}><X size={12} /><CollapsibleLabel expandClass="@[920px]:grid-cols-[1fr] @[920px]:ms-0" collapsedMarginStart="-ms-1">Stop</CollapsibleLabel></button>
                 </Tooltip>

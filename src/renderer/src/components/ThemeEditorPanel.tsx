@@ -26,11 +26,13 @@ const PANEL_W = 340
 
 const SURFACES = EDITOR_TOKENS.filter(t => t.group === 'surfaces')
 const LINES = EDITOR_TOKENS.filter(t => t.group === 'lines')
-const TEXT = EDITOR_TOKENS.filter(t => t.group === 'text')
+const TINTS = EDITOR_TOKENS.filter(t => t.group === 'tints')
+// The default text color first, then the stronger one.
+const TEXT = EDITOR_TOKENS.filter(t => t.group === 'text').sort((a, b) => Number(b.varName === '--c-base-text') - Number(a.varName === '--c-base-text'))
 // Ramps in the theme file's order, one group per family.
 const FAMILIES: { name: string; tokens: ThemeToken[] }[] = []
 for (const t of EDITOR_TOKENS) {
-  if (t.group === 'surfaces' || t.group === 'lines' || t.group === 'text') continue
+  if (t.group === 'surfaces' || t.group === 'lines' || t.group === 'tints' || t.group === 'text') continue
   const last = FAMILIES[FAMILIES.length - 1]
   if (last && last.name === t.group) last.tokens.push(t)
   else FAMILIES.push({ name: t.group, tokens: [t] })
@@ -105,7 +107,7 @@ function TokenRow({ themeId, token, label, draft }: { themeId: string; token: Th
           disabled={!v.changed}
           onClick={() => resetToken(themeId, token)}
           aria-label={`Reset ${tokenTitle(label)}`}
-          className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:opacity-25 disabled:hover:text-gray-400 disabled:hover:bg-transparent"
+          className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-gray-400 disabled:hover:bg-transparent"
         >
           <RotateCcw size={11} />
         </button>
@@ -136,7 +138,7 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
           button, since each carries a tooltip of its own. */}
       <div
         onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-2 h-6 rounded hover:bg-white/5 transition-colors cursor-pointer"
+        className="flex items-center gap-2 h-6 rounded hover:bg-hover transition-colors cursor-pointer"
       >
         <button type="button" aria-expanded={open} className="flex items-center gap-2 text-left">
           <ChevronRight size={11} className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
@@ -248,7 +250,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
         onPointerUp={onHeaderUp}
         className="flex items-center gap-2 pl-3 pr-1.5 py-1.5 border-b border-line cursor-move select-none"
       >
-        <Palette size={14} className="text-white shrink-0" />
+        <Palette size={14} className="text-strong shrink-0" />
         <span className="text-sm font-semibold">Theme editor</span>
         <select
           value={themeId}
@@ -263,7 +265,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
             type="button"
             onClick={onOpenElements}
             aria-label="Go to the Elements page"
-            className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors"
+            className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
           >
             <LayoutGrid size={14} />
           </button>
@@ -273,7 +275,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
             type="button"
             onClick={() => setThemeEditorOpen(false)}
             aria-label="Close the theme editor"
-            className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors"
+            className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
           >
             <X size={14} />
           </button>
@@ -288,6 +290,10 @@ export function ThemeEditorPanel({ onOpenElements }: {
         <section className="flex flex-col gap-0.5">
           <h3 className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 pb-1">Lines</h3>
           {LINES.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
+        </section>
+        <section className="flex flex-col gap-0.5">
+          <h3 className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 pb-1">Hover and fill</h3>
+          {TINTS.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
         </section>
         <section className="flex flex-col gap-0.5">
           <h3 className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 pb-1">Text</h3>

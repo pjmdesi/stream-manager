@@ -175,13 +175,13 @@ export const Modal: React.FC<ModalProps> = ({
   const panel = (
     <div className={`relative w-full ${widthClasses[width]} bg-panel border border-line rounded-xl shadow-2xl shadow-black/50 flex flex-col max-h-[90vh]`}>
       <div className="flex items-center justify-between px-6 py-4 border-b border-line shrink-0">
-        <h2 className="text-lg font-semibold text-white">{title}</h2>
+        <h2 className="text-lg font-semibold text-strong">{title}</h2>
         <div className="flex items-center gap-2">
           {headerExtra}
           {dismissible && (
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors"
+              className="p-1.5 rounded-lg text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
             >
               <X size={16} />
             </button>

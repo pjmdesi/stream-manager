@@ -30,7 +30,7 @@ class AppErrorBoundary extends Component<{ children: React.ReactNode }, { error:
             >
               <button
                 onClick={() => window.api.windowMinimize()}
-                className="p-1.5 rounded hover:bg-white/10 text-gray-400 hover:text-gray-300 transition-colors"
+                className="p-1.5 rounded hover:bg-hover-strong text-gray-400 hover:text-gray-300 transition-colors"
               >―</button>
               <button
                 onClick={() => window.api.windowClose()}
@@ -43,7 +43,7 @@ class AppErrorBoundary extends Component<{ children: React.ReactNode }, { error:
             <p className="text-xs text-gray-400 font-mono break-all max-w-lg">{this.state.error.message}</p>
             <button
               onClick={() => window.location.reload()}
-              className="px-3 py-1.5 rounded text-xs bg-white/10 hover:bg-white/15 text-gray-300 transition-colors"
+              className="px-3 py-1.5 rounded text-xs bg-fill hover:bg-white/15 text-gray-300 transition-colors"
             >
               Reload app
             </button>

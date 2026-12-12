@@ -100,11 +100,11 @@ input, textarea, select, .selectable {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgb(var(--c-white) / 0.1);
+  background: rgb(var(--c-fill) / var(--c-fill-a));
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--c-white) / 0.2);
+  background: rgb(var(--c-fill) / calc(var(--c-fill-a) * 2));
 }
 /* The corner square where horizontal + vertical scrollbars meet defaults
    to white — invisible chrome everywhere else, a bright dot on our dark
@@ -131,7 +131,7 @@ input[type=range]::-webkit-slider-thumb {
   margin-top: -5px;
 }
 input[type=range]::-webkit-slider-runnable-track {
-  background: rgb(var(--c-white) / 0.1);
+  background: rgb(var(--c-fill) / var(--c-fill-a));
   height: 4px;
   border-radius: 2px;
 }
@@ -186,7 +186,7 @@ input.volume-slider-mt::-webkit-slider-runnable-track {
   animation: outline-pulse 1.8s linear infinite;
 }
 .save-attention {
-  --pulse-color: rgb(var(--c-white) / 0.45);
+  --pulse-color: rgb(var(--c-strong) / 0.45);
   animation: outline-pulse 1.8s linear infinite;
 }
 /* Keyboard-shortcut ring (player transport/speed buttons). The base rule
@@ -239,7 +239,7 @@ input[type='time']::-webkit-calendar-picker-indicator {
   border-radius: 4px;
 }
 input[type='time']::-webkit-calendar-picker-indicator:hover {
-  background-color: rgb(var(--c-white) / 0.12);
+  background-color: rgb(255 255 255 / 0.12);
 }
 
 /* TemplateBodyEditor placeholder. Native <input placeholder> doesn't

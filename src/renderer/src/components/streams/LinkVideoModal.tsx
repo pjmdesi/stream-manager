@@ -225,7 +225,7 @@ export function LinkVideoModal({ isOpen, onClose, kind, stream, nav, items, curr
         onClick={() => pick(b.id)}
         onThumbFailed={onThumbFailed ? () => onThumbFailed(b.id) : undefined}
         links={rowLinks}
-        className={`transition-colors hover:bg-white/5 ${boxed ? 'bg-white/5' : 'border-b border-line-soft'}`}
+        className={`transition-colors hover:bg-hover ${boxed ? 'bg-fill-soft' : 'border-b border-line-soft'}`}
         chips={hasChips ? (
           <>
             {isBest && (

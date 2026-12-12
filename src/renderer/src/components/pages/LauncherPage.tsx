@@ -127,7 +127,7 @@ function AppIcon({ path, size = 20 }: { path: string; size?: number }) {
     return <Globe size={size * 0.8} style={{ width: size, height: size }} className="shrink-0 text-gray-400 p-px" />
   }
   if (!iconUrl) {
-    return <div style={{ width: size, height: size }} className="rounded-sm bg-white/5 shrink-0" />
+    return <div style={{ width: size, height: size }} className="rounded-sm bg-fill-soft shrink-0" />
   }
   return <img src={iconUrl} alt="" style={{ width: size, height: size }} className="rounded-sm shrink-0 object-contain" />
 }
@@ -369,7 +369,7 @@ function AddAppModal({
               >
                 {selectedExistingId && (
                   <button
-                    className="w-full text-left px-3 py-2 text-xs text-gray-400 hover:bg-white/5 transition-colors border-b border-line-soft"
+                    className="w-full text-left px-3 py-2 text-xs text-gray-400 hover:bg-hover transition-colors border-b border-line-soft"
                     onClick={() => { setSelectedExistingId(''); setDropdownOpen(false) }}
                   >
                     — Clear selection —
@@ -383,7 +383,7 @@ function AddAppModal({
                       className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm text-left transition-colors ${
                         app.id === selectedExistingId
                           ? 'bg-accent-600/20 text-accent-300'
-                          : 'text-gray-300 hover:bg-white/5'
+                          : 'text-gray-300 hover:bg-hover'
                       }`}
                     >
                       <AppIcon path={app.path} size={18} />
@@ -430,7 +430,7 @@ function AddAppModal({
                 <>
                   {iconUrl
                     ? <img src={iconUrl} alt="" className="w-5 h-5 shrink-0 object-contain" />
-                    : <div className="w-5 h-5 rounded-sm bg-white/10 shrink-0" />
+                    : <div className="w-5 h-5 rounded-sm bg-fill shrink-0" />
                   }
                   <span className="text-sm text-gray-200 truncate">{path.replace(/.*[\\/]/, '')}</span>
                 </>
@@ -548,7 +548,7 @@ function AppRow({
     <div
       style={style}
       className={`group flex items-center gap-2.5 px-3 py-2 rounded-lg
-        ${isDragging ? 'bg-panel shadow-lg shadow-black/30 z-10' : 'hover:bg-white/5'}
+        ${isDragging ? 'bg-panel shadow-lg shadow-black/30 z-10' : 'hover:bg-hover'}
       `}
     >
       <GripVertical
@@ -668,7 +668,7 @@ function GroupRow({
     <div
       onClick={onSelect}
       className={`group/row flex items-stretch border-b border-line-soft cursor-pointer transition-colors ${
-        selected ? 'bg-accent-600/15' : 'hover:bg-white/5'
+        selected ? 'bg-accent-600/15' : 'hover:bg-hover'
       }`}
     >
       {/* Left zone (icon + name) — stays visible under the open sidebar. The
@@ -680,7 +680,7 @@ function GroupRow({
         style={{ width: GROUP_ROW_WIDTH }}
       >
         <div className={`shrink-0 w-9 h-9 flex items-center justify-center rounded-lg ${
-          selected ? 'bg-accent-500/20 text-accent-200' : 'bg-white/5 text-gray-300'
+          selected ? 'bg-accent-500/20 text-accent-200' : 'bg-fill-soft text-gray-300'
         }`}>
           <GroupIcon name={group.icon} size={18} />
         </div>
@@ -708,7 +708,7 @@ function GroupRow({
               <button
                 onClick={e => { e.stopPropagation(); if (app.path) onLaunchApp(app) }}
                 disabled={!app.path}
-                className={`shrink-0 p-1 rounded hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
+                className={`shrink-0 p-1 rounded hover:bg-hover-strong disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
                   appErrors[app.id] ? 'ring-1 ring-red-500/60' : ''
                 }`}
               >
@@ -1054,7 +1054,7 @@ export function LauncherPage() {
                 <Tooltip content="Change icon" side="bottom">
                   <button
                     onClick={() => setIconPickerOpen(true)}
-                    className="shrink-0 w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 hover:text-gray-100 transition-colors"
+                    className="shrink-0 w-9 h-9 flex items-center justify-center rounded-lg bg-fill-soft hover:bg-hover-strong text-gray-300 hover:text-gray-100 transition-colors"
                   >
                     <GroupIcon name={sidebarGroup.icon} size={18} />
                   </button>

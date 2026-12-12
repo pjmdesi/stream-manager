@@ -491,7 +491,7 @@ export function TemplatesModal({ isOpen, onClose, onSaved, folders, onBulkBindYt
             onClick={() => setTab(t.id)}
             className={`px-3 py-2 text-sm font-medium rounded-t transition-colors ${
               tab === t.id
-                ? 'text-white border-b-2 border-accent-500'
+                ? 'text-strong border-b-2 border-accent-500'
                 : 'text-gray-400 hover:text-gray-300'
             }`}
           >

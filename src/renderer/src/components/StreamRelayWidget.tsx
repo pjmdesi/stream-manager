@@ -171,7 +171,7 @@ export function StreamRelayWidget({
             <Tooltip content="Refresh from YouTube" side="bottom">
               <button
                 onClick={refreshUpcoming}
-                className="ml-auto p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors"
+                className="ml-auto p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
               >
                 <RotateCcw size={11} />
               </button>
@@ -181,7 +181,7 @@ export function StreamRelayWidget({
           <button
             onClick={() => pickBroadcast(null)}
             className={`flex flex-col items-start w-full px-3 py-2 text-left transition-colors border-b border-line-soft ${
-              !active.isManual ? 'bg-accent-600/20 text-accent-200' : 'text-gray-300 hover:bg-white/5'
+              !active.isManual ? 'bg-accent-600/20 text-accent-200' : 'text-gray-300 hover:bg-hover'
             }`}
           >
             <span className="text-[11px] font-medium">Use today's broadcast (auto)</span>
@@ -200,7 +200,7 @@ export function StreamRelayWidget({
                 key={b.id}
                 onClick={() => pickBroadcast(b.id)}
                 className={`flex flex-col items-start w-full px-3 py-1.5 text-left transition-colors ${
-                  isCurrent ? 'bg-accent-600/20 text-accent-200' : 'text-gray-300 hover:bg-white/5'
+                  isCurrent ? 'bg-accent-600/20 text-accent-200' : 'text-gray-300 hover:bg-hover'
                 }`}
               >
                 <span className="text-[11px] truncate w-full">{title}</span>
@@ -289,7 +289,7 @@ export function StreamRelayWidget({
           <button
             onClick={() => togglePicker()}
             disabled={isStreaming}
-            className="flex items-start gap-1.5 w-full px-2 py-1 rounded text-left hover:bg-white/5 transition-colors disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+            className="flex items-start gap-1.5 w-full px-2 py-1 rounded text-left hover:bg-hover transition-colors disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent"
           >
             <Calendar size={11} className="text-accent-400 shrink-0 mt-0.5" />
             <div className="flex flex-col flex-1 min-w-0 leading-tight">
@@ -319,7 +319,7 @@ export function StreamRelayWidget({
           <button
             onClick={() => togglePicker()}
             disabled={isStreaming}
-            className="flex items-center gap-1.5 w-full px-2 py-1 rounded text-left hover:bg-white/5 transition-colors disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+            className="flex items-center gap-1.5 w-full px-2 py-1 rounded text-left hover:bg-hover transition-colors disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent"
           >
             <Calendar size={11} className="text-gray-400 shrink-0" />
             <span className="text-[10px] text-gray-400 italic flex-1 truncate">
@@ -413,7 +413,7 @@ export function StreamRelayWidget({
               <button
                 onClick={togglePicker}
                 disabled={isStreaming}
-                className="p-1.5 rounded text-accent-400 hover:text-accent-300 hover:bg-white/5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                className="p-1.5 rounded text-accent-400 hover:text-accent-300 hover:bg-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                 aria-label="Pick a broadcast"
               >
                 <Calendar size={14} />

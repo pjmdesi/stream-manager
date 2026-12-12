@@ -454,7 +454,7 @@ function CropNumberInput({ value, onChange, min, disabled, ariaLabel }: {
 }) {
   const clampMin = (n: number) => (min !== undefined ? Math.max(min, n) : n)
   const stepBy = (dir: 1 | -1, shift: boolean) => onChange(clampMin(value + dir * (shift ? 10 : 1)))
-  const spinCls = 'flex-1 flex items-center justify-center w-3 bg-navy-800 border border-l-0 border-line text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-navy-800 disabled:hover:text-gray-400'
+  const spinCls = 'flex-1 flex items-center justify-center w-3 bg-navy-800 border border-l-0 border-line text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-navy-800 disabled:hover:text-gray-400'
   return (
     <div className="flex items-stretch">
       <input
@@ -1168,7 +1168,7 @@ function DraftSessionItem({
   const body = (
     <div
       className={`group/item w-full text-left flex items-center gap-2 ${compact ? 'pl-3 pr-1' : 'pl-6 pr-2'} py-1.5 rounded-lg transition-colors ${editing ? '' : isExporting ? 'cursor-not-allowed' : 'cursor-pointer'} ${
-        isActive ? 'bg-accent-600/20' : isExporting ? 'opacity-60' : 'hover:bg-white/5'
+        isActive ? 'bg-accent-600/20' : isExporting ? 'opacity-60' : 'hover:bg-hover'
       }`}
       onClick={editing || isExporting ? undefined : onClick}
     >
@@ -1352,7 +1352,7 @@ function CropAspectSelector({ value, onChange, videoW, videoH }: {
               key={o.value}
               onClick={() => { onChange(o.value); setOpen(false) }}
               className={`w-full text-left px-3 py-1.5 text-[11px] transition-colors ${
-                o.value === value ? 'text-blue-300 bg-blue-950/40' : 'text-gray-300 hover:bg-white/5'
+                o.value === value ? 'text-blue-300 bg-blue-950/40' : 'text-gray-300 hover:bg-hover'
               }`}
             >
               {o.label}
@@ -4675,7 +4675,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                 <h2 className="text-sm font-semibold text-gray-300 uppercase tracking-wider">Recent</h2>
                 <button
                   onClick={clearRecents}
-                  className="text-[10px] text-gray-400 hover:text-gray-200 px-1.5 py-0.5 rounded hover:bg-white/5 transition-colors"
+                  className="text-[10px] text-gray-400 hover:text-gray-200 px-1.5 py-0.5 rounded hover:bg-hover transition-colors"
                 >
                   Clear all
                 </button>
@@ -4788,7 +4788,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                     const h = videoInfo.height * fit
                     return (
                       <div
-                        className="absolute pointer-events-none border border-line shadow-[0_0_14px_rgb(var(--c-white)/0.07)]"
+                        className="absolute pointer-events-none border border-line shadow-[0_0_14px_rgba(255,255,255,0.07)]"
                         style={{ left: (vcSize.w - w) / 2, top: (vcSize.h - h) / 2, width: w, height: h }}
                       />
                     )
@@ -5114,7 +5114,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       </button>
                     </Tooltip>
 
-                    <div className="w-px h-3 bg-white/10 mx-1 shrink-0" />
+                    <div className="w-px h-3 bg-line mx-1 shrink-0" />
 
                     <Tooltip content="Add a bleep at the current playhead position">
                       <button
@@ -5139,7 +5139,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       </button>
                     </Tooltip>
 
-                    <div className="w-px h-3 bg-white/10 mx-1 shrink-0" />
+                    <div className="w-px h-3 bg-line mx-1 shrink-0" />
 
                     {/* Crop toggle — the crop region and its controls (aspect
                         dropdown, x/y/w/h, reset) live ON the video now,
@@ -5381,7 +5381,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                               <div className="col-span-2 flex items-center gap-2">
                                 {colorDot}
                                 <Loader2 size={12} className="animate-spin shrink-0 text-accent-400" />
-                                <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                                <div className="flex-1 h-1.5 bg-fill rounded-full overflow-hidden">
                                   <div
                                     className="h-full bg-accent-500 rounded-full transition-all"
                                     style={{ width: `${track.extractProgress}%` }}
@@ -5408,7 +5408,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                     className={`w-5 h-4 rounded text-[9px] font-semibold transition-colors ${
                                       track.muted
                                         ? 'bg-red-600/40 text-red-100 border border-red-500/60'
-                                        : 'bg-white/5 text-gray-400 border border-line hover:bg-white/10 hover:text-gray-200'
+                                        : 'bg-fill-soft text-gray-400 border border-line hover:bg-hover-strong hover:text-gray-200'
                                     }`}
                                   >
                                     M
@@ -5420,7 +5420,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                     className={`w-5 h-4 rounded text-[9px] font-semibold transition-colors ${
                                       track.solo
                                         ? 'bg-yellow-500/35 text-yellow-100 border border-yellow-400/60'
-                                        : 'bg-white/5 text-gray-400 border border-line hover:bg-white/10 hover:text-gray-200'
+                                        : 'bg-fill-soft text-gray-400 border border-line hover:bg-hover-strong hover:text-gray-200'
                                     }`}
                                   >
                                     S
@@ -5469,7 +5469,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                             window.addEventListener('pointerup', () => el.blur(), { once: true })
                                           }}
                                           style={{
-                                            background: `linear-gradient(to right, var(--color-accent) ${pct}%, rgb(var(--c-white) / 0.1) ${pct}%)`,
+                                            background: `linear-gradient(to right, var(--color-accent) ${pct}%, rgb(var(--c-fill) / var(--c-fill-a)) ${pct}%)`,
                                           }}
                                           className="volume-slider-mt w-[100px] h-1 rounded-full cursor-pointer appearance-none"
                                         />
@@ -5522,7 +5522,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                     onClick={() => toggleTrackCollapsed(track.index)}
                                     className={`w-5 h-4 flex items-center justify-center rounded transition-colors ${
                                       collapsed
-                                        ? 'text-gray-400 hover:text-gray-200 hover:bg-white/10'
+                                        ? 'text-gray-400 hover:text-gray-200 hover:bg-hover-strong'
                                         : 'text-accent-400 hover:text-accent-300 hover:bg-accent-600/15'
                                     }`}
                                   >
@@ -5538,7 +5538,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                   <Tooltip content={`Decode and play ${label}`}>
                                   <button
                                     onClick={() => playTrack(track.index)}
-                                    className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] bg-white/5 border border-line hover:bg-accent-600/15 hover:border-accent-500/30 text-accent-200 transition-colors"
+                                    className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] bg-fill-soft border border-line hover:bg-accent-600/15 hover:border-accent-500/30 text-accent-200 transition-colors"
                                   >
                                     <AudioLines size={11} className="text-accent-400 shrink-0" />
                                     Add track to playback
@@ -6211,7 +6211,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                   className={`relative h-3 w-full select-none mt-1 ${barDrag === 'pan' ? 'cursor-grabbing' : barDrag ? 'cursor-ew-resize' : ''}`}
                 >
                   {/* Track */}
-                  <div className="absolute inset-y-1 inset-x-0 bg-white/5 rounded-full" />
+                  <div className="absolute inset-y-1 inset-x-0 bg-fill-soft rounded-full" />
                   {/* Clip region bars — blue to match clipping feature theme */}
                   {clipState.clipRegions.map(r => (
                     <div
@@ -6473,7 +6473,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                     data-kbd-flash="marker-add"
                     onClick={addMarkerAtPlayhead}
                     disabled={!duration}
-                    className="px-1 py-1.5 rounded shrink-0 text-gray-400 hover:text-gray-100 hover:bg-white/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                    className="px-1 py-1.5 rounded shrink-0 text-gray-400 hover:text-gray-100 hover:bg-hover-strong transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
                   >
                     <Bookmark size={14} />
                   </button>
@@ -6537,9 +6537,9 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         key={s}
                         onClick={() => applyPlaybackRate(s)}
                         className={`px-1.5 py-1 rounded text-xs tabular-nums transition-colors ${
-                          sel ? 'text-accent-300 bg-white/10'
-                          : s === 8 ? 'text-amber-300/90 hover:text-amber-200 hover:bg-white/10'
-                          : 'text-gray-400 hover:text-gray-100 hover:bg-white/10'
+                          sel ? 'text-accent-300 bg-fill'
+                          : s === 8 ? 'text-amber-300/90 hover:text-amber-200 hover:bg-hover-strong'
+                          : 'text-gray-400 hover:text-gray-100 hover:bg-hover-strong'
                         }`}
                       >
                         {speedLabel(s)}
@@ -6558,7 +6558,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       <div className={`flex items-center transition-opacity ${fadeCls}`} style={{ gap: `${controlsGap}px` }}>
                       {/* Skip to start */}
                       <Tooltip content="Skip to start" shortcut="Home">
-                        <button data-kbd-flash="skip-start" onClick={() => seekRef.current(0)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-white/10 transition-colors">
+                        <button data-kbd-flash="skip-start" onClick={() => seekRef.current(0)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover-strong transition-colors">
                           <ChevronsLeft size={15} />
                         </button>
                       </Tooltip>
@@ -6572,7 +6572,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                             data-kbd-flash="marker-prev"
                             onClick={() => jumpToMarker('prev')}
                             disabled={!hasPrevMarker}
-                            className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-white/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                            className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover-strong transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
                           >
                             <SkipBack size={14} />
                           </button>
@@ -6582,7 +6582,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       {/* Skip back: -5m, -1m, -10s, -5s, -1s */}
                       {[-300, -60, -10, -5, -1].map(s => (
                         <Tooltip key={s} content={skipTip(s)} shortcut={skipShortcut(s)} triggerClassName={skipVis(s)}>
-                          <button data-kbd-flash={`skip${s}`} onClick={() => skip(s)} className="px-1 py-1 rounded text-xs text-gray-400 hover:text-gray-100 hover:bg-white/10 transition-colors tabular-nums">
+                          <button data-kbd-flash={`skip${s}`} onClick={() => skip(s)} className="px-1 py-1 rounded text-xs text-gray-400 hover:text-gray-100 hover:bg-hover-strong transition-colors tabular-nums">
                             {skipLabel(s)}
                           </button>
                         </Tooltip>
@@ -6590,7 +6590,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
 
                       {/* Prev frame */}
                       <Tooltip content="Previous frame" shortcut="←">
-                        <button data-kbd-flash="frame-prev" onClick={() => stepFrame(-1)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-white/10 transition-colors">
+                        <button data-kbd-flash="frame-prev" onClick={() => stepFrame(-1)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover-strong transition-colors">
                           <ChevronLeft size={16} />
                         </button>
                       </Tooltip>
@@ -6637,7 +6637,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       <div className={`flex items-center transition-opacity ${fadeCls}`} style={{ gap: `${controlsGap}px` }}>
                       {/* Next frame */}
                       <Tooltip content="Next frame" shortcut="→">
-                        <button data-kbd-flash="frame-next" onClick={() => stepFrame(1)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-white/10 transition-colors">
+                        <button data-kbd-flash="frame-next" onClick={() => stepFrame(1)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover-strong transition-colors">
                           <ChevronRight size={16} />
                         </button>
                       </Tooltip>
@@ -6645,7 +6645,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       {/* Skip forward: +1s, +5s, +10s, +1m, +5m */}
                       {[1, 5, 10, 60, 300].map(s => (
                         <Tooltip key={s} content={skipTip(s)} shortcut={skipShortcut(s)} triggerClassName={skipVis(s)}>
-                          <button data-kbd-flash={`skip${s}`} onClick={() => skip(s)} className="px-1 py-1 rounded text-xs text-gray-400 hover:text-gray-100 hover:bg-white/10 transition-colors tabular-nums">
+                          <button data-kbd-flash={`skip${s}`} onClick={() => skip(s)} className="px-1 py-1 rounded text-xs text-gray-400 hover:text-gray-100 hover:bg-hover-strong transition-colors tabular-nums">
                             {skipLabel(s)}
                           </button>
                         </Tooltip>
@@ -6658,7 +6658,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                             data-kbd-flash="marker-next"
                             onClick={() => jumpToMarker('next')}
                             disabled={!hasNextMarker}
-                            className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-white/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                            className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover-strong transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
                           >
                             <SkipForward size={14} />
                           </button>
@@ -6667,7 +6667,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
 
                       {/* Skip to end */}
                       <Tooltip content="Skip to end" shortcut="End">
-                        <button data-kbd-flash="skip-end" onClick={() => seekRef.current(duration)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-white/10 transition-colors">
+                        <button data-kbd-flash="skip-end" onClick={() => seekRef.current(duration)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover-strong transition-colors">
                           <ChevronsRight size={15} />
                         </button>
                       </Tooltip>
@@ -6699,7 +6699,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                 className="absolute inset-0 cursor-col-resize"
                 aria-label={panelCollapsed ? 'Expand panel' : 'Collapse panel'}
               />
-              <div className="pointer-events-none absolute inset-y-0 left-0 w-px bg-white/5 group-hover/edge:w-0.5 group-hover/edge:bg-accent-500 transition-all duration-150" />
+              <div className="pointer-events-none absolute inset-y-0 left-0 w-px bg-line-soft group-hover/edge:w-0.5 group-hover/edge:bg-accent-500 transition-all duration-150" />
             </Tooltip>
             <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
 
@@ -6734,7 +6734,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                     <Tooltip content="Open a video file (Ctrl+O)" side="left">
                       <button
                         onClick={handleBrowse}
-                        className={`${topBtnBase} text-gray-300 hover:bg-white/10 ${panelCollapsed ? '' : 'border border-line'}`}
+                        className={`${topBtnBase} text-gray-300 hover:bg-hover-strong ${panelCollapsed ? '' : 'border border-line'}`}
                       >
                         <FolderOpen size={14} className="shrink-0" />
                         {!panelCollapsed && <span className="truncate">Open Video File</span>}
@@ -7015,7 +7015,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                 ref={sessionVideosTriggerRef}
                                 onMouseEnter={openSessionVideosPopup}
                                 onMouseLeave={scheduleCloseSessionVideosPopup}
-                                className={`flex items-center justify-center h-8 w-8 rounded transition-colors ${sessionVideosPopupOpen ? 'bg-white/10 text-gray-200' : 'text-gray-400 hover:bg-white/10 hover:text-gray-200'}`}
+                                className={`flex items-center justify-center h-8 w-8 rounded transition-colors ${sessionVideosPopupOpen ? 'bg-fill text-gray-200' : 'text-gray-400 hover:bg-hover-strong hover:text-gray-200'}`}
                                 aria-label="Session Videos"
                               >
                                 <Film size={14} />
@@ -7137,8 +7137,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                             <button
                               onClick={() => onOpenHelp?.('multitrack-setup')}
                               className={panelCollapsed
-                                ? 'flex items-center justify-center h-8 w-8 rounded transition-colors shrink-0 text-gray-400 hover:text-gray-200 hover:bg-white/5'
-                                : 'flex items-center justify-center w-8 rounded border border-line text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors'}
+                                ? 'flex items-center justify-center h-8 w-8 rounded transition-colors shrink-0 text-gray-400 hover:text-gray-200 hover:bg-hover'
+                                : 'flex items-center justify-center w-8 rounded border border-line text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors'}
                             >
                               <CircleHelp size={14} className="shrink-0" />
                             </button>
@@ -7159,7 +7159,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         >
                           <button
                             onClick={() => state.filePath && window.api.openInExplorer(state.filePath)}
-                            className={`${btnBase} text-gray-400 hover:text-gray-200 hover:bg-white/5 min-w-0`}
+                            className={`${btnBase} text-gray-400 hover:text-gray-200 hover:bg-hover min-w-0`}
                           >
                             <Info size={14} className="shrink-0" />
                             {!panelCollapsed && (
@@ -7330,8 +7330,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
           <div className="flex items-start gap-2.5 text-sm text-gray-300 leading-relaxed">
             <Layers size={15} className="text-accent-400 mt-0.5 shrink-0" />
             <span>
-              This video has <strong className="text-white">{videoInfo?.audioTracks.length} audio tracks</strong>.
-              You'll only hear <strong className="text-white">Track 1</strong> unless you enable multi-track playback.
+              This video has <strong className="text-strong">{videoInfo?.audioTracks.length} audio tracks</strong>.
+              You'll only hear <strong className="text-strong">Track 1</strong> unless you enable multi-track playback.
             </span>
           </div>
           <p className="text-xs text-gray-400 leading-relaxed pl-[23px]">

@@ -70,7 +70,7 @@ export const Slider: React.FC<SliderProps> = ({
           step={step}
           value={value}
           onChange={e => onChange(parseFloat(e.target.value))}
-          className={`h-24 w-1.5 cursor-pointer appearance-none rounded-full bg-white/10 [writing-mode:vertical-lr] [direction:rtl]`}
+          className={`h-24 w-1.5 cursor-pointer appearance-none rounded-full bg-fill [writing-mode:vertical-lr] [direction:rtl]`}
           style={{ WebkitAppearance: 'slider-vertical' } as React.CSSProperties}
         />
       </div>
@@ -88,7 +88,7 @@ export const Slider: React.FC<SliderProps> = ({
       }) : undefined}
       onMouseLeave={onHover ? (() => onHover(null)) : undefined}
     >
-      <div className="relative w-full h-1.5 bg-white/10 rounded-full overflow-hidden pointer-events-none">
+      <div className="relative w-full h-1.5 bg-fill rounded-full overflow-hidden pointer-events-none">
         <div
           className={`absolute h-full ${fillColor}`}
           style={{ width: `${percent}%` }}

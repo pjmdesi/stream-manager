@@ -208,7 +208,7 @@ export const Textarea: React.FC<TextareaProps> = ({
           <div
             onMouseDown={handleResizeStart}
             onDoubleClick={handleResizeReset}
-            className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover:bg-white/5 transition-colors pt-[8px] mt-[-8px]"
+            className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover:bg-hover transition-colors pt-[8px] mt-[-8px]"
           >
             <Tooltip content="Drag to resize · double-click to reset" side="bottom">
               <GripHorizontal size={10} className="text-gray-500 group-hover:text-gray-300" />
@@ -464,7 +464,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
           tabIndex={-1}
           onClick={e => stepBy(1, e.shiftKey)}
           disabled={disabled || atMax}
-          className={`flex-1 flex items-center justify-center w-4 text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400 ${
+          className={`flex-1 flex items-center justify-center w-4 text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400 ${
             frameless ? '' : 'bg-field border border-l-0 border-b-0 border-line rounded-tr-lg'
           }`}
           aria-label="Increment"
@@ -478,7 +478,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
           tabIndex={-1}
           onClick={e => stepBy(-1, e.shiftKey)}
           disabled={disabled || atMin}
-          className={`flex-1 flex items-center justify-center w-4 text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400 ${
+          className={`flex-1 flex items-center justify-center w-4 text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400 ${
             frameless ? '' : 'bg-field border border-l-0 border-line rounded-br-lg'
           }`}
           aria-label="Decrement"

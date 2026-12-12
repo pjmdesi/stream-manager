@@ -20,7 +20,7 @@ export interface ThemeToken {
   ramp?: string
   /** CSS variable that holds the opacity; surfaces only. */
   alphaVar?: string
-  /** 'surfaces', 'lines', 'text', or a color family's name. */
+  /** 'surfaces', 'lines', 'tints', 'text', or a color family's name. */
   group: string
   label: string
   /** Where the value sits in a theme file. */
@@ -37,8 +37,10 @@ export const TOKENS: ThemeToken[] = (() => {
   const out: ThemeToken[] = []
   for (const name of Object.keys(SLATE.surfaces ?? {})) {
     // The theme file keeps every named color in one list; the editor shows
-    // the border colors as a group of their own.
-    out.push({ varName: `--c-${name}`, alphaVar: `--c-${name}-a`, group: name.startsWith('line') ? 'lines' : 'surfaces', label: name, path: ['surfaces', name] })
+    // them in groups by what they are.
+    const group = name.startsWith('line') ? 'lines' : /^(hover|fill)/.test(name) ? 'tints' : name === 'strong' ? 'text' : 'surfaces'
+    // A text color has no opacity part: the text shades do that job.
+    out.push({ varName: `--c-${name}`, alphaVar: group === 'text' ? undefined : `--c-${name}-a`, group, label: name, path: ['surfaces', name] })
   }
   out.push({ varName: '--c-base-text', group: 'text', label: 'text', path: ['base', 'text'] })
   for (const [family, value] of Object.entries(SLATE.colors ?? {})) {
@@ -53,7 +55,10 @@ export const TOKENS: ThemeToken[] = (() => {
 
 /** A token's name as the editor shows it: "texture-ink" reads "Texture Ink". */
 export const tokenTitle = (label: string): string =>
-  label.split('-').map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ')
+  TITLES[label] ?? label.split('-').map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ')
+
+/** Names that read better than the token's own. */
+const TITLES: Record<string, string> = { strong: 'Strong Text' }
 
 /** Where a named color is used, for the editor's tooltips. Examples, not a
  *  full list. Keyed by the token's label. */
@@ -65,10 +70,15 @@ export const TOKEN_USES: Record<string, string> = {
   field: 'Inputs and controls drawn like them, such as text fields, dropdowns, number fields and segmented controls.',
   well: 'Inset areas, such as file lists, previews, thumbnail placeholders and the Stream Relay strip in the navigation.',
   tray: 'The backing behind a group of small buttons, such as the arrows that step through streams.',
-  line: 'The standard border, such as around inputs, dialogs, menus and buttons.',
+  line: 'The standard border, such as around inputs, dialogs, menus and buttons, and the divider ticks between groups of buttons.',
   'line-soft': 'Quiet borders and dividers, such as around cards and between sections, rows and bars.',
   'line-strong': 'Emphasized borders, such as a control\'s border while the pointer is on it, or an active tab.',
+  hover: 'The tint behind something under the pointer, such as a row, a menu item or a quiet button.',
+  'hover-strong': 'A stronger tint under the pointer, such as on the icon buttons of toolbars and the title bar.',
+  fill: 'The faint fill of things at rest, such as an icon button that is switched on, a quiet button, a scrollbar\'s thumb and a slider\'s track.',
+  'fill-soft': 'The faintest fill, such as note boxes, quiet chips and rows that are only just set apart.',
   text: 'The default text color, used wherever text has no color of its own.',
+  strong: 'The strongest text, such as dialog titles and a label under the pointer.',
 }
 
 /** Tokens the editor does not list. A theme sets them once in its file.

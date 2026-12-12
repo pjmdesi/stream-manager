@@ -78,7 +78,7 @@ function DetectionBanner({ detection }: { detection: DetectedStructure }) {
   const colorClasses =
     tone === 'ok'   ? 'border-emerald-400/20 bg-emerald-400/5 text-emerald-200' :
     tone === 'warn' ? 'border-yellow-500/20 bg-yellow-500/5 text-yellow-200' :
-                      'border-line bg-white/5 text-gray-200'
+                      'border-line bg-fill-soft text-gray-200'
   const Icon = tone === 'ok' ? CheckCircle : tone === 'warn' ? AlertTriangle : Info
   return (
     <div className={`flex items-start gap-2.5 rounded-lg border px-4 py-3 ${colorClasses}`}>
@@ -146,7 +146,7 @@ function StepSetup({ streamsDir, detection, scanning, onPickDir }: StepSetupProp
 
           {detection.layoutKind === 'nested' && (
             <p className="rounded-lg border border-accent-400/30 bg-accent-500/10 px-4 py-3 text-sm text-accent-100 leading-relaxed">
-              New streams created in the app will land as flat <span className="font-mono text-white">YYYY-MM-DD</span> folders at the root of your streams directory, regardless of how existing streams are grouped.
+              New streams created in the app will land as flat <span className="font-mono text-strong">YYYY-MM-DD</span> folders at the root of your streams directory, regardless of how existing streams are grouped.
             </p>
           )}
           {detection.samples.length > 0 && (
@@ -263,7 +263,7 @@ function StepConvert({ dir, result, onResult, onConverted }: StepConvertProps) {
       )}
 
       {status === 'undone' && (
-        <div className="flex items-start gap-2 text-sm text-gray-400 bg-white/5 border border-line rounded-lg px-4 py-3">
+        <div className="flex items-start gap-2 text-sm text-gray-400 bg-fill-soft border border-line rounded-lg px-4 py-3">
           <CheckCircle size={16} className="shrink-0 mt-0.5" />
           <span>Undone — files have been moved back to their original locations.</span>
         </div>
@@ -320,12 +320,12 @@ function StepAutoRule({ streamsDir, recordingsDir, pattern, onRecordingsDirChang
 
         {/* Arrow + destination */}
         <div className="flex items-center gap-3">
-          <div className="flex-1 h-px bg-white/10" />
+          <div className="flex-1 h-px bg-line" />
           <div className="flex items-center gap-1.5 text-xs text-gray-400">
             <MoveRight size={14} />
             <span>moves to</span>
           </div>
-          <div className="flex-1 h-px bg-white/10" />
+          <div className="flex-1 h-px bg-line" />
         </div>
 
         <div className="flex flex-col gap-1.5">

@@ -1107,7 +1107,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
         </div>
 
         {/* Separator */}
-        <div className="w-px self-stretch bg-white/10 shrink-0" />
+        <div className="w-px self-stretch bg-line shrink-0" />
         {/* Right: action buttons — same scheme as the ready-files rows (neutral
             at rest, color on hover, label collapses to icon-only as it narrows). */}
         <div className="self-center flex flex-row items-center justify-center gap-1 shrink-0">
@@ -1198,7 +1198,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
                 {/* Set all: left-aligned after the count so its dropdowns line
                     up over the rows' own; wraps under the count when the
                     panel is narrow. */}
-                <div className="w-px h-4 bg-white/10 shrink-0" />
+                <div className="w-px h-4 bg-line shrink-0" />
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] text-gray-500">Set all</span>
                   <Tooltip content="Encode preset to apply to every file in the list" side="top">
@@ -1350,7 +1350,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
                       </div>
                     </div>
                     {/* Separator */}
-                    <div className="w-px self-stretch bg-white/10 shrink-0" />
+                    <div className="w-px self-stretch bg-line shrink-0" />
                     {/* Buttons column — match the sidebar-footer buttons: ghost
                         Button with a label that smoothly collapses to icon-only
                         as the row narrows. */}

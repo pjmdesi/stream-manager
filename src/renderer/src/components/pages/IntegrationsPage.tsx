@@ -480,7 +480,7 @@ export function IntegrationsPage({ initialStatus }: {
                 </span>
               </CardHeader>
               <div className="px-4 py-3 flex flex-col gap-2">
-                <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
+                <div className="h-1.5 rounded-full bg-fill-soft overflow-hidden">
                   <div
                     className="h-full rounded-full transition-all"
                     style={{
@@ -719,7 +719,7 @@ export function IntegrationsPage({ initialStatus }: {
                   <Tooltip content="Click to copy" triggerClassName="self-start">
                   <button
                     onClick={() => srCopyToClipboard(`rtmp://localhost:${srPort || 1935}/sm`, 'server')}
-                    className="group flex items-center gap-3 px-2 py-1 rounded hover:bg-white/5 transition-colors text-left"
+                    className="group flex items-center gap-3 px-2 py-1 rounded hover:bg-hover transition-colors text-left"
                   >
                     <span className="text-xs text-gray-400 w-20 shrink-0">Server URL</span>
                     <code className="font-mono text-xs font-semibold text-gray-200 select-all">
@@ -733,7 +733,7 @@ export function IntegrationsPage({ initialStatus }: {
                   <Tooltip content="Click to copy" triggerClassName="self-start">
                   <button
                     onClick={() => srCopyToClipboard(config.streamRelayInboundKey || 'live', 'key')}
-                    className="group flex items-center gap-3 px-2 py-1 rounded hover:bg-white/5 transition-colors text-left"
+                    className="group flex items-center gap-3 px-2 py-1 rounded hover:bg-hover transition-colors text-left"
                   >
                     <span className="text-xs text-gray-400 w-20 shrink-0">Stream Key</span>
                     <code className="font-mono text-xs font-semibold text-gray-200 select-all">
@@ -966,8 +966,8 @@ export function IntegrationsPage({ initialStatus }: {
                           className={`flex items-center justify-center px-3 py-1 rounded-lg text-xs font-medium border transition-colors ${
                             active
                               ? 'bg-accent-600/25 border-accent-500/40 text-accent-200'
-                              : 'bg-white/5 border-line text-gray-400 hover:bg-white/10 hover:text-gray-200'
-                          } disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/5 disabled:hover:text-gray-400`}
+                              : 'bg-fill-soft border-line text-gray-400 hover:bg-hover-strong hover:text-gray-200'
+                          } disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-hover disabled:hover:text-gray-400`}
                         >
                           {label}
                         </button>

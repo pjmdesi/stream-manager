@@ -76,7 +76,7 @@ function Row({
 
   const inner = (
     <>
-      <span className="relative w-12 h-7 rounded overflow-hidden bg-white/5 shrink-0 flex items-center justify-center">
+      <span className="relative w-12 h-7 rounded overflow-hidden bg-fill-soft shrink-0 flex items-center justify-center">
         {thumb
           ? <ThumbImage path={thumb} thumbsKey={thumbsKey} isLocal={thumbLocal} className="w-full h-full object-cover" iconSize={11} />
           : <ImageOff size={12} className="text-gray-400" />}
@@ -97,7 +97,7 @@ function Row({
         onMouseDown={onSelectMouseDown}
         onMouseEnter={onSelectMouseEnter}
         onClick={e => onSelectClick(e.shiftKey)}
-        className={`flex items-center gap-2 px-2 py-1.5 rounded-lg transition-colors cursor-pointer select-none ${selected ? 'bg-accent-600/20' : 'hover:bg-white/5'}`}
+        className={`flex items-center gap-2 px-2 py-1.5 rounded-lg transition-colors cursor-pointer select-none ${selected ? 'bg-accent-600/20' : 'hover:bg-hover'}`}
       >
         <span className={`w-4 h-4 rounded border-2 shrink-0 flex items-center justify-center transition-colors ${selected ? 'bg-accent-700 border-accent-700' : 'border-gray-600 hover:border-gray-400'}`}>
           {selected && <Check size={10} className="text-white" strokeWidth={3} />}
@@ -108,13 +108,13 @@ function Row({
   }
 
   return (
-    <div className={`group/item flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white/5 transition-colors ${ignoredRow ? 'opacity-70' : ''}`}>
+    <div className={`group/item flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-hover transition-colors ${ignoredRow ? 'opacity-70' : ''}`}>
       <button onClick={onOpen} className="flex items-center gap-2 flex-1 min-w-0 text-left cursor-pointer">
         {inner}
       </button>
       {ignoredRow ? (
         <Tooltip content="Un-ignore" side="left">
-          <button onClick={onUnignore} className="shrink-0 p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors opacity-0 group-hover/item:opacity-100 focus:opacity-100" aria-label="Un-ignore">
+          <button onClick={onUnignore} className="shrink-0 p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors opacity-0 group-hover/item:opacity-100 focus:opacity-100" aria-label="Un-ignore">
             <RotateCcw size={13} />
           </button>
         </Tooltip>
@@ -356,11 +356,11 @@ export function OutOfSyncPanel({
             <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-300">{selected.size} selected</span>
             <div className="flex items-center gap-1">
               <button onClick={() => setSelected(allSelected ? new Set() : new Set(allItems.map(i => i.folder.folderPath)))}
-                className="text-[10px] text-gray-400 hover:text-gray-200 px-1.5 py-0.5 rounded hover:bg-white/5 transition-colors">
+                className="text-[10px] text-gray-400 hover:text-gray-200 px-1.5 py-0.5 rounded hover:bg-hover transition-colors">
                 {allSelected ? 'None' : 'All'}
               </button>
               <Tooltip content="Done" side="top">
-                <button onClick={() => setSelectMode(false)} className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors" aria-label="Exit select mode">
+                <button onClick={() => setSelectMode(false)} className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors" aria-label="Exit select mode">
                   <X size={13} />
                 </button>
               </Tooltip>
@@ -376,7 +376,7 @@ export function OutOfSyncPanel({
             <div className="flex items-center gap-0.5">
               {active.length > 0 && (
                 <Tooltip content="Select multiple" side="top">
-                  <button onClick={() => setSelectMode(true)} className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors" aria-label="Select multiple">
+                  <button onClick={() => setSelectMode(true)} className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors" aria-label="Select multiple">
                     <ListChecks size={13} />
                   </button>
                 </Tooltip>
@@ -385,7 +385,7 @@ export function OutOfSyncPanel({
                 netProblem === 'offline' ? 'No internet connection.'
                   : checkedLabel ? `Re-check YouTube — ${checkedLabel}` : 'Re-check YouTube'
               } side="top">
-                <button onClick={onRefresh} disabled={loading || netProblem === 'offline'} className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:opacity-50" aria-label="Re-check YouTube">
+                <button onClick={onRefresh} disabled={loading || netProblem === 'offline'} className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-50" aria-label="Re-check YouTube">
                   {loading ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
                 </button>
               </Tooltip>
@@ -417,7 +417,7 @@ export function OutOfSyncPanel({
                 <span>Couldn’t reach YouTube{netProblem === 'yt' ? ' (it looks like a YouTube problem, not your connection)' : ''}. The sync state is unknown.</span>
               </p>
               <button onClick={onRefresh} disabled={loading}
-                className="flex items-center gap-1 text-[10px] px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-gray-200 hover:text-white transition-colors disabled:opacity-50">
+                className="flex items-center gap-1 text-[10px] px-2 py-1 rounded bg-fill-soft hover:bg-hover-strong text-gray-200 hover:text-strong transition-colors disabled:opacity-50">
                 {loading ? <Loader2 size={11} className="animate-spin" /> : <RefreshCw size={11} />} Retry
               </button>
             </div>
@@ -543,7 +543,7 @@ export function OutOfSyncPanel({
 function ActionBtn({ icon, label, onClick, accent }: { icon: React.ReactNode; label: string; onClick: () => void; accent?: string }) {
   return (
     <button onClick={onClick}
-      className={`flex items-center gap-1 text-[10px] px-2 py-1 rounded hover:bg-white/10 transition-colors ${accent ?? 'text-gray-200'} hover:text-white`}>
+      className={`flex items-center gap-1 text-[10px] px-2 py-1 rounded hover:bg-hover-strong transition-colors ${accent ?? 'text-gray-200'} hover:text-strong`}>
       {icon}{label}
     </button>
   )
@@ -563,7 +563,7 @@ function Group({
       <div className="flex items-center justify-between gap-2 px-1.5">
         <span className={`text-[10px] font-medium ${accent}`}>{title} · {count}</span>
         {action && (
-          <button onClick={action.onClick} className="flex items-center gap-1 text-[10px] text-gray-300 hover:text-white px-1.5 py-0.5 rounded hover:bg-white/10 transition-colors">
+          <button onClick={action.onClick} className="flex items-center gap-1 text-[10px] text-gray-300 hover:text-strong px-1.5 py-0.5 rounded hover:bg-hover-strong transition-colors">
             {action.icon}{action.label}
           </button>
         )}

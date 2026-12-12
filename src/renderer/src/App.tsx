@@ -89,7 +89,7 @@ class PageErrorBoundary extends Component<{ children: React.ReactNode }, { error
           <p className="text-xs text-gray-400 font-mono break-all max-w-lg">{this.state.error.message}</p>
           <button
             onClick={() => this.setState({ error: null })}
-            className="px-3 py-1.5 rounded text-xs bg-white/10 hover:bg-white/15 text-gray-300 transition-colors"
+            className="px-3 py-1.5 rounded text-xs bg-fill hover:bg-white/15 text-gray-300 transition-colors"
           >
             Try again
           </button>
@@ -377,7 +377,7 @@ function ConverterNavExtra({ collapsed }: { collapsed: boolean }) {
     // Expanded: the nav item's label is the title, so no "Converting"
     // header — just the aggregate bar and one status line.
     <div className="w-full px-3.5 pt-0.5 pb-2 text-left whitespace-nowrap">
-      <div className="h-1 w-full bg-white/10 rounded-full overflow-hidden">
+      <div className="h-1 w-full bg-fill rounded-full overflow-hidden">
         <div
           className={`h-full rounded-full transition-all ${barColor}`}
           style={{ width: `${totalProgress}%` }}
@@ -496,7 +496,7 @@ function AutoRulesNavAction({ collapsed, active, onNavigate }: { collapsed: bool
     return (
       <div
         onClick={onNavigate}
-        className={`flex flex-col items-center gap-1 pb-2 pt-0.5 border border-t-0 cursor-pointer transition-colors ${active ? 'bg-accent-600/20 border-accent-600/30' : 'border-transparent group-hover/nav:bg-white/5'}`}
+        className={`flex flex-col items-center gap-1 pb-2 pt-0.5 border border-t-0 cursor-pointer transition-colors ${active ? 'bg-accent-600/20 border-accent-600/30' : 'border-transparent group-hover/nav:bg-hover'}`}
       >
         <Tooltip content={tooltip} side="right">{button}</Tooltip>
         {running && (
@@ -678,7 +678,7 @@ function LauncherNavAction({ collapsed, active, onNavigate }: { collapsed: boole
     return (
       <div
         onClick={onNavigate}
-        className={`flex justify-center pb-2 pt-0.5 border border-t-0 cursor-pointer transition-colors ${active ? 'bg-accent-600/20 border-accent-600/30' : 'border-transparent group-hover/nav:bg-white/5'}`}
+        className={`flex justify-center pb-2 pt-0.5 border border-t-0 cursor-pointer transition-colors ${active ? 'bg-accent-600/20 border-accent-600/30' : 'border-transparent group-hover/nav:bg-hover'}`}
       >
         <Tooltip content={tooltipContent} side="right" shortcut="Ctrl+L">
           <Button
@@ -1240,20 +1240,20 @@ function AppInner() {
           <Tooltip content="Minimize to tray" side="bottom">
             <button
               onClick={() => window.api.windowMinimizeToTray()}
-              className="p-1.5 rounded hover:bg-white/10 text-gray-400 hover:text-gray-300 transition-colors"
+              className="p-1.5 rounded hover:bg-hover-strong text-gray-400 hover:text-gray-300 transition-colors"
             >
               <ArrowDownToDot size={14} />
             </button>
           </Tooltip>
           <button
             onClick={() => window.api.windowMinimize()}
-            className="p-1.5 rounded hover:bg-white/10 text-gray-400 hover:text-gray-300 transition-colors"
+            className="p-1.5 rounded hover:bg-hover-strong text-gray-400 hover:text-gray-300 transition-colors"
           >
             <Minus size={14} />
           </button>
           <button
             onClick={() => window.api.windowMaximize()}
-            className="p-1.5 rounded hover:bg-white/10 text-gray-400 hover:text-gray-300 transition-colors"
+            className="p-1.5 rounded hover:bg-hover-strong text-gray-400 hover:text-gray-300 transition-colors"
           >
             {isMaximized ? <Minimize2 size={14} /> : <Square size={14} />}
           </button>
@@ -1289,7 +1289,7 @@ function AppInner() {
               className="absolute inset-0 cursor-col-resize"
               aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             />
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-px bg-white/5 group-hover/edge:w-0.5 group-hover/edge:bg-accent-500 transition-all duration-150" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-px bg-line-soft group-hover/edge:w-0.5 group-hover/edge:bg-accent-500 transition-all duration-150" />
           </Tooltip>
 
           {(() => {
@@ -1346,8 +1346,8 @@ function AppInner() {
                       ${isSelected
                         ? `bg-accent-600/20 text-accent-300 border-accent-600/30${railCollapsed && RowAction ? ' border-b-transparent' : ''}`
                         : hasActivity
-                          ? 'text-gray-100 group-hover/nav:text-white group-hover/nav:bg-white/5 border-transparent'
-                          : 'text-gray-400 group-hover/nav:text-gray-200 group-hover/nav:bg-white/5 border-transparent'
+                          ? 'text-gray-100 group-hover/nav:text-strong group-hover/nav:bg-hover border-transparent'
+                          : 'text-gray-400 group-hover/nav:text-gray-200 group-hover/nav:bg-hover border-transparent'
                       }
                     `}
                   >
@@ -1851,7 +1851,7 @@ function AppInner() {
                   <button
                     type="button"
                     onClick={() => window.api.openUrl(lib.url)}
-                    className="px-2 py-0.5 rounded bg-field border border-line text-[11px] text-gray-300 hover:text-accent-200 hover:border-line-strong hover:bg-white/5 transition-colors"
+                    className="px-2 py-0.5 rounded bg-field border border-line text-[11px] text-gray-300 hover:text-accent-200 hover:border-line-strong hover:bg-hover transition-colors"
                   >
                     {lib.name}
                   </button>

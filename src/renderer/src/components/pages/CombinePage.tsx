@@ -882,7 +882,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                       <button
                         onClick={() => autoSortGroup(g.id)}
                         disabled={isRunning || g.files.length < 2}
-                        className="inline-flex shrink-0 items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-gray-400 transition-colors hover:text-gray-200 hover:bg-white/5 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                        className="inline-flex shrink-0 items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-gray-400 transition-colors hover:text-gray-200 hover:bg-hover disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
                       >
                         <Wand2 size={12} />
                         Auto-sort
@@ -899,7 +899,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                     <button
                       onClick={() => removeGroup(g.id)}
                       disabled={isRunning}
-                      className="inline-flex shrink-0 items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-gray-400 transition-colors hover:text-white hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                      className="inline-flex shrink-0 items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-gray-400 transition-colors hover:text-strong hover:bg-hover-strong disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
                     >
                       <ListX size={12} />
                       {g.completed ? 'Clear job' : 'Remove job'}
@@ -1106,7 +1106,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                           <Tooltip content="Remove from this job. The file itself is not touched.">
                             <button
                               onClick={() => removeFile(g.id, i)}
-                              className="text-gray-400 hover:text-white transition-colors shrink-0"
+                              className="text-gray-400 hover:text-strong transition-colors shrink-0"
                             >
                               <ListX size={13} />
                             </button>
@@ -1260,7 +1260,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                           </div>
                         </div>
                         {/* Separator */}
-                        <div className="w-px self-stretch bg-white/10 shrink-0" />
+                        <div className="w-px self-stretch bg-line shrink-0" />
                         {/* Actions — converter scheme: pause/resume, then
                             cancel with Ban (X is strictly close/dismiss).
                             No pause during the cloud download — hydration

@@ -48,7 +48,7 @@ const SURFACES: { name: string; cls: string; note: string }[] = [
 ]
 
 const GRAYS: { cls: string; label: string }[] = [
-  { cls: 'text-white', label: 'white: strongest' },
+  { cls: 'text-strong', label: 'strong: strongest text' },
   { cls: 'text-gray-100', label: 'gray-100: strong' },
   { cls: 'text-gray-200', label: 'gray-200: primary' },
   { cls: 'text-gray-300', label: 'gray-300: labels' },
@@ -341,9 +341,9 @@ export function ElementsPage() {
             </Spec>
             <Spec label="Menu (a panel with rows)">
               <div className="bg-panel border border-line rounded-lg shadow-xl py-1 w-56">
-                <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-gray-200 hover:bg-white/5 transition-colors">A menu row</button>
+                <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-gray-200 hover:bg-hover transition-colors">A menu row</button>
                 <button type="button" className="w-full text-left px-3 py-1.5 text-xs bg-accent-600/25 text-accent-200">The selected row</button>
-                <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-gray-200 hover:bg-white/5 transition-colors">Another row</button>
+                <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-gray-200 hover:bg-hover transition-colors">Another row</button>
                 <div className="border-t border-line my-1" />
                 <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-red-400 hover:bg-red-500/10 transition-colors">A destructive row</button>
               </div>

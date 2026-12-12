@@ -29,7 +29,7 @@ const VARIANT: Record<Variant, { side: 'bottom' | 'right' }> = {
   toolbar: { side: 'bottom' },
 }
 const ICON = 13
-const BTN = 'p-1 hover:bg-white/5'
+const BTN = 'p-1 hover:bg-hover'
 const GROUP = 'rounded-md bg-tray p-0.5'
 
 const BTN_BASE = 'rounded text-gray-400 hover:text-gray-200 transition-colors disabled:opacity-30 disabled:cursor-default disabled:hover:bg-transparent disabled:hover:text-gray-400'
@@ -155,7 +155,7 @@ export function StreamNavButtons({
         type="button"
         onClick={() => setPickerOpen(o => !o)}
         disabled={!showPicker}
-        className={`${btnCls} ${pickerOpen ? 'bg-white/10 text-gray-200' : ''}`}
+        className={`${btnCls} ${pickerOpen ? 'bg-fill text-gray-200' : ''}`}
         aria-label="Jump to episode"
       >
         <List size={ICON} />
@@ -214,7 +214,7 @@ export function StreamNavButtons({
                   className={`flex items-baseline gap-2 w-full px-3 py-1 text-xs text-left transition-colors ${
                     isCurrent ? 'bg-accent-900/25 text-accent-300 cursor-default'
                       : unavailable ? 'text-gray-400 cursor-default'
-                      : 'text-gray-300 hover:bg-white/5'
+                      : 'text-gray-300 hover:bg-hover'
                   }`}
                 >
                   <span className={`tabular-nums shrink-0 w-6 text-right ${tone}`}>{epNum}:</span>
@@ -249,7 +249,7 @@ export function StreamNavButtons({
     <div className={`flex items-center gap-0.5 ${GROUP}`}>
       {prevStreamBtn}
       {nextStreamBtn}
-      {showEpisodes && <span className="w-px h-3.5 bg-white/10 mx-0.5 shrink-0" aria-hidden />}
+      {showEpisodes && <span className="w-px h-3.5 bg-line mx-0.5 shrink-0" aria-hidden />}
       {pickerBtn}
       {prevEpisodeBtn}
       {nextEpisodeBtn}

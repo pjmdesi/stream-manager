@@ -12,7 +12,7 @@ export interface ThemeFile {
   name: string
   base?: { text?: string }
   surfaces?: Record<string, SurfaceValue>
-  /** A family is a ramp of shades, or a single color (white). */
+  /** A family is a list of shades, or three colors a ramp is built from. */
   colors?: Record<string, string | Record<string, string>>
 }
 

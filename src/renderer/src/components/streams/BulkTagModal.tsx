@@ -70,7 +70,7 @@ export function BulkTagModal({
       footer={
         progress ? (
           <div className="flex flex-col gap-2 w-full">
-            <div className="w-full bg-white/5 rounded-full h-1.5 overflow-hidden">
+            <div className="w-full bg-fill-soft rounded-full h-1.5 overflow-hidden">
               <div
                 className="bg-accent-500 h-full rounded-full transition-all duration-150"
                 style={{ width: `${pct}%` }}
@@ -104,13 +104,13 @@ export function BulkTagModal({
           <div className="flex rounded-lg overflow-hidden border border-line self-start">
             <button
               onClick={() => switchMode('add')}
-              className={`px-4 py-1.5 text-xs font-medium transition-colors ${mode === 'add' ? 'bg-accent-600 text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'}`}
+              className={`px-4 py-1.5 text-xs font-medium transition-colors ${mode === 'add' ? 'bg-accent-600 text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'}`}
             >
               Add Tags
             </button>
             <button
               onClick={() => switchMode('remove')}
-              className={`px-4 py-1.5 text-xs font-medium transition-colors border-l border-line ${mode === 'remove' ? 'bg-red-700/70 text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'}`}
+              className={`px-4 py-1.5 text-xs font-medium transition-colors border-l border-line ${mode === 'remove' ? 'bg-red-700/70 text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'}`}
             >
               Remove Tags
             </button>
