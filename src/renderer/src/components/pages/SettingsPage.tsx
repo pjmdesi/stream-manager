@@ -1014,10 +1014,10 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
         {isDev && (
           <Section id="devtools" icon={<FlaskConical size={14} />} title="Dev Tools" headerClass="text-yellow-600 border-yellow-600/20" registerRef={registerSection}>
             <div className="flex flex-col gap-1">
-              <Button variant="ghost" size="sm" onClick={() => setThemeEditorOpen(true)}>
-                Theme editor
+              <Button variant="ghost" size="sm" onClick={() => { setThemeEditorOpen(true); onNavigate?.('elements') }}>
+                Theme editor and Elements page
               </Button>
-              <p className="text-xs text-gray-400">Opens a floating panel that changes the current theme's colors live, while the app stays usable behind it. Changes are kept on your PC as a draft, also after a restart, until they are reset or copied into the theme's file.</p>
+              <p className="text-xs text-gray-400">Opens the theme editor, a floating panel that changes the current theme's colors live, and goes to the Elements page, which shows every reusable piece of the UI. The panel stays open while you move through the app; this button brings the Elements page back. Color changes are kept on your PC as a draft, also after a restart, until they are reset or copied into the theme's file.</p>
             </div>
             <div className="flex flex-col gap-1">
               <Button

@@ -5,10 +5,10 @@ import { useStore } from '../hooks/useStore'
 import { THEMES, resolveThemeId } from '../themes'
 import {
   TOKENS, type ThemeToken, type Draft, tokenValue, setToken, resetToken, resetDraft, useDraft, draftSize,
-  exportThemeFile, isHex, setThemeEditorOpen, useThemeEditorOpen,
+  exportThemeFile, setThemeEditorOpen, useThemeEditorOpen,
 } from '../themes/editor'
 import { Button } from './ui/Button'
-import { NumberInput } from './ui/Input'
+import { ColorAlphaField, joinColorAlpha, splitColorAlpha } from './ui/ColorField'
 import { Tooltip } from './ui/Tooltip'
 
 // The theme editor (Dev Tools): a floating panel that changes the current
@@ -22,7 +22,7 @@ const PANEL_W = 340
 
 const SURFACES = TOKENS.filter(t => t.group === 'surfaces')
 const TEXT = TOKENS.filter(t => t.group === 'text')
-// Ramps in the theme file's order, one row per family.
+// Ramps in the theme file's order, one group per family.
 const FAMILIES: { name: string; tokens: ThemeToken[] }[] = []
 for (const t of TOKENS) {
   if (t.group === 'surfaces' || t.group === 'text') continue
@@ -45,66 +45,36 @@ const clampPos = (p: { x: number; y: number }): { x: number; y: number } => ({
   y: Math.min(Math.max(44, p.y), window.innerHeight - 60),
 })
 
-const SWATCH = 'theme-editor-swatch shrink-0 rounded border border-white/20 cursor-pointer'
-
-function HexField({ hex, onCommit }: { hex: string; onCommit: (hex: string) => void }) {
-  const [text, setText] = useState(hex)
-  // Follow the value when it changes from outside (the color input, a reset).
-  useEffect(() => { setText(hex) }, [hex])
-  const commit = (): void => {
-    const v = text.trim().toLowerCase()
-    const full = /^#?[0-9a-f]{6}$/.test(v) ? (v.startsWith('#') ? v : '#' + v) : null
-    if (full && isHex(full)) onCommit(full)
-    else setText(hex)
-  }
-  return (
-    <input
-      value={text}
-      onChange={e => setText(e.target.value)}
-      onBlur={commit}
-      onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') { setText(hex); (e.target as HTMLInputElement).blur() } }}
-      spellCheck={false}
-      aria-label="Hex value"
-      className="w-[72px] bg-field border border-white/10 rounded px-1.5 py-0.5 text-[11px] font-mono text-gray-200 focus:outline-none focus:ring-1 focus:ring-accent-500/50"
-    />
-  )
-}
-
-function SurfaceRow({ themeId, token, draft }: { themeId: string; token: ThemeToken; draft: Draft }) {
+/** One color of the theme: its name, the shared color field, and a reset.
+ *  A token with an opacity of its own shows the field's opacity part. */
+function TokenRow({ themeId, token, label, draft }: { themeId: string; token: ThemeToken; label: string; draft: Draft }) {
   const v = tokenValue(themeId, token, draft)
+  const hasAlpha = !!token.alphaVar
   return (
     <div className="flex items-center gap-2 h-7">
-      <input
-        type="color"
-        value={v.hex}
-        onChange={e => setToken(themeId, token, { hex: e.target.value })}
-        aria-label={`${token.label} color`}
-        className={`${SWATCH} w-6 h-6`}
-      />
-      <span className="flex-1 min-w-0 truncate text-xs text-gray-200">
-        {token.label}
+      <span className="w-[84px] shrink-0 truncate text-xs text-gray-200">
+        {label}
         {v.changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 ml-1.5 align-middle" />}
       </span>
-      {token.alphaVar && (
-        <Tooltip content="Opacity, from 0 to 1" side="top">
-          <NumberInput
-            value={v.alpha}
-            onChange={a => setToken(themeId, token, { alpha: a })}
-            min={0}
-            max={1}
-            step={0.05}
-            className="w-[68px]"
-            aria-label={`${token.label} opacity`}
-          />
-        </Tooltip>
-      )}
-      <HexField hex={v.hex} onCommit={hex => setToken(themeId, token, { hex })} />
+      <div className="flex-1 min-w-0 flex">
+        <ColorAlphaField
+          value={hasAlpha ? joinColorAlpha(v.hex, v.alpha) : v.hex}
+          fallback={v.hex}
+          showHex
+          showAlpha={hasAlpha}
+          onChange={next => {
+            const { rgb, alpha } = splitColorAlpha(next, v.hex)
+            // The field speaks in whole percent, and so does the theme file.
+            setToken(themeId, token, hasAlpha ? { hex: rgb, alpha: Math.round(alpha * 100) / 100 } : { hex: rgb })
+          }}
+        />
+      </div>
       <Tooltip content="Back to the theme's own value" side="left">
         <button
           type="button"
           disabled={!v.changed}
           onClick={() => resetToken(themeId, token)}
-          aria-label={`Reset ${token.label}`}
+          aria-label={`Reset ${label}`}
           className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:opacity-25 disabled:hover:text-gray-400 disabled:hover:bg-transparent"
         >
           <RotateCcw size={11} />
@@ -114,28 +84,35 @@ function SurfaceRow({ themeId, token, draft }: { themeId: string; token: ThemeTo
   )
 }
 
-function RampRow({ themeId, name, tokens, draft }: { themeId: string; name: string; tokens: ThemeToken[]; draft: Draft }) {
+/** A color family: a strip of its shades that unfolds into one row per shade. */
+function Family({ themeId, name, tokens, draft }: { themeId: string; name: string; tokens: ThemeToken[]; draft: Draft }) {
+  const [open, setOpen] = useState(false)
+  const values = tokens.map(t => tokenValue(themeId, t, draft))
+  const changed = values.filter(v => v.changed).length
   return (
-    <div className="flex items-center gap-2 h-6">
-      <span className="w-14 shrink-0 truncate text-[11px] text-gray-400">{name}</span>
-      <div className="flex items-center gap-[3px]">
-        {tokens.map(token => {
-          const v = tokenValue(themeId, token, draft)
-          const title = tokens.length > 1 ? `${name}-${token.label}` : name
-          return (
-            <Tooltip key={token.varName} content={`${title}  ${v.hex}${v.changed ? '  (changed, right-click to reset)' : ''}`} side="top">
-              <input
-                type="color"
-                value={v.hex}
-                onChange={e => setToken(themeId, token, { hex: e.target.value })}
-                onContextMenu={e => { e.preventDefault(); resetToken(themeId, token) }}
-                aria-label={title}
-                className={`${SWATCH} w-[18px] h-[18px] ${v.changed ? 'ring-1 ring-blue-400' : ''}`}
-              />
-            </Tooltip>
-          )
-        })}
-      </div>
+    <div className="flex flex-col">
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        aria-expanded={open}
+        className="flex items-center gap-2 h-6 rounded hover:bg-white/5 transition-colors text-left"
+      >
+        <ChevronRight size={11} className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
+        <span className="w-[70px] shrink-0 truncate text-[11px] text-gray-300">
+          {name}
+          {changed > 0 && <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 ml-1.5 align-middle" />}
+        </span>
+        <span className="flex items-center gap-[3px]">
+          {values.map((v, i) => (
+            <span key={tokens[i].varName} className="w-[14px] h-[14px] rounded-sm border border-white/20" style={{ backgroundColor: v.hex }} />
+          ))}
+        </span>
+      </button>
+      {open && (
+        <div className="pl-[19px] pb-1 flex flex-col">
+          {tokens.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={tokens.length > 1 ? t.label : name} draft={draft} />)}
+        </div>
+      )}
     </div>
   )
 }
@@ -186,6 +163,7 @@ export function ThemeEditorPanel() {
 
   return ReactDOM.createPortal(
     <div
+      data-theme-editor
       style={{ position: 'fixed', left: pos.x, top: pos.y, width: PANEL_W, zIndex: 9000 }}
       className="max-h-[80vh] flex flex-col bg-panel border border-white/20 rounded-xl shadow-2xl shadow-black/50 text-gray-200"
     >
@@ -220,11 +198,11 @@ export function ThemeEditorPanel() {
       <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2 flex flex-col gap-3">
         <section className="flex flex-col gap-0.5">
           <h3 className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 pb-1">Surfaces</h3>
-          {SURFACES.map(t => <SurfaceRow key={t.varName} themeId={themeId} token={t} draft={draft} />)}
+          {SURFACES.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
         </section>
         <section className="flex flex-col gap-0.5">
           <h3 className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 pb-1">Text</h3>
-          {TEXT.map(t => <SurfaceRow key={t.varName} themeId={themeId} token={t} draft={draft} />)}
+          {TEXT.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
         </section>
         <section className="flex flex-col gap-0.5">
           <button
@@ -236,7 +214,7 @@ export function ThemeEditorPanel() {
             <ChevronRight size={11} className={`transition-transform ${rampsOpen ? 'rotate-90' : ''}`} />
             Color ramps
           </button>
-          {rampsOpen && FAMILIES.map(f => <RampRow key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
+          {rampsOpen && FAMILIES.map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
         </section>
       </div>
 

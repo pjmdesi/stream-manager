@@ -300,18 +300,3 @@ input[type='time']::-webkit-calendar-picker-indicator:hover {
   animation: none;
   color: rgb(var(--c-gray-100));
 }
-
-/* Theme editor (Dev Tools): the native color input drawn as a flat swatch. */
-.theme-editor-swatch {
-  -webkit-appearance: none;
-  appearance: none;
-  padding: 0;
-  background: transparent;
-}
-.theme-editor-swatch::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-.theme-editor-swatch::-webkit-color-swatch {
-  border: none;
-  border-radius: 3px;
-}

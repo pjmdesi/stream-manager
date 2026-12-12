@@ -662,7 +662,8 @@ export interface YouTubeImportVideo {
   thumbnailUrl?: string
 }
 
-export type Page = 'streams' | 'player' | 'templates' | 'rules' | 'converter' | 'combine' | 'integrations' | 'settings' | 'launcher' | 'thumbnails'
+// 'elements' is the Dev Tools page of every reusable UI piece; it has no nav entry.
+export type Page = 'streams' | 'player' | 'templates' | 'rules' | 'converter' | 'combine' | 'integrations' | 'settings' | 'launcher' | 'thumbnails' | 'elements'
 
 // ── Stream Relay ──────────────────────────────────────────────────────────────
 // Mirrors the RelayManager's RelayState/RelayStatus/RelayStats in the main

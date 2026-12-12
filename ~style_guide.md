@@ -35,6 +35,7 @@ When adding UI: reach for a primitive → if it doesn't fit, extend the primitiv
 - Canvas and Konva code takes its color strings from `src/renderer/src/theme.ts`, which reads the same theme file.
 - `black`, `transparent` and the brand tokens (`twitch-*`, `claude-*`) are not themed.
 - Any other theme is a file in the same folder that lists only the colors it changes (`black.json` is Pure Black). Its values land under `:root[data-theme="<id>"]`, and the app sets `data-theme` on `<html>` from the `theme` setting. A new theme is a new file plus one line each in `src/renderer/src/themes/files.ts` and `tailwind.config.js`; a color Slate does not define stops the build.
+- Dev Tools has an Elements page (`components/pages/ElementsPage.tsx`): every reusable piece of the UI with sample content, built from the real shared components. A new shared component gets a specimen there. The same Dev Tools button opens it and the theme editor.
 - Dev Tools has a theme editor: a floating panel that changes the current theme's surfaces, text color and ramps live. Changes are kept as a draft per theme (in the window's local storage) until they are reset, and "Copy theme file" gives the text to paste over the theme's file.
 
 **Surfaces (APP-14, 2026-12-11).** Backgrounds are named by what the surface is for, so a theme can set each kind on its own (Pure Black makes pages and sidebars black and lifts inputs above them, the reverse of Slate). The names are the theme file's `surfaces`, used as ordinary color classes (`bg-field`, `bg-well/40`, `ring-offset-panel`).
@@ -137,9 +138,10 @@ CSS vars in `index.css` (`--color-bg`, `--color-bg-elevated`, `--color-panel`, `
 
 ### Inputs (`Input.tsx`)
 
-Shared field skin: `bg-navy-900` · `border-white/10` · `rounded-lg` · focus `ring-2 ring-accent-500/50 + border-accent-500/50` · error `border-red-500/50`. Labels `text-sm font-medium text-gray-300`. Error text `text-xs text-red-400`; hint `text-xs text-gray-400`.
+Shared field skin: `bg-field` · `border-white/10` · `rounded-lg` · focus `ring-2 ring-accent-500/50 + border-accent-500/50` · error `border-red-500/50`. Labels `text-sm font-medium text-gray-300`. Error text `text-xs text-red-400`; hint `text-xs text-gray-400`.
 
 - **`Input`**: label/error/hint/prefix/suffix slots.
+- **`ColorAlphaField`** (`ColorField.tsx`): the color input for the whole app (rule, 2026-12-12). One frame holds the swatch, the hex value and the opacity; `showHex` adds the hex part, `showAlpha={false}` drops the opacity for a color that has none. Values are `#rrggbb` or `#rrggbbaa`. Inside the thumbnail editor it also offers the palette and recents, which that editor provides through `PaletteContext`; elsewhere the palette button is absent. A bare `<input type="color">` is not used anywhere else.
 - **`Textarea`**: auto-grows to content by default (`useAutoGrowTextarea`); custom bottom drag-handle strip (double-click resets to auto). Prefer this over bare `<textarea>`.
 - **`Select`**: native select, themed; `options` array. Raw themed `<select>` + `ChevronDown` overlays still exist in 12 files (28 sites; Settings, Converter, Thumbnail editor, Streams among them). Consolidation is an open decision (see the last section); until then, new dropdowns use the primitive.
 - **Native select skin (rule, APP-29).** Every `<select>` carries `select-themed` (`assets/index.css`): it removes Chromium's menulist chrome, whose built-in inner padding and arrow made select text sit further in than an Input's, and draws the chevron as a background so no wrapper is needed. Set the padding explicitly to match the neighboring fields: `pl-3 pr-9 py-2` beside Inputs (`text-sm`), `pl-2 pr-7 py-1` beside NumberInputs (`text-xs`). Do not add a ChevronDown overlay on top of it.

@@ -33,6 +33,7 @@ import { OnboardingModal } from './components/OnboardingModal'
 import { DumpConvertModal } from './components/DumpRetirement'
 import { HelpModal, type HelpTarget } from './components/HelpModal'
 import { ThemeEditorPanel } from './components/ThemeEditorPanel'
+import { ElementsPage } from './components/pages/ElementsPage'
 import { isAnyModalOpen, isTypingTarget } from './lib/shortcuts'
 import { PostStreamTwitchModal } from './components/PostStreamTwitchModal'
 import { ThumbnailEditorProvider, useThumbnailEditor } from './context/ThumbnailEditorContext'
@@ -1627,6 +1628,7 @@ function AppInner() {
           {page === 'rules'     && <RulesPage />}
           {page === 'launcher'  && <LauncherPage />}
           {page === 'integrations'   && <IntegrationsPage initialStatus={integrationStatus} />}
+          {page === 'elements'  && <ElementsPage />}
           {page === 'settings'  && (
             <SettingsPage
               onOpenOnboarding={() => setOnboardingOpen(true)}
