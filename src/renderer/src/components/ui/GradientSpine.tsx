@@ -87,8 +87,11 @@ export function GradientSpine({
         style={{ overflow: 'visible' }}
       >
         {marks?.map((m, i) => {
-          const y = Math.min(1, Math.max(0, m)) * trackH
-          return <line key={`mark-${i}`} x1={0} y1={y} x2={3} y2={y} stroke="currentColor" strokeWidth={1} />
+          // A tick is one pixel thick, so it is drawn on a whole pixel row:
+          // the middle of a row is a half coordinate. Between rows it would
+          // smear over two and look fainter than its neighbors.
+          const y = Math.min(trackH - 1, Math.max(0, Math.round(Math.min(1, Math.max(0, m)) * trackH - 0.5))) + 0.5
+          return <line key={`mark-${i}`} x1={0} y1={y} x2={5} y2={y} stroke="currentColor" strokeWidth={1} shapeRendering="crispEdges" />
         })}
         {stops.map((st, index) => {
           const ay = Math.min(1, Math.max(0, st.pos)) * trackH

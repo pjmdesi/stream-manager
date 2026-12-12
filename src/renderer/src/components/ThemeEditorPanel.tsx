@@ -126,26 +126,33 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
   const changed = values.filter(v => v.changed).length
   // A ramp built from three colors shows the shades those three produce.
   const generated = !!tokens[0]?.ramp
-  const strip = generated ? Object.values(rampShades(themeId, name, draft)) : values.map(v => v.hex)
+  // The strip: every shade with its name, for the preview and its tooltips.
+  const strip: { shade: string; hex: string }[] = generated
+    ? Object.entries(rampShades(themeId, name, draft)).map(([shade, hex]) => ({ shade, hex }))
+    : values.map((v, i) => ({ shade: tokens.length > 1 ? tokens[i].label : '', hex: v.hex }))
   return (
     <div className="flex flex-col">
-      <button
-        type="button"
+      {/* The whole row opens the family. The swatches sit beside the toggle
+          button, since each carries a tooltip of its own. */}
+      <div
         onClick={() => setOpen(o => !o)}
-        aria-expanded={open}
-        className="flex items-center gap-2 h-6 rounded hover:bg-white/5 transition-colors text-left"
+        className="flex items-center gap-2 h-6 rounded hover:bg-white/5 transition-colors cursor-pointer"
       >
-        <ChevronRight size={11} className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
-        <span className="w-[70px] shrink-0 truncate text-[11px] text-gray-300">
-          {tokenTitle(name)}
-          {changed > 0 && <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 ml-1.5 align-middle" />}
-        </span>
+        <button type="button" aria-expanded={open} className="flex items-center gap-2 text-left">
+          <ChevronRight size={11} className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
+          <span className="w-[70px] shrink-0 truncate text-[11px] text-gray-300">
+            {tokenTitle(name)}
+            {changed > 0 && <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 ml-1.5 align-middle" />}
+          </span>
+        </button>
         <span className="flex items-center gap-[3px]">
-          {strip.map((hex, i) => (
-            <span key={i} className="w-[14px] h-[14px] rounded-sm border border-line-strong" style={{ backgroundColor: hex }} />
+          {strip.map(({ shade, hex }, i) => (
+            <Tooltip key={i} side="top" content={<span>{tokenTitle(name)}{shade ? ` ${shade}` : ''} <span className="font-mono">{hex}</span></span>}>
+              <span className="block w-[14px] h-[14px] rounded-sm border border-line-strong" style={{ backgroundColor: hex }} />
+            </Tooltip>
           ))}
         </span>
-      </button>
+      </div>
       {open && !generated && (
         <div className="pl-[19px] pb-1 flex flex-col">
           {tokens.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={tokens.length > 1 ? t.label : name} draft={draft} />)}
@@ -155,12 +162,15 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
         // The ramp as a gradient, lightest at the top: an arrow for each of
         // the three colors, pointing at its row, and a tick for every shade
         // the three produce. The bar runs through those shades exactly.
-        <div className="pl-[19px] pb-1 flex">
+        // As in the thumbnail editor, the bar sits at the panel's edge and
+        // the arrow track fills the margin beside it: the -ms-3 takes back
+        // the panel body's px-3. Update it if that padding changes.
+        <div className="pb-1 flex">
           <GradientSpine
             tooltip="The ramp from its lightest to its darkest shade. The ticks mark its eleven shades."
-            triggerClassName="w-2 shrink-0 self-stretch flex"
-            barClassName="w-full border border-line-strong rounded-sm"
-            barStyle={{ backgroundImage: cssGradientPreview(strip.map((color, i) => ({ color, pos: RAMP_POSITIONS[i] })), 'oklch', 180) }}
+            triggerClassName="w-2 -ms-3 shrink-0 self-stretch flex"
+            barClassName="w-full border border-line-strong border-s-0"
+            barStyle={{ backgroundImage: cssGradientPreview(strip.map(({ hex }, i) => ({ color: hex, pos: RAMP_POSITIONS[i] })), 'oklch', 180) }}
             stops={[{ key: 'from', pos: 0, row: 0 }, { key: 'mid', pos: 0.5, row: 1 }, { key: 'to', pos: 1, row: 2 }]}
             rowHeight={28}
             rowGap={0}
