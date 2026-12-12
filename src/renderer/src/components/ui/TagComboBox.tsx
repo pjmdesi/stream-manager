@@ -68,7 +68,7 @@ function ComboTagChip({
   }, [])
   useEffect(() => () => { obsCleanupRef.current?.() }, [])
 
-  const selectionRing = isSelected ? 'ring-2 ring-accent-400/70 ring-offset-1 ring-offset-navy-900' : ''
+  const selectionRing = isSelected ? 'ring-2 ring-accent-400/70 ring-offset-1 ring-offset-field' : ''
   // Cursor signals primary affordance: drag wins when both are present
   // (matches OS convention — visible grab handle suggests reorder, the
   // click still works on mouseup-without-drag).
@@ -211,7 +211,7 @@ function SuggestionsPortal({
   return ReactDOM.createPortal(
     <div
       style={{ position: 'fixed', top: rect.bottom + 4, left: rect.left, width: rect.width, zIndex: 9999 }}
-      className="bg-navy-700 border border-white/10 rounded-lg shadow-xl overflow-hidden max-h-44 overflow-y-auto"
+      className="bg-panel border border-white/10 rounded-lg shadow-xl overflow-hidden max-h-44 overflow-y-auto"
     >
       {children}
     </div>,
@@ -309,7 +309,7 @@ export function TagComboBox({
   return (
     <div
       ref={containerRef}
-      className="flex flex-wrap items-center gap-1.5 min-h-[38px] w-full bg-navy-900 border border-white/10 rounded-lg px-2 py-1.5 cursor-text focus-within:ring-2 focus-within:ring-accent-500/50"
+      className="flex flex-wrap items-center gap-1.5 min-h-[38px] w-full bg-field border border-white/10 rounded-lg px-2 py-1.5 cursor-text focus-within:ring-2 focus-within:ring-accent-500/50"
       onClick={() => inputRef.current?.focus()}
     >
       {values.map((v, idx) => {
@@ -377,7 +377,7 @@ export function TagComboBox({
                   onMouseDown={e => { e.preventDefault(); add(o) }}
                   onMouseEnter={() => setHighlightedIndex(i)}
                   className={`inline-flex items-center border rounded-full text-xs px-2 py-0.5 transition-all ${color.chip} ${color.text} ${
-                    highlighted ? `ring-2 ${color.ring} ring-offset-1 ring-offset-navy-700` : 'opacity-70 hover:opacity-100'
+                    highlighted ? `ring-2 ${color.ring} ring-offset-1 ring-offset-panel` : 'opacity-70 hover:opacity-100'
                   }`}
                 >
                   {input ? <HighlightMatch text={o} query={input} /> : o}

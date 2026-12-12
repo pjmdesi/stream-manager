@@ -143,7 +143,7 @@ export function ThumbImage({
   }, [small, path, thumbsKey, effectiveIsLocal])
 
   if (status === 'cloud' || status === 'syncing' || status === 'error') {
-    const baseCls = 'flex flex-col items-center justify-center gap-1 bg-navy-800/40'
+    const baseCls = 'flex flex-col items-center justify-center gap-1 bg-card/40'
     const cls = `${baseCls} ${placeholderClassName ?? className ?? ''}`
     const tooltip = status === 'syncing' ? 'Downloading from cloud…'
                   : status === 'error'   ? 'Cloud download failed — provider may be stuck or file is missing'
@@ -186,7 +186,7 @@ export function ThumbImage({
         onError={() => { if (smallSrc) setSmallSrc(null); else setStatus('syncing') }}
       />
       {status !== 'loaded' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-navy-900" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-well" />
       )}
     </>
   )

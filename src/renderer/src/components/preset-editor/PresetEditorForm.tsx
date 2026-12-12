@@ -203,7 +203,7 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
               onChange={e => setName(e.target.value)}
               placeholder="e.g. YouTube 1080p"
               autoFocus
-              className="w-full bg-navy-900 border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+              className="w-full bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
             />
           </Field>
           <Field label="Output container">
@@ -221,7 +221,7 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
             value={description}
             onChange={e => setDescription(e.target.value)}
             placeholder="What is this preset for?"
-            className="w-full bg-navy-900 border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+            className="w-full bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
           />
         </Field>
       </Section>
@@ -251,7 +251,7 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
                     options={encodersForCodec(form.video.codec).map(e => ({ value: e, label: ENCODER_LABELS[e] }))}
                   />
                 ) : (
-                  <div className="w-full bg-navy-900/50 border border-white/10 text-gray-400 text-sm rounded-lg px-3 py-2 italic">
+                  <div className="w-full bg-field/50 border border-white/10 text-gray-400 text-sm rounded-lg px-3 py-2 italic">
                     Detecting available encoders…
                   </div>
                 )}
@@ -381,8 +381,8 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
               rows={3}
               className={`w-full font-mono text-xs rounded-lg px-3 py-2 border focus:outline-none focus:ring-2 focus:ring-accent-500/50 ${
                 advancedMode
-                  ? 'bg-navy-900 border-white/10 text-gray-200'
-                  : 'bg-navy-900/50 border-white/5 text-gray-400 cursor-default'
+                  ? 'bg-field border-white/10 text-gray-200'
+                  : 'bg-field/50 border-white/5 text-gray-400 cursor-default'
               }`}
             />
             <label className="flex items-center gap-2 text-xs text-gray-400 cursor-pointer">
@@ -451,7 +451,7 @@ function SelectMenu({
         value={value}
         onChange={e => onChange(e.target.value)}
         disabled={disabled}
-        className="w-full appearance-none bg-navy-900 border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full appearance-none bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {options.map(o => (
           <option key={o.value} value={o.value}>{o.label}</option>

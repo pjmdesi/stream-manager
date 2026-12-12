@@ -187,7 +187,7 @@ function CloudOpsSection({ direction, items, active, hasPending, cancelling, onC
   const doneCount = totals.done + totals.alreadyDone
 
   return (
-    <div className="rounded-lg border border-white/10 bg-navy-800/40 overflow-hidden">
+    <div className="rounded-lg border border-white/10 bg-card/40 overflow-hidden">
       <div className="flex items-center justify-between gap-3 px-3 py-2 border-b border-white/10">
         <div className="flex items-center gap-2 text-sm text-gray-200">
           <Icon size={14} className={isOffload ? 'text-pink-300' : 'text-cyan-300'} />
@@ -245,7 +245,7 @@ function CloudOpsSection({ direction, items, active, hasPending, cancelling, onC
           />
         </div>
         <div className="border border-white/10 rounded-lg overflow-hidden">
-          <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 px-3 py-1.5 text-[10px] uppercase tracking-wide text-gray-400 border-b border-white/10 bg-navy-900/60">
+          <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 px-3 py-1.5 text-[10px] uppercase tracking-wide text-gray-400 border-b border-white/10 bg-well/60">
             <span>File</span>
             <span className="text-right">Size</span>
             <span className="text-right w-40">Status</span>
@@ -291,7 +291,7 @@ function CloudOpsSection({ direction, items, active, hasPending, cancelling, onC
 function SummaryStat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: 'error' | 'muted' }) {
   const valueClass = tone === 'error' ? 'text-red-300' : 'text-gray-200'
   return (
-    <div className="bg-navy-900 border border-white/5 rounded-lg px-3 py-2">
+    <div className="bg-well border border-white/5 rounded-lg px-3 py-2">
       <div className="text-[10px] uppercase tracking-wide text-gray-400">{label}</div>
       <div className={`text-sm tabular-nums ${valueClass}`}>
         {value}

@@ -41,7 +41,7 @@ export const Input: React.FC<InputProps> = ({
         <input
           id={inputId}
           className={`
-            w-full bg-navy-900 border text-gray-200 text-sm rounded-lg
+            w-full bg-field border text-gray-200 text-sm rounded-lg
             px-3 py-2 placeholder-gray-600
             focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500/50
             transition-colors duration-200
@@ -187,7 +187,7 @@ export const Textarea: React.FC<TextareaProps> = ({
           value={value}
           className={`
             relative z-10
-            w-full bg-navy-900 border text-gray-200 text-sm rounded-lg
+            w-full bg-field border text-gray-200 text-sm rounded-lg
             px-3 py-2 placeholder-gray-600 resize-none
             focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500/50
             transition-colors duration-200
@@ -251,7 +251,7 @@ export const Select: React.FC<SelectProps> = ({
         // as a background, so the text sits at the same inset as Input's
         // and no wrapper is needed for the arrow (APP-29).
         className={`
-          select-themed w-full bg-navy-900 border text-gray-200 text-sm rounded-lg
+          select-themed w-full bg-field border text-gray-200 text-sm rounded-lg
           pl-3 pr-9 py-2
           focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500/50
           transition-colors duration-200
@@ -261,7 +261,7 @@ export const Select: React.FC<SelectProps> = ({
         {...props}
       >
         {options.map(opt => (
-          <option key={opt.value} value={opt.value} className="bg-navy-900">
+          <option key={opt.value} value={opt.value} className="bg-field">
             {opt.label}
           </option>
         ))}
@@ -452,7 +452,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
         // The arbitrary selectors strip Chromium's native spin buttons
         // since we render our own vertical +/- buttons to the right.
         className={`w-full font-mono font-[350] ${merged ? 'ps-1' : 'ps-2'} py-1 ${inlineNote ? 'pr-12' : ''} text-xs text-gray-200 placeholder-gray-500 focus:outline-none transition-colors disabled:opacity-50 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${
-          frameless ? 'bg-transparent' : 'bg-navy-900 border border-r-0 border-white/10 rounded-l-lg focus:border-accent-500/50'
+          frameless ? 'bg-transparent' : 'bg-field border border-r-0 border-white/10 rounded-l-lg focus:border-accent-500/50'
         }`}
       />
       <div className="flex flex-col shrink-0">
@@ -465,7 +465,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
           onClick={e => stepBy(1, e.shiftKey)}
           disabled={disabled || atMax}
           className={`flex-1 flex items-center justify-center w-4 text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400 ${
-            frameless ? '' : 'bg-navy-900 border border-l-0 border-b-0 border-white/10 rounded-tr-lg'
+            frameless ? '' : 'bg-field border border-l-0 border-b-0 border-white/10 rounded-tr-lg'
           }`}
           aria-label="Increment"
         >
@@ -479,7 +479,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
           onClick={e => stepBy(-1, e.shiftKey)}
           disabled={disabled || atMin}
           className={`flex-1 flex items-center justify-center w-4 text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400 ${
-            frameless ? '' : 'bg-navy-900 border border-l-0 border-white/10 rounded-br-lg'
+            frameless ? '' : 'bg-field border border-l-0 border-white/10 rounded-br-lg'
           }`}
           aria-label="Decrement"
         >

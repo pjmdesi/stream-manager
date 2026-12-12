@@ -50,7 +50,7 @@ function EditableLabel({
           onChange={e => setDraft(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') cancel() }}
           onBlur={commit}
-          className="flex-1 min-w-0 bg-navy-900 border border-accent-500/50 rounded-lg px-2 py-0.5 text-sm text-gray-200 outline-none focus:ring-1 focus:ring-accent-500/50"
+          className="flex-1 min-w-0 bg-field border border-accent-500/50 rounded-lg px-2 py-0.5 text-sm text-gray-200 outline-none focus:ring-1 focus:ring-accent-500/50"
           placeholder={placeholder}
           autoFocus
         />
@@ -340,7 +340,7 @@ function AddAppModal({
               ref={anchorRef}
               type="button"
               onClick={() => setDropdownOpen(v => !v)}
-              className="w-full flex items-center gap-2 bg-navy-900 border border-white/10 rounded-lg px-3 py-2 text-sm text-left hover:border-white/20 focus:outline-none focus:ring-2 focus:ring-accent-500/50 transition-colors"
+              className="w-full flex items-center gap-2 bg-field border border-white/10 rounded-lg px-3 py-2 text-sm text-left hover:border-white/20 focus:outline-none focus:ring-2 focus:ring-accent-500/50 transition-colors"
             >
               {selectedExisting ? (
                 <>
@@ -364,7 +364,7 @@ function AddAppModal({
                   width: anchorRef.current.getBoundingClientRect().width,
                   zIndex: 9999,
                 }}
-                className="bg-navy-700 border border-white/10 rounded-lg shadow-xl overflow-hidden"
+                className="bg-panel border border-white/10 rounded-lg shadow-xl overflow-hidden"
                 onMouseDown={e => e.preventDefault()}
               >
                 {selectedExistingId && (
@@ -401,7 +401,7 @@ function AddAppModal({
 
         {/* App vs. Website toggle — only when adding a new item */}
         {newAppMode && (
-          <div className="flex gap-1 p-0.5 bg-navy-900 border border-white/10 rounded-lg w-fit">
+          <div className="flex gap-1 p-0.5 bg-field border border-white/10 rounded-lg w-fit">
             {([['app', 'App'], ['url', 'Website']] as const).map(([t, lbl]) => (
               <button
                 key={t}
@@ -423,7 +423,7 @@ function AddAppModal({
           <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Application</label>
           <div className="flex gap-2">
             <div
-              className="flex-1 flex items-center gap-2 bg-navy-900 border border-white/10 rounded-lg px-3 py-2 cursor-pointer hover:border-white/20 transition-colors"
+              className="flex-1 flex items-center gap-2 bg-field border border-white/10 rounded-lg px-3 py-2 cursor-pointer hover:border-white/20 transition-colors"
               onClick={newAppMode ? browse : undefined}
             >
               {path ? (
@@ -458,7 +458,7 @@ function AddAppModal({
             onKeyDown={e => { if (e.key === 'Enter') confirm() }}
             placeholder="https://example.com"
             autoFocus
-            className="bg-navy-900 border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+            className="bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-accent-500/50"
           />
           <p className="text-[11px] text-gray-400 px-1">Opens in your default browser when the group launches.</p>
         </div>
@@ -479,7 +479,7 @@ function AddAppModal({
               onKeyDown={e => { if (e.key === 'Enter') confirm() }}
               placeholder={itemType === 'url' ? 'Website name (optional)' : 'App name'}
               disabled={!newAppMode}
-              className="flex-1 bg-navy-900 border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:cursor-not-allowed"
+              className="flex-1 bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:cursor-not-allowed"
             />
           </div>
         </div>
@@ -548,7 +548,7 @@ function AppRow({
     <div
       style={style}
       className={`group flex items-center gap-2.5 px-3 py-2 rounded-lg
-        ${isDragging ? 'bg-navy-700 shadow-lg shadow-black/30 z-10' : 'hover:bg-white/5'}
+        ${isDragging ? 'bg-panel shadow-lg shadow-black/30 z-10' : 'hover:bg-white/5'}
       `}
     >
       <GripVertical
@@ -979,7 +979,7 @@ export function LauncherPage() {
 
   return (
     <>
-    <div className="relative h-full overflow-hidden bg-navy-900">
+    <div className="relative h-full overflow-hidden bg-page">
       {/* List column (header + rows) sits full-width UNDER the sidebar overlay,
           so the sidebar covers the header's right portion too — only the left
           strip (the page title, and each row's icon + name) stays visible. */}
@@ -1038,7 +1038,7 @@ export function LauncherPage() {
           list rows and the header. Constant width so its content doesn't reflow
           mid-slide; only the left GROUP_ROW_WIDTH strip is left uncovered. */}
       <aside
-        className="absolute top-0 right-0 bottom-0 bg-navy-800 border-l border-white/10 overflow-hidden shadow-2xl shadow-black/30"
+        className="absolute top-0 right-0 bottom-0 bg-sidebar border-l border-white/10 overflow-hidden shadow-2xl shadow-black/30"
         style={{
           width: `calc(100% - ${GROUP_ROW_WIDTH}px)`,
           transform: selectedId ? 'translateX(0)' : 'translateX(100%)',

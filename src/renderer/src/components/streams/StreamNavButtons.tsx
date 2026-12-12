@@ -30,7 +30,7 @@ const VARIANT: Record<Variant, { side: 'bottom' | 'right' }> = {
 }
 const ICON = 13
 const BTN = 'p-1 hover:bg-white/5'
-const GROUP = 'rounded-md bg-black/20 p-0.5'
+const GROUP = 'rounded-md bg-tray p-0.5'
 
 const BTN_BASE = 'rounded text-gray-400 hover:text-gray-200 transition-colors disabled:opacity-30 disabled:cursor-default disabled:hover:bg-transparent disabled:hover:text-gray-400'
 
@@ -195,7 +195,7 @@ export function StreamNavButtons({
       return (
         <>
           <div className="fixed inset-0 z-[60]" onClick={() => setPickerOpen(false)} />
-          <div ref={panelRef} style={positionStyle} className="bg-navy-700 border border-white/10 rounded-lg shadow-xl min-w-[240px] max-w-[320px] overflow-y-auto py-1">
+          <div ref={panelRef} style={positionStyle} className="bg-panel border border-white/10 rounded-lg shadow-xl min-w-[240px] max-w-[320px] overflow-y-auto py-1">
             {/* Newest episode at the top, even though siblings is sorted
                 ascending for the prev/next semantics; slice() so the
                 reverse cannot mutate the caller's list. */}

@@ -894,7 +894,7 @@ export function TemplateBodyEditor({
   // long content behaves like a normal text input (clipped, revealed by
   // cursor movement).
   const wrapCls = multiline ? 'whitespace-pre-wrap leading-relaxed overflow-y-auto resize-none' : 'whitespace-nowrap overflow-x-hidden leading-snug'
-  const cls = `template-body-editor w-full bg-navy-900/70 border ${borderCls} ${cornerCls} px-2 py-1 text-xs text-gray-200 focus:outline-none focus:border-accent-500/50 focus:bg-navy-900 transition-colors ${saving ? 'opacity-60' : ''} ${wrapCls}`
+  const cls = `template-body-editor w-full bg-field/70 border ${borderCls} ${cornerCls} px-2 py-1 text-xs text-gray-200 focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors ${saving ? 'opacity-60' : ''} ${wrapCls}`
 
   const editor = (
     <div

@@ -177,7 +177,7 @@ export function TagChipEditor({
 
   return (
     <div className="flex flex-col">
-      <div className={`flex flex-wrap gap-1 items-center min-h-[1.75rem] bg-navy-900/70 border ${tabActive ? 'border-white/[0.18]' : 'border-white/10'} px-1.5 py-1 focus-within:border-accent-500/50 focus-within:bg-navy-900 transition-colors ${tabAttached ? 'rounded-lg rounded-tr-none' : 'rounded-lg'}`}>
+      <div className={`flex flex-wrap gap-1 items-center min-h-[1.75rem] bg-field/70 border ${tabActive ? 'border-white/[0.18]' : 'border-white/10'} px-1.5 py-1 focus-within:border-accent-500/50 focus-within:bg-field transition-colors ${tabAttached ? 'rounded-lg rounded-tr-none' : 'rounded-lg'}`}>
         {value.map((tag, i) => (
           <EditorTagChip
             key={`${tag}-${i}`}

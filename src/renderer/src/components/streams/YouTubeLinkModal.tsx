@@ -9,7 +9,7 @@ import { ThumbImage } from './ThumbImage'
 import { useStore } from '../../hooks/useStore'
 
 const SELECT_CLS =
-  'appearance-none bg-navy-900 border border-white/10 text-gray-200 text-xs rounded-lg px-2 py-1.5 max-w-[260px] truncate focus:outline-none focus:ring-2 focus:ring-accent-500/50'
+  'appearance-none bg-field border border-white/10 text-gray-200 text-xs rounded-lg px-2 py-1.5 max-w-[260px] truncate focus:outline-none focus:ring-2 focus:ring-accent-500/50'
 
 // A stream crossing midnight gets a YouTube date one day off its folder date
 // (broadcast start vs. recording date), so pairing treats same-day OR
@@ -265,7 +265,7 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
             const smLocal = smIdx >= 0 ? (f.thumbnailLocalFlags?.[smIdx] ?? true) : true
             return (
               <div key={f.relativePath} className="flex items-center gap-2.5 px-3 py-2">
-                <div className="w-[56px] aspect-video shrink-0 rounded overflow-hidden bg-navy-900">
+                <div className="w-[56px] aspect-video shrink-0 rounded overflow-hidden bg-well">
                   {smThumbPath && (
                     <ThumbImage path={smThumbPath} thumbsKey={0} isLocal={smLocal} hydrate={false} className="w-full h-full object-cover" placeholderClassName="w-full h-full" iconSize={13} />
                   )}
@@ -275,7 +275,7 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
                   <p className="text-[10px] text-gray-400 tabular-nums mt-0.5">{f.date}</p>
                 </div>
                 <ArrowRight size={14} className="shrink-0 text-gray-500" />
-                <div className="w-[56px] aspect-video shrink-0 rounded overflow-hidden bg-navy-900">
+                <div className="w-[56px] aspect-video shrink-0 rounded overflow-hidden bg-well">
                   {matched?.thumbnailUrl && <img src={matched.thumbnailUrl} loading="lazy" className="w-full h-full object-cover" />}
                 </div>
                 <div className="flex-1 min-w-0 flex items-center gap-2">

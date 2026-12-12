@@ -90,7 +90,7 @@ function RuleModal({
           <label className="text-sm font-medium text-gray-300">Watch Path</label>
           <div className="flex gap-2">
             <input
-              className="flex-1 bg-navy-900 border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+              className="flex-1 bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
               value={watchPath}
               onChange={e => setWatchPath(e.target.value)}
               placeholder="Folder to watch…"
@@ -166,7 +166,7 @@ function RuleModal({
             {destinationMode === 'static' && (
               <div className="flex gap-2">
                 <input
-                  className="flex-1 bg-navy-900 border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                  className="flex-1 bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                   value={destination}
                   onChange={e => setDestination(e.target.value)}
                   placeholder="Destination folder…"
@@ -288,7 +288,7 @@ export function RulesPage() {
           {rules.map(rule => (
             <div
               key={rule.id}
-              className={`bg-navy-800 border rounded-lg p-4 flex items-center gap-3 ${rule.enabled ? 'border-white/5' : 'border-white/5 opacity-50'}`}
+              className={`bg-card border rounded-lg p-4 flex items-center gap-3 ${rule.enabled ? 'border-white/5' : 'border-white/5 opacity-50'}`}
             >
               <Checkbox checked={rule.enabled} onChange={() => toggleRule(rule.id)} />
               <div className="flex-1 min-w-0">
@@ -331,7 +331,7 @@ export function RulesPage() {
       </div>
 
         {/* Event log — full-height sidebar on the right */}
-        <div className="w-72 bg-navy-800 border-l border-white/5 flex flex-col shrink-0">
+        <div className="w-72 bg-sidebar border-l border-white/5 flex flex-col shrink-0">
           <div className="px-4 py-3 border-b border-white/5 flex items-center justify-between">
             <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Activity</h3>
             {running && (

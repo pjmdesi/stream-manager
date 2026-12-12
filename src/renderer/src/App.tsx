@@ -1215,7 +1215,7 @@ function AppInner() {
   }, [_setNavigate])
 
   return (
-    <div className="flex flex-col h-screen bg-navy-900 text-gray-200 overflow-hidden">
+    <div className="flex flex-col h-screen bg-page text-gray-200 overflow-hidden">
       {/* Custom title bar. Asymmetric horizontal padding so the right
           edge of the close button sits ~6px from the window's right
           edge, matching the ~5–7px the buttons sit from the window's
@@ -1224,7 +1224,7 @@ function AppInner() {
           icon ≈ 26–30px, centered in 40px). Left side keeps `pl-4`
           so the logo + app name have room to breathe. */}
       <div
-        className="flex items-center justify-between h-10 bg-navy-800 border-b border-white/5 pl-4 pr-1.5 shrink-0"
+        className="flex items-center justify-between h-10 bg-sidebar border-b border-white/5 pl-4 pr-1.5 shrink-0"
         style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
       >
         <div className="flex items-center gap-2">
@@ -1278,7 +1278,7 @@ function AppInner() {
           // w-52 (208px): the nav-redesign width bump — the todo asked for
           // "200px or the next default size"; 52 is the next Tailwind step
           // up from the old w-48 (192px) that clears 200.
-          className={`relative ${widthCollapsed ? 'w-12' : 'w-52'} bg-navy-800 flex flex-col shrink-0 transition-[width] overflow-hidden`}
+          className={`relative ${widthCollapsed ? 'w-12' : 'w-52'} bg-sidebar flex flex-col shrink-0 transition-[width] overflow-hidden`}
         >
           {/* Right edge — collapse/expand handle */}
           <Tooltip content={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} side="right" triggerClassName="group/edge absolute right-0 inset-y-0 w-2 z-20">
@@ -1845,7 +1845,7 @@ function AppInner() {
                   <button
                     type="button"
                     onClick={() => window.api.openUrl(lib.url)}
-                    className="px-2 py-0.5 rounded bg-navy-900 border border-white/10 text-[11px] text-gray-300 hover:text-accent-200 hover:border-white/25 hover:bg-white/5 transition-colors"
+                    className="px-2 py-0.5 rounded bg-field border border-white/10 text-[11px] text-gray-300 hover:text-accent-200 hover:border-white/25 hover:bg-white/5 transition-colors"
                   >
                     {lib.name}
                   </button>

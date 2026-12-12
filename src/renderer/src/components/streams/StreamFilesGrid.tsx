@@ -75,7 +75,7 @@ const TAG_TRAY_BG: Record<TagColor, string> = {
   orange: 'bg-orange-500/20 text-orange-100',
   teal: 'bg-teal-500/20 text-teal-100',
   blue: 'bg-blue-500/20 text-blue-100',
-  neutral: 'bg-navy-800 text-gray-200',
+  neutral: 'bg-card text-gray-200',
 }
 const TRAY_CLS = 'flex w-full items-center justify-center gap-1 px-1.5 rounded-b-md border border-t-0 text-[9px] uppercase tracking-wide leading-[15px] whitespace-nowrap'
 
@@ -193,7 +193,7 @@ function SelectBox({ checked, onToggle }: { checked: boolean; onToggle: (shiftKe
       onMouseDown={e => e.stopPropagation()}
       onClick={e => { e.stopPropagation(); onToggle(e.shiftKey) }}
       className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-colors ${
-        checked ? 'bg-accent-700 border-accent-700' : 'bg-navy-900/70 border-gray-500 hover:border-gray-300'
+        checked ? 'bg-accent-700 border-accent-700' : 'bg-field/70 border-gray-500 hover:border-gray-300'
       }`}
     >
       {checked && <Check size={10} className="text-white" strokeWidth={3} />}
@@ -1170,7 +1170,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
   // bar of chevron + summary + stream ops.
   if (collapsed) {
     return (
-      <div className="bg-navy-900 border border-white/10 rounded-[20px] px-3 py-1.5 flex items-center gap-1.5 flex-wrap">
+      <div className="bg-well border border-white/10 rounded-[20px] px-3 py-1.5 flex items-center gap-1.5 flex-wrap">
         <Tooltip content="Expand the files grid" side="top">
           <button onClick={() => setCollapsedPersist(false)} className={COLLAPSE_BTN}>
             <ChevronRight size={14} />{ZWSP}
@@ -1183,7 +1183,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
   }
 
   const gridBody = (
-    <div className="bg-navy-900 border border-white/10 rounded-[20px] p-2">
+    <div className="bg-well border border-white/10 rounded-[20px] p-2">
       <div className="flex items-center gap-1.5 flex-wrap px-1 pb-1.5 border-b border-white/5">
         <Tooltip content="Collapse the files grid" side="top">
           <button

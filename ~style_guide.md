@@ -36,6 +36,22 @@ When adding UI: reach for a primitive → if it doesn't fit, extend the primitiv
 - `black`, `transparent` and the brand tokens (`twitch-*`, `claude-*`) are not themed.
 - Any other theme is a file in the same folder that lists only the colors it changes (`black.json` is Pure Black). Its values land under `:root[data-theme="<id>"]`, and the app sets `data-theme` on `<html>` from the `theme` setting. A new theme is a new file plus one line each in `src/renderer/src/themes/index.ts` and `tailwind.config.js`; a color Slate does not define stops the build.
 
+**Surfaces (APP-14, 2026-12-11).** Backgrounds are named by what the surface is for, so a theme can set each kind on its own (Pure Black makes pages and sidebars black and lifts inputs above them, the reverse of Slate). The names are the theme file's `surfaces`, used as ordinary color classes (`bg-field`, `bg-well/40`, `ring-offset-panel`).
+
+| Surface | What it is | Slate value |
+|---|---|---|
+| `page` | the main background of a page | `#0a0f1a` (as `navy-900`) |
+| `sidebar` | the nav, title bars, side panels, toolbars, sticky headers on them | `#131825` (as `navy-800`) |
+| `panel` | modals, menus, popovers | `#1c2333` (as `navy-700`) |
+| `card` | boxes that sit on a page: cards, rows, raised tracks | `#131825` |
+| `field` | inputs, selects, text areas, and controls drawn like them (segmented tracks, bordered icon buttons) | `#0a0f1a` |
+| `well` | inset boxes: lists, previews, image placeholders, the widget strips in the nav | `#0a0f1a` |
+| `tray` | the container around a group of small buttons | black at 20% |
+
+- A new background takes the surface name that says what it is. Pick by job, since several names share a color in Slate.
+- A surface may carry its own opacity in the theme file (`{ "color": "#000000", "alpha": 0.2 }`), which a class modifier multiplies (`bg-tray/50` is half of the theme's value).
+- About 40 backgrounds still use `navy-*` or `surface-*`: their Slate shade is not the one their kind of surface normally has (a popover in `navy-900`, an input in `navy-800`, placeholders in `navy-700`), so giving them the surface name would change Slate. They follow the theme's `navy` ramp until each is decided.
+
 `navy-*` is a legacy name for the slate-flavored background grays. `accent-*` is the app's semantic accent (slate-with-extra-blue). Until APP-16 (2026-09) the accent was remapped OVER Tailwind's `purple-*` classes ("the purple hack"); that remap is gone: `purple-*` is Tailwind's real purple again and appears only where actual purple is intended (the true-purple tag color, the merge-field chip selection tint).
 
 | Token | Use |

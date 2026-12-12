@@ -45,7 +45,7 @@ function SwatchPicker({
     <div
       ref={pickerRef}
       style={{ position: 'fixed', top: rect.bottom + 6, left: rect.left, zIndex: 10000 }}
-      className="bg-navy-700 border border-white/10 rounded-xl shadow-2xl p-2"
+      className="bg-panel border border-white/10 rounded-xl shadow-2xl p-2"
     >
       <div className="grid grid-cols-4 gap-1.5">
         {TAG_COLORS.map(c => (
@@ -100,7 +100,7 @@ function TexturePicker({
     <div
       ref={pickerRef}
       style={{ position: 'fixed', top: rect.bottom + 6, left: rect.left, zIndex: 10000 }}
-      className="bg-navy-700 border border-white/10 rounded-xl shadow-2xl p-2"
+      className="bg-panel border border-white/10 rounded-xl shadow-2xl p-2"
     >
       <div className="grid grid-cols-3 gap-1.5">
         {TAG_TEXTURES.map((t, i) => (
@@ -173,7 +173,7 @@ function TagTemplateLinkPicker({
     <div
       ref={pickerRef}
       style={{ position: 'fixed', top: rect.bottom + 6, left, width, zIndex: 10000 }}
-      className="bg-navy-700 border border-white/10 rounded-xl shadow-2xl p-2 max-h-72 overflow-y-auto"
+      className="bg-panel border border-white/10 rounded-xl shadow-2xl p-2 max-h-72 overflow-y-auto"
     >
       <p className="text-[11px] text-gray-400 px-2 py-1">Link YT tags template</p>
       {templates.length === 0 ? (
@@ -473,7 +473,7 @@ function TagListPanel({
                   ? 'bg-navy-700/80 border-yellow-700/40 survivor-pulse'
                   : isDying
                   ? 'bg-navy-700/80 border-red-700/30'
-                  : 'bg-navy-800/60 border-white/5 hover:border-white/10'
+                  : 'bg-card/60 border-white/5 hover:border-white/10'
                 }
               `}
             >
@@ -516,7 +516,7 @@ function TagListPanel({
                       if (e.key === 'Enter') { e.preventDefault(); commitRename() }
                       else if (e.key === 'Escape') { e.preventDefault(); cancelRename() }
                     }}
-                    className="bg-navy-900 border border-white/10 text-sm text-gray-100 rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-accent-500/40 w-full min-w-0"
+                    className="bg-field border border-white/10 text-sm text-gray-100 rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-accent-500/40 w-full min-w-0"
                   />
                   {renameError && (
                     <span className="text-[11px] text-red-400">{renameError}</span>
@@ -703,7 +703,7 @@ function TagListPanel({
 
       {/* ── New tag row — mirrors existing list item layout ──────────────── */}
       {newTag && (
-        <div className="flex items-center gap-3 mt-1 px-3 py-2.5 rounded-lg border bg-navy-800/60 border-white/10">
+        <div className="flex items-center gap-3 mt-1 px-3 py-2.5 rounded-lg border bg-card/60 border-white/10">
           {/* Chip with inline input */}
           <span
             className={`inline-flex items-center text-xs px-2 py-0.5 rounded-full border font-medium ${newTagError ? 'bg-red-900/30 text-red-300 border-red-700/50' : getTagColor(newTag.colorKey).chip}`}
@@ -1014,7 +1014,7 @@ export function ManageTagsModal({
   return (
     <Modal title="Manage Tags" onClose={onClose} isOpen width="lg">
       {/* Tab switcher */}
-      <div className="flex gap-1 p-1 bg-navy-900/60 rounded-lg mb-4">
+      <div className="flex gap-1 p-1 bg-field/60 rounded-lg mb-4">
         {tabs.map(t => (
           <button
             key={t.key}

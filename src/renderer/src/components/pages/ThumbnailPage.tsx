@@ -170,7 +170,7 @@ interface LayerTabAction {
  *  mask (folder), 'below' = apply to the layer below (down arrow),
  *  'release' = release the mask (red X). */
 function MaskActionIcon({ badge }: { badge: 'group' | 'below' | 'release' }) {
-  const cls = 'absolute -bottom-1 -right-1 rounded-full bg-navy-800'
+  const cls = 'absolute -bottom-1 -right-1 rounded-full bg-sidebar'
   return (
     <span className="relative shrink-0 flex">
       <Blend size={14} />
@@ -1840,7 +1840,7 @@ function TemplatePreview({ streamsDir, templateId, name, cacheKey }: { streamsDi
   // Reset error state when cacheKey changes (template was re-saved)
   useEffect(() => { setImgError(false) }, [cacheKey])
   return (
-    <div className="aspect-video bg-navy-900 flex items-center justify-center overflow-hidden">
+    <div className="aspect-video bg-well flex items-center justify-center overflow-hidden">
       {!imgError ? (
         <SmoothThumb
           key={src}
@@ -1939,12 +1939,12 @@ function PreviewGallery({ snapshot, title, channelName, overlay, setOverlay, wat
   const segCls = (on: boolean) =>
     `px-2 py-1 text-xs whitespace-nowrap transition-colors ${on ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'}`
   const chipCls = (on: boolean) =>
-    `px-2 py-1 rounded-lg text-xs border transition-colors ${on ? 'bg-accent-600/25 text-accent-200 border-accent-300/40' : 'bg-navy-900 text-gray-400 border-white/10 hover:text-gray-200 hover:bg-white/5'}`
+    `px-2 py-1 rounded-lg text-xs border transition-colors ${on ? 'bg-accent-600/25 text-accent-200 border-accent-300/40' : 'bg-field text-gray-400 border-white/10 hover:text-gray-200 hover:bg-white/5'}`
   return (
     <div className="absolute inset-0 z-20 flex flex-col">
       {/* Control bar — app chrome */}
-      <div className="flex items-center gap-2 px-4 py-2 bg-navy-800 border-b border-white/5 shrink-0">
-        <div className="flex bg-navy-900 border border-white/10 rounded-lg overflow-hidden">
+      <div className="flex items-center gap-2 px-4 py-2 bg-sidebar border-b border-white/5 shrink-0">
+        <div className="flex bg-field border border-white/10 rounded-lg overflow-hidden">
           <Tooltip content="No corner badge"><button className={segCls(overlay === 'none')} onClick={() => setOverlay('none')}>—</button></Tooltip>
           <Tooltip content="Duration badge — regular uploads"><button className={segCls(overlay === 'duration')} onClick={() => setOverlay('duration')}>12:34</button></Tooltip>
           <Tooltip content="LIVE badge — active live streams"><button className={segCls(overlay === 'live')} onClick={() => setOverlay('live')}>LIVE</button></Tooltip>
@@ -2250,7 +2250,7 @@ function Overview({ streamsDir, templates, recents, onNewBlank, onOpenTemplate, 
             {templates.map(t => (
               <div
                 key={t.id}
-                className="group relative bg-navy-800 border border-white/10 rounded-lg overflow-hidden cursor-pointer hover:border-accent-500/50 transition-colors"
+                className="group relative bg-card border border-white/10 rounded-lg overflow-hidden cursor-pointer hover:border-accent-500/50 transition-colors"
                 onClick={() => onOpenTemplate(t)}
               >
                 <TemplatePreview streamsDir={streamsDir} templateId={t.id} name={t.name} cacheKey={t.updatedAt} />
@@ -2697,7 +2697,7 @@ function ColorAlphaField({ value, fallback, onChange, showHex = false, stopPos, 
       {/* Unified input: swatch | hex | opacity share ONE frame (single
           border/background, thin internal dividers) so the row reads as a
           single control instead of three boxes. */}
-      <div className="flex items-stretch flex-1 min-w-0 h-6 bg-navy-900 border border-white/10 rounded-lg overflow-visible focus-within:border-accent-500/50 transition-colors">
+      <div className="flex items-stretch flex-1 min-w-0 h-6 bg-field border border-white/10 rounded-lg overflow-visible focus-within:border-accent-500/50 transition-colors">
         {/* Checker sits BEHIND the swatch (opaque wrapper + alpha-faded
             input on top), so a transparent color reveals the pattern
             rather than the panel background. */}
@@ -3210,7 +3210,7 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
               </button>
             </Tooltip>
           )}
-          <div className="flex bg-navy-900 border border-white/10 rounded-md overflow-hidden">
+          <div className="flex bg-field border border-white/10 rounded-md overflow-hidden">
           <Tooltip content={`Flat color ${F.label.toLowerCase()}`}>
             <button
               type="button"
@@ -3277,7 +3277,7 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
               card's width at 10 px (Linear and Radial truncated with the
               swatch button at 24 px bordered and a 6 px gap, 2026-09-29). */}
           <div className="flex items-center gap-1 my-1">
-          <div className="flex-1 min-w-0 flex bg-navy-900 border border-white/10 rounded-md overflow-hidden" role="radiogroup" aria-label={`${F.label} gradient kind`}>
+          <div className="flex-1 min-w-0 flex bg-field border border-white/10 rounded-md overflow-hidden" role="radiogroup" aria-label={`${F.label} gradient kind`}>
             {([
               ['linear', 'Linear', 'Runs along a line at the angle below'],
               ['radial', 'Radial', 'Spreads from the center out to the radius'],
@@ -3523,7 +3523,7 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
                 e.preventDefault()
                 addStopSmart(color)
               }}
-              className={`flex-1 flex items-center justify-center gap-1 py-1 rounded-md bg-navy-900 border text-[10px] transition-colors ${
+              className={`flex-1 flex items-center justify-center gap-1 py-1 rounded-md bg-field border text-[10px] transition-colors ${
                 addStopDragHover ? 'border-accent-300/60 text-gray-200 bg-white/5' : 'border-white/10 text-gray-400 hover:text-gray-200 hover:bg-white/5'
               }`}
             >
@@ -3604,7 +3604,7 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
                     update(paintPatch({ style: nextStyle }))
                     recordGradient({ style: nextStyle })
                   }}
-                  className="select-themed flex-1 min-w-0 bg-navy-900 border border-white/10 rounded-lg pl-2 pr-7 py-1 text-xs text-gray-200"
+                  className="select-themed flex-1 min-w-0 bg-field border border-white/10 rounded-lg pl-2 pr-7 py-1 text-xs text-gray-200"
                 >
                   <option value="smooth">Smooth</option>
                   <option value="hard">Hard</option>
@@ -3615,7 +3615,7 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
               {/* div, not label — a label would forward caption clicks to
                   the first button. */}
               <span className="text-[10px] text-gray-400">Blend</span>
-              <div className={`flex bg-navy-900 border border-white/10 rounded-lg overflow-hidden ${gStyle === 'hard' ? 'opacity-40' : ''}`}>
+              <div className={`flex bg-field border border-white/10 rounded-lg overflow-hidden ${gStyle === 'hard' ? 'opacity-40' : ''}`}>
                 {/* triggerClassName carries flex-1: the Tooltip wrapper is
                     the actual flex item, so flex-1 on the buttons alone
                     left the pair unevenly sized. Hard style disables the
@@ -3740,7 +3740,7 @@ function ValueBar({
     if (next !== value) onChange(next)
   }
   return (
-    <div className={`flex items-stretch h-6 bg-navy-900 border border-white/10 rounded-lg overflow-hidden focus-within:border-accent-500/50 transition-colors ${disabled ? 'opacity-50 pointer-events-none' : ''}`}>
+    <div className={`flex items-stretch h-6 bg-field border border-white/10 rounded-lg overflow-hidden focus-within:border-accent-500/50 transition-colors ${disabled ? 'opacity-50 pointer-events-none' : ''}`}>
       <Tooltip content={defaultValue !== undefined ? `${label}: drag to set, double-click to reset` : `${label}: drag to set`} triggerClassName="flex-1 min-w-0 flex">
         <div
           ref={barRef}
@@ -3845,7 +3845,7 @@ function LabeledField({ label, ariaLabel, value, onChange, step = 1, snapToStep 
     if (next !== value) onChange(next)
   }
   return (
-    <div ref={frameRef} className={`flex items-stretch h-6 min-w-0 bg-navy-900 border border-white/10 rounded-lg overflow-hidden focus-within:border-accent-500/50 transition-colors ${disabled ? 'opacity-50 pointer-events-none' : ''}`}>
+    <div ref={frameRef} className={`flex items-stretch h-6 min-w-0 bg-field border border-white/10 rounded-lg overflow-hidden focus-within:border-accent-500/50 transition-colors ${disabled ? 'opacity-50 pointer-events-none' : ''}`}>
       <span
         className="w-6 shrink-0 flex items-center justify-center text-[10px] text-gray-300 border-r border-white/10 select-none cursor-ew-resize hover:bg-white/5 transition-colors"
         aria-hidden
@@ -3969,7 +3969,7 @@ function PanelCard({ id, title, control, summary, mutedReason, headerTooltip, op
   // A filled slab: the border-only variant was tried during the THU-33
   // review and the fill kept.
   return (
-    <section data-card={id} className={`rounded-lg border border-white/10 bg-navy-900/40 ${mutedReason ? 'opacity-60' : ''}`}>
+    <section data-card={id} className={`rounded-lg border border-white/10 bg-well/40 ${mutedReason ? 'opacity-60' : ''}`}>
       <div className="flex items-center gap-1 pl-1.5 pr-2 h-7">
         <button
           type="button"
@@ -4023,7 +4023,7 @@ function PaintModeToggle({ layer, update, paint, fallback }: {
   const segCls = (on: boolean) =>
     `px-1.5 py-0.5 text-[10px] transition-colors ${on ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'}`
   return (
-    <div className="flex bg-navy-900 border border-white/10 rounded-md overflow-hidden">
+    <div className="flex bg-field border border-white/10 rounded-md overflow-hidden">
       <Tooltip content={`Flat color ${F.label.toLowerCase()}`}>
         <button
           type="button"
@@ -4641,7 +4641,7 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
               ]
               return (
                 <>
-                  <div className="flex bg-navy-900 border border-white/10 rounded-md overflow-hidden">
+                  <div className="flex bg-field border border-white/10 rounded-md overflow-hidden">
                     {heads.map(([value, label, tip]) => (
                       <Tooltip key={value} content={tip} triggerClassName="flex flex-1">
                         <button
@@ -4758,7 +4758,7 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
                   <select
                     value={fam}
                     onChange={e => applyFontFamily(e.target.value)}
-                    className={`select-themed bg-navy-900 border rounded-lg pl-2 pr-7 py-1 text-xs w-full ${famMissing ? 'border-amber-500/60 text-amber-300' : 'border-white/10 text-gray-200'}`}
+                    className={`select-themed bg-field border rounded-lg pl-2 pr-7 py-1 text-xs w-full ${famMissing ? 'border-amber-500/60 text-amber-300' : 'border-white/10 text-gray-200'}`}
                     style={{ fontFamily: fam }}
                   >
                     {/* Keep the missing family selectable/displayed instead of
@@ -4812,7 +4812,7 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
                     <select
                       value={matched.css}
                       onChange={e => update({ fontStyle: e.target.value })}
-                      className="select-themed bg-navy-900 border border-white/10 rounded-lg pl-2 pr-7 py-1 text-xs text-gray-200"
+                      className="select-themed bg-field border border-white/10 rounded-lg pl-2 pr-7 py-1 text-xs text-gray-200"
                     >
                       {variants.map(v => (
                         <option key={v.name} value={v.css}>{v.name}</option>
@@ -4824,7 +4824,7 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
                   <select
                     value={layer.fontStyle ?? 'normal'}
                     onChange={e => update({ fontStyle: e.target.value })}
-                    className="select-themed bg-navy-900 border border-white/10 rounded-lg pl-2 pr-7 py-1 text-xs text-gray-200"
+                    className="select-themed bg-field border border-white/10 rounded-lg pl-2 pr-7 py-1 text-xs text-gray-200"
                   >
                     <option value="normal">Normal</option>
                     <option value="bold">Bold</option>
@@ -4839,7 +4839,7 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
               <select
                 value={layer.align ?? 'left'}
                 onChange={e => update({ align: e.target.value as 'left' | 'center' | 'right' })}
-                className="select-themed bg-navy-900 border border-white/10 rounded-lg pl-2 pr-7 py-1 text-xs text-gray-200"
+                className="select-themed bg-field border border-white/10 rounded-lg pl-2 pr-7 py-1 text-xs text-gray-200"
               >
                 <option value="left">Left</option>
                 <option value="center">Center</option>
@@ -4857,7 +4857,7 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
               clicks on the caption to the first button. */}
           <div className="flex flex-col gap-0.5">
             <span className={labelCls}>Case</span>
-            <div className="flex bg-navy-900 border border-white/10 rounded-lg overflow-hidden">
+            <div className="flex bg-field border border-white/10 rounded-lg overflow-hidden">
               {TEXT_TRANSFORM_OPTIONS.map(opt => {
                 const selected = (layer.textTransform ?? 'none') === opt.value
                 return (
@@ -8371,7 +8371,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div className="flex flex-col h-full bg-navy-900">
+    <div className="flex flex-col h-full bg-page">
       {/* Background re-render service — runs regardless of mode (this page
           is always mounted). Renders on its OWN hidden stage, so an open
           editing session is never disturbed. */}
@@ -8444,7 +8444,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
       ) : (
         <>
           {/* Top bar */}
-          <div className="flex items-center gap-2 px-3 py-2 border-b border-white/5 shrink-0 bg-navy-800">
+          <div className="flex items-center gap-2 px-3 py-2 border-b border-white/5 shrink-0 bg-sidebar">
             <div className="flex-1 flex items-center gap-2 min-w-0">
               {/* Stream and episode navigation (THU-19). First in the row,
                   so the buttons stay put while the title beside them changes
@@ -8525,7 +8525,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                     </button>
                   </Tooltip>
                   {variantPickerOpen && (
-                    <div className="absolute top-full left-0 mt-1.5 z-30 min-w-[200px] bg-navy-700 border border-white/10 rounded-lg shadow-xl py-1">
+                    <div className="absolute top-full left-0 mt-1.5 z-30 min-w-[200px] bg-panel border border-white/10 rounded-lg shadow-xl py-1">
                       {variants.map((ord, i) => {
                         const isCurrent = ord === currentVariant
                         const suffix = ord <= 1 ? '' : `-${ord}`
@@ -8545,7 +8545,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                             <img
                               src={src}
                               alt=""
-                              className="w-12 h-7 object-cover rounded bg-navy-900 border border-white/5 shrink-0"
+                              className="w-12 h-7 object-cover rounded bg-well border border-white/5 shrink-0"
                               onError={(e) => { (e.currentTarget as HTMLImageElement).style.visibility = 'hidden' }}
                             />
                             <span>Thumbnail {i + 1}</span>
@@ -8627,7 +8627,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                       if (e.key === 'Escape') setSaveTemplateOpen(false)
                     }}
                     placeholder="Template name…"
-                    className="h-6 px-2 rounded-lg bg-navy-900 border border-accent-500/50 text-xs text-gray-200 placeholder-gray-600 outline-none focus:border-accent-400 w-36"
+                    className="h-6 px-2 rounded-lg bg-field border border-accent-500/50 text-xs text-gray-200 placeholder-gray-600 outline-none focus:border-accent-400 w-36"
                   />
                   <button
                     onClick={commitSaveTemplate}
@@ -8774,7 +8774,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               tab (THU-30), which hangs off the panel over the canvas. */}
           <div ref={editorBodyRef} className="relative flex flex-1 overflow-hidden min-h-0">
             {/* Left tool panel */}
-            <div className="w-12 flex flex-col items-center gap-1 py-2 border-r border-white/5 bg-navy-800 shrink-0">
+            <div className="w-12 flex flex-col items-center gap-1 py-2 border-r border-white/5 bg-sidebar shrink-0">
               <Tooltip content="Add image" side="right">
                 <button
                   onClick={addImageLayer}
@@ -9397,7 +9397,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   corners are rounded; the panel side stays flush. */}
               {layerTabPos && layerTabPos.spineHeight > 0 && (
                 <div
-                  className="absolute z-20 w-1 bg-navy-800 pointer-events-none overflow-hidden"
+                  className="absolute z-20 w-1 bg-sidebar pointer-events-none overflow-hidden"
                   style={{ top: layerTabPos.spineTop, height: layerTabPos.spineHeight, right: layerTabPos.right, borderRadius: `${layerTabPos.spineRadiusTop}px 0 0 ${layerTabPos.spineRadiusBottom}px` }}
                 >
                   <div className="absolute inset-0 bg-accent-600/15" />
@@ -9415,7 +9415,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               ] as const).map(([edge, f]) => f <= 0 ? null : (
                 <div
                   key={edge}
-                  className="absolute z-20 bg-navy-800 pointer-events-none"
+                  className="absolute z-20 bg-sidebar pointer-events-none"
                   style={{
                     right: layerTabPos.right + 4,
                     width: f,
@@ -9454,7 +9454,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               return createPortal(
                 <>
                   <div className="fixed inset-0 z-[60]" onClick={close} />
-                  <div style={style} className="w-60 bg-navy-700 border border-white/10 rounded-lg shadow-xl py-1">
+                  <div style={style} className="w-60 bg-panel border border-white/10 rounded-lg shadow-xl py-1">
                     {shapes.length > 0 && (
                       <>
                         <div className="px-3 pt-1 pb-0.5 text-[10px] uppercase tracking-wider text-gray-400">Use a shape in this group</div>
@@ -9492,7 +9492,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
             })()}
 
             {/* Right panel: Layers + Assets + Properties */}
-            <div ref={rightPanelRef} className="w-64 flex flex-col border-l border-white/5 bg-navy-800 shrink-0 overflow-hidden">
+            <div ref={rightPanelRef} className="w-64 flex flex-col border-l border-white/5 bg-sidebar shrink-0 overflow-hidden">
               {/* Layers — collapsible like every sidebar panel (UI-polish
                   batch). The Edit/Preview toggle stays visible while
                   collapsed: it switches the whole editor's mode, not panel
@@ -9522,7 +9522,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                         canvas viewport for YouTube-surface mockups; the
                         sidebar stays live so properties can be tweaked while
                         watching the mockups update. */}
-                    <div className="flex bg-navy-900 border border-white/10 rounded-md overflow-hidden">
+                    <div className="flex bg-field border border-white/10 rounded-md overflow-hidden">
                       <Tooltip content="Edit the canvas">
                         <button
                           className={`px-1.5 py-0.5 text-[10px] transition-colors ${!previewMode ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'}`}
@@ -9735,7 +9735,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                                   if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() }
                                   else if (e.key === 'Escape') { e.preventDefault(); setRenamingLayerId(null) }
                                 }}
-                                className="flex-1 min-w-0 bg-navy-900 border border-accent-500/60 rounded px-1.5 py-0 text-xs text-gray-200 focus:outline-none"
+                                className="flex-1 min-w-0 bg-field border border-accent-500/60 rounded px-1.5 py-0 text-xs text-gray-200 focus:outline-none"
                               />
                             ) : (
                               <span
@@ -9933,7 +9933,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                       <button
                         type="button"
                         onClick={() => setPaletteEditMode(m => !m)}
-                        className={`p-1 rounded-md border flex items-center justify-center transition-colors ${paletteEditMode ? 'bg-amber-500/20 border-amber-400/50 text-amber-300' : 'bg-navy-900 border-white/10 text-gray-400 hover:text-gray-200 hover:border-white/25 hover:bg-white/5'}`}
+                        className={`p-1 rounded-md border flex items-center justify-center transition-colors ${paletteEditMode ? 'bg-amber-500/20 border-amber-400/50 text-amber-300' : 'bg-field border-white/10 text-gray-400 hover:text-gray-200 hover:border-white/25 hover:bg-white/5'}`}
                       >
                         <Pencil size={13} />
                       </button>
@@ -9942,7 +9942,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                       <button
                         type="button"
                         onClick={() => paletteAddInputRef.current?.click()}
-                        className="p-1 rounded-md border bg-navy-900 border-white/10 flex items-center justify-center text-gray-400 hover:text-gray-200 hover:border-white/25 hover:bg-white/5 transition-colors"
+                        className="p-1 rounded-md border bg-field border-white/10 flex items-center justify-center text-gray-400 hover:text-gray-200 hover:border-white/25 hover:bg-white/5 transition-colors"
                       >
                         <Plus size={13} />
                       </button>
@@ -10371,7 +10371,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                       // p-0.5 box, so matching the old padding read cramped —
                       // the chrome needs a hair more air than the bare icon
                       // did for the glyph to stay parseable.
-                      className={`p-1 rounded-md border flex items-center justify-center transition-colors ${assetOptionsOpen ? 'bg-white/10 border-white/25 text-gray-200' : 'bg-navy-900 border-white/10 text-gray-400 hover:text-gray-200 hover:border-white/25 hover:bg-white/5'}`}
+                      className={`p-1 rounded-md border flex items-center justify-center transition-colors ${assetOptionsOpen ? 'bg-white/10 border-white/25 text-gray-200' : 'bg-field border-white/10 text-gray-400 hover:text-gray-200 hover:border-white/25 hover:bg-white/5'}`}
                     >
                       <Sliders size={13} />
                     </button>
@@ -10513,7 +10513,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                             )
                             return (
                               <Tooltip key={p} content={tooltipContent} side="left">
-                                <div className="group relative aspect-square bg-navy-900 border border-white/5 hover:border-accent-500/60 rounded overflow-hidden flex items-center justify-center transition-colors">
+                                <div className="group relative aspect-square bg-well border border-white/5 hover:border-accent-500/60 rounded overflow-hidden flex items-center justify-center transition-colors">
                                   <img
                                     src={`file://${p}`}
                                     alt=""
@@ -10811,7 +10811,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   && currentStream
                   && layers.length > 0 && (
                   <div
-                    className={`group bg-navy-900 border rounded-lg overflow-hidden cursor-pointer transition-colors ${
+                    className={`group bg-well border rounded-lg overflow-hidden cursor-pointer transition-colors ${
                       pickerChoice === 'duplicate' ? 'border-accent-400 ring-1 ring-accent-400/60' : 'border-accent-500/50 hover:border-accent-400'
                     }`}
                     onClick={() => setPickerChoice('duplicate')}
@@ -10835,7 +10835,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                 {templates.map(t => (
                   <div
                     key={t.id}
-                    className={`group bg-navy-900 border rounded-lg overflow-hidden cursor-pointer transition-colors ${
+                    className={`group bg-well border rounded-lg overflow-hidden cursor-pointer transition-colors ${
                       pickerChoice === t.id ? 'border-accent-400 ring-1 ring-accent-400/60' : 'border-white/10 hover:border-accent-500/60'
                     }`}
                     onClick={() => setPickerChoice(t.id)}
@@ -10850,7 +10850,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                     the editor canvas's checkerboard (colors/tile match
                     makeCheckerPattern) so it reads as "empty canvas". */}
                 <div
-                  className={`group bg-navy-900 border rounded-lg overflow-hidden cursor-pointer transition-colors ${
+                  className={`group bg-well border rounded-lg overflow-hidden cursor-pointer transition-colors ${
                     pickerChoice === 'blank' ? 'border-accent-400 ring-1 ring-accent-400/60' : 'border-white/10 hover:border-accent-500/60'
                   }`}
                   onClick={() => setPickerChoice('blank')}

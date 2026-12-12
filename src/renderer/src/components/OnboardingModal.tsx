@@ -126,7 +126,7 @@ function StepSetup({ streamsDir, detection, scanning, onPickDir }: StepSetupProp
 
       <div className="flex gap-2">
         <input
-          className="flex-1 bg-navy-900 border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+          className="flex-1 bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
           value={streamsDir}
           readOnly
           placeholder="Select your streams folder…"
@@ -307,7 +307,7 @@ function StepAutoRule({ streamsDir, recordingsDir, pattern, onRecordingsDirChang
           <label className="text-sm font-medium text-gray-300">Recordings folder <span className="text-gray-400 font-normal">(where your streaming software saves files)</span></label>
           <div className="flex gap-2">
             <input
-              className="flex-1 bg-navy-900 border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+              className="flex-1 bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
               value={recordingsDir}
               readOnly
               placeholder="Select your recordings folder…"
@@ -331,7 +331,7 @@ function StepAutoRule({ streamsDir, recordingsDir, pattern, onRecordingsDirChang
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-gray-300">Destination <span className="text-gray-400 font-normal">(your streams folder)</span></label>
           <input
-            className="flex-1 bg-navy-900/50 border border-white/10 text-gray-400 text-sm rounded-lg px-3 py-2 cursor-not-allowed"
+            className="flex-1 bg-field/50 border border-white/10 text-gray-400 text-sm rounded-lg px-3 py-2 cursor-not-allowed"
             value={streamsDir}
             readOnly
           />
@@ -358,7 +358,7 @@ function StepAutoRule({ streamsDir, recordingsDir, pattern, onRecordingsDirChang
             </Tooltip>
           </div>
           <input
-            className="w-48 bg-navy-900 border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+            className="w-48 bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
             value={pattern}
             onChange={e => onPatternChange(e.target.value)}
             placeholder="e.g. *.mkv"

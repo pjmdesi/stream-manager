@@ -4,7 +4,7 @@ import { Youtube } from './ui/BrandIcons'
 
 function FeatureCard({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-1.5 p-3 rounded-lg bg-navy-800/60 border border-white/5">
+    <div className="flex flex-col gap-1.5 p-3 rounded-lg bg-card/60 border border-white/5">
       <div className="flex items-center gap-1.5 text-gray-200">
         <span className="text-accent-400">{icon}</span>
         <span className="text-xs font-semibold">{title}</span>

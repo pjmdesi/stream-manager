@@ -106,9 +106,9 @@ export function RecentRow({ thumbSrc, thumbIsLocal, thumbFallback, title, subtit
   useEffect(() => { setErr(false) }, [thumbSrc])
   const showImage = !!thumbSrc && thumbIsLocal !== false && !err
   return (
-    <div className="group flex items-center gap-3 pr-1 rounded-lg bg-navy-800 border border-white/5 hover:border-white/15 hover:bg-white/5 transition-colors overflow-hidden">
+    <div className="group flex items-center gap-3 pr-1 rounded-lg bg-card border border-white/5 hover:border-white/15 hover:bg-white/5 transition-colors overflow-hidden">
       <button onClick={onOpen} className="flex items-center gap-3 flex-1 min-w-0 text-left">
-        <div className="w-20 shrink-0 self-stretch bg-navy-900 rounded-l-lg overflow-hidden flex items-center justify-center">
+        <div className="w-20 shrink-0 self-stretch bg-well rounded-l-lg overflow-hidden flex items-center justify-center">
           {showImage
             ? <SmoothThumb src={thumbSrc} className="w-full h-full" onError={() => setErr(true)} />
             : thumbFallback}

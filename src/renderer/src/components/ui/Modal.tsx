@@ -173,7 +173,7 @@ export const Modal: React.FC<ModalProps> = ({
   }
 
   const panel = (
-    <div className={`relative w-full ${widthClasses[width]} bg-navy-700 border border-white/10 rounded-xl shadow-2xl shadow-black/50 flex flex-col max-h-[90vh]`}>
+    <div className={`relative w-full ${widthClasses[width]} bg-panel border border-white/10 rounded-xl shadow-2xl shadow-black/50 flex flex-col max-h-[90vh]`}>
       <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 shrink-0">
         <h2 className="text-lg font-semibold text-white">{title}</h2>
         <div className="flex items-center gap-2">

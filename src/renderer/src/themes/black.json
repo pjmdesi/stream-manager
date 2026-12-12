@@ -1,6 +1,15 @@
 {
   "id": "black",
   "name": "Pure Black",
+  "surfaces": {
+    "page": "#000000",
+    "sidebar": "#000000",
+    "panel": "#000000",
+    "card": "#0c0d10",
+    "field": "#101216",
+    "well": "#08090b",
+    "tray": "#0c0d10"
+  },
   "colors": {
     "navy": {
       "500": "#23272f",

@@ -164,9 +164,9 @@ export function StreamRelayWidget({
         <div className="fixed inset-0 z-[60]" onClick={() => setPickerOpen(false)} />
         <div
           style={positionStyle}
-          className="bg-navy-700 border border-white/10 rounded-lg shadow-xl w-72 overflow-y-auto"
+          className="bg-panel border border-white/10 rounded-lg shadow-xl w-72 overflow-y-auto"
         >
-          <div className="sticky top-0 z-10 bg-navy-700 px-3 py-2 border-b border-white/5 flex items-center gap-2">
+          <div className="sticky top-0 z-10 bg-panel px-3 py-2 border-b border-white/5 flex items-center gap-2">
             <span className="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Pick a broadcast</span>
             <Tooltip content="Refresh from YouTube" side="bottom">
               <button
@@ -240,7 +240,7 @@ export function StreamRelayWidget({
     : 'text-gray-400'
 
   return (
-    <div className="border-y border-white/5 bg-navy-900 whitespace-nowrap">
+    <div className="border-y border-white/5 bg-well whitespace-nowrap">
       {/* Title row — navigates to Integrations on click. Swaps between the
           expanded form (title + status stacked) and the collapsed
           nav-item form at the choreography's settle point. */}

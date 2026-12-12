@@ -4,6 +4,18 @@
   "base": {
     "text": "#e2e8f0"
   },
+  "surfaces": {
+    "page": "#0a0f1a",
+    "sidebar": "#131825",
+    "panel": "#1c2333",
+    "card": "#131825",
+    "field": "#0a0f1a",
+    "well": "#0a0f1a",
+    "tray": {
+      "color": "#000000",
+      "alpha": 0.2
+    }
+  },
   "colors": {
     "navy": {
       "500": "#34425a",

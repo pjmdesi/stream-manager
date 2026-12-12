@@ -4139,7 +4139,7 @@ export function StreamsPage({
                   onFocus={() => setSearchFocused(true)}
                   onBlur={() => setSearchFocused(false)}
                   placeholder="Search title, topics, notes…  /"
-                  className="w-full bg-navy-900 border border-white/10 text-gray-200 text-xs rounded-lg pl-3 pr-8 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40"
+                  className="w-full bg-field border border-white/10 text-gray-200 text-xs rounded-lg pl-3 pr-8 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40"
                 />
                 {searchQuery && (
                   <button
@@ -4157,7 +4157,7 @@ export function StreamsPage({
             <select
               value={sortMode}
               onChange={e => setSortMode(e.target.value as typeof sortMode)}
-              className="select-themed bg-navy-900 border border-white/10 text-gray-200 text-xs rounded-lg pl-2 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40"
+              className="select-themed bg-field border border-white/10 text-gray-200 text-xs rounded-lg pl-2 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40"
             >
               <option value="date-desc">Newest first</option>
               <option value="date-asc">Oldest first</option>
@@ -4220,7 +4220,7 @@ export function StreamsPage({
             )
           ) : (
             <table className="w-full text-sm border-collapse table-fixed">
-              <thead className="sticky top-0 bg-navy-800/80 backdrop-blur-sm z-10 border-b border-white/50">
+              <thead className="sticky top-0 bg-sidebar/80 backdrop-blur-sm z-10 border-b border-white/50">
                 <tr className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
                   {selectMode && <th className="pl-3 py-2 w-[36px]" />}
                   <th className="p-0" style={{ width: thumbWidth }}>Thumbnail</th>
@@ -4252,7 +4252,7 @@ export function StreamsPage({
                           {openFilter === 'type' && (
                             <>
                               <div className="fixed inset-0 z-20" onClick={() => setOpenFilter(null)} />
-                              <div className="absolute top-full left-0 mt-1 z-30 bg-navy-700 border border-white/10 rounded-lg shadow-xl overflow-hidden min-w-[160px] overflow-y-auto" style={{ maxHeight: typeFilterMaxHeight }}>
+                              <div className="absolute top-full left-0 mt-1 z-30 bg-panel border border-white/10 rounded-lg shadow-xl overflow-hidden min-w-[160px] overflow-y-auto" style={{ maxHeight: typeFilterMaxHeight }}>
                                 {allStreamTypes.length === 0 ? (
                                   <p className="px-3 py-2 text-xs text-gray-400">No types tagged yet</p>
                                 ) : (
@@ -4311,7 +4311,7 @@ export function StreamsPage({
                           {openFilter === 'games' && (
                             <>
                               <div className="fixed inset-0 z-20" onClick={() => setOpenFilter(null)} />
-                              <div className="absolute top-full left-0 mt-1 z-30 bg-navy-700 border border-white/10 rounded-lg shadow-xl overflow-hidden min-w-[160px] overflow-y-auto" style={{ maxHeight: gameFilterMaxHeight }}>
+                              <div className="absolute top-full left-0 mt-1 z-30 bg-panel border border-white/10 rounded-lg shadow-xl overflow-hidden min-w-[160px] overflow-y-auto" style={{ maxHeight: gameFilterMaxHeight }}>
                                 {allGames.length === 0 ? (
                                   <p className="px-3 py-2 text-xs text-gray-400">No games tagged yet</p>
                                 ) : (
@@ -4322,7 +4322,7 @@ export function StreamsPage({
                                       onChange={e => setGameFilterSearch(e.target.value)}
                                       onKeyDown={e => { if (e.key === 'Escape') setOpenFilter(null) }}
                                       placeholder="Filter topics…"
-                                      className="w-full bg-navy-900 border-b border-white/10 text-gray-200 text-xs px-3 py-2 focus:outline-none placeholder-gray-500 sticky top-0 font-normal"
+                                      className="w-full bg-field border-b border-white/10 text-gray-200 text-xs px-3 py-2 focus:outline-none placeholder-gray-500 sticky top-0 font-normal"
                                     />
                                     <button
                                       onClick={() => { setFilterGames(new Set()); setOpenFilter(null) }}
@@ -4474,7 +4474,7 @@ export function StreamsPage({
           stay at their final widths so they don't reflow during the
           slide. */}
       <aside
-        className="absolute top-0 right-0 bottom-0 z-30 overflow-hidden bg-navy-800 pe-2 transition-[width] ease-linear"
+        className="absolute top-0 right-0 bottom-0 z-30 overflow-hidden bg-sidebar pe-2 transition-[width] ease-linear"
         style={{ width: currentSidebarWidthCss, transitionDuration: `${animDurationMs}ms` }}
       >
         {/* Always-on left border. Sits above the detail layer (which has
@@ -4584,7 +4584,7 @@ export function StreamsPage({
             user sees the content fade out instead of pop. */}
         {renderedFolder && (
           <div
-            className={`opacity-mount-from-0 absolute top-0 left-0 bottom-0 bg-navy-800 transition-opacity ease-linear ${selectedStreamKey ? '' : 'opacity-0'}`}
+            className={`opacity-mount-from-0 absolute top-0 left-0 bottom-0 bg-sidebar transition-opacity ease-linear ${selectedStreamKey ? '' : 'opacity-0'}`}
             style={{
               width: selectedSidebarWidthCss,
               // `opacity` is intentionally NOT set inline — inline styles
@@ -5250,7 +5250,7 @@ export function StreamsPage({
               {pendingArchiveDecision.taggedFiles.length === 1 ? 's' : 've'}
               {' '}an "Archived Stream" tag in their container metadata, meaning they were encoded by a previous archive run. Re-encoding will lose quality without benefit.
             </p>
-            <div className="border border-white/10 rounded-lg overflow-hidden bg-navy-900/40">
+            <div className="border border-white/10 rounded-lg overflow-hidden bg-well/40">
               <div className="px-3 py-2 border-b border-white/10 text-[10px] uppercase tracking-wide text-gray-400">
                 Already archived
               </div>
@@ -6493,7 +6493,7 @@ function SidebarMonthCalendar({
             {/* First day of week — two-button segmented control */}
             <div className="flex flex-col gap-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-gray-400">First day of week</span>
-              <div className="flex bg-navy-800 border border-white/5 rounded overflow-hidden">
+              <div className="flex bg-card border border-white/5 rounded overflow-hidden">
                 {(['sunday', 'monday'] as const).map(opt => {
                   const selected = (config.calendarFirstDayOfWeek || 'sunday') === opt
                   return (
@@ -8139,7 +8139,7 @@ function SidebarDetail({
                     <span className={`${activeTitleMergeKeys.has('season') ? MERGE_FIELD_CHIP_CLASS : MERGE_FIELD_CHIP_GHOST} normal-case tracking-normal`}>season</span>
                     <span className={`${activeTitleMergeKeys.has('episode') ? MERGE_FIELD_CHIP_CLASS : MERGE_FIELD_CHIP_GHOST} normal-case tracking-normal`}>episode</span>
                   </span>
-                  <div className="flex items-stretch w-fit bg-navy-900/70 border border-white/10 rounded-lg overflow-hidden">
+                  <div className="flex items-stretch w-fit bg-field/70 border border-white/10 rounded-lg overflow-hidden">
                     {/* Shared TogglePill (unified 2026-08-30 — the
                         hand-rolled twin and the Twitch pills could drift).
                         Also clears the auto-detect pending flag — a manual
@@ -8347,7 +8347,7 @@ function SidebarDetail({
                 <div className="w-full flex flex-col">
                   <div
                     ref={descPreviewRef}
-                    className="relative z-10 w-full bg-navy-900/70 border border-white/10 rounded-lg rounded-tr-none px-2 py-1 text-xs text-gray-200 leading-relaxed whitespace-pre-wrap overflow-y-auto"
+                    className="relative z-10 w-full bg-field/70 border border-white/10 rounded-lg rounded-tr-none px-2 py-1 text-xs text-gray-200 leading-relaxed whitespace-pre-wrap overflow-y-auto"
                     style={{ minHeight: 96, height: descHeight ?? undefined }}
                   >
                     {(meta?.ytDescription ?? '') || <span className="italic text-gray-500">Description for YouTube upload…</span>}
@@ -8490,7 +8490,7 @@ function SidebarDetail({
                   ref={ytCategorySelectRef}
                   value={meta?.ytCategoryId ?? ''}
                   onChange={e => onUpdateMeta({ ytCategoryId: e.target.value || undefined })}
-                  className="select-themed w-full bg-navy-900 border border-white/10 text-gray-200 text-xs rounded-lg pl-2 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="select-themed w-full bg-field border border-white/10 text-gray-200 text-xs rounded-lg pl-2 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40 disabled:opacity-40 disabled:cursor-not-allowed"
                   disabled={!ytConnected || ytCategories.length === 0}
                 >
                   <option value="">— None —</option>
@@ -8573,7 +8573,7 @@ function SidebarDetail({
                              it left-aligns with the INSERT/PREVIEW lines
                              below, BELOW the box like the YouTube field. */
                           <div className="grid grid-cols-[auto_minmax(0,1fr)]">
-                            <div className={`flex bg-navy-900/70 border border-r-0 rounded-l-lg overflow-hidden ${twitchTitleTplId ? 'border-white/[0.18]' : 'border-white/10'}`}>
+                            <div className={`flex bg-field/70 border border-r-0 rounded-l-lg overflow-hidden ${twitchTitleTplId ? 'border-white/[0.18]' : 'border-white/10'}`}>
                               {pill}
                             </div>
                             <div className="contents [&>p]:col-start-1 [&>p]:col-span-2">
@@ -8597,7 +8597,7 @@ function SidebarDetail({
                              a read-only view of the inherited YouTube title
                              (what the push actually sends). No hint sibling
                              here, so plain flex is safe. */
-                          <div className="flex items-stretch bg-navy-900/70 border border-white/10 rounded-lg overflow-hidden">
+                          <div className="flex items-stretch bg-field/70 border border-white/10 rounded-lg overflow-hidden">
                             {pill}
                             <div className="flex-1 min-w-0 flex items-center">
                               <div className="w-full px-2 py-1 text-xs text-gray-500 truncate cursor-not-allowed select-none">
@@ -8642,7 +8642,7 @@ function SidebarDetail({
                             none, a read-only view of the resolved tag.
                             Override mode swaps in the free-text field,
                             frameless the same way. */}
-                        <div className="flex items-stretch bg-navy-900/70 border border-white/10 rounded-lg overflow-hidden">
+                        <div className="flex items-stretch bg-field/70 border border-white/10 rounded-lg overflow-hidden">
                           <TogglePill
                             segment
                             checked={override}
@@ -8933,7 +8933,7 @@ function SidebarDetail({
                 local meta so the link does not read as missing;
                 selectedBroadcast, which drives the mismatch dots, stays
                 null so nothing pretends to be in sync. */}
-            <div className={`bg-navy-900 border border-white/10 rounded-lg overflow-hidden ${quotaExceeded ? 'opacity-70' : ''}`}>
+            <div className={`bg-well border border-white/10 rounded-lg overflow-hidden ${quotaExceeded ? 'opacity-70' : ''}`}>
               {/* The same row the link modal draws (VideoRow), so the
                   footer shows the thumbnail, date and privacy to confirm
                   the link against. */}
@@ -9013,7 +9013,7 @@ function SidebarDetail({
                 <div className="border-t border-white/5">
                   <div className="flex flex-col gap-1 min-w-0 pt-1.5">
                     <span className="text-[10px] uppercase tracking-wide text-gray-400 flex items-center gap-1.5 px-2">Link by URL or ID</span>
-                    <div className="h-[30px] bg-navy-900/70 border-t border-white/10">
+                    <div className="h-[30px] bg-field/70 border-t border-white/10">
                       <input
                         value={manualUrl}
                         onChange={e => handleManualUrlChange(e.target.value)}
@@ -9438,7 +9438,7 @@ function SidebarDetail({
                      corners of the trio. The two halves share the
                      same color and meet flush — no divider — so they
                      read as one connected pill.
-                  2. Sidebar-bg overlay — `bg-navy-800` inset 1px on
+                  2. Sidebar-bg overlay — `bg-sidebar` inset 1px on
                      the wrapper half only, with corners matching the
                      frame's rounded sides. It hides the frame layer
                      inside the wrapper so the interior reads as the
@@ -9480,7 +9480,7 @@ function SidebarDetail({
                       corners rounded — gives the inner "transparent"
                       area its soft pill shape regardless of which
                       sides of the frame are rounded. */}
-                  <div className="absolute inset-px bg-navy-800 rounded-[7px]" />
+                  <div className="absolute inset-px bg-sidebar rounded-[7px]" />
                   {/* Layer 3: platform buttons. `p-[5px]` (1px more
                       than the previous `p-1`) gives the buttons a
                       touch more breathing room inside the wrapper —
@@ -9551,7 +9551,7 @@ function SidebarDetail({
                     type="button"
                     onClick={handlePushAll}
                     disabled={allDisabled}
-                    className="push-all-btn flex items-center justify-center px-3 py-1.5 rounded-bl-lg rounded-br-lg @[280px]:rounded-bl-none @[280px]:rounded-tr-lg text-xs font-medium bg-accent-800 hover:bg-accent-700 text-white shadow-lg shadow-accent-900/30 transition-colors focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-1 focus:ring-offset-navy-800 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent-800 whitespace-nowrap"
+                    className="push-all-btn flex items-center justify-center px-3 py-1.5 rounded-bl-lg rounded-br-lg @[280px]:rounded-bl-none @[280px]:rounded-tr-lg text-xs font-medium bg-accent-800 hover:bg-accent-700 text-white shadow-lg shadow-accent-900/30 transition-colors focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-1 focus:ring-offset-sidebar disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent-800 whitespace-nowrap"
                   >
                     Push to all
                   </button>
@@ -9894,7 +9894,7 @@ function EditableTextField({
 
   const borderCls = tabActive ? 'border-white/[0.18]' : 'border-white/10'
   const cornerCls = tabAttached ? 'rounded-lg rounded-tr-none' : 'rounded-lg'
-  const sharedCls = `w-full bg-navy-900/70 border ${borderCls} ${cornerCls} px-2 py-1 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-accent-500/50 focus:bg-navy-900 transition-colors ${saving ? 'opacity-60' : ''} ${className ?? ''}`
+  const sharedCls = `w-full bg-field/70 border ${borderCls} ${cornerCls} px-2 py-1 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors ${saving ? 'opacity-60' : ''} ${className ?? ''}`
 
   // Type-cast aliases for the input vs textarea render branches. Both
   // resolve to the same `sg.ref` DOM node — useFieldSuggestion attaches
@@ -10114,7 +10114,7 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
         <div
           ref={dropdownRef}
           style={{ position: 'fixed', top: rect.bottom + 4, right: window.innerWidth - rect.right, zIndex: 9999, minWidth: 160, width: 'max-content', maxWidth: 320 }}
-          className="bg-navy-700 border border-white/10 rounded-lg shadow-xl overflow-hidden max-h-72 overflow-y-auto"
+          className="bg-panel border border-white/10 rounded-lg shadow-xl overflow-hidden max-h-72 overflow-y-auto"
           onMouseDown={e => e.preventDefault()}
         >
           {value && !labelOverride && (
@@ -10247,7 +10247,7 @@ function NumberStepperField({
         disabled={disabled}
         className={frameless
           ? `w-full bg-transparent px-1.5 py-1 text-xs text-gray-200 placeholder-gray-500 text-center focus:outline-none focus:bg-white/5 transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`
-          : `w-full bg-navy-900/70 border border-r-0 border-white/10 rounded-l-lg px-2 py-1 text-xs text-gray-200 placeholder-gray-500 text-center focus:outline-none focus:border-accent-500/50 focus:bg-navy-900 transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`}
+          : `w-full bg-field/70 border border-r-0 border-white/10 rounded-l-lg px-2 py-1 text-xs text-gray-200 placeholder-gray-500 text-center focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`}
       />
       <div className="flex flex-col">
         <Tooltip content="Increment (Shift = ×10)" side="right" triggerClassName="flex-1 flex min-h-0">
@@ -10258,7 +10258,7 @@ function NumberStepperField({
           onClick={e => step(e.shiftKey ? 10 : 1)}
           className={frameless
             ? 'flex-1 flex items-center justify-center w-4 border-l border-white/10 text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'
-            : 'flex-1 flex items-center justify-center w-4 bg-navy-900/70 border border-l-0 border-b-0 border-white/10 rounded-tr-lg text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'}
+            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-b-0 border-white/10 rounded-tr-lg text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'}
           aria-label="Increment"
         >
           <ChevronUp size={10} strokeWidth={2.5} />
@@ -10272,7 +10272,7 @@ function NumberStepperField({
           onClick={e => step(e.shiftKey ? -10 : -1)}
           className={frameless
             ? 'flex-1 flex items-center justify-center w-4 border-l border-t border-white/10 text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'
-            : 'flex-1 flex items-center justify-center w-4 bg-navy-900/70 border border-l-0 border-white/10 rounded-br-lg text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'}
+            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-white/10 rounded-br-lg text-gray-400 hover:text-gray-200 hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'}
           aria-label="Decrement"
         >
           <ChevronDown size={10} strokeWidth={2.5} />
@@ -10434,7 +10434,7 @@ function BroadcastTimePrivacyRow({
         {renderDot('Time', timeMismatch)}
         {renderDot('Privacy', privacyMismatch)}
       </span>
-      <div className={`flex items-stretch max-w-full h-[30px] bg-navy-900/70 overflow-hidden ${
+      <div className={`flex items-stretch max-w-full h-[30px] bg-field/70 overflow-hidden ${
         flush ? 'border-t border-white/10' : 'border border-white/10 rounded-lg'
       }`}>
         {/* The labels need more room beside the date and time than on
@@ -10930,7 +10930,7 @@ function RescheduleModal({
           </p>
 
           {canShowYouTube && linkedBroadcast && (
-            <div className="flex flex-col gap-2 p-3 rounded-lg border border-white/10 bg-navy-900/50">
+            <div className="flex flex-col gap-2 p-3 rounded-lg border border-white/10 bg-well/50">
               <Checkbox
                 checked={pushYoutube}
                 onChange={setPushYoutube}
@@ -10948,14 +10948,14 @@ function RescheduleModal({
                       value={pushTime}
                       onChange={e => setPushTime(e.target.value)}
                       disabled={pushing}
-                      className="bg-navy-900 border border-white/10 text-gray-200 text-xs rounded-lg px-2 pt-[5px] pb-1 focus:outline-none focus:ring-2 focus:ring-red-500/40 disabled:opacity-50 [color-scheme:dark]"
+                      className="bg-field border border-white/10 text-gray-200 text-xs rounded-lg px-2 pt-[5px] pb-1 focus:outline-none focus:ring-2 focus:ring-red-500/40 disabled:opacity-50 [color-scheme:dark]"
                     />
                   </div>
                   <div className="flex items-center gap-1.5">
                     <label className="text-[10px] text-gray-400 shrink-0">Privacy</label>
                     {/* The same three-way radio the footer's Broadcast
                         options use; @container so its labels show here. */}
-                    <div className="@container flex items-stretch h-[30px] bg-navy-900/70 border border-white/10 rounded-lg overflow-hidden">
+                    <div className="@container flex items-stretch h-[30px] bg-field/70 border border-white/10 rounded-lg overflow-hidden">
                       <PrivacySegments value={pushPrivacy} onChange={setPushPrivacy} disabled={pushing} />
                     </div>
                   </div>
@@ -10965,7 +10965,7 @@ function RescheduleModal({
           )}
 
           {canShowTwitch && (
-            <div className="flex flex-col gap-2 p-3 rounded-lg border border-white/10 bg-navy-900/50">
+            <div className="flex flex-col gap-2 p-3 rounded-lg border border-white/10 bg-well/50">
               <Checkbox
                 checked={pushTwitch}
                 onChange={setPushTwitch}

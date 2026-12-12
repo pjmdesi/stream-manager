@@ -33,10 +33,25 @@ const channels = (hex, where) => {
   return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`
 }
 
+// Surfaces: a second set of names, by what a surface is for (the theme file's
+// `surfaces`): page, sidebar, panel, card, field, well, tray. Several of them
+// share a color in Slate, and a theme may set each one on its own, which is
+// how Pure Black makes its sidebars black and its inputs lighter than the
+// page. A surface is one color, optionally with its own opacity
+// (`{ "color": "#000000", "alpha": 0.2 }`); the opacity is a second variable
+// (`--c-tray-a`) that the class multiplies in.
+//
 // A theme file's colors as CSS variables.
 const variablesOf = theme => {
   const vars = {}
   if (theme.base?.text) vars['--c-base-text'] = channels(theme.base.text, `${theme.id} base.text`)
+  for (const [name, value] of Object.entries(theme.surfaces ?? {})) {
+    const color = typeof value === 'string' ? value : value.color
+    const alpha = typeof value === 'string' ? 1 : value.alpha
+    if (typeof alpha !== 'number' || alpha < 0 || alpha > 1) throw new Error(`theme surface ${theme.id} ${name} needs an alpha from 0 to 1`)
+    vars[`--c-${name}`] = channels(color, `${theme.id} surfaces.${name}`)
+    vars[`--c-${name}-a`] = String(alpha)
+  }
   for (const [family, value] of Object.entries(theme.colors ?? {})) {
     if (typeof value === 'string') { vars[`--c-${family}`] = channels(value, `${theme.id} ${family}`); continue }
     for (const [shade, hex] of Object.entries(value)) vars[`--c-${family}-${shade}`] = channels(hex, `${theme.id} ${family}.${shade}`)
@@ -53,6 +68,10 @@ for (const [family, value] of Object.entries(slate.colors)) {
   }
   themedColors[family] = {}
   for (const shade of Object.keys(value)) themedColors[family][shade] = `rgb(var(--c-${family}-${shade}) / <alpha-value>)`
+}
+for (const name of Object.keys(slate.surfaces)) {
+  if (name in themedColors) throw new Error(`surface ${name} has the name of a color family`)
+  themedColors[name] = `rgb(var(--c-${name}) / calc(var(--c-${name}-a) * <alpha-value>))`
 }
 
 // Every other theme may only change colors Slate defines, so a typo in a

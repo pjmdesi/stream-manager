@@ -53,6 +53,8 @@ The app's own tokens (`navy`, `surface`, `accent`) carry 781 of the 4,280 classe
 
 ### Surfaces
 
+Since 2026-12-11 these surfaces have names of their own (`page`, `sidebar`, `panel`, `card`, `field`, `well`, `tray`; see the style guide), and 226 of the 266 `navy` uses carry one. The table is the list as scanned.
+
 | Role | Carried by | Uses |
 |---|---|---|
 | App background | `bg-navy-900` | 129 |

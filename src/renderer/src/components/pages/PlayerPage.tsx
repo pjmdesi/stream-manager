@@ -411,7 +411,7 @@ function TrackColorPicker({
     <div
       ref={pickerRef}
       style={{ position: 'fixed', top: rect.bottom + 6, left: rect.left, zIndex: 10000 }}
-      className="bg-navy-700 border border-white/10 rounded-xl shadow-2xl p-2"
+      className="bg-panel border border-white/10 rounded-xl shadow-2xl p-2"
     >
       <div className="grid grid-cols-4 gap-1.5">
         {TAG_COLORS.map(c => (
@@ -509,7 +509,7 @@ function ModeCloseIcon({ icon }: { icon: React.ReactNode }) {
   return (
     <span className="relative shrink-0 flex">
       {icon}
-      <X size={9} strokeWidth={3.5} className="absolute -bottom-1 -right-1 rounded-full bg-navy-800 text-red-300" />
+      <X size={9} strokeWidth={3.5} className="absolute -bottom-1 -right-1 rounded-full bg-sidebar text-red-300" />
     </span>
   )
 }
@@ -676,7 +676,7 @@ function MarkerEditPopup({
       onClick={e => e.stopPropagation()}
       onDoubleClick={e => e.stopPropagation()}
     >
-      <div className="bg-navy-700 border border-white/10 rounded-lg shadow-2xl p-2 w-[232px] flex flex-col gap-2">
+      <div className="bg-panel border border-white/10 rounded-lg shadow-2xl p-2 w-[232px] flex flex-col gap-2">
         <div className="grid grid-cols-8 gap-1">
           {TAG_COLORS.map(c => (
             <Tooltip key={c.key} content={c.label}>
@@ -892,7 +892,7 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
             <select
               value={presetId}
               onChange={e => setPresetId(e.target.value)}
-              className="w-full appearance-none bg-navy-900 border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+              className="w-full appearance-none bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
             >
               <option value="">— Default (H.264 CRF 18 + AAC 192k) —</option>
               {presets.map(p => (
@@ -922,7 +922,7 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
             <>
               <div className="flex gap-2">
                 <input
-                  className="flex-1 bg-navy-900 border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                  className="flex-1 bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                   value={outputDir}
                   readOnly
                   placeholder="Select output folder…"
@@ -1012,7 +1012,7 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-gray-300">Filename Suffix</label>
           <input
-            className="w-full bg-navy-900 border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+            className="w-full bg-field border border-white/10 text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
             value={suffix}
             onChange={e => setSuffix(e.target.value)}
             placeholder="_clip"
@@ -1195,7 +1195,7 @@ function DraftSessionItem({
                 }}
                 onBlur={commit}
                 onClick={e => e.stopPropagation()}
-                className={`w-full text-[11px] font-medium bg-navy-900 border rounded-lg px-1.5 py-0.5 text-gray-200 focus:outline-none focus:ring-1 ${
+                className={`w-full text-[11px] font-medium bg-field border rounded-lg px-1.5 py-0.5 text-gray-200 focus:outline-none focus:ring-1 ${
                   error ? 'border-red-500/60 focus:ring-red-500/40' : 'border-white/15 focus:ring-accent-500/40'
                 }`}
                 spellCheck={false}
@@ -4747,7 +4747,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                   </div>
                 </div>
               </FileDropZone>
-              <div className="bg-navy-800 border-t border-white/5 py-2 px-3 shrink-0 flex items-center justify-between text-xs text-gray-500 tabular-nums">
+              <div className="bg-sidebar border-t border-white/5 py-2 px-3 shrink-0 flex items-center justify-between text-xs text-gray-500 tabular-nums">
                 <span>00:00:00:00</span>
                 <span>--:--:--:--</span>
               </div>
@@ -5033,7 +5033,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                 SECTION's width (viewport breakpoints lie once sidebars are
                 open): toolbar labels collapse to icon-only below @2xl
                 (672px), skip buttons shed outside-in below @3xl/@2xl/@xl. */}
-            <div className="bg-navy-800 border-t border-white/5 py-2 px-3 flex flex-col gap-2 shrink-0 @container">
+            <div className="bg-sidebar border-t border-white/5 py-2 px-3 flex flex-col gap-2 shrink-0 @container">
 
               {/* Clip mode toolbar. mb-2 adds 8px of breathing room between
                   the toolbar and the timeline strips on top of the column's
@@ -6691,7 +6691,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
           {/* Player sidebar — host for the contextual action buttons, the
               Selected Stream section, and Session Videos. Collapsed mode
               shrinks to an icon strip; expanded shows icons + labels. */}
-          <div className={`relative bg-navy-800 flex flex-col shrink-0 transition-all duration-200 ${panelCollapsed ? 'w-12 overflow-hidden' : 'w-64 overflow-hidden'}`}>
+          <div className={`relative bg-sidebar flex flex-col shrink-0 transition-all duration-200 ${panelCollapsed ? 'w-12 overflow-hidden' : 'w-64 overflow-hidden'}`}>
             {/* Left edge — collapse/expand handle */}
             <Tooltip content={panelCollapsed ? 'Expand panel' : 'Collapse panel'} side="left" triggerClassName="group/edge absolute left-0 inset-y-0 w-2 z-20">
               <button
@@ -6799,7 +6799,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                               type="button"
                               onClick={() => onNavigateToStream?.(currentStreamFolder.folderPath)}
                               disabled={!onNavigateToStream}
-                              className="block w-9 h-5 rounded overflow-hidden bg-navy-900 border border-white/10 shrink-0 transition-shadow enabled:hover:ring-1 enabled:hover:ring-accent-400/60"
+                              className="block w-9 h-5 rounded overflow-hidden bg-well border border-white/10 shrink-0 transition-shadow enabled:hover:ring-1 enabled:hover:ring-accent-400/60"
                             >
                               {thumbNode}
                             </button>
@@ -6834,7 +6834,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                           type="button"
                           onClick={() => onNavigateToStream?.(currentStreamFolder.folderPath)}
                           disabled={!onNavigateToStream}
-                          className="block w-16 h-9 rounded overflow-hidden bg-navy-900 border border-white/10 transition-shadow enabled:hover:ring-1 enabled:hover:ring-accent-400/60"
+                          className="block w-16 h-9 rounded overflow-hidden bg-well border border-white/10 transition-shadow enabled:hover:ring-1 enabled:hover:ring-accent-400/60"
                         >
                           {thumbNode}
                         </button>
@@ -6916,7 +6916,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                     {(() => {
                       const renderSessionVideos = () => (
                         <>
-                          <div className="sticky top-0 z-10 bg-navy-800 px-4 py-2.5 border-b border-white/5 flex items-center gap-2">
+                          <div className="sticky top-0 z-10 bg-sidebar px-4 py-2.5 border-b border-white/5 flex items-center gap-2">
                             <Film size={12} className="text-gray-400 shrink-0" />
                             <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Session Videos</h3>
                           </div>
@@ -7044,7 +7044,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                       width: 256,
                                       zIndex: 50,
                                     }}
-                                    className="bg-navy-700 border border-white/10 rounded-lg shadow-2xl overflow-y-auto"
+                                    className="bg-panel border border-white/10 rounded-lg shadow-2xl overflow-y-auto"
                                   >
                                     {renderSessionVideos()}
                                   </div>

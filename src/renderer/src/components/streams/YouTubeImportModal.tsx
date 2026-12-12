@@ -26,7 +26,7 @@ const PRIVACY: Record<string, { label: string; cls: string; Icon: typeof Globe }
 }
 
 const SELECT_CLS =
-  'appearance-none bg-navy-900 border border-white/10 text-gray-200 text-xs rounded-lg pl-2 pr-6 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50'
+  'appearance-none bg-field border border-white/10 text-gray-200 text-xs rounded-lg pl-2 pr-6 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50'
 
 /**
  * Phase 1 of "Import from YouTube": a read-only picker listing the connected
@@ -233,7 +233,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search titles…"
-              className="w-full bg-navy-900 border border-white/10 text-gray-200 text-xs rounded-lg pl-8 pr-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+              className="w-full bg-field border border-white/10 text-gray-200 text-xs rounded-lg pl-8 pr-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
             />
           </div>
           <select value={sortDir} onChange={e => setSortDir(e.target.value as any)} className={SELECT_CLS}>
@@ -305,7 +305,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
                 }`}>
                   {isSelected && !imported && <Check size={10} className="text-white" strokeWidth={3} />}
                 </div>
-                <div className="w-[88px] aspect-video shrink-0 rounded overflow-hidden bg-navy-900">
+                <div className="w-[88px] aspect-video shrink-0 rounded overflow-hidden bg-well">
                   {v.thumbnailUrl && (
                     <img src={v.thumbnailUrl} loading="lazy" className="w-full h-full object-cover" />
                   )}

@@ -856,7 +856,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
           const isEmpty = g.files.length === 0 && !g.completed
 
           return (
-            <div key={g.id} className="bg-navy-800 border border-white/5 rounded-lg overflow-hidden shrink-0">
+            <div key={g.id} className="bg-card border border-white/5 rounded-lg overflow-hidden shrink-0">
               {/* Job header: identity + count + per-job actions. */}
               <div className="flex items-center gap-2 px-4 py-2 border-b border-white/5">
                 {g.stream ? (
@@ -1132,7 +1132,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                   {/* Completed: the done row takes the options footer's
                       place — the sources above stay as the run's record. */}
                   {g.completed ? (
-                    <div className="border-t border-white/5 bg-navy-900/30">
+                    <div className="border-t border-white/5 bg-well/30">
                       <CompletedRow
                         path={g.completed.path}
                         elapsedMs={g.completed.elapsedMs}
@@ -1157,7 +1157,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                        attempt while the file is mid-write — a partial
                        decode would cache a bogus frame; the real one
                        arrives with the done row. */
-                    <div className="border-t border-white/5 bg-navy-900/30">
+                    <div className="border-t border-white/5 bg-well/30">
                       <div className="relative isolate overflow-hidden flex items-stretch gap-3 px-4 py-3">
                         {/* Progress as the row background, converter parity:
                             tinted fill growing behind the content instead of
@@ -1172,7 +1172,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                           />
                         )}
                         <div className="self-center shrink-0 -my-1 -ms-2">
-                          <div className="w-[100px] h-14 rounded-md bg-navy-800 border border-white/5 flex items-center justify-center">
+                          <div className="w-[100px] h-14 rounded-md bg-card border border-white/5 flex items-center justify-center">
                             <Film size={13} className="text-gray-500" />
                           </div>
                         </div>
@@ -1302,14 +1302,14 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                     </div>
                   ) : (
                   /* Job options — the old page footer, per job now. */
-                  <div className="px-4 py-3 border-t border-white/5 bg-navy-900/30 flex flex-col gap-3">
+                  <div className="px-4 py-3 border-t border-white/5 bg-well/30 flex flex-col gap-3">
                     {/* Output path */}
                     <div className="flex items-center gap-2">
                       <label className="text-xs text-gray-400 shrink-0">Output</label>
                       <input
                         value={g.outputPath}
                         onChange={e => patchGroup(g.id, gg => ({ ...gg, outputPath: e.target.value }))}
-                        className="flex-1 bg-navy-900 border border-white/10 text-gray-200 text-xs font-mono rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                        className="flex-1 bg-field border border-white/10 text-gray-200 text-xs font-mono rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                       />
                       <Button variant="ghost" size="sm" icon={<FolderOpen size={13} />} onClick={() => void browseOutput(g.id)} />
                     </div>

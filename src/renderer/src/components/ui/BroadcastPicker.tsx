@@ -124,7 +124,7 @@ export function BroadcastPicker({
         type="button"
         onClick={handleOpen}
         disabled={loading}
-        className={`w-full bg-navy-900 border border-white/10 text-gray-200 text-xs rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:opacity-50 ${cursorCls} text-left relative ${
+        className={`w-full bg-field border border-white/10 text-gray-200 text-xs rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:opacity-50 ${cursorCls} text-left relative ${
           open ? 'ring-2 ring-accent-500/50' : ''
         } ${disableOpen ? 'opacity-70' : ''}`}
       >
@@ -181,7 +181,7 @@ export function BroadcastPicker({
                     ? { bottom: window.innerHeight - rect.top + 4, maxHeight: Math.max(160, rect.top - 16) }
                     : { top: rect.bottom + 4, maxHeight: Math.max(160, window.innerHeight - rect.bottom - 16) }),
                 }}
-                className="bg-navy-700 border border-white/10 rounded-lg shadow-xl overflow-y-auto"
+                className="bg-panel border border-white/10 rounded-lg shadow-xl overflow-y-auto"
               >
                 {broadcasts.length === 0 ? (
                   <p className="px-3 py-3 text-xs text-gray-400 italic">

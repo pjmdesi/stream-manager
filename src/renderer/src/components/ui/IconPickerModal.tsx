@@ -57,7 +57,7 @@ export function IconPickerModal({ isOpen, onClose, value, onChange }: IconPicker
             onChange={e => setQuery(e.target.value)}
             onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }}
             placeholder="Search by name or keyword…"
-            className="w-full bg-navy-900 border border-white/10 text-gray-200 text-sm rounded-lg pl-8 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+            className="w-full bg-field border border-white/10 text-gray-200 text-sm rounded-lg pl-8 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
           />
           {query && (
             <button
