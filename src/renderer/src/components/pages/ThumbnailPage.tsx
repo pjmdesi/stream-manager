@@ -66,6 +66,7 @@ import { renderStreamTitle, renderTitleFromMeta, resolvePrimaryGame, detectTotal
 import { streamMetaKey } from '../../lib/videoMapKey'
 import { Modal } from '../ui/Modal'
 import type { ThumbnailLayer, ThumbnailShadow, ThumbnailTemplate, ThumbnailCanvasFile, ThumbnailRecentEntry, StreamMeta, StreamFolder, PaletteSwatch, GradientSwatchData } from '../../types'
+import { GradientSpine } from '../ui/GradientSpine'
 import { swatchGeometry, splitColorAlpha, joinColorAlpha, PaletteContext, COLOR_DRAG_MIME, type SwatchValue, swatchKey, swatchTileStyle, swatchDescription, paletteSwatchValue, CHECKER_IMAGE, RECENT_TILE_CLS, RECENT_FILL_CLS, SwatchPopoverBody, ColorAlphaField } from '../ui/ColorField'
 
 // ── Canvas dimensions ─────────────────────────────────────────────────────────
@@ -2797,100 +2798,37 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
                 8, card border 1, panel padding 8): the bar takes 8 at the
                 edge and the 9 px track fills the rest, its triangles
                 touching the bar. Update the 17 if any of those change. */}
-            <Tooltip content="Click to add a color stop at that spot. Drag the arrows beside the bar to move stops." side="top" triggerClassName="w-2 -ms-[17px] shrink-0 self-stretch flex">
-              <div
-                className="w-full border border-line-strong border-s-0 cursor-copy"
-                // Layered backgrounds: gradient on top (no-repeat — subpixel
-                // sampling at the bottom edge wrapped 1px of the FIRST stop
-                // back in with repeat on), and a checker underneath so
-                // transparent regions read as transparency.
-                style={{
-                  backgroundImage: `${cssGradientPreview(stops, space, 180, gStyle)}, ${CHECKER_IMAGE}`,
-                  backgroundSize: 'auto, 8px 8px',
-                  backgroundPosition: '0 0, -1px 0',
-                  backgroundRepeat: 'no-repeat, repeat',
-                }}
-                onClick={e => {
-                  const r = e.currentTarget.getBoundingClientRect()
-                  if (r.height > 0) addStop((e.clientY - r.top) / r.height)
-                }}
-              />
-            </Tooltip>
             {/* Arrow track: each ◄ rides the bar at its stop's EXACT
-                position (top = 0, bottom = 1), and a link line runs from
-                the triangle's right edge to its swatch's left edge —
-                diagonal whenever the stop position and its row don't
-                align. Geometry derives from the fixed row metrics (h-6
-                rows = 24px, gap-1.5 = 6px); update the constants if the
-                row styling changes. */}
-            {(() => {
-              const ROW = 24
-              const GAP = 6
-              const trackH = stops.length * ROW + (stops.length - 1) * GAP
-              // Triangle occupies 0..6; the link line gets the remaining
-              // 3px (halved from 6, tuned by eye).
-              const TRACK_W = 9
-              return (
-                <svg
-                  className="shrink-0 text-white/50"
-                  width={TRACK_W}
-                  height={trackH}
-                  viewBox={`0 0 ${TRACK_W} ${trackH}`}
-                  style={{ overflow: 'visible' }}
-                >
-                  {stops.map((st, origIdx) => {
-                    const ay = Math.min(1, Math.max(0, st.pos)) * trackH
-                    const ry = (rowOf.get(origIdx) ?? 0) * (ROW + GAP) + ROW / 2
-                    const posFromEvent = (e: React.PointerEvent<SVGRectElement>): number | null => {
-                      const svg = e.currentTarget.ownerSVGElement
-                      if (!svg) return null
-                      const r = svg.getBoundingClientRect()
-                      if (r.height <= 0) return null
-                      return Math.round(Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) * 100) / 100
-                    }
-                    return (
-                      <g key={stopIds[origIdx] ?? origIdx}>
-                        <line x1={6} y1={ay} x2={TRACK_W} y2={ry} stroke="currentColor" strokeWidth={1} />
-                        <path d={`M0 ${ay} L6 ${ay - 5} L6 ${ay + 5} Z`} fill="currentColor" />
-                        {/* Invisible widened hit area so the 6px triangle
-                            drags without pixel hunting (THU-7). Pointer
-                            capture keeps the drag alive off the track;
-                            update() folds the whole drag into ONE undo
-                            entry (same patch key = one gesture), and the
-                            gradient swatch records once on release.
-                            Crossing a neighbor mid-drag swaps the rows
-                            live (sorted display + FLIP). */}
-                        <rect
-                          x={-3}
-                          y={ay - 8}
-                          width={TRACK_W + 3}
-                          height={16}
-                          fill="transparent"
-                          style={{ cursor: 'ns-resize' }}
-                          onPointerDown={e => {
-                            e.stopPropagation()
-                            lastTouchedRef.current = origIdx
-                            e.currentTarget.setPointerCapture(e.pointerId)
-                          }}
-                          onPointerMove={e => {
-                            if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
-                            const pos = posFromEvent(e)
-                            if (pos === null || pos === st.pos) return
-                            update(paintPatch({ stops: stops.map((s2, k) => (k === origIdx ? { ...s2, pos } : s2)) }))
-                          }}
-                          onPointerUp={e => {
-                            if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
-                            e.currentTarget.releasePointerCapture(e.pointerId)
-                            const pos = posFromEvent(e) ?? st.pos
-                            recordGradient({ stops: stops.map((s2, k) => (k === origIdx ? { ...s2, pos } : s2)) })
-                          }}
-                        />
-                      </g>
-                    )
-                  })}
-                </svg>
-              )
-            })()}
+                position, linked to its row. Geometry derives from the
+                fixed row metrics (h-6 rows = 24px, gap-1.5 = 6px), which
+                are GradientSpine's defaults; pass others if the row styling
+                changes. The stops go in STABLE array order with their row
+                slot beside them: reordering keyed SVG nodes moves them in
+                the DOM, and a moved node loses its pointer capture.
+                update() folds a whole drag into ONE undo entry (same patch
+                key = one gesture), and the gradient swatch records once on
+                release. Crossing a neighbor mid-drag swaps the rows live
+                (sorted display + FLIP). */}
+            <GradientSpine
+              tooltip="Click to add a color stop at that spot. Drag the arrows beside the bar to move stops."
+              triggerClassName="w-2 -ms-[17px] shrink-0 self-stretch flex"
+              barClassName="w-full border border-line-strong border-s-0 cursor-copy"
+              // Layered backgrounds: gradient on top (no-repeat — subpixel
+              // sampling at the bottom edge wrapped 1px of the FIRST stop
+              // back in with repeat on), and a checker underneath so
+              // transparent regions read as transparency.
+              barStyle={{
+                backgroundImage: `${cssGradientPreview(stops, space, 180, gStyle)}, ${CHECKER_IMAGE}`,
+                backgroundSize: 'auto, 8px 8px',
+                backgroundPosition: '0 0, -1px 0',
+                backgroundRepeat: 'no-repeat, repeat',
+              }}
+              stops={stops.map((st, origIdx) => ({ key: stopIds[origIdx] ?? origIdx, pos: st.pos, row: rowOf.get(origIdx) ?? 0 }))}
+              onBarClick={pos => addStop(pos)}
+              onDragStart={origIdx => { lastTouchedRef.current = origIdx }}
+              onDrag={(origIdx, pos) => update(paintPatch({ stops: stops.map((s2, k) => (k === origIdx ? { ...s2, pos } : s2)) }))}
+              onDragEnd={(origIdx, pos) => recordGradient({ stops: stops.map((s2, k) => (k === origIdx ? { ...s2, pos } : s2)) })}
+            />
             <div className="flex flex-col gap-1.5 flex-1 min-w-0 justify-between">
               {sortedOrder.map(({ st, origIdx }) => (
                 <div

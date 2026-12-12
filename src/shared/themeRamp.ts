@@ -37,6 +37,10 @@ const MID = 5
 const LIGHTNESS = [0, 0.092, 0.244, 0.461, 0.723, 1, 0.211, 0.417, 0.587, 0.717, 1]
 const CHROMA = [0, 0.167, 0.416, 0.698, 0.915, 1, 0.03, 0.214, 0.474, 0.697, 1]
 
+/** Where each shade sits along the whole ramp, 0 at the lightest and 1 at
+ *  the darkest, with the middle color at one half. For drawing a ramp. */
+export const RAMP_POSITIONS: number[] = LIGHTNESS.map((t, i) => (i <= MID ? t / 2 : 0.5 + t / 2))
+
 const HEX = /^#[0-9a-f]{6}$/i
 
 export function isRampHandles(value: unknown): value is RampHandles {

@@ -10,6 +10,9 @@ import {
 } from '../themes/editor'
 import { Button } from './ui/Button'
 import { ColorAlphaField, joinColorAlpha, splitColorAlpha } from './ui/ColorField'
+import { GradientSpine } from './ui/GradientSpine'
+import { cssGradientPreview } from '../lib/gradient'
+import { RAMP_POSITIONS } from '../../../shared/themeRamp'
 import { Tooltip } from './ui/Tooltip'
 
 // The theme editor (Dev Tools): a floating panel that changes the current
@@ -143,9 +146,29 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
           ))}
         </span>
       </button>
-      {open && (
+      {open && !generated && (
         <div className="pl-[19px] pb-1 flex flex-col">
-          {tokens.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={generated ? RAMP_LABELS[t.label] ?? t.label : tokens.length > 1 ? t.label : name} draft={draft} />)}
+          {tokens.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={tokens.length > 1 ? t.label : name} draft={draft} />)}
+        </div>
+      )}
+      {open && generated && (
+        // The ramp as a gradient, lightest at the top: an arrow for each of
+        // the three colors, pointing at its row, and a tick for every shade
+        // the three produce. The bar runs through those shades exactly.
+        <div className="pl-[19px] pb-1 flex">
+          <GradientSpine
+            tooltip="The ramp from its lightest to its darkest shade. The ticks mark its eleven shades."
+            triggerClassName="w-2 shrink-0 self-stretch flex"
+            barClassName="w-full border border-line-strong rounded-sm"
+            barStyle={{ backgroundImage: cssGradientPreview(strip.map((color, i) => ({ color, pos: RAMP_POSITIONS[i] })), 'oklch', 180) }}
+            stops={[{ key: 'from', pos: 0, row: 0 }, { key: 'mid', pos: 0.5, row: 1 }, { key: 'to', pos: 1, row: 2 }]}
+            rowHeight={28}
+            rowGap={0}
+            marks={RAMP_POSITIONS.filter(p => p !== 0 && p !== 0.5 && p !== 1)}
+          />
+          <div className="flex-1 min-w-0 flex flex-col ps-1.5">
+            {tokens.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={RAMP_LABELS[t.label] ?? t.label} draft={draft} />)}
+          </div>
         </div>
       )}
     </div>
@@ -271,7 +294,14 @@ export function ThemeEditorPanel({ onOpenElements }: {
             <ChevronRight size={11} className={`transition-transform ${rampsOpen ? 'rotate-90' : ''}`} />
             Color ramps
           </button>
-          {rampsOpen && FAMILIES.map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
+          {rampsOpen && (
+            <>
+              {FAMILIES.filter(f => !f.tokens[0]?.ramp).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
+              {/* Listed ramps above, ramps built from three colors below. */}
+              <div className="border-t border-line my-1.5" />
+              {FAMILIES.filter(f => f.tokens[0]?.ramp).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
+            </>
+          )}
         </section>
         )}
       </div>

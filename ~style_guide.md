@@ -170,6 +170,10 @@ The other checkbox. Used when the toggle OWNS an adjacent field or push behavior
 - **Choosing between the two checkboxes:** a plain yes/no setting gets `Checkbox`; a switch that enables, seeds, or takes over the field next to it gets `TogglePill` in the segment form. Do not put a square checkbox inside a field lockup.
 - Moved to `components/ui/TogglePill.tsx` on 2026-10-24, when the link modal became its second user: a list filter that reads as a pressed or unpressed button (the modal's "Show already linked videos (N)") takes the standalone form; a plain yes/no setting still gets `Checkbox`.
 
+### Gradient spine (`GradientSpine.tsx`)
+
+The narrow vertical gradient bar with its arrow track: one ◄ per stop at the stop's exact height, linked by a thin line to the row that edits it. The caller puts the rows in a column right after it, inside one flex row, and passes `rowHeight` and `rowGap` when the rows are not `h-6` with `gap-1.5`. With `onBarClick` and the drag handlers it edits (the thumbnail editor's gradient: click the bar to add a stop, drag an arrow to move one). Without them it only shows, and `marks` adds ticks for points that are not stops (the theme editor's color ramps: three arrows for the three colors, a tick for every shade).
+
 ### Card (`Card.tsx`)
 
 `Card` is a box on a page (`bg-card`, `border-line-soft`, `rounded-lg`); `CardHeader` is its optional top strip, which takes layout classes for an icon and a title (`flex items-center gap-2`; the title is `text-xs font-medium text-gray-400`, the icon `text-accent-400`). The content keeps its own padding, normally `px-4 py-4 flex flex-col gap-4`. The Settings sections and the Integrations cards are built from it, and both pages limit their content to `max-w-2xl`, centered, with `p-6` and `gap-6`. A control track that sits on a card uses `bg-field`.

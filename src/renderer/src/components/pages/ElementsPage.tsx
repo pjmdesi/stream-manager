@@ -10,6 +10,7 @@ import { TogglePill } from '../ui/TogglePill'
 import { Slider } from '../ui/Slider'
 import { DatePicker } from '../ui/DatePicker'
 import { ColorAlphaField } from '../ui/ColorField'
+import { GradientSpine } from '../ui/GradientSpine'
 import { TopicSelect } from '../ui/TopicSelect'
 import { FileDropZone } from '../ui/FileDropZone'
 import { Modal } from '../ui/Modal'
@@ -124,6 +125,8 @@ export function ElementsPage() {
   const [date, setDate] = useState('2026-12-12')
   const [color, setColor] = useState('#8fa2bcb3')
   const [plain, setPlain] = useState('#44566f')
+  const [spineTop, setSpineTop] = useState('#f59e0b')
+  const [spineEnd, setSpineEnd] = useState('#6366f1')
   const [topic, setTopic] = useState(SAMPLE_TOPICS[0])
   const [checks, setChecks] = useState({ a: true, b: false })
   const [pill, setPill] = useState(true)
@@ -243,6 +246,22 @@ export function ElementsPage() {
             </Spec>
             <Spec label="Color field, color only">
               <ColorAlphaField value={plain} fallback="#44566f" onChange={setPlain} showHex showAlpha={false} />
+            </Spec>
+            <Spec label="Gradient spine (here without its click and drag)">
+              <div className="flex">
+                <GradientSpine
+                  tooltip="A gradient from its first color to its last"
+                  triggerClassName="w-2 shrink-0 self-stretch flex"
+                  barClassName="w-full border border-line-strong rounded-sm"
+                  barStyle={{ backgroundImage: `linear-gradient(180deg in oklch, ${spineTop} 0%, ${spineEnd} 100%)` }}
+                  stops={[{ key: 'top', pos: 0, row: 0 }, { key: 'end', pos: 1, row: 1 }]}
+                  marks={[0.25, 0.5, 0.75]}
+                />
+                <div className="flex flex-col gap-1.5 flex-1 min-w-0 ps-1">
+                  <ColorAlphaField value={spineTop} fallback="#f59e0b" onChange={setSpineTop} showHex showAlpha={false} />
+                  <ColorAlphaField value={spineEnd} fallback="#6366f1" onChange={setSpineEnd} showHex showAlpha={false} />
+                </div>
+              </div>
             </Spec>
             <Spec label="Tag combo box">
               <TagComboBox values={tags} onChange={setTags} allOptions={SAMPLE_TOPICS} tagColors={SAMPLE_TAG_COLORS} tagTextures={SAMPLE_TAG_TEXTURES} />
