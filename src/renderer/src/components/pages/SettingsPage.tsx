@@ -3,6 +3,7 @@ import { FolderOpen, Save, ChevronDown, AlertTriangle, Trash2, AlertCircle, Bot,
 import { Youtube, Twitch, Claude } from '../ui/BrandIcons'
 import { useStore } from '../../hooks/useStore'
 import { THEMES, applyTheme, resolveThemeId } from '../../themes'
+import { setThemeEditorOpen } from '../../themes/editor'
 import { formatBytes } from '../../lib/formatBytes'
 import { useOnlineStatus } from '../../hooks/useOnlineStatus'
 import { Button } from '../ui/Button'
@@ -1012,6 +1013,12 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
 
         {isDev && (
           <Section id="devtools" icon={<FlaskConical size={14} />} title="Dev Tools" headerClass="text-yellow-600 border-yellow-600/20" registerRef={registerSection}>
+            <div className="flex flex-col gap-1">
+              <Button variant="ghost" size="sm" onClick={() => setThemeEditorOpen(true)}>
+                Theme editor
+              </Button>
+              <p className="text-xs text-gray-400">Opens a floating panel that changes the current theme's colors live, while the app stays usable behind it. Changes are kept on your PC as a draft, also after a restart, until they are reset or copied into the theme's file.</p>
+            </div>
             <div className="flex flex-col gap-1">
               <Button
                 variant="ghost"

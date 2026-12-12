@@ -111,7 +111,7 @@ function TexturePicker({
               className={`w-14 h-9 rounded-md border transition-colors flex items-center justify-center relative overflow-hidden ${
                 t.key === currentKey ? 'border-accent-400/70 ring-1 ring-accent-400/50' : 'border-white/10 hover:border-white/30'
               }`}
-              style={{ backgroundColor: TEXTURE_PREVIEW_BG, ...getTagTextureStyle(t.key) }}
+              style={{ backgroundColor: TEXTURE_PREVIEW_BG, ...getTagTextureStyle(t.key, undefined, true) }}
             >
               {t.key === currentKey && (
                 <Check size={12} className="text-white drop-shadow absolute" />

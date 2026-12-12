@@ -32,6 +32,7 @@ import { useAnimationConfig } from './hooks/useAnimationConfig'
 import { OnboardingModal } from './components/OnboardingModal'
 import { DumpConvertModal } from './components/DumpRetirement'
 import { HelpModal, type HelpTarget } from './components/HelpModal'
+import { ThemeEditorPanel } from './components/ThemeEditorPanel'
 import { isAnyModalOpen, isTypingTarget } from './lib/shortcuts'
 import { PostStreamTwitchModal } from './components/PostStreamTwitchModal'
 import { ThumbnailEditorProvider, useThumbnailEditor } from './context/ThumbnailEditorContext'
@@ -1767,6 +1768,9 @@ function AppInner() {
       </Modal>
 
       <HelpModal isOpen={helpOpen} onClose={() => { setHelpOpen(false); setHelpTarget(null) }} openTo={helpTarget} />
+
+      {/* Dev Tools: renders nothing until it is opened from Settings. */}
+      <ThemeEditorPanel />
 
       <Modal
         isOpen={secondInstanceOpen}

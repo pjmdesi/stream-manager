@@ -229,12 +229,17 @@ const DARK_INK = 'rgba(0,0,0,0.5)'
  *  contrast, so the same weight read garish (0.2 tuned by eye). */
 const LIGHT_INK = 'rgba(255,255,255,0.2)'
 
-export function getTagTextureStyle(textureKey: string | undefined, colorKey?: string): TagTextureStyle {
+/** Texture ink for a preview drawn straight on a panel (the texture picker's
+ *  swatches), where no tag color sits underneath. The theme sets it: dark on
+ *  Slate's panel, light on a black one (theme surface `texture-ink`). */
+const SURFACE_INK = 'rgb(var(--c-texture-ink) / var(--c-texture-ink-a))'
+
+export function getTagTextureStyle(textureKey: string | undefined, colorKey?: string, onSurface = false): TagTextureStyle {
   // Textures draw in translucent black, which disappears on the Black
-  // chip — flip to light ink there. Pass the tag's colorKey wherever the
-  // caller renders an actual colored chip; omit it for neutral surfaces
-  // (the texture picker's fixed preview background).
-  const D = colorKey === 'black' ? LIGHT_INK : DARK_INK
+  // chip, so that chip gets light ink. Pass the tag's colorKey wherever the
+  // caller renders an actual colored chip. Pass `onSurface` where the
+  // texture is drawn on the panel itself; the theme's ink is used there.
+  const D = onSurface ? SURFACE_INK : colorKey === 'black' ? LIGHT_INK : DARK_INK
   switch (textureKey) {
     case 'diagonal':
       return { backgroundImage: `repeating-linear-gradient(45deg, ${D} 0px, ${D} 1.4px, transparent 1.4px, transparent 4.2px)` }

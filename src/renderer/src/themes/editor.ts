@@ -1,0 +1,216 @@
+// The data side of the theme editor (Dev Tools): the list of colors a theme
+// can set, and drafts.
+//
+// A draft is a set of changed colors for one theme. It is written on <html>
+// as CSS variables, on top of the theme's own values, so the app recolors at
+// once, and it is kept in localStorage per theme, so it survives a restart.
+// It ends when it is reset, or when its values are copied into the theme's
+// file (the editor's Copy button gives that file's text).
+import { useSyncExternalStore } from 'react'
+import { SLATE, THEME_FILES, type SurfaceValue, type ThemeFile } from './files'
+
+export interface ThemeToken {
+  /** CSS variable that holds the color as channels ("10 15 26"). */
+  varName: string
+  /** CSS variable that holds the opacity; surfaces only. */
+  alphaVar?: string
+  /** 'surfaces', 'text', or a color family's name. */
+  group: string
+  label: string
+  /** Where the value sits in a theme file. */
+  path: ['base', string] | ['surfaces', string] | ['colors', string] | ['colors', string, string]
+}
+
+export interface TokenValue {
+  hex: string
+  alpha: number
+}
+
+/** Every color a theme can set, read off the default theme's file. */
+export const TOKENS: ThemeToken[] = (() => {
+  const out: ThemeToken[] = []
+  for (const name of Object.keys(SLATE.surfaces ?? {})) {
+    out.push({ varName: `--c-${name}`, alphaVar: `--c-${name}-a`, group: 'surfaces', label: name, path: ['surfaces', name] })
+  }
+  out.push({ varName: '--c-base-text', group: 'text', label: 'text', path: ['base', 'text'] })
+  for (const [family, value] of Object.entries(SLATE.colors ?? {})) {
+    if (typeof value === 'string') { out.push({ varName: `--c-${family}`, group: family, label: family, path: ['colors', family] }); continue }
+    for (const shade of Object.keys(value)) out.push({ varName: `--c-${family}-${shade}`, group: family, label: shade, path: ['colors', family, shade] })
+  }
+  return out
+})()
+
+const themeFile = (themeId: string): ThemeFile => THEME_FILES.find(t => t.id === themeId) ?? SLATE
+
+function fileValue(file: ThemeFile, token: ThemeToken): TokenValue | undefined {
+  const [section, a, b] = token.path
+  if (section === 'base') { const hex = file.base?.text; return hex ? { hex, alpha: 1 } : undefined }
+  if (section === 'surfaces') {
+    const v: SurfaceValue | undefined = file.surfaces?.[a]
+    if (v === undefined) return undefined
+    return typeof v === 'string' ? { hex: v, alpha: 1 } : { hex: v.color, alpha: v.alpha }
+  }
+  const family = file.colors?.[a]
+  if (family === undefined) return undefined
+  if (typeof family === 'string') return b === undefined ? { hex: family, alpha: 1 } : undefined
+  const hex = b === undefined ? undefined : family[b]
+  return hex ? { hex, alpha: 1 } : undefined
+}
+
+/** A token's value in a theme's file; what the theme does not set comes
+ *  from the default theme. */
+export function themeValue(themeId: string, token: ThemeToken): TokenValue {
+  return fileValue(themeFile(themeId), token) ?? fileValue(SLATE, token) ?? { hex: '#000000', alpha: 1 }
+}
+
+// ── hex and channels ────────────────────────────────────────────────────────
+
+export const isHex = (s: string): boolean => /^#[0-9a-f]{6}$/i.test(s)
+
+const toChannels = (hex: string): string => {
+  const n = parseInt(hex.slice(1), 16)
+  return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`
+}
+
+const toHex = (channels: string): string =>
+  '#' + channels.trim().split(/\s+/).map(c => Number(c).toString(16).padStart(2, '0')).join('')
+
+// ── drafts ──────────────────────────────────────────────────────────────────
+
+/** CSS variable name to its raw value: channels for a color, a number for an opacity. */
+export type Draft = Record<string, string>
+
+const STORAGE_PREFIX = 'sm.themeDraft.'
+const EMPTY: Draft = {}
+const drafts = new Map<string, Draft>()
+const listeners = new Set<() => void>()
+const emit = (): void => { for (const l of listeners) l() }
+const subscribe = (l: () => void): (() => void) => { listeners.add(l); return () => { listeners.delete(l) } }
+
+export function getDraft(themeId: string): Draft {
+  let d = drafts.get(themeId)
+  if (!d) {
+    d = EMPTY
+    try {
+      const raw = localStorage.getItem(STORAGE_PREFIX + themeId)
+      const parsed: unknown = raw ? JSON.parse(raw) : null
+      if (parsed && typeof parsed === 'object') d = parsed as Draft
+    } catch { /* an unreadable draft counts as none */ }
+    drafts.set(themeId, d)
+  }
+  return d
+}
+
+function storeDraft(themeId: string, draft: Draft): void {
+  drafts.set(themeId, draft)
+  try {
+    if (Object.keys(draft).length) localStorage.setItem(STORAGE_PREFIX + themeId, JSON.stringify(draft))
+    else localStorage.removeItem(STORAGE_PREFIX + themeId)
+  } catch { /* the draft still applies for this run */ }
+}
+
+// The variables this module has written on <html>, so a theme switch or a
+// reset can take exactly those away again.
+let applied: string[] = []
+let appliedTheme: string | null = null
+
+/** Writes a theme's draft on <html>, replacing whatever draft was there. */
+export function applyDraft(themeId: string): void {
+  const style = document.documentElement.style
+  for (const name of applied) style.removeProperty(name)
+  const draft = getDraft(themeId)
+  applied = Object.keys(draft)
+  for (const name of applied) style.setProperty(name, draft[name])
+  appliedTheme = themeId
+}
+
+function changeDraft(themeId: string, change: (draft: Draft) => void): void {
+  const next = { ...getDraft(themeId) }
+  change(next)
+  storeDraft(themeId, next)
+  if (appliedTheme === themeId) applyDraft(themeId)
+  emit()
+}
+
+/** A token's current value: the draft's if it has one, else the theme's. */
+export function tokenValue(themeId: string, token: ThemeToken, draft: Draft = getDraft(themeId)): TokenValue & { changed: boolean } {
+  const base = themeValue(themeId, token)
+  const channels = draft[token.varName]
+  const alpha = token.alphaVar ? draft[token.alphaVar] : undefined
+  return {
+    hex: channels !== undefined ? toHex(channels) : base.hex,
+    alpha: alpha !== undefined ? Number(alpha) : base.alpha,
+    changed: channels !== undefined || alpha !== undefined,
+  }
+}
+
+/** Sets a token in a theme's draft. A value equal to the theme's own drops
+ *  out of the draft, so the draft only ever holds real changes. */
+export function setToken(themeId: string, token: ThemeToken, value: Partial<TokenValue>): void {
+  const base = themeValue(themeId, token)
+  changeDraft(themeId, draft => {
+    if (value.hex !== undefined && isHex(value.hex)) {
+      if (value.hex.toLowerCase() === base.hex.toLowerCase()) delete draft[token.varName]
+      else draft[token.varName] = toChannels(value.hex)
+    }
+    if (value.alpha !== undefined && token.alphaVar) {
+      const a = Math.min(1, Math.max(0, value.alpha))
+      if (a === base.alpha) delete draft[token.alphaVar]
+      else draft[token.alphaVar] = String(a)
+    }
+  })
+}
+
+export function resetToken(themeId: string, token: ThemeToken): void {
+  changeDraft(themeId, draft => {
+    delete draft[token.varName]
+    if (token.alphaVar) delete draft[token.alphaVar]
+  })
+}
+
+export function resetDraft(themeId: string): void {
+  changeDraft(themeId, draft => { for (const k of Object.keys(draft)) delete draft[k] })
+}
+
+export function useDraft(themeId: string): Draft {
+  return useSyncExternalStore(subscribe, () => getDraft(themeId))
+}
+
+/** How many tokens a theme's draft changes. */
+export function draftSize(themeId: string, draft: Draft = getDraft(themeId)): number {
+  return TOKENS.filter(t => tokenValue(themeId, t, draft).changed).length
+}
+
+/** The theme's file with its draft written in, as the text to paste over
+ *  the file in src/renderer/src/themes. */
+export function exportThemeFile(themeId: string): string {
+  const file = themeFile(themeId)
+  const out: ThemeFile = JSON.parse(JSON.stringify(file))
+  const draft = getDraft(themeId)
+  for (const token of TOKENS) {
+    const v = tokenValue(themeId, token, draft)
+    if (!v.changed) continue
+    const [section, a, b] = token.path
+    if (section === 'base') out.base = { ...out.base, text: v.hex }
+    else if (section === 'surfaces') (out.surfaces ??= {})[a] = v.alpha === 1 ? v.hex : { color: v.hex, alpha: v.alpha }
+    else if (b === undefined) (out.colors ??= {})[a] = v.hex
+    else {
+      const colors = (out.colors ??= {})
+      const family = colors[a]
+      colors[a] = { ...(typeof family === 'object' ? family : {}), [b]: v.hex }
+    }
+  }
+  return JSON.stringify(out, null, 2) + '\n'
+}
+
+// ── the editor panel's open state ───────────────────────────────────────────
+
+let editorOpen = false
+export function setThemeEditorOpen(open: boolean): void {
+  if (editorOpen === open) return
+  editorOpen = open
+  emit()
+}
+export function useThemeEditorOpen(): boolean {
+  return useSyncExternalStore(subscribe, () => editorOpen)
+}

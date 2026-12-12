@@ -34,7 +34,8 @@ When adding UI: reach for a primitive → if it doesn't fit, extend the primitiv
 - Where a class does not work (plain CSS, an inline style, a bracketed shadow), write `rgb(var(--c-family-shade))` or `rgb(var(--c-family-shade) / 0.5)`. A hex or `rgb()` literal of a themed color does not follow the theme.
 - Canvas and Konva code takes its color strings from `src/renderer/src/theme.ts`, which reads the same theme file.
 - `black`, `transparent` and the brand tokens (`twitch-*`, `claude-*`) are not themed.
-- Any other theme is a file in the same folder that lists only the colors it changes (`black.json` is Pure Black). Its values land under `:root[data-theme="<id>"]`, and the app sets `data-theme` on `<html>` from the `theme` setting. A new theme is a new file plus one line each in `src/renderer/src/themes/index.ts` and `tailwind.config.js`; a color Slate does not define stops the build.
+- Any other theme is a file in the same folder that lists only the colors it changes (`black.json` is Pure Black). Its values land under `:root[data-theme="<id>"]`, and the app sets `data-theme` on `<html>` from the `theme` setting. A new theme is a new file plus one line each in `src/renderer/src/themes/files.ts` and `tailwind.config.js`; a color Slate does not define stops the build.
+- Dev Tools has a theme editor: a floating panel that changes the current theme's surfaces, text color and ramps live. Changes are kept as a draft per theme (in the window's local storage) until they are reset, and "Copy theme file" gives the text to paste over the theme's file.
 
 **Surfaces (APP-14, 2026-12-11).** Backgrounds are named by what the surface is for, so a theme can set each kind on its own (Pure Black makes pages and sidebars black and lifts inputs above them, the reverse of Slate). The names are the theme file's `surfaces`, used as ordinary color classes (`bg-field`, `bg-well/40`, `ring-offset-panel`).
 
@@ -47,6 +48,7 @@ When adding UI: reach for a primitive → if it doesn't fit, extend the primitiv
 | `field` | inputs, selects, text areas, and controls drawn like them (segmented tracks, bordered icon buttons) | `#0a0f1a` |
 | `well` | inset boxes: lists, previews, image placeholders, the widget strips in the nav | `#0a0f1a` |
 | `tray` | the container around a group of small buttons | black at 20% |
+| `texture-ink` | not a background: the ink of a tag texture drawn straight on a panel (the texture picker's swatches) | black at 50% |
 
 - A new background takes the surface name that says what it is. Pick by job, since several names share a color in Slate.
 - A surface may carry its own opacity in the theme file (`{ "color": "#000000", "alpha": 0.2 }`), which a class modifier multiplies (`bg-tray/50` is half of the theme's value).

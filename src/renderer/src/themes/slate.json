@@ -14,6 +14,10 @@
     "tray": {
       "color": "#000000",
       "alpha": 0.2
+    },
+    "texture-ink": {
+      "color": "#000000",
+      "alpha": 0.5
     }
   },
   "colors": {

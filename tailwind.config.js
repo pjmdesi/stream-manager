@@ -21,7 +21,7 @@ const plugin = require('tailwindcss/plugin')
 //
 // Any other theme lists only the colors it changes. Its values are written
 // under :root[data-theme="<id>"], which the app sets on <html> (see
-// src/renderer/src/themes/index.ts, which lists the same files).
+// src/renderer/src/themes/files.ts, which lists the same files).
 const slate = require('./src/renderer/src/themes/slate.json')
 const otherThemes = [
   require('./src/renderer/src/themes/black.json'),
