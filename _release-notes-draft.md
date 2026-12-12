@@ -8,6 +8,10 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 
 - Settings has a theme picker at the top of Appearance. The first new theme is Pure Black, for OLED screens. (In progress: its colors are a first draft and more themes follow; at startup the splash still shows the default colors.)
 
+## Streams
+
+- The Push to YouTube and Push to Twitch buttons are plain buttons now. Their logos keep the brand colors.
+
 ## Settings
 
 - Each Settings section is now a card, like the Integrations page, so the sections are easy to tell apart while scrolling. Appearance moved up to second place, right after Profile.

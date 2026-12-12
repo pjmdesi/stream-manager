@@ -100,7 +100,7 @@ function getItems(isDumpMode: boolean): HelpItem[] {
           <ul className="list-none pl-0 flex flex-col gap-1">
             <li className="flex items-baseline gap-2"><Archive size={11} className="shrink-0 text-green-400 translate-y-0.5" /><span><strong className="text-gray-300">Archived</strong>: the recordings have been compressed by the archive process.</span></li>
             <li className="flex items-baseline gap-2"><Radio size={11} className="shrink-0 text-teal-400 translate-y-0.5" /><span><strong className="text-gray-300">Upcoming</strong>: scheduled but not aired yet.</span></li>
-            <li className="flex items-baseline gap-2"><Youtube size={11} className="shrink-0 text-red-400 translate-y-0.5" /><span><strong className="text-gray-300">YouTube</strong>: linked to a YouTube livestream or video; a second icon shows its privacy.</span></li>
+            <li className="flex items-baseline gap-2"><Youtube size={11} className="shrink-0 text-youtube-400 translate-y-0.5" /><span><strong className="text-gray-300">YouTube</strong>: linked to a YouTube livestream or video; a second icon shows its privacy.</span></li>
           </ul>
         </ElementSection>
 

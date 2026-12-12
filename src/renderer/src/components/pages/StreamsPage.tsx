@@ -5843,7 +5843,7 @@ const StreamListItem = memo(function StreamListItem({
                   <button
                     type="button"
                     onClick={e => { e.stopPropagation(); window.api.openUrl(`https://studio.youtube.com/video/${meta.ytVideoId}`) }}
-                    className="inline-flex items-center gap-0.5 p-0.5 rounded bg-red-900/30 text-red-400 border border-red-400/40 hover:bg-red-900/50 hover:text-red-300 transition-colors shrink-0"
+                    className="inline-flex items-center gap-0.5 p-0.5 rounded bg-youtube-900/30 text-youtube-400 border border-youtube-400/40 hover:bg-youtube-900/50 hover:text-youtube-300 transition-colors shrink-0"
                   >
                     {isProcessing ? <Loader2 size={12} className="animate-spin" /> : <KindIcon size={12} />}
                     {PrivacyIcon && <PrivacyIcon size={12} />}
@@ -8842,7 +8842,7 @@ function SidebarDetail({
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] uppercase tracking-wide text-gray-200 flex items-center gap-1.5">
-                <LucideYoutube size={11} className="text-red-400/70" />
+                <LucideYoutube size={11} className="text-youtube-400/70" />
                 {isPastStream ? 'Linked YouTube video' : 'Linked YouTube broadcast'}
               </span>
               <div className="flex items-center gap-2">
@@ -9018,7 +9018,7 @@ function SidebarDetail({
                         value={manualUrl}
                         onChange={e => handleManualUrlChange(e.target.value)}
                         placeholder="Paste a YouTube URL or video ID"
-                        className="w-full h-full bg-transparent text-gray-200 text-xs px-2 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-red-500/40 placeholder-gray-500"
+                        className="w-full h-full bg-transparent text-gray-200 text-xs px-2 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-youtube-500/40 placeholder-gray-500"
                       />
                     </div>
                   </div>
@@ -9503,9 +9503,11 @@ function SidebarDetail({
                         type="button"
                         onClick={handleYouTubePush}
                         disabled={ytDisabled}
-                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 hover:border-red-500/40 text-red-300 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-red-500/10"
+                        // A normal button: the logo, in its brand color, and the
+                        // label say which platform it is.
+                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-surface-600 hover:bg-surface-650 border border-line text-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface-600"
                       >
-                        {ytPushing || creatingBroadcast ? <Loader2 size={11} className="animate-spin" /> : <LucideYoutube size={11} />}
+                        {ytPushing || creatingBroadcast ? <Loader2 size={11} className="animate-spin" /> : <LucideYoutube size={11} className="text-youtube-400" />}
                         Push to YouTube
                       </button>
                     </Tooltip>
@@ -9520,16 +9522,11 @@ function SidebarDetail({
                         type="button"
                         onClick={handleTwitchPush}
                         disabled={twDisabled}
-                        // Twitch brand purple (#9146FF — `twitch-500` in
-                        // the tailwind config) for the border + text,
-                        // transparent bg with a subtle on-hover wash.
-                        // Distinct from the YouTube button's red-on-tint
-                        // treatment because the app's `accent-*` scale
-                        // was rethemed to a cool gray, so the literal
-                        // brand purple has to come from `twitch-*`.
-                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-transparent hover:bg-twitch-500/10 border border-twitch-500/50 hover:border-twitch-500 text-twitch-300 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                        // A normal button, like the YouTube one beside it:
+                        // the logo carries the brand color.
+                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-surface-600 hover:bg-surface-650 border border-line text-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface-600"
                       >
-                        {twPushing ? <Loader2 size={11} className="animate-spin" /> : <LucideTwitch size={11} />}
+                        {twPushing ? <Loader2 size={11} className="animate-spin" /> : <LucideTwitch size={11} className="text-twitch-400" />}
                         Push to Twitch
                       </button>
                     </Tooltip>

@@ -47,8 +47,18 @@ const channels = (hex, where) => {
 //   are worked out (src/shared/themeRamp.ts). Every color ramp is this kind.
 // Another theme that changes a three-color ramp gives the colors it changes;
 // the rest come from Slate.
+// The tag palette has a section of its own in the theme file, `tags`, so
+// that changing a color ramp does not recolor every tag. Its entries are
+// families like the others, under the names `tag-<name>`.
+const familiesOf = theme => {
+  for (const family of Object.keys(theme.colors ?? {})) {
+    if (family.startsWith('tag-')) throw new Error(`theme ${theme.id}: ${family} belongs in the tags section`)
+  }
+  return { ...(theme.colors ?? {}), ...Object.fromEntries(Object.entries(theme.tags ?? {}).map(([name, value]) => [`tag-${name}`, value])) }
+}
+
 const shadesOf = (theme, family, value) => {
-  const base = slate.colors[family]
+  const base = familiesOf(slate)[family]
   if (!isRampHandles(base)) return value
   for (const key of Object.keys(value)) {
     if (!['from', 'mid', 'to'].includes(key)) throw new Error(`theme ${theme.id}: ${family} is built from three colors (from, mid, to); ${key} is not one of them`)
@@ -67,7 +77,7 @@ const variablesOf = theme => {
     vars[`--c-${name}`] = channels(color, `${theme.id} surfaces.${name}`)
     vars[`--c-${name}-a`] = String(alpha)
   }
-  for (const [family, value] of Object.entries(theme.colors ?? {})) {
+  for (const [family, value] of Object.entries(familiesOf(theme))) {
     if (typeof value === 'string') { vars[`--c-${family}`] = channels(value, `${theme.id} ${family}`); continue }
     for (const [shade, hex] of Object.entries(shadesOf(theme, family, value))) vars[`--c-${family}-${shade}`] = channels(hex, `${theme.id} ${family}.${shade}`)
   }
@@ -76,7 +86,7 @@ const variablesOf = theme => {
 
 const rootVariables = variablesOf(slate)
 const themedColors = {}
-for (const [family, value] of Object.entries(slate.colors)) {
+for (const [family, value] of Object.entries(familiesOf(slate))) {
   if (typeof value === 'string') {
     themedColors[family] = `rgb(var(--c-${family}) / <alpha-value>)`
     continue
@@ -118,6 +128,17 @@ module.exports = {
           500: '#9146ff',
           400: '#a970ff',
           300: '#bf94ff',
+        },
+        // YouTube's red, kept literal for the same reason: the YouTube logo
+        // and the YouTube badge in the streams list must not follow whatever a
+        // theme makes of its danger color. 500 is the brand value; 400 and 300
+        // are the softer reds the logo and badge have always used on dark
+        // surfaces, and 900 is the badge's fill.
+        youtube: {
+          500: '#ff0000',
+          400: '#ff7774',
+          300: '#ffa8a6',
+          900: '#721818',
         },
         // Claude brand terracotta (the logo color), kept literal for the same
         // reason as twitch-*: third-party services wear their real brand

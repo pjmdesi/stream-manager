@@ -383,7 +383,7 @@ export function ElementsPage() {
             </Spec>
             <Spec label="Icons">
               <div className="flex items-center gap-4 text-gray-300">
-                <Youtube size={20} className="text-red-400" />
+                <Youtube size={20} className="text-youtube-400" />
                 <Twitch size={20} className="text-twitch-400" />
                 <Claude size={20} className="text-claude-500" />
                 <GroupIcon name="gamepad-2" size={20} />

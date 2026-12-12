@@ -298,7 +298,7 @@ export function LinkVideoModal({ isOpen, onClose, kind, stream, nav, items, curr
             than once stays where it was). */}
         <div>
           <div className={`${sectionLabel} mb-1 min-h-[22px]`}>
-            <LucideYoutube size={11} className="text-red-400/70" />
+            <LucideYoutube size={11} className="text-youtube-400/70" />
             {kind === 'video' ? 'Linked YouTube video' : 'Linked YouTube broadcast'}
           </div>
           <div className="rounded-lg border border-line bg-well overflow-hidden">

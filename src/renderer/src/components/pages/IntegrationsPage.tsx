@@ -433,7 +433,7 @@ export function IntegrationsPage({ initialStatus }: {
         {/* ── YouTube ─────────────────────────────────────────────────────── */}
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2 px-1">
-            <Youtube size={16} className="text-red-400 shrink-0" />
+            <Youtube size={16} className="text-youtube-400 shrink-0" />
             <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">YouTube</span>
             <span className={`ml-auto text-xs font-medium ${
               !online ? 'text-amber-400' :

@@ -6,7 +6,7 @@ import { useIsDevBuild } from '../hooks/useIsDevBuild'
 import { THEMES, resolveThemeId } from '../themes'
 import {
   EDITOR_TOKENS, TOKEN_USES, type ThemeToken, type Draft, tokenTitle, tokenValue, rampShades, setToken, resetToken, resetDraft, useDraft, draftSize,
-  exportThemeFile, setThemeEditorOpen, useThemeEditorOpen,
+  exportThemeFile, setThemeEditorOpen, useThemeEditorOpen, tagPaletteHex,
 } from '../themes/editor'
 import { Button } from './ui/Button'
 import { ColorAlphaField, joinColorAlpha, splitColorAlpha } from './ui/ColorField'
@@ -14,6 +14,7 @@ import { GradientSpine } from './ui/GradientSpine'
 import { cssGradientPreview } from '../lib/gradient'
 import { RAMP_POSITIONS } from '../../../shared/themeRamp'
 import { Tooltip } from './ui/Tooltip'
+import { TAG_COLORS } from '../constants/tagColors'
 
 // The theme editor (Dev Tools): a floating panel that changes the current
 // theme's colors while the app stays usable behind it. Every change lands in
@@ -50,6 +51,13 @@ function loadPos(): { x: number; y: number } {
 const clampPos = (p: { x: number; y: number }): { x: number; y: number } => ({
   x: Math.min(Math.max(8 - PANEL_W + 80, p.x), window.innerWidth - 80),
   y: Math.min(Math.max(44, p.y), window.innerHeight - 60),
+})
+
+/** The tag palette as the row shows it: each tag color with the family and
+ *  shade its picker swatch is drawn in (`bg-tag-red-500` is red, 500). */
+const TAG_SWATCHES = TAG_COLORS.map(c => {
+  const use = /(?:^|\s)bg-tag-([a-z]+)-(\d{2,3})(?=$|\s)/.exec(c.swatch)
+  return { key: c.key, label: c.label, name: use?.[1], shade: use?.[2] }
 })
 
 const HIGHLIGHT = 'data-theme-highlight'
@@ -355,6 +363,31 @@ export function ThemeEditorPanel({ onOpenElements }: {
         <section className="flex flex-col gap-0.5">
           <h3 className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 pb-1">Text</h3>
           {TEXT.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
+        </section>
+        {/* The tag palette stands apart from the theme's other colors (its
+            own section of the theme file), hence the divider. The row shows
+            the palette; it sets nothing yet. */}
+        <section className="border-t border-line pt-2">
+          <div className="flex items-center gap-2 h-7">
+            <Tooltip
+              content="The colors a tag can have. They are kept apart from the rest of the theme, so changing another color never recolors your tags."
+              side="left"
+              maxWidth="max-w-[240px]"
+              triggerClassName="flex shrink-0"
+            >
+              <span className="shrink-0 text-xs text-gray-200">Tag Palette</span>
+            </Tooltip>
+            <span className="flex-1 min-w-0 flex items-center justify-end gap-[2px]">
+              {TAG_SWATCHES.map(s => {
+                const hex = s.name && s.shade ? tagPaletteHex(themeId, s.name, s.shade) : undefined
+                return (
+                  <Tooltip key={s.key} side="top" content={<span>{s.label}{hex && <> <span className="font-mono">{hex}</span></>}</span>}>
+                    <span className="block w-[12px] h-[14px] rounded-sm border border-line-strong" style={{ backgroundColor: hex }} />
+                  </Tooltip>
+                )
+              })}
+            </span>
+          </div>
         </section>
         {isDev && (
         <section className="flex flex-col gap-0.5">

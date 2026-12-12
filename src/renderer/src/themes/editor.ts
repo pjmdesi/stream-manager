@@ -260,6 +260,15 @@ export function rampShades(themeId: string, family: string, draft: Draft = getDr
   return generateRamp(rampHandles(themeId, family, draft))
 }
 
+/** One color of the tag palette as the theme has it. The palette is a
+ *  section of its own in the theme file (`tags`), apart from the colors the
+ *  editor changes; a theme that leaves a tag color out takes Slate's. */
+export function tagPaletteHex(themeId: string, name: string, shade: string): string | undefined {
+  const value = { ...SLATE.tags?.[name], ...themeFile(themeId).tags?.[name] }
+  const shades: Record<string, string> = isRampHandles(value) ? generateRamp(value) : value
+  return shades[shade]
+}
+
 export function resetToken(themeId: string, token: ThemeToken): void {
   changeDraft(themeId, draft => {
     delete draft[token.varName]
