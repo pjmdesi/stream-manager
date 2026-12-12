@@ -138,7 +138,7 @@ function RuleModal({
               label="Start conversion immediately"
             />
             {startImmediately ? (
-              <div className="flex items-start gap-2 pl-6 -mt-2 text-xs text-yellow-500/90">
+              <div className="flex items-start gap-2 pl-6 -mt-2 text-xs text-caution-500/90">
                 <AlertCircle size={12} className="shrink-0 mt-0.5" />
                 <span>Encoding is CPU/GPU-intensive. Make sure this rule only matches files you actually want to convert right away.</span>
               </div>
@@ -218,10 +218,10 @@ function RuleModal({
 function EventBadge({ status }: { status: WatchEvent['status'] }) {
   return (
     <div className="w-3 h-3 shrink-0 flex items-center justify-center mt-0.5">
-      {status === 'applied'                      && <CheckCircle size={12} className="text-green-400" />}
-      {status === 'error'                        && <AlertCircle size={12} className="text-red-400" />}
+      {status === 'applied'                      && <CheckCircle size={12} className="text-success-400" />}
+      {status === 'error'                        && <AlertCircle size={12} className="text-danger-400" />}
       {status === 'cancelled'                    && <Ban size={12} className="text-gray-500" />}
-      {(status === 'matched' || status === 'waiting') && <Clock size={12} className="text-yellow-500" />}
+      {(status === 'matched' || status === 'waiting') && <Clock size={12} className="text-caution-500" />}
     </div>
   )
 }
@@ -299,10 +299,10 @@ export function RulesPage() {
                   <span className="text-sm font-mono text-gray-300 truncate">{rule.watchPath}</span>
                   <span className="text-xs bg-surface-600 text-accent-300 px-2 py-0.5 rounded">{rule.pattern}</span>
                   <span className={`text-xs px-2 py-0.5 rounded ${
-                    rule.action === 'move' ? 'bg-blue-900/30 text-blue-300' :
-                    rule.action === 'copy' ? 'bg-green-900/30 text-green-300' :
+                    rule.action === 'move' ? 'bg-info-900/30 text-info-300' :
+                    rule.action === 'copy' ? 'bg-success-900/30 text-success-300' :
                     rule.action === 'convert' ? 'bg-accent-900/30 text-accent-300' :
-                    'bg-yellow-900/30 text-yellow-300'
+                    'bg-caution-900/30 text-caution-300'
                   }`}>{rule.action}</span>
                 </div>
                 {rule.destinationMode === 'auto' ? (
@@ -335,8 +335,8 @@ export function RulesPage() {
           <div className="px-4 py-3 border-b border-line-soft flex items-center justify-between">
             <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Activity</h3>
             {running && (
-              <span className="flex items-center gap-1 text-xs text-green-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+              <span className="flex items-center gap-1 text-xs text-success-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-success-400 animate-pulse" />
                 Live
               </span>
             )}
@@ -363,7 +363,7 @@ export function RulesPage() {
                     </div>
                   )}
                   {ev.status === 'waiting' && ev.progress === undefined && (
-                    <div className="text-xs text-yellow-600">
+                    <div className="text-xs text-caution-600">
                       File busy — retrying every 30s
                       {ev.lastChecked && <span> · last checked {new Date(ev.lastChecked).toLocaleTimeString()}</span>}
                     </div>
@@ -372,7 +372,7 @@ export function RulesPage() {
                     <div className="text-xs text-gray-500">Cancelled — partial file removed, original untouched</div>
                   )}
                   {ev.status === 'error' && ev.error && (
-                    <div className="text-xs text-red-400 break-words whitespace-pre-wrap">{ev.error}</div>
+                    <div className="text-xs text-danger-400 break-words whitespace-pre-wrap">{ev.error}</div>
                   )}
                 </div>
                 {/* Cancel: only for in-progress transfers and busy-waits. Convert
@@ -383,7 +383,7 @@ export function RulesPage() {
                     <button
                       type="button"
                       onClick={() => { void window.api.cancelWatcherEvent(ev.id) }}
-                      className="p-1 rounded text-gray-400 hover:text-red-400 hover:bg-hover transition-colors"
+                      className="p-1 rounded text-gray-400 hover:text-danger-400 hover:bg-hover transition-colors"
                     >
                       <X size={12} />
                     </button>

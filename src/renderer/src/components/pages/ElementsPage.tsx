@@ -65,15 +65,16 @@ const ACCENT_TEXT: { cls: string; label: string }[] = [
 ]
 
 const STATUS_TEXT: { cls: string; label: string }[] = [
-  { cls: 'text-red-400', label: 'red-400: danger' },
-  { cls: 'text-amber-300', label: 'amber-300: warning' },
-  { cls: 'text-yellow-400', label: 'yellow-400: paused' },
-  { cls: 'text-green-400', label: 'green-400: success' },
-  { cls: 'text-blue-300', label: 'blue-300: info' },
-  { cls: 'text-teal-400', label: 'teal-400: upcoming' },
-  { cls: 'text-cyan-300', label: 'cyan-300: cloud' },
-  { cls: 'text-pink-300', label: 'pink-300: clip, live' },
-  { cls: 'text-orange-300', label: 'orange-300: changed on YouTube' },
+  { cls: 'text-danger-400', label: 'danger-400: errors, live' },
+  { cls: 'text-caution-300', label: 'caution-300: warning' },
+  { cls: 'text-caution-400', label: 'caution-400: paused' },
+  { cls: 'text-success-400', label: 'success-400: done, connected' },
+  { cls: 'text-info-300', label: 'info-300: tools and notes' },
+  { cls: 'text-cloud-300', label: 'cloud-300: cloud download' },
+  { cls: 'text-upcoming-400', label: 'upcoming-400: scheduled' },
+  { cls: 'text-changed-300', label: 'changed-300: changed on YouTube' },
+  { cls: 'text-defaults-400', label: 'defaults-400: stars' },
+  { cls: 'text-misc-300', label: 'misc-300: offload' },
 ]
 
 const BORDERS: { cls: string; label: string }[] = [
@@ -84,10 +85,10 @@ const BORDERS: { cls: string; label: string }[] = [
 ]
 
 const NOTES: { cls: string; icon: React.ReactNode; text: string }[] = [
-  { cls: 'text-red-300 bg-red-500/10 border-red-500/30', icon: <XCircle size={14} className="shrink-0 mt-0.5" />, text: 'Danger: something failed and needs attention.' },
-  { cls: 'text-amber-300 bg-amber-500/10 border-amber-500/30', icon: <AlertTriangle size={14} className="shrink-0 mt-0.5" />, text: 'Warning: this can be done, with a catch.' },
-  { cls: 'text-green-300 bg-green-500/10 border-green-500/30', icon: <CheckCircle2 size={14} className="shrink-0 mt-0.5" />, text: 'Success: the work finished.' },
-  { cls: 'text-blue-300 bg-blue-500/10 border-blue-500/30', icon: <Info size={14} className="shrink-0 mt-0.5" />, text: 'Info: something worth knowing.' },
+  { cls: 'text-danger-300 bg-danger-500/10 border-danger-500/30', icon: <XCircle size={14} className="shrink-0 mt-0.5" />, text: 'Danger: something failed and needs attention.' },
+  { cls: 'text-caution-300 bg-caution-500/10 border-caution-500/30', icon: <AlertTriangle size={14} className="shrink-0 mt-0.5" />, text: 'Warning: this can be done, with a catch.' },
+  { cls: 'text-success-300 bg-success-500/10 border-success-500/30', icon: <CheckCircle2 size={14} className="shrink-0 mt-0.5" />, text: 'Success: the work finished.' },
+  { cls: 'text-info-300 bg-info-500/10 border-info-500/30', icon: <Info size={14} className="shrink-0 mt-0.5" />, text: 'Info: something worth knowing.' },
 ]
 
 const ROW_TONES: RowActionTone[] = ['gray', 'accent', 'blue', 'green', 'yellow', 'red', 'pink', 'cyan']
@@ -351,7 +352,7 @@ export function ElementsPage() {
                 <button type="button" className="w-full text-left px-3 py-1.5 text-xs bg-accent-600/25 text-accent-200">The selected row</button>
                 <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-gray-200 hover:bg-hover transition-colors">Another row</button>
                 <div className="border-t border-line my-1" />
-                <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-red-400 hover:bg-red-500/10 transition-colors">A destructive row</button>
+                <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-danger-400 hover:bg-danger-500/10 transition-colors">A destructive row</button>
               </div>
             </Spec>
           </div>
@@ -396,7 +397,7 @@ export function ElementsPage() {
                 <Claude size={20} className="text-claude-500" />
                 <GroupIcon name="gamepad-2" size={20} />
                 <Film size={20} />
-                <Radio size={20} className="text-teal-400" />
+                <Radio size={20} className="text-upcoming-400" />
               </div>
             </Spec>
           </div>
@@ -418,7 +419,7 @@ export function ElementsPage() {
         <div className="flex flex-col gap-3">
           <p className="text-sm text-gray-300">The body of a modal, with a field and a note, the way most dialogs are built.</p>
           <Input label="A field in a modal" value={text} onChange={e => setText(e.target.value)} />
-          <div className="flex items-start gap-2 text-xs border rounded-lg px-3 py-2 leading-relaxed text-amber-300 bg-amber-500/10 border-amber-500/30">
+          <div className="flex items-start gap-2 text-xs border rounded-lg px-3 py-2 leading-relaxed text-caution-300 bg-caution-500/10 border-caution-500/30">
             <AlertTriangle size={14} className="shrink-0 mt-0.5" />
             <span>A warning inside a modal.</span>
           </div>

@@ -13,9 +13,9 @@ interface CheckboxProps {
 
 const COLOR_MAP = {
   accent: 'bg-accent-700 border-accent-700',
-  red:    'bg-red-500 border-red-500',
-  green:  'bg-green-600 border-green-600',
-  blue:   'bg-blue-500 border-blue-500',
+  red:    'bg-danger-500 border-danger-500',
+  green:  'bg-success-600 border-success-600',
+  blue:   'bg-info-500 border-info-500',
 }
 
 export function Checkbox({

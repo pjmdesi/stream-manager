@@ -97,7 +97,7 @@ export function BulkTagModal({
     >
       <div className="flex flex-col gap-5">
         {applyError && (
-          <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-md px-3 py-2">{applyError}</p>
+          <p className="text-xs text-danger-400 bg-danger-500/10 border border-danger-500/30 rounded-md px-3 py-2">{applyError}</p>
         )}
         {/* Mode toggle */}
         {!progress && (
@@ -110,7 +110,7 @@ export function BulkTagModal({
             </button>
             <button
               onClick={() => switchMode('remove')}
-              className={`px-4 py-1.5 text-xs font-medium transition-colors border-l border-line ${mode === 'remove' ? 'bg-red-700/70 text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'}`}
+              className={`px-4 py-1.5 text-xs font-medium transition-colors border-l border-line ${mode === 'remove' ? 'bg-danger-700/70 text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'}`}
             >
               Remove Tags
             </button>
@@ -119,7 +119,7 @@ export function BulkTagModal({
         {!progress && (
           <p className="text-xs text-gray-400 -mt-2">
             {isRemoving
-              ? <>Selected tags will be <span className="text-red-400">removed from</span> each stream's existing tags.</>
+              ? <>Selected tags will be <span className="text-danger-400">removed from</span> each stream's existing tags.</>
               : <>Selected tags will be <span className="text-gray-300">added to</span> each stream's existing tags.</>
             }
           </p>

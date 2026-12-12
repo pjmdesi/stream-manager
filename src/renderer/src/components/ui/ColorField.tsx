@@ -499,7 +499,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
             // swallowing a keystroke.
             maxLength={9}
             className={`flex-1 min-w-0 bg-transparent border-l border-line px-1 text-xs text-gray-200 focus:outline-none h-6 font-mono ${
-              hexInvalid ? 'ring-1 ring-inset ring-red-500' : ''
+              hexInvalid ? 'ring-1 ring-inset ring-danger-500' : ''
             }`}
           />
         )}

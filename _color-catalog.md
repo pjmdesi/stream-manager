@@ -132,6 +132,8 @@ The files grid has its own small palette for file classes (`streams/StreamFilesG
 
 ### Uses by purpose (sorted 2026-12-12)
 
+Since the same day the ramps are named by these purposes: `danger` (red), `caution` (amber, with yellow's warnings, paused and Dev Tools marks), `success` (green, emerald), `info` (blue, shown as Tools/Info), `cloud` (cyan, sky and the downloads that were blue), `upcoming` (teal), `changed` (orange), `defaults` (yellow, the stars only) and `misc` (purple, with offload). Live is `danger`. The file classes and the Short and Clip badges use tag palette colors. Pink, violet, emerald and sky are gone as ramps. The tables above and below name the colors as they were when scanned.
+
 Every use of a color ramp outside the tag palette, read line by line and sorted by what it means. Counts are classes and are approximate where a line carries several. This is the basis for naming the ramps by use (APP-14).
 
 | Purpose | Drawn with today | Uses |

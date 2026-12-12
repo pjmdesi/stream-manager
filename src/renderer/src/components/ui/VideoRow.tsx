@@ -29,8 +29,8 @@ function probeOnce(path: string): Promise<VideoInfo | null> {
 const CAT_LABEL: Record<string, string> = { full: 'VID', short: 'SHORT', clip: 'CLIP' }
 const CAT_STYLE: Record<string, string> = {
   full: 'text-gray-300 border-gray-500/40',
-  short: 'text-blue-300 border-blue-400/40',
-  clip: 'text-pink-300 border-pink-400/40',
+  short: 'text-tag-purple-300 border-tag-purple-400/40',
+  clip: 'text-tag-pink-300 border-tag-pink-400/40',
 }
 
 export interface VideoRowProps {
@@ -104,7 +104,7 @@ export function VideoRow({
   const metaLine = metaParts.join('  ·  ') || (isLocal === false ? 'Offloaded' : '…')
 
   const cloudIcon = !cloudSyncActive ? null
-    : hydrating ? <Loader2 size={12} className="shrink-0 text-cyan-300 animate-spin" />
+    : hydrating ? <Loader2 size={12} className="shrink-0 text-cloud-300 animate-spin" />
     : isLocal === undefined ? <Loader2 size={12} className="shrink-0 text-gray-400 animate-spin" />
     : isLocal ? <CloudCheck size={12} className="shrink-0 text-gray-400" />
     : <Cloud size={12} className="shrink-0 text-gray-500" />

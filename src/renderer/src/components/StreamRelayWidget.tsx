@@ -233,10 +233,10 @@ export function StreamRelayWidget({
     : status.state === 'restarting' ? 'Restarting…'
     : isError ? 'Error'
     : 'Idle'
-  const statusColor = isStreaming ? 'text-green-400'
+  const statusColor = isStreaming ? 'text-success-400'
     : status.state === 'listening' ? 'text-gray-200'
-    : status.state === 'starting' || status.state === 'restarting' ? 'text-amber-400'
-    : isError ? 'text-red-400'
+    : status.state === 'starting' || status.state === 'restarting' ? 'text-caution-400'
+    : isError ? 'text-danger-400'
     : 'text-gray-400'
 
   return (
@@ -296,7 +296,7 @@ export function StreamRelayWidget({
               <span className="text-[11px] text-gray-200 truncate">{broadcastTitle}</span>
               <span className="text-[10px] text-gray-400 tabular-nums">
                 {broadcastTime}
-                {active.isLiveSession && <span className="text-green-400 ml-1">· live</span>}
+                {active.isLiveSession && <span className="text-success-400 ml-1">· live</span>}
                 {!active.isLiveSession && active.isManual && <span className="text-accent-400 ml-1">· picked</span>}
                 {!active.isLiveSession && !active.isManual && <span className="text-gray-400 ml-1">· auto</span>}
               </span>
@@ -340,7 +340,7 @@ export function StreamRelayWidget({
             text={broadcast
               ? "Picked broadcast no longer upcoming. Showing today's broadcast instead."
               : 'Picked broadcast no longer upcoming, and none is scheduled today.'}
-            className="truncate text-[10px] text-amber-400/80 leading-tight"
+            className="truncate text-[10px] text-caution-400/80 leading-tight"
             triggerClassName="block min-w-0 px-2"
           />
         )}
@@ -349,21 +349,21 @@ export function StreamRelayWidget({
             stable 'live' state isn't surfaced separately because the status
             pill at the top already says "Streaming". */}
         {lifecycle && lifecycle.stage === 'binding' && (
-          <TruncatedText text={`Connecting broadcast${lifecycle.broadcastTitle ? `: ${lifecycle.broadcastTitle}` : '…'}`} className="truncate text-[10px] text-amber-400 leading-tight" triggerClassName="block min-w-0 px-2" />
+          <TruncatedText text={`Connecting broadcast${lifecycle.broadcastTitle ? `: ${lifecycle.broadcastTitle}` : '…'}`} className="truncate text-[10px] text-caution-400 leading-tight" triggerClassName="block min-w-0 px-2" />
         )}
         {lifecycle && lifecycle.stage === 'waiting-for-ingest' && (
-          <TruncatedText text="Waiting for YouTube to receive stream…" className="truncate text-[10px] text-amber-400 leading-tight" triggerClassName="block min-w-0 px-2" />
+          <TruncatedText text="Waiting for YouTube to receive stream…" className="truncate text-[10px] text-caution-400 leading-tight" triggerClassName="block min-w-0 px-2" />
         )}
         {lifecycle && lifecycle.stage === 'going-live' && (
-          <TruncatedText text={`Going live${lifecycle.broadcastTitle ? ` as ${lifecycle.broadcastTitle}` : '…'}`} className="truncate text-[10px] text-amber-400 leading-tight" triggerClassName="block min-w-0 px-2" />
+          <TruncatedText text={`Going live${lifecycle.broadcastTitle ? ` as ${lifecycle.broadcastTitle}` : '…'}`} className="truncate text-[10px] text-caution-400 leading-tight" triggerClassName="block min-w-0 px-2" />
         )}
         {lifecycle && lifecycle.stage === 'grace' && (
-          <p className="px-2 text-[10px] text-amber-400 leading-tight tabular-nums">
+          <p className="px-2 text-[10px] text-caution-400 leading-tight tabular-nums">
             Finalizing in {lifecycle.graceRemainingSec ?? 30}s…
           </p>
         )}
         {lifecycle && lifecycle.stage === 'completing' && (
-          <p className="px-2 text-[10px] text-amber-400 leading-tight">
+          <p className="px-2 text-[10px] text-caution-400 leading-tight">
             Finalizing broadcast…
           </p>
         )}
@@ -378,7 +378,7 @@ export function StreamRelayWidget({
             <span>·</span>
             <span>{formatTimecode(stats.durationSec)}</span>
             {stats.speed < 0.97 && (
-              <span className="text-amber-400">· {stats.speed.toFixed(2)}x</span>
+              <span className="text-caution-400">· {stats.speed.toFixed(2)}x</span>
             )}
           </div>
         )}
@@ -387,10 +387,10 @@ export function StreamRelayWidget({
             present (it's about the YT-side lifecycle), else show the relay's
             own connection error. */}
         {lifecycle?.stage === 'error' && lifecycle.error && (
-          <TruncatedText text={lifecycle.error} className="truncate text-[10px] text-red-400 leading-tight" triggerClassName="block min-w-0 px-2" />
+          <TruncatedText text={lifecycle.error} className="truncate text-[10px] text-danger-400 leading-tight" triggerClassName="block min-w-0 px-2" />
         )}
         {isError && status.error && lifecycle?.stage !== 'error' && (
-          <TruncatedText text={status.error} className="truncate text-[10px] text-red-400 leading-tight" triggerClassName="block min-w-0 px-2" />
+          <TruncatedText text={status.error} className="truncate text-[10px] text-danger-400 leading-tight" triggerClassName="block min-w-0 px-2" />
         )}
 
         {/* Post-stream Twitch push prompt now lives in PostStreamTwitchModal
@@ -424,10 +424,10 @@ export function StreamRelayWidget({
               decorative indicator, not a primary icon. */}
           <div className="flex items-center justify-center gap-1 pb-2">
             <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-              isStreaming ? 'bg-green-400 animate-pulse' :
+              isStreaming ? 'bg-success-400 animate-pulse' :
               status.state === 'listening' ? 'bg-gray-200' :
-              status.state === 'starting' || status.state === 'restarting' ? 'bg-amber-400' :
-              isError ? 'bg-red-400' :
+              status.state === 'starting' || status.state === 'restarting' ? 'bg-caution-400' :
+              isError ? 'bg-danger-400' :
               'bg-gray-600'
             }`} />
           </div>

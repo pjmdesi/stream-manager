@@ -43,7 +43,7 @@ function CopyValue({ value }: { value: string }) {
           }}
           className="text-gray-400 hover:text-gray-200 transition-colors"
         >
-          {copied ? <Check size={11} className="text-green-400" /> : <Copy size={11} />}
+          {copied ? <Check size={11} className="text-success-400" /> : <Copy size={11} />}
         </button>
       </Tooltip>
     </span>
@@ -365,8 +365,8 @@ export function YouTubeSetupWizard({
         className={`flex items-center gap-2.5 w-full text-left py-1.5 transition-colors ${isActive ? 'text-gray-100' : 'text-gray-400 hover:text-gray-200'}`}
       >
         <span className={`w-5 h-5 rounded-full border flex items-center justify-center text-[10px] tabular-nums shrink-0 transition-colors ${
-          isDone ? 'bg-green-600/25 border-green-500/50 text-green-300'
-            : isUnverified ? 'bg-amber-600/15 border-amber-500/50 text-amber-300'
+          isDone ? 'bg-success-600/25 border-success-500/50 text-success-300'
+            : isUnverified ? 'bg-caution-600/15 border-caution-500/50 text-caution-300'
             : isActive ? 'border-accent-400 text-accent-300' : 'border-line-strong text-gray-400'
         }`}>
           {/* The check glyph's ink sits up-left of its box (the stroke's
@@ -391,7 +391,7 @@ export function YouTubeSetupWizard({
   }
 
   const noteColor = (kind: 'ok' | 'warn' | 'error') =>
-    kind === 'ok' ? 'text-green-400' : kind === 'warn' ? 'text-amber-300' : 'text-red-400'
+    kind === 'ok' ? 'text-success-400' : kind === 'warn' ? 'text-caution-300' : 'text-danger-400'
 
   return (
     <Modal
@@ -418,7 +418,7 @@ export function YouTubeSetupWizard({
                 {/* div, not p — step bodies hold their own paragraphs/lists */}
                 <div className="text-xs text-gray-400 leading-relaxed flex flex-col gap-1.5">{step.body}</div>
                 {isStepUnverified(step.key) && (
-                  <p className="text-xs text-amber-300/90 leading-relaxed flex items-start gap-1.5">
+                  <p className="text-xs text-caution-300/90 leading-relaxed flex items-start gap-1.5">
                     <Ellipsis size={13} className="shrink-0 mt-0.5" />
                     <span>
                       You&rsquo;re connected, but SM can&rsquo;t see whether this step is done on Google&rsquo;s side.
@@ -461,7 +461,7 @@ export function YouTubeSetupWizard({
                 stores them <span className="text-gray-300">on this PC only</span>, and sends them nowhere
                 except Google.
               </p>
-              <p className="text-xs text-amber-300/90 leading-relaxed flex items-start gap-1.5">
+              <p className="text-xs text-caution-300/90 leading-relaxed flex items-start gap-1.5">
                 <ShieldCheck size={13} className="shrink-0 mt-0.5" />
                 <span>
                   Treat the file like a password: never share it, and never import one you didn&rsquo;t
@@ -480,10 +480,10 @@ export function YouTubeSetupWizard({
                 <p className={`text-xs leading-relaxed ${noteColor(importNote.kind)}`}>{importNote.text}</p>
               )}
               {credsPresent && !importNote && (
-                <p className="text-xs text-green-400">Credentials are already saved. Re-import to replace them.</p>
+                <p className="text-xs text-success-400">Credentials are already saved. Re-import to replace them.</p>
               )}
               {manualIssue && (
-                <p className="text-xs text-red-400 flex items-center gap-1.5"><TriangleAlert size={12} className="shrink-0" />{manualIssue}</p>
+                <p className="text-xs text-danger-400 flex items-center gap-1.5"><TriangleAlert size={12} className="shrink-0" />{manualIssue}</p>
               )}
               <p className="text-xs text-gray-400">
                 Prefer typing? The fields on the Integrations page accept the two values directly, and
@@ -521,13 +521,13 @@ export function YouTubeSetupWizard({
                 </Tooltip>
               </div>
               {probeResult === 'ok' && (
-                <p className="text-xs text-green-400 flex items-center gap-1.5">
+                <p className="text-xs text-success-400 flex items-center gap-1.5">
                   <Check size={13} strokeWidth={3} className="shrink-0" />
                   Connected, and the channel answered end to end. You&rsquo;re done: close this guide and stream.
                 </p>
               )}
               {connectError && (
-                <p className="text-xs text-red-400 leading-relaxed flex items-start gap-1.5">
+                <p className="text-xs text-danger-400 leading-relaxed flex items-start gap-1.5">
                   <TriangleAlert size={13} className="shrink-0 mt-0.5" />
                   <span>{connectError}</span>
                 </p>
@@ -551,7 +551,7 @@ export function YouTubeSetupWizard({
                 setConnectError(null)
                 setProbeResult(null)
               }}
-              className="self-start mt-2 text-[11px] text-gray-400 hover:text-amber-300 transition-colors"
+              className="self-start mt-2 text-[11px] text-gray-400 hover:text-caution-300 transition-colors"
             >
               Start over (dev)
             </button>

@@ -248,7 +248,7 @@ export function DatePicker({
               const isSelected = c.iso === value
               const isFuture = c.iso > today
               const belowMin = !!min && c.iso < min
-              const dotColor = isFuture ? 'bg-teal-400' : 'bg-gray-400'
+              const dotColor = isFuture ? 'bg-upcoming-400' : 'bg-gray-400'
               const dayNumberClass = isSelected
                 ? 'text-accent-100 font-semibold'
                 : isToday
@@ -276,7 +276,7 @@ export function DatePicker({
                         {marks!.slice(0, 4).map((mk, idx) => (
                           <span
                             key={idx}
-                            className={`w-1 h-1 rounded-full ${dotColor} ${mk.archived ? 'ring-1 ring-green-400' : ''}`}
+                            className={`w-1 h-1 rounded-full ${dotColor} ${mk.archived ? 'ring-1 ring-success-400' : ''}`}
                           />
                         ))}
                       </span>

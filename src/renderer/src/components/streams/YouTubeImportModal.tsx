@@ -20,8 +20,8 @@ interface ImportResult {
 // Matches YouTube Studio / the streams list: Globe = public, Link = unlisted,
 // Lock = private.
 const PRIVACY: Record<string, { label: string; cls: string; Icon: typeof Globe }> = {
-  public: { label: 'Public', cls: 'text-green-300 border-green-400/40', Icon: Globe },
-  unlisted: { label: 'Unlisted', cls: 'text-amber-300 border-amber-400/40', Icon: LinkIcon },
+  public: { label: 'Public', cls: 'text-success-300 border-success-400/40', Icon: Globe },
+  unlisted: { label: 'Unlisted', cls: 'text-caution-300 border-caution-400/40', Icon: LinkIcon },
   private: { label: 'Private', cls: 'text-gray-400 border-line-strong', Icon: Lock },
 }
 
@@ -191,24 +191,24 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
     >
       {summary ? (
         <div className="flex flex-col items-center justify-center text-center gap-3 min-h-[420px] px-6">
-          <CheckCircle size={36} className="text-green-400" />
+          <CheckCircle size={36} className="text-success-400" />
           <p className="text-base font-semibold text-gray-100">
             Imported {okCount} stream item{okCount === 1 ? '' : 's'}
-            {failCount > 0 && <span className="text-amber-300 font-normal"> · {failCount} failed</span>}
-            {alongsideCount > 0 && <span className="text-amber-300 font-normal"> · {alongsideCount} on a day that already had a stream</span>}
+            {failCount > 0 && <span className="text-caution-300 font-normal"> · {failCount} failed</span>}
+            {alongsideCount > 0 && <span className="text-caution-300 font-normal"> · {alongsideCount} on a day that already had a stream</span>}
           </p>
           <div className="w-full max-w-md max-h-[220px] overflow-y-auto rounded-lg border border-line-soft divide-y divide-line-soft text-left">
             {summary.map((r, i) => (
               <div key={i} className="flex flex-col gap-1 px-3 py-1.5">
                 <div className="flex items-center gap-2 min-w-0">
-                  {r.ok ? <Check size={12} className="text-green-400 shrink-0" /> : <X size={12} className="text-red-400 shrink-0" />}
+                  {r.ok ? <Check size={12} className="text-success-400 shrink-0" /> : <X size={12} className="text-danger-400 shrink-0" />}
                   <span className="text-xs text-gray-300 truncate">{r.title}</span>
                 </div>
                 {r.alongside && (
                   // The New stream notice's wording, after the fact.
-                  <p className="text-xs text-amber-400 flex items-start gap-1.5 ps-5">
+                  <p className="text-xs text-caution-400 flex items-start gap-1.5 ps-5">
                     <AlertTriangle size={11} className="shrink-0 mt-0.5" />
-                    <span>A stream already existed for {r.alongside.date}. Check that it is not the one you meant; this one was created alongside it as <span className="font-mono text-amber-300 whitespace-nowrap">{r.alongside.folderName}</span>.</span>
+                    <span>A stream already existed for {r.alongside.date}. Check that it is not the one you meant; this one was created alongside it as <span className="font-mono text-caution-300 whitespace-nowrap">{r.alongside.folderName}</span>.</span>
                   </p>
                 )}
               </div>
@@ -280,7 +280,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
             </div>
           )}
           {loadError && (
-            <div className="h-[300px] flex items-center justify-center text-red-400 text-sm gap-2 px-6 text-center">
+            <div className="h-[300px] flex items-center justify-center text-danger-400 text-sm gap-2 px-6 text-center">
               <AlertCircle size={16} className="shrink-0" /> {loadError}
             </div>
           )}
@@ -314,7 +314,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
                   <TruncatedText text={v.title || '(untitled)'} className="text-xs text-gray-200 truncate" />
                   <div className="flex items-center gap-1.5 mt-1 text-[10px] text-gray-400 flex-wrap">
                     {v.isLivestream
-                      ? <span className="inline-flex items-center gap-1 text-pink-300"><Radio size={10} /> Live</span>
+                      ? <span className="inline-flex items-center gap-1 text-danger-400"><Radio size={10} /> Live</span>
                       : <span className="inline-flex items-center gap-1"><Film size={10} /> Video</span>}
                     <span className="text-gray-600">·</span>
                     <span className="tabular-nums">{v.date || '—'}</span>
@@ -322,10 +322,10 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
                     {p
                       ? <span className={`px-1.5 rounded border inline-flex items-center gap-1 ${p.cls}`}><p.Icon size={9} /> {p.label}</span>
                       : <span className="px-1.5 rounded border border-line-strong text-gray-400">{v.privacyStatus}</span>}
-                    {imported && <span className="px-1.5 rounded border border-blue-400/40 text-blue-300">Imported</span>}
+                    {imported && <span className="px-1.5 rounded border border-info-400/40 text-info-300">Imported</span>}
                     {v.isUpcoming
-                      ? <span className="px-1.5 rounded border border-teal-400/40 text-teal-300">Upcoming</span>
-                      : isDraft && <span className="px-1.5 rounded border border-amber-400/40 text-amber-300">Draft</span>}
+                      ? <span className="px-1.5 rounded border border-upcoming-400/40 text-upcoming-300">Upcoming</span>
+                      : isDraft && <span className="px-1.5 rounded border border-caution-400/40 text-caution-300">Draft</span>}
                   </div>
                 </div>
                 <Tooltip content="Open in YouTube Studio" triggerClassName="shrink-0">

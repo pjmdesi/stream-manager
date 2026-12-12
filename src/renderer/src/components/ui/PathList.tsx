@@ -66,7 +66,7 @@ export function PathList({ folder, folderTo, items, empty, maxHeight = 'max-h-64
       {children != null ? children : items.length === 0 ? (
         <span className="text-gray-400 italic text-xs">{empty}</span>
       ) : items.map(i => (
-        <div key={i.key} className={`flex items-center gap-1.5 py-px ${i.tone === 'danger' ? 'text-red-400' : ''}`}>
+        <div key={i.key} className={`flex items-center gap-1.5 py-px ${i.tone === 'danger' ? 'text-danger-400' : ''}`}>
           <span className="shrink-0 text-gray-400">·</span>
           <Tooltip content={i.tooltip ?? (i.to ? `${i.label} → ${i.to}` : i.label)} maxWidth="max-w-md" triggerClassName="block min-w-0 flex-1">
             {i.to

@@ -21,7 +21,7 @@ export function RecycleBinNote({ total, offloaded, className }: {
   return (
     <>
       {offloaded > 0 && (
-        <div className="mb-3 rounded-lg border border-amber-300/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
+        <div className="mb-3 rounded-lg border border-caution-300/40 bg-caution-500/10 px-3 py-2 text-xs text-caution-300">
           {offloaded === 1 && total === 1
             ? 'This file is offloaded, so it may not appear in your local recycle bin once deleted.'
             : `${offloaded} of these files are offloaded, so they may not appear in your local recycle bin once deleted.`}

@@ -19,7 +19,7 @@ export const MERGE_FIELD_CHIP_CLASS = 'inline-flex items-center box-border leadi
  *  Caller decides which keys are inapplicable; the chip still serializes
  *  back as its original `{key}` so flipping the set returns it to the
  *  normal style without losing the token. */
-export const MERGE_FIELD_CHIP_CLASS_INAPPLICABLE = 'inline-flex items-center box-border leading-none text-[10px] text-red-300 bg-red-950 border border-red-800 rounded px-1.5 py-0.5'
+export const MERGE_FIELD_CHIP_CLASS_INAPPLICABLE = 'inline-flex items-center box-border leading-none text-[10px] text-danger-300 bg-danger-950 border border-danger-800 rounded px-1.5 py-0.5'
 /** Value-rendering chip — stacks a tiny merge-field name label over the
  *  field's resolved value (which may span multiple lines). Used when the
  *  editor is given a `resolvedValues` map so the user sees what each token
@@ -938,7 +938,7 @@ export function TemplateBodyEditor({
       {aiFetcher && (
         <p className="flex items-center gap-1 text-[10px] text-gray-400 mt-0.5 min-h-[14px] min-w-0">
           {aiError
-            ? <span className="flex items-center gap-1 text-red-400 min-w-0">
+            ? <span className="flex items-center gap-1 text-danger-400 min-w-0">
                 <AlertTriangle size={9} className="shrink-0" /><TruncatedText text={aiError} className="truncate" />
               </span>
             : aiLoading
@@ -960,7 +960,7 @@ export function TemplateBodyEditor({
             height: hoveredInapplicable.rect.height,
           }}
           content={<>
-            <span className="font-mono text-red-300">{`{${hoveredInapplicable.key}}`}</span>{' '}
+            <span className="font-mono text-danger-300">{`{${hoveredInapplicable.key}}`}</span>{' '}
             doesn't apply to standalone streams — turn on{' '}
             <span className="font-medium text-gray-200">Series</span> to use it.
           </>}

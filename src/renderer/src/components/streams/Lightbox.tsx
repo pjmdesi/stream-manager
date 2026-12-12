@@ -195,7 +195,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
                     setDeleteConfirm(null)
                     await onDeleteImage(path)
                   }}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600/40 hover:bg-red-600/60 border border-red-500/50 text-red-100 text-xs font-medium transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-danger-600/40 hover:bg-danger-600/60 border border-danger-500/50 text-danger-100 text-xs font-medium transition-colors"
                 >
                   <Trash2 size={12} /> Delete
                 </button>
@@ -204,7 +204,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
               <Tooltip content="Delete image (moves to Recycle Bin)">
               <button
                 onClick={() => setDeleteConfirm(currentPath)}
-                className="flex items-center justify-center p-1.5 rounded-full bg-white/10 hover:bg-red-600/30 border border-line-strong hover:border-red-500/50 text-gray-400 hover:text-red-300 transition-colors"
+                className="flex items-center justify-center p-1.5 rounded-full bg-white/10 hover:bg-danger-600/30 border border-line-strong hover:border-danger-500/50 text-gray-400 hover:text-danger-300 transition-colors"
               >
                 <Trash2 size={12} />
               </button>

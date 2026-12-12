@@ -97,7 +97,7 @@ export function PresetsModal({
               <button
                 type="button"
                 onClick={() => updateConfig({ defaultConversionPresetId: isDefault ? '' : p.id })}
-                className={`p-1 rounded transition-colors ${isDefault ? 'text-amber-400 hover:text-amber-300' : 'text-gray-500 hover:text-gray-300'}`}
+                className={`p-1 rounded transition-colors ${isDefault ? 'text-defaults-400 hover:text-defaults-300' : 'text-gray-500 hover:text-gray-300'}`}
               >
                 <Star size={13} fill={isDefault ? 'currentColor' : 'none'} />
               </button>
@@ -117,7 +117,7 @@ export function PresetsModal({
               <p className="text-sm font-medium text-gray-200 truncate">{p.name}</p>
               {isRecommended && (
                 <Tooltip content="Recommended for your system" side="top">
-                  <span><ThumbsUp size={11} className="text-emerald-400 shrink-0" /></span>
+                  <span><ThumbsUp size={11} className="text-success-400 shrink-0" /></span>
                 </Tooltip>
               )}
             </div>
@@ -132,7 +132,7 @@ export function PresetsModal({
         {editable && (
           <div className="flex items-center gap-1 shrink-0">
             <Button variant="ghost" size="sm" onClick={() => setEditingId(p.id)}>Edit</Button>
-            <button onClick={() => onDeletePreset(p.id)} className="p-1.5 rounded text-gray-400 hover:text-red-400 transition-colors">
+            <button onClick={() => onDeletePreset(p.id)} className="p-1.5 rounded text-gray-400 hover:text-danger-400 transition-colors">
               <Trash2 size={13} />
             </button>
           </div>
@@ -145,9 +145,9 @@ export function PresetsModal({
     <Modal isOpen={isOpen} onClose={onClose} title="Conversion Presets" width="2xl">
       <div className="h-[580px] overflow-y-auto -mx-6 px-6 flex flex-col gap-5">
         <p className="text-xs text-gray-400 leading-relaxed">
-          Mark a preset as the <Star size={11} className="inline -mt-0.5 text-amber-400" fill="currentColor" /> default for new
+          Mark a preset as the <Star size={11} className="inline -mt-0.5 text-defaults-400" fill="currentColor" /> default for new
           conversions, or the <Archive size={11} className="inline -mt-0.5 text-accent-400" /> default for archiving streams.
-          The <ThumbsUp size={11} className="inline -mt-0.5 text-emerald-400" /> badge marks the encoder we recommend for this machine.
+          The <ThumbsUp size={11} className="inline -mt-0.5 text-success-400" /> badge marks the encoder we recommend for this machine.
         </p>
 
         {/* Built-in presets */}
@@ -182,7 +182,7 @@ export function PresetsModal({
               </Button>
             </div>
           )}
-          {importError && <p className="text-xs text-red-400 px-1">{importError}</p>}
+          {importError && <p className="text-xs text-danger-400 px-1">{importError}</p>}
         </section>
       </div>
     </Modal>

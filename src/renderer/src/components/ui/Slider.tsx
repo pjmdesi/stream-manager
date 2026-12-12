@@ -30,7 +30,7 @@ export const Slider: React.FC<SliderProps> = ({
   const percent = ((value - min) / (max - min)) * 100
   const trackRef = useRef<HTMLDivElement>(null)
 
-  const fillColor = color === 'accent' ? 'bg-accent-500' : color === 'blue' ? 'bg-blue-500' : 'bg-green-500'
+  const fillColor = color === 'accent' ? 'bg-accent-500' : color === 'blue' ? 'bg-info-500' : 'bg-success-500'
 
   const valueFromMouse = useCallback((clientX: number) => {
     const rect = trackRef.current?.getBoundingClientRect()

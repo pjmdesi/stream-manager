@@ -190,9 +190,9 @@ function CloudOpsSection({ direction, items, active, hasPending, cancelling, onC
     <div className="rounded-lg border border-line bg-card/40 overflow-hidden">
       <div className="flex items-center justify-between gap-3 px-3 py-2 border-b border-line">
         <div className="flex items-center gap-2 text-sm text-gray-200">
-          <Icon size={14} className={isOffload ? 'text-pink-300' : 'text-cyan-300'} />
+          <Icon size={14} className={isOffload ? 'text-misc-300' : 'text-cloud-300'} />
           <span className="font-medium">{title}</span>
-          {active && <Loader2 size={11} className="text-blue-300 animate-spin" />}
+          {active && <Loader2 size={11} className="text-cloud-300 animate-spin" />}
         </div>
         <div className="flex items-center gap-1">
         {failedCount > 0 && (
@@ -289,7 +289,7 @@ function CloudOpsSection({ direction, items, active, hasPending, cancelling, onC
 }
 
 function SummaryStat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: 'error' | 'muted' }) {
-  const valueClass = tone === 'error' ? 'text-red-300' : 'text-gray-200'
+  const valueClass = tone === 'error' ? 'text-danger-300' : 'text-gray-200'
   return (
     <div className="bg-well border border-line-soft rounded-lg px-3 py-2">
       <div className="text-[10px] uppercase tracking-wide text-gray-400">{label}</div>
@@ -316,24 +316,24 @@ function StatusBadge({ status, reason, runningSince }: { status: CloudOpItemStat
     case 'running': {
       const waited = runningSince ? Date.now() - runningSince : 0
       if (waited >= CLOUD_WAIT_HINT_MS) {
-        return wrap('text-blue-300', <><Loader2 size={11} className={`${iconCls} animate-spin`} /> Working · {formatWait(waited)}</>, `Working for ${formatWait(waited)}. ${CLOUD_WAIT_HINT}`)
+        return wrap('text-cloud-300', <><Loader2 size={11} className={`${iconCls} animate-spin`} /> Working · {formatWait(waited)}</>, `Working for ${formatWait(waited)}. ${CLOUD_WAIT_HINT}`)
       }
-      return wrap('text-blue-300', <><Loader2 size={11} className={`${iconCls} animate-spin`} /> Working</>)
+      return wrap('text-cloud-300', <><Loader2 size={11} className={`${iconCls} animate-spin`} /> Working</>)
     }
     case 'done':
-      return wrap('text-green-300', <><CheckCircle2 size={11} className={iconCls} /> Done</>)
+      return wrap('text-success-300', <><CheckCircle2 size={11} className={iconCls} /> Done</>)
     case 'already-offline':
       return wrap('text-gray-400', <><Cloud size={11} className={iconCls} /> Already offline</>)
     case 'already-local':
       return wrap('text-gray-400', <><CloudCheck size={11} className={iconCls} /> Already local</>)
     case 'skipped-protected':
-      return wrap('text-amber-300/80', <><Pin size={11} className={iconCls} /> Pinned</>, "Kept local because it's the stream's primary thumbnail")
+      return wrap('text-caution-300/80', <><Pin size={11} className={iconCls} /> Pinned</>, "Kept local because it's the stream's primary thumbnail")
     case 'failed':
-      return wrap('text-red-300', <><XCircle size={11} className={iconCls} /> Failed</>, reason)
+      return wrap('text-danger-300', <><XCircle size={11} className={iconCls} /> Failed</>, reason)
     case 'not-synced':
-      return wrap('text-amber-300', <><CloudAlert size={11} className={iconCls} /> Not synced yet</>, reason)
+      return wrap('text-caution-300', <><CloudAlert size={11} className={iconCls} /> Not synced yet</>, reason)
     case 'cloud-incomplete':
-      return wrap('text-red-300', <><CloudOff size={11} className={iconCls} /> Cloud copy incomplete</>, reason)
+      return wrap('text-danger-300', <><CloudOff size={11} className={iconCls} /> Cloud copy incomplete</>, reason)
     case 'cancelled':
       return wrap('text-gray-400', <><Ban size={11} className={iconCls} /> Cancelled</>)
   }

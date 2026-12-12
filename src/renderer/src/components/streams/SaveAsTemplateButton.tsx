@@ -69,7 +69,7 @@ export function SaveAsTemplateButton({
   return (
     <div className="flex items-center gap-1">
       {isDuplicate && (
-        <span className="text-[10px] text-amber-400 mr-1 whitespace-nowrap">
+        <span className="text-[10px] text-caution-400 mr-1 whitespace-nowrap">
           {confirmOverwrite ? 'Click ✓ again to overwrite' : 'Will overwrite'}
         </span>
       )}
@@ -86,7 +86,7 @@ export function SaveAsTemplateButton({
         // names aren't truncated, with a floor that matches the
         // placeholder width.
         size={Math.max(14, name.length + 1)}
-        className={`text-xs bg-field border ${isDuplicate ? 'border-amber-500/40' : 'border-line'} text-gray-200 rounded-lg px-1.5 py-0.5 focus:outline-none focus:ring-1 ${isDuplicate ? 'focus:ring-amber-500/40' : 'focus:ring-accent-500/40'}`}
+        className={`text-xs bg-field border ${isDuplicate ? 'border-caution-500/40' : 'border-line'} text-gray-200 rounded-lg px-1.5 py-0.5 focus:outline-none focus:ring-1 ${isDuplicate ? 'focus:ring-caution-500/40' : 'focus:ring-accent-500/40'}`}
       />
       <Tooltip content={isDuplicate ? (confirmOverwrite ? 'Click to confirm overwrite' : 'A template with this name exists — click to overwrite') : 'Save'}>
       <button
@@ -95,8 +95,8 @@ export function SaveAsTemplateButton({
         disabled={!trimmed || saving}
         className={`p-0.5 transition-colors disabled:text-gray-600 disabled:cursor-default ${
           isDuplicate
-            ? (confirmOverwrite ? 'text-amber-300 hover:text-amber-200' : 'text-amber-400 hover:text-amber-300')
-            : 'text-green-400 hover:text-green-300'
+            ? (confirmOverwrite ? 'text-caution-300 hover:text-caution-200' : 'text-caution-400 hover:text-caution-300')
+            : 'text-success-400 hover:text-success-300'
         }`}
       >
         <Check size={12} />

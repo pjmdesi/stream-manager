@@ -158,7 +158,7 @@ function InlineCopy({ url, label }: { url: string; label: string }) {
         }}
         className="inline-flex text-gray-400 hover:text-gray-200 transition-colors"
       >
-        {copied ? <Check size={10} className="text-green-400" /> : <Copy size={10} />}
+        {copied ? <Check size={10} className="text-success-400" /> : <Copy size={10} />}
       </button>
     </Tooltip>
   )
@@ -186,7 +186,7 @@ export function RowChip({ tone, icon, children, className = '' }: {
   const toneCls = tone === 'accent'
     ? 'text-accent-300 border-accent-300/40'
     : tone === 'amber'
-      ? 'text-amber-300 border-amber-300/40'
+      ? 'text-caution-300 border-caution-300/40'
       : 'text-gray-300 border-gray-300/40'
   return (
     <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border min-w-0 leading-none ${toneCls} ${className}`}>

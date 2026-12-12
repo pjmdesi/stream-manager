@@ -8,6 +8,10 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 
 - Settings has a theme picker at the top of Appearance. The first new theme is Pure Black, for OLED screens. (In progress: its colors are a first draft and more themes follow; at startup the splash still shows the default colors.)
 
+## Colors
+
+- Colors mean one thing each now. A cloud download is the same color everywhere, every star is the same gold, a live stream is red, and a Short or a Clip has the same color in the Player as in a stream's files. Some warnings that were yellow are amber.
+
 ## Streams
 
 - The Push to YouTube and Push to Twitch buttons are plain buttons now. Their logos keep the brand colors.

@@ -196,15 +196,15 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
     >
       {summary ? (
         <div className="flex flex-col items-center justify-center text-center gap-3 min-h-[420px] px-6">
-          <CheckCircle size={36} className="text-green-400" />
+          <CheckCircle size={36} className="text-success-400" />
           <p className="text-base font-semibold text-gray-100">
             Linked {okCount} stream{okCount === 1 ? '' : 's'}
-            {failCount > 0 && <span className="text-amber-300 font-normal"> · {failCount} failed</span>}
+            {failCount > 0 && <span className="text-caution-300 font-normal"> · {failCount} failed</span>}
           </p>
           <div className="w-full max-w-md max-h-[220px] overflow-y-auto rounded-lg border border-line-soft divide-y divide-line-soft text-left">
             {summary.map((r, i) => (
               <div key={i} className="flex items-center gap-2 px-3 py-1.5">
-                {r.ok ? <Check size={12} className="text-green-400 shrink-0" /> : <X size={12} className="text-red-400 shrink-0" />}
+                {r.ok ? <Check size={12} className="text-success-400 shrink-0" /> : <X size={12} className="text-danger-400 shrink-0" />}
                 <span className="text-xs text-gray-300 truncate">{r.title}</span>
               </div>
             ))}
@@ -240,7 +240,7 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
             </div>
           )}
           {loadError && (
-            <div className="h-[300px] flex items-center justify-center text-red-400 text-sm gap-2 px-6 text-center">
+            <div className="h-[300px] flex items-center justify-center text-danger-400 text-sm gap-2 px-6 text-center">
               <AlertCircle size={16} className="shrink-0" /> {loadError}
             </div>
           )}
@@ -297,7 +297,7 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
                   )}
                   {matched && (
                     matched.isLivestream
-                      ? <Radio size={11} className="shrink-0 text-pink-300" />
+                      ? <Radio size={11} className="shrink-0 text-danger-400" />
                       : <Film size={11} className="shrink-0 text-gray-400" />
                   )}
                 </div>

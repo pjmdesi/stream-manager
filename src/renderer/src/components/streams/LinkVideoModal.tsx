@@ -162,7 +162,7 @@ export function LinkVideoModal({ isOpen, onClose, kind, stream, nav, items, curr
   const statusLine = (() => {
     if (state.error) {
       return (
-        <span className="flex items-center gap-1.5 text-red-400">
+        <span className="flex items-center gap-1.5 text-danger-400">
           <AlertTriangle size={12} className="shrink-0" />
           <span className="truncate">YouTube did not answer: {state.error}</span>
         </span>

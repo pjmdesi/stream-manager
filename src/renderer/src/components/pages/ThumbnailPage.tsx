@@ -178,7 +178,7 @@ function MaskActionIcon({ badge }: { badge: 'group' | 'below' | 'release' }) {
       <Blend size={14} />
       {badge === 'group' && <Folder size={9} strokeWidth={3} className={`${cls} text-gray-200`} />}
       {badge === 'below' && <ArrowDown size={9} strokeWidth={3.5} className={`${cls} text-gray-200`} />}
-      {badge === 'release' && <X size={9} strokeWidth={3.5} className={`${cls} text-red-300`} />}
+      {badge === 'release' && <X size={9} strokeWidth={3.5} className={`${cls} text-danger-300`} />}
     </span>
   )
 }
@@ -186,15 +186,15 @@ function MaskActionIcon({ badge }: { badge: 'group' | 'below' | 'release' }) {
 /** Full class strings per tone (Tailwind needs them written out). */
 const LAYER_TAB_BUTTON_TONE: Record<LayerTabTone, string> = {
   accent: 'text-gray-400 hover:text-gray-200 hover:bg-hover-strong',
-  blue: 'text-gray-400 hover:text-blue-300 hover:bg-blue-500/15',
-  amber: 'text-gray-400 hover:text-amber-300 hover:bg-amber-500/15',
-  red: 'text-gray-400 hover:text-red-400 hover:bg-red-500/15',
+  blue: 'text-gray-400 hover:text-info-300 hover:bg-info-500/15',
+  amber: 'text-gray-400 hover:text-caution-300 hover:bg-caution-500/15',
+  red: 'text-gray-400 hover:text-danger-400 hover:bg-danger-500/15',
 }
 const LAYER_ROW_AFFECTED_TONE: Record<LayerTabTone, string> = {
   accent: 'bg-accent-600/30 after:bg-accent-400',
-  blue: 'bg-blue-600/30 after:bg-blue-400',
-  amber: 'bg-amber-600/30 after:bg-amber-400',
-  red: 'bg-red-600/30 after:bg-red-400',
+  blue: 'bg-info-600/30 after:bg-info-400',
+  amber: 'bg-caution-600/30 after:bg-caution-400',
+  red: 'bg-danger-600/30 after:bg-danger-400',
 }
 interface LayerHighlight { ids: ReadonlySet<string>; tone: LayerTabTone }
 const NO_HIGHLIGHT: LayerHighlight = { ids: new Set(), tone: 'accent' }
@@ -1828,7 +1828,7 @@ function PreviewThumb({ snapshot, w, h, radius, overlay, watched }: {
         <span className="absolute bottom-1 right-1 flex items-center h-5 py-0.5 px-1.5 rounded bg-black/60 font-roboto text-[12px] font-medium leading-[18px] text-white tabular-nums">12:34</span>
       )}
       {overlay === 'live' && (
-        <span className="absolute bottom-1 right-1 flex items-center h-5 gap-1 py-0.5 px-1.5 rounded bg-red-600 font-roboto text-[12px] font-medium leading-[18px] text-white">
+        <span className="absolute bottom-1 right-1 flex items-center h-5 gap-1 py-0.5 px-1.5 rounded bg-[#d1262d] font-roboto text-[12px] font-medium leading-[18px] text-white">
           <Radio size={12} className="shrink-0" /> LIVE
         </span>
       )}
@@ -1839,7 +1839,7 @@ function PreviewThumb({ snapshot, w, h, radius, overlay, watched }: {
       )}
       {watched && (
         <div className="absolute bottom-0 inset-x-0 h-1 bg-white/30">
-          <div className="h-full bg-red-600 w-2/5" />
+          <div className="h-full bg-[#d1262d] w-2/5" />
         </div>
       )}
     </div>
@@ -1867,7 +1867,7 @@ function PreviewGallery({ snapshot, title, channelName, overlay, setOverlay, wat
   // Surface labels are APP chrome inside the YouTube-styled area: they keep
   // the app font (font-sans) to read as ours, and get a lightness bump on
   // the dark backdrop where gray-500 sat too close to #0f0f0f.
-  const labelCls = `text-[10px] uppercase tracking-wider font-sans ${lightBg ? 'text-gray-500' : 'text-gray-400'}`
+  const labelCls = `text-[10px] uppercase tracking-wider font-sans ${lightBg ? 'text-[#6b7280]' : 'text-[#9ca3af]'}`
   const meta = '1.2K views · 2 hours ago'
   // "|" is a break-after character (UAX #14), so Chromium may wrap BETWEEN
   // a pipe and the space after it — and a space that starts a line this way
@@ -2208,7 +2208,7 @@ function Overview({ streamsDir, templates, recents, onNewBlank, onOpenTemplate, 
                     </Tooltip>
                     <Tooltip content="Delete template">
                     <button
-                      className="p-1 rounded hover:bg-red-500/20 text-gray-400 hover:text-red-400 transition-colors"
+                      className="p-1 rounded hover:bg-danger-500/20 text-gray-400 hover:text-danger-400 transition-colors"
                       onClick={e => { e.stopPropagation(); onDeleteTemplate(t) }}
                     >
                       <Trash2 size={12} />
@@ -2880,7 +2880,7 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
                     type="button"
                     onClick={() => removeStop(origIdx)}
                     disabled={stops.length <= 2}
-                    className="p-0.5 rounded shrink-0 text-gray-400 transition-colors enabled:hover:text-red-400 enabled:hover:bg-red-500/10 disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="p-0.5 rounded shrink-0 text-gray-400 transition-colors enabled:hover:text-danger-400 enabled:hover:bg-danger-500/10 disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     <Trash2 size={11} />
                   </button>
@@ -3373,7 +3373,7 @@ function PanelCard({ id, title, control, summary, mutedReason, headerTooltip, op
           {open ? <ChevronDown size={11} className="shrink-0" /> : <ChevronRight size={11} className="shrink-0" />}
           {headerTooltip ? <Tooltip content={headerTooltip} side="left" triggerClassName="flex shrink-0">{titleNode}</Tooltip> : titleNode}
           {mutedReason ? (
-            <span className="text-[10px] text-amber-300 truncate">· {mutedReason}</span>
+            <span className="text-[10px] text-caution-300 truncate">· {mutedReason}</span>
           ) : (!open && summary) ? (
             <span className="text-[10px] text-gray-400 truncate">· {summary}</span>
           ) : null}
@@ -3519,7 +3519,7 @@ function ShadowsCard({ layer, update, muted, state }: {
             <button
               type="button"
               onClick={() => removeAt(idx)}
-              className="p-1 -my-1 -mr-1 rounded text-gray-400 hover:text-red-400 hover:bg-red-900/20 transition-colors"
+              className="p-1 -my-1 -mr-1 rounded text-gray-400 hover:text-danger-400 hover:bg-danger-900/20 transition-colors"
             >
               <Trash2 size={11} />
             </button>
@@ -3604,7 +3604,7 @@ function OutlineCard({ layer, update, muted, state }: {
           </label>
           <ValueBar label="Width" min={0} max={50} step={1} value={width} onChange={outlineWidth => update({ outlineWidth })} defaultValue={0} softMax />
           {layer.type !== 'image' && layer.type !== 'group' && (layer.strokeWidth ?? 0) > 0 && (
-            <p className="text-[10px] text-amber-300 leading-snug">
+            <p className="text-[10px] text-caution-300 leading-snug">
               Replaces the {layer.strokeWidth} px stroke while enabled.
             </p>
           )}
@@ -3896,7 +3896,7 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
 
   // Context line: which layer these properties belong to. The panel sits
   // far from the Layers row, so the name and type repeat here.
-  const typeIcon = isMaskLayer ? <Blend size={11} className="text-amber-300/80" />
+  const typeIcon = isMaskLayer ? <Blend size={11} className="text-caution-300/80" />
     : layer.type === 'image' ? <ImageIcon size={11} />
     : layer.type === 'text' ? <Type size={11} />
     : layer.type === 'group' ? <Folder size={11} />
@@ -4151,7 +4151,7 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
                   <select
                     value={fam}
                     onChange={e => applyFontFamily(e.target.value)}
-                    className={`select-themed bg-field border rounded-lg pl-2 pr-7 py-1 text-xs w-full ${famMissing ? 'border-amber-500/60 text-amber-300' : 'border-line text-gray-200'}`}
+                    className={`select-themed bg-field border rounded-lg pl-2 pr-7 py-1 text-xs w-full ${famMissing ? 'border-caution-500/60 text-caution-300' : 'border-line text-gray-200'}`}
                     style={{ fontFamily: fam }}
                   >
                     {/* Keep the missing family selectable/displayed instead of
@@ -4166,13 +4166,13 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
                   </select>
                 </label>
                 {famMissing && (
-                  <p className="text-[10px] text-amber-400 flex items-center gap-1">
+                  <p className="text-[10px] text-caution-400 flex items-center gap-1">
                     <AlertTriangle size={10} className="shrink-0" />
                     Not installed. Pick a replacement to resume image updates.
                   </p>
                 )}
                 {fontQueryFailed && !fontsLoaded && (
-                  <p className="text-[10px] text-amber-400 flex items-center gap-1">
+                  <p className="text-[10px] text-caution-400 flex items-center gap-1">
                     <AlertTriangle size={10} className="shrink-0" />
                     Could not read installed fonts; showing a minimal list.
                   </p>
@@ -7829,7 +7829,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                 “{confirmDeleteTemplate.name}” will be permanently deleted. Thumbnails already created from it are not affected.
               </p>
               {deleteTemplateError && (
-                <p className="text-xs text-red-400 mt-2">Delete failed: {deleteTemplateError}</p>
+                <p className="text-xs text-danger-400 mt-2">Delete failed: {deleteTemplateError}</p>
               )}
             </Modal>
           )}
@@ -7886,7 +7886,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               ) : (
                 <span className="text-xs text-gray-400 italic">Unsaved canvas</span>
               )}
-              {isDirty && <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />}
+              {isDirty && <span className="w-1.5 h-1.5 rounded-full bg-caution-400 shrink-0" />}
               {/* Variant switcher + Delete — only when editing a
                   stream (templates-only sessions don't have variants).
                   The switcher's button displays a 1-indexed position
@@ -7911,7 +7911,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                     <button
                       type="button"
                       onClick={() => setDeleteThumbOpen(true)}
-                      className="p-1.5 rounded text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors"
+                      className="p-1.5 rounded text-danger-400 hover:text-danger-300 hover:bg-danger-500/10 transition-colors"
                       aria-label="Delete this thumbnail"
                     >
                       <Trash2 size={12} />
@@ -8109,7 +8109,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               data keeps saving). Resolves itself the moment every text
               layer uses an installed family. */}
           {missingFonts.length > 0 && (
-            <div className="flex items-start gap-2 px-4 py-2 border-b border-amber-500/30 bg-amber-500/10 text-xs text-amber-300 shrink-0">
+            <div className="flex items-start gap-2 px-4 py-2 border-b border-caution-500/30 bg-caution-500/10 text-xs text-caution-300 shrink-0">
               <AlertTriangle size={13} className="shrink-0 mt-0.5" />
               <span className="flex-1 min-w-0">
                 {missingFonts.length === 1
@@ -8122,7 +8122,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   <button
                     onClick={() => void forcePngExportOnce()}
                     disabled={forceExporting}
-                    className="shrink-0 flex items-center gap-1.5 px-2 py-1 rounded border border-amber-500/40 text-amber-300 hover:bg-amber-500/15 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-[11px] font-medium"
+                    className="shrink-0 flex items-center gap-1.5 px-2 py-1 rounded border border-caution-500/40 text-caution-300 hover:bg-caution-500/15 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-[11px] font-medium"
                   >
                     {forceExporting && <Loader2 size={11} className="animate-spin" />}
                     {forceExporting ? 'Exporting…' : 'Manually export anyway'}
@@ -8139,7 +8139,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               library that was moved: its designs still point at the old
               place (THU-53). */}
           {missingImageLayers.length > 0 && (
-            <div className="flex items-start gap-2 px-4 py-2 border-b border-amber-500/30 bg-amber-500/10 text-xs text-amber-300 shrink-0">
+            <div className="flex items-start gap-2 px-4 py-2 border-b border-caution-500/30 bg-caution-500/10 text-xs text-caution-300 shrink-0">
               <AlertTriangle size={13} className="shrink-0 mt-0.5" />
               <span className="flex-1 min-w-0">
                 {missingImageLayers.length === 1
@@ -8153,7 +8153,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   <button
                     onClick={() => void forcePngExportOnce()}
                     disabled={forceExporting}
-                    className="shrink-0 flex items-center gap-1.5 px-2 py-1 rounded border border-amber-500/40 text-amber-300 hover:bg-amber-500/15 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-[11px] font-medium"
+                    className="shrink-0 flex items-center gap-1.5 px-2 py-1 rounded border border-caution-500/40 text-caution-300 hover:bg-caution-500/15 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-[11px] font-medium"
                   >
                     {forceExporting && <Loader2 size={11} className="animate-spin" />}
                     {forceExporting ? 'Exporting…' : 'Manually export anyway'}
@@ -9110,7 +9110,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                                 )}
                                 {rowIsMask && (
                                   <Tooltip content="Group mask: its outline clips the group. Hide it to switch the mask off; release it from the selection tab." side="top" triggerClassName="shrink-0 flex">
-                                    <Blend size={11} className="text-amber-300/80" />
+                                    <Blend size={11} className="text-caution-300/80" />
                                   </Tooltip>
                                 )}
                                 {isRenaming ? (
@@ -9140,7 +9140,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                             )}
                             {layer.type === 'text' && fontsLoaded && !installedFontSet.has(layer.fontFamily ?? 'Arial') && (
                               <Tooltip content={`Font "${layer.fontFamily ?? 'Arial'}" is not installed`}>
-                                <AlertTriangle size={11} className="text-amber-400 shrink-0" />
+                                <AlertTriangle size={11} className="text-caution-400 shrink-0" />
                               </Tooltip>
                             )}
                             {/* Collapsed group: the mask slot shows on the
@@ -9150,7 +9150,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                                 <button
                                   type="button"
                                   onClick={e => { e.stopPropagation(); selectFromKeyboard(groupMask.id) }}
-                                  className="flex items-center gap-1 min-w-0 text-[10px] text-amber-300/70 hover:text-amber-200 transition-colors"
+                                  className="flex items-center gap-1 min-w-0 text-[10px] text-caution-300/70 hover:text-caution-200 transition-colors"
                                 >
                                   <Blend size={10} className="shrink-0" />
                                   <span className="truncate">{groupMask.name}</span>
@@ -9206,7 +9206,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                                     setSlotDrop(null)
                                   }}
                                   className={`rounded p-0.5 -m-0.5 transition-colors ${
-                                    slotDrop === layer.id ? 'bg-amber-600/40 text-amber-100'
+                                    slotDrop === layer.id ? 'bg-caution-600/40 text-caution-100'
                                       : maskSlotMenu?.groupId === layer.id ? 'text-gray-200'
                                       : 'text-gray-600 hover:text-gray-300'
                                   }`}
@@ -9264,7 +9264,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                                   setSlotDrop(null)
                                 }}
                                 className={`relative flex items-center gap-1.5 pr-2 py-1 border-b border-line-soft cursor-pointer transition-colors ${
-                                  slotDrop === layer.id ? 'bg-amber-600/30 text-amber-100'
+                                  slotDrop === layer.id ? 'bg-caution-600/30 text-caution-100'
                                     : maskSlotMenu?.groupId === layer.id ? 'bg-fill text-gray-300'
                                     : 'text-gray-500 hover:text-gray-300 hover:bg-hover'
                                 }`}
@@ -9326,7 +9326,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                       <button
                         type="button"
                         onClick={() => setPaletteEditMode(m => !m)}
-                        className={`p-1 rounded-md border flex items-center justify-center transition-colors ${paletteEditMode ? 'bg-amber-500/20 border-amber-400/50 text-amber-300' : 'bg-field border-line text-gray-400 hover:text-gray-200 hover:border-line-strong hover:bg-hover'}`}
+                        className={`p-1 rounded-md border flex items-center justify-center transition-colors ${paletteEditMode ? 'bg-caution-500/20 border-caution-400/50 text-caution-300' : 'bg-field border-line text-gray-400 hover:text-gray-200 hover:border-line-strong hover:bg-hover'}`}
                       >
                         <Pencil size={13} />
                       </button>
@@ -9352,7 +9352,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   // = py-2). 4px read too snug against the swatch rows;
                   // fully flush was ruled out (the ring's left pixel gets
                   // cropped by the window edge).
-                  <div className={`flex flex-col gap-2 ${paletteEditMode ? 'm-0.5 px-2.5 py-1.5 ring-1 ring-inset ring-amber-400/40' : 'px-3 py-2'}`}>
+                  <div className={`flex flex-col gap-2 ${paletteEditMode ? 'm-0.5 px-2.5 py-1.5 ring-1 ring-inset ring-caution-400/40' : 'px-3 py-2'}`}>
                     {/* Edit-mode toolbar: selection count + delete, reset,
                         export, import. Deletion moved here from per-swatch
                         buttons when multi-select arrived. */}
@@ -9366,7 +9366,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                             type="button"
                             onClick={deleteSelectedSwatches}
                             disabled={selectedSwatches.size === 0}
-                            className={`p-1 rounded transition-colors ${selectedSwatches.size > 0 ? 'text-gray-400 hover:text-red-400 hover:bg-red-500/10' : 'text-gray-600 cursor-default'}`}
+                            className={`p-1 rounded transition-colors ${selectedSwatches.size > 0 ? 'text-gray-400 hover:text-danger-400 hover:bg-danger-500/10' : 'text-gray-600 cursor-default'}`}
                           >
                             <Trash2 size={12} />
                           </button>
@@ -9649,7 +9649,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                       </>
                     )}
                     {paletteNotice && <p className="text-[10px] text-gray-400">{paletteNotice}</p>}
-                    {paletteError && <p className="text-[10px] text-red-400">{paletteError}</p>}
+                    {paletteError && <p className="text-[10px] text-danger-400">{paletteError}</p>}
                   </div>
                 )}
               </div>
@@ -9947,7 +9947,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                                     <button
                                       type="button"
                                       onClick={e => { e.stopPropagation(); setAssetDeleteTarget(p) }}
-                                      className="flex items-center justify-center w-7 h-7 rounded-full bg-white/10 hover:bg-red-600/60 border border-line-strong hover:border-red-400/70 text-gray-200 hover:text-white transition-colors"
+                                      className="flex items-center justify-center w-7 h-7 rounded-full bg-white/10 hover:bg-danger-600/60 border border-line-strong hover:border-danger-400/70 text-gray-200 hover:text-white transition-colors"
                                     >
                                       <Trash2 size={14} />
                                     </button>
@@ -9986,8 +9986,8 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
             <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
               <div className="bg-surface-800 border border-line rounded-xl shadow-2xl w-[420px] flex flex-col overflow-hidden">
                 <div className="flex items-start gap-3 px-5 pt-5 pb-4">
-                  <div className="shrink-0 mt-0.5 p-2 rounded-lg bg-red-500/15">
-                    <AlertTriangle size={18} className="text-red-400" />
+                  <div className="shrink-0 mt-0.5 p-2 rounded-lg bg-danger-500/15">
+                    <AlertTriangle size={18} className="text-danger-400" />
                   </div>
                   <div className="min-w-0">
                     <h2 className="text-sm font-semibold text-gray-200 mb-1">Move image to Recycle Bin?</h2>
@@ -9998,7 +9998,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                       {targetBasename}
                     </p>
                     {isPreferredThumb && (
-                      <div className="mt-3 flex items-start gap-1.5 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
+                      <div className="mt-3 flex items-start gap-1.5 px-3 py-2 rounded-lg bg-caution-500/10 border border-caution-500/30 text-xs text-caution-200 leading-relaxed">
                         <AlertTriangle size={12} className="shrink-0 mt-0.5" />
                         <span>
                           This image is currently set as the stream item's thumbnail.
@@ -10044,7 +10044,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                         console.error('Failed to trash asset image', err)
                       }
                     }}
-                    className="bg-red-600 hover:bg-red-500 border-red-600 hover:border-red-500"
+                    className="bg-danger-600 hover:bg-danger-500 border-danger-600 hover:border-danger-500"
                   >
                     Delete
                   </Button>
@@ -10059,8 +10059,8 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
             <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
               <div className="bg-surface-800 border border-line rounded-xl shadow-2xl w-[420px] flex flex-col overflow-hidden">
                 <div className="flex items-start gap-3 px-5 pt-5 pb-4">
-                  <div className="shrink-0 mt-0.5 p-2 rounded-lg bg-red-500/15">
-                    <AlertTriangle size={18} className="text-red-400" />
+                  <div className="shrink-0 mt-0.5 p-2 rounded-lg bg-danger-500/15">
+                    <AlertTriangle size={18} className="text-danger-400" />
                   </div>
                   <div>
                     <h2 className="text-sm font-semibold text-gray-200 mb-1">Delete Stream Manager Thumbnail?</h2>
@@ -10085,7 +10085,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   </Button>
                   <Button variant="primary" size="sm" icon={<Trash2 size={12} />}
                     onClick={confirmDeleteThumbnail}
-                    className="bg-red-600 hover:bg-red-500 border-red-600 hover:border-red-500"
+                    className="bg-danger-600 hover:bg-danger-500 border-danger-600 hover:border-danger-500"
                   >
                     Delete
                   </Button>
@@ -10121,7 +10121,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                       setCurrentTemplateId(undefined)
                       setMode('overview')
                     }}
-                    className="text-red-400 hover:text-red-300"
+                    className="text-danger-400 hover:text-danger-300"
                   >
                     Discard changes
                   </Button>

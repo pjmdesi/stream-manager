@@ -119,9 +119,9 @@ export function PresetPickerModal({ onPick, onClose, isDumpMode, defaultPresetId
         {loading ? (
           <div className="flex items-center gap-2 text-gray-400 text-sm"><Loader2 size={14} className="animate-spin" /> Loading presets…</div>
         ) : loadError ? (
-          <p className="text-sm text-red-400">Couldn’t load the preset list. Close this dialog and try again.</p>
+          <p className="text-sm text-danger-400">Couldn’t load the preset list. Close this dialog and try again.</p>
         ) : presets.length === 0 ? (
-          <p className="text-sm text-yellow-600">No presets found. Configure your presets directory in Settings first.</p>
+          <p className="text-sm text-caution-600">No presets found. Configure your presets directory in Settings first.</p>
         ) : (
           <div className="relative">
             <select

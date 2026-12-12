@@ -147,7 +147,7 @@ export function PostStreamTwitchModal() {
         </p>
 
         {error && (
-          <div className="flex items-start gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+          <div className="flex items-start gap-1.5 px-3 py-2 rounded-lg bg-danger-500/10 border border-danger-500/30 text-xs text-danger-300">
             <AlertCircle size={12} className="shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>

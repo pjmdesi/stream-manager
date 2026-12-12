@@ -5,7 +5,7 @@ import { useStore } from '../hooks/useStore'
 import { useIsDevBuild } from '../hooks/useIsDevBuild'
 import { THEMES, resolveThemeId } from '../themes'
 import {
-  EDITOR_TOKENS, TOKEN_USES, type ThemeToken, type Draft, tokenTitle, tokenValue, rampShades, setToken, resetToken, resetDraft, useDraft, draftSize,
+  EDITOR_TOKENS, TOKEN_USES, RAMP_USES, type ThemeToken, type Draft, tokenTitle, tokenValue, rampShades, setToken, resetToken, resetDraft, useDraft, draftSize,
   exportThemeFile, setThemeEditorOpen, useThemeEditorOpen, shadeHex,
 } from '../themes/editor'
 import { Button } from './ui/Button'
@@ -136,7 +136,7 @@ function TokenRow({ themeId, token, label, draft }: { themeId: string; token: Th
   const name = (
     <span className="w-[84px] shrink-0 truncate text-xs text-gray-200">
       {tokenTitle(label)}
-      {v.changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 ml-1.5 align-middle" />}
+      {v.changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
     </span>
   )
   return (
@@ -188,6 +188,15 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
   const strip: { shade: string; hex: string }[] = generated
     ? Object.entries(rampShades(themeId, name, draft)).map(([shade, hex]) => ({ shade, hex }))
     : values.map((v, i) => ({ shade: tokens.length > 1 ? tokens[i].label : '', hex: v.hex }))
+  const toggle = (
+    <button type="button" aria-expanded={open} className="flex items-center gap-2 text-left">
+      <ChevronRight size={11} className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
+      <span className="w-[70px] shrink-0 truncate text-[11px] text-gray-300">
+        {tokenTitle(name)}
+        {changed > 0 && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
+      </span>
+    </button>
+  )
   return (
     <div className="flex flex-col">
       {/* The whole row opens the family. The swatches sit beside the toggle
@@ -196,13 +205,9 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
         onClick={() => setOpen(o => !o)}
         className="flex items-center gap-2 h-6 rounded hover:bg-hover transition-colors cursor-pointer"
       >
-        <button type="button" aria-expanded={open} className="flex items-center gap-2 text-left">
-          <ChevronRight size={11} className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
-          <span className="w-[70px] shrink-0 truncate text-[11px] text-gray-300">
-            {tokenTitle(name)}
-            {changed > 0 && <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 ml-1.5 align-middle" />}
-          </span>
-        </button>
+        {RAMP_USES[name]
+          ? <Tooltip content={RAMP_USES[name]} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{toggle}</Tooltip>
+          : toggle}
         <span className="flex items-center gap-[3px]">
           {strip.map(({ shade, hex }, i) => (
             <Tooltip key={i} side="top" content={<span>{tokenTitle(name)}{shade ? ` ${shade}` : ''} <span className="font-mono">{hex}</span></span>}>
@@ -433,7 +438,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
           title="Tag palette"
           defaultOpen={false}
           divided
-          tooltip="The colors a tag can have. Each is one color: its lighter and darker shades follow it. They are kept apart from the rest of the theme, so changing another color never recolors your tags."
+          tooltip="The colors a tag can have. Each is one color: its lighter and darker shades follow it. They are kept apart from the rest of the theme, so changing another color never recolors your tags. The file classes in a stream's files (Recording, Clip, Short, Combined, the selected thumbnail) and the Short and Clip badges of videos use these colors too."
           aside={<TagSwatches themeId={themeId} draft={draft} />}
         >
           {TAGS.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
@@ -459,7 +464,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
           size="sm"
           disabled={changes === 0}
           onClick={() => { if (confirmReset) { resetDraft(themeId); setConfirmReset(false) } else setConfirmReset(true) }}
-          className={confirmReset ? 'text-red-400 hover:text-red-300' : ''}
+          className={confirmReset ? 'text-danger-400 hover:text-danger-300' : ''}
         >
           {confirmReset ? 'Discard them?' : 'Reset'}
         </Button>

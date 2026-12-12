@@ -67,7 +67,7 @@ export const tokenTitle = (label: string): string =>
   TITLES[label] ?? label.split('-').map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ')
 
 /** Names that read better than the token's own. */
-const TITLES: Record<string, string> = { strong: 'Strong Text' }
+const TITLES: Record<string, string> = { strong: 'Strong Text', info: 'Tools/Info' }
 
 /** Where a named color is used, for the editor's tooltips. Examples, not a
  *  full list. Keyed by the token's label. */
@@ -88,6 +88,23 @@ export const TOKEN_USES: Record<string, string> = {
   'fill-soft': 'The faintest fill, such as note boxes, quiet chips and rows that are only just set apart.',
   text: 'The default text color, used wherever text has no color of its own.',
   strong: 'The strongest text, such as dialog titles and a label under the pointer.',
+}
+
+/** What each color ramp is for, shown as a tooltip on its row. The ramps
+ *  are named by use, so a theme can make any of them any color. */
+export const RAMP_USES: Record<string, string> = {
+  surface: 'The dark neutrals behind the surface colors above. A few backgrounds still use them directly.',
+  accent: 'The app\'s accent, such as the primary button, the selected page in the navigation and focus rings.',
+  gray: 'The text shades, from the lightest text to the faintest.',
+  danger: 'Errors and destructive actions, such as a failed step, a Delete button, a muted audio track and a live broadcast.',
+  caution: 'Warnings and things that need attention, such as a limit reached, a paused job, an expired sign-in, an update waiting and Dev Tools sections.',
+  success: 'Things that went well or are healthy, such as a finished job, a connected service, a running relay and an archived recording.',
+  info: 'Tools and notes: clip mode in the Player (its regions, handles and buttons), values that are ready to push, the mark on a filter that is on or a setting that changed, and info notes.',
+  cloud: 'Cloud activity, such as a file downloading from the cloud and its progress.',
+  upcoming: 'Streams that are scheduled and have not aired yet.',
+  changed: 'Values that changed on YouTube since the last sync and can be pulled.',
+  defaults: 'The star that marks a default or a favorite: the default preset or template, the startup page, the launcher\'s widget group.',
+  misc: 'What fits no other ramp: the selected merge field in a template, the pulse on the Help link, the mark of a sync conflict, and offload.',
 }
 
 /** Tokens the editor does not list. A theme sets them once in its file.

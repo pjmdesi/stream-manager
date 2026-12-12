@@ -182,7 +182,7 @@ input.volume-slider-mt::-webkit-slider-runnable-track {
   }
 }
 .survivor-pulse {
-  --pulse-color: rgb(var(--c-yellow-400) / 0.65);
+  --pulse-color: rgb(var(--c-caution-400) / 0.65);
   animation: outline-pulse 1.8s linear infinite;
 }
 .save-attention {
@@ -259,14 +259,14 @@ input[type='time']::-webkit-calendar-picker-indicator:hover {
    (TemplateBodyEditor's selectionchange listener) so inclusion is visible.
    Purple for normal/value chips, red-flavored for inapplicable chips. */
 .template-body-editor [data-token][data-selected] {
-  background-color: rgb(var(--c-purple-800)); /* real purple, deliberately vivid, not the slate accent */
-  border-color: rgb(var(--c-purple-400));
-  color: rgb(var(--c-purple-100));
+  background-color: rgb(var(--c-misc-800)); /* real purple, deliberately vivid, not the slate accent */
+  border-color: rgb(var(--c-misc-400));
+  color: rgb(var(--c-misc-100));
 }
 .template-body-editor [data-token][data-inapplicable][data-selected] {
-  background-color: rgb(var(--c-red-800));
-  border-color: rgb(var(--c-red-400));
-  color: rgb(var(--c-red-100));
+  background-color: rgb(var(--c-danger-800));
+  border-color: rgb(var(--c-danger-400));
+  color: rgb(var(--c-danger-100));
 }
 
 /* Fade-in utility for elements whose CSS opacity transition should fire
@@ -292,7 +292,7 @@ input[type='time']::-webkit-calendar-picker-indicator:hover {
    contrast, so it reads regardless of color perception or display issues) and
    brightens the text. Hovering settles it so the click feels deliberate. */
 .help-attention {
-  --pulse-color: rgb(var(--c-purple-400) / 0.9);
+  --pulse-color: rgb(var(--c-misc-400) / 0.9);
   color: rgb(var(--c-gray-200));
   animation: outline-pulse 1.8s linear infinite;
 }

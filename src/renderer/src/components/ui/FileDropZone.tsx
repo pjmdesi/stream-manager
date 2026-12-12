@@ -132,7 +132,7 @@ export const FileDropZone: React.FC<FileDropZoneProps> = ({
         )}
         {notice && !isDragging && (
           <div className="absolute inset-x-0 top-3 z-10 flex justify-center pointer-events-none">
-            <div className="bg-card/90 border border-amber-500/40 text-amber-300 text-xs rounded-lg px-3 py-1.5">{notice}</div>
+            <div className="bg-card/90 border border-caution-500/40 text-caution-300 text-xs rounded-lg px-3 py-1.5">{notice}</div>
           </div>
         )}
         {children}
@@ -160,7 +160,7 @@ export const FileDropZone: React.FC<FileDropZoneProps> = ({
         {isDragging
           ? <Upload size={16} className="text-accent-400" />
           : <Film size={16} className="text-gray-400" />}
-        <p className={`text-xs ${notice ? 'text-amber-300' : 'text-gray-400'}`}>{notice ?? label}</p>
+        <p className={`text-xs ${notice ? 'text-caution-300' : 'text-gray-400'}`}>{notice ?? label}</p>
       </div>
     )
   }
@@ -202,7 +202,7 @@ export const FileDropZone: React.FC<FileDropZoneProps> = ({
           </p>
         )}
         {notice && (
-          <p className="text-amber-300 text-sm mt-2">{notice}</p>
+          <p className="text-caution-300 text-sm mt-2">{notice}</p>
         )}
       </div>
     </div>

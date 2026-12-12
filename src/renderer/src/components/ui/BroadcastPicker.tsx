@@ -207,7 +207,7 @@ export function BroadcastPicker({
                         </span>
                       )}
                       {links.length > 0 && (
-                        <span className="mt-1 inline-flex items-start gap-1 text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded px-1.5 py-0.5">
+                        <span className="mt-1 inline-flex items-start gap-1 text-[10px] text-caution-300 bg-caution-500/10 border border-caution-500/30 rounded px-1.5 py-0.5">
                           <Link2 size={9} className="shrink-0 mt-0.5" />
                           <span>
                             Linked to{links.length > 1 ? ` ${links.length} other stream items` : `: ${links[0].folderTitle || links[0].folderDate}`}

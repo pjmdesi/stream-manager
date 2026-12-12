@@ -34,9 +34,9 @@ function estimatePushUnits(items: OutOfSyncItem[]): number {
 /** Direction → accent. Matches the sidebar's per-field dots: blue = local-ahead
  *  (push), orange = remote-ahead (pull). */
 const KIND_ACCENT: Record<OutOfSyncItem['kind'], string> = {
-  push: 'text-blue-300',
-  pull: 'text-orange-300',
-  conflict: 'text-red-300',
+  push: 'text-info-300',
+  pull: 'text-changed-300',
+  conflict: 'text-danger-300',
 }
 
 function FieldChips({ item }: { item: OutOfSyncItem }) {
@@ -124,8 +124,8 @@ function Row({
             onClick={onQuickResolve}
             disabled={busy}
             className={`shrink-0 p-1 rounded transition-colors opacity-0 group-hover/item:opacity-100 focus:opacity-100 disabled:opacity-100 ${item.kind === 'push'
-              ? 'text-blue-400 hover:text-blue-300 hover:bg-blue-500/10'
-              : 'text-orange-400 hover:text-orange-300 hover:bg-orange-500/10'}`}
+              ? 'text-info-400 hover:text-info-300 hover:bg-info-500/10'
+              : 'text-changed-400 hover:text-changed-300 hover:bg-changed-500/10'}`}
             aria-label={item.kind === 'push' ? 'Push to YouTube' : 'Pull into SM'}
           >
             {busy ? <Loader2 size={13} className="animate-spin" /> : (item.kind === 'push' ? <Upload size={13} /> : <Download size={13} />)}
@@ -399,20 +399,20 @@ export function OutOfSyncPanel({
         {/* Mid-session disconnect with results on screen: keep the list
             visible but say plainly that it's a snapshot, not live truth. */}
         {checkedAt !== null && netProblem === 'offline' && (
-          <p className="flex items-start gap-1.5 text-[10px] text-amber-300 px-1.5 pb-1">
+          <p className="flex items-start gap-1.5 text-[10px] text-caution-300 px-1.5 pb-1">
             <WifiOff size={11} className="shrink-0 mt-0.5" />
             <span>No internet connection. Shown from the last successful check{checkedLabel ? ` (${checkedLabel})` : ''}, so it may be out of date.</span>
           </p>
         )}
         {checkedAt === null ? (
           netProblem === 'offline' ? (
-            <p className="flex items-start gap-1.5 text-[10px] text-amber-300 px-1.5 py-1">
+            <p className="flex items-start gap-1.5 text-[10px] text-caution-300 px-1.5 py-1">
               <WifiOff size={11} className="shrink-0 mt-0.5" />
               <span>Can’t check YouTube: no internet connection. The check runs automatically once the connection is restored.</span>
             </p>
           ) : error ? (
             <div className="flex flex-col items-start gap-1.5 px-1.5 py-1">
-              <p className="flex items-start gap-1.5 text-[10px] text-red-400">
+              <p className="flex items-start gap-1.5 text-[10px] text-danger-400">
                 <AlertTriangle size={11} className="shrink-0 mt-0.5" />
                 <span>Couldn’t reach YouTube{netProblem === 'yt' ? ' (it looks like a YouTube problem, not your connection)' : ''}. The sync state is unknown.</span>
               </p>
@@ -428,24 +428,24 @@ export function OutOfSyncPanel({
           )
         ) : active.length === 0 && ignored.length === 0 ? (
           <p className="flex items-center gap-1.5 text-[10px] text-gray-400 px-1.5 py-1">
-            <Check size={11} className="text-green-400" /> Every linked stream matches YouTube.
+            <Check size={11} className="text-success-400" /> Every linked stream matches YouTube.
           </p>
         ) : (
           <div className="flex flex-col gap-3 pt-0.5">
             {pushShown.length > 0 && (
-              <Group title="Ready to push" count={push.length} accent="text-blue-300"
+              <Group title="Ready to push" count={push.length} accent="text-info-300"
                 action={!selectMode && !quotaExceeded && !netProblem ? { label: 'Push all', icon: <Upload size={12} />, onClick: () => requestResolve(push, []) } : undefined}>
                 {pushShown.map(it => renderRow(it))}
               </Group>
             )}
             {pullShown.length > 0 && (
-              <Group title="Changed on YouTube" count={pull.length} accent="text-orange-300"
+              <Group title="Changed on YouTube" count={pull.length} accent="text-changed-300"
                 action={!selectMode && netProblem !== 'offline' ? { label: 'Pull all', icon: <Download size={12} />, onClick: () => requestResolve([], pull) } : undefined}>
                 {pullShown.map(it => renderRow(it))}
               </Group>
             )}
             {conflictShown.length > 0 && (
-              <Group title="Conflicts" count={conflict.length} accent="text-red-300">
+              <Group title="Conflicts" count={conflict.length} accent="text-danger-300">
                 {conflictShown.map(it => renderRow(it))}
                 <p className="text-[10px] text-gray-400 leading-snug px-2">Both sides changed — open each to resolve which value wins.</p>
               </Group>
@@ -475,10 +475,10 @@ export function OutOfSyncPanel({
             <ActionBtn icon={<ArrowUpDown size={12} />} label="Sync" onClick={() => requestResolve(selPush, selPull)} />
           )}
           {selPush.length > 0 && !quotaExceeded && !netProblem && (
-            <ActionBtn icon={<Upload size={12} />} label="Push" onClick={() => requestResolve(selPush, [])} accent="text-blue-300" />
+            <ActionBtn icon={<Upload size={12} />} label="Push" onClick={() => requestResolve(selPush, [])} accent="text-info-300" />
           )}
           {selPull.length > 0 && netProblem !== 'offline' && (
-            <ActionBtn icon={<Download size={12} />} label="Pull" onClick={() => requestResolve([], selPull)} accent="text-orange-300" />
+            <ActionBtn icon={<Download size={12} />} label="Pull" onClick={() => requestResolve([], selPull)} accent="text-changed-300" />
           )}
           <ActionBtn icon={<EyeOff size={12} />} label="Ignore" onClick={runIgnore} />
         </div>
@@ -511,7 +511,7 @@ export function OutOfSyncPanel({
               {[...confirm.pushItems.map(i => ({ it: i, dir: 'push' as const })), ...confirm.pullItems.map(i => ({ it: i, dir: 'pull' as const }))].map(({ it, dir }) => (
                 <div key={it.folder.folderPath} className="flex items-baseline justify-between gap-3 text-xs">
                   <span className="text-gray-200 truncate">{renderStreamTitle(it.folder, folders)}</span>
-                  <span className={`shrink-0 text-[10px] uppercase tracking-wide ${dir === 'push' ? 'text-blue-300' : 'text-orange-300'}`}>{dir}</span>
+                  <span className={`shrink-0 text-[10px] uppercase tracking-wide ${dir === 'push' ? 'text-info-300' : 'text-changed-300'}`}>{dir}</span>
                 </div>
               ))}
             </div>
@@ -527,10 +527,10 @@ export function OutOfSyncPanel({
               </p>
             )}
             {heavy && (
-              <label className="flex flex-col gap-1 text-[11px] text-amber-300">
-                <span>This is a large push. Type <strong className="text-amber-200">confirm</strong> to proceed.</span>
+              <label className="flex flex-col gap-1 text-[11px] text-caution-300">
+                <span>This is a large push. Type <strong className="text-caution-200">confirm</strong> to proceed.</span>
                 <input value={confirmText} onChange={e => setConfirmText(e.target.value)} placeholder="confirm" autoFocus
-                  className="bg-field border border-line rounded-md px-2 py-1 text-xs text-gray-200 placeholder-gray-600 outline-none focus:border-amber-500/50 w-40" />
+                  className="bg-field border border-line rounded-md px-2 py-1 text-xs text-gray-200 placeholder-gray-600 outline-none focus:border-caution-500/50 w-40" />
               </label>
             )}
           </div>

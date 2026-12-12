@@ -98,8 +98,8 @@ function getItems(isDumpMode: boolean): HelpItem[] {
 
         <ElementSection icon={<Archive size={14} />} title="Status Badges">
           <ul className="list-none pl-0 flex flex-col gap-1">
-            <li className="flex items-baseline gap-2"><Archive size={11} className="shrink-0 text-green-400 translate-y-0.5" /><span><strong className="text-gray-300">Archived</strong>: the recordings have been compressed by the archive process.</span></li>
-            <li className="flex items-baseline gap-2"><Radio size={11} className="shrink-0 text-teal-400 translate-y-0.5" /><span><strong className="text-gray-300">Upcoming</strong>: scheduled but not aired yet.</span></li>
+            <li className="flex items-baseline gap-2"><Archive size={11} className="shrink-0 text-success-400 translate-y-0.5" /><span><strong className="text-gray-300">Archived</strong>: the recordings have been compressed by the archive process.</span></li>
+            <li className="flex items-baseline gap-2"><Radio size={11} className="shrink-0 text-upcoming-400 translate-y-0.5" /><span><strong className="text-gray-300">Upcoming</strong>: scheduled but not aired yet.</span></li>
             <li className="flex items-baseline gap-2"><Youtube size={11} className="shrink-0 text-youtube-400 translate-y-0.5" /><span><strong className="text-gray-300">YouTube</strong>: linked to a YouTube livestream or video; a second icon shows its privacy.</span></li>
           </ul>
         </ElementSection>
@@ -143,7 +143,7 @@ function getItems(isDumpMode: boolean): HelpItem[] {
           <ul className="list-none pl-0 flex flex-col gap-1.5">
             <li className="flex items-baseline gap-2"><Braces size={11} className="shrink-0 text-accent-300 translate-y-0.5" /><span><strong className="text-gray-300">Preview</strong>: when a title contains merge fields, a preview line shows the final rendered title (exactly what publishes).</span></li>
             <li className="flex items-baseline gap-2"><Hash size={11} className="shrink-0 text-gray-400 translate-y-0.5" /><span><strong className="text-gray-300">Character counter</strong>: counts the rendered title against the platform limit (100 for YouTube, 140 for Twitch) and turns red when you go over.</span></li>
-            <li className="flex items-baseline gap-2"><Braces size={11} className="shrink-0 text-red-400 translate-y-0.5" /><span>A merge field that doesn't apply, like <MF k="episode" inapplicable /> on a standalone stream, shows as a red chip. Turn on <em>Series</em> to use it.</span></li>
+            <li className="flex items-baseline gap-2"><Braces size={11} className="shrink-0 text-danger-400 translate-y-0.5" /><span>A merge field that doesn't apply, like <MF k="episode" inapplicable /> on a standalone stream, shows as a red chip. Turn on <em>Series</em> to use it.</span></li>
           </ul>
         </ElementSection>
 
@@ -151,8 +151,8 @@ function getItems(isDumpMode: boolean): HelpItem[] {
           <p>Save reusable Titles, Descriptions, and Tag lists from the <strong className="text-gray-300">Templates</strong> button in the Streams page header. Title &amp; Description templates use the same merge-field chips; tag templates are reusable tag lists.</p>
           <ul className="list-none pl-0 flex flex-col gap-1.5">
             <li>Assign a Titles template from the dropdown above the title field. It fills the field with the template's body and stays <strong className="text-gray-300">bound</strong> (the tab lights up); hand-editing the field detaches it. The same Titles templates work for both YouTube and Twitch.</li>
-            <li className="flex items-baseline gap-2"><Star size={11} className="shrink-0 text-amber-400 translate-y-0.5" /><span><strong className="text-gray-300">Default tag templates</strong>: star a tag template to auto-fill it onto every new stream (set separately for YouTube and Twitch).</span></li>
-            <li className="flex items-baseline gap-2"><Link2 size={11} className="shrink-0 text-blue-400 translate-y-0.5" /><span><strong className="text-gray-300">Linked tags</strong>: in Manage Tags, link a Topic/Game to a tag template so its tags auto-fill whenever you add that topic or game tag to the stream item. Only the primary tag (either the first or manually selected topic/game tag) will be used to fill the tags fields with its linked list if it has one. The Templates dialog can also bulk-bind existing streams whose tags already match a template.</span></li>
+            <li className="flex items-baseline gap-2"><Star size={11} className="shrink-0 text-defaults-400 translate-y-0.5" /><span><strong className="text-gray-300">Default tag templates</strong>: star a tag template to auto-fill it onto every new stream (set separately for YouTube and Twitch).</span></li>
+            <li className="flex items-baseline gap-2"><Link2 size={11} className="shrink-0 text-info-400 translate-y-0.5" /><span><strong className="text-gray-300">Linked tags</strong>: in Manage Tags, link a Topic/Game to a tag template so its tags auto-fill whenever you add that topic or game tag to the stream item. Only the primary tag (either the first or manually selected topic/game tag) will be used to fill the tags fields with its linked list if it has one. The Templates dialog can also bulk-bind existing streams whose tags already match a template.</span></li>
           </ul>
         </ElementSection>
 
@@ -160,9 +160,9 @@ function getItems(isDumpMode: boolean): HelpItem[] {
           <p>Link a stream to a YouTube broadcast or video from the sidebar footer, then edit its title, description, tags, category, privacy, and scheduled time locally and <strong className="text-gray-300">Push to YouTube</strong> when ready. <strong className="text-gray-300">Pull from YouTube</strong> copies YouTube's current values back onto the stream.</p>
           <p>A colored dot next to a field means it differs from YouTube, and which way it's out of sync:</p>
           <ul className="list-none pl-0 flex flex-col gap-1">
-            <li className="flex items-baseline gap-2"><span className="shrink-0 w-2 h-2 rounded-full bg-blue-400" /><span><strong className="text-gray-300">Blue</strong>: you changed it locally; push to update YouTube.</span></li>
-            <li className="flex items-baseline gap-2"><span className="shrink-0 w-2 h-2 rounded-full bg-orange-400" /><span><strong className="text-gray-300">Orange</strong>: YouTube has a newer value; pull to update the stream (or push to overwrite YouTube with yours).</span></li>
-            <li className="flex items-baseline gap-2"><span className="shrink-0 w-2 h-2 rounded-full bg-gradient-to-br from-blue-400 to-orange-400" /><span><strong className="text-gray-300">Two-tone</strong>: a conflict: both sides changed since the last sync. Pulling overwrites your local edits; pushing overwrites YouTube's.</span></li>
+            <li className="flex items-baseline gap-2"><span className="shrink-0 w-2 h-2 rounded-full bg-info-400" /><span><strong className="text-gray-300">Blue</strong>: you changed it locally; push to update YouTube.</span></li>
+            <li className="flex items-baseline gap-2"><span className="shrink-0 w-2 h-2 rounded-full bg-changed-400" /><span><strong className="text-gray-300">Orange</strong>: YouTube has a newer value; pull to update the stream (or push to overwrite YouTube with yours).</span></li>
+            <li className="flex items-baseline gap-2"><span className="shrink-0 w-2 h-2 rounded-full bg-gradient-to-br from-info-400 to-changed-400" /><span><strong className="text-gray-300">Two-tone</strong>: a conflict: both sides changed since the last sync. Pulling overwrites your local edits; pushing overwrites YouTube's.</span></li>
             <li className="flex items-baseline gap-2"><span className="shrink-0 w-2 h-2 rounded-full bg-gray-400" /><span><strong className="text-gray-300">Gray</strong>: the field differs from YouTube but the direction is unknown, because the stream hasn't been synced since per-field tracking was added. Push or pull once to start tracking direction.</span></li>
           </ul>
           <p className="flex items-baseline gap-2"><Twitch size={11} className="shrink-0 text-gray-400 translate-y-0.5" /><span>Twitch pushes the title, category, and tags to your channel. By default the title mirrors the YouTube title and the category comes from your topic tags (a dropdown picks which when there are several); each field shows exactly what will be pushed. Toggle <em>Custom title</em> or <em>Custom category</em> to override: the custom field starts pre-filled with the inherited value so you can edit from there.</span></p>
@@ -308,7 +308,7 @@ function getItems(isDumpMode: boolean): HelpItem[] {
           <ul className="list-none pl-0 flex flex-col gap-1.5">
             <li><strong className="text-gray-300">Selected Stream</strong>: the stream item the loaded video belongs to, with its thumbnail, date, and title.</li>
             <li><strong className="text-gray-300">Session Videos</strong>: displays every video in the same stream folder. Clip drafts and exports nest under their parent recording.</li>
-            <li className="flex items-baseline gap-2"><AlertTriangle size={11} className="shrink-0 text-amber-400 translate-y-0.5" /><span><strong className="text-gray-300">Warning:</strong> making changes outside the app such as renaming or moving files will break clip file connections to their source clip in the app.</span></li>
+            <li className="flex items-baseline gap-2"><AlertTriangle size={11} className="shrink-0 text-caution-400 translate-y-0.5" /><span><strong className="text-gray-300">Warning:</strong> making changes outside the app such as renaming or moving files will break clip file connections to their source clip in the app.</span></li>
           </ul>
         </ElementSection>
 

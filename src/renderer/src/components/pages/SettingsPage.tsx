@@ -164,8 +164,8 @@ function Section({
     >
       <Card>
         <CardHeader className="flex items-center gap-2">
-          <span className={`shrink-0 ${dev ? 'text-yellow-600' : 'text-accent-400'}`}>{icon}</span>
-          <h2 className={`text-xs font-medium ${dev ? 'text-yellow-600' : 'text-gray-400'}`}>{title}</h2>
+          <span className={`shrink-0 ${dev ? 'text-caution-600' : 'text-accent-400'}`}>{icon}</span>
+          <h2 className={`text-xs font-medium ${dev ? 'text-caution-600' : 'text-gray-400'}`}>{title}</h2>
         </CardHeader>
         <div className="px-4 py-4 flex flex-col gap-4">
           {children}
@@ -401,7 +401,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
     keyDirty(key)
       ? (
         <Tooltip content={DIRTY_TIP} side="top" triggerClassName="inline-flex align-middle ml-1.5 shrink-0">
-          <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-400" />
+          <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400" />
         </Tooltip>
       )
       : null
@@ -493,9 +493,9 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                     active ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'
                   }`}
                 >
-                  <span className={active ? 'text-accent-300' : (s.dev ? 'text-yellow-600' : 'text-gray-500')}>{s.icon}</span>
+                  <span className={active ? 'text-accent-300' : (s.dev ? 'text-caution-600' : 'text-gray-500')}>{s.icon}</span>
                   {s.label}
-                  {dirty && <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-blue-400" />}
+                  {dirty && <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-info-400" />}
                 </button>
               </Tooltip>
             )
@@ -519,9 +519,9 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             <div className="flex items-center gap-4 flex-wrap">
               {ytStatus && (
                 <span className={`flex items-center gap-1.5 text-xs ${
-                  !online ? 'text-amber-400' :
-                  ytStatus.connected && ytStatus.valid ? 'text-green-400' :
-                  ytStatus.connected && !ytStatus.valid ? 'text-amber-400' :
+                  !online ? 'text-caution-400' :
+                  ytStatus.connected && ytStatus.valid ? 'text-success-400' :
+                  ytStatus.connected && !ytStatus.valid ? 'text-caution-400' :
                   'text-gray-400'
                 }`}>
                   {online && ytStatus.connected && !ytStatus.valid && ytStatus.reason !== 'network'
@@ -537,14 +537,14 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               )}
               {twStatus && (
                 <span className={`flex items-center gap-1.5 text-xs ${
-                  !online ? 'text-amber-400' : twStatus.connected ? 'text-twitch-400' : 'text-gray-400'
+                  !online ? 'text-caution-400' : twStatus.connected ? 'text-twitch-400' : 'text-gray-400'
                 }`}>
                   <Twitch size={18} />
                   {!online ? 'Offline' : twStatus.connected ? 'Connected' : 'Not connected'}
                 </span>
               )}
               <span className={`flex items-center gap-1.5 text-xs ${
-                !online ? 'text-amber-400' : local.claudeApiKey ? 'text-claude-500' : 'text-gray-400'
+                !online ? 'text-caution-400' : local.claudeApiKey ? 'text-claude-500' : 'text-gray-400'
               }`}>
                 <Claude size={18} />
                 {!online ? 'Offline' : local.claudeApiKey ? 'Connected' : 'Not connected'}
@@ -647,7 +647,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               >
                 Convert to folder-per-stream
               </Button>
-              <span className="text-xs text-yellow-200">Dump-folder libraries are being retired: Stream Manager 3.0.0 will need this library converted first.</span>
+              <span className="text-xs text-caution-200">Dump-folder libraries are being retired: Stream Manager 3.0.0 will need this library converted first.</span>
             </div>
           )}
           {/* The three thumbnail defaults that sat here (use the built-in
@@ -671,7 +671,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
             </div>
             {local.archivePresetId && !allPresets.find(p => p.id === local.archivePresetId) && (
-              <p className="flex items-center gap-1 text-xs text-yellow-500">
+              <p className="flex items-center gap-1 text-xs text-caution-500">
                 <AlertTriangle size={11} />
                 Selected preset not found — it may have been removed or the presets directory hasn't loaded yet.
               </p>
@@ -712,7 +712,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               </select>
               <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
             </div>
-            <p className="text-xs text-gray-400">Pre-fills the YouTube category field on newly-created streams (both "New stream" and "New episode"). YouTube requires a category on every video — picking a default here means the Push to YouTube button won't soft-block on new streams. Existing streams need to have a category picked manually before they can push to YouTube. {!ytStatus?.connected && <span className="text-amber-400">Connect YouTube to populate this list.</span>}</p>
+            <p className="text-xs text-gray-400">Pre-fills the YouTube category field on newly-created streams (both "New stream" and "New episode"). YouTube requires a category on every video — picking a default here means the Push to YouTube button won't soft-block on new streams. Existing streams need to have a category picked manually before they can push to YouTube. {!ytStatus?.connected && <span className="text-caution-400">Connect YouTube to populate this list.</span>}</p>
           </div>
 
           <Checkbox
@@ -740,13 +740,13 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
             </div>
             {local.clipPresetId && !allPresets.find(p => p.id === local.clipPresetId) && (
-              <p className="flex items-center gap-1 text-xs text-yellow-500">
+              <p className="flex items-center gap-1 text-xs text-caution-500">
                 <AlertTriangle size={11} />
                 Selected preset not found — it may have been removed.
               </p>
             )}
             {local.clipPresetId && allPresets.find(p => p.id === local.clipPresetId) && !isClipExportCompatible(allPresets.find(p => p.id === local.clipPresetId)!.ffmpegArgs) && (
-              <p className="flex items-center gap-1 text-xs text-yellow-500">
+              <p className="flex items-center gap-1 text-xs text-caution-500">
                 <AlertTriangle size={11} />
                 Selected preset uses stream copy or is audio-only and can't be used for clip exports. Pick an encoding preset or leave blank.
               </p>
@@ -921,7 +921,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             </Button>
           </div>
           {cacheError && (
-            <p className="flex items-start gap-1.5 text-xs text-red-400">
+            <p className="flex items-start gap-1.5 text-xs text-danger-400">
               <AlertTriangle size={12} className="shrink-0 mt-0.5" />
               <span className="break-all">{cacheError}</span>
             </p>
@@ -948,7 +948,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                 </Tooltip>
               </div>
               {helperCopy.error && (
-                <p className="flex items-start gap-1.5 text-xs text-red-400">
+                <p className="flex items-start gap-1.5 text-xs text-danger-400">
                   <AlertTriangle size={12} className="shrink-0 mt-0.5" />
                   <span className="break-all">The copy could not be used this launch, so ffmpeg runs from the app's temporary folder and may start slowly: {helperCopy.error}</span>
                 </p>
@@ -972,7 +972,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               <div>
                 <div className="text-sm font-medium text-gray-200">
                   Start with Windows {dirtyDot('startWithWindows')}
-                  {import.meta.env.DEV && <span className="ml-2 text-xs text-yellow-600 font-normal">(deployable builds only)</span>}
+                  {import.meta.env.DEV && <span className="ml-2 text-xs text-caution-600 font-normal">(deployable builds only)</span>}
                 </div>
                 <div className="text-xs text-gray-400">Automatically launch Stream Manager when Windows starts</div>
               </div>
@@ -1042,7 +1042,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               </Button>
               <p className="text-xs text-gray-400">Clears streamsDir and streamerName, then reloads the app to trigger the onboarding flow. Not visible in production builds.</p>
               {resetOnboardingError && (
-                <p className="text-xs text-red-400">Could not reset onboarding: {resetOnboardingError}</p>
+                <p className="text-xs text-danger-400">Could not reset onboarding: {resetOnboardingError}</p>
               )}
             </div>
             <div className="flex flex-col gap-1">
@@ -1078,7 +1078,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                 One-time: records each <span className="text-gray-300">linked</span> stream's current thumbnail hash as its last-pushed snapshot, so thumbnails that were already up to date on YouTube stop showing as out-of-sync. Only fills in streams that have no snapshot yet — never overwrites a real push. Run this only if you're sure your local thumbnails already match YouTube.
               </p>
               {backfillState !== 'idle' && backfillState !== 'running' && (
-                <p className="text-xs text-yellow-600">{backfillState}</p>
+                <p className="text-xs text-caution-600">{backfillState}</p>
               )}
             </div>
           </Section>
@@ -1117,7 +1117,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                   setLocal(config)
                   onConfirmNav?.(pendingNav)
                 }}
-                className="text-red-400 hover:text-red-300"
+                className="text-danger-400 hover:text-danger-300"
               >
                 Discard changes
               </Button>

@@ -155,9 +155,9 @@ export function ThumbImage({
       <Tooltip content={tooltip} triggerClassName={cls} triggerStyle={placeholderStyle}>
         {status === 'syncing' && <Loader2 size={iconSize} className="text-gray-400 animate-spin" />}
         {status === 'cloud'   && <Cloud   size={iconSize} className="text-gray-400" />}
-        {status === 'error'   && <AlertTriangle size={iconSize} className="text-yellow-500" />}
+        {status === 'error'   && <AlertTriangle size={iconSize} className="text-caution-500" />}
         {status === 'syncing' && <span className="text-[9px] text-gray-400 leading-none">Syncing…</span>}
-        {status === 'error'   && <span className="text-[9px] text-yellow-600 leading-none">Sync failed</span>}
+        {status === 'error'   && <span className="text-[9px] text-caution-600 leading-none">Sync failed</span>}
       </Tooltip>
     )
   }

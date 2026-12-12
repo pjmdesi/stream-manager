@@ -20,7 +20,7 @@ import { DumpConvertExplainer } from './DumpConvertExplainer'
 /** The standing reminder at the top of the Streams page in dump mode. */
 export function DumpRetirementStrip({ onConvert }: { onConvert: () => void }) {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-4 py-2 text-sm text-yellow-100 leading-relaxed">
+    <div className="flex items-center gap-3 rounded-lg border border-caution-500/30 bg-caution-500/10 px-4 py-2 text-sm text-caution-100 leading-relaxed">
       <AlertTriangle size={14} className="shrink-0" />
       <span className="flex-1 min-w-0">
         Dump-folder libraries are being retired. Stream Manager 3.0.0 will open this library only after it is converted to one folder per stream; no date is set.
@@ -108,7 +108,7 @@ export function DumpConvertModal({ isOpen, onClose, streamsDir }: {
       <DumpConvertExplainer />
 
       {status === 'done' && result && (
-        <div className="mt-5 flex items-start gap-2 text-sm text-green-400 bg-green-400/10 border border-green-400/20 rounded-lg px-4 py-3">
+        <div className="mt-5 flex items-start gap-2 text-sm text-success-400 bg-success-400/10 border border-success-400/20 rounded-lg px-4 py-3">
           <CheckCircle size={16} className="shrink-0 mt-0.5" />
           <span>
             Done — {result.manifest.createdFolders.length} folder{result.manifest.createdFolders.length !== 1 ? 's' : ''} created, {result.moved} file{result.moved !== 1 ? 's' : ''} organized.
@@ -125,7 +125,7 @@ export function DumpConvertModal({ isOpen, onClose, streamsDir }: {
       )}
 
       {error && (
-        <div className="mt-5 flex items-start gap-2 text-sm text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-4 py-3">
+        <div className="mt-5 flex items-start gap-2 text-sm text-danger-300 bg-danger-500/10 border border-danger-500/30 rounded-lg px-4 py-3">
           <AlertTriangle size={14} className="shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>

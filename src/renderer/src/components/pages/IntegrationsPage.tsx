@@ -419,11 +419,11 @@ export function IntegrationsPage({ initialStatus }: {
         {/* Offline notice — everything on this page needs internet
             (OAuth flows, API calls, the relay's push to YouTube). */}
         {!online && (
-          <div className="flex items-start gap-2 text-[11px] bg-amber-500/10 border border-amber-500/30 text-amber-200 rounded-md px-3 py-2">
+          <div className="flex items-start gap-2 text-[11px] bg-caution-500/10 border border-caution-500/30 text-caution-200 rounded-md px-3 py-2">
             <WifiOff size={13} className="shrink-0 mt-0.5" />
             <div className="flex-1">
               <div className="font-medium">No internet connection</div>
-              <div className="text-amber-200/80 mt-0.5">
+              <div className="text-caution-200/80 mt-0.5">
                 Connecting accounts, syncing, and streaming through the relay need internet. This clears on its own once the connection is restored.
               </div>
             </div>
@@ -436,9 +436,9 @@ export function IntegrationsPage({ initialStatus }: {
             <Youtube size={16} className="text-youtube-400 shrink-0" />
             <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">YouTube</span>
             <span className={`ml-auto text-xs font-medium ${
-              !online ? 'text-amber-400' :
-              ytConnected && ytTokenValid ? 'text-green-400' :
-              ytConnected && !ytTokenValid ? 'text-amber-400' :
+              !online ? 'text-caution-400' :
+              ytConnected && ytTokenValid ? 'text-success-400' :
+              ytConnected && !ytTokenValid ? 'text-caution-400' :
               'text-gray-400'
             }`}>
               {!online ? 'Offline' :
@@ -454,11 +454,11 @@ export function IntegrationsPage({ initialStatus }: {
               token, and the Reconnect flow can't help (or even run)
               without internet. */}
           {online && ytConnected && !ytTokenValid && ytTokenIssue === 'auth' && (
-            <div className="flex items-start gap-3 px-4 py-3 rounded-lg bg-amber-500/10 border border-amber-500/30">
-              <AlertCircle size={15} className="text-amber-400 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-3 px-4 py-3 rounded-lg bg-caution-500/10 border border-caution-500/30">
+              <AlertCircle size={15} className="text-caution-400 shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-amber-300">YouTube token expired</p>
-                <p className="text-xs text-amber-400/70 mt-0.5">{ytTokenError ?? 'The stored token is no longer valid.'} Reconnect to restore access.</p>
+                <p className="text-sm font-medium text-caution-300">YouTube token expired</p>
+                <p className="text-xs text-caution-400/70 mt-0.5">{ytTokenError ?? 'The stored token is no longer valid.'} Reconnect to restore access.</p>
               </div>
               <Button variant="primary" size="sm" onClick={connectYt} disabled={ytConnecting}
                 icon={ytConnecting ? <Loader2 size={13} className="animate-spin" /> : <Youtube size={13} />}>
@@ -579,12 +579,12 @@ export function IntegrationsPage({ initialStatus }: {
                 }
               </div>
               {ytConnecting && (
-                <p className="text-xs text-yellow-400/80 flex items-center gap-1.5">
+                <p className="text-xs text-caution-400/80 flex items-center gap-1.5">
                   <AlertCircle size={12} />
                   A Google sign-in page has opened in your browser — complete the sign-in there to continue.
                 </p>
               )}
-              {ytError && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle size={12} />{ytError}</p>}
+              {ytError && <p className="text-xs text-danger-400 flex items-center gap-1.5"><AlertCircle size={12} />{ytError}</p>}
             </div>
           </Card>
 
@@ -616,10 +616,10 @@ export function IntegrationsPage({ initialStatus }: {
                   pill tracks the manager's live state. */}
               <span className={`text-[11px] font-medium ${
                 !config.streamRelayEnabled ? 'text-gray-400' :
-                srStatus.state === 'streaming' ? 'text-green-400' :
+                srStatus.state === 'streaming' ? 'text-success-400' :
                 srStatus.state === 'listening' ? 'text-gray-200' :
-                srStatus.state === 'starting' || srStatus.state === 'restarting' ? 'text-amber-400' :
-                srStatus.state === 'error' ? 'text-red-400' :
+                srStatus.state === 'starting' || srStatus.state === 'restarting' ? 'text-caution-400' :
+                srStatus.state === 'error' ? 'text-danger-400' :
                 'text-gray-400'
               }`}>
                 {!config.streamRelayEnabled ? '○ Off' :
@@ -679,7 +679,7 @@ export function IntegrationsPage({ initialStatus }: {
               return (
                 <div className="px-4 py-2 border-b border-line-soft flex flex-wrap items-center gap-x-3 gap-y-1">
                   {lifecycleMsg && (
-                    <span className={`text-[11px] tabular-nums ${lc?.stage === 'no-broadcast' ? 'text-gray-400' : 'text-amber-400'}`}>
+                    <span className={`text-[11px] tabular-nums ${lc?.stage === 'no-broadcast' ? 'text-gray-400' : 'text-caution-400'}`}>
                       {lifecycleMsg}
                     </span>
                   )}
@@ -688,10 +688,10 @@ export function IntegrationsPage({ initialStatus }: {
                       <span>{Math.round(srStats!.kbps)} kbps</span>
                       <span>·</span>
                       <span>{srFormatDuration(srStats!.durationSec)}</span>
-                      {srStats!.speed < 0.97 && <span className="text-amber-400">· {srStats!.speed.toFixed(2)}x</span>}
+                      {srStats!.speed < 0.97 && <span className="text-caution-400">· {srStats!.speed.toFixed(2)}x</span>}
                     </span>
                   )}
-                  {errorMsg && <span className="text-[11px] text-red-400 leading-tight">{errorMsg}</span>}
+                  {errorMsg && <span className="text-[11px] text-danger-400 leading-tight">{errorMsg}</span>}
                 </div>
               )
             })()}
@@ -703,7 +703,7 @@ export function IntegrationsPage({ initialStatus }: {
 
               {/* Disconnected gate */}
               {!ytConnected && (
-                <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300">
+                <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-caution-500/10 border border-caution-500/30 text-xs text-caution-300">
                   <AlertCircle size={12} className="shrink-0 mt-0.5" />
                   <span>Connect YouTube above to set up Stream Relay.</span>
                 </div>
@@ -726,7 +726,7 @@ export function IntegrationsPage({ initialStatus }: {
                       rtmp://localhost:{srPort || 1935}/sm
                     </code>
                     {srCopied === 'server'
-                      ? <Check size={12} className="text-green-400 shrink-0" />
+                      ? <Check size={12} className="text-success-400 shrink-0" />
                       : <Copy size={12} className="text-gray-400 group-hover:text-gray-200 transition-colors shrink-0" />}
                   </button>
                   </Tooltip>
@@ -740,7 +740,7 @@ export function IntegrationsPage({ initialStatus }: {
                       {config.streamRelayInboundKey || 'live'}
                     </code>
                     {srCopied === 'key'
-                      ? <Check size={12} className="text-green-400 shrink-0" />
+                      ? <Check size={12} className="text-success-400 shrink-0" />
                       : <Copy size={12} className="text-gray-400 group-hover:text-gray-200 transition-colors shrink-0" />}
                   </button>
                   </Tooltip>
@@ -749,7 +749,7 @@ export function IntegrationsPage({ initialStatus }: {
 
               {/* Streaming-lock notice */}
               {srIsStreaming && (
-                <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-blue-500/10 border border-blue-500/30 text-xs text-blue-300">
+                <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-info-500/10 border border-info-500/30 text-xs text-info-300">
                   <AlertCircle size={12} className="shrink-0 mt-0.5" />
                   <span>A stream is currently flowing through the relay — config fields are locked. Stop streaming to make changes.</span>
                 </div>
@@ -844,10 +844,10 @@ export function IntegrationsPage({ initialStatus }: {
                   or paste it manually from YT Studio → Stream → Stream Key.
                 </p>
                 {srOutboundKey && !srOutboundKeyLooksValid && (
-                  <p className="text-xs text-amber-400 flex items-center gap-1.5 mt-0.5"><AlertCircle size={11} />Doesn't look like a YouTube key</p>
+                  <p className="text-xs text-caution-400 flex items-center gap-1.5 mt-0.5"><AlertCircle size={11} />Doesn't look like a YouTube key</p>
                 )}
                 {srFetchError && (
-                  <p className="text-xs text-red-400 flex items-start gap-1.5 mt-0.5">
+                  <p className="text-xs text-danger-400 flex items-start gap-1.5 mt-0.5">
                     <AlertCircle size={11} className="shrink-0 mt-0.5" />
                     <span>{srFetchError}</span>
                   </p>
@@ -856,7 +856,7 @@ export function IntegrationsPage({ initialStatus }: {
 
               {/* Live error from manager */}
               {srStatus.state === 'error' && srStatus.error && (
-                <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+                <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-danger-500/10 border border-danger-500/30 text-xs text-danger-300">
                   <AlertCircle size={12} className="shrink-0 mt-0.5" />
                   <span>{srStatus.error}</span>
                 </div>
@@ -872,7 +872,7 @@ export function IntegrationsPage({ initialStatus }: {
             <Twitch size={16} className="text-twitch-400 shrink-0" />
             <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Twitch</span>
             <span className={`ml-auto text-xs font-medium ${
-              !online ? 'text-amber-400' : twConnected ? 'text-green-400' : 'text-gray-400'
+              !online ? 'text-caution-400' : twConnected ? 'text-success-400' : 'text-gray-400'
             }`}>
               {!online ? 'Offline' : twConnected ? 'Connected' : 'Not connected'}
             </span>
@@ -932,12 +932,12 @@ export function IntegrationsPage({ initialStatus }: {
                 }
               </div>
               {twConnecting && (
-                <p className="text-xs text-yellow-400/80 flex items-center gap-1.5">
+                <p className="text-xs text-caution-400/80 flex items-center gap-1.5">
                   <AlertCircle size={12} />
                   A Twitch sign-in page has opened in your browser — complete the sign-in there to continue.
                 </p>
               )}
-              {twError && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle size={12} />{twError}</p>}
+              {twError && <p className="text-xs text-danger-400 flex items-center gap-1.5"><AlertCircle size={12} />{twError}</p>}
 
               {/* Post-stream Twitch behavior — divider keeps it visually
                   grouped with the connection block above. Disabled when
@@ -986,7 +986,7 @@ export function IntegrationsPage({ initialStatus }: {
             <Claude size={16} className="text-claude-500 shrink-0" />
             <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Claude AI</span>
             <span className={`ml-auto text-xs font-medium ${
-              !online ? 'text-amber-400' : config.claudeApiKey ? 'text-green-400' : 'text-gray-400'
+              !online ? 'text-caution-400' : config.claudeApiKey ? 'text-success-400' : 'text-gray-400'
             }`}>
               {!online ? 'Offline' : config.claudeApiKey ? 'Connected' : 'Not connected'}
             </span>
@@ -1042,7 +1042,7 @@ export function IntegrationsPage({ initialStatus }: {
                     {claudeModelsLoading
                       ? <><Loader2 size={11} className="animate-spin" /> Loading available models…</>
                       : claudeModelsError
-                        ? <span className="text-amber-400">Couldn’t load model list ({claudeModelsError}). Showing your saved choice — test the connection to retry.</span>
+                        ? <span className="text-caution-400">Couldn’t load model list ({claudeModelsError}). Showing your saved choice — test the connection to retry.</span>
                         : <>Only models your account can access are listed. Larger models give better suggestions, especially tags; smaller ones are cheaper and faster.</>}
                   </p>
                 </div>
@@ -1077,8 +1077,8 @@ export function IntegrationsPage({ initialStatus }: {
                 )}
                 {claudeTestResult && (
                   claudeTestResult.valid
-                    ? <span className="flex items-center gap-1.5 text-xs text-green-400"><CheckCircle2 size={13} /> Connected</span>
-                    : <span className="flex items-center gap-1.5 text-xs text-red-400"><AlertCircle size={13} /> {claudeTestResult.error ?? 'Invalid key'}</span>
+                    ? <span className="flex items-center gap-1.5 text-xs text-success-400"><CheckCircle2 size={13} /> Connected</span>
+                    : <span className="flex items-center gap-1.5 text-xs text-danger-400"><AlertCircle size={13} /> {claudeTestResult.error ?? 'Invalid key'}</span>
                 )}
               </div>
             </div>

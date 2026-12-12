@@ -67,7 +67,7 @@ export function TwitchChannelPanel({
       <div className="px-3 pb-3">
         {channel === null ? (
           error && !offline
-            ? <p className="text-xs text-red-300 break-words">{error}</p>
+            ? <p className="text-xs text-danger-300 break-words">{error}</p>
             : null
         ) : (
           <>

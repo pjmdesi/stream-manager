@@ -192,17 +192,17 @@ function TagTemplateLinkPicker({
                 className={`
                   flex items-center justify-between gap-2 px-2 py-1.5 rounded-md text-xs transition-colors text-left
                   ${isCurrent
-                    ? 'bg-blue-500/15 text-blue-200'
+                    ? 'bg-info-500/15 text-info-200'
                     : 'text-gray-300 hover:bg-hover hover:text-gray-100'
                   }
                 `}
               >
                 <span className="truncate flex items-center gap-1.5">
-                  {isCurrent && <Check size={11} className="text-blue-300 shrink-0" />}
+                  {isCurrent && <Check size={11} className="text-info-300 shrink-0" />}
                   {t.name}
                 </span>
                 {isSuggested && (
-                  <span className="text-[10px] text-blue-300 shrink-0">suggested</span>
+                  <span className="text-[10px] text-info-300 shrink-0">suggested</span>
                 )}
               </button>
             )
@@ -457,13 +457,13 @@ function TagListPanel({
               className={`
                 flex items-center gap-3 px-3 py-2.5 rounded-lg border transition-colors
                 ${isPendingDelete
-                  ? 'bg-red-900/20 border-red-800/40'
+                  ? 'bg-danger-900/20 border-danger-800/40'
                   : isRenaming
                   ? 'bg-surface-700/80 border-accent-700/40'
                   : isSurvivor
-                  ? 'bg-surface-700/80 border-yellow-700/40 survivor-pulse'
+                  ? 'bg-surface-700/80 border-caution-700/40 survivor-pulse'
                   : isDying
-                  ? 'bg-surface-700/80 border-red-700/30'
+                  ? 'bg-surface-700/80 border-danger-700/30'
                   : 'bg-card/60 border-line-soft hover:border-line'
                 }
               `}
@@ -482,9 +482,9 @@ function TagListPanel({
                   className={`
                     w-5 h-5 rounded flex items-center justify-center border shrink-0 transition-colors
                     ${isSurvivor
-                      ? 'bg-yellow-500/20 border-yellow-500/60 text-yellow-300'
+                      ? 'bg-caution-500/20 border-caution-500/60 text-caution-300'
                       : isDying
-                      ? 'bg-red-500/20 border-red-500/60 text-red-400 cursor-pointer'
+                      ? 'bg-danger-500/20 border-danger-500/60 text-danger-400 cursor-pointer'
                       : 'bg-fill-soft border-line-strong hover:border-white/40'
                     }
                   `}
@@ -510,7 +510,7 @@ function TagListPanel({
                     className="bg-field border border-line text-sm text-gray-100 rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-accent-500/40 w-full min-w-0"
                   />
                   {renameError && (
-                    <span className="text-[11px] text-red-400">{renameError}</span>
+                    <span className="text-[11px] text-danger-400">{renameError}</span>
                   )}
                 </div>
               ) : (
@@ -590,7 +590,7 @@ function TagListPanel({
                           onClick={() => { setOpenLinkPicker(prev => prev === item ? null : item); setOpenColorPicker(null); setOpenTexturePicker(null) }}
                           className={`p-1.5 rounded transition-colors ${
                             linkedTpl
-                              ? 'text-blue-400 hover:text-blue-300 hover:bg-blue-500/10'
+                              ? 'text-info-400 hover:text-info-300 hover:bg-info-500/10'
                               : 'text-gray-400 hover:text-gray-200 hover:bg-hover-strong'
                           }`}
                         >
@@ -603,7 +603,7 @@ function TagListPanel({
                     <button
                       type="button"
                       onClick={() => onDeleteItem(item)}
-                      className="p-1.5 rounded text-gray-400 hover:text-red-400 hover:bg-red-900/20 transition-colors"
+                      className="p-1.5 rounded text-gray-400 hover:text-danger-400 hover:bg-danger-900/20 transition-colors"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -618,7 +618,7 @@ function TagListPanel({
                     <button
                       type="button"
                       onClick={commitRename}
-                      className="p-1.5 rounded text-gray-400 hover:text-green-400 hover:bg-green-900/20 transition-colors"
+                      className="p-1.5 rounded text-gray-400 hover:text-success-400 hover:bg-success-900/20 transition-colors"
                     >
                       <Check size={14} />
                     </button>
@@ -638,13 +638,13 @@ function TagListPanel({
               {/* Delete confirmation */}
               {isPendingDelete && (
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="text-red-400">
+                  <span className="text-danger-400">
                     Used by {usageCounts[item]} stream{usageCounts[item] !== 1 ? 's' : ''}. Remove from all?
                   </span>
                   <button
                     type="button"
                     onClick={onConfirmDelete}
-                    className="px-2 py-0.5 rounded bg-red-600/30 text-red-300 border border-red-700/40 hover:bg-red-600/50 transition-colors"
+                    className="px-2 py-0.5 rounded bg-danger-600/30 text-danger-300 border border-danger-700/40 hover:bg-danger-600/50 transition-colors"
                   >
                     Delete
                   </button>
@@ -697,7 +697,7 @@ function TagListPanel({
         <div className="flex items-center gap-3 mt-1 px-3 py-2.5 rounded-lg border bg-card/60 border-line">
           {/* Chip with inline input */}
           <span
-            className={`inline-flex items-center text-xs px-2 py-0.5 rounded-full border font-medium ${newTagError ? 'bg-red-900/30 text-red-300 border-red-700/50' : getTagColor(newTag.colorKey).chip}`}
+            className={`inline-flex items-center text-xs px-2 py-0.5 rounded-full border font-medium ${newTagError ? 'bg-danger-900/30 text-danger-300 border-danger-700/50' : getTagColor(newTag.colorKey).chip}`}
             style={newTagError ? {} : getTagTextureStyle(newTag.textureKey, newTag.colorKey)}
           >
             <input
@@ -773,7 +773,7 @@ function TagListPanel({
                 type="button"
                 onClick={commitNewTag}
                 disabled={!newTag.name.trim()}
-                className="p-1.5 rounded text-gray-400 hover:text-green-400 hover:bg-green-900/20 transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                className="p-1.5 rounded text-gray-400 hover:text-success-400 hover:bg-success-900/20 transition-colors disabled:opacity-30 disabled:pointer-events-none"
               >
                 <Check size={14} />
               </button>
@@ -783,7 +783,7 @@ function TagListPanel({
               <button
                 type="button"
                 onClick={cancelNewTag}
-                className="p-1.5 rounded text-gray-400 hover:text-red-400 hover:bg-red-900/20 transition-colors"
+                className="p-1.5 rounded text-gray-400 hover:text-danger-400 hover:bg-danger-900/20 transition-colors"
               >
                 <X size={14} />
               </button>

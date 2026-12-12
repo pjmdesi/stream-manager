@@ -44,11 +44,11 @@ export function CloudOpsWidget({ collapsed }: { collapsed: boolean }) {
           className="w-full py-2.5 bg-well border-y border-line-soft hover:border-line hover:bg-hover transition-colors"
         >
           <div className="flex items-center px-4 mb-0.5">
-            <Cloud size={14} className="text-cyan-300" />
+            <Cloud size={14} className="text-cloud-300" />
           </div>
           <div className="flex flex-col items-center gap-0.5">
-            <span className="text-[10px] tabular-nums text-cyan-300">{completed}/{total}</span>
-            <RefreshCw size={10} className="text-cyan-300 animate-spin" />
+            <span className="text-[10px] tabular-nums text-cloud-300">{completed}/{total}</span>
+            <RefreshCw size={10} className="text-cloud-300 animate-spin" />
           </div>
         </button>
       </Tooltip>
@@ -67,20 +67,20 @@ export function CloudOpsWidget({ collapsed }: { collapsed: boolean }) {
     >
       <div className="flex items-center justify-between mb-2">
         <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
-          <Cloud size={11} className="text-cyan-300" />
+          <Cloud size={11} className="text-cloud-300" />
           Cloud sync
         </span>
-        <span className="text-[10px] font-medium text-cyan-300">{label}</span>
+        <span className="text-[10px] font-medium text-cloud-300">{label}</span>
       </div>
       <div className="h-1 w-full bg-fill rounded-full overflow-hidden">
         <div
-          className="h-full rounded-full transition-all bg-cyan-400"
+          className="h-full rounded-full transition-all bg-cloud-400"
           style={{ width: `${percent}%` }}
         />
       </div>
       <div className="mt-1.5 text-[10px] text-gray-400 tabular-nums flex items-center justify-between">
         <span>{completed} / {total} files</span>
-        <RefreshCw size={10} className="text-cyan-300 animate-spin" />
+        <RefreshCw size={10} className="text-cloud-300 animate-spin" />
       </div>
     </button>
   )

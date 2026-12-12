@@ -25,14 +25,14 @@ const SIZE: Record<RowActionSize, string> = {
 }
 
 const TONE: Record<RowActionTone, string> = {
-  green: 'hover:text-green-400 hover:bg-green-500/10',
-  red: 'hover:text-red-400 hover:bg-red-500/10',
-  yellow: 'hover:text-yellow-400 hover:bg-yellow-500/10',
-  blue: 'hover:text-blue-400 hover:bg-blue-500/10',
+  green: 'hover:text-success-400 hover:bg-success-500/10',
+  red: 'hover:text-danger-400 hover:bg-danger-500/10',
+  yellow: 'hover:text-caution-400 hover:bg-caution-500/10',
+  blue: 'hover:text-info-400 hover:bg-info-500/10',
   accent: 'hover:text-accent-300 hover:bg-accent-500/10',
   gray: 'hover:text-strong hover:bg-hover-strong',
-  pink: 'hover:text-pink-400 hover:bg-pink-500/10',
-  cyan: 'hover:text-cyan-400 hover:bg-cyan-500/10',
+  pink: 'hover:text-misc-400 hover:bg-misc-500/10',
+  cyan: 'hover:text-cloud-400 hover:bg-cloud-500/10',
 }
 
 export function rowActionClass(tone: RowActionTone, size: RowActionSize = 'md'): string {

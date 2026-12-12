@@ -38,7 +38,7 @@ function EditorTagChip({
       <button
         type="button"
         onClick={onRemove}
-        className="text-gray-500 hover:text-red-400 transition-colors leading-none shrink-0"
+        className="text-gray-500 hover:text-danger-400 transition-colors leading-none shrink-0"
         aria-label={`Remove ${tag}`}
       >
         <X size={9} />
@@ -214,7 +214,7 @@ export function TagChipEditor({
                 aria-label="Copy tags as comma-separated text"
                 className={`shrink-0 p-1 rounded transition-colors leading-none ${
                   justCopied
-                    ? 'text-green-400 bg-green-500/10'
+                    ? 'text-success-400 bg-success-500/10'
                     : 'text-gray-500 hover:text-gray-200'
                 }`}
               >
@@ -242,8 +242,8 @@ export function TagChipEditor({
                 aria-label={clearArmed ? 'Confirm clear all tags' : 'Clear all tags'}
                 className={`shrink-0 p-1 rounded transition-colors leading-none ${
                   clearArmed
-                    ? 'text-amber-400 hover:text-amber-300 bg-amber-500/10'
-                    : 'text-gray-500 hover:text-red-400'
+                    ? 'text-caution-400 hover:text-caution-300 bg-caution-500/10'
+                    : 'text-gray-500 hover:text-danger-400'
                 }`}
               >
                 <Trash2 size={11} />
@@ -259,7 +259,7 @@ export function TagChipEditor({
               {sg.hint === 'loading' && <><Loader2 size={9} className="animate-spin" />Generating…</>}
               {sg.hint === 'accept' && <>Tab to accept · Esc to dismiss</>}
               {sg.hint === 'error' && (
-                <span className="flex items-center gap-1 text-red-400 min-w-0">
+                <span className="flex items-center gap-1 text-danger-400 min-w-0">
                   <AlertTriangle size={9} className="shrink-0" /><TruncatedText text={sg.error ?? ''} className="truncate" />
                 </span>
               )}

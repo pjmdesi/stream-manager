@@ -76,8 +76,8 @@ function describeDetection(d: DetectedStructure): { tone: DetectionTone; headlin
 function DetectionBanner({ detection }: { detection: DetectedStructure }) {
   const { tone, headline, detail, note } = describeDetection(detection)
   const colorClasses =
-    tone === 'ok'   ? 'border-emerald-400/20 bg-emerald-400/5 text-emerald-200' :
-    tone === 'warn' ? 'border-yellow-500/20 bg-yellow-500/5 text-yellow-200' :
+    tone === 'ok'   ? 'border-success-400/20 bg-success-400/5 text-success-200' :
+    tone === 'warn' ? 'border-caution-500/20 bg-caution-500/5 text-caution-200' :
                       'border-line bg-fill-soft text-gray-200'
   const Icon = tone === 'ok' ? CheckCircle : tone === 'warn' ? AlertTriangle : Info
   return (
@@ -217,7 +217,7 @@ function StepConvert({ dir, result, onResult, onConverted }: StepConvertProps) {
   return (
     <div className="flex flex-col gap-5">
       {/* The setup banner's last line again, the warn tone's look. */}
-      <div className="flex items-start gap-2.5 rounded-lg border px-4 py-3 border-yellow-500/20 bg-yellow-500/5 text-yellow-200">
+      <div className="flex items-start gap-2.5 rounded-lg border px-4 py-3 border-caution-500/20 bg-caution-500/5 text-caution-200">
         <AlertTriangle size={16} className="shrink-0 mt-0.5" />
         <p className="text-xs leading-relaxed">{DUMP_RETIREMENT_NOTE} You can convert your structure now (which can also be undone).</p>
       </div>
@@ -253,7 +253,7 @@ function StepConvert({ dir, result, onResult, onConverted }: StepConvertProps) {
       </div>
 
       {status === 'done' && result && (
-        <div className="flex items-start gap-2 text-sm text-green-400 bg-green-400/10 border border-green-400/20 rounded-lg px-4 py-3">
+        <div className="flex items-start gap-2 text-sm text-success-400 bg-success-400/10 border border-success-400/20 rounded-lg px-4 py-3">
           <CheckCircle size={16} className="shrink-0 mt-0.5" />
           <span>
             Done — {result.manifest.createdFolders.length} folder{result.manifest.createdFolders.length !== 1 ? 's' : ''} created, {result.moved} file{result.moved !== 1 ? 's' : ''} organized.
@@ -270,7 +270,7 @@ function StepConvert({ dir, result, onResult, onConverted }: StepConvertProps) {
       )}
 
       {status === 'error' && error && (
-        <div className="flex items-start gap-2 text-sm text-red-400 bg-red-400/10 border border-red-400/20 rounded-lg px-4 py-3">
+        <div className="flex items-start gap-2 text-sm text-danger-400 bg-danger-400/10 border border-danger-400/20 rounded-lg px-4 py-3">
           <AlertTriangle size={16} className="shrink-0 mt-0.5" />
           <span>{error} Files already moved stay where they are — resolve the issue (folder access, files in use) and try again.</span>
         </div>

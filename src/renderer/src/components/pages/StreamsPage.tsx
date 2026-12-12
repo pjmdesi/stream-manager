@@ -3830,11 +3830,11 @@ export function StreamsPage({
             const timeStr = resetDate.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
             const dayStr = sameDay ? 'today' : 'tomorrow'
             return (
-              <div className="flex items-start gap-2 text-[11px] bg-amber-500/10 border border-amber-500/30 text-amber-200 rounded-md px-3 py-2">
+              <div className="flex items-start gap-2 text-[11px] bg-caution-500/10 border border-caution-500/30 text-caution-200 rounded-md px-3 py-2">
                 <AlertTriangle size={13} className="shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <div className="font-medium">YouTube API quota exceeded</div>
-                  <div className="text-amber-200/80 mt-0.5">
+                  <div className="text-caution-200/80 mt-0.5">
                     SM can't communicate with YouTube right now. Push, pull, and broadcast refresh are paused. Quota refreshes at <span className="font-medium">{timeStr} {dayStr}</span> (midnight Pacific Time).
                   </div>
                 </div>
@@ -3842,13 +3842,13 @@ export function StreamsPage({
             )
           })()}
           {netProblem && (
-            <div className="flex items-start gap-2 text-[11px] bg-amber-500/10 border border-amber-500/30 text-amber-200 rounded-md px-3 py-2">
+            <div className="flex items-start gap-2 text-[11px] bg-caution-500/10 border border-caution-500/30 text-caution-200 rounded-md px-3 py-2">
               {netProblem === 'offline'
                 ? <WifiOff size={13} className="shrink-0 mt-0.5" />
                 : <CloudOff size={13} className="shrink-0 mt-0.5" />}
               <div className="flex-1">
                 <div className="font-medium">{netProblem === 'offline' ? 'No internet connection' : 'YouTube is not responding'}</div>
-                <div className="text-amber-200/80 mt-0.5">
+                <div className="text-caution-200/80 mt-0.5">
                   {netProblem === 'offline'
                     ? 'YouTube and Twitch data can’t load or update until the connection is restored, so pushes are paused. Local editing is unaffected. SM keeps checking and recovers on its own.'
                     : 'Your internet connection looks fine, so this is likely a YouTube hiccup. YouTube pushes and syncing will fail until it recovers; Twitch is unaffected. SM keeps checking and recovers on its own.'}
@@ -3857,13 +3857,13 @@ export function StreamsPage({
             </div>
           )}
           {!metaHealth.ok && (
-            <div className="flex items-start gap-2 text-[11px] bg-red-500/10 border border-red-500/30 text-red-300 rounded-md px-3 py-2">
+            <div className="flex items-start gap-2 text-[11px] bg-danger-500/10 border border-danger-500/30 text-danger-300 rounded-md px-3 py-2">
               <AlertTriangle size={13} className="shrink-0 mt-0.5" />
               <div className="flex-1">
                 <div className="font-medium">
                   {metaHealth.kind === 'corrupt' ? 'Stream metadata file is damaged' : "Stream metadata can't be read right now"}
                 </div>
-                <div className="text-red-300/80 mt-0.5">
+                <div className="text-danger-300/80 mt-0.5">
                   {metaHealth.kind === 'corrupt'
                     ? 'The metadata file (_meta.json) is not valid JSON and no usable backup was found. Metadata edits are paused so nothing gets overwritten. A copy of the damaged file was preserved in the streams folder as _meta.corrupt-*.json.'
                     : 'The metadata file (_meta.json) appears to be locked by another program (usually a sync client). Metadata edits are paused so nothing gets overwritten. This clears automatically once the file is readable again.'}
@@ -3872,11 +3872,11 @@ export function StreamsPage({
             </div>
           )}
           {metaHealth.ok && metaHealth.note && (
-            <div className="flex items-start gap-2 text-[11px] bg-amber-500/10 border border-amber-500/30 text-amber-200 rounded-md px-3 py-2">
+            <div className="flex items-start gap-2 text-[11px] bg-caution-500/10 border border-caution-500/30 text-caution-200 rounded-md px-3 py-2">
               <AlertTriangle size={13} className="shrink-0 mt-0.5" />
               <div className="flex-1">
                 <div className="font-medium">Metadata restored from a backup</div>
-                <div className="text-amber-200/80 mt-0.5">
+                <div className="text-caution-200/80 mt-0.5">
                   The metadata file (_meta.json) was damaged, so SM restored the most recent backup{metaHealth.note.at ? ` (taken ${new Date(metaHealth.note.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })})` : ''}. Changes made after that backup may be missing. The damaged file was preserved in the streams folder as _meta.corrupt-*.json.
                 </div>
               </div>
@@ -3884,7 +3884,7 @@ export function StreamsPage({
                 <button
                   type="button"
                   onClick={() => { setMetaHealth({ ok: true }); void window.api.dismissMetaNote() }}
-                  className="shrink-0 p-0.5 rounded text-amber-300/80 hover:text-amber-200 hover:bg-amber-500/15 transition-colors"
+                  className="shrink-0 p-0.5 rounded text-caution-300/80 hover:text-caution-200 hover:bg-caution-500/15 transition-colors"
                 >
                   <X size={13} />
                 </button>
@@ -4303,7 +4303,7 @@ export function StreamsPage({
                           <Tooltip content="Filter by topic or game" side="bottom">
                             <button
                               onClick={openGameFilter}
-                              className={`p-0.5 rounded transition-colors ${filterGames.size > 0 ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'}`}
+                              className={`p-0.5 rounded transition-colors ${filterGames.size > 0 ? 'text-info-400' : 'text-gray-400 hover:text-gray-300'}`}
                             >
                               <ListFilter size={12} />
                             </button>
@@ -4327,7 +4327,7 @@ export function StreamsPage({
                                     <button
                                       onClick={() => { setFilterGames(new Set()); setOpenFilter(null) }}
                                       disabled={filterGames.size === 0}
-                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-line-soft transition-colors disabled:opacity-30 disabled:cursor-default text-blue-400 hover:text-blue-300 hover:bg-hover disabled:hover:bg-transparent disabled:hover:text-blue-400"
+                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-line-soft transition-colors disabled:opacity-30 disabled:cursor-default text-info-400 hover:text-info-300 hover:bg-hover disabled:hover:bg-transparent disabled:hover:text-info-400"
                                     >
                                       <X size={11} className="shrink-0" />
                                       Clear filters
@@ -4344,11 +4344,11 @@ export function StreamsPage({
                                             !viable && !filterGames.has(g)
                                               ? 'opacity-30 cursor-default'
                                               : filterGames.has(g)
-                                                ? 'text-blue-300 hover:bg-hover'
+                                                ? 'text-info-300 hover:bg-hover'
                                                 : 'text-gray-300 hover:bg-hover'
                                           }`}
                                         >
-                                          <span className={`w-3.5 h-3.5 rounded border shrink-0 flex items-center justify-center ${filterGames.has(g) ? 'bg-blue-500 border-blue-500' : 'border-line-strong'}`}>
+                                          <span className={`w-3.5 h-3.5 rounded border shrink-0 flex items-center justify-center ${filterGames.has(g) ? 'bg-info-500 border-info-500' : 'border-line-strong'}`}>
                                             {filterGames.has(g) && <span className="text-white text-[9px] leading-none">✓</span>}
                                           </span>
                                           {g}
@@ -5244,7 +5244,7 @@ export function StreamsPage({
         >
           <div className="space-y-3">
             <p className="text-sm text-gray-300">
-              <span className="text-yellow-300 font-medium">{pendingArchiveDecision.taggedFiles.length}</span>
+              <span className="text-caution-300 font-medium">{pendingArchiveDecision.taggedFiles.length}</span>
               {' '}of <span className="text-gray-200">{pendingArchiveDecision.totalFiles}</span> selected file
               {pendingArchiveDecision.totalFiles === 1 ? '' : 's'} ha
               {pendingArchiveDecision.taggedFiles.length === 1 ? 's' : 've'}
@@ -5547,17 +5547,17 @@ const StreamListItem = memo(function StreamListItem({
     // Count, date, statistics, then the three wide columns.
     const missingColSpan = compact ? 3 : 6
     return (
-      <tr className="border-b border-red-900/30 bg-red-950/10">
+      <tr className="border-b border-danger-900/30 bg-danger-950/10">
         {selectMode && <td className="pl-3 align-middle w-[36px]" />}
         <td className="p-0 align-middle" style={{ width: thumbWidth }}>
-          <div className="w-full bg-red-900/20 flex items-center justify-center" style={{ height: thumbWidth * 9 / 16 }}>
-            <AlertTriangle size={14} className="text-red-700" />
+          <div className="w-full bg-danger-900/20 flex items-center justify-center" style={{ height: thumbWidth * 9 / 16 }}>
+            <AlertTriangle size={14} className="text-danger-700" />
           </div>
         </td>
         <td colSpan={missingColSpan} className="px-2 py-2 align-middle">
           <div className="flex items-center gap-3">
-            <span className="text-sm font-mono text-red-400">{folder.folderName}</span>
-            <span className="text-[11px] px-1.5 py-0.5 rounded-full border border-red-300/40 bg-red-500/10 text-red-300">Folder not found on disk</span>
+            <span className="text-sm font-mono text-danger-400">{folder.folderName}</span>
+            <span className="text-[11px] px-1.5 py-0.5 rounded-full border border-danger-300/40 bg-danger-500/10 text-danger-300">Folder not found on disk</span>
           </div>
         </td>
       </tr>
@@ -5626,8 +5626,8 @@ const StreamListItem = memo(function StreamListItem({
       className={`group transition-colors cursor-pointer ${leaveRowCls} ${
         isPending
           ? (isToday
-              ? 'border-b border-blue-900/30 bg-blue-900/15 hover:bg-blue-900/30'
-              : 'border-b border-teal-900/30 bg-teal-900/15 hover:bg-teal-900/30')
+              ? 'border-b border-info-900/30 bg-info-900/15 hover:bg-info-900/30'
+              : 'border-b border-upcoming-900/30 bg-upcoming-900/15 hover:bg-upcoming-900/30')
           : 'border-b border-line hover:bg-white/[0.03]'
       } ${selected ? (
         // Right-edge indicator lives on the date cell below (search for
@@ -5635,14 +5635,14 @@ const StreamListItem = memo(function StreamListItem({
         // overlay covers the row's actual right edge.
         `${isPending
           ? (isToday
-              ? 'border-b border-blue-700/40 !bg-blue-700/30 hover:!bg-blue-700/40'
-              : 'border-b border-teal-700/40 !bg-teal-700/30 hover:!bg-teal-700/40')
+              ? 'border-b border-info-700/40 !bg-info-700/30 hover:!bg-info-700/40'
+              : 'border-b border-upcoming-700/40 !bg-upcoming-700/30 hover:!bg-upcoming-700/40')
           : '!bg-accent-900/20'}`
       ) : ''} ${selectMode && multiSelected ? (
         isPending
           ? (isToday
-              ? '!bg-blue-600/30 hover:!bg-blue-600/40'
-              : '!bg-teal-600/30 hover:!bg-teal-600/40')
+              ? '!bg-info-600/30 hover:!bg-info-600/40'
+              : '!bg-upcoming-600/30 hover:!bg-upcoming-600/40')
           : '!bg-accent-600/30 hover:!bg-accent-600/40')
         : ''}`}
     >
@@ -5701,7 +5701,7 @@ const StreamListItem = memo(function StreamListItem({
                 return (
                   <Tooltip content="Could not load references — this thumbnail could not be re-rendered and shows outdated content. Open it in the thumbnail editor to fix." triggerClassName="absolute top-0.5 left-0.5 flex">
                     <span className="bg-black/70 rounded p-0.5">
-                      <AlertTriangle size={10} className="text-amber-300" />
+                      <AlertTriangle size={10} className="text-caution-300" />
                     </span>
                   </Tooltip>
                 )
@@ -5741,7 +5741,7 @@ const StreamListItem = memo(function StreamListItem({
                   <span>{fullCount}</span>
                 </div>
                 {shortClipCount > 0 && (
-                  <div className="flex items-center gap-1 text-xs font-mono text-blue-400">
+                  <div className="flex items-center gap-1 text-xs font-mono text-info-400">
                     <Scissors size={11} className="shrink-0" />
                     <span>{shortClipCount}</span>
                   </div>
@@ -5789,7 +5789,7 @@ const StreamListItem = memo(function StreamListItem({
             )}
             {meta?.archived && (
               <Tooltip content="Archived">
-                <span className="inline-flex items-center p-0.5 rounded bg-green-900/30 text-green-400 border border-green-400/40 shrink-0">
+                <span className="inline-flex items-center p-0.5 rounded bg-success-900/30 text-success-400 border border-success-400/40 shrink-0">
                   <Archive size={12} />
                 </span>
               </Tooltip>
@@ -5799,7 +5799,7 @@ const StreamListItem = memo(function StreamListItem({
                 for pending and past alike. */}
             {meta?.ytVideoId && linkMissing && (
               <Tooltip content="Linked YouTube video is no longer available.">
-                <span className="inline-flex items-center p-0.5 rounded bg-yellow-900/30 text-yellow-400 border border-yellow-400/40 shrink-0">
+                <span className="inline-flex items-center p-0.5 rounded bg-caution-900/30 text-caution-400 border border-caution-400/40 shrink-0">
                   <AlertTriangle size={12} />
                 </span>
               </Tooltip>
@@ -5818,8 +5818,8 @@ const StreamListItem = memo(function StreamListItem({
                       onClick={e => { e.stopPropagation(); window.api.openUrl(`https://studio.youtube.com/video/${meta.ytVideoId}/livestreaming`) }}
                       className={`inline-flex items-center gap-0.5 p-0.5 rounded border transition-colors shrink-0 ${
                         isLive
-                          ? 'bg-green-900/30 text-green-400 border-green-400/40 hover:bg-green-900/50 hover:text-green-300'
-                          : 'bg-teal-900/30 text-teal-400 border-teal-400/40 hover:bg-teal-900/50 hover:text-teal-300'
+                          ? 'bg-success-900/30 text-success-400 border-success-400/40 hover:bg-success-900/50 hover:text-success-300'
+                          : 'bg-upcoming-900/30 text-upcoming-400 border-upcoming-400/40 hover:bg-upcoming-900/50 hover:text-upcoming-300'
                       }`}
                     >
                       {isProcessing ? <Loader2 size={12} className="animate-spin" /> : <Radio size={12} />}
@@ -5890,7 +5890,7 @@ const StreamListItem = memo(function StreamListItem({
           <div
             data-row-exit
             aria-hidden
-            className="pointer-events-none absolute inset-0 z-20 bg-red-500"
+            className="pointer-events-none absolute inset-0 z-20 bg-danger-500"
             style={{ opacity: leaveOverlayOn ? 1 : 0, transition: `opacity ${animDurationMs * 1.5}ms ease-in` }}
           />
         )}
@@ -5986,7 +5986,7 @@ const StreamListItem = memo(function StreamListItem({
           <td className="px-2 py-2 align-middle">
             <div className={`hidden @xl:flex items-center justify-end transition-opacity ${selectMode ? 'opacity-0 pointer-events-none' : isSendingToPlayer ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
               {!hasMeta && (
-                <span className="flex items-center gap-1 text-xs text-yellow-600 mr-1 shrink-0">
+                <span className="flex items-center gap-1 text-xs text-caution-600 mr-1 shrink-0">
                   <AlertTriangle size={11} />
                   No meta
                 </span>
@@ -6362,9 +6362,9 @@ function SidebarMonthCalendar({
           const has = c.streams.length > 0
           const isFuture = c.iso > today
           // Match the upcoming-stream badge color from the list rows
-          // (bg-teal-900/30 + text-teal-400) so the two surfaces read as
+          // (bg-upcoming-900/30 + text-upcoming-400) so the two surfaces read as
           // the same status at a glance.
-          const dotColor = isFuture ? 'bg-teal-400' : 'bg-gray-400'
+          const dotColor = isFuture ? 'bg-upcoming-400' : 'bg-gray-400'
           const dayNumberClass = c.isToday
             ? 'text-accent-300 font-semibold'
             : !c.inMonth
@@ -6403,7 +6403,7 @@ function SidebarMonthCalendar({
                     return (
                       <span
                         key={f.relativePath}
-                        className={`w-1.5 h-1.5 rounded-full ${dotColor} ${archived ? 'ring-1 ring-green-400' : ''}`}
+                        className={`w-1.5 h-1.5 rounded-full ${dotColor} ${archived ? 'ring-1 ring-success-400' : ''}`}
                       />
                     )
                   })}
@@ -7942,13 +7942,13 @@ function SidebarDetail({
                   pull-from-YouTube flow when the dot is 'remote'). */}
               {broadcastMismatches.get('date') && (() => {
                 const dir = broadcastMismatches.get('date')!
-                const cls = dir === 'local' ? 'bg-blue-400'
-                  : dir === 'remote' ? 'bg-orange-400'
-                  : dir === 'both' ? 'bg-gradient-to-br from-blue-400 to-orange-400'
+                const cls = dir === 'local' ? 'bg-info-400'
+                  : dir === 'remote' ? 'bg-changed-400'
+                  : dir === 'both' ? 'bg-gradient-to-br from-info-400 to-changed-400'
                   : 'bg-gray-400'
-                const pulseColor = dir === 'local' ? 'rgb(var(--c-blue-400) / 0.7)'
-                  : dir === 'remote' ? 'rgb(var(--c-orange-400) / 0.7)'
-                  : dir === 'both' ? 'rgb(var(--c-purple-500) / 0.7)'
+                const pulseColor = dir === 'local' ? 'rgb(var(--c-info-400) / 0.7)'
+                  : dir === 'remote' ? 'rgb(var(--c-changed-400) / 0.7)'
+                  : dir === 'both' ? 'rgb(var(--c-misc-500) / 0.7)'
                   : 'rgb(var(--c-gray-400) / 0.7)'
                 return (
                   <span
@@ -7987,7 +7987,7 @@ function SidebarDetail({
               type="button"
               onClick={onNewEpisode}
               disabled={isStandalone(meta)}
-              className="p-1 rounded flex items-center gap-1 text-xs text-gray-400 hover:text-blue-400 hover:bg-blue-500/10 transition-colors disabled:opacity-30 disabled:cursor-default disabled:hover:bg-transparent disabled:hover:text-gray-400"
+              className="p-1 rounded flex items-center gap-1 text-xs text-gray-400 hover:text-info-400 hover:bg-info-500/10 transition-colors disabled:opacity-30 disabled:cursor-default disabled:hover:bg-transparent disabled:hover:text-gray-400"
             >
               <CopyPlus size={13} />
               <CollapsibleLabel expandClass="@md:grid-cols-[1fr] @md:ms-0" collapsedMarginStart="-ms-1">New episode</CollapsibleLabel>
@@ -8292,7 +8292,7 @@ function SidebarDetail({
                   </p>
                   <p className="text-[10px] text-gray-400">The stream item thumbnail. Uploads alongside the YouTube push from the footer; change it from the files grid above.</p>
                   {primaryThumbUploadable === false && (
-                    <p className="flex items-start gap-1 text-[10px] text-amber-300">
+                    <p className="flex items-start gap-1 text-[10px] text-caution-300">
                       <AlertTriangle size={10} className="shrink-0 mt-0.5" />
                       <span>This image doesn't meet YouTube's thumbnail rules (JPG, PNG, GIF, or WebP, 2 MB max), so the upload part of a push will fail. Pick another image in the files grid.</span>
                     </p>
@@ -8399,7 +8399,7 @@ function SidebarDetail({
                 const rendered = meta?.ytDescription ?? ''
                 const over = rendered.length > YT_DESCRIPTION_CHAR_LIMIT
                 return (
-                  <p className={`mt-1 text-[10px] text-right ${over ? 'text-red-400' : 'text-gray-500'}`}>
+                  <p className={`mt-1 text-[10px] text-right ${over ? 'text-danger-400' : 'text-gray-500'}`}>
                     {rendered.length} / {YT_DESCRIPTION_CHAR_LIMIT}
                   </p>
                 )
@@ -8463,7 +8463,7 @@ function SidebarDetail({
                     const chars = tags.reduce((n, t) => n + t.length + (/\s/.test(t) ? 2 : 0), 0) + Math.max(0, tags.length - 1)
                     const over = chars > YT_TAG_CHAR_LIMIT
                     const atMax = chars === YT_TAG_CHAR_LIMIT
-                    const cls = over ? 'text-red-400' : atMax ? 'text-amber-400' : 'text-gray-400'
+                    const cls = over ? 'text-danger-400' : atMax ? 'text-caution-400' : 'text-gray-400'
                     return (
                       <p className={`text-[10px] tabular-nums ${cls}`}>
                         {tags.length} tags · {chars} / {YT_TAG_CHAR_LIMIT} chars
@@ -8721,7 +8721,7 @@ function SidebarDetail({
                     return (
                       <p className="text-[10px] tabular-nums text-gray-400 text-right">
                         {compat.length} / {TWITCH_TAG_MAX_COUNT} valid
-                        {skipped.length > 0 && <span className="text-amber-400 ml-1">· {skipped.length} invalid (alphanumeric only, ≤25 chars)</span>}
+                        {skipped.length > 0 && <span className="text-caution-400 ml-1">· {skipped.length} invalid (alphanumeric only, ≤25 chars)</span>}
                       </p>
                     )
                   })()}
@@ -8779,8 +8779,8 @@ function SidebarDetail({
                 onClick={() => onDismissBanner(banner.id)}
                 className={`flex items-center gap-2 text-left text-[11px] rounded-md px-2.5 py-1.5 border transition-colors cursor-pointer ${
                   banner.type === 'success'
-                    ? 'bg-green-500/10 border-green-500/30 text-green-300 hover:bg-green-500/15'
-                    : 'bg-red-500/10 border-red-500/30 text-red-300 hover:bg-red-500/15'
+                    ? 'bg-success-500/10 border-success-500/30 text-success-300 hover:bg-success-500/15'
+                    : 'bg-danger-500/10 border-danger-500/30 text-danger-300 hover:bg-danger-500/15'
                 }`}
               >
                 <span className="flex-1">{banner.message}</span>
@@ -8811,7 +8811,7 @@ function SidebarDetail({
           if (!fragment) return null
           if (Date.now() - rem.pushedAt < STUDIO_REMINDER_DELAY_MS) return null
           return (
-            <div className="flex items-center gap-2 text-left text-[11px] rounded-md px-2.5 py-1.5 border bg-amber-500/10 border-amber-500/30 text-amber-300">
+            <div className="flex items-center gap-2 text-left text-[11px] rounded-md px-2.5 py-1.5 border bg-caution-500/10 border-caution-500/30 text-caution-300">
               <span className="flex-1">Reminder: set {fragment} for this video in Studio.</span>
               <Tooltip content="Open this video's edit page in YouTube Studio" side="top">
                 <button
@@ -8911,7 +8911,7 @@ function SidebarDetail({
                     <button
                       type="button"
                       onClick={() => onUpdateMeta({ ytVideoId: '' })}
-                      className="text-[10px] text-red-400 hover:text-red-300 transition-colors flex items-center gap-1"
+                      className="text-[10px] text-danger-400 hover:text-danger-300 transition-colors flex items-center gap-1"
                     >
                       <Unlink size={11} /> Unlink
                     </button>
@@ -8920,7 +8920,7 @@ function SidebarDetail({
               </div>
             </div>
             {linkedVideoMissing && (
-              <div className="flex items-start gap-2 mb-1.5 rounded-lg border border-yellow-400/40 bg-yellow-900/20 px-2.5 py-1.5 text-[11px] text-yellow-400">
+              <div className="flex items-start gap-2 mb-1.5 rounded-lg border border-caution-400/40 bg-caution-900/20 px-2.5 py-1.5 text-[11px] text-caution-400">
                 <AlertTriangle size={12} className="shrink-0 mt-0.5" />
                 <span>The linked YouTube video is no longer available. It may have been deleted on YouTube. Unlink to clear it.</span>
               </div>
@@ -9125,10 +9125,10 @@ function SidebarDetail({
               const [ry, rm, rd] = remoteLocalDate.split('-').map(n => parseInt(n, 10))
               const remotePretty = new Date(ry, rm - 1, rd).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
               return (
-                <p className="flex items-start gap-1.5 text-[10px] text-amber-300 leading-snug">
+                <p className="flex items-start gap-1.5 text-[10px] text-caution-300 leading-snug">
                   <AlertTriangle size={11} className="shrink-0 mt-0.5" />
                   <span>
-                    YouTube has this scheduled for <strong className="text-amber-200">{remotePretty}</strong>. Click the date in the header to reschedule the stream item, or push to update YouTube.
+                    YouTube has this scheduled for <strong className="text-caution-200">{remotePretty}</strong>. Click the date in the header to reschedule the stream item, or push to update YouTube.
                   </span>
                 </p>
               )
@@ -9142,7 +9142,7 @@ function SidebarDetail({
               </p>
             )}
             {!linkedId && manualUrlError && (
-              <p className="text-[10px] text-red-400 flex items-center gap-1">
+              <p className="text-[10px] text-danger-400 flex items-center gap-1">
                 <AlertTriangle size={10} className="shrink-0" />
                 {manualUrlError}
               </p>
@@ -9150,7 +9150,7 @@ function SidebarDetail({
             {/* What the last Push to YouTube said while it was creating
                 the broadcast; cleared by the next push. */}
             {createError && (
-              <p className="text-[10px] text-red-400 flex items-center gap-1">
+              <p className="text-[10px] text-danger-400 flex items-center gap-1">
                 <AlertTriangle size={10} className="shrink-0" />
                 {createError}
               </p>
@@ -9162,7 +9162,7 @@ function SidebarDetail({
                 so at the field the moment it's staged. The Push to
                 YouTube button below disables on the same condition. */}
             {stagedScheduleInPast && (
-              <p className="text-[10px] text-red-400 flex items-start gap-1">
+              <p className="text-[10px] text-danger-400 flex items-start gap-1">
                 <AlertTriangle size={10} className="shrink-0 mt-0.5" />
                 <span>This start time has already passed. YouTube rejects past start times, so fix the date or time before pushing.</span>
               </p>
@@ -9172,13 +9172,13 @@ function SidebarDetail({
                 at this broadcast. Not a blocker, just a heads-up that
                 a push from this item would overwrite their data on YT. */}
             {sharedLinks.length > 0 && (
-              <p className="text-[10px] text-amber-300 flex items-start gap-1">
+              <p className="text-[10px] text-caution-300 flex items-start gap-1">
                 <AlertTriangle size={10} className="shrink-0 mt-0.5" />
                 <span>
                   {sharedLinks.length === 1 ? (
-                    <>Also linked from <strong className="text-amber-200">{sharedLinks[0].folderDate}</strong>. Pushing from here will overwrite that item's YouTube data.</>
+                    <>Also linked from <strong className="text-caution-200">{sharedLinks[0].folderDate}</strong>. Pushing from here will overwrite that item's YouTube data.</>
                   ) : (
-                    <><strong className="text-amber-200">{sharedLinks.length} other items</strong> link to this broadcast — pushing will overwrite their YouTube data.</>
+                    <><strong className="text-caution-200">{sharedLinks.length} other items</strong> link to this broadcast — pushing will overwrite their YouTube data.</>
                   )}
                 </span>
               </p>
@@ -9671,9 +9671,9 @@ function MetaRow({ label, mergeHint, right, attachRight, highlighted, mismatched
   // surface direction without forcing the user to remember whether
   // they touched that field.
   const dotConfig: Record<NonNullable<typeof mismatched>, { cls: string; pulseColor: string; tip: string }> = {
-    local:   { cls: 'bg-blue-400',     pulseColor: 'rgb(var(--c-blue-400) / 0.7)',  tip: 'You changed this in SM since last sync — push to update YouTube.' },
-    remote:  { cls: 'bg-orange-400',   pulseColor: 'rgb(var(--c-orange-400) / 0.7)',  tip: 'YouTube has a newer value than what SM last sync’d — pull to update SM, or push to overwrite YouTube with your local value.' },
-    both:    { cls: 'bg-gradient-to-br from-blue-400 to-orange-400', pulseColor: 'rgb(var(--c-purple-500) / 0.7)', tip: 'Both SM and YouTube have changed since the last sync — pulling will overwrite your local edits; pushing will overwrite YouTube’s.' },
+    local:   { cls: 'bg-info-400',     pulseColor: 'rgb(var(--c-info-400) / 0.7)',  tip: 'You changed this in SM since last sync — push to update YouTube.' },
+    remote:  { cls: 'bg-changed-400',   pulseColor: 'rgb(var(--c-changed-400) / 0.7)',  tip: 'YouTube has a newer value than what SM last sync’d — pull to update SM, or push to overwrite YouTube with your local value.' },
+    both:    { cls: 'bg-gradient-to-br from-info-400 to-changed-400', pulseColor: 'rgb(var(--c-misc-500) / 0.7)', tip: 'Both SM and YouTube have changed since the last sync — pulling will overwrite your local edits; pushing will overwrite YouTube’s.' },
     unknown: { cls: 'bg-gray-400',     pulseColor: 'rgb(var(--c-gray-400) / 0.7)', tip: 'Doesn’t match YouTube. Direction unknown — this stream hasn’t been sync’d since the per-field tracker was added.' },
   }
   const mismatchDot = mismatched ? (
@@ -9914,7 +9914,7 @@ function EditableTextField({
       {sg.hint === 'loading' && <><Loader2 size={9} className="animate-spin" />Generating…</>}
       {sg.hint === 'accept' && <>Tab to accept · Esc to dismiss</>}
       {sg.hint === 'error' && (
-        <span className="flex items-center gap-1 text-red-400 min-w-0">
+        <span className="flex items-center gap-1 text-danger-400 min-w-0">
           <AlertTriangle size={9} className="shrink-0" /><TruncatedText text={sg.error ?? ''} className="truncate" />
         </span>
       )}
@@ -9978,7 +9978,7 @@ function EditableTextField({
 function TitleCharCounter({ count, limit }: { count: number; limit: number }) {
   const over = count > limit
   const atMax = count === limit
-  const cls = over ? 'text-red-400' : atMax ? 'text-amber-400' : 'text-gray-400'
+  const cls = over ? 'text-danger-400' : atMax ? 'text-caution-400' : 'text-gray-400'
   return (
     <p className={`mt-1 text-[10px] tabular-nums ${cls}`}>
       {count} / {limit} chars
@@ -10022,7 +10022,7 @@ function UseSuggestedTagsButton({
       type="button"
       onClick={handleClick}
       className={`text-xs transition-colors ${
-        armed ? 'text-amber-400 hover:text-amber-300' : 'text-gray-400 hover:text-gray-200'
+        armed ? 'text-caution-400 hover:text-caution-300' : 'text-gray-400 hover:text-gray-200'
       }`}
     >
       {armed
@@ -10399,9 +10399,9 @@ function BroadcastTimePrivacyRow({
   // than imported from MetaRow because MetaRow's render shape (label +
   // single child below) doesn't fit a lockup of segments.
   const dotConfig: Record<'local' | 'remote' | 'both' | 'unknown', { cls: string; pulseColor: string; tip: string }> = {
-    local:   { cls: 'bg-blue-400',     pulseColor: 'rgb(var(--c-blue-400) / 0.7)',  tip: 'You changed this in SM since last sync — push to update YouTube.' },
-    remote:  { cls: 'bg-orange-400',   pulseColor: 'rgb(var(--c-orange-400) / 0.7)',  tip: 'YouTube has a newer value than what SM last sync’d — pull to update SM, or push to overwrite YouTube with the SM value.' },
-    both:    { cls: 'bg-gradient-to-br from-blue-400 to-orange-400', pulseColor: 'rgb(var(--c-purple-500) / 0.7)', tip: 'Both SM and YouTube have changed since the last sync — pulling will overwrite your local edits, pushing will overwrite YouTube’s.' },
+    local:   { cls: 'bg-info-400',     pulseColor: 'rgb(var(--c-info-400) / 0.7)',  tip: 'You changed this in SM since last sync — push to update YouTube.' },
+    remote:  { cls: 'bg-changed-400',   pulseColor: 'rgb(var(--c-changed-400) / 0.7)',  tip: 'YouTube has a newer value than what SM last sync’d — pull to update SM, or push to overwrite YouTube with the SM value.' },
+    both:    { cls: 'bg-gradient-to-br from-info-400 to-changed-400', pulseColor: 'rgb(var(--c-misc-500) / 0.7)', tip: 'Both SM and YouTube have changed since the last sync — pulling will overwrite your local edits, pushing will overwrite YouTube’s.' },
     unknown: { cls: 'bg-gray-400',     pulseColor: 'rgb(var(--c-gray-400) / 0.7)', tip: 'Doesn’t match YouTube. Direction unknown — this stream hasn’t been sync’d since the per-field tracking was added.' },
   }
   // The dots sit by the label, one per field that differs, each tooltip
@@ -10456,7 +10456,7 @@ function BroadcastTimePrivacyRow({
           </Tooltip>
         )}
         {showTime && (
-          <div className={`${segment} ${timeInvalid ? 'text-red-400' : 'text-gray-200'}`}>
+          <div className={`${segment} ${timeInvalid ? 'text-danger-400' : 'text-gray-200'}`}>
             <input
               type="time"
               value={time}
@@ -10824,7 +10824,7 @@ function RescheduleModal({
               the values are dictated by YouTube — the user is just
               confirming that they want to apply the rename. */}
           {pullMode && (
-            <div className="flex items-start gap-2 text-[11px] bg-orange-500/10 border border-orange-500/30 text-orange-200 rounded-md px-2.5 py-1.5">
+            <div className="flex items-start gap-2 text-[11px] bg-changed-500/10 border border-changed-500/30 text-changed-200 rounded-md px-2.5 py-1.5">
               <AlertTriangle size={12} className="shrink-0 mt-0.5" />
               <span>
                 YouTube has a different scheduled date than this stream item. Pulling renames the local folder + files to match — no push to YouTube needed.
@@ -10835,7 +10835,7 @@ function RescheduleModal({
               The prefilled value is YouTube's, but the input is
               editable so the user can override + push back. */}
           {conflictMode && (
-            <div className="flex items-start gap-2 text-[11px] bg-yellow-500/10 border border-yellow-500/30 text-yellow-200 rounded-md px-2.5 py-1.5">
+            <div className="flex items-start gap-2 text-[11px] bg-caution-500/10 border border-caution-500/30 text-caution-200 rounded-md px-2.5 py-1.5">
               <AlertTriangle size={12} className="shrink-0 mt-0.5" />
               <span>
                 Both this stream item and YouTube have been rescheduled since the last sync. The date below is YouTube's value — keep it to pull, or edit + push to override YouTube with your local date.
@@ -10872,15 +10872,15 @@ function RescheduleModal({
               list below. */}
           {!sameDate && !previewLoading && preview && !preview.folderConflict
             && preview.folderRename && preview.folderRename.to !== newDate && (
-            <p className="text-xs text-amber-400 flex items-start gap-1.5">
+            <p className="text-xs text-caution-400 flex items-start gap-1.5">
               <AlertTriangle size={11} className="shrink-0 mt-0.5" />
-              <span>A stream already exists for {newDate}. This stream will be placed alongside it as <span className="font-mono text-amber-300 whitespace-nowrap">{preview.folderRename.to}</span>.</span>
+              <span>A stream already exists for {newDate}. This stream will be placed alongside it as <span className="font-mono text-caution-300 whitespace-nowrap">{preview.folderRename.to}</span>.</span>
             </p>
           )}
 
           {!sameDate && !previewLoading && preview && (
             preview.folderConflict ? (
-              <p className="text-xs text-red-400 flex items-start gap-1.5">
+              <p className="text-xs text-danger-400 flex items-start gap-1.5">
                 <AlertTriangle size={11} className="shrink-0 mt-0.5" />
                 A stream folder already exists for {newDate}. Choose a different date.
               </p>
@@ -10904,7 +10904,7 @@ function RescheduleModal({
                   }))}
                 />
                 {preview.hasCollisions && (
-                  <p className="text-xs text-red-400 flex items-start gap-1.5">
+                  <p className="text-xs text-danger-400 flex items-start gap-1.5">
                     <AlertTriangle size={11} className="shrink-0 mt-0.5" />
                     Some target filenames already exist. Resolve those conflicts before rescheduling.
                   </p>
@@ -10914,7 +10914,7 @@ function RescheduleModal({
           )}
 
           {error && (
-            <div className="flex items-start gap-2 text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2 leading-relaxed">
+            <div className="flex items-start gap-2 text-xs text-danger-300 bg-danger-500/10 border border-danger-500/30 rounded-lg px-3 py-2 leading-relaxed">
               <AlertTriangle size={12} className="shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -10945,7 +10945,7 @@ function RescheduleModal({
                       value={pushTime}
                       onChange={e => setPushTime(e.target.value)}
                       disabled={pushing}
-                      className="bg-field border border-line text-gray-200 text-xs rounded-lg px-2 pt-[5px] pb-1 focus:outline-none focus:ring-2 focus:ring-red-500/40 disabled:opacity-50 [color-scheme:dark]"
+                      className="bg-field border border-line text-gray-200 text-xs rounded-lg px-2 pt-[5px] pb-1 focus:outline-none focus:ring-2 focus:ring-danger-500/40 disabled:opacity-50 [color-scheme:dark]"
                     />
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -10975,7 +10975,7 @@ function RescheduleModal({
           )}
 
           {pushError && (
-            <div className="flex items-start gap-2 text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2 leading-relaxed">
+            <div className="flex items-start gap-2 text-xs text-danger-300 bg-danger-500/10 border border-danger-500/30 rounded-lg px-3 py-2 leading-relaxed">
               <AlertTriangle size={12} className="shrink-0 mt-0.5" />
               <span>{pushError}</span>
             </div>
@@ -11219,7 +11219,7 @@ function DeleteModal({
       }
     >
       {blockReason && (
-        <div className="mb-3 rounded-lg border border-amber-300/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
+        <div className="mb-3 rounded-lg border border-caution-300/40 bg-caution-500/10 px-3 py-2 text-xs text-caution-300">
           Some of these files are currently in use. Close them (or cancel any conversion) before deleting.
         </div>
       )}
@@ -11249,9 +11249,9 @@ function DeleteModal({
         {filesInFolder === null ? (
           <span className="text-gray-400 italic text-xs">Loading…</span>
         ) : listFailed ? (
-          <span className="text-xs text-red-400">
+          <span className="text-xs text-danger-400">
             Couldn't read this stream's file list — deletion is disabled.{' '}
-            <button type="button" onClick={loadFiles} className="font-medium text-red-300 hover:text-red-200 transition-colors">
+            <button type="button" onClick={loadFiles} className="font-medium text-danger-300 hover:text-danger-200 transition-colors">
               Retry
             </button>
           </span>
@@ -11292,7 +11292,7 @@ function DeleteModal({
             </p>
           )}
           {alsoDeleteYt && (
-            <div className="flex items-start gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300 leading-relaxed">
+            <div className="flex items-start gap-1.5 px-3 py-2 rounded-lg bg-danger-500/10 border border-danger-500/30 text-xs text-danger-300 leading-relaxed">
               <AlertTriangle size={12} className="shrink-0 mt-0.5" />
               <span>YouTube does not have a Recycle Bin — deleting the video here is <strong>permanent</strong> and cannot be undone, even from YouTube Studio.</span>
             </div>
@@ -11301,7 +11301,7 @@ function DeleteModal({
       )}
 
       {error && (
-        <div className="mt-3 flex items-start gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300 leading-relaxed">
+        <div className="mt-3 flex items-start gap-1.5 px-3 py-2 rounded-lg bg-danger-500/10 border border-danger-500/30 text-xs text-danger-300 leading-relaxed">
           <AlertTriangle size={12} className="shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
@@ -11576,19 +11576,19 @@ function NewStreamModal({
           markedDates={dateMarks}
         />
         {dateExists && (
-          <p className="text-xs text-amber-400 flex items-start gap-1.5">
+          <p className="text-xs text-caution-400 flex items-start gap-1.5">
             <AlertTriangle size={11} className="shrink-0 mt-0.5" />
             {/* One text child after the icon: separate text nodes and the
                 folder-name span would each become a flex item. */}
             <span>
               {sameDayBlocked
                 ? <>A stream already exists for {date}. A dump folder holds one stream per date: open that one instead, or pick a different date.</>
-                : <>A stream already exists for {date}. Check that it is not the one you meant; this one will be created alongside it as <span className="font-mono text-amber-300 whitespace-nowrap">{sameDayFolderName}</span>.</>}
+                : <>A stream already exists for {date}. Check that it is not the one you meant; this one will be created alongside it as <span className="font-mono text-caution-300 whitespace-nowrap">{sameDayFolderName}</span>.</>}
             </span>
           </p>
         )}
         {error && (
-          <div className="flex items-start gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300 leading-relaxed">
+          <div className="flex items-start gap-1.5 px-3 py-2 rounded-lg bg-danger-500/10 border border-danger-500/30 text-xs text-danger-300 leading-relaxed">
             <AlertTriangle size={12} className="shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>

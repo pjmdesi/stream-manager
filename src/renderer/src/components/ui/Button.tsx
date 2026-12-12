@@ -64,8 +64,8 @@ export const Button: React.FC<ButtonProps> = ({
     primary: 'bg-accent-800 hover:bg-accent-700 text-white focus:ring-accent-500 shadow-lg shadow-accent-900/30',
     secondary: 'bg-surface-600 hover:bg-surface-650 text-gray-200 border border-line focus:ring-accent-500/50',
     ghost: 'hover:bg-hover text-gray-400 hover:text-gray-200 focus:ring-accent-500/50',
-    danger: 'bg-red-900/30 hover:bg-red-800/50 text-red-400 border border-red-800/50 focus:ring-red-500/50',
-    success: 'bg-green-900/30 hover:bg-green-800/50 text-green-400 border border-green-800/50 focus:ring-green-500/50'
+    danger: 'bg-danger-900/30 hover:bg-danger-800/50 text-danger-400 border border-danger-800/50 focus:ring-danger-500/50',
+    success: 'bg-success-900/30 hover:bg-success-800/50 text-success-400 border border-success-800/50 focus:ring-success-500/50'
   }
 
   const sizeClasses = {

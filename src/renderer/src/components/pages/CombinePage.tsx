@@ -241,7 +241,7 @@ function CompletedRow({ path, elapsedMs, stream, onNavigateToStream }: {
       {/* Status column — converter done-row parity: 20px icon in its own
           slot between the thumbnail and the text stack. */}
       <div className="self-center shrink-0 flex items-center justify-center w-6">
-        <CheckCircle2 size={20} className="text-green-400 shrink-0" />
+        <CheckCircle2 size={20} className="text-success-400 shrink-0" />
       </div>
       {/* Left: all content */}
       <div className="flex-1 min-w-0 flex flex-col gap-1.5">
@@ -1044,7 +1044,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                           {(() => {
                             if (f.local === false) {
                               return (
-                                <span className="flex items-center gap-1 text-[11px] text-blue-300">
+                                <span className="flex items-center gap-1 text-[11px] text-cloud-300">
                                   <Cloud size={10} className="shrink-0" />
                                   In the cloud{f.size != null ? ` · ${formatBytes(f.size)}` : ''} (downloads when the job combines)
                                 </span>
@@ -1054,10 +1054,10 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                               return <span className="text-[11px] text-gray-400"><Loader2 size={10} className="animate-spin inline" /></span>
                             }
                             const segs: { text: string; cls?: string }[] = []
-                            if (f.codec) segs.push({ text: f.codec, cls: compat.codecMismatch ? 'text-red-400' : undefined })
-                            if (f.width != null && f.height != null) segs.push({ text: `${f.width}×${f.height}`, cls: compat.resMismatch ? 'text-red-400' : undefined })
-                            if (f.fps != null) segs.push({ text: `${Math.round(f.fps * 100) / 100} fps`, cls: compat.fpsMismatch ? 'text-amber-300' : undefined })
-                            if (f.audioTracks !== null) segs.push({ text: audioSig(f), cls: compat.audioMismatch ? 'text-red-400' : undefined })
+                            if (f.codec) segs.push({ text: f.codec, cls: compat.codecMismatch ? 'text-danger-400' : undefined })
+                            if (f.width != null && f.height != null) segs.push({ text: `${f.width}×${f.height}`, cls: compat.resMismatch ? 'text-danger-400' : undefined })
+                            if (f.fps != null) segs.push({ text: `${Math.round(f.fps * 100) / 100} fps`, cls: compat.fpsMismatch ? 'text-caution-300' : undefined })
+                            if (f.audioTracks !== null) segs.push({ text: audioSig(f), cls: compat.audioMismatch ? 'text-danger-400' : undefined })
                             if (f.size != null) segs.push({ text: formatBytes(f.size) })
                             const full = segs.map(s => s.text).join(' · ')
                             return (
@@ -1093,7 +1093,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                             {f.duration !== null
                               ? formatTimecode(f.duration)
                               : f.local === false
-                                ? <Cloud size={11} className="inline text-blue-300/70" />
+                                ? <Cloud size={11} className="inline text-cloud-300/70" />
                                 : <Loader2 size={11} className="animate-spin inline" />}
                           </span>
                         </div>
@@ -1140,7 +1140,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                         onNavigateToStream={onNavigateToStream}
                       />
                       {g.error && (
-                        <div className="flex items-center gap-2 px-4 pb-3 text-sm text-red-400">
+                        <div className="flex items-center gap-2 px-4 pb-3 text-sm text-danger-400">
                           <AlertCircle size={14} />
                           {g.error}
                         </div>
@@ -1163,11 +1163,11 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                             tinted fill growing behind the content instead of
                             an inline bar. */}
                         {(downloading || (runProgress === 0 && !paused)) ? (
-                          <div aria-hidden className={`absolute inset-0 -z-10 pointer-events-none animate-pulse ${downloading ? 'bg-blue-500/10' : 'bg-accent-500/10'}`} />
+                          <div aria-hidden className={`absolute inset-0 -z-10 pointer-events-none animate-pulse ${downloading ? 'bg-cloud-500/10' : 'bg-accent-500/10'}`} />
                         ) : (
                           <div
                             aria-hidden
-                            className={`absolute inset-y-0 left-0 -z-10 pointer-events-none transition-[width] duration-300 ${paused ? 'bg-yellow-400/10' : 'bg-accent-500/10'}`}
+                            className={`absolute inset-y-0 left-0 -z-10 pointer-events-none transition-[width] duration-300 ${paused ? 'bg-caution-400/10' : 'bg-accent-500/10'}`}
                             style={{ width: `${runProgress}%` }}
                           />
                         )}
@@ -1180,9 +1180,9 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                             its own slot between the thumb and the text stack. */}
                         <div className="self-center shrink-0 flex items-center justify-center w-6">
                           {downloading
-                            ? <Cloud size={20} className="text-blue-400 animate-pulse shrink-0" />
+                            ? <Cloud size={20} className="text-cloud-400 animate-pulse shrink-0" />
                             : paused
-                              ? <Pause size={20} className="text-yellow-400 shrink-0" />
+                              ? <Pause size={20} className="text-caution-400 shrink-0" />
                               : <RefreshCw size={20} className="text-accent-400 animate-spin shrink-0" />}
                         </div>
                         <div className="flex-1 min-w-0 flex flex-col gap-1.5">
@@ -1213,7 +1213,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                             /* Same slot and size as the stream link (COMB-6). */
                             <span className="block text-[11px] text-gray-400">External files</span>
                           )}
-                          <div className={`flex items-center gap-3 text-xs tabular-nums ${downloading ? 'text-blue-300' : 'text-gray-400'}`}>
+                          <div className={`flex items-center gap-3 text-xs tabular-nums ${downloading ? 'text-cloud-300' : 'text-gray-400'}`}>
                             {/* No % / elapsed during the download — that
                                 clock measures the combine, and hydration
                                 progress lives in the cloud widget. */}
@@ -1226,7 +1226,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                                   {/* Converter parity: the Remaining value stays through a
                                       pause (the elapsed clock stops, so it holds still); the
                                       status icon already says paused. */}
-                                  <span className={`whitespace-nowrap ${runProgress === 0 && elapsedMs >= 15000 ? 'text-amber-300' : ''}`}>
+                                  <span className={`whitespace-nowrap ${runProgress === 0 && elapsedMs >= 15000 ? 'text-caution-300' : ''}`}>
                                     {runProgress === 0
                                         // An honest stall tell: a copy-concat
                                         // should tick within seconds, so a
@@ -1325,7 +1325,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                         would be a broken file), amber warns but allows (VFR
                         output plays fine). */}
                     {compat.mismatchedProps.length > 0 && (
-                      <div className="flex items-start gap-2 text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2">
+                      <div className="flex items-start gap-2 text-xs text-danger-300 bg-danger-500/10 border border-danger-500/30 rounded-lg px-3 py-2">
                         <AlertCircle size={13} className="shrink-0 mt-0.5" />
                         <div className="flex flex-col gap-1.5 min-w-0 flex-1">
                           <span className="font-medium">These files can't be combined without re-encoding: combining copies the streams as-is, and these differences would produce a broken output.</span>
@@ -1334,16 +1334,16 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                           <div className="overflow-x-auto">
                             <table className="text-[11px] w-full border-collapse">
                               <thead>
-                                <tr className="text-left text-red-200/70">
+                                <tr className="text-left text-danger-200/70">
                                   <th className="pr-4 py-0.5 font-medium">File</th>
                                   {compat.mismatchedProps.map(p => (
                                     <th key={p.label} className="pr-4 py-0.5 font-medium whitespace-nowrap">{p.label}</th>
                                   ))}
                                 </tr>
                               </thead>
-                              <tbody className="font-mono text-red-200/90">
+                              <tbody className="font-mono text-danger-200/90">
                                 {compat.probed.map(f => (
-                                  <tr key={f.path} className="border-t border-red-500/20">
+                                  <tr key={f.path} className="border-t border-danger-500/20">
                                     <td className="pr-4 py-0.5">
                                       <Tooltip content={f.name} maxWidth="max-w-md" triggerClassName="block max-w-[260px] min-w-0">
                                         <span className="block truncate">{f.name}</span>
@@ -1357,12 +1357,12 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                               </tbody>
                             </table>
                           </div>
-                          <span className="text-red-200/80">Convert the odd files out with the Converter first (same preset for all), then combine the results.</span>
+                          <span className="text-danger-200/80">Convert the odd files out with the Converter first (same preset for all), then combine the results.</span>
                         </div>
                       </div>
                     )}
                     {compat.mismatchedProps.length === 0 && compat.fpsMismatch && (
-                      <div className="flex items-start gap-2 text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
+                      <div className="flex items-start gap-2 text-xs text-caution-200 bg-caution-500/10 border border-caution-500/30 rounded-lg px-3 py-2">
                         <AlertTriangle size={13} className="shrink-0 mt-0.5" />
                         <span>
                           The files have different frame rates ({[...new Set(compat.probed.map(fpsVal))].join(', ')}). The combined file will simply switch frame rate at the joins (variable frame rate); most players handle this fine, but some editors dislike VFR input. Convert to a matching frame rate first if that matters.
@@ -1374,7 +1374,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                         compatibility can't be checked until they download
                         (probing a placeholder would hydrate it). */}
                     {cloudCount > 0 && !isRunning && (
-                      <div className="flex items-start gap-2 text-xs text-blue-300 bg-blue-500/10 border border-blue-500/30 rounded-lg px-3 py-2">
+                      <div className="flex items-start gap-2 text-xs text-info-300 bg-info-500/10 border border-info-500/30 rounded-lg px-3 py-2">
                         <Cloud size={13} className="shrink-0 mt-0.5" />
                         <span>
                           {cloudCount === 1 ? 'One file is' : `${cloudCount} files are`} in the cloud. Starting the combine downloads {cloudCount === 1 ? 'it' : 'them'} first, and compatibility is checked once {cloudCount === 1 ? 'it is' : 'they are'} local.
@@ -1385,7 +1385,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                     {/* Spec rule: stream group with no files from its own
                         stream left — warn, and Combine below disables. */}
                     {orphaned && (
-                      <div className="flex items-start gap-2 text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
+                      <div className="flex items-start gap-2 text-xs text-caution-200 bg-caution-500/10 border border-caution-500/30 rounded-lg px-3 py-2">
                         <AlertTriangle size={13} className="shrink-0 mt-0.5" />
                         <span>
                           No files in this combine job belong to its stream item ({g.stream!.label}). Move one of its files back in, or remove the job and start a new one for these files.
@@ -1394,14 +1394,14 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                     )}
 
                     {g.holdNotice && (
-                      <div className="flex items-start gap-2 text-sm text-amber-200">
+                      <div className="flex items-start gap-2 text-sm text-caution-200">
                         <AlertTriangle size={14} className="shrink-0 mt-0.5" />
                         <span>{g.holdNotice}</span>
                       </div>
                     )}
 
                     {g.error && (
-                      <div className="flex items-center gap-2 text-sm text-red-400">
+                      <div className="flex items-center gap-2 text-sm text-danger-400">
                         <AlertCircle size={14} />
                         {g.error}
                       </div>
@@ -1414,7 +1414,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                         onChange={v => patchGroup(g.id, gg => ({ ...gg, deleteAfter: v }))}
                         color="red"
                         size="sm"
-                        label={<span className={g.deleteAfter ? 'text-red-400' : 'text-gray-400'}>Delete source files after combining</span>}
+                        label={<span className={g.deleteAfter ? 'text-danger-400' : 'text-gray-400'}>Delete source files after combining</span>}
                       />
                       {/* Armed only when ANOTHER job's run is the blocker —
                           otherwise the disabled state explains itself. */}

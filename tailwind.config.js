@@ -16,7 +16,11 @@ const { generateRamp, isRampHandles, tagRamp } = require('./src/shared/themeRamp
 //   over Tailwind's slate scale. Until APP-16 (2026-09) these values were
 //   remapped over the purple-* family; purple-* is Tailwind's real purple
 //   again and accent-* is the only name for the app's accent.
-// - gray and the hues (red, amber, blue, ...): Tailwind's own names.
+// - gray: the text shades.
+// - the color ramps, named by what they are for and each written as three
+//   colors: danger, caution, success, info (shown as Tools/Info), cloud,
+//   upcoming, changed, defaults (the stars) and misc. Until 2026-12-12 they
+//   carried Tailwind's color names (red, amber, blue, ...).
 // `white`, `black`, `transparent` and the brand colors below are not themed.
 //
 // Any other theme lists only the colors it changes. Its values are written
@@ -149,6 +153,13 @@ module.exports = {
           300: '#ffa8a6',
           900: '#721818',
         },
+        // Buy Me a Coffee's yellow, for the link to it. A color taken from
+        // someone else's brand is written out and never themed (rule,
+        // 2026-12-12); these are the yellows the link has always had.
+        bmc: {
+          400: '#f3c846',
+          300: '#f7dd7c',
+        },
         // Claude brand terracotta (the logo color), kept literal for the same
         // reason as twitch-*: third-party services wear their real brand
         // colors. 500 is the brand value; 400/300 are white-mixed tints for
@@ -160,12 +171,12 @@ module.exports = {
           300: '#e8ad9a',
         },
       },
-      // Tailwind's default ring color is blue-500 at 50%. It works that out
-      // from a color it can parse, and a variable is not one (the build fell
-      // back to blue-300), so the default is given here in a form that takes
-      // the opacity as an argument.
+      // Tailwind's default ring color is its blue-500 at 50%; here that is
+      // info-500. Tailwind works the default out from a color it can parse,
+      // and a variable is not one, so it is given in a form that takes the
+      // opacity as an argument.
       ringColor: {
-        DEFAULT: ({ opacityValue }) => `rgb(var(--c-blue-500) / ${opacityValue})`,
+        DEFAULT: ({ opacityValue }) => `rgb(var(--c-info-500) / ${opacityValue})`,
       },
       fontFamily: {
         sans: ['Recursive', 'system-ui', 'sans-serif'],

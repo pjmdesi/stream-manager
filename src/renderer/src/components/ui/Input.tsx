@@ -45,7 +45,7 @@ export const Input: React.FC<InputProps> = ({
             px-3 py-2 placeholder-gray-600
             focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500/50
             transition-colors duration-200
-            ${error ? 'border-red-500/50' : 'border-line'}
+            ${error ? 'border-danger-500/50' : 'border-line'}
             ${prefix ? 'pl-9' : ''}
             ${suffix ? 'pr-9' : ''}
             ${className}
@@ -58,7 +58,7 @@ export const Input: React.FC<InputProps> = ({
           </span>
         )}
       </div>
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-danger-400">{error}</p>}
       {hint && !error && <p className="text-xs text-gray-400">{hint}</p>}
     </div>
   )
@@ -191,7 +191,7 @@ export const Textarea: React.FC<TextareaProps> = ({
             px-3 py-2 placeholder-gray-600 resize-none
             focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500/50
             transition-colors duration-200
-            ${error ? 'border-red-500/50' : 'border-line'}
+            ${error ? 'border-danger-500/50' : 'border-line'}
             ${className}
           `}
           {...props}
@@ -216,7 +216,7 @@ export const Textarea: React.FC<TextareaProps> = ({
           </div>
         )}
       </div>
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-danger-400">{error}</p>}
       {hint && !error && <p className="text-xs text-gray-400">{hint}</p>}
     </div>
   )
@@ -255,7 +255,7 @@ export const Select: React.FC<SelectProps> = ({
           pl-3 pr-9 py-2
           focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500/50
           transition-colors duration-200
-          ${error ? 'border-red-500/50' : 'border-line'}
+          ${error ? 'border-danger-500/50' : 'border-line'}
           ${className}
         `}
         {...props}
@@ -266,7 +266,7 @@ export const Select: React.FC<SelectProps> = ({
           </option>
         ))}
       </select>
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-danger-400">{error}</p>}
     </div>
   )
 }

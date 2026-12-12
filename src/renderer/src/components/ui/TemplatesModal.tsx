@@ -62,7 +62,7 @@ function TitleForm({ initial, onSave, onCancel }: {
         />
         <MergeFieldPicker keys={TITLE_MERGE_KEYS} onInsert={k => insertRef.current?.(`{${k}}`)} />
       </div>
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-danger-400">{error}</p>}
       <div className="flex items-center gap-2">
         <Button variant="primary" size="sm" onClick={handleSave}>Save</Button>
         <Button variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>
@@ -108,7 +108,7 @@ function DescriptionForm({ initial, onSave, onCancel }: {
         />
         <MergeFieldPicker keys={DESCRIPTION_MERGE_KEYS} onInsert={k => insertRef.current?.(`{${k}}`)} />
       </div>
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-danger-400">{error}</p>}
       <div className="flex items-center gap-2">
         <Button variant="primary" size="sm" onClick={handleSave}>Save</Button>
         <Button variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>
@@ -128,7 +128,7 @@ function TagForm({ initial, onSave, onCancel }: {
   const charCount = ytTagCharCount(tags.join(', '))
   const overLimit = charCount > YT_TAG_CHAR_LIMIT
   const nearLimit = !overLimit && charCount >= YT_TAG_CHAR_LIMIT * 0.85
-  const countColorCls = overLimit ? 'text-red-400' : nearLimit ? 'text-amber-400' : 'text-gray-400'
+  const countColorCls = overLimit ? 'text-danger-400' : nearLimit ? 'text-caution-400' : 'text-gray-400'
   const handleSave = () => {
     if (!name.trim()) { setError('Name is required.'); return }
     onSave({ id: initial.id ?? uuid(), name: name.trim(), tags })
@@ -154,7 +154,7 @@ function TagForm({ initial, onSave, onCancel }: {
           }
         />
       </div>
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-danger-400">{error}</p>}
       <div className="flex items-center gap-2">
         <Button variant="primary" size="sm" onClick={handleSave}>Save</Button>
         <Button variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>
@@ -195,12 +195,12 @@ function TwitchTagForm({ initial, onSave, onCancel }: {
           footerRight={
             <span className="text-xs tabular-nums text-gray-400">
               {compat.length} / {TWITCH_TAG_MAX_COUNT} valid
-              {skipped.length > 0 && <span className="text-amber-400 ml-1">· {skipped.length} invalid (will be dropped)</span>}
+              {skipped.length > 0 && <span className="text-caution-400 ml-1">· {skipped.length} invalid (will be dropped)</span>}
             </span>
           }
         />
       </div>
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-danger-400">{error}</p>}
       <div className="flex items-center gap-2">
         <Button variant="primary" size="sm" onClick={handleSave}>Save</Button>
         <Button variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>
@@ -272,7 +272,7 @@ function TemplateList<T extends { id: string; name: string }>({
                     onClick={() => onSetDefault(defaultId === t.id ? '' : t.id)}
                     className={`p-1 rounded transition-colors mt-0.5 ${
                       defaultId === t.id
-                        ? 'text-amber-400 hover:text-amber-300'
+                        ? 'text-defaults-400 hover:text-defaults-300'
                         : 'text-gray-500 hover:text-gray-300'
                     }`}
                   >
@@ -292,7 +292,7 @@ function TemplateList<T extends { id: string; name: string }>({
                   <Copy size={13} />
                 </button>
               </Tooltip>
-              <button onClick={() => onDelete(t.id)} className="p-1.5 rounded text-gray-400 hover:text-red-400 transition-colors">
+              <button onClick={() => onDelete(t.id)} className="p-1.5 rounded text-gray-400 hover:text-danger-400 transition-colors">
                 <Trash2 size={13} />
               </button>
             </div>
@@ -378,7 +378,7 @@ function BulkBindRow({
   const templateNames = Array.from(new Set(candidates.map(c => c.templateName)))
 
   return (
-    <div className="flex items-start justify-between gap-3 px-4 py-3 rounded-lg bg-amber-500/[0.06] border border-amber-500/20">
+    <div className="flex items-start justify-between gap-3 px-4 py-3 rounded-lg bg-caution-500/[0.06] border border-caution-500/20">
       <div className="min-w-0 flex-1">
         <p className="text-sm text-gray-200">
           <span className="font-medium">{candidates.length}</span> unbound stream{candidates.length === 1 ? '' : 's'} match{candidates.length === 1 ? 'es' : ''} a template exactly.

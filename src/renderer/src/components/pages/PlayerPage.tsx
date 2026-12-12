@@ -459,7 +459,7 @@ function CropNumberInput({ value, onChange, min, disabled, ariaLabel }: {
           if (e.key === 'ArrowUp') { e.preventDefault(); stepBy(1, e.shiftKey) }
           else if (e.key === 'ArrowDown') { e.preventDefault(); stepBy(-1, e.shiftKey) }
         }}
-        className="w-10 px-0.5 py-0 text-[10px] tabular-nums text-right bg-surface-800 border border-r-0 border-line rounded-l text-gray-200 focus:outline-none focus:border-blue-400/40 disabled:opacity-40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="w-10 px-0.5 py-0 text-[10px] tabular-nums text-right bg-surface-800 border border-r-0 border-line rounded-l text-gray-200 focus:outline-none focus:border-info-400/40 disabled:opacity-40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
       <div className="flex flex-col shrink-0">
         {/* Spinner tooltips are dropped entirely while disabled — a hint on
@@ -500,7 +500,7 @@ function ModeCloseIcon({ icon }: { icon: React.ReactNode }) {
   return (
     <span className="relative shrink-0 flex">
       {icon}
-      <X size={9} strokeWidth={3.5} className="absolute -bottom-1 -right-1 rounded-full bg-sidebar text-red-300" />
+      <X size={9} strokeWidth={3.5} className="absolute -bottom-1 -right-1 rounded-full bg-sidebar text-danger-300" />
     </span>
   )
 }
@@ -701,7 +701,7 @@ function MarkerEditPopup({
             <Tooltip content="Discard edits and show the file's chapter as read">
               <button
                 onClick={onRemove}
-                className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] text-gray-400 border border-line-strong hover:text-amber-300 hover:border-amber-400/40 transition-colors"
+                className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] text-gray-400 border border-line-strong hover:text-caution-300 hover:border-caution-400/40 transition-colors"
               >
                 <RotateCcw size={10} /> Reset
               </button>
@@ -710,7 +710,7 @@ function MarkerEditPopup({
             <Tooltip content="Delete marker">
               <button
                 onClick={onRemove}
-                className="flex items-center justify-center w-6 h-6 rounded text-red-500/70 hover:text-red-400 hover:bg-red-600/15 transition-colors"
+                className="flex items-center justify-center w-6 h-6 rounded text-danger-500/70 hover:text-danger-400 hover:bg-danger-600/15 transition-colors"
               >
                 <Trash2 size={12} />
               </button>
@@ -910,9 +910,9 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
                   Browse
                 </Button>
               </div>
-              <div className="flex items-start gap-2 bg-yellow-950/40 border border-yellow-600/30 rounded-lg px-3 py-2">
-                <span className="text-yellow-400 text-xs mt-0.5">⚠</span>
-                <p className="text-xs text-yellow-300/80">
+              <div className="flex items-start gap-2 bg-caution-950/40 border border-caution-600/30 rounded-lg px-3 py-2">
+                <span className="text-caution-400 text-xs mt-0.5">⚠</span>
+                <p className="text-xs text-caution-300/80">
                   Saving outside the source folder means the app won't detect the export as a session video. The draft will stay in the Session Videos panel as a draft instead of being replaced by the exported clip.
                 </p>
               </div>
@@ -982,7 +982,7 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
               })}
             </div>
             {selectedTrackIndices.size === 0 && (
-              <p className="text-[11px] text-yellow-400/90">Pick at least one track — the exporter needs an audio source.</p>
+              <p className="text-[11px] text-caution-400/90">Pick at least one track — the exporter needs an audio source.</p>
             )}
           </div>
         )}
@@ -1002,9 +1002,9 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
 
         {/* Warning: bleeps outside all clip regions */}
         {hasBleepsOutsideRegions && (
-          <div className="flex items-start gap-2 bg-yellow-950/40 border border-yellow-600/30 rounded-lg px-3 py-2">
-            <span className="text-yellow-400 text-xs mt-0.5">⚠</span>
-            <p className="text-xs text-yellow-300/80">Some bleep markers are outside all clip segments and will be ignored during export.</p>
+          <div className="flex items-start gap-2 bg-caution-950/40 border border-caution-600/30 rounded-lg px-3 py-2">
+            <span className="text-caution-400 text-xs mt-0.5">⚠</span>
+            <p className="text-xs text-caution-300/80">Some bleep markers are outside all clip segments and will be ignored during export.</p>
           </div>
         )}
       </div>
@@ -1019,8 +1019,8 @@ interface PendingFile { path: string; token: number }
 const SESSION_CATEGORY_LABEL: Record<string, string> = { full: 'vid', short: 'short', clip: 'clip' }
 const SESSION_CATEGORY_STYLES: Record<string, string> = {
   full:  'text-accent-400 border-accent-400/50',
-  short: 'text-blue-400 border-blue-400/50',
-  clip:  'text-gray-400 border-gray-600',
+  short: 'text-tag-purple-400 border-tag-purple-400/50',
+  clip:  'text-tag-pink-400 border-tag-pink-400/50',
 }
 
 interface SiblingFile {
@@ -1152,7 +1152,7 @@ function DraftSessionItem({
       onClick={editing || isExporting ? undefined : onClick}
     >
       <div
-        className={`shrink-0 rounded flex items-center justify-center bg-blue-950/40 border border-blue-500/20 text-blue-400 ${compact ? 'w-5 h-5' : 'w-8 h-8'}`}
+        className={`shrink-0 rounded flex items-center justify-center bg-info-950/40 border border-info-500/20 text-info-400 ${compact ? 'w-5 h-5' : 'w-8 h-8'}`}
       >
         <Scissors size={compact ? 10 : 14} />
       </div>
@@ -1175,7 +1175,7 @@ function DraftSessionItem({
                 onBlur={commit}
                 onClick={e => e.stopPropagation()}
                 className={`w-full text-[11px] font-medium bg-field border rounded-lg px-1.5 py-0.5 text-gray-200 focus:outline-none focus:ring-1 ${
-                  error ? 'border-red-500/60 focus:ring-red-500/40' : 'border-line-strong focus:ring-accent-500/40'
+                  error ? 'border-danger-500/60 focus:ring-danger-500/40' : 'border-line-strong focus:ring-accent-500/40'
                 }`}
                 spellCheck={false}
               />
@@ -1205,7 +1205,7 @@ function DraftSessionItem({
                 tooltip, so truncation loses nothing. */}
             <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
               {/* Neutral gray while exporting (blue read as "actionable"). */}
-              <span className={`shrink-0 inline-block text-[9px] font-mono border rounded px-1 leading-tight ${isExporting ? 'text-gray-300 border-gray-400/50' : 'text-amber-400 border-amber-400/50'}`}>
+              <span className={`shrink-0 inline-block text-[9px] font-mono border rounded px-1 leading-tight ${isExporting ? 'text-gray-300 border-gray-400/50' : 'text-caution-400 border-caution-400/50'}`}>
                 {isExporting ? 'exporting' : 'draft'}
               </span>
               <span className="text-[10px] text-gray-400 tabular-nums whitespace-nowrap truncate min-w-0">
@@ -1223,7 +1223,7 @@ function DraftSessionItem({
               <button
                 onClick={isExporting ? undefined : e => { e.stopPropagation(); onDelete() }}
                 disabled={isExporting}
-                className="p-1 text-gray-400 hover:text-red-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-400"
+                className="p-1 text-gray-400 hover:text-danger-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-400"
               >
                 <Trash2 size={12} />
               </button>
@@ -1301,8 +1301,8 @@ function CropAspectSelector({ value, onChange, videoW, videoH }: {
           onClick={() => setOpen(false)}
           className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] border transition-colors ${
             isOn
-              ? 'text-blue-300 border-blue-400/60 bg-blue-950/60'
-              : 'text-gray-400 border-line-strong hover:text-blue-300 hover:border-blue-400/40'
+              ? 'text-info-300 border-info-400/60 bg-info-950/60'
+              : 'text-gray-400 border-line-strong hover:text-info-300 hover:border-info-400/40'
           }`}
         >
           <Crop size={11} />{label}
@@ -1315,8 +1315,8 @@ function CropAspectSelector({ value, onChange, videoW, videoH }: {
             onClick={() => setOpen(true)}
             className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] border transition-colors ${
               isOn
-                ? 'text-blue-300 border-blue-400/60 bg-blue-950/60'
-                : 'text-gray-400 border-line-strong hover:text-blue-300 hover:border-blue-400/40'
+                ? 'text-info-300 border-info-400/60 bg-info-950/60'
+                : 'text-gray-400 border-line-strong hover:text-info-300 hover:border-info-400/40'
             }`}
           >
             <Crop size={11} />{label}
@@ -1331,7 +1331,7 @@ function CropAspectSelector({ value, onChange, videoW, videoH }: {
               key={o.value}
               onClick={() => { onChange(o.value); setOpen(false) }}
               className={`w-full text-left px-3 py-1.5 text-[11px] transition-colors ${
-                o.value === value ? 'text-blue-300 bg-blue-950/40' : 'text-gray-300 hover:bg-hover'
+                o.value === value ? 'text-info-300 bg-info-950/40' : 'text-gray-300 hover:bg-hover'
               }`}
             >
               {o.label}
@@ -4659,7 +4659,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                   Clear all
                 </button>
               </div>
-              {recentsNotice && <p className="text-[10px] text-amber-400/90 mb-2">{recentsNotice}</p>}
+              {recentsNotice && <p className="text-[10px] text-caution-400/90 mb-2">{recentsNotice}</p>}
               <div className="flex flex-col gap-1.5">
                 {displayRecents.map(r => {
                   const thumb = r.folder ? resolveFolderThumb(r.folder) : null
@@ -4894,7 +4894,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       anchor={anchor}
                       boundsW={vcSize.w}
                       boundsH={vcSize.h}
-                      className="gap-1.5 px-1.5 py-1 border border-blue-500/30"
+                      className="gap-1.5 px-1.5 py-1 border border-info-500/30"
                       onMouseDown={e => { if (e.button === 1) startVideoPanDrag(e) }}
                     >
                       <CropAspectSelector
@@ -4932,7 +4932,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                 type="button"
                                 disabled={disabled}
                                 onClick={reset}
-                                className="flex items-center px-1 py-0.5 rounded text-[11px] text-gray-400 border border-line-strong hover:text-blue-300 hover:border-blue-400/40 transition-colors disabled:opacity-40 disabled:cursor-not-allowed self-center"
+                                className="flex items-center px-1 py-0.5 rounded text-[11px] text-gray-400 border border-line-strong hover:text-info-300 hover:border-info-400/40 transition-colors disabled:opacity-40 disabled:cursor-not-allowed self-center"
                               >
                                 <RotateCcw size={11} />
                               </button>
@@ -5022,7 +5022,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                   {/* No Stop Clipping button here — it lives in the sidebar,
                       in the same slot as Start Clipping (style-guide rule:
                       close buttons render where their open buttons were). */}
-                  <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-t-lg bg-blue-950/40 border border-blue-500/20">
+                  <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-t-lg bg-info-950/40 border border-info-500/20">
                     {/* Add Segment / Split Segment button */}
                     {(() => {
                       const fps = videoInfo?.fps ?? 30
@@ -5051,7 +5051,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                               </button>
                             </Tooltip>
                             {!canSplit && (
-                              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-[10px] text-yellow-200 bg-yellow-950 border border-yellow-600/40 rounded whitespace-nowrap pointer-events-none z-50 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-[10px] text-caution-200 bg-caution-950 border border-caution-600/40 rounded whitespace-nowrap pointer-events-none z-50 opacity-0 group-hover:opacity-100 transition-opacity">
                                 Too close to segment edge
                               </div>
                             )}
@@ -5066,13 +5066,13 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                           <button
                             onClick={addSegment}
                             disabled={noRoom}
-                            className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] text-blue-400 border border-blue-500/30 hover:bg-blue-950/60 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] text-info-400 border border-info-500/30 hover:bg-info-950/60 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             <PlusSquare size={11} /><CollapsibleLabel expandClass="@2xl:grid-cols-[1fr] @2xl:ms-0" collapsedMarginStart="-ms-1">Add Segment</CollapsibleLabel>
                           </button>
                           </Tooltip>
                           {(noRoom || addSegmentError) && (
-                            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-[10px] text-yellow-200 bg-yellow-950 border border-yellow-600/40 rounded whitespace-nowrap pointer-events-none z-50 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-[10px] text-caution-200 bg-caution-950 border border-caution-600/40 rounded whitespace-nowrap pointer-events-none z-50 opacity-0 group-hover:opacity-100 transition-opacity">
                               {addSegmentError ?? 'No room at playhead'}
                             </div>
                           )}
@@ -5085,8 +5085,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         disabled={clipState.clipRegions.length === 0}
                         className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                           clipFocus
-                            ? 'text-blue-200 border-blue-400/50 bg-blue-500/25 hover:bg-blue-500/35'
-                            : 'text-blue-400/70 border-blue-500/20 hover:bg-blue-950/60'
+                            ? 'text-info-200 border-info-400/50 bg-info-500/25 hover:bg-info-500/35'
+                            : 'text-info-400/70 border-info-500/20 hover:bg-info-950/60'
                         }`}
                       >
                         <Repeat size={11} /><CollapsibleLabel expandClass="@2xl:grid-cols-[1fr] @2xl:ms-0" collapsedMarginStart="-ms-1">Focus</CollapsibleLabel>
@@ -5112,7 +5112,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         setActiveBleepId(newId)
                         setBleepLengthInput((end - s).toFixed(2))
                       }}
-                        className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] text-gray-400 border border-line-strong hover:text-blue-300 hover:border-blue-400/40 transition-colors"
+                        className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] text-gray-400 border border-line-strong hover:text-info-300 hover:border-info-400/40 transition-colors"
                       >
                         <AudioWaveform size={11} /><CollapsibleLabel expandClass="@2xl:grid-cols-[1fr] @2xl:ms-0" collapsedMarginStart="-ms-1">Add Bleep</CollapsibleLabel>
                       </button>
@@ -5130,8 +5130,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         onClick={() => setClipState(s => ({ ...s, cropAspect: s.cropAspect !== 'off' ? 'off' : lastCropAspectRef.current }))}
                         className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] border transition-colors ${
                           clipState.cropAspect !== 'off'
-                            ? 'text-blue-300 border-blue-400/60 bg-blue-950/60'
-                            : 'text-gray-400 border-line-strong hover:text-blue-300 hover:border-blue-400/40'
+                            ? 'text-info-300 border-info-400/60 bg-info-950/60'
+                            : 'text-gray-400 border-line-strong hover:text-info-300 hover:border-info-400/40'
                         }`}
                       >
                         <Crop size={11} /><CollapsibleLabel expandClass="@2xl:grid-cols-[1fr] @2xl:ms-0" collapsedMarginStart="-ms-1">Crop</CollapsibleLabel>
@@ -5371,7 +5371,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                 <Tooltip content="Cancel extraction" triggerClassName="shrink-0">
                                 <button
                                   onClick={() => cancelTrackExtraction(track.index)}
-                                  className="w-4 h-4 flex items-center justify-center rounded text-gray-400 hover:text-red-300 hover:bg-red-600/20 transition-colors"
+                                  className="w-4 h-4 flex items-center justify-center rounded text-gray-400 hover:text-danger-300 hover:bg-danger-600/20 transition-colors"
                                 >
                                   <X size={12} />
                                 </button>
@@ -5386,7 +5386,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                     onClick={() => setTrackMuted(track.index, !track.muted)}
                                     className={`w-5 h-4 rounded text-[9px] font-semibold transition-colors ${
                                       track.muted
-                                        ? 'bg-red-600/40 text-red-100 border border-red-500/60'
+                                        ? 'bg-danger-600/40 text-danger-100 border border-danger-500/60'
                                         : 'bg-fill-soft text-gray-400 border border-line hover:bg-hover-strong hover:text-gray-200'
                                     }`}
                                   >
@@ -5398,7 +5398,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                     onClick={() => setTrackSolo(track.index, !track.solo)}
                                     className={`w-5 h-4 rounded text-[9px] font-semibold transition-colors ${
                                       track.solo
-                                        ? 'bg-yellow-500/35 text-yellow-100 border border-yellow-400/60'
+                                        ? 'bg-caution-500/35 text-caution-100 border border-caution-400/60'
                                         : 'bg-fill-soft text-gray-400 border border-line hover:bg-hover-strong hover:text-gray-200'
                                     }`}
                                   >
@@ -5713,7 +5713,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         />
                         {/* Visual border — brightens on hover, solid when selected */}
                         <div
-                          className={`absolute inset-y-0 border-y pointer-events-none z-[9] transition-colors ${selectedRegionId === seg.id ? 'border-blue-300 bg-blue-400/10' : hoveredRegionId === seg.id ? 'border-blue-400 bg-blue-400/5' : 'border-blue-400'}`}
+                          className={`absolute inset-y-0 border-y pointer-events-none z-[9] transition-colors ${selectedRegionId === seg.id ? 'border-info-300 bg-info-400/10' : hoveredRegionId === seg.id ? 'border-info-400 bg-info-400/5' : 'border-info-400'}`}
                           style={{ left: `${lPct}%`, right: `${rPct}%` }}
                         />
                         {/* In/out handles — snapped to DEVICE pixels: whole
@@ -5739,7 +5739,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                               onMouseDown={e => startSegmentHandleDrag(e, seg.id, 'in')}
                             >
                               <div
-                                className={`absolute inset-y-0 transition-colors ${selectedRegionId === seg.id ? 'bg-blue-300 shadow-[-1px_0_2px_rgb(var(--c-blue-300)/0.6)]' : 'bg-blue-400 shadow-[-1px_0_2px_rgb(var(--c-blue-400)/0.6)]'}`}
+                                className={`absolute inset-y-0 transition-colors ${selectedRegionId === seg.id ? 'bg-info-300 shadow-[-1px_0_2px_rgb(var(--c-info-300)/0.6)]' : 'bg-info-400 shadow-[-1px_0_2px_rgb(var(--c-info-400)/0.6)]'}`}
                                 style={{ left: `${snapDev(inX - 1) - inX + 6}px`, width: `${handleW}px` }}
                               />
                             </div>
@@ -5754,7 +5754,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                               onMouseDown={e => startSegmentHandleDrag(e, seg.id, 'out')}
                             >
                               <div
-                                className={`absolute inset-y-0 transition-colors ${selectedRegionId === seg.id ? 'bg-blue-300 shadow-[1px_0_2px_rgb(var(--c-blue-300)/0.6)]' : 'bg-blue-400 shadow-[1px_0_2px_rgb(var(--c-blue-400)/0.6)]'}`}
+                                className={`absolute inset-y-0 transition-colors ${selectedRegionId === seg.id ? 'bg-info-300 shadow-[1px_0_2px_rgb(var(--c-info-300)/0.6)]' : 'bg-info-400 shadow-[1px_0_2px_rgb(var(--c-info-400)/0.6)]'}`}
                                 style={{ left: `${snapDev(outX - 1) - outX + 6}px`, width: `${handleW}px` }}
                               />
                             </div>
@@ -5790,12 +5790,12 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                             <RegionAttachedPill
                               regionPx={regionPx}
                               position="above"
-                              className={`bg-blue-950 border ${selectedRegionId === seg.id ? 'border-blue-300' : 'border-blue-400'} px-1 pt-0 pb-0.5 text-[11px] text-blue-200 tabular-nums whitespace-nowrap shadow-xl flex items-center gap-1 cursor-grab active:cursor-grabbing select-none`}
+                              className={`bg-info-950 border ${selectedRegionId === seg.id ? 'border-info-300' : 'border-info-400'} px-1 pt-0 pb-0.5 text-[11px] text-info-200 tabular-nums whitespace-nowrap shadow-xl flex items-center gap-1 cursor-grab active:cursor-grabbing select-none`}
                               onMouseDown={e => startSegmentDrag(e, seg.id)}
                             >
-                              <GripVertical size={9} className="text-blue-400/80 shrink-0" />
+                              <GripVertical size={9} className="text-info-400/80 shrink-0" />
                               {formatTime(seg.inPoint, videoInfo?.fps)} → {formatTime(seg.outPoint, videoInfo?.fps)}
-                              <GripVertical size={9} className="text-blue-400/80 shrink-0" />
+                              <GripVertical size={9} className="text-info-400/80 shrink-0" />
                             </RegionAttachedPill>
                           </div>
                         )}
@@ -5806,7 +5806,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                           <RegionAttachedPill
                             regionPx={regionPx}
                             position="below"
-                            className={`bg-blue-950 border ${selectedRegionId === seg.id ? 'border-blue-300' : 'border-blue-400'} px-1 pt-0.5 pb-0 flex items-center gap-1 shadow-xl`}>
+                            className={`bg-info-950 border ${selectedRegionId === seg.id ? 'border-info-300' : 'border-info-400'} px-1 pt-0.5 pb-0 flex items-center gap-1 shadow-xl`}>
                             <Tooltip content={lockedRegionIds.has(seg.id) ? 'Unlock duration' : 'Lock duration'}>
                               <button
                                 onMouseDown={e => e.preventDefault()}
@@ -5818,7 +5818,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                     return next
                                   })
                                 }}
-                                className={`flex items-center justify-center transition-colors shrink-0 ${lockedRegionIds.has(seg.id) ? 'text-orange-400 hover:text-orange-300' : 'text-blue-400/50 hover:text-blue-300'}`}
+                                className={`flex items-center justify-center transition-colors shrink-0 ${lockedRegionIds.has(seg.id) ? 'text-caution-400 hover:text-caution-300' : 'text-info-400/50 hover:text-info-300'}`}
                               >
                                 {lockedRegionIds.has(seg.id) ? <Lock size={9} /> : <Unlock size={9} />}
                               </button>
@@ -5857,12 +5857,12 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                   }
                                   setEditingDurationId(null)
                                 }}
-                                className="text-[11px] text-blue-200 tabular-nums bg-transparent focus:outline-none min-w-0 text-center"
+                                className="text-[11px] text-info-200 tabular-nums bg-transparent focus:outline-none min-w-0 text-center"
                                 style={{ width: `${durationInput.length}ch` }}
                               />
                             ) : (
                               <span
-                                className="text-[11px] text-blue-200 tabular-nums cursor-text select-none"
+                                className="text-[11px] text-info-200 tabular-nums cursor-text select-none"
                                 onClick={() => { setDurationInput(durStr); setEditingDurationId(seg.id); setTimeout(() => durationInputRef.current?.select(), 0) }}
                               >
                                 {durStr}
@@ -5877,7 +5877,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                   if (editingDurationId === seg.id) setEditingDurationId(null)
                                   setLockedRegionIds(prev => { const next = new Set(prev); next.delete(seg.id); return next })
                                 }}
-                                className="flex items-center justify-center text-red-500/60 hover:text-red-400 transition-colors ml-0.5"
+                                className="flex items-center justify-center text-danger-500/60 hover:text-danger-400 transition-colors ml-0.5"
                               >
                                 <Trash2 size={9} />
                               </button>
@@ -5903,7 +5903,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                     return { ...s, clipRegions: s.clipRegions.filter(c => c.id !== seg.id && c.id !== nextSeg.id).concat(merged).sort((x, y) => x.inPoint - y.inPoint) }
                                   })
                                 }}
-                                className="flex items-center gap-0.5 px-1 py-0.5 text-[10px] text-teal-300 bg-teal-950 border border-teal-500/50 rounded hover:bg-teal-900 transition-colors shadow-lg"
+                                className="flex items-center gap-0.5 px-1 py-0.5 text-[10px] text-info-300 bg-info-950 border border-info-500/50 rounded hover:bg-info-900 transition-colors shadow-lg"
                               >
                                 <GitMerge size={9} /> Merge
                               </button>
@@ -5942,7 +5942,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                           regionPx={segRegionPx}
                           position="above"
                           corner={handlePopup.which === 'in' ? 'right' : 'left'}
-                          className={`bg-blue-950 border ${selectedRegionId === seg.id ? 'border-blue-300' : 'border-blue-400'} px-1 pt-0 pb-0.5 flex items-center shadow-xl`}
+                          className={`bg-info-950 border ${selectedRegionId === seg.id ? 'border-info-300' : 'border-info-400'} px-1 pt-0 pb-0.5 flex items-center shadow-xl`}
                         >
                           <input
                             ref={handlePopupInputRef}
@@ -5975,7 +5975,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                               }
                               setHandlePopup(null)
                             }}
-                            className="text-[11px] text-blue-200 tabular-nums bg-transparent focus:outline-none min-w-0 text-center"
+                            className="text-[11px] text-info-200 tabular-nums bg-transparent focus:outline-none min-w-0 text-center"
                             style={{ width: `${Math.max(8, handlePopup.value.length)}ch` }}
                           />
                         </RegionAttachedPill>
@@ -5993,7 +5993,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         className="absolute flex -translate-x-1/2 z-50"
                         style={{ left: `${centerPct}%`, top: '100%' }}
                       >
-                        <div className="bg-blue-950 border border-blue-400 rounded px-1 pt-0.5 pb-0 flex items-center gap-0.5 shadow-xl">
+                        <div className="bg-info-950 border border-info-400 rounded px-1 pt-0.5 pb-0 flex items-center gap-0.5 shadow-xl">
                           <input
                             ref={bleepLengthInputRef}
                             value={bleepLengthInput}
@@ -6039,12 +6039,12 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                               }
                               // Don't dismiss here — click-outside handler does it
                             }}
-                            className="text-[11px] text-blue-200 tabular-nums bg-transparent focus:outline-none min-w-0 text-center"
+                            className="text-[11px] text-info-200 tabular-nums bg-transparent focus:outline-none min-w-0 text-center"
                             style={{ width: `${Math.max(4, bleepLengthInput.length)}ch` }}
                           />
-                          <span className="text-[11px] text-blue-400/60 select-none">s</span>
+                          <span className="text-[11px] text-info-400/60 select-none">s</span>
                           <button
-                            className="ml-0.5 text-red-400/70 hover:text-red-400 transition-colors"
+                            className="ml-0.5 text-danger-400/70 hover:text-danger-400 transition-colors"
                             onMouseDown={e => {
                               e.preventDefault() // keep input focused so blur doesn't fire first
                               const idToDelete = activeBleepId
@@ -6142,7 +6142,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       <Tooltip content={displayMarkers.droppedChapters === 1
                         ? 'This file contains 1 chapter placed beyond the video\'s end. It isn\'t shown.'
                         : `This file contains ${displayMarkers.droppedChapters} chapters placed beyond the video's end. They aren't shown.`}>
-                        <span className="flex items-center gap-0.5 px-1 py-0.5 rounded bg-amber-950/80 border border-amber-600/40 text-amber-300 text-[9px] select-none">
+                        <span className="flex items-center gap-0.5 px-1 py-0.5 rounded bg-caution-950/80 border border-caution-600/40 text-caution-300 text-[9px] select-none">
                           <TriangleAlert size={9} /> {displayMarkers.droppedChapters}
                         </span>
                       </Tooltip>
@@ -6195,7 +6195,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                   {clipState.clipRegions.map(r => (
                     <div
                       key={r.id}
-                      className="absolute inset-y-1 bg-blue-500/40 pointer-events-none z-[1]"
+                      className="absolute inset-y-1 bg-info-500/40 pointer-events-none z-[1]"
                       style={{
                         left: `${(r.inPoint / duration) * 100}%`,
                         width: `${((r.outPoint - r.inPoint) / duration) * 100}%`,
@@ -6517,7 +6517,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         onClick={() => applyPlaybackRate(s)}
                         className={`px-1.5 py-1 rounded text-xs tabular-nums transition-colors ${
                           sel ? 'text-accent-300 bg-fill'
-                          : s === 8 ? 'text-amber-300/90 hover:text-amber-200 hover:bg-hover-strong'
+                          : s === 8 ? 'text-caution-300/90 hover:text-caution-200 hover:bg-hover-strong'
                           : 'text-gray-400 hover:text-gray-100 hover:bg-hover-strong'
                         }`}
                       >
@@ -6703,7 +6703,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       <Tooltip content="Close session" side="left">
                         <button
                           onClick={() => { if (videoInfo) closeVideo(); setSelectedStreamKey(null) }}
-                          className={`${topBtnBase} text-red-400 border border-red-600/40 bg-red-900/30 hover:bg-red-900/50`}
+                          className={`${topBtnBase} text-danger-400 border border-danger-600/40 bg-danger-900/30 hover:bg-danger-900/50`}
                         >
                           <X size={14} className="shrink-0" />
                           {!panelCollapsed && <span className="truncate">Close Session</span>}
@@ -7059,7 +7059,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                           <button
                             disabled={sourceMissing}
                             onClick={onClipClick}
-                            className={`${btnBase} bg-blue-950/40 border border-blue-500/30 text-blue-400 hover:bg-blue-950/60 disabled:opacity-40 disabled:cursor-not-allowed`}
+                            className={`${btnBase} bg-info-950/40 border border-info-500/30 text-info-400 hover:bg-info-950/60 disabled:opacity-40 disabled:cursor-not-allowed`}
                           >
                             <Scissors size={14} className="shrink-0" />
                             {!panelCollapsed && <span className="truncate">{clipLabel}</span>}
@@ -7069,7 +7069,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         <Tooltip content="Stop Clipping (C)" side="left">
                           <button
                             onClick={exitClipMode}
-                            className={`${btnBase} text-red-400 border border-red-600/40 bg-red-900/30 hover:bg-red-900/50`}
+                            className={`${btnBase} text-danger-400 border border-danger-600/40 bg-danger-900/30 hover:bg-danger-900/50`}
                           >
                             <ModeCloseIcon icon={<Scissors size={14} />} />
                             {!panelCollapsed && <span className="truncate">Stop Clipping</span>}
@@ -7104,7 +7104,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                           >
                             <button
                               onClick={disableMultiTrack}
-                              className={`${btnBase} text-red-400 border border-red-600/40 bg-red-900/30 hover:bg-red-900/50`}
+                              className={`${btnBase} text-danger-400 border border-danger-600/40 bg-danger-900/30 hover:bg-danger-900/50`}
                             >
                               <ModeCloseIcon icon={<Layers size={14} />} />
                               {!panelCollapsed && <span className="truncate">Close Multi-track Audio</span>}
@@ -7166,7 +7166,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
       )}
 
       {error && (
-        <div className="px-4 py-2 bg-red-900/30 border-t border-red-800/50 text-red-400 text-sm flex items-center gap-2">
+        <div className="px-4 py-2 bg-danger-900/30 border-t border-danger-800/50 text-danger-400 text-sm flex items-center gap-2">
           {/* A mid-playback failure names where it happened and offers to
               skip past it; play does the same (useVideoPlayer.recoverPlayback). */}
           <span className="flex-1 select-text cursor-text">
@@ -7177,14 +7177,14 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
               <button
                 type="button"
                 onClick={recoverPlayback}
-                className="shrink-0 px-2 py-0.5 rounded border border-red-700/60 text-red-200 hover:bg-red-800/40 transition-colors text-xs"
+                className="shrink-0 px-2 py-0.5 rounded border border-danger-700/60 text-danger-200 hover:bg-danger-800/40 transition-colors text-xs"
               >
                 Skip past it
               </button>
             </Tooltip>
           )}
           <Tooltip content="Dismiss">
-            <button onClick={clearError} className="shrink-0 hover:text-red-200 transition-colors">
+            <button onClick={clearError} className="shrink-0 hover:text-danger-200 transition-colors">
               <X size={14} />
             </button>
           </Tooltip>

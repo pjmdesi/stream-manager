@@ -54,7 +54,7 @@ function EditableLabel({
           placeholder={placeholder}
           autoFocus
         />
-        <button onMouseDown={e => { e.preventDefault(); commit() }} className="text-green-400 hover:text-green-300 transition-colors">
+        <button onMouseDown={e => { e.preventDefault(); commit() }} className="text-success-400 hover:text-success-300 transition-colors">
           <Check size={13} />
         </button>
         <button onMouseDown={e => { e.preventDefault(); cancel() }} className="text-gray-400 hover:text-gray-300 transition-colors">
@@ -567,7 +567,7 @@ function AppRow({
           />
           {error && (
             <Tooltip content={error} side="top">
-              <span className="shrink-0 max-w-[160px] truncate text-[10px] px-1.5 py-0.5 rounded-full bg-red-500/15 border border-red-500/30 text-red-400">
+              <span className="shrink-0 max-w-[160px] truncate text-[10px] px-1.5 py-0.5 rounded-full bg-danger-500/15 border border-danger-500/30 text-danger-400">
                 {error}
               </span>
             </Tooltip>
@@ -613,10 +613,10 @@ function AppRow({
           disabled={!app.path}
           className={`shrink-0 p-1 transition-colors disabled:pointer-events-none ${
             error
-              ? 'text-red-400 hover:text-red-300' // errored: always visible, red
+              ? 'text-danger-400 hover:text-danger-300' // errored: always visible, red
               : launched
-                ? 'text-green-400 opacity-0 group-hover:opacity-100'
-                : 'text-gray-400 hover:text-green-400 opacity-0 group-hover:opacity-100'
+                ? 'text-success-400 opacity-0 group-hover:opacity-100'
+                : 'text-gray-400 hover:text-success-400 opacity-0 group-hover:opacity-100'
           }`}
         >
           <Play size={13} />
@@ -625,7 +625,7 @@ function AppRow({
       <Tooltip content="Remove" side="left">
         <button
           onClick={onRemove}
-          className="shrink-0 p-1 text-gray-400 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100"
+          className="shrink-0 p-1 text-gray-400 hover:text-danger-400 transition-colors opacity-0 group-hover:opacity-100"
         >
           <Trash2 size={13} />
         </button>
@@ -709,7 +709,7 @@ function GroupRow({
                 onClick={e => { e.stopPropagation(); if (app.path) onLaunchApp(app) }}
                 disabled={!app.path}
                 className={`shrink-0 p-1 rounded hover:bg-hover-strong disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
-                  appErrors[app.id] ? 'ring-1 ring-red-500/60' : ''
+                  appErrors[app.id] ? 'ring-1 ring-danger-500/60' : ''
                 }`}
               >
                 <AppIcon path={app.path} size={22} />
@@ -722,10 +722,10 @@ function GroupRow({
             <button
               onClick={e => { e.stopPropagation(); onToggleWidget() }}
               className={`p-1.5 rounded transition-colors ${
-                isWidget ? 'text-yellow-400' : 'text-gray-400 opacity-0 group-hover/row:opacity-100 hover:text-gray-200'
+                isWidget ? 'text-defaults-400' : 'text-gray-400 opacity-0 group-hover/row:opacity-100 hover:text-gray-200'
               }`}
             >
-              <Star size={13} className={isWidget ? 'fill-yellow-400' : ''} />
+              <Star size={13} className={isWidget ? 'fill-defaults-400' : ''} />
             </button>
           </Tooltip>
           <Button
@@ -1071,10 +1071,10 @@ export function LauncherPage() {
                   <button
                     onClick={() => setWidgetGroupId(widgetGroupId === sidebarGroup.id ? '' : sidebarGroup.id)}
                     className={`p-1.5 rounded transition-colors ${
-                      widgetGroupId === sidebarGroup.id ? 'text-yellow-400' : 'text-gray-400 hover:text-gray-200'
+                      widgetGroupId === sidebarGroup.id ? 'text-defaults-400' : 'text-gray-400 hover:text-gray-200'
                     }`}
                   >
-                    <Star size={15} className={widgetGroupId === sidebarGroup.id ? 'fill-yellow-400' : ''} />
+                    <Star size={15} className={widgetGroupId === sidebarGroup.id ? 'fill-defaults-400' : ''} />
                   </button>
                 </Tooltip>
                 <Tooltip content="Duplicate this group" side="bottom">
@@ -1088,7 +1088,7 @@ export function LauncherPage() {
                 <Tooltip content="Remove this group" side="bottom">
                   <button
                     onClick={() => removeGroup(sidebarGroup.id)}
-                    className="p-1.5 text-gray-400 hover:text-red-400 transition-colors"
+                    className="p-1.5 text-gray-400 hover:text-danger-400 transition-colors"
                   >
                     <Trash2 size={15} />
                   </button>

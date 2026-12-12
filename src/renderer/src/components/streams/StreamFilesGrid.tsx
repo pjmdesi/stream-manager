@@ -51,30 +51,30 @@ type TagColor = 'red' | 'pink' | 'violet' | 'orange' | 'teal' | 'blue' | 'neutra
 // 1px border in the tag color: top + sides on the thumbnail, sides + bottom on
 // the tray, so together they form one outline around the grouped pair.
 const TAG_BORDER_STATIC: Record<TagColor, string> = {
-  red: 'border-red-400/70',
-  pink: 'border-pink-400/70',
-  violet: 'border-violet-400/70',
-  orange: 'border-orange-400/70',
-  teal: 'border-teal-400/70',
-  blue: 'border-blue-400/70',
+  red: 'border-tag-red-400/70',
+  pink: 'border-tag-pink-400/70',
+  violet: 'border-tag-purple-400/70',
+  orange: 'border-tag-orange-400/70',
+  teal: 'border-tag-teal-400/70',
+  blue: 'border-tag-blue-400/70',
   neutral: 'border-white/40',
 }
 const TAG_BORDER_HOVER: Record<TagColor, string> = {
-  red: 'border-transparent group-hover/file:border-red-400/70',
-  pink: 'border-transparent group-hover/file:border-pink-400/70',
-  violet: 'border-transparent group-hover/file:border-violet-400/70',
-  orange: 'border-transparent group-hover/file:border-orange-400/70',
-  teal: 'border-transparent group-hover/file:border-teal-400/70',
-  blue: 'border-transparent group-hover/file:border-blue-400/70',
+  red: 'border-transparent group-hover/file:border-tag-red-400/70',
+  pink: 'border-transparent group-hover/file:border-tag-pink-400/70',
+  violet: 'border-transparent group-hover/file:border-tag-purple-400/70',
+  orange: 'border-transparent group-hover/file:border-tag-orange-400/70',
+  teal: 'border-transparent group-hover/file:border-tag-teal-400/70',
+  blue: 'border-transparent group-hover/file:border-tag-blue-400/70',
   neutral: 'border-transparent group-hover/file:border-white/40',
 }
 const TAG_TRAY_BG: Record<TagColor, string> = {
-  red: 'bg-red-500/20 text-red-100',
-  pink: 'bg-pink-500/20 text-pink-100',
-  violet: 'bg-violet-500/20 text-violet-100',
-  orange: 'bg-orange-500/20 text-orange-100',
-  teal: 'bg-teal-500/20 text-teal-100',
-  blue: 'bg-blue-500/20 text-blue-100',
+  red: 'bg-tag-red-500/20 text-tag-red-100',
+  pink: 'bg-tag-pink-500/20 text-tag-pink-100',
+  violet: 'bg-tag-purple-500/20 text-tag-purple-100',
+  orange: 'bg-tag-orange-500/20 text-tag-orange-100',
+  teal: 'bg-tag-teal-500/20 text-tag-teal-100',
+  blue: 'bg-tag-blue-500/20 text-tag-blue-100',
   neutral: 'bg-card text-gray-200',
 }
 const TRAY_CLS = 'flex w-full items-center justify-center gap-1 px-1.5 rounded-b-md border border-t-0 text-[9px] uppercase tracking-wide leading-[15px] whitespace-nowrap'
@@ -327,7 +327,7 @@ function VideoCard({ path, entry, probed, isLocal, cloudSyncActive, busy, archiv
             // stroke rasterizes into sub-pixel smudge and the glyph stops
             // reading as a box.
             const markTag = archived
-              ? { icon: <Archive size={9} strokeWidth={3} className="text-emerald-400" />, tooltip: 'Archived by Stream Manager' }
+              ? { icon: <Archive size={9} strokeWidth={3} className="text-success-400" />, tooltip: 'Archived by Stream Manager' }
               : converted
                 ? { icon: <Zap size={9} strokeWidth={3} />, tooltip: 'Converted by Stream Manager' }
                 : {}
@@ -362,7 +362,7 @@ function VideoCard({ path, entry, probed, isLocal, cloudSyncActive, busy, archiv
             >
               <button
                 onClick={() => onSendToPlayer(path)}
-                className="shrink-0 inline-flex items-center gap-0.5 px-1 py-px rounded text-[10px] text-pink-300 border border-pink-300/40 hover:bg-pink-500/10 transition-colors"
+                className="shrink-0 inline-flex items-center gap-0.5 px-1 py-px rounded text-[10px] text-tag-pink-300 border border-tag-pink-300/40 hover:bg-tag-pink-500/10 transition-colors"
               >
                 <Scissors size={9} /> {drafts.length}
               </button>
@@ -493,7 +493,7 @@ function ImageCard({ path, thumbIndex, isLocal, cloudIsLocal, cloudSyncActive, b
                   triggerClassName="absolute inset-0"
                 >
                   <div className="w-full h-full flex items-center justify-center bg-black/60 px-1 text-center">
-                    <span className="text-[9px] leading-tight text-amber-300 font-medium">
+                    <span className="text-[9px] leading-tight text-caution-300 font-medium">
                       <AlertTriangle size={10} className="inline mb-0.5 mr-1" />
                       Could not load references
                     </span>
@@ -503,7 +503,7 @@ function ImageCard({ path, thumbIndex, isLocal, cloudIsLocal, cloudSyncActive, b
             </div>
           }
           tag={isPreferred
-            ? { color: 'teal', label: 'Thumbnail', icon: <Bookmark size={9} className="text-amber-300" fill="currentColor" />, tooltip: 'Stream item thumbnail' }
+            ? { color: 'teal', label: 'Thumbnail', icon: <Bookmark size={9} className="text-caution-300" fill="currentColor" />, tooltip: 'Stream item thumbnail' }
             // SM-made alternates keep their tag ALWAYS visible so they read
             // as app files, not stray images; non-SM images keep the
             // hover-only set-as-thumbnail affordance. STR-10: images that
@@ -1418,7 +1418,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
       {importErrors.length > 0 && (
         <div className="flex flex-col gap-1 px-1 pt-1">
           {importErrors.map((f, i) => (
-            <p key={i} className="text-[11px] text-red-300 flex items-start gap-1.5">
+            <p key={i} className="text-[11px] text-danger-300 flex items-start gap-1.5">
               <AlertTriangle size={11} className="shrink-0 mt-0.5" />
               <span className="min-w-0 break-all">{f.path ? `${f.path.split(/[\\/]/).pop()} — ` : ''}{f.reason}</span>
             </p>

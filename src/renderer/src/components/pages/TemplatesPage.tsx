@@ -12,7 +12,7 @@ function FolderTree({ nodes, depth = 0 }: { nodes: FolderNode[]; depth?: number 
         <div key={i}>
           <div className="flex items-center gap-1 py-0.5" style={{ paddingLeft: `${depth * 16}px` }}>
             <ChevronRight size={12} className={`text-gray-400 ${node.children?.length ? '' : 'opacity-0'}`} />
-            <FolderOpen size={12} className="text-yellow-600/70" />
+            <FolderOpen size={12} className="text-caution-600/70" />
             <span className="text-xs text-gray-400 font-mono">{node.name}</span>
           </div>
           {node.children && <FolderTree nodes={node.children} depth={depth + 1} />}
@@ -78,7 +78,7 @@ function ApplyModal({
       }
     >
       {done ? (
-        <div className="text-green-400 text-sm py-4 text-center">Folders created successfully!</div>
+        <div className="text-success-400 text-sm py-4 text-center">Folders created successfully!</div>
       ) : (
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
@@ -111,7 +111,7 @@ function ApplyModal({
             <FolderTree nodes={template.structure} />
           </div>
 
-          {error && <p className="text-xs text-red-400">{error}</p>}
+          {error && <p className="text-xs text-danger-400">{error}</p>}
         </div>
       )}
     </Modal>
@@ -180,7 +180,7 @@ function EditModal({
           className="font-mono text-xs"
           hint='[{ "key": "game", "label": "Game Name", "type": "text", "defaultValue": "" }]'
         />
-        {error && <p className="text-xs text-red-400">{error}</p>}
+        {error && <p className="text-xs text-danger-400">{error}</p>}
       </div>
     </Modal>
   )

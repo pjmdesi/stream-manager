@@ -84,7 +84,7 @@ class PageErrorBoundary extends Component<{ children: React.ReactNode }, { error
     if (this.state.error) {
       return (
         <div className="flex flex-col items-center justify-center h-full gap-4 text-center px-8">
-          <AlertTriangle size={32} className="text-red-400" />
+          <AlertTriangle size={32} className="text-danger-400" />
           <p className="text-sm text-gray-300 font-medium">Something went wrong on this page.</p>
           <p className="text-xs text-gray-400 font-mono break-all max-w-lg">{this.state.error.message}</p>
           <button
@@ -347,14 +347,14 @@ function ConverterNavExtra({ collapsed }: { collapsed: boolean }) {
     : undefined
 
   const barColor =
-    hasError ? 'bg-red-500' :
-    allPaused ? 'bg-yellow-400' :
-    allDownloading ? 'bg-blue-400' :
+    hasError ? 'bg-danger-500' :
+    allPaused ? 'bg-caution-400' :
+    allDownloading ? 'bg-cloud-400' :
     'bg-accent-500'
   const statusColor =
-    hasError ? 'text-red-400' :
-    allPaused ? 'text-yellow-400' :
-    allDownloading ? 'text-blue-400' :
+    hasError ? 'text-danger-400' :
+    allPaused ? 'text-caution-400' :
+    allDownloading ? 'text-cloud-400' :
     'text-accent-400'
 
   // Icon-mode: the nav item's own Zap is the primary icon directly
@@ -363,13 +363,13 @@ function ConverterNavExtra({ collapsed }: { collapsed: boolean }) {
   const body = !hasContent ? null : collapsed ? (
       <div className="w-full pt-0.5 pb-2 flex flex-col items-center gap-0.5">
         {allDownloading
-          ? <Cloud size={12} className="text-blue-400" />
+          ? <Cloud size={12} className="text-cloud-400" />
           : <span className={`text-[10px] tabular-nums ${statusColor}`}>{totalProgress.toFixed(0)}%</span>
         }
         {hasError
-          ? <AlertCircle size={10} className="text-red-400" />
+          ? <AlertCircle size={10} className="text-danger-400" />
           : allPaused
-            ? <Pause size={10} className="text-yellow-400" />
+            ? <Pause size={10} className="text-caution-400" />
             : <RefreshCw size={10} className={`${statusColor} animate-spin`} />
         }
       </div>
@@ -421,7 +421,7 @@ function AutoRulesSubline() {
   return (
     <NavSublineReveal show={running} durationMs={anim.duration(200)}>
       <span className="flex items-center gap-1.5 leading-tight text-[10px] font-normal text-gray-400">
-        <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-green-400 animate-pulse" />
+        <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-success-400 animate-pulse" />
         <span className="truncate">Running • {enabledCount}/{rules.length}</span>
       </span>
     </NavSublineReveal>
@@ -444,7 +444,7 @@ function IntegrationsSubline({ status }: { status: Record<'youtube' | 'twitch' |
     <span className="flex items-center gap-2 leading-tight">
       {shown.map(s => (
         <span key={s.key} className="flex items-center gap-1">
-          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${status[s.key].healthy ? 'bg-green-400' : 'bg-amber-400'}`} />
+          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${status[s.key].healthy ? 'bg-success-400' : 'bg-caution-400'}`} />
           <span className="text-gray-400 inline-flex">{s.icon}</span>
         </span>
       ))}
@@ -501,7 +501,7 @@ function AutoRulesNavAction({ collapsed, active, onNavigate }: { collapsed: bool
         <Tooltip content={tooltip} side="right">{button}</Tooltip>
         {running && (
           <div className="flex items-center justify-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-green-400 animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-success-400 animate-pulse" />
             <span className="text-[10px] text-gray-400 tabular-nums">{enabledCount}/{rules.length}</span>
           </div>
         )}
@@ -663,7 +663,7 @@ function LauncherNavAction({ collapsed, active, onNavigate }: { collapsed: boole
   // WHAT gets launched. Transient states still override.
   const statusIcon = (size: number) =>
     launching ? <Loader2 size={size} className="animate-spin" />
-      : feedback ? (feedback.ok ? <CheckCircle size={size} className="text-green-400" /> : <AlertCircle size={size} className="text-amber-400" />)
+      : feedback ? (feedback.ok ? <CheckCircle size={size} className="text-success-400" /> : <AlertCircle size={size} className="text-caution-400" />)
         : <GroupIcon name={group.icon} size={size} />
 
   // `border border-transparent` on both buttons: the primary variant has
@@ -1259,7 +1259,7 @@ function AppInner() {
           </button>
           <button
             onClick={() => window.api.windowClose()}
-            className="p-1.5 rounded hover:bg-red-600 text-gray-400 hover:text-white transition-colors"
+            className="p-1.5 rounded hover:bg-danger-600 text-gray-400 hover:text-white transition-colors"
           >
             {/* Lucide's X has more whitespace around its strokes than Square's
                 box outline, so it visually reads ~1–2px smaller at the same
@@ -1397,8 +1397,8 @@ function AppInner() {
                     )}
                     {railCollapsed && item.id === 'integrations' && integrationsSetUp && (
                       integrationsUnhealthy
-                        ? <AlertTriangle size={10} className="absolute top-1 right-1.5 text-amber-400" />
-                        : <span className="absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-green-400" />
+                        ? <AlertTriangle size={10} className="absolute top-1 right-1.5 text-caution-400" />
+                        : <span className="absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-success-400" />
                     )}
                     {/* Right-edge activity accent — muted accent bar
                         inside the button's right edge. Shown for any
@@ -1474,12 +1474,12 @@ function AppInner() {
                         // 14px strip with a hair of margin.
                         className={`w-3.5 h-10 flex items-center justify-center transition-colors opacity-0 group-hover/nav:opacity-100 ${
                           isStartupPage
-                            ? 'text-yellow-400'
+                            ? 'text-defaults-400'
                             : 'text-gray-400 hover:text-gray-200'
                         }`}
                         aria-label={isStartupPage ? 'Startup page' : 'Set as startup page'}
                       >
-                        <Star size={11} className={isStartupPage ? 'fill-yellow-400' : ''} />
+                        <Star size={11} className={isStartupPage ? 'fill-defaults-400' : ''} />
                       </button>
                     </Tooltip>
                   )}
@@ -1560,9 +1560,9 @@ function AppInner() {
             <Tooltip content={updateInfo ? `Update available: v${updateInfo.latest.replace(/^v/, '')} — click for details` : `Stream Manager v${appVersion}`} side="top">
               <button
                 onClick={() => setAboutOpen(true)}
-                className={`text-[10px] transition-colors flex items-center gap-1 ${sidebarCollapsed ? 'flex-col gap-0.5' : ''} ${updateInfo ? 'text-amber-400 hover:text-amber-300' : 'text-gray-400 hover:text-gray-300'}`}
+                className={`text-[10px] transition-colors flex items-center gap-1 ${sidebarCollapsed ? 'flex-col gap-0.5' : ''} ${updateInfo ? 'text-caution-400 hover:text-caution-300' : 'text-gray-400 hover:text-gray-300'}`}
               >
-                {updateInfo && <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" aria-label="update available" />}
+                {updateInfo && <span className="w-1.5 h-1.5 rounded-full bg-caution-400 animate-pulse" aria-label="update available" />}
                 v{appVersion}
               </button>
             </Tooltip>
@@ -1574,7 +1574,7 @@ function AppInner() {
             <div className={`pb-1 flex justify-center items-center w-full ${sidebarCollapsed ? 'flex-col gap-0.5' : 'gap-1'}`}>
               {isDevServer && (
                 <Tooltip content="Running unpackaged on the electron-vite dev server" side="top">
-                  <span className="px-1 rounded bg-amber-500/20 text-amber-300 text-[10px] font-semibold leading-tight">
+                  <span className="px-1 rounded bg-caution-500/20 text-caution-300 text-[10px] font-semibold leading-tight">
                     server
                   </span>
                 </Tooltip>
@@ -1711,7 +1711,7 @@ function AppInner() {
             </p>
             <ul className="flex flex-col gap-1.5">
               {trayLaunchError.failed.map((f, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2">
+                <li key={i} className="flex items-start gap-2 text-sm text-danger-300 bg-danger-500/10 border border-danger-500/30 rounded-lg px-3 py-2">
                   <AlertTriangle size={14} className="shrink-0 mt-0.5" />
                   <span className="min-w-0"><span className="font-medium">{f.name}</span> — {f.error}</span>
                 </li>
@@ -1740,7 +1740,7 @@ function AppInner() {
       >
         {quitConfirm && (
           <div className="flex gap-3 py-1">
-            <AlertTriangle size={20} className="text-yellow-400 shrink-0 mt-0.5" />
+            <AlertTriangle size={20} className="text-caution-400 shrink-0 mt-0.5" />
             <div className="flex flex-col gap-1.5 text-sm">
               {quitConfirm.running > 0 && (
                 <p className="text-gray-200">
@@ -1824,11 +1824,11 @@ function AppInner() {
             <p className="text-xs text-gray-400 mt-1">Version {appVersion}{branchBadge ? ` — ${branchBadge} branch` : ''}{isDevServer ? ' — dev server' : ''}</p>
           </div>
           {updateInfo && (
-            <div className="w-full flex flex-col gap-2 p-3 rounded-lg bg-amber-400/10 border border-amber-400/30">
-              <p className="text-xs text-amber-200 font-medium">Update available — v{updateInfo.latest.replace(/^v/, '')}</p>
+            <div className="w-full flex flex-col gap-2 p-3 rounded-lg bg-caution-400/10 border border-caution-400/30">
+              <p className="text-xs text-caution-200 font-medium">Update available — v{updateInfo.latest.replace(/^v/, '')}</p>
               <button
                 onClick={() => window.api.openUrl(updateInfo.releaseUrl)}
-                className="text-xs text-amber-300 hover:text-amber-200 underline self-center"
+                className="text-xs text-caution-300 hover:text-caution-200 underline self-center"
               >
                 View release on GitHub
               </button>
@@ -1862,7 +1862,7 @@ function AppInner() {
           <a
             href="https://buymeacoffee.com/pjm"
             onClick={e => { e.preventDefault(); window.api.openUrl('https://buymeacoffee.com/pjm') }}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-yellow-400/10 border border-yellow-400/30 hover:bg-yellow-400/20 transition-colors text-xs text-yellow-300 font-medium"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-bmc-400/10 border border-bmc-400/30 hover:bg-bmc-400/20 transition-colors text-xs text-bmc-300 font-medium"
           >
             ☕ Buy me a coffee
           </a>

@@ -84,70 +84,50 @@
       "900": "#111827",
       "950": "#030712"
     },
-    "red": {
+    "danger": {
       "from": "#fef2f2",
       "mid": "#ef4444",
       "to": "#450a0a"
     },
-    "orange": {
-      "from": "#fff7ed",
-      "mid": "#f97316",
-      "to": "#431407"
-    },
-    "amber": {
+    "caution": {
       "from": "#fffbeb",
       "mid": "#f59e0b",
       "to": "#451a03"
     },
-    "yellow": {
-      "from": "#fefce8",
-      "mid": "#eab308",
-      "to": "#422006"
-    },
-    "green": {
+    "success": {
       "from": "#f0fdf4",
       "mid": "#22c55e",
       "to": "#052e16"
     },
-    "emerald": {
-      "from": "#ecfdf5",
-      "mid": "#10b981",
-      "to": "#022c22"
-    },
-    "teal": {
-      "from": "#f0fdfa",
-      "mid": "#14b8a6",
-      "to": "#042f2e"
-    },
-    "cyan": {
-      "from": "#ecfeff",
-      "mid": "#06b6d4",
-      "to": "#083344"
-    },
-    "sky": {
-      "from": "#f0f9ff",
-      "mid": "#0ea5e9",
-      "to": "#082f49"
-    },
-    "blue": {
+    "info": {
       "from": "#eff6ff",
       "mid": "#3b82f6",
       "to": "#172554"
     },
-    "violet": {
-      "from": "#f5f3ff",
-      "mid": "#8b5cf6",
-      "to": "#2e1065"
+    "cloud": {
+      "from": "#ecfeff",
+      "mid": "#06b6d4",
+      "to": "#083344"
     },
-    "purple": {
+    "upcoming": {
+      "from": "#f0fdfa",
+      "mid": "#14b8a6",
+      "to": "#042f2e"
+    },
+    "changed": {
+      "from": "#fff7ed",
+      "mid": "#f97316",
+      "to": "#431407"
+    },
+    "defaults": {
+      "from": "#fefce8",
+      "mid": "#eab308",
+      "to": "#422006"
+    },
+    "misc": {
       "from": "#faf5ff",
       "mid": "#a855f7",
       "to": "#3b0764"
-    },
-    "pink": {
-      "from": "#fdf2f8",
-      "mid": "#ec4899",
-      "to": "#500724"
     }
   },
   "tags": {

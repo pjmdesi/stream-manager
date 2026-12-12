@@ -211,15 +211,15 @@ function audioTrackLabel(t: AudioTrackInfo, defaults: readonly string[] | undefi
  *  so the two read as one mark. A kept original (CONV-15) is amber in
  *  both of its states; only an actual replacement is green. */
 function statusColorClass(status: ConversionJob['status'], kept?: ConversionJob['keptOriginal']): string {
-  if (status === 'done' && kept && kept.resolved !== 'replaced') return 'text-amber-300'
-  if (status === 'done')        return 'text-green-400'
-  if (status === 'error')       return 'text-red-400'
-  if (status === 'downloading') return 'text-blue-400'
+  if (status === 'done' && kept && kept.resolved !== 'replaced') return 'text-caution-300'
+  if (status === 'done')        return 'text-success-400'
+  if (status === 'error')       return 'text-danger-400'
+  if (status === 'downloading') return 'text-cloud-400'
   if (status === 'running')     return 'text-accent-400'
   if (status === 'replacing')   return 'text-accent-300'
-  if (status === 'paused')      return 'text-yellow-400'
+  if (status === 'paused')      return 'text-caution-400'
   if (status === 'cancelled')   return 'text-gray-400'
-  return 'text-blue-300'
+  return 'text-info-300'
 }
 
 function StatusIcon({ status, kept, size = 14 }: { status: ConversionJob['status']; kept?: ConversionJob['keptOriginal']; size?: number }) {
@@ -251,8 +251,8 @@ function StatusIcon({ status, kept, size = 14 }: { status: ConversionJob['status
  *  inside it. */
 function RowProgressFill({ percent, status, tint }: { percent: number; status: ConversionJob['status']; tint: string }) {
   const colorClass =
-    status === 'paused'      ? 'bg-yellow-400/10' :
-    status === 'downloading' ? 'bg-blue-500/10 animate-pulse' :
+    status === 'paused'      ? 'bg-caution-400/10' :
+    status === 'downloading' ? 'bg-cloud-500/10 animate-pulse' :
     status === 'replacing'   ? `${tint} animate-pulse` :
     status === 'running' && percent === 0 ? `${tint} animate-pulse` :
     status === 'running'     ? tint :
@@ -1000,7 +1000,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
             // sync client is paused is held silently by the OS.
             const waited = job.downloadingSince ? Date.now() - job.downloadingSince : 0
             return (
-              <div className="flex items-center gap-3 text-xs text-blue-300 tabular-nums">
+              <div className="flex items-center gap-3 text-xs text-cloud-300 tabular-nums">
                 {waited >= CLOUD_WAIT_HINT_MS
                   ? (
                     <Tooltip content={`Waiting on the cloud download for ${formatWait(waited)}. ${CLOUD_WAIT_HINT}`} side="top" triggerClassName="flex w-fit">
@@ -1066,7 +1066,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
 
           {kept && (
             <div className="flex flex-col gap-1.5 text-xs">
-              <span className={kept.resolved === 'replaced' ? 'text-gray-400' : 'text-amber-300'}>{keptText}</span>
+              <span className={kept.resolved === 'replaced' ? 'text-gray-400' : 'text-caution-300'}>{keptText}</span>
               {!kept.resolved && (
                 <div className="flex items-center gap-1">
                   <Tooltip content="Delete the original recording and put the larger file in its place" side="top">
@@ -1101,7 +1101,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
 
           {isError && (
             <div className="flex items-center gap-3 text-xs tabular-nums">
-              <span className="text-red-400 whitespace-pre-wrap">{job.error}</span>
+              <span className="text-danger-400 whitespace-pre-wrap">{job.error}</span>
             </div>
           )}
         </div>
@@ -1326,7 +1326,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
                                 <ChevronDown size={12} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                               </div>
                             </Tooltip>
-                            <span className="flex items-center gap-1.5 text-[11px] text-sky-300 shrink-0">
+                            <span className="flex items-center gap-1.5 text-[11px] text-cloud-300 shrink-0">
                               <Loader2 size={12} className="animate-spin shrink-0" /> Downloading from cloud…
                             </span>
                           </>
@@ -1460,7 +1460,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
                     const cancelled = finishedJobs.filter(j => j.status === 'cancelled').length
                     return (
                       <>
-                        {failed > 0 && <span className="text-red-400 font-normal tabular-nums"> · {failed} failed</span>}
+                        {failed > 0 && <span className="text-danger-400 font-normal tabular-nums"> · {failed} failed</span>}
                         {cancelled > 0 && <span className="font-normal tabular-nums"> · {cancelled} cancelled</span>}
                       </>
                     )
@@ -1627,18 +1627,18 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
             : `${finishedN}/${total} done`
         items.push(
           <div key={`g:${job.groupId}`} className="border-b border-line-soft last:border-0">
-            <div className="relative isolate overflow-hidden flex items-center gap-2 px-4 py-2 bg-green-500/5 border-l-2 border-green-500/40">
+            <div className="relative isolate overflow-hidden flex items-center gap-2 px-4 py-2 bg-success-500/5 border-l-2 border-success-500/40">
               {/* Aggregate progress as the header background — a
                   stronger green fill over the resting green tint.
                   Gone once the group settles, like the job rows. */}
               {groupActive && (
                 <div
                   aria-hidden
-                  className="absolute inset-y-0 left-0 -z-10 pointer-events-none transition-[width] duration-300 bg-green-500/15"
+                  className="absolute inset-y-0 left-0 -z-10 pointer-events-none transition-[width] duration-300 bg-success-500/15"
                   style={{ width: `${aggregatePct}%` }}
                 />
               )}
-              <Archive size={13} className="text-green-400 shrink-0" />
+              <Archive size={13} className="text-success-400 shrink-0" />
               <span className="text-xs font-semibold text-gray-200 shrink-0">{job.groupLabel ?? 'Group'}</span>
               <span className="text-[11px] text-gray-400 shrink-0 tabular-nums">· {groupSummary}</span>
               <div className="flex-1" />
@@ -1646,14 +1646,14 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
                 <Tooltip content="Cancel all jobs in this group">
                   <button
                     onClick={() => window.api.cancelJobGroup(job.groupId!)}
-                    className="p-1 text-gray-400 hover:text-red-400 transition-colors shrink-0"
+                    className="p-1 text-gray-400 hover:text-danger-400 transition-colors shrink-0"
                   >
                     <Ban size={13} />
                   </button>
                 </Tooltip>
               )}
             </div>
-            <div className="border-l-2 border-green-500/20">
+            <div className="border-l-2 border-success-500/20">
               {groupJobs.map(gj => renderJobRow(gj, true))}
             </div>
           </div>
