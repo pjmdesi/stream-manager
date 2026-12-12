@@ -130,6 +130,33 @@ A status color usually arrives as a set: light text (`red-300`, `amber-200`), a 
 
 The files grid has its own small palette for file classes (`streams/StreamFilesGrid.tsx`): red for a Recording, pink for a Clip, violet for a Short, orange for a Combined file, teal for the selected thumbnail image, neutral for the other images. Blue is held back there for a later marker.
 
+### Uses by purpose (sorted 2026-12-12)
+
+Every use of a color ramp outside the tag palette, read line by line and sorted by what it means. Counts are classes and are approximate where a line carries several. This is the basis for naming the ramps by use (APP-14).
+
+| Purpose | Drawn with today | Uses |
+|---|---|---|
+| Danger: errors, destructive actions, a muted track, the close button under the pointer | red | about 270 |
+| Caution: warnings, limits, starting or offline states, an update waiting, unsaved marks | amber, and yellow for the same job | about 195 + 50 |
+| Success: done, connected, healthy, streaming, archived, recommended | green, emerald | 92 + 6 |
+| Info notes, Imported | blue | about 12 |
+| Clip mode in the Player, clip counts, the short kind | blue | about 80 |
+| Ready to push (changed here since the last sync) | blue | about 15 |
+| Marks for on or changed: an active filter, a checked box, a changed-setting dot, the current or suggested choice | blue | about 19 |
+| Today's stream that has not aired yet (row tint) | blue | 6 |
+| Cloud download in progress | blue, cyan and sky, by place | about 15 + 12 + 1 |
+| Offload | pink | about 4 |
+| Upcoming: scheduled, not aired yet | teal | about 20 |
+| Changed on YouTube (pull), and a locked clip region | orange | about 17 + 2 |
+| Live | pink | 3 |
+| Paused work | yellow | about 9 |
+| Stars: default, favorite, startup page | yellow and amber, by place | about 6 + 5 |
+| Dev Tools marks | yellow | about 8 |
+| File classes in the files grid: Recording, Clip, Short, Combined, selected thumbnail, one held back | red, pink, violet, orange, teal, blue | 4 each |
+| Merge-field selection, the Help pulse, the conflict pulse (plain CSS and inline) | purple | 7 |
+
+Things the sort brought out: a cloud download is blue in some places, cyan in others and sky in one; a warning is amber or yellow depending on the file; a Short is violet in the files grid and blue in the Player and the video rows; pink means a Clip, live and offload; and blue does six unrelated jobs.
+
 ### Over media
 
 Controls and badges that sit on a video frame or a thumbnail: 44 `bg-black` uses (`black/60` 17, `black/50` 6, `black/70` 4, solid black as the video letterbox) with white text or icons on top. These read the same in any theme, since the picture underneath does not change.
