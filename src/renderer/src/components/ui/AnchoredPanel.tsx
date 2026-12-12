@@ -48,7 +48,7 @@ export function AnchoredPanel({ anchor, boundsW, boundsH, gap = 6, className = '
   return (
     <div
       ref={ref}
-      className={`absolute z-20 flex items-center rounded-lg bg-navy-800/95 shadow-xl ${className}`}
+      className={`absolute z-20 flex items-center rounded-lg bg-surface-800/95 shadow-xl ${className}`}
       style={{ left: pos.left, top: pos.top }}
       onMouseDown={onMouseDown}
     >

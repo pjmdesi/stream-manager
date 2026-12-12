@@ -297,7 +297,7 @@ export function RulesPage() {
                 )}
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-sm font-mono text-gray-300 truncate">{rule.watchPath}</span>
-                  <span className="text-xs bg-surface-100 text-accent-300 px-2 py-0.5 rounded">{rule.pattern}</span>
+                  <span className="text-xs bg-surface-600 text-accent-300 px-2 py-0.5 rounded">{rule.pattern}</span>
                   <span className={`text-xs px-2 py-0.5 rounded ${
                     rule.action === 'move' ? 'bg-blue-900/30 text-blue-300' :
                     rule.action === 'copy' ? 'bg-green-900/30 text-green-300' :

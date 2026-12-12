@@ -206,7 +206,7 @@ function RowThumb({ url, locked, loading, onFailed }: { url?: string; locked?: b
   const [failed, setFailed] = useState(false)
   useEffect(() => { setFailed(false) }, [url])
   return (
-    <div className="h-16 self-start aspect-video shrink-0 overflow-hidden bg-navy-700 flex items-center justify-center text-gray-400">
+    <div className="h-16 self-start aspect-video shrink-0 overflow-hidden bg-surface-700 flex items-center justify-center text-gray-400">
       {url && !failed
         ? <img src={url} loading="lazy" alt="" className="w-full h-full object-cover" onError={() => { setFailed(true); onFailed?.() }} />
         : loading ? <Loader2 size={14} className="animate-spin" />

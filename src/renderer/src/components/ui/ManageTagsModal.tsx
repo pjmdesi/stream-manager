@@ -468,11 +468,11 @@ function TagListPanel({
                 ${isPendingDelete
                   ? 'bg-red-900/20 border-red-800/40'
                   : isRenaming
-                  ? 'bg-navy-700/80 border-accent-700/40'
+                  ? 'bg-surface-700/80 border-accent-700/40'
                   : isSurvivor
-                  ? 'bg-navy-700/80 border-yellow-700/40 survivor-pulse'
+                  ? 'bg-surface-700/80 border-yellow-700/40 survivor-pulse'
                   : isDying
-                  ? 'bg-navy-700/80 border-red-700/30'
+                  ? 'bg-surface-700/80 border-red-700/30'
                   : 'bg-card/60 border-line-soft hover:border-line'
                 }
               `}
@@ -815,7 +815,7 @@ function TagListPanel({
 
       {/* Combine summary */}
       {combineMode && (
-        <div className="mt-3 px-3 py-2.5 rounded-lg bg-navy-700/60 border border-line text-xs text-gray-400 flex items-center gap-2">
+        <div className="mt-3 px-3 py-2.5 rounded-lg bg-surface-700/60 border border-line text-xs text-gray-400 flex items-center gap-2">
           <GitMerge size={13} className="text-gray-400 shrink-0" />
           {selected.length === 0 && (
             <span>Select items to combine. The first item you pick becomes the survivor.</span>
@@ -1023,7 +1023,7 @@ export function ManageTagsModal({
             className={`
               flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-sm transition-colors
               ${activeTab === t.key
-                ? 'bg-navy-700 text-gray-100 shadow-sm'
+                ? 'bg-surface-700 text-gray-100 shadow-sm'
                 : 'text-gray-400 hover:text-gray-300'
               }
             `}

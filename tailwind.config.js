@@ -4,21 +4,20 @@ const { generateRamp, isRampHandles } = require('./src/shared/themeRamp.ts')
 
 // Themed colors. Every color the app's classes use is written once, as a hex
 // value, in a theme file. Slate is the default theme: its values become CSS
-// variables on :root (`--c-navy-900: 10 15 26`), and the color classes read
-// those variables (`bg-navy-900` is `rgb(var(--c-navy-900) / <alpha>)`), so
+// variables on :root (`--c-surface-900: 10 15 26`), and the color classes read
+// those variables (`bg-surface-900` is `rgb(var(--c-surface-900) / <alpha>)`), so
 // a theme recolors the app by redefining variables and no class changes.
 //
 // The families in the file:
-// - navy: slate-flavored neutral grays for backgrounds. The name is a legacy
-//   one, kept so the JSX does not need to change site-wide.
-// - surface: fills for secondary buttons.
+// - surface: the dark neutrals of backgrounds, five shades from 500 to 900
+//   (it was two families, navy and surface, until 2026-12-12). Most
+//   backgrounds use the surface names below; this family is what is left.
 // - accent: the app's semantic accent, a slate hue with +5pp HSL saturation
 //   over Tailwind's slate scale. Until APP-16 (2026-09) these values were
 //   remapped over the purple-* family; purple-* is Tailwind's real purple
 //   again and accent-* is the only name for the app's accent.
-// - white, gray and the hues (red, amber, blue, ...): Tailwind's own names
-//   and, in Slate, Tailwind's own values.
-// `black`, `transparent` and the brand colors below are not themed.
+// - gray and the hues (red, amber, blue, ...): Tailwind's own names.
+// `white`, `black`, `transparent` and the brand colors below are not themed.
 //
 // Any other theme lists only the colors it changes. Its values are written
 // under :root[data-theme="<id>"], which the app sets on <html> (see

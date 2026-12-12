@@ -7,9 +7,9 @@ import slate from './themes/slate.json'
 const colors = slate.colors
 
 export const theme = {
-  bg: colors.navy['900'],
-  bgElevated: colors.navy['800'],
-  panel: colors.navy['700'],
+  bg: colors.surface['900'],
+  bgElevated: colors.surface['800'],
+  panel: colors.surface['700'],
   text: slate.base.text,
   accent: colors.accent['500'],
   accentLight: colors.accent['300'],
@@ -22,6 +22,6 @@ const withAlpha = (hex: string) => {
 
 // Convenience: rgba helpers from the same palette
 export const rgba = {
-  bg: withAlpha(colors.navy['900']),
-  panel: withAlpha(colors.navy['700']),
+  bg: withAlpha(colors.surface['900']),
+  panel: withAlpha(colors.surface['700']),
 }

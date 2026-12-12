@@ -454,7 +454,7 @@ function CropNumberInput({ value, onChange, min, disabled, ariaLabel }: {
 }) {
   const clampMin = (n: number) => (min !== undefined ? Math.max(min, n) : n)
   const stepBy = (dir: 1 | -1, shift: boolean) => onChange(clampMin(value + dir * (shift ? 10 : 1)))
-  const spinCls = 'flex-1 flex items-center justify-center w-3 bg-navy-800 border border-l-0 border-line text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-navy-800 disabled:hover:text-gray-400'
+  const spinCls = 'flex-1 flex items-center justify-center w-3 bg-surface-800 border border-l-0 border-line text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface-800 disabled:hover:text-gray-400'
   return (
     <div className="flex items-stretch">
       <input
@@ -468,7 +468,7 @@ function CropNumberInput({ value, onChange, min, disabled, ariaLabel }: {
           if (e.key === 'ArrowUp') { e.preventDefault(); stepBy(1, e.shiftKey) }
           else if (e.key === 'ArrowDown') { e.preventDefault(); stepBy(-1, e.shiftKey) }
         }}
-        className="w-10 px-0.5 py-0 text-[10px] tabular-nums text-right bg-navy-800 border border-r-0 border-line rounded-l text-gray-200 focus:outline-none focus:border-blue-400/40 disabled:opacity-40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="w-10 px-0.5 py-0 text-[10px] tabular-nums text-right bg-surface-800 border border-r-0 border-line rounded-l text-gray-200 focus:outline-none focus:border-blue-400/40 disabled:opacity-40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
       <div className="flex flex-col shrink-0">
         {/* Spinner tooltips are dropped entirely while disabled — a hint on
@@ -696,7 +696,7 @@ function MarkerEditPopup({
           onKeyDown={e => { if (e.key === 'Enter') { commitName(); onClose() } }}
           onBlur={commitName}
           placeholder="Marker name"
-          className="w-full px-1.5 py-1 text-xs bg-navy-800 border border-line rounded text-gray-200 placeholder-gray-500 focus:outline-none focus:border-accent-500/50"
+          className="w-full px-1.5 py-1 text-xs bg-surface-800 border border-line rounded text-gray-200 placeholder-gray-500 focus:outline-none focus:border-accent-500/50"
         />
         <div className="flex items-center gap-1.5">
           <input
@@ -709,7 +709,7 @@ function MarkerEditPopup({
               if (e.key === 'Enter') { commitTime(); onClose() }
             }}
             onBlur={commitTime}
-            className="w-24 px-1.5 py-1 text-[11px] tabular-nums bg-navy-800 border border-line rounded text-gray-200 focus:outline-none focus:border-accent-500/50"
+            className="w-24 px-1.5 py-1 text-[11px] tabular-nums bg-surface-800 border border-line rounded text-gray-200 focus:outline-none focus:border-accent-500/50"
           />
           <div className="flex-1" />
           {kind === 'chapter' ? (
@@ -1346,7 +1346,7 @@ function CropAspectSelector({ value, onChange, videoW, videoH }: {
         </Tooltip>
       )}
       {open && (
-        <div ref={dropdownRef} className="absolute bottom-full mb-1 left-0 z-50 bg-navy-800 border border-line rounded-lg shadow-xl overflow-hidden min-w-[150px]">
+        <div ref={dropdownRef} className="absolute bottom-full mb-1 left-0 z-50 bg-surface-800 border border-line rounded-lg shadow-xl overflow-hidden min-w-[150px]">
           {options.map(o => (
             <button
               key={o.value}
@@ -5357,7 +5357,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         // read as interactive in clip mode instead of
                         // permanently dimmed — but below the bleep markers
                         // (z-[42]) so bleeps stay grabbable over rows.
-                        <div key={track.index} className="relative z-30 hover:z-[41] border-t border-navy-700/70">
+                        <div key={track.index} className="relative z-30 hover:z-[41] border-t border-surface-700/70">
                           {/* Controls row. Bg matches the waveform strip so
                               the playhead is uniformly visible/hidden across
                               the two; a subtle 1px bottom border separates
@@ -5373,7 +5373,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                             } ${
                               collapsed ? '' : 'border-b border-line-soft'
                             } ${
-                              track.status === 'unextracted' ? 'bg-navy-800/70' : 'bg-black/60'
+                              track.status === 'unextracted' ? 'bg-surface-800/70' : 'bg-black/60'
                             }`}
                             style={{ gridTemplateColumns: `${CTRL_COL} 1fr` }}
                           >
@@ -6770,8 +6770,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                 const thumbNode = thumbPath && thumbLocal
                   ? <img src={'file:///' + thumbPath.replace(/\\/g, '/')} className="w-full h-full object-cover" draggable={false} />
                   : thumbPath
-                    ? <div className="w-full h-full flex items-center justify-center bg-navy-700"><Cloud size={panelCollapsed ? 12 : 16} className="text-gray-400" /></div>
-                    : <div className="w-full h-full flex items-center justify-center bg-navy-700"><Film size={panelCollapsed ? 12 : 16} className="text-gray-400" /></div>
+                    ? <div className="w-full h-full flex items-center justify-center bg-surface-700"><Cloud size={panelCollapsed ? 12 : 16} className="text-gray-400" /></div>
+                    : <div className="w-full h-full flex items-center justify-center bg-surface-700"><Film size={panelCollapsed ? 12 : 16} className="text-gray-400" /></div>
                 // Chevron convention: up = next (chronologically newer),
                 // down = previous (older), on both the stream and the
                 // episode pair. StreamNavButtons lays the expanded header

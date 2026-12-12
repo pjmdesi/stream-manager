@@ -1,7 +1,7 @@
 /**
  * The browser page shown at the end of an OAuth flow (the localhost
  * callback both youtubeAuth and twitchAuth serve). Styled to match the
- * app's modal design: navy stage, navy-700 card, white/10 border,
+ * app's modal design: dark stage, surface-700 card, white/10 border,
  * rounded-xl. Colors are the style guide's hex tokens written literally
  * since no Tailwind exists in a served page.
  *

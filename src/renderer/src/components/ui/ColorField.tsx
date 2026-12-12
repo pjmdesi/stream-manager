@@ -551,7 +551,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
       {paletteOpen && popPos && createPortal(
         <div
           ref={popRef}
-          className="fixed z-50 w-[246px] bg-navy-800 border border-line rounded-lg shadow-xl p-2 flex flex-col gap-2"
+          className="fixed z-50 w-[246px] bg-surface-800 border border-line rounded-lg shadow-xl p-2 flex flex-col gap-2"
           style={{ top: popPos.top, bottom: popPos.bottom, right: popPos.right }}
           onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); setPaletteOpen(false) } }}
         >

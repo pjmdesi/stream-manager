@@ -6240,7 +6240,7 @@ function SidebarMonthCalendar({
         {pickerOpen && (
           <div
             ref={pickerRef}
-            className="absolute top-full left-1/2 -translate-x-1/2 mt-1 z-30 bg-navy-900 border border-line rounded-lg shadow-lg p-2 w-56"
+            className="absolute top-full left-1/2 -translate-x-1/2 mt-1 z-30 bg-surface-900 border border-line rounded-lg shadow-lg p-2 w-56"
           >
             {/* Year nav */}
             <div className="flex items-center justify-between mb-2">
@@ -6489,7 +6489,7 @@ function SidebarMonthCalendar({
           // the calendar widget's px-3 inset, same as the day grid),
           // so the popover's width naturally matches the calendar
           // content width regardless of the sidebar's overall width.
-          <div className="absolute top-full left-0 right-0 mt-1.5 z-20 bg-navy-900 border border-line rounded-lg shadow-lg p-2.5 flex flex-col gap-2.5">
+          <div className="absolute top-full left-0 right-0 mt-1.5 z-20 bg-surface-900 border border-line rounded-lg shadow-lg p-2.5 flex flex-col gap-2.5">
             {/* First day of week — two-button segmented control */}
             <div className="flex flex-col gap-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-gray-400">First day of week</span>
@@ -8762,7 +8762,7 @@ function SidebarDetail({
           (Delete, Archive) are last in the visual flow — and the
           broadcast-picker → push-pills publishing path reads
           top-to-bottom uninterrupted. */}
-      <div className="shrink-0 border-t border-line-soft bg-navy-700 px-3 py-2 flex flex-col gap-2">
+      <div className="shrink-0 border-t border-line-soft bg-surface-700 px-3 py-2 flex flex-col gap-2">
         {/* Banner stack — multiple entries can coexist (e.g. a YouTube
             success and a Twitch success from the same Push-to-all),
             each rendering as its own row. Each banner is a flex row

@@ -228,7 +228,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
                 key={t}
                 ref={el => { filmstripBtnRefs.current[i] = el }}
                 onClick={() => onNavigate(i)}
-                className={`shrink-0 h-10 aspect-video bg-navy-600 rounded overflow-hidden border-2 transition-all ${
+                className={`shrink-0 h-10 aspect-video bg-surface-600 rounded overflow-hidden border-2 transition-all ${
                   i === index
                     ? 'border-accent-500 opacity-100 scale-105'
                     : 'border-transparent opacity-40 hover:opacity-75'

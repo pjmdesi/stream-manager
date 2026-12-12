@@ -176,13 +176,15 @@ export const TAG_COLORS: TagColor[] = [
     ring: 'ring-accent-400/70',
   },
   {
+    // Drawn with the gray shades since 2026-12-12: the slate ramp sat within
+    // a few steps of gray on every shade, and this was its only use.
     key: 'slate',
     label: 'Slate',
-    chip: 'bg-slate-800/60 text-slate-300 border-slate-300/30',
-    text: 'text-slate-300',
-    highlight: 'bg-slate-600/30',
-    swatch: 'bg-slate-500',
-    ring: 'ring-slate-400/70',
+    chip: 'bg-gray-800/60 text-gray-300 border-gray-300/30',
+    text: 'text-gray-300',
+    highlight: 'bg-gray-600/30',
+    swatch: 'bg-gray-500',
+    ring: 'ring-gray-400/70',
   },
   {
     // Bordered swatch: a pure-black circle disappears against the dark
@@ -289,7 +291,7 @@ export const DEFAULT_TAG_COLOR = 'purple'
  * purger never strips the strings.
  */
 const WAVEFORM_FILL: Record<string, string> = {
-  slate: 'fill-slate-400/70',
+  slate: 'fill-gray-400/70',
   red: 'fill-red-400/70',
   orange: 'fill-orange-400/70',
   amber: 'fill-amber-400/70',
@@ -334,7 +336,7 @@ const MARKER_FILL: Record<string, string> = {
   brown: 'fill-[#a16b47]',
   white: 'fill-gray-100',
   purple: 'fill-accent-600',
-  slate: 'fill-slate-500',
+  slate: 'fill-gray-500',
   black: 'fill-gray-950',
 }
 

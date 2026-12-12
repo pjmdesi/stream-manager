@@ -59,9 +59,9 @@
    the theme's values, written by tailwind.config.js from the theme file
    (src/renderer/src/themes); nothing here holds a color of its own. */
 :root {
-  --color-bg:           rgb(var(--c-navy-900));
-  --color-bg-elevated:  rgb(var(--c-navy-800));
-  --color-panel:        rgb(var(--c-navy-700));
+  --color-bg:           rgb(var(--c-surface-900));
+  --color-bg-elevated:  rgb(var(--c-surface-800));
+  --color-panel:        rgb(var(--c-surface-700));
   --color-text:         rgb(var(--c-base-text));
   --color-accent:       rgb(var(--c-accent-500));
   --color-accent-light: rgb(var(--c-accent-300));

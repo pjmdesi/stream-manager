@@ -1610,7 +1610,7 @@ function TransformHud() {
   else text = `X ${n(live.x)}   Y ${n(live.y)}`
   return (
     <div
-      className="absolute pointer-events-none px-1.5 py-0.5 rounded bg-navy-900/90 border border-line text-[10px] text-gray-200 tabular-nums whitespace-pre z-10"
+      className="absolute pointer-events-none px-1.5 py-0.5 rounded bg-surface-900/90 border border-line text-[10px] text-gray-200 tabular-nums whitespace-pre z-10"
       style={{ left: live.pointer.x + 14, top: live.pointer.y + 14 }}
     >
       {text}
@@ -2704,7 +2704,7 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
       {gradPopOpen && gradPopPos && createPortal(
         <div
           ref={gradPopRef}
-          className="fixed z-50 w-[246px] bg-navy-800 border border-line rounded-lg shadow-xl p-2 flex flex-col gap-2"
+          className="fixed z-50 w-[246px] bg-surface-800 border border-line rounded-lg shadow-xl p-2 flex flex-col gap-2"
           style={{ top: gradPopPos.top, bottom: gradPopPos.bottom, right: gradPopPos.right }}
         >
           {/* Gradients only: this popover applies whole fills, and in
@@ -8742,7 +8742,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               <>
               <div
                 ref={layerTabRef}
-                className="absolute z-20 border border-line border-r-0 bg-navy-800 shadow-lg overflow-hidden"
+                className="absolute z-20 border border-line border-r-0 bg-surface-800 shadow-lg overflow-hidden"
                 style={{
                   top: layerTabPos?.top ?? 0,
                   right: layerTabPos?.right ?? 0,
@@ -9770,7 +9770,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                     </button>
                     </Tooltip>
                     {assetOptionsOpen && (
-                      <div ref={assetOptionsMenuRef} className={`absolute right-0 z-30 w-56 bg-navy-900 border border-line rounded-lg shadow-xl p-1 ${assetOptionsPlacement === 'above' ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
+                      <div ref={assetOptionsMenuRef} className={`absolute right-0 z-30 w-56 bg-surface-900 border border-line rounded-lg shadow-xl p-1 ${assetOptionsPlacement === 'above' ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
                         {(() => {
                           // Topic/Game implies season — when it's on, the
                           // season row is forced-checked + disabled.
@@ -9984,7 +9984,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               && (currentStream.meta?.preferredThumbnail ?? '') === targetBasename
             return (
             <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-              <div className="bg-navy-800 border border-line rounded-xl shadow-2xl w-[420px] flex flex-col overflow-hidden">
+              <div className="bg-surface-800 border border-line rounded-xl shadow-2xl w-[420px] flex flex-col overflow-hidden">
                 <div className="flex items-start gap-3 px-5 pt-5 pb-4">
                   <div className="shrink-0 mt-0.5 p-2 rounded-lg bg-red-500/15">
                     <AlertTriangle size={18} className="text-red-400" />
@@ -10057,7 +10057,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
           {/* Delete thumbnail confirmation modal */}
           {deleteThumbOpen && currentStream && (
             <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-              <div className="bg-navy-800 border border-line rounded-xl shadow-2xl w-[420px] flex flex-col overflow-hidden">
+              <div className="bg-surface-800 border border-line rounded-xl shadow-2xl w-[420px] flex flex-col overflow-hidden">
                 <div className="flex items-start gap-3 px-5 pt-5 pb-4">
                   <div className="shrink-0 mt-0.5 p-2 rounded-lg bg-red-500/15">
                     <AlertTriangle size={18} className="text-red-400" />
@@ -10165,7 +10165,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
           same `confirmPickTemplate`. */}
       {templatePickerStream && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="bg-navy-800 border border-line rounded-xl shadow-2xl w-[640px] max-h-[80vh] flex flex-col overflow-hidden">
+          <div className="bg-surface-800 border border-line rounded-xl shadow-2xl w-[640px] max-h-[80vh] flex flex-col overflow-hidden">
             <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-line shrink-0">
               {/* min-w-0 + flex-1 on the title wrapper so the truncate
                   rule has a real width constraint that follows the

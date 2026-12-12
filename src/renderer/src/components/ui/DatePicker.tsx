@@ -200,7 +200,7 @@ export function DatePicker({
             </button>
 
             {monthPickerOpen && (
-              <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 z-10 bg-navy-900 border border-line rounded-lg shadow-lg p-2 w-56">
+              <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 z-10 bg-surface-900 border border-line rounded-lg shadow-lg p-2 w-56">
                 <div className="flex items-center justify-between mb-2">
                   <button type="button" onClick={() => setPickerYear(y => y - 1)} className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors" aria-label="Previous year">
                     <ChevronLeft size={14} />
@@ -298,7 +298,7 @@ export function DatePicker({
     return (
       // mx-auto: the panel is a fixed-width block, so it centers itself
       // in whatever container it's dropped into (the modal content box).
-      <div className="w-64 mx-auto bg-navy-900 border border-line rounded-lg p-2 flex flex-col gap-1.5">
+      <div className="w-64 mx-auto bg-surface-900 border border-line rounded-lg p-2 flex flex-col gap-1.5">
         <div className={disabled ? 'opacity-60 pointer-events-none' : ''}>
           {calendarBody}
         </div>
@@ -352,7 +352,7 @@ export function DatePicker({
         <div
           ref={popupRef}
           style={{ position: 'fixed', top: pos?.top ?? -9999, left: pos?.left ?? -9999, visibility: pos ? 'visible' : 'hidden' }}
-          className="z-[9999] bg-navy-900 border border-line rounded-lg shadow-xl p-2 w-60"
+          className="z-[9999] bg-surface-900 border border-line rounded-lg shadow-xl p-2 w-60"
         >
           {calendarBody}
         </div>,
