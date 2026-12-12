@@ -7,6 +7,7 @@ import { setThemeEditorOpen } from '../../themes/editor'
 import { formatBytes } from '../../lib/formatBytes'
 import { useOnlineStatus } from '../../hooks/useOnlineStatus'
 import { Button } from '../ui/Button'
+import { Card, CardHeader } from '../ui/Card'
 import { Checkbox } from '../ui/Checkbox'
 import { Input, NumberInput } from '../ui/Input'
 import { Modal } from '../ui/Modal'
@@ -125,10 +126,11 @@ const SETTINGS_SECTIONS: SettingsSectionMeta[] = [
   // Directories section is gone. Cache sits low, just above System: it is
   // maintenance, not something to set up. (2026-09-29)
   { id: 'profile', label: 'Profile', icon: <User size={14} />, keys: ['streamerName'] },
+  // Appearance comes second: the theme is one of the first things to look for. (2026-12-12)
+  { id: 'appearance', label: 'Appearance', icon: <Palette size={14} />, keys: ['theme', 'disableAnimations', 'calendarFirstDayOfWeek', 'uiZoomPercent'] },
   { id: 'streams', label: 'Streams', icon: <Radio size={14} />, keys: ['streamsDir', 'archivePresetId', 'checkEpisodeIteration', 'defaultBroadcastTime', 'defaultYouTubeCategoryId', 'twitchSkipCategoryRenamePrompt'] },
   { id: 'player', label: 'Video Player', icon: <Film size={14} />, keys: ['clipPresetId', 'defaultBleepVolume', 'skipClipMergeWarning', 'defaultAudioTrackNames'] },
   { id: 'converter', label: 'Converter', icon: <Zap size={14} />, keys: ['maxConcurrentConversions', 'autoDeletePartialOnCancel'] },
-  { id: 'appearance', label: 'Appearance', icon: <Palette size={14} />, keys: ['disableAnimations', 'calendarFirstDayOfWeek', 'uiZoomPercent'] },
   { id: 'autorules', label: 'Auto-rules', icon: <Shuffle size={14} />, keys: ['autoStartWatcher', 'defaultWatchDir'] },
   // Only rendered (nav chip + section body) when a Claude API key is
   // connected via Integrations — see the `sections` filter.
@@ -140,14 +142,16 @@ const SETTINGS_SECTIONS: SettingsSectionMeta[] = [
 
 /** A settings section with an icon'd header. Registers its DOM node by
  *  id so the jump-nav can scroll to it + track which one is in view. */
+/** One settings section: a card, built like the cards of the Integrations
+ *  page, with the section's icon and name in its header. */
 function Section({
-  id, icon, title, headerClass, registerRef, children,
+  id, icon, title, dev = false, registerRef, children,
 }: {
   id: string
   icon: React.ReactNode
   title: string
-  /** Override the header text color (Dev Tools uses amber). */
-  headerClass?: string
+  /** Dev Tools: the header is drawn in the Dev Tools yellow. */
+  dev?: boolean
   registerRef: (id: string, el: HTMLElement | null) => void
   children: React.ReactNode
 }) {
@@ -155,13 +159,17 @@ function Section({
     <section
       id={`settings-${id}`}
       ref={el => registerRef(id, el)}
-      className="flex flex-col gap-4 scroll-mt-4"
+      className="scroll-mt-4"
     >
-      <h2 className={`flex items-center gap-2 text-sm font-semibold uppercase tracking-wider border-b pb-2 ${headerClass ?? 'text-gray-300 border-white/5'}`}>
-        <span className={headerClass ? 'text-yellow-600' : 'text-accent-300'}>{icon}</span>
-        {title}
-      </h2>
-      {children}
+      <Card>
+        <CardHeader className="flex items-center gap-2">
+          <span className={`shrink-0 ${dev ? 'text-yellow-600' : 'text-accent-400'}`}>{icon}</span>
+          <h2 className={`text-xs font-medium ${dev ? 'text-yellow-600' : 'text-gray-400'}`}>{title}</h2>
+        </CardHeader>
+        <div className="px-4 py-4 flex flex-col gap-4">
+          {children}
+        </div>
+      </Card>
     </section>
   )
 }
@@ -502,7 +510,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
       </nav>
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto pr-2">
-      <div className="p-6 flex flex-col gap-12 max-w-2xl mx-auto">
+      <div className="p-6 flex flex-col gap-6 max-w-2xl mx-auto">
         {/* Profile */}
         <Section id="profile" icon={<User size={14} />} title="Profile" registerRef={registerSection}>
           <Input
@@ -557,6 +565,74 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               </button>
             </div>
           )}
+        </Section>
+
+        {/* Appearance */}
+        <Section id="appearance" icon={<Palette size={14} />} title="Appearance" registerRef={registerSection}>
+          <div className="flex flex-col gap-1.5">
+            <div>
+              <div className="text-sm font-medium text-gray-200">Theme {dirtyDot('theme')}</div>
+              <div className="text-xs text-gray-400">The colors of the whole app. A choice shows right away as a preview; Save keeps it.</div>
+            </div>
+            <div className="flex bg-field border border-white/10 rounded-lg overflow-hidden w-fit">
+              {THEMES.map(theme => {
+                const selected = resolveThemeId(local.theme) === theme.id
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    onClick={() => set('theme', theme.id)}
+                    className={`px-4 py-1.5 text-sm transition-colors ${
+                      selected ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'
+                    }`}
+                  >
+                    {theme.name}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+          <Checkbox
+            checked={!!local.disableAnimations}
+            onChange={v => set('disableAnimations', v)}
+            label={<div><div className="text-sm font-medium text-gray-200">Disable animations {dirtyDot('disableAnimations')}</div><div className="text-xs text-gray-400">Turn off motion animations throughout the app. Also applies automatically if your OS has "Reduce motion" enabled.</div></div>}
+          />
+          <div className="flex flex-col gap-1.5">
+            <div>
+              <div className="text-sm font-medium text-gray-200">First day of the week {dirtyDot('calendarFirstDayOfWeek')}</div>
+              <div className="text-xs text-gray-400">Sets the starting day for every calendar and date picker across the app, including the streams sidebar calendar. The sidebar calendar's own settings stay in sync with this.</div>
+            </div>
+            <div className="flex bg-field border border-white/10 rounded-lg overflow-hidden w-48">
+              {(['sunday', 'monday'] as const).map(opt => {
+                const selected = (local.calendarFirstDayOfWeek || 'sunday') === opt
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => set('calendarFirstDayOfWeek', opt)}
+                    className={`flex-1 py-1.5 text-sm capitalize transition-colors ${
+                      selected ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className="text-sm font-medium text-gray-300">UI zoom (%) {dirtyDot('uiZoomPercent')}</label>
+            <NumberInput
+              value={local.uiZoomPercent ?? 100}
+              onChange={v => set('uiZoomPercent', v)}
+              min={33}
+              max={400}
+              step={5}
+              className="w-28"
+              aria-label="UI zoom percent"
+            />
+            <p className="text-xs text-gray-400">Applies when you save. The Ctrl+= and Ctrl+- shortcuts zoom in steps at any time, and Ctrl+0 resets to 100%.</p>
+          </div>
         </Section>
 
         {/* Streams */}
@@ -765,74 +841,6 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
           />
         </Section>
 
-        {/* Appearance */}
-        <Section id="appearance" icon={<Palette size={14} />} title="Appearance" registerRef={registerSection}>
-          <div className="flex flex-col gap-1.5">
-            <div>
-              <div className="text-sm font-medium text-gray-200">Theme {dirtyDot('theme')}</div>
-              <div className="text-xs text-gray-400">The colors of the whole app. A choice shows right away as a preview; Save keeps it.</div>
-            </div>
-            <div className="flex bg-card border border-white/10 rounded-lg overflow-hidden w-fit">
-              {THEMES.map(theme => {
-                const selected = resolveThemeId(local.theme) === theme.id
-                return (
-                  <button
-                    key={theme.id}
-                    type="button"
-                    onClick={() => set('theme', theme.id)}
-                    className={`px-4 py-1.5 text-sm transition-colors ${
-                      selected ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'
-                    }`}
-                  >
-                    {theme.name}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-          <Checkbox
-            checked={!!local.disableAnimations}
-            onChange={v => set('disableAnimations', v)}
-            label={<div><div className="text-sm font-medium text-gray-200">Disable animations {dirtyDot('disableAnimations')}</div><div className="text-xs text-gray-400">Turn off motion animations throughout the app. Also applies automatically if your OS has "Reduce motion" enabled.</div></div>}
-          />
-          <div className="flex flex-col gap-1.5">
-            <div>
-              <div className="text-sm font-medium text-gray-200">First day of the week {dirtyDot('calendarFirstDayOfWeek')}</div>
-              <div className="text-xs text-gray-400">Sets the starting day for every calendar and date picker across the app, including the streams sidebar calendar. The sidebar calendar's own settings stay in sync with this.</div>
-            </div>
-            <div className="flex bg-card border border-white/10 rounded-lg overflow-hidden w-48">
-              {(['sunday', 'monday'] as const).map(opt => {
-                const selected = (local.calendarFirstDayOfWeek || 'sunday') === opt
-                return (
-                  <button
-                    key={opt}
-                    type="button"
-                    onClick={() => set('calendarFirstDayOfWeek', opt)}
-                    className={`flex-1 py-1.5 text-sm capitalize transition-colors ${
-                      selected ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'
-                    }`}
-                  >
-                    {opt}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-gray-300">UI zoom (%) {dirtyDot('uiZoomPercent')}</label>
-            <NumberInput
-              value={local.uiZoomPercent ?? 100}
-              onChange={v => set('uiZoomPercent', v)}
-              min={33}
-              max={400}
-              step={5}
-              className="w-28"
-              aria-label="UI zoom percent"
-            />
-            <p className="text-xs text-gray-400">Applies when you save. The Ctrl+= and Ctrl+- shortcuts zoom in steps at any time, and Ctrl+0 resets to 100%.</p>
-          </div>
-        </Section>
-
         {/* Auto-rules */}
         <Section id="autorules" icon={<Shuffle size={14} />} title="Auto-rules" registerRef={registerSection}>
           <DirInput
@@ -1012,7 +1020,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
         </Section>
 
         {isDev && (
-          <Section id="devtools" icon={<FlaskConical size={14} />} title="Dev Tools" headerClass="text-yellow-600 border-yellow-600/20" registerRef={registerSection}>
+          <Section id="devtools" icon={<FlaskConical size={14} />} title="Dev Tools" dev registerRef={registerSection}>
             <div className="flex flex-col gap-1">
               <Button variant="ghost" size="sm" onClick={() => { setThemeEditorOpen(true); onNavigate?.('elements') }}>
                 Theme editor and Elements page

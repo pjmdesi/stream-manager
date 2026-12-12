@@ -3,6 +3,7 @@ import {
   Plus, Trash2, Save, Pencil, Info, AlertTriangle, CheckCircle2, XCircle, ImageOff, Film, FolderOpen, Download, Radio,
 } from 'lucide-react'
 import { Button } from '../ui/Button'
+import { Card, CardHeader } from '../ui/Card'
 import { Input, Textarea, Select, NumberInput } from '../ui/Input'
 import { Checkbox } from '../ui/Checkbox'
 import { TogglePill } from '../ui/TogglePill'
@@ -149,12 +150,17 @@ export function ElementsPage() {
               </div>
             ))}
           </div>
-          <Spec label="Together: a card on the page, holding a well and a field">
-            <div className="bg-card border border-white/5 rounded-lg p-4 flex flex-col gap-3 max-w-xl">
-              <span className="text-sm text-gray-200">Card</span>
-              <div className="bg-well border border-white/5 rounded-lg px-3 py-2 text-xs text-gray-400">A well inside the card</div>
-              <Input value={text} onChange={e => setText(e.target.value)} placeholder="A field inside the card" />
-            </div>
+          <Spec label="Card, with a header, holding a well and a field">
+            <Card className="max-w-xl">
+              <CardHeader className="flex items-center gap-2">
+                <Radio size={14} className="text-accent-400 shrink-0" />
+                <span className="text-xs font-medium text-gray-400">A card title</span>
+              </CardHeader>
+              <div className="px-4 py-4 flex flex-col gap-4">
+                <div className="bg-well border border-white/5 rounded-lg px-3 py-2 text-xs text-gray-400">A well inside the card</div>
+                <Input value={text} onChange={e => setText(e.target.value)} placeholder="A field inside the card" />
+              </div>
+            </Card>
           </Spec>
         </Group>
 

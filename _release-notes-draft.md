@@ -8,6 +8,11 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 
 - Settings has a theme picker at the top of Appearance. The first new theme is Pure Black, for OLED screens. (In progress: its colors are a first draft and more themes follow; at startup the splash still shows the default colors.)
 
+## Settings
+
+- Each Settings section is now a card, like the Integrations page, so the sections are easy to tell apart while scrolling. Appearance moved up to second place, right after Profile.
+- The Integrations page keeps its content to the same width as Settings.
+
 ## Questions and bug reports
 
 - Ask in the Discord server at https://discord.gg/MMjuHe6ZM2, or open an issue at https://github.com/pjmdesi/stream-manager/issues. A bug report is most useful with the Stream Manager version, your Windows version, and the steps that led to it.

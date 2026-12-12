@@ -3,6 +3,7 @@ import { CheckCircle2, AlertCircle, Loader2, Eye, EyeOff, ChevronDown, TrendingU
 import type { RelayStatus, RelayStats, OrchestratorEvent } from '../../types'
 import { Youtube, Twitch, Claude } from '../ui/BrandIcons'
 import { Button } from '../ui/Button'
+import { Card, CardHeader } from '../ui/Card'
 import { Checkbox } from '../ui/Checkbox'
 import { Textarea, NumberInput } from '../ui/Input'
 import { Modal } from '../ui/Modal'
@@ -413,7 +414,7 @@ export function IntegrationsPage({ initialStatus }: {
 
       <div className="flex-1 overflow-hidden pr-2">
       <div className="h-full overflow-y-auto">
-      <div className="flex flex-col gap-6 p-4">
+      <div className="flex flex-col gap-6 p-6 max-w-2xl mx-auto">
 
         {/* Offline notice — everything on this page needs internet
             (OAuth flows, API calls, the relay's push to YouTube). */}
@@ -468,8 +469,8 @@ export function IntegrationsPage({ initialStatus }: {
 
           {/* API quota usage (estimated) */}
           {ytConnected && ytQuota && (
-            <div className="bg-card border border-white/5 rounded-lg overflow-hidden">
-              <div className="px-4 py-2.5 border-b border-white/5 flex items-center gap-2">
+            <Card>
+              <CardHeader className="flex items-center gap-2">
                 <span className="text-xs font-medium text-gray-400">API quota used today</span>
                 <span
                   className="ml-auto text-xs font-mono font-medium tabular-nums"
@@ -477,7 +478,7 @@ export function IntegrationsPage({ initialStatus }: {
                 >
                   {ytQuota.used.toLocaleString()} / {ytQuota.limit.toLocaleString()}
                 </span>
-              </div>
+              </CardHeader>
               <div className="px-4 py-3 flex flex-col gap-2">
                 <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
                   <div
@@ -494,7 +495,7 @@ export function IntegrationsPage({ initialStatus }: {
                   Pacific Time.
                 </p>
               </div>
-            </div>
+            </Card>
           )}
 
           {/* Import from YouTube — requires folder-per-stream mode (dump mode has
@@ -517,10 +518,10 @@ export function IntegrationsPage({ initialStatus }: {
           <YouTubeLinkModal isOpen={linkModalOpen} onClose={() => setLinkModalOpen(false)} />
 
           {/* YT Credentials */}
-          <div className="bg-card border border-white/5 rounded-lg overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-white/5">
+          <Card>
+            <CardHeader>
               <span className="text-xs font-medium text-gray-400">Google API Credentials</span>
-            </div>
+            </CardHeader>
             <div className="px-4 py-4 flex flex-col gap-4">
               <div className="flex flex-col gap-2.5 text-xs text-gray-400 leading-relaxed">
                 <p>
@@ -585,7 +586,7 @@ export function IntegrationsPage({ initialStatus }: {
               )}
               {ytError && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle size={12} />{ytError}</p>}
             </div>
-          </div>
+          </Card>
 
           <YouTubeSetupWizard
             isOpen={ytWizardOpen}
@@ -602,9 +603,9 @@ export function IntegrationsPage({ initialStatus }: {
               Gated by YouTube connection — the Enable toggle disables when
               not connected so users can't turn the feature on before the
               channel default key can be auto-fetched. */}
-          <div className="bg-card border border-white/5 rounded-lg overflow-hidden">
+          <Card>
             {/* Card header: title on the left, live status + Enabled checkbox on the right */}
-            <div className="px-4 py-2.5 border-b border-white/5 flex items-center gap-3">
+            <CardHeader className="flex items-center gap-3">
               {/* Matches the relay nav widget's identity icon (TrendingUpDown,
                   18px there) — deliberately larger than sibling header icons
                   so the section is recognizable as the widget's home. */}
@@ -654,7 +655,7 @@ export function IntegrationsPage({ initialStatus }: {
                   />
                 </Tooltip>
               </div>
-            </div>
+            </CardHeader>
             {/* Live activity strip — mirrors the sidebar widget so the user
                 gets the same lifecycle stage + stats while the setup page is
                 open during their first stream. Only renders when enabled and
@@ -861,7 +862,7 @@ export function IntegrationsPage({ initialStatus }: {
                 </div>
               )}
             </div>
-          </div>
+          </Card>
 
         </div>
 
@@ -878,10 +879,10 @@ export function IntegrationsPage({ initialStatus }: {
           </div>
 
           {/* Twitch Credentials */}
-          <div className="bg-card border border-white/5 rounded-lg overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-white/5">
+          <Card>
+            <CardHeader>
               <span className="text-xs font-medium text-gray-400">Twitch API Credentials</span>
-            </div>
+            </CardHeader>
             <div className="px-4 py-4 flex flex-col gap-4">
               <p className="text-xs text-gray-400 leading-relaxed">
                 Create an application at{' '}
@@ -976,7 +977,7 @@ export function IntegrationsPage({ initialStatus }: {
                 </div>
               </div>
             </div>
-          </div>
+          </Card>
         </div>
 
         {/* ── Claude AI ───────────────────────────────────────────────────── */}
@@ -991,10 +992,10 @@ export function IntegrationsPage({ initialStatus }: {
             </span>
           </div>
 
-          <div className="bg-card border border-white/5 rounded-lg overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-white/5">
+          <Card>
+            <CardHeader>
               <span className="text-xs font-medium text-gray-400">Claude API</span>
-            </div>
+            </CardHeader>
             <div className="px-4 py-4 flex flex-col gap-4">
               <p className="text-xs text-gray-400 leading-relaxed">
                 Connect your Anthropic API key to enable AI-generated suggestions for stream titles, descriptions, and tags.
@@ -1081,7 +1082,7 @@ export function IntegrationsPage({ initialStatus }: {
                 )}
               </div>
             </div>
-          </div>
+          </Card>
         </div>
 
       </div>
