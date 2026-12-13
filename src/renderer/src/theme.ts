@@ -3,11 +3,12 @@
 // same source tailwind.config.js turns into the --c-* CSS variables, so they
 // are not written twice.
 import slate from './themes/slate.json'
+import { slateSurface } from './themes/files'
 
 const colors = slate.colors
-// The backgrounds are the named surfaces (the surface family is built from
-// three colors and has no listed shades to read).
-const surfaces = slate.surfaces
+// The backgrounds are the named surfaces. Each names a shade of a ramp, so
+// its color is worked out here the way tailwind.config.js works it out.
+const surfaces = { page: slateSurface('page'), sidebar: slateSurface('sidebar'), panel: slateSurface('panel') }
 
 export const theme = {
   bg: surfaces.page,

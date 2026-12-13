@@ -45,9 +45,14 @@ const channels = (hex, where) => {
 // `surfaces`): page, sidebar, panel, card, field, well, tray, fill. Several of them
 // share a color in Slate, and a theme may set each one on its own, which is
 // how Pure Black makes its sidebars black and its inputs lighter than the
-// page. A surface is one color, optionally with its own opacity
-// (`{ "color": "#000000", "alpha": 0.2 }`); the opacity is a second variable
-// (`--c-tray-a`) that the class multiplies in.
+// page. A surface takes its color from a ramp: one shade of it
+// (`{ "ramp": "surface", "shade": "900" }`), optionally with its own opacity
+// (`"alpha": 0.2`). Its variable points at the ramp's (`--c-page:
+// var(--c-surface-900)`), so a surface follows its ramp, and the opacity is a
+// second variable (`--c-tray-a`) that the class multiplies in. A color of its
+// own, as a hex value or `{ "color", "alpha" }`, still works; the strongest
+// text and the texture ink are written that way. The overlay names its color
+// the same way, as a shade of a ramp.
 //
 // A color family is written one of two ways, and Slate decides which:
 // - a list of shades (gray, the text ramp, and the accent),
@@ -79,8 +84,14 @@ const tagVariables = theme => {
 const overlayVariables = theme => {
   const vars = {}
   if (!theme.overlay) return vars
-  for (const [name, { color, alpha }] of Object.entries(overlayColors({ ...slate.overlay, ...theme.overlay }))) {
-    vars[`--c-${name}`] = channels(color, `${theme.id} overlay ${name}`)
+  const overlay = { ...slate.overlay, ...theme.overlay }
+  // A theme that gives the overlay a color of its own wins over the ramp it
+  // would take from Slate.
+  const line = colorOf(theme.overlay.color !== undefined ? { color: theme.overlay.color } : overlay, `${theme.id} overlay`)
+  // overlayColors works out the strengths; the color of the lines is the
+  // pick above, and the hover tint is white or black whatever that is.
+  for (const [name, { color, alpha }] of Object.entries(overlayColors({ color: '#000000', line: overlay.line, hover: overlay.hover }))) {
+    vars[`--c-${name}`] = name === 'hover' ? channels(color, `${theme.id} overlay ${name}`) : line
     vars[`--c-${name}-a`] = String(alpha)
   }
   return vars
@@ -91,14 +102,34 @@ const overlayVariables = theme => {
 // fill-strong, follow that opacity on the curve the lines use.
 const fillVariables = theme => {
   const vars = {}
-  const value = theme.surfaces?.fill
-  if (value === undefined) return vars
-  const fill = typeof value === 'string' ? { color: value, alpha: 1 } : value
-  for (const [name, { color, alpha }] of Object.entries(fillSteps(fill))) {
-    vars[`--c-${name}`] = channels(color, `${theme.id} ${name}`)
+  if (theme.surfaces?.fill === undefined) return vars
+  const fill = surfaceOf(theme, 'fill')
+  const color = colorOf(fill, `${theme.id} surfaces.fill`)
+  for (const [name, { alpha }] of Object.entries(fillSteps({ color: '#000000', alpha: fill.alpha }))) {
+    vars[`--c-${name}`] = color
     vars[`--c-${name}-a`] = String(alpha)
   }
   return vars
+}
+
+// A surface as a theme gives it, with what it leaves out. One written as a
+// shade of a ramp takes the parts it does not give from Slate's.
+const surfaceOf = (theme, name) => {
+  const value = theme.surfaces[name]
+  if (typeof value === 'string') return { color: value, alpha: 1 }
+  if (value.color !== undefined) return { alpha: 1, ...value }
+  const base = slate.surfaces[name]
+  return { alpha: 1, ...(base && typeof base === 'object' && base.ramp !== undefined ? base : {}), ...value }
+}
+
+// The color of a surface or of the overlay, as the value of its variable:
+// the variable of the ramp shade it names, or its own color's channels.
+const colorOf = (value, where) => {
+  if (value.ramp === undefined) return channels(value.color, where)
+  const family = slate.colors[value.ramp]
+  const shades = family && typeof family !== 'string' ? Object.keys(shadesOf(slate, value.ramp, family)) : []
+  if (!shades.includes(String(value.shade))) throw new Error(`${where}: ${value.ramp} ${value.shade} is not a shade of a ramp`)
+  return `var(--c-${value.ramp}-${value.shade})`
 }
 
 // Buttons: a theme says how each kind of button looks (the theme file's
@@ -134,12 +165,11 @@ const shadesOf = (theme, family, value) => {
 const variablesOf = theme => {
   const vars = {}
   if (theme.base?.text) vars['--c-base-text'] = channels(theme.base.text, `${theme.id} base.text`)
-  for (const [name, value] of Object.entries(theme.surfaces ?? {})) {
-    const color = typeof value === 'string' ? value : value.color
-    const alpha = typeof value === 'string' ? 1 : value.alpha
-    if (typeof alpha !== 'number' || alpha < 0 || alpha > 1) throw new Error(`theme surface ${theme.id} ${name} needs an alpha from 0 to 1`)
-    vars[`--c-${name}`] = channels(color, `${theme.id} surfaces.${name}`)
-    vars[`--c-${name}-a`] = String(alpha)
+  for (const name of Object.keys(theme.surfaces ?? {})) {
+    const value = surfaceOf(theme, name)
+    if (typeof value.alpha !== 'number' || value.alpha < 0 || value.alpha > 1) throw new Error(`theme surface ${theme.id} ${name} needs an alpha from 0 to 1`)
+    vars[`--c-${name}`] = colorOf(value, `${theme.id} surfaces.${name}`)
+    vars[`--c-${name}-a`] = String(value.alpha)
   }
   for (const [family, value] of Object.entries(theme.colors ?? {})) {
     if (family.startsWith('tag-')) throw new Error(`theme ${theme.id}: ${family} belongs in the tags section`)

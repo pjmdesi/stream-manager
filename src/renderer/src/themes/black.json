@@ -2,13 +2,35 @@
   "id": "black",
   "name": "Pure Black",
   "surfaces": {
-    "page": "#000000",
-    "sidebar": "#000000",
-    "panel": "#000000",
-    "card": "#070709",
-    "field": "#0b0c0f",
-    "well": "#08090b",
-    "tray": "#0c0d10",
+    "page": {
+      "ramp": "surface",
+      "shade": "950"
+    },
+    "sidebar": {
+      "ramp": "surface",
+      "shade": "950"
+    },
+    "panel": {
+      "ramp": "surface",
+      "shade": "950"
+    },
+    "card": {
+      "ramp": "surface",
+      "shade": "800"
+    },
+    "field": {
+      "ramp": "surface",
+      "shade": "700"
+    },
+    "well": {
+      "ramp": "surface",
+      "shade": "800"
+    },
+    "tray": {
+      "ramp": "surface",
+      "shade": "700",
+      "alpha": 1
+    },
     "texture-ink": {
       "color": "#ffffff",
       "alpha": 0.2

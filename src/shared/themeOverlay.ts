@@ -1,7 +1,8 @@
 // The overlay: one color that draws every line, and the hover tint (APP-14).
 //
-// A theme gives one overlay color (white on a dark theme, black on a light
-// one) and two numbers:
+// A theme gives one overlay color (a light one on a dark theme, a dark one
+// on a light theme; it names it as a shade of a ramp, which the callers of
+// this file turn into the color) and two numbers:
 // - line: an intensity from 0 to 1,
 // - hover: an offset from -1 to 1. Above 0 it lightens what is under the
 //   pointer, below 0 it darkens it, and its size is how much.

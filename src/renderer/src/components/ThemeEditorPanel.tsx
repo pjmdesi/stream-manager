@@ -5,9 +5,10 @@ import { useStore } from '../hooks/useStore'
 import { useIsDevBuild } from '../hooks/useIsDevBuild'
 import { THEMES, resolveThemeId } from '../themes'
 import {
-  EDITOR_TOKENS, TOKEN_USES, RAMP_USES, OVERLAY_USES, OVERLAY_KEYS, type OverlayKey, overlayValue, setOverlay, resetOverlay, type ThemeToken, type Draft, tokenTitle, tokenValue, rampShades, setToken, resetToken, resetDraft, useDraft, draftSize,
-  exportThemeFile, setThemeEditorOpen, useThemeEditorOpen, shadeHex,
-  BUTTON_USES, BUTTON_KEYS, BUTTON_RAMPS, buttonValue, setButton, resetButton, buttonKindsUsing,
+  EDITOR_TOKENS, TOKEN_USES, RAMP_USES, OVERLAY_USES, overlayValue, setOverlay, resetOverlay, type ThemeToken, type Draft, tokenTitle, tokenValue, rampShades, setToken, resetToken, resetDraft, useDraft, draftSize,
+  exportThemeFile, setThemeEditorOpen, useThemeEditorOpen, shadeHex, PICK_RAMPS, namesDrawnFrom,
+  SURFACE_NAMES, SURFACE_KEYS, SEE_THROUGH, surfaceValue, setSurface, resetSurface,
+  BUTTON_USES, BUTTON_KEYS, buttonValue, setButton, resetButton, buttonKindsUsing,
 } from '../themes/editor'
 import { Button } from './ui/Button'
 import { ColorAlphaField, joinColorAlpha, splitColorAlpha } from './ui/ColorField'
@@ -28,7 +29,6 @@ import { TAG_COLORS } from '../constants/tagColors'
 const POS_KEY = 'sm.themeEditor.pos'
 const PANEL_W = 340
 
-const SURFACES = EDITOR_TOKENS.filter(t => t.group === 'surfaces')
 // The default text color first, then the stronger one.
 const TEXT = EDITOR_TOKENS.filter(t => t.group === 'text').sort((a, b) => Number(b.varName === '--c-base-text') - Number(a.varName === '--c-base-text'))
 // Ramps in the theme file's order, one group per family.
@@ -39,6 +39,8 @@ for (const t of EDITOR_TOKENS) {
   if (last && last.name === t.group) last.tokens.push(t)
   else FAMILIES.push({ name: t.group, tokens: [t] })
 }
+// The families the first part of the Color ramps section lists, in its order.
+const BASE_FAMILIES = ['surface', 'accent', 'gray']
 // The tag palette: one color per tag color, in a section of its own.
 const TAGS = EDITOR_TOKENS.filter(t => t.group === 'tags')
 const OPEN_KEY = 'sm.themeEditor.open'
@@ -95,40 +97,58 @@ function setMarks(found: { el: Element; tint?: string | null }[], outline: boole
   })
 }
 
+/** The part of a class name a named color goes by. Fill and Line stand
+ *  for their fainter and stronger steps too. */
+const classPart = (name: string): string => (name === 'fill' || name === 'line' ? `${name}(-soft|-strong)?` : name)
+
+/** The elements on screen whose classes use one of the given colors
+ *  (`parts` are the names as they appear in a class, as patterns). It goes
+ *  by class names, so it finds a color that only shows under the pointer
+ *  too, on any page and in an open dialog or menu. The editor's own panel
+ *  is left out. A color set in the stylesheet (scrollbars, slider tracks)
+ *  or drawn on a canvas has no class to find. `hints` are plain pieces of
+ *  those names: the browser narrows the search to the classes that hold
+ *  one at all, which keeps a page of many thousand elements quick. */
+function findUses(parts: string[], hints: string[]): Element[] {
+  // "field" is used as bg-field, bg-field/70, focus:bg-field, ring-offset-field ...
+  const uses = new RegExp(`(^|[\\s:])!?(bg|text|border(-[trblxyse])?|ring|ring-offset|from|via|to|fill|stroke|divide|outline|placeholder|caret|decoration|shadow|accent)-(${parts.join('|')})(?=$|[\\s/])`)
+  const found: Element[] = []
+  for (const el of document.querySelectorAll(hints.map(hint => `[class*="-${hint}"]`).join(', '))) {
+    if (el.closest('[data-theme-editor]')) continue
+    const cls = el.getAttribute('class')
+    if (cls && uses.test(cls)) found.push(el)
+  }
+  return found
+}
+
 /** Marks every element on screen that uses a color, while that color's
- *  name is hovered here. It goes by class names, so it finds a color that
- *  only shows under the pointer too, on any page and in an open dialog or
- *  menu. The editor's own panel is left out. A color set in the stylesheet
- *  (scrollbars, slider tracks) or drawn on a canvas has no class to find
- *  and is not marked. A themed button has no color class either, but its
- *  kind says which ramp it draws with, so buttons are found by kind.
+ *  name is hovered here. One of a ramp's three colors stands for every
+ *  shade of its family. A ramp is also what the surfaces, the lines and the
+ *  buttons draw with: those carry no class of the ramp, so they are found
+ *  by their own names and kinds.
  */
 function highlightUses(token: ThemeToken | null, themeId?: string): void {
   clearMarks()
   if (!token) return
-  // "--c-field" is used as bg-field, bg-field/70, focus:bg-field, ring-offset-field ...
-  // ... and one of a ramp's three colors stands for every shade of its family.
-  // Fill stands for its fainter and stronger steps too.
-  const name = token.ramp ? `${token.ramp}-\\d{2,3}` : token.varName === '--c-fill' ? 'fill(-soft|-strong)?' : token.varName.slice('--c-'.length)
-  const uses = new RegExp(`(^|[\\s:])!?(bg|text|border(-[trblxyse])?|ring|ring-offset|from|via|to|fill|stroke|divide|outline|placeholder|caret|decoration|shadow|accent)-${name}(?=$|[\\s/])`)
-  // The browser narrows the search to the classes that hold the name at
-  // all, which keeps a page of many thousand elements quick.
-  const hint = token.ramp ?? token.varName.slice('--c-'.length)
-  const found: { el: Element }[] = []
-  for (const el of document.querySelectorAll(`[class*="-${hint}"]`)) {
-    if (el.closest('[data-theme-editor]')) continue
-    const cls = el.getAttribute('class')
-    if (cls && uses.test(cls)) found.push({ el })
-  }
-  // One of a ramp's three colors stands for every shade; a listed shade
-  // for itself.
+  const parts = [token.ramp ? `${token.ramp}-\\d{2,3}` : token.varName.slice('--c-'.length)]
+  const hints = [token.ramp ?? token.varName.slice('--c-'.length)]
+  const buttons: Element[] = []
   const [section, family, shade] = token.path
   if (themeId && section === 'colors') {
-    for (const kind of buttonKindsUsing(themeId, family, token.ramp ? undefined : shade)) {
-      for (const el of buttonsOf(kind)) if (!found.some(f => f.el === el)) found.push({ el })
-    }
+    // A listed shade stands for itself only.
+    const only = token.ramp ? undefined : shade
+    for (const name of namesDrawnFrom(themeId, family, only)) { parts.push(classPart(name)); hints.push(name) }
+    for (const kind of buttonKindsUsing(themeId, family, only)) buttons.push(...buttonsOf(kind))
   }
-  setMarks(found, true)
+  const found = findUses(parts, hints)
+  for (const el of buttons) if (!found.includes(el)) found.push(el)
+  setMarks(found.map(el => ({ el })), true)
+}
+
+/** Marks every element drawn in one surface, while its name is hovered here. */
+function highlightSurface(name: string | null): void {
+  clearMarks()
+  if (name) setMarks(findUses([classPart(name)], [name]).map(el => ({ el })), true)
 }
 
 /** Every button of one kind on screen, the editor's own left out. */
@@ -143,7 +163,8 @@ function highlightButtons(kind: ButtonKind | null): void {
 }
 
 /** The color names each control of the overlay stands behind. */
-const OVERLAY_CLASSES: Record<OverlayKey, string[]> = {
+type OverlayRowId = 'color' | 'line' | 'hover'
+const OVERLAY_CLASSES: Record<OverlayRowId, string[]> = {
   color: ['line-soft', 'line', 'line-strong'],
   line: ['line-soft', 'line', 'line-strong'],
   hover: ['hover'],
@@ -178,7 +199,7 @@ function pointerTint(el: Element, cls: string): string | null {
  *  would show, and index.css paints it as if the pointer were on it.
  *  `outline` false gives the tint alone, which is what the Hover slider
  *  shows while it is being set. */
-function highlightOverlay(key: OverlayKey | null, outline = true): void {
+function highlightOverlay(key: OverlayRowId | null, outline = true): void {
   clearMarks()
   if (!key) return
   const names = OVERLAY_CLASSES[key]
@@ -194,10 +215,9 @@ function highlightOverlay(key: OverlayKey | null, outline = true): void {
   setMarks(found, outline)
 }
 
-/** One control of the overlay: its color, or a number set with a slider
- *  (an intensity from 0 to 1 for lines, an offset from -1 to 1 for the
- *  hover). */
-function OverlayRow({ themeId, id, draft }: { themeId: string; id: OverlayKey; draft: Draft }) {
+/** One number of the overlay, set with a slider: an intensity from 0 to 1
+ *  for lines, an offset from -1 to 1 for the hover. */
+function OverlayRow({ themeId, id, draft }: { themeId: string; id: 'line' | 'hover'; draft: Draft }) {
   const v = overlayValue(themeId, draft)
   const title = tokenTitle(id)
   const set = (n: number): void => setOverlay(themeId, id, Math.round(n * 100) / 100)
@@ -227,23 +247,11 @@ function OverlayRow({ themeId, id, draft }: { themeId: string; id: OverlayKey; d
           {v.changed[id] && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
         </span>
       </Tooltip>
-      {id === 'color' ? (
-        <div className="flex-1 min-w-0 flex">
-          <ColorAlphaField
-            value={v.color}
-            fallback={v.color}
-            showHex
-            showAlpha={false}
-            onChange={next => setOverlay(themeId, 'color', splitColorAlpha(next, v.color).rgb)}
-          />
-        </div>
-      ) : (
-        <div className="flex-1 min-w-0 flex items-center gap-2" {...tintWhileSet}>
-          <Slider className="flex-1" value={v[id]} min={id === 'hover' ? -1 : 0} max={1} step={0.01} onChange={set} onDrag={set} />
-          <span className="w-10 shrink-0 text-right text-xs font-mono tabular-nums text-gray-300">{v[id].toFixed(2)}</span>
-        </div>
-      )}
-      <Tooltip content="Back to the theme's own value" side="left">
+      <div className="flex-1 min-w-0 flex items-center gap-2" {...tintWhileSet}>
+        <Slider className="flex-1" value={v[id]} min={id === 'hover' ? -1 : 0} max={1} step={0.01} onChange={set} onDrag={set} />
+        <span className="w-10 shrink-0 text-right text-xs font-mono tabular-nums text-gray-300">{v[id].toFixed(2)}</span>
+      </div>
+      <Tooltip content={RESET_TIP} side="left">
         <button
           type="button"
           disabled={!v.changed[id]}
@@ -257,6 +265,9 @@ function OverlayRow({ themeId, id, draft }: { themeId: string; id: OverlayKey; d
     </div>
   )
 }
+
+/** The tooltip of every reset button. */
+const RESET_TIP = 'Reset back to the theme default'
 
 /** One color of the theme: its name, the shared color field, and a reset.
  *  A token with an opacity of its own shows the field's opacity part. */
@@ -290,7 +301,7 @@ function TokenRow({ themeId, token, label, draft }: { themeId: string; token: Th
           }}
         />
       </div>
-      <Tooltip content="Back to the theme's own value" side="left">
+      <Tooltip content={RESET_TIP} side="left">
         <button
           type="button"
           disabled={!v.changed}
@@ -328,35 +339,55 @@ function PanelSelect({ value, onChange, options, label, className = '' }: {
 }
 
 const LOOK_OPTIONS = [{ value: 'solid', label: 'Solid' }, { value: 'glass', label: 'Glass' }]
-const RAMP_OPTIONS = BUTTON_RAMPS.map(family => ({ value: family, label: tokenTitle(family) }))
+const RAMP_OPTIONS = PICK_RAMPS.map(family => ({ value: family, label: tokenTitle(family) }))
 
-/** One kind of button: Solid or Glass, the ramp its color comes from, the
- *  shade of that ramp, and for Glass the opacity of its fill. The opacity
- *  stays in its place on a Solid button, switched off, so the rows do not
- *  move when the style changes. */
-function ButtonRows({ themeId, kind, draft }: { themeId: string; kind: ButtonKind; draft: Draft }) {
-  const v = buttonValue(themeId, kind, draft)
-  const changed = BUTTON_KEYS.some(key => v.changed[key])
-  const title = tokenTitle(kind)
-  const glass = v.look === 'glass'
-  const setOpacity = (n: number): void => setButton(themeId, kind, 'opacity', Math.round(n * 100) / 100)
+/** A color picked from a ramp: the ramp, then one of its eleven shades, and
+ *  an opacity where the thing has one. A surface, the overlay's color and
+ *  a button are all set this way; a button's rows start with its style. An
+ *  opacity that does not apply (a Solid button's) stays in its place,
+ *  switched off, so the rows do not move. */
+function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ramp, shade, onRamp, onShade, onReset, opacity }: {
+  themeId: string
+  draft: Draft
+  /** The name on the row, and what is being set, for the labels a screen
+   *  reader gets ("Primary" and "Primary button"). */
+  title: string
+  what: string
+  /** Where it is used, as the name's tooltip. */
+  uses?: string
+  changed: boolean
+  /** The pointer came onto the name, or left it. */
+  onName: (over: boolean) => void
+  /** A control before the ramp: a button's style. */
+  lead?: ReactNode
+  ramp: string
+  shade: string
+  onRamp: (ramp: string) => void
+  onShade: (shade: string) => void
+  onReset: () => void
+  opacity?: { value: number; onChange: (value: number) => void; tooltip: string; off?: boolean }
+}) {
+  const name = (
+    <span className="w-[84px] shrink-0 truncate text-xs text-gray-200" onMouseEnter={() => onName(true)} onMouseLeave={() => onName(false)}>
+      {title}
+      {changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
+    </span>
+  )
+  const setOpacity = (n: number): void => opacity?.onChange(Math.round(n * 100) / 100)
   return (
     <div className="flex flex-col">
       <div className="flex items-center gap-2 h-7">
-        <Tooltip content={BUTTON_USES[kind]} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">
-          <span className="w-[84px] shrink-0 truncate text-xs text-gray-200" onMouseEnter={() => highlightButtons(kind)} onMouseLeave={() => highlightButtons(null)}>
-            {title}
-            {changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
-          </span>
-        </Tooltip>
-        <PanelSelect value={v.look} onChange={look => setButton(themeId, kind, 'look', look)} options={LOOK_OPTIONS} label={`${title} button, style`} className="w-[74px] shrink-0" />
-        <PanelSelect value={v.ramp} onChange={ramp => setButton(themeId, kind, 'ramp', ramp)} options={RAMP_OPTIONS} label={`${title} button, color ramp`} className="flex-1 min-w-0" />
-        <Tooltip content="Back to the theme's own values" side="left">
+        {uses
+          ? <Tooltip content={uses} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{name}</Tooltip>
+          : name}
+        {lead}
+        <PanelSelect value={ramp} onChange={onRamp} options={RAMP_OPTIONS} label={`${what}, color ramp`} className="flex-1 min-w-0" />
+        <Tooltip content={RESET_TIP} side="left">
           <button
             type="button"
             disabled={!changed}
-            onClick={() => resetButton(themeId, kind)}
-            aria-label={`Reset the ${title} button`}
+            onClick={onReset}
+            aria-label={`Reset ${what}`}
             className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-gray-400 disabled:hover:bg-transparent"
           >
             <RotateCcw size={11} />
@@ -365,31 +396,106 @@ function ButtonRows({ themeId, kind, draft }: { themeId: string; kind: ButtonKin
       </div>
       {/* The shades of the chosen ramp, lightest first; the one in use is ringed. */}
       <div className="flex items-center gap-[3px] h-6 pl-[92px]">
-        {BUTTON_SHADES.map(shade => {
-          const hex = shadeHex(themeId, v.ramp, shade, draft)
-          const on = shade === v.shade
+        {BUTTON_SHADES.map(s => {
+          const hex = shadeHex(themeId, ramp, s, draft)
+          const on = s === shade
           return (
-            <Tooltip key={shade} side="top" content={<span>{tokenTitle(v.ramp)} {shade}{hex && <> <span className="font-mono">{hex}</span></>}</span>}>
+            <Tooltip key={s} side="top" content={<span>{tokenTitle(ramp)} {s}{hex && <> <span className="font-mono">{hex}</span></>}</span>}>
               <button
                 type="button"
-                aria-label={`${title} button, shade ${shade}`}
+                aria-label={`${what}, shade ${s}`}
                 aria-pressed={on}
-                onClick={() => setButton(themeId, kind, 'shade', shade)}
-                className={`block w-[14px] h-[14px] rounded-sm border ${on ? 'border-strong ring-1 ring-strong' : 'border-line-strong'}`}
+                onClick={() => onShade(s)}
+                // The shade in use: a ring in the strongest text color with a gap in
+                // the page color, so it shows on the lightest swatch and on the darkest.
+                className={`block w-[14px] h-[14px] rounded-sm border ${on ? 'border-page ring-2 ring-strong' : 'border-line-strong'}`}
                 style={{ backgroundColor: hex }}
               />
             </Tooltip>
           )
         })}
       </div>
-      <div className={`flex items-center gap-2 h-7 pl-[92px] ${glass ? '' : 'opacity-40 pointer-events-none'}`} aria-disabled={!glass}>
-        <Tooltip content="How much of the color a Glass button's fill has. Its outline is always another shade and a little stronger, so a Glass button never turns into a Solid one." side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">
-          <span className="w-[46px] shrink-0 text-[11px] text-gray-400">Opacity</span>
-        </Tooltip>
-        <Slider className="flex-1" value={v.opacity} min={0} max={1} step={0.01} onChange={setOpacity} onDrag={setOpacity} />
-        <span className="w-10 shrink-0 text-right text-xs font-mono tabular-nums text-gray-300">{v.opacity.toFixed(2)}</span>
-      </div>
+      {opacity && (
+        <div className={`flex items-center gap-2 h-7 pl-[92px] ${opacity.off ? 'opacity-40 pointer-events-none' : ''}`} aria-disabled={!!opacity.off}>
+          <Tooltip content={opacity.tooltip} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">
+            <span className="w-[46px] shrink-0 text-[11px] text-gray-400">Opacity</span>
+          </Tooltip>
+          <Slider className="flex-1" value={opacity.value} min={0} max={1} step={0.01} onChange={setOpacity} onDrag={setOpacity} />
+          <span className="w-10 shrink-0 text-right text-xs font-mono tabular-nums text-gray-300">{opacity.value.toFixed(2)}</span>
+        </div>
+      )}
     </div>
+  )
+}
+
+/** One surface: the ramp its color comes from and the shade of it, and an
+ *  opacity for the surfaces that are see-through. */
+function SurfaceRows({ themeId, name, draft }: { themeId: string; name: string; draft: Draft }) {
+  const v = surfaceValue(themeId, name, draft)
+  const title = tokenTitle(name)
+  return (
+    <PickRows
+      themeId={themeId}
+      draft={draft}
+      title={title}
+      what={title}
+      uses={TOKEN_USES[name]}
+      changed={SURFACE_KEYS.some(key => v.changed[key])}
+      onName={over => highlightSurface(over ? name : null)}
+      ramp={v.ramp}
+      shade={v.shade}
+      onRamp={ramp => setSurface(themeId, name, 'ramp', ramp)}
+      onShade={shade => setSurface(themeId, name, 'shade', shade)}
+      onReset={() => resetSurface(themeId, name)}
+      opacity={SEE_THROUGH.has(name) ? { value: v.alpha, onChange: alpha => setSurface(themeId, name, 'alpha', alpha), tooltip: 'How much of the color this surface has.' } : undefined}
+    />
+  )
+}
+
+/** The overlay's color: the ramp shade that draws every border and divider. */
+function OverlayColorRows({ themeId, draft }: { themeId: string; draft: Draft }) {
+  const v = overlayValue(themeId, draft)
+  return (
+    <PickRows
+      themeId={themeId}
+      draft={draft}
+      title="Color"
+      what="Overlay color"
+      uses={OVERLAY_USES.color}
+      changed={v.changed.ramp || v.changed.shade}
+      onName={over => highlightOverlay(over ? 'color' : null)}
+      ramp={v.ramp}
+      shade={v.shade}
+      onRamp={ramp => setOverlay(themeId, 'ramp', ramp)}
+      onShade={shade => setOverlay(themeId, 'shade', shade)}
+      onReset={() => resetOverlay(themeId, 'ramp', 'shade')}
+    />
+  )
+}
+
+/** One kind of button: Solid or Glass, then its color, and for Glass the
+ *  opacity of its fill. */
+function ButtonRows({ themeId, kind, draft }: { themeId: string; kind: ButtonKind; draft: Draft }) {
+  const v = buttonValue(themeId, kind, draft)
+  const title = tokenTitle(kind)
+  const what = `${title} button`
+  return (
+    <PickRows
+      themeId={themeId}
+      draft={draft}
+      title={title}
+      what={what}
+      uses={BUTTON_USES[kind]}
+      changed={BUTTON_KEYS.some(key => v.changed[key])}
+      onName={over => highlightButtons(over ? kind : null)}
+      lead={<PanelSelect value={v.look} onChange={look => setButton(themeId, kind, 'look', look)} options={LOOK_OPTIONS} label={`${what}, style`} className="w-[74px] shrink-0" />}
+      ramp={v.ramp}
+      shade={v.shade}
+      onRamp={ramp => setButton(themeId, kind, 'ramp', ramp)}
+      onShade={shade => setButton(themeId, kind, 'shade', shade)}
+      onReset={() => resetButton(themeId, kind)}
+      opacity={{ value: v.opacity, onChange: opacity => setButton(themeId, kind, 'opacity', opacity), tooltip: "How much of the color a Glass button's fill has.", off: v.look !== 'glass' }}
+    />
   )
 }
 
@@ -620,7 +726,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
 
       <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2 flex flex-col gap-3">
         <Section id="surfaces" title="Surfaces" defaultOpen>
-          {SURFACES.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
+          {SURFACE_NAMES.map(name => <SurfaceRows key={name} themeId={themeId} name={name} draft={draft} />)}
         </Section>
         {/* One color draws every line; its strength and one hover offset do
             the rest (themeOverlay.ts). */}
@@ -630,7 +736,9 @@ export function ThemeEditorPanel({ onOpenElements }: {
           defaultOpen
           tooltip="One color draws every border and divider, and Line sets how strong they are. Hover says what happens under the pointer."
         >
-          {OVERLAY_KEYS.map(k => <OverlayRow key={k} themeId={themeId} id={k} draft={draft} />)}
+          <OverlayColorRows themeId={themeId} draft={draft} />
+          <OverlayRow themeId={themeId} id="line" draft={draft} />
+          <OverlayRow themeId={themeId} id="hover" draft={draft} />
         </Section>
         <Section id="text" title="Text" defaultOpen>
           {TEXT.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
@@ -641,7 +749,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
           id="buttons"
           title="Buttons"
           defaultOpen
-          tooltip="How each kind of button looks: its style, Solid or Glass, its color as one shade of a ramp, and for Glass how much of that color its fill has. The text, the outline and the hover follow from those."
+          tooltip="How each kind of button looks: its style, Solid or Glass, its color as one shade of a ramp, and for Glass how much of that color its fill has."
         >
           {BUTTON_KINDS.map(kind => <ButtonRows key={kind} themeId={themeId} kind={kind} draft={draft} />)}
         </Section>
@@ -661,10 +769,12 @@ export function ThemeEditorPanel({ onOpenElements }: {
         </Section>
         {isDev && (
           <Section id="ramps" title="Color ramps" defaultOpen={false} divided>
-            {FAMILIES.filter(f => !f.tokens[0]?.ramp).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
-            {/* Listed ramps above, ramps built from three colors below. */}
+            {/* The families most of the app is drawn in first (the neutrals of
+                the surfaces, the accent, the text shades), then the color
+                ramps, which are named by what they are for. */}
+            {FAMILIES.filter(f => BASE_FAMILIES.includes(f.name)).sort((a, b) => BASE_FAMILIES.indexOf(a.name) - BASE_FAMILIES.indexOf(b.name)).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
             <div className="border-t border-line my-1.5" />
-            {FAMILIES.filter(f => f.tokens[0]?.ramp).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
+            {FAMILIES.filter(f => !BASE_FAMILIES.includes(f.name)).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
           </Section>
         )}
       </div>

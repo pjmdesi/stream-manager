@@ -43,21 +43,23 @@ When adding UI: reach for a primitive → if it doesn't fit, extend the primitiv
 
 **Surfaces (APP-14, 2026-12-11).** Backgrounds are named by what the surface is for, so a theme can set each kind on its own (Pure Black makes pages and sidebars black and lifts inputs above them, the reverse of Slate). The names are the theme file's `surfaces`, used as ordinary color classes (`bg-field`, `bg-well/40`, `ring-offset-panel`).
 
+**A surface takes its color from a ramp (2026-12-13).** In the theme file a surface is one shade of a ramp (`{ "ramp": "surface", "shade": "900" }`), with an opacity of its own where it is see-through, and its variable points at the ramp's (`--c-page: var(--c-surface-900)`). So no surface has a color picked by hand: the three colors of the Surfaces ramp move every surface together, and the editor sets a surface the way it sets a button, as a ramp and then a shade. The overlay names its color the same way (Surfaces 50 in Slate). The strongest text and the texture ink are still colors of their own.
+
 | Surface | What it is | Slate value |
 |---|---|---|
-| `page` | the main background of a page | `#0a0f1a` (as `surface-900`) |
-| `sidebar` | the nav, title bars, side panels, toolbars, sticky headers on them | `#131825` (as `surface-800`) |
-| `panel` | modals, menus, popovers | `#1c2333` (as `surface-700`) |
-| `card` | boxes that sit on a page: cards, rows, raised tracks | `#131825` |
-| `field` | inputs, selects, text areas, and controls drawn like them (segmented tracks, bordered icon buttons) | `#0a0f1a` |
-| `well` | inset boxes: lists, previews, image placeholders, the widget strips in the nav | `#0a0f1a` |
-| `tray` | the container around a group of small buttons | black at 20% |
-| `fill` | a see-through fill on top of another surface: a chip, a quiet button, a button that is on, slider tracks. `fill-soft` (note boxes, file items) and `fill-strong` (an applied state) follow its opacity | white at 10% (soft 5%, strong 19%) |
+| `page` | the main background of a page | Surfaces 900, `#0a0f1a` |
+| `sidebar` | the nav, title bars, side panels, toolbars, sticky headers on them | Surfaces 800, `#121825` |
+| `panel` | modals, menus, popovers | Surfaces 700, `#1c2434` |
+| `card` | boxes that sit on a page: cards, rows, raised tracks | Surfaces 800 |
+| `field` | inputs, selects, text areas, and controls drawn like them (segmented tracks, bordered icon buttons) | Surfaces 900 |
+| `well` | inset boxes: lists, previews, image placeholders, the widget strips in the nav | Surfaces 900 |
+| `tray` | the container around a group of small buttons | Surfaces 950 at 20% |
+| `fill` | a see-through fill on top of another surface: a chip, a quiet button, a button that is on, slider tracks. `fill-soft` (note boxes, file items) and `fill-strong` (an applied state) follow its opacity | Surfaces 50 at 10% (soft 5%, strong 19%) |
 | `strong` | not a background: the strongest text on a normal surface (`text-strong`), such as dialog titles and a label under the pointer | `#ffffff` |
 | `texture-ink` | not a background: the ink of a tag texture drawn straight on a panel (the texture picker's swatches) | black at 50% |
 
 - A new background takes the surface name that says what it is. Pick by job, since several names share a color in Slate.
-**The overlay (APP-14, 2026-12-12).** Every border and divider and the hover tint come from one place in the theme file, `overlay`: one color (white in a dark theme, black in a light one), an intensity from 0 to 1 for lines, and a hover offset from -1 to 1. The steps the app draws with are worked out from those (`src/shared/themeOverlay.ts`):
+**The overlay (APP-14, 2026-12-12).** Every border and divider and the hover tint come from one place in the theme file, `overlay`: one color, named as a shade of a ramp (a light shade in a dark theme, a dark one in a light theme; Surfaces 50 in Slate), an intensity from 0 to 1 for lines, and a hover offset from -1 to 1. The steps the app draws with are worked out from those (`src/shared/themeOverlay.ts`):
 
 | Name | What it is | Slate |
 |---|---|---|
@@ -78,7 +80,7 @@ When adding UI: reach for a primitive → if it doesn't fit, extend the primitiv
 - A surface may carry its own opacity in the theme file (`{ "color": "#000000", "alpha": 0.2 }`), which a class modifier multiplies (`bg-tray/50` is half of the theme's value).
 - About 40 backgrounds still use a `surface-*` shade directly: their Slate shade is not the one their kind of surface normally has (a popover in `surface-900`, an input in `surface-800`, placeholders in `surface-700`), so giving them the surface name would change Slate. They follow the theme's `surface` ramp until each is decided.
 
-`surface-*` is the family of neutrals behind the surface names. Since 2026-12-13 it is a ramp built from three colors, like the color ramps, with all eleven shades: 500 is the color it had and 600 to 900 land within 3 of 255 per channel of the listed shades it replaced, and the lighter half (50 to 400) is new. Its 500 is a dark shade, where a color ramp's 500 is its main color. The Secondary button takes its color from it. Until 2026-12-12 it was two families that looked alike, `navy-*` (500 to 900) and `surface-*` (100 to 400), and the tag palette's Slate color, the only use of Tailwind's `slate-*`, takes `gray-*` shades. `accent-*` is the app's semantic accent (slate-with-extra-blue). Until APP-16 (2026-09) the accent was remapped OVER Tailwind's `purple-*` classes ("the purple hack"); that remap is gone: `purple-*` is Tailwind's real purple again and appears only where actual purple is intended (the true-purple tag color, the merge-field chip selection tint).
+`surface-*` is the family of neutrals behind the surface names. Since 2026-12-13 it is a ramp built from three colors, like the color ramps, with all eleven shades. Its three colors were fitted so that the shades the surfaces use land on the colors those surfaces had: 900 is exact, 800 and 700 are within 1 of 255 per channel, 600 within 1 and 500 within 5 of the listed shades they replaced; the lighter half (50 to 400) is new. Its 500 is a dark shade, where a color ramp's 500 is its main color. The Secondary button takes its color from it. Until 2026-12-12 it was two families that looked alike, `navy-*` (500 to 900) and `surface-*` (100 to 400), and the tag palette's Slate color, the only use of Tailwind's `slate-*`, takes `gray-*` shades. `accent-*` is the app's semantic accent (slate-with-extra-blue). Until APP-16 (2026-09) the accent was remapped OVER Tailwind's `purple-*` classes ("the purple hack"); that remap is gone: `purple-*` is Tailwind's real purple again and appears only where actual purple is intended (the true-purple tag color, the merge-field chip selection tint).
 
 | Token | Use |
 |---|---|

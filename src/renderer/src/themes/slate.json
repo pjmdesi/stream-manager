@@ -5,18 +5,38 @@
     "text": "#e2e8f0"
   },
   "surfaces": {
-    "page": "#0a0f1a",
-    "sidebar": "#131825",
-    "panel": "#1c2333",
-    "card": "#131825",
-    "field": "#0a0f1a",
-    "well": "#0a0f1a",
+    "page": {
+      "ramp": "surface",
+      "shade": "900"
+    },
+    "sidebar": {
+      "ramp": "surface",
+      "shade": "800"
+    },
+    "panel": {
+      "ramp": "surface",
+      "shade": "700"
+    },
+    "card": {
+      "ramp": "surface",
+      "shade": "800"
+    },
+    "field": {
+      "ramp": "surface",
+      "shade": "900"
+    },
+    "well": {
+      "ramp": "surface",
+      "shade": "900"
+    },
     "tray": {
-      "color": "#000000",
+      "ramp": "surface",
+      "shade": "950",
       "alpha": 0.2
     },
     "fill": {
-      "color": "#ffffff",
+      "ramp": "surface",
+      "shade": "50",
       "alpha": 0.1
     },
     "strong": "#ffffff",
@@ -26,15 +46,16 @@
     }
   },
   "overlay": {
-    "color": "#ffffff",
+    "ramp": "surface",
+    "shade": "50",
     "line": 0.32,
     "hover": 0.32
   },
   "colors": {
     "surface": {
       "from": "#f9f9f9",
-      "mid": "#34425a",
-      "to": "#020305"
+      "mid": "#394357",
+      "to": "#010206"
     },
     "accent": {
       "50": "#ffffff",
