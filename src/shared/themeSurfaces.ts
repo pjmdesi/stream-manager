@@ -8,10 +8,10 @@
 // the soft step is 0.6 and the faint one 0.35, at 0.5 they are 0.3 and
 // 0.175.
 //
-// The lines' steps follow a curve (themeOverlay.ts), and these do not, for
-// a reason: the curve brings its steps together as the value rises, until
-// all are the same at 1. Lines sit near 0.1, where that never shows. A
-// surface is usually at 1, which is exactly where its steps have to differ.
+// The steps of the lines and of Fill are shares in the same way
+// (themeOverlay.ts). None goes past full, and a surface's opacity may go
+// past 1 ("overdrive", up to SURFACE_MAX): the surface itself is full from 1
+// on, and its fainter steps keep rising until the faintest is full as well.
 //
 // Until 2026-12-13 each such place wrote an opacity of its own
 // (`bg-well/40`): eleven different numbers in 38 places. They became the
@@ -26,3 +26,7 @@ export type SurfaceStep = keyof typeof SURFACE_STEPS
 
 /** The surfaces that have the steps. */
 export const STEPPED_SURFACES = ['card', 'field', 'well'] as const
+
+/** How far the opacity of such a surface can go: at this value its
+ *  faintest step is full too. */
+export const SURFACE_MAX = 1 / Math.min(...Object.values(SURFACE_STEPS))

@@ -8,6 +8,7 @@ import { Input, Textarea, Select, NumberInput } from '../ui/Input'
 import { Checkbox } from '../ui/Checkbox'
 import { TogglePill } from '../ui/TogglePill'
 import { Slider } from '../ui/Slider'
+import { OverdriveSlider } from '../ui/OverdriveSlider'
 import { DatePicker } from '../ui/DatePicker'
 import { ColorAlphaField } from '../ui/ColorField'
 import { GradientSpine } from '../ui/GradientSpine'
@@ -148,6 +149,7 @@ export function ElementsPage() {
   const [checks, setChecks] = useState({ a: true, b: false })
   const [pill, setPill] = useState(true)
   const [slide, setSlide] = useState(40)
+  const [over, setOver] = useState(1.4)
   const [tags, setTags] = useState(['Hollow Knight', 'Celeste'])
   const [modal, setModal] = useState(false)
 
@@ -317,6 +319,10 @@ export function ElementsPage() {
               <Slider value={slide} min={0} max={100} onChange={setSlide} />
               <Slider value={70} min={0} max={100} onChange={() => {}} color="blue" />
               <Slider value={25} min={0} max={100} onChange={() => {}} color="green" />
+            </Spec>
+            <Spec label="Overdrive slider, on trial in two forms (one value)">
+              <OverdriveSlider variant="lap" value={over} max={2} onChange={setOver} />
+              <OverdriveSlider variant="zone" value={over} max={2} onChange={setOver} />
             </Spec>
           </div>
         </Group>

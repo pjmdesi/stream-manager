@@ -80,7 +80,7 @@
      they get the field at its opacity over the panel color, which is what
      a floating list is drawn on. */
   .bg-field-solid {
-    background-color: color-mix(in srgb, rgb(var(--c-field)) calc(var(--c-field-a) * 100%), rgb(var(--c-panel)));
+    background-color: color-mix(in srgb, rgb(var(--c-field)) calc(min(1, var(--c-field-a)) * 100%), rgb(var(--c-panel)));
   }
 }
 

@@ -1,9 +1,9 @@
 /** @type {import('tailwindcss').Config} */
 const plugin = require('tailwindcss/plugin')
 const { generateRamp, isRampHandles, tagRamp } = require('./src/shared/themeRamp.ts')
-const { overlayOpacities, fillOpacities, OVERLAY_NAMES, FILL_STEP_NAMES } = require('./src/shared/themeOverlay.ts')
+const { overlayOpacities, fillOpacities, OVERLAY_NAMES, FILL_STEP_NAMES, FILL_MAX } = require('./src/shared/themeOverlay.ts')
 const { buttonVariables, buttonKindRule, BUTTON_KINDS, BUTTON_SHADES } = require('./src/shared/themeButtons.ts')
-const { SURFACE_STEPS, STEPPED_SURFACES } = require('./src/shared/themeSurfaces.ts')
+const { SURFACE_STEPS, STEPPED_SURFACES, SURFACE_MAX } = require('./src/shared/themeSurfaces.ts')
 
 // Themed colors. Every color the app's classes use is written once, as a hex
 // value, in a theme file. Slate is the default theme: its values become CSS
@@ -78,8 +78,9 @@ const tagVariables = theme => {
 }
 
 // The overlay: the lines and the hover tint (the theme file's `overlay`).
-// Each is a shade of a ramp and an intensity. The steps of the lines and
-// the opacity of the hover tint are worked out from the intensities
+// Each is a shade of a ramp and a number: the opacity of the standard border
+// for the lines, an intensity for the hover. The steps of the lines and the
+// opacity of the hover tint are worked out from those
 // (src/shared/themeOverlay.ts), and all are used as ordinary color classes
 // (border-line-soft, hover:bg-hover); the hover tint is also what the
 // `hover-layer` class draws (index.css). Another theme gives the values it
@@ -91,7 +92,7 @@ const overlayVariables = theme => {
   // take from Slate.
   const part = name => ({ ...slate.overlay[name], ...theme.overlay[name] })
   const pick = name => (theme.overlay[name]?.color !== undefined ? { color: theme.overlay[name].color } : part(name))
-  const opacities = overlayOpacities({ line: part('line').intensity, hover: part('hover').intensity })
+  const opacities = overlayOpacities({ line: part('line').opacity, hover: part('hover').intensity })
   for (const [name, alpha] of Object.entries(opacities)) {
     vars[`--c-${name}`] = colorOf(pick(name === 'hover' ? 'hover' : 'line'), `${theme.id} overlay ${name}`)
     vars[`--c-${name}-a`] = String(alpha)
@@ -182,7 +183,10 @@ const variablesOf = theme => {
   const vars = {}
   for (const name of Object.keys(theme.surfaces ?? {})) {
     const value = surfaceOf(theme, name)
-    if (typeof value.alpha !== 'number' || value.alpha < 0 || value.alpha > 1) throw new Error(`theme surface ${theme.id} ${name} needs an alpha from 0 to 1`)
+    // A surface with fainter steps may go past 1: past it the steps keep
+    // rising until the faintest is full too.
+    const max = name === 'fill' ? FILL_MAX : STEPPED_SURFACES.includes(name) ? SURFACE_MAX : 1
+    if (typeof value.alpha !== 'number' || value.alpha < 0 || value.alpha > max) throw new Error(`theme surface ${theme.id} ${name} needs an alpha from 0 to ${max}`)
     vars[`--c-${name}`] = colorOf(value, `${theme.id} surfaces.${name}`)
     vars[`--c-${name}-a`] = String(value.alpha)
   }
@@ -210,7 +214,8 @@ for (const [name, color] of Object.entries(slate.tags ?? {})) {
 }
 for (const name of [...Object.keys(slate.surfaces), ...OVERLAY_NAMES, ...FILL_STEP_NAMES]) {
   if (name in themedColors) throw new Error(`surface ${name} has the name of a color family`)
-  themedColors[name] = `rgb(var(--c-${name}) / calc(var(--c-${name}-a) * <alpha-value>))`
+  // Never past full: a surface's opacity may be more than 1 (see above).
+  themedColors[name] = `rgb(var(--c-${name}) / calc(min(1, var(--c-${name}-a)) * <alpha-value>))`
 }
 
 // The fainter steps of Card, Field and Well (`bg-well-soft`, `bg-well-faint`):
@@ -220,7 +225,7 @@ for (const name of [...Object.keys(slate.surfaces), ...OVERLAY_NAMES, ...FILL_ST
 for (const name of STEPPED_SURFACES) {
   for (const [step, share] of Object.entries(SURFACE_STEPS)) {
     if (`${name}-${step}` in themedColors) throw new Error(`the surface step ${name}-${step} is already the name of a color`)
-    themedColors[`${name}-${step}`] = `rgb(var(--c-${name}) / calc(var(--c-${name}-a) * ${share} * <alpha-value>))`
+    themedColors[`${name}-${step}`] = `rgb(var(--c-${name}) / calc(min(1, var(--c-${name}-a) * ${share}) * <alpha-value>))`
   }
 }
 

@@ -74,7 +74,7 @@
     "line": {
       "ramp": "surface",
       "shade": "50",
-      "intensity": 0.32
+      "opacity": 0.1
     },
     "hover": {
       "ramp": "surface",

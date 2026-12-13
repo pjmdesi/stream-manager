@@ -4,55 +4,56 @@
 
 1. APP-15
 2. APP-14
-3. APP-68
-4. APP-8
-5. APP-52
-6. INTG-1
-7. APP-31
-8. IDEA-6
-9. APP-20
-10. APP-2
-11. STR-34
-12. SYNC-10
-13. STR-32
-14. APP-38
-15. APP-19
-16. APP-39
-17. STR-36
-18. STR-31
-19. STR-30
-20. STR-11
-21. STR-26
-22. STR-25
-23. PLR-25
-24. THU-38
-25. THU-36
-26. THU-37
-27. THU-39
-28. APP-25
-29. APP-26
-30. APP-34
-31. APP-35
-32. SYNC-7
-33. STR-44
-34. THU-41
-35. STR-48
-36. STR-49
-37. STR-50
-38. APP-58
-39. THU-44
-40. APP-60
-41. CONV-27
-42. CONV-29
-43. THU-48
-44. THU-51
-45. THU-50
-46. THU-49
-47. THU-52
-48. STR-59
-49. CONV-30
-50. THU-54
-51. CONV-32
+3. APP-70
+4. APP-68
+5. APP-8
+6. APP-52
+7. INTG-1
+8. APP-31
+9. IDEA-6
+10. APP-20
+11. APP-2
+12. STR-34
+13. SYNC-10
+14. STR-32
+15. APP-38
+16. APP-19
+17. APP-39
+18. STR-36
+19. STR-31
+20. STR-30
+21. STR-11
+22. STR-26
+23. STR-25
+24. PLR-25
+25. THU-38
+26. THU-36
+27. THU-37
+28. THU-39
+29. APP-25
+30. APP-26
+31. APP-34
+32. APP-35
+33. SYNC-7
+34. STR-44
+35. THU-41
+36. STR-48
+37. STR-49
+38. STR-50
+39. APP-58
+40. THU-44
+41. APP-60
+42. CONV-27
+43. CONV-29
+44. THU-48
+45. THU-51
+46. THU-50
+47. THU-49
+48. THU-52
+49. STR-59
+50. CONV-30
+51. THU-54
+52. CONV-32
 
 ## Next up
 
@@ -682,6 +683,7 @@
   Surfaces and the overlay from a ramp, built 2026-12-13, awaiting review: every surface (page, sidebar, panel, card, field, well, tray, fill) is one shade of a ramp in the theme file, with an opacity where it is see-through, and the overlay names its color the same way. The editor sets them like a button: the ramp, then a swatch for the shade. The Surface ramp leads the Color ramps section, with Accent and Gray, ahead of the color ramps, and the section that holds the surfaces is called Surface too (singular, like every other name). The Tag palette section is last. The ramp's three colors were fitted again so the shades land on the surfaces' old colors: in Slate the page is exact and nothing moves by more than 1 of 255 per channel except Surfaces 500 (5) and the outline of Secondary (6). Lines and fills are Surfaces 50 where they were white, which is under 1 of 255 at their opacity. Pure Black: page, sidebar and panel are Surfaces 950 (black, exact); card and well share shade 800 and field and tray share 700, each within 4 of 255 of the hand-set values they had. A surface can no longer be given a color of its own in the editor; a draft that held one is dropped on the next start and kept whole in localStorage under `sm.themeDraftBackup.<theme>`. The overlay has no Color row: Line holds the color (a ramp and a shade) with its intensity under it, and Hover is its offset alone. In a row the name is one column and the controls the next, so the shade swatches spread to the same two edges as the dropdowns. Open: whether Hover gets a color of its own (proposal: a ramp and a shade with a strength from 0 to 1, which would replace the lighter or darker sign), and the text colors. Found 2026-12-13 on six screens of the seeded library: no visible text uses Text (it is the fallback for text without a class) and one or two use Strong Text (18 class uses); every other text draws with a Gray shade by class, about 1,680 uses (400: 884, 200: 360, 300: 306, 500: 76, 100: 36, 600: 14). Proposal: Gray becomes the Text ramp, and the Text section lists the strengths of text by name, each a shade of it, as Surface lists the surfaces.
   Hover color, text names and plural names, built 2026-12-13, awaiting review: Hover has a color of its own, set like Line, as a ramp, a shade and an intensity from 0 to 1; a light shade lightens and a dark one darkens, which replaces the lighter or darker sign. Buttons and colored hovers keep their own tint and take its strength. Text takes its color by name: six strengths (Strong, Primary, Label, Secondary, Muted, Faint), each a shade of a ramp, listed in the Text section like the surfaces. About 1,700 classes were renamed by script (`text-gray-400` is `text-secondary`); the Gray ramp is the Text ramp. Strong Text and Gray 100 are one Strong now, on Text 50, about 6 of 255 from each (confirmed by eye 2026-12-13). The Text ramp is listed in Color ramps between Surfaces and Accent (it was missing there for one step: its new name was the same as an old group of the editor that the list left out). The Text row is gone: no visible text used it. Slate is otherwise unchanged (the hover tint is Surfaces 50 where it was white, under 1 of 255 at its opacity). Names are plural where there is more than one of the thing: the Surfaces section and ramp, Overlays, Buttons, Color ramps. A draft keeps its line and hover values under the new names; a hover that was below 0 becomes its size as an intensity and loses its darker direction, which is now a dark shade.
   Editor layout and more opacities, built 2026-12-13, awaiting review: Color ramps is the first section of the editor and shows in every build (it was for dev builds only), since the ramps are what is changed first (confirmed 2026-12-13: nothing in the editor is for dev builds only; all of it goes to users, and its place in Settings is built once the editor is final); under it Surfaces, Overlays, Text, Buttons and Tags (the tag palette) are tabs of equal width, so the ramps stay in reach while one of them is set, and a tab with a change carries the mark. Rows are 4 px lower per line, with a quiet divider between items. The list is about half as tall (961 px of scrolling where it was 1,839). Card, Field and Well have an Opacity slider like Tray and Fill; the options of a dropdown use a solid form of the field color. Surface steps, built 2026-12-13, awaiting review: 37 places drew Card, Field or Well at an opacity of their own, with eleven different numbers. Each of the three surfaces now has two fainter steps, soft at 60 percent and faint at 35 percent of its own opacity, so they follow its slider, and those places use the nearer step (one at 90 percent became the plain surface). Measured in Slate: the only places on screen that moved are fields at 70 percent, now 60, about 1 of 255 on a card. The shares are fixed because the curve of the lines gives every step the same value at an opacity of 1, which is where a surface usually sits. Left as it is: one sidebar at 80 percent.
+  Shares and overdrive, built 2026-12-13 as a trial, awaiting review: every step is a share of its slider and stops at full. Lines: the slider is the opacity of the standard border, a quiet border has half and an emphasized one twice as much (Slate 0.10 gives 5, 10 and 20 percent, as first set by hand); the squared intensity and the fitted curve are gone for lines, and Fill's fainter and stronger steps follow the same shares. Card, Field and Well keep 60 and 35 percent. Past 1 the slider is in overdrive: the fainter steps keep rising until all are full, at 2 for lines and Fill and 2.86 for the three surfaces. Two forms of the overdrive slider are in the editor one above the other, to be compared by hand: on top a second bar in the caution color that fills over the first once the pointer is dragged past the right end, and is left by dragging out past the left end; below it one track with the overdrive as a marked zone at its right end. One of them goes. Slate: only the emphasized borders moved, from 19 to 20 percent. Pure Black: its lines are 10, 20 and 40 percent where they were 12, 20 and 32, to be tuned. Open: Hover still has a squared intensity and follows if the trial is kept; what the slider is called once it can pass 1 (Opacity reads oddly at 1.47).
   Noted for later, 2026-12-12, not to be built yet: themes that also set fonts, corner radii and spacing; switches for textures and backgrounds on the large areas (pages, sidebars, panels, cards, maybe inputs); the newer CSS corner shapes (bevel, squircle and the like, each corner on its own); and, once all of that exists, a theme after the look of Cyberpunk 2077.
 
 - **APP-19** [impact:2]
@@ -813,6 +815,9 @@
   Decided 2026-12-09: the app stays portable, so the route is an updater of our own. Tested the same day on copies of two builds: Windows refuses to rename or overwrite the portable exe while the app runs (a plain program can be renamed while it runs, so the refusal comes from the portable launcher), but a new exe can be written beside it, and 0.3 seconds after the app quit the old file could be moved away and the new one given its name. The new copy then started normally from the same path. So an update is: download the new exe beside the running one, check it against the published SHA-256, and have a small helper that outlives the app swap the two files and start the result.
   Also decided 2026-12-09: the release exe is named `stream-manager.exe`, without the version and without a space, so the file on disk and the GitHub download carry one name and `releases/latest/download/stream-manager.exe` becomes a permanent download link. Dev builds keep their versioned `_DEV` names. The updater replaces the file it was started from, whatever that file is called, and keeps the replaced exe as a fallback. The name is set by the electron-builder config (`artifactName`, which `scripts/dist.cjs` already sets for dev builds); CI uploads `dist/*.exe`, and the README and the website link to the release page, so nothing else refers to it.
   Open: what that helper is (a hidden script or a small program of our own); what the kept copy is called and when it is removed; and how the app offers the update (APP-8).
+
+- **APP-70** [impact:3]
+  Crazy idea for a custom color picker: a cube that the user can rotate 90 degrees, which would show 2 dimensions at a time. As the user rotates the cube, different pairs of dimensions would show. The default would be the HSL Saturation (x-axis) vs Lightness (y-axis) square. If the user turns it 90 degrees (there would be arrows on all 4 sides of the cube's exposed side) to the left over the central y-axis of the cube, it would then show a new square with y still saturation and the newly exposed z would be hue. The user should be able to pick different dimensions such as RGB, Lab, etc. Each side of the square should render at 256 pixels in both directions not including any padding or borders. The user would pick the color based on where they click/drag on the exposed surface of the cube, and the values should match as closely as possible to the clicked location. Below the cube viewport would be the typical dimension value inputs for whatever color space is selected. We'd need a color space picker at the top of the popup, then the cube 3D rendering, then the value inputs (with the 2 visible axes highlighted in some way).
 
 ### Onboarding & Setup
 
