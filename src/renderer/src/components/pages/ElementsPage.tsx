@@ -353,7 +353,7 @@ export function ElementsPage() {
                 <button type="button" className="w-full text-left px-3 py-1.5 text-xs bg-accent-600/25 text-accent-200">The selected row</button>
                 <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-gray-200 hover:bg-hover transition-colors">Another row</button>
                 <div className="border-t border-line my-1" />
-                <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-danger-400 hover-layer transition-colors">A destructive row</button>
+                <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-danger-400 hover-layer hover-tone-danger transition-colors">A destructive row</button>
               </div>
             </Spec>
           </div>

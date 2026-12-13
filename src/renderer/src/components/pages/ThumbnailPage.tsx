@@ -186,9 +186,9 @@ function MaskActionIcon({ badge }: { badge: 'group' | 'below' | 'release' }) {
 /** Full class strings per tone (Tailwind needs them written out). */
 const LAYER_TAB_BUTTON_TONE: Record<LayerTabTone, string> = {
   accent: 'text-gray-400 hover:text-gray-200 hover:bg-hover',
-  blue: 'text-gray-400 hover:text-info-300 hover-layer',
-  amber: 'text-gray-400 hover:text-caution-300 hover-layer',
-  red: 'text-gray-400 hover:text-danger-400 hover-layer',
+  blue: 'text-gray-400 hover:text-info-300 hover-layer hover-tone-info',
+  amber: 'text-gray-400 hover:text-caution-300 hover-layer hover-tone-caution',
+  red: 'text-gray-400 hover:text-danger-400 hover-layer hover-tone-danger',
 }
 const LAYER_ROW_AFFECTED_TONE: Record<LayerTabTone, string> = {
   accent: 'bg-accent-600/30 after:bg-accent-400',
@@ -2208,7 +2208,7 @@ function Overview({ streamsDir, templates, recents, onNewBlank, onOpenTemplate, 
                     </Tooltip>
                     <Tooltip content="Delete template">
                     <button
-                      className="p-1 rounded hover-layer text-gray-400 hover:text-danger-400 transition-colors"
+                      className="p-1 rounded hover-layer hover-tone-danger text-gray-400 hover:text-danger-400 transition-colors"
                       onClick={e => { e.stopPropagation(); onDeleteTemplate(t) }}
                     >
                       <Trash2 size={12} />
@@ -2880,7 +2880,7 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
                     type="button"
                     onClick={() => removeStop(origIdx)}
                     disabled={stops.length <= 2}
-                    className="p-0.5 rounded shrink-0 text-gray-400 transition-colors enabled:hover:text-danger-400 hover-layer disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="p-0.5 rounded shrink-0 text-gray-400 transition-colors enabled:hover:text-danger-400 hover-layer hover-tone-danger disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     <Trash2 size={11} />
                   </button>
@@ -3519,7 +3519,7 @@ function ShadowsCard({ layer, update, muted, state }: {
             <button
               type="button"
               onClick={() => removeAt(idx)}
-              className="p-1 -my-1 -mr-1 rounded text-gray-400 hover:text-danger-400 hover-layer transition-colors"
+              className="p-1 -my-1 -mr-1 rounded text-gray-400 hover:text-danger-400 hover-layer hover-tone-danger transition-colors"
             >
               <Trash2 size={11} />
             </button>
@@ -7911,7 +7911,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                     <button
                       type="button"
                       onClick={() => setDeleteThumbOpen(true)}
-                      className="p-1.5 rounded text-danger-400 hover:text-danger-300 hover-layer transition-colors"
+                      className="p-1.5 rounded text-danger-400 hover:text-danger-300 hover-layer hover-tone-danger transition-colors"
                       aria-label="Delete this thumbnail"
                     >
                       <Trash2 size={12} />
@@ -8122,7 +8122,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   <button
                     onClick={() => void forcePngExportOnce()}
                     disabled={forceExporting}
-                    className="shrink-0 flex items-center gap-1.5 px-2 py-1 rounded border border-caution-500/40 text-caution-300 hover-layer disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-[11px] font-medium"
+                    className="shrink-0 flex items-center gap-1.5 px-2 py-1 rounded border border-caution-500/40 text-caution-300 hover-layer hover-tone-caution disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-[11px] font-medium"
                   >
                     {forceExporting && <Loader2 size={11} className="animate-spin" />}
                     {forceExporting ? 'Exporting…' : 'Manually export anyway'}
@@ -8153,7 +8153,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   <button
                     onClick={() => void forcePngExportOnce()}
                     disabled={forceExporting}
-                    className="shrink-0 flex items-center gap-1.5 px-2 py-1 rounded border border-caution-500/40 text-caution-300 hover-layer disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-[11px] font-medium"
+                    className="shrink-0 flex items-center gap-1.5 px-2 py-1 rounded border border-caution-500/40 text-caution-300 hover-layer hover-tone-caution disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-[11px] font-medium"
                   >
                     {forceExporting && <Loader2 size={11} className="animate-spin" />}
                     {forceExporting ? 'Exporting…' : 'Manually export anyway'}
@@ -9366,7 +9366,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                             type="button"
                             onClick={deleteSelectedSwatches}
                             disabled={selectedSwatches.size === 0}
-                            className={`p-1 rounded transition-colors ${selectedSwatches.size > 0 ? 'text-gray-400 hover:text-danger-400 hover-layer' : 'text-gray-600 cursor-default'}`}
+                            className={`p-1 rounded transition-colors ${selectedSwatches.size > 0 ? 'text-gray-400 hover:text-danger-400 hover-layer hover-tone-danger' : 'text-gray-600 cursor-default'}`}
                           >
                             <Trash2 size={12} />
                           </button>

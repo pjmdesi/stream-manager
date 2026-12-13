@@ -2,8 +2,8 @@
  *  footers: the Converter and Combine job rows, the Streams sidebar's
  *  Archive and Delete, the file cards' hover row and the files-grid toolbar.
  *  Neutral at rest and dimmed when disabled. Under the pointer the label
- *  takes the tone's color and the button gets the theme's hover tint
- *  (`hover-layer`). These are raw `<button>`s wearing this class, and each
+ *  takes the tone's color and the button gets the hover tint in that color
+ *  (`hover-layer` with a `hover-tone-*`). These are raw `<button>`s wearing this class, and each
  *  carries a `<Tooltip>`.
  *
  *  `shrink-0` keeps the button from shrinking as a flex item of its row,
@@ -27,14 +27,14 @@ const SIZE: Record<RowActionSize, string> = {
 }
 
 const TONE: Record<RowActionTone, string> = {
-  green: 'hover:text-success-400',
-  red: 'hover:text-danger-400',
-  yellow: 'hover:text-caution-400',
-  blue: 'hover:text-info-400',
-  accent: 'hover:text-accent-300',
+  green: 'hover:text-success-400 hover-tone-success',
+  red: 'hover:text-danger-400 hover-tone-danger',
+  yellow: 'hover:text-caution-400 hover-tone-caution',
+  blue: 'hover:text-info-400 hover-tone-info',
+  accent: 'hover:text-accent-300 hover-tone-accent',
   gray: 'hover:text-strong',
-  pink: 'hover:text-misc-400',
-  cyan: 'hover:text-cloud-400',
+  pink: 'hover:text-misc-400 hover-tone-misc',
+  cyan: 'hover:text-cloud-400 hover-tone-cloud',
 }
 
 export function rowActionClass(tone: RowActionTone, size: RowActionSize = 'md'): string {

@@ -590,7 +590,7 @@ function TagListPanel({
                           onClick={() => { setOpenLinkPicker(prev => prev === item ? null : item); setOpenColorPicker(null); setOpenTexturePicker(null) }}
                           className={`p-1.5 rounded transition-colors ${
                             linkedTpl
-                              ? 'text-info-400 hover:text-info-300 hover-layer'
+                              ? 'text-info-400 hover:text-info-300 hover-layer hover-tone-info'
                               : 'text-gray-400 hover:text-gray-200 hover:bg-hover'
                           }`}
                         >
@@ -603,7 +603,7 @@ function TagListPanel({
                     <button
                       type="button"
                       onClick={() => onDeleteItem(item)}
-                      className="p-1.5 rounded text-gray-400 hover:text-danger-400 hover-layer transition-colors"
+                      className="p-1.5 rounded text-gray-400 hover:text-danger-400 hover-layer hover-tone-danger transition-colors"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -618,7 +618,7 @@ function TagListPanel({
                     <button
                       type="button"
                       onClick={commitRename}
-                      className="p-1.5 rounded text-gray-400 hover:text-success-400 hover-layer transition-colors"
+                      className="p-1.5 rounded text-gray-400 hover:text-success-400 hover-layer hover-tone-success transition-colors"
                     >
                       <Check size={14} />
                     </button>
@@ -773,7 +773,7 @@ function TagListPanel({
                 type="button"
                 onClick={commitNewTag}
                 disabled={!newTag.name.trim()}
-                className="p-1.5 rounded text-gray-400 hover:text-success-400 hover-layer transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                className="p-1.5 rounded text-gray-400 hover:text-success-400 hover-layer hover-tone-success transition-colors disabled:opacity-30 disabled:pointer-events-none"
               >
                 <Check size={14} />
               </button>
@@ -783,7 +783,7 @@ function TagListPanel({
               <button
                 type="button"
                 onClick={cancelNewTag}
-                className="p-1.5 rounded text-gray-400 hover:text-danger-400 hover-layer transition-colors"
+                className="p-1.5 rounded text-gray-400 hover:text-danger-400 hover-layer hover-tone-danger transition-colors"
               >
                 <X size={14} />
               </button>

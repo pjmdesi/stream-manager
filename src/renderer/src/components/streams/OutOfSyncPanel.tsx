@@ -124,8 +124,8 @@ function Row({
             onClick={onQuickResolve}
             disabled={busy}
             className={`shrink-0 p-1 rounded transition-colors opacity-0 group-hover/item:opacity-100 focus:opacity-100 disabled:opacity-100 ${item.kind === 'push'
-              ? 'text-info-400 hover:text-info-300 hover-layer'
-              : 'text-changed-400 hover:text-changed-300 hover-layer'}`}
+              ? 'text-info-400 hover:text-info-300 hover-layer hover-tone-info'
+              : 'text-changed-400 hover:text-changed-300 hover-layer hover-tone-changed'}`}
             aria-label={item.kind === 'push' ? 'Push to YouTube' : 'Pull into SM'}
           >
             {busy ? <Loader2 size={13} className="animate-spin" /> : (item.kind === 'push' ? <Upload size={13} /> : <Download size={13} />)}

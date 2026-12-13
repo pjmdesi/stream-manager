@@ -31,7 +31,12 @@
    --hover-layer is how much of the tint shows, 0 or 1. It is a registered
    number, so it can fade with the element's own transition
    (`transition-all`, `transition-colors` and `transition` cover it, the
-   last two through tailwind.config.js). */
+   last two through tailwind.config.js).
+   The tint is the theme's hover color (white or black), unless the element
+   has a tone: `hover-tone-danger` beside `hover-layer` makes it that
+   ramp's main color at the same strength, for a thing whose hover says
+   what it does (Delete turns red). --hover-tone is reset on every layer,
+   so a tone is not handed down to a layer inside a toned one. */
 @property --hover-layer {
   syntax: '<number>';
   inherits: false;
@@ -40,9 +45,10 @@
 
 @layer utilities {
   .hover-layer {
+    --hover-tone: initial;
     background-image: linear-gradient(
-      rgb(var(--c-hover) / calc(var(--c-hover-a) * var(--hover-layer))),
-      rgb(var(--c-hover) / calc(var(--c-hover-a) * var(--hover-layer)))
+      rgb(var(--hover-tone, var(--c-hover)) / calc(var(--c-hover-a) * var(--hover-layer))),
+      rgb(var(--hover-tone, var(--c-hover)) / calc(var(--c-hover-a) * var(--hover-layer)))
     );
   }
   .hover-layer:hover:not(:disabled) {
@@ -53,15 +59,30 @@
      `hover-layer-idle` gives it the layer, and `hover-layer-show` behind
      a state shows it (`group-has-[...]:hover-layer-show`). */
   .hover-layer-idle {
+    --hover-tone: initial;
     background-image: linear-gradient(
-      rgb(var(--c-hover) / calc(var(--c-hover-a) * var(--hover-layer))),
-      rgb(var(--c-hover) / calc(var(--c-hover-a) * var(--hover-layer)))
+      rgb(var(--hover-tone, var(--c-hover)) / calc(var(--c-hover-a) * var(--hover-layer))),
+      rgb(var(--hover-tone, var(--c-hover)) / calc(var(--c-hover-a) * var(--hover-layer)))
     );
   }
   .hover-layer-show {
     --hover-layer: 1;
   }
 }
+
+/* The tones a hover layer can take: each color ramp's main shade. Two
+   classes in the selector, so a tone wins over the layer's own reset
+   wherever the two rules end up in the stylesheet. */
+.hover-layer.hover-tone-danger { --hover-tone: var(--c-danger-500); }
+.hover-layer.hover-tone-caution { --hover-tone: var(--c-caution-500); }
+.hover-layer.hover-tone-success { --hover-tone: var(--c-success-500); }
+.hover-layer.hover-tone-info { --hover-tone: var(--c-info-500); }
+.hover-layer.hover-tone-cloud { --hover-tone: var(--c-cloud-500); }
+.hover-layer.hover-tone-upcoming { --hover-tone: var(--c-upcoming-500); }
+.hover-layer.hover-tone-changed { --hover-tone: var(--c-changed-500); }
+.hover-layer.hover-tone-misc { --hover-tone: var(--c-misc-500); }
+.hover-layer.hover-tone-accent { --hover-tone: var(--c-accent-500); }
+.hover-layer.hover-tone-tag-pink { --hover-tone: var(--c-tag-pink-500); }
 
 @layer components {
   .select-themed {

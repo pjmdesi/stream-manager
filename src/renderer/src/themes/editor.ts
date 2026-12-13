@@ -89,7 +89,7 @@ export const TOKEN_USES: Record<string, string> = {
 export const OVERLAY_USES: Record<OverlayKey, string> = {
   color: 'The one color that draws every border and divider. White suits a dark theme, black a light one.',
   line: 'How strong borders and dividers are, from 0 (none) to 1 (solid). The quiet and the emphasized borders follow it.',
-  hover: 'What happens under the pointer: above 0 the spot gets lighter, below 0 darker, and further from 0 means more. It is drawn on top of whatever is there, so a button keeps its own color.',
+  hover: 'What happens under the pointer: above 0 the spot gets lighter, below 0 darker, and further from 0 means more. It is drawn on top of whatever is there, so a button keeps its own color. Where the hover says what a thing does, such as Delete, the tint takes that color at the same strength.',
 }
 
 /** What each color ramp is for, shown as a tooltip on its row. The ramps

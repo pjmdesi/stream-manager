@@ -710,7 +710,7 @@ function MarkerEditPopup({
             <Tooltip content="Delete marker">
               <button
                 onClick={onRemove}
-                className="flex items-center justify-center w-6 h-6 rounded text-danger-500/70 hover:text-danger-400 hover-layer transition-colors"
+                className="flex items-center justify-center w-6 h-6 rounded text-danger-500/70 hover:text-danger-400 hover-layer hover-tone-danger transition-colors"
               >
                 <Trash2 size={12} />
               </button>
@@ -5045,7 +5045,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                               <button
                                 onClick={splitSegment}
                                 disabled={!canSplit}
-                                className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] text-accent-400 border border-accent-500/30 hover-layer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] text-accent-400 border border-accent-500/30 hover-layer hover-tone-accent transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                               >
                                 <Scissors size={11} /><CollapsibleLabel expandClass="@2xl:grid-cols-[1fr] @2xl:ms-0" collapsedMarginStart="-ms-1">Split Segment</CollapsibleLabel>
                               </button>
@@ -5066,7 +5066,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                           <button
                             onClick={addSegment}
                             disabled={noRoom}
-                            className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] text-info-400 border border-info-500/30 hover-layer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] text-info-400 border border-info-500/30 hover-layer hover-tone-info transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             <PlusSquare size={11} /><CollapsibleLabel expandClass="@2xl:grid-cols-[1fr] @2xl:ms-0" collapsedMarginStart="-ms-1">Add Segment</CollapsibleLabel>
                           </button>
@@ -5086,7 +5086,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                           clipFocus
                             ? 'text-info-200 border-info-400/50 bg-info-500/25 hover-layer'
-                            : 'text-info-400/70 border-info-500/20 hover-layer'
+                            : 'text-info-400/70 border-info-500/20 hover-layer hover-tone-info'
                         }`}
                       >
                         <Repeat size={11} /><CollapsibleLabel expandClass="@2xl:grid-cols-[1fr] @2xl:ms-0" collapsedMarginStart="-ms-1">Focus</CollapsibleLabel>
@@ -5371,7 +5371,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                 <Tooltip content="Cancel extraction" triggerClassName="shrink-0">
                                 <button
                                   onClick={() => cancelTrackExtraction(track.index)}
-                                  className="w-4 h-4 flex items-center justify-center rounded text-gray-400 hover:text-danger-300 hover-layer transition-colors"
+                                  className="w-4 h-4 flex items-center justify-center rounded text-gray-400 hover:text-danger-300 hover-layer hover-tone-danger transition-colors"
                                 >
                                   <X size={12} />
                                 </button>
@@ -5502,7 +5502,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                     className={`w-5 h-4 flex items-center justify-center rounded transition-colors ${
                                       collapsed
                                         ? 'text-gray-400 hover:text-gray-200 hover:bg-hover'
-                                        : 'text-accent-400 hover:text-accent-300 hover-layer'
+                                        : 'text-accent-400 hover:text-accent-300 hover-layer hover-tone-accent'
                                     }`}
                                   >
                                     <AudioLines size={11} className="shrink-0" />
@@ -5517,7 +5517,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                   <Tooltip content={`Decode and play ${label}`}>
                                   <button
                                     onClick={() => playTrack(track.index)}
-                                    className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] bg-fill-soft border border-line hover-layer hover:border-accent-500/30 text-accent-200 transition-colors"
+                                    className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] bg-fill-soft border border-line hover-layer hover-tone-accent hover:border-accent-500/30 text-accent-200 transition-colors"
                                   >
                                     <AudioLines size={11} className="text-accent-400 shrink-0" />
                                     Add track to playback
@@ -7177,7 +7177,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
               <button
                 type="button"
                 onClick={recoverPlayback}
-                className="shrink-0 px-2 py-0.5 rounded border border-danger-700/60 text-danger-200 hover-layer transition-colors text-xs"
+                className="shrink-0 px-2 py-0.5 rounded border border-danger-700/60 text-danger-200 hover-layer hover-tone-danger transition-colors text-xs"
               >
                 Skip past it
               </button>

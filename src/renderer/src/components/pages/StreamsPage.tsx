@@ -3884,7 +3884,7 @@ export function StreamsPage({
                 <button
                   type="button"
                   onClick={() => { setMetaHealth({ ok: true }); void window.api.dismissMetaNote() }}
-                  className="shrink-0 p-0.5 rounded text-caution-300/80 hover:text-caution-200 hover-layer transition-colors"
+                  className="shrink-0 p-0.5 rounded text-caution-300/80 hover:text-caution-200 hover-layer hover-tone-caution transition-colors"
                 >
                   <X size={13} />
                 </button>
@@ -7987,7 +7987,7 @@ function SidebarDetail({
               type="button"
               onClick={onNewEpisode}
               disabled={isStandalone(meta)}
-              className="p-1 rounded flex items-center gap-1 text-xs text-gray-400 hover:text-info-400 hover-layer transition-colors disabled:opacity-30 disabled:cursor-default disabled:hover:text-gray-400"
+              className="p-1 rounded flex items-center gap-1 text-xs text-gray-400 hover:text-info-400 hover-layer hover-tone-info transition-colors disabled:opacity-30 disabled:cursor-default disabled:hover:text-gray-400"
             >
               <CopyPlus size={13} />
               <CollapsibleLabel expandClass="@md:grid-cols-[1fr] @md:ms-0" collapsedMarginStart="-ms-1">New episode</CollapsibleLabel>
