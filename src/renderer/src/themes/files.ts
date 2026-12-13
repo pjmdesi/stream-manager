@@ -31,10 +31,10 @@ export interface ThemeFile {
   /** A family is a list of shades, or three colors a ramp is built from. */
   colors?: Record<string, string | Record<string, string>>
   /** The lines and the hover tint: each a shade of a ramp (or a `color` of
-   *  its own) and a number, the `opacity` of the standard border for the
-   *  lines (it may go past 1) and an `intensity` from 0 to 1 for the hover.
-   *  See src/shared/themeOverlay.ts. The faint fills are a surface, `fill`. */
-  overlay?: { line?: Partial<RampPick> & { color?: string; opacity?: number }; hover?: Partial<RampPick> & { color?: string; intensity?: number } }
+   *  its own) and an `opacity`: that of the standard border for the lines
+   *  (it may go past 1), and from 0 to 1 for the hover. See
+   *  src/shared/themeOverlay.ts. The faint fills are a surface, `fill`. */
+  overlay?: Partial<Record<'line' | 'hover', Partial<RampPick> & { color?: string; opacity?: number }>>
   /** The tag palette: one color per tag color, apart from `colors` so that
    *  changing a color ramp does not recolor every tag. A tag's shades are
    *  worked out from its one color and used as `tag-<name>-<shade>`. */

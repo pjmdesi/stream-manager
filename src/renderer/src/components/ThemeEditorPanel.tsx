@@ -10,11 +10,9 @@ import {
   BUTTON_USES, BUTTON_KEYS, buttonValue, setButton, resetButton, buttonKindsUsing,
 } from '../themes/editor'
 import { Button } from './ui/Button'
-import { NumberInput } from './ui/Input'
 import { ColorAlphaField, joinColorAlpha, splitColorAlpha } from './ui/ColorField'
 import { GradientSpine } from './ui/GradientSpine'
-import { Slider } from './ui/Slider'
-import { OverdriveSlider } from './ui/OverdriveSlider'
+import { ValueBar } from './ui/ValueBar'
 import { cssGradientPreview } from '../lib/gradient'
 import { RAMP_POSITIONS } from '../../../shared/themeRamp'
 import { BUTTON_KINDS, BUTTON_SHADES, type ButtonKind } from '../../../shared/themeButtons'
@@ -289,16 +287,16 @@ const LOOK_OPTIONS = [{ value: 'solid', label: 'Solid' }, { value: 'glass', labe
 const RAMP_OPTIONS = PICK_RAMPS.map(family => ({ value: family, label: tokenTitle(family) }))
 
 /** A color picked from a ramp: the ramp, then one of its eleven shades, and
- *  a number where the thing has one (an opacity, the lines' intensity). A
+ *  a number where the thing has one (its opacity). A
  *  surface, the lines and a button are all set this way; a button's rows
  *  start with its style. A number that does not apply (a Solid button's
  *  opacity) stays in its place, switched off, so the rows do not move.
  *  The name is one column and the controls the next: the dropdowns, under
  *  them the shades spread to the same left and right edge, then the
- *  slider with its number as a field. The slider's label sits in the name
- *  column, beside it. The reset sits beside the dropdowns. The lines are
- *  low, and an item has a little room above and below it for the divider
- *  between items (PickList). */
+ *  number as a value bar (the bar the thumbnail editor sets its numbers
+ *  with: label inside, field joined to it). The reset sits beside the
+ *  dropdowns. The lines are low, and an item has a little room above and
+ *  below it for the divider between items (PickList). */
 function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ramp, shade, onRamp, onShade, onReset, amount, controls }: {
   themeId: string
   draft: Draft
@@ -318,8 +316,7 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
   onRamp: (ramp: string) => void
   onShade: (shade: string) => void
   onReset: () => void
-  /** `max` above 1 lets the number go past 1, into overdrive
-   *  (OverdriveSlider). */
+  /** `max` above 1 lets the number go past 1, into overdrive (ValueBar). */
   amount?: { label: string; value: number; onChange: (value: number) => void; tooltip: string; off?: boolean; max?: number }
   /** Pointer handlers for the column of controls (the Hover row shows its
    *  tint in place while the pointer is on them). */
@@ -335,20 +332,10 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
   const amountMax = amount?.max ?? 1
   return (
     <div className="flex gap-2 py-1">
-      <div className="flex flex-col shrink-0">
-        <div className="flex items-center h-6">
-          {uses
-            ? <Tooltip content={uses} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{name}</Tooltip>
-            : name}
-        </div>
-        {amount && (
-          // Beside the swatches nothing, beside the slider its label.
-          <div className={`flex items-center h-7 mt-5 ${amount.off ? 'opacity-40' : ''}`}>
-            <Tooltip content={amount.tooltip} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">
-              <span className="w-[84px] shrink-0 text-[11px] text-secondary">{amount.label}</span>
-            </Tooltip>
-          </div>
-        )}
+      <div className="flex items-center h-6 shrink-0">
+        {uses
+          ? <Tooltip content={uses} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{name}</Tooltip>
+          : name}
       </div>
       <div className="flex-1 min-w-0 flex flex-col" {...controls}>
         <div className="flex items-center gap-2 h-6">
@@ -377,12 +364,10 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
           })}
         </div>
         {amount && (
-          <div className={`flex items-center gap-2 h-7 ${amount.off ? 'opacity-40 pointer-events-none' : ''}`} aria-disabled={!!amount.off}>
-            {amountMax > 1
-              ? <OverdriveSlider className="flex-1" value={amount.value} max={amountMax} onChange={setAmount} />
-              : <Slider className="flex-1" value={amount.value} min={0} max={1} step={0.01} onChange={setAmount} onDrag={setAmount} />}
-            {/* The number as a field: typed, stepped by 0.01, or by 0.1 with Shift. */}
-            <NumberInput value={amount.value} onChange={setAmount} min={0} max={amountMax} step={0.01} disabled={amount.off} className="w-16 shrink-0" aria-label={`${what}, ${amount.label.toLowerCase()}`} />
+          // Dragged, typed, or stepped by 0.01 (by 0.1 with Shift). Where the
+          // number may pass 1, the bar's overdrive shows once it is used.
+          <div className="mt-0.5" aria-disabled={!!amount.off}>
+            <ValueBar label={amount.label} min={0} max={1} step={0.01} value={amount.value} onChange={setAmount} disabled={amount.off} overdriveMax={amountMax > 1 ? amountMax : undefined} tooltip={amount.tooltip} />
           </div>
         )}
       </div>
@@ -434,7 +419,7 @@ function NamedRows({ themeId, name, draft }: { themeId: string; name: string; dr
 }
 
 /** One part of the overlay, the lines or the hover tint, set like a
- *  surface: the ramp and the shade it is drawn in, and its intensity. The
+ *  surface: the ramp and the shade it is drawn in, and its opacity. The
  *  name outlines what the part reaches. The hover tint only shows under
  *  the pointer, and the pointer is here: so while it is on the Hover row's
  *  controls, or one of them is being dragged, the tint is shown in place
@@ -464,7 +449,7 @@ function OverlayRows({ themeId, part, draft }: { themeId: string; part: OverlayP
       onRamp={ramp => setOverlay(themeId, part, 'ramp', ramp)}
       onShade={shade => setOverlay(themeId, part, 'shade', shade)}
       onReset={() => resetOverlay(themeId, part)}
-      amount={{ label: part === 'line' ? 'Opacity' : 'Intensity', value: v.amount, onChange: amount => setOverlay(themeId, part, 'amount', amount), tooltip: OVERLAY_USES[part].amount, max: OVERLAY_MAX[part] }}
+      amount={{ label: 'Opacity', value: v.amount, onChange: amount => setOverlay(themeId, part, 'amount', amount), tooltip: OVERLAY_USES[part].amount, max: OVERLAY_MAX[part] }}
       controls={part === 'hover' ? {
         onMouseEnter: () => mark({ controls: true }),
         onMouseLeave: () => mark({ controls: false }),
@@ -779,7 +764,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
           </div>
           {tab === 'surfaces' && <PickList>{SURFACE_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}</PickList>}
           {/* The lines and the hover tint, each a shade of a ramp and an
-              intensity (themeOverlay.ts). */}
+              opacity (themeOverlay.ts). */}
           {tab === 'overlays' && (
             <PickList>
               <OverlayRows themeId={themeId} part="line" draft={draft} />

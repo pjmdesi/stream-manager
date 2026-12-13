@@ -8,7 +8,7 @@ import { Input, Textarea, Select, NumberInput } from '../ui/Input'
 import { Checkbox } from '../ui/Checkbox'
 import { TogglePill } from '../ui/TogglePill'
 import { Slider } from '../ui/Slider'
-import { OverdriveSlider } from '../ui/OverdriveSlider'
+import { ValueBar } from '../ui/ValueBar'
 import { DatePicker } from '../ui/DatePicker'
 import { ColorAlphaField } from '../ui/ColorField'
 import { GradientSpine } from '../ui/GradientSpine'
@@ -150,6 +150,7 @@ export function ElementsPage() {
   const [pill, setPill] = useState(true)
   const [slide, setSlide] = useState(40)
   const [over, setOver] = useState(1.4)
+  const [bar, setBar] = useState(35)
   const [tags, setTags] = useState(['Hollow Knight', 'Celeste'])
   const [modal, setModal] = useState(false)
 
@@ -320,8 +321,11 @@ export function ElementsPage() {
               <Slider value={70} min={0} max={100} onChange={() => {}} color="blue" />
               <Slider value={25} min={0} max={100} onChange={() => {}} color="green" />
             </Spec>
-            <Spec label="Overdrive slider (drag past the right end; here it starts in overdrive)">
-              <OverdriveSlider value={over} max={2} onChange={setOver} />
+            <Spec label="Value bar (drag, type, arrow keys; double-click resets)">
+              <ValueBar label="Opacity %" min={0} max={100} step={1} value={bar} onChange={setBar} defaultValue={100} />
+            </Spec>
+            <Spec label="Value bar with an overdrive (drag past the right end; here it starts in overdrive)">
+              <ValueBar label="Opacity" min={0} max={1} step={0.01} value={over} onChange={setOver} overdriveMax={2} />
             </Spec>
           </div>
         </Group>

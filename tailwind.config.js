@@ -78,9 +78,8 @@ const tagVariables = theme => {
 }
 
 // The overlay: the lines and the hover tint (the theme file's `overlay`).
-// Each is a shade of a ramp and a number: the opacity of the standard border
-// for the lines, an intensity for the hover. The steps of the lines and the
-// opacity of the hover tint are worked out from those
+// Each is a shade of a ramp and an opacity (for the lines, that of the
+// standard border). The steps of the lines are worked out from it
 // (src/shared/themeOverlay.ts), and all are used as ordinary color classes
 // (border-line-soft, hover:bg-hover); the hover tint is also what the
 // `hover-layer` class draws (index.css). Another theme gives the values it
@@ -92,7 +91,7 @@ const overlayVariables = theme => {
   // take from Slate.
   const part = name => ({ ...slate.overlay[name], ...theme.overlay[name] })
   const pick = name => (theme.overlay[name]?.color !== undefined ? { color: theme.overlay[name].color } : part(name))
-  const opacities = overlayOpacities({ line: part('line').opacity, hover: part('hover').intensity })
+  const opacities = overlayOpacities({ line: part('line').opacity, hover: part('hover').opacity })
   for (const [name, alpha] of Object.entries(opacities)) {
     vars[`--c-${name}`] = colorOf(pick(name === 'hover' ? 'hover' : 'line'), `${theme.id} overlay ${name}`)
     vars[`--c-${name}-a`] = String(alpha)

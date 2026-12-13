@@ -90,7 +90,7 @@ export const TOKEN_USES: Record<string, string> = {
 }
 
 /** What the two parts of the overlay are, shown as a tooltip on each
- *  one's name, and what the intensity of each does. */
+ *  one's name, and what the opacity of each does. */
 export const OVERLAY_USES: Record<'line' | 'hover', { name: string; amount: string }> = {
   line: {
     name: 'The color of every border and divider. A light shade suits a dark theme, a dark shade a light one.',
@@ -163,9 +163,9 @@ const isShade = (shade: string): boolean => (BUTTON_SHADES as readonly string[])
 // ── the overlay ─────────────────────────────────────────────────────────────
 
 /** The two parts of the overlay: the lines and the hover tint. Each is the
- *  shade of a ramp it is drawn in, and an amount: the opacity of the
+ *  shade of a ramp it is drawn in, and an amount, its opacity: that of the
  *  standard border for the lines, which may go past 1 (themeOverlay.ts),
- *  and an intensity from 0 to 1 for the hover. */
+ *  and from 0 to 1 for the hover. */
 export type OverlayPartName = 'line' | 'hover'
 export const OVERLAY_PARTS: OverlayPartName[] = ['line', 'hover']
 export interface OverlayPart extends RampPick {
@@ -173,19 +173,19 @@ export interface OverlayPart extends RampPick {
 }
 export type OverlayKey = keyof OverlayPart
 export const OVERLAY_KEYS: OverlayKey[] = ['ramp', 'shade', 'amount']
-/** What each part's amount is called in a theme file and in a draft. */
-const AMOUNT_NAME = { line: 'opacity', hover: 'intensity' } as const
+/** What a part's amount is called in a theme file and in a draft. */
+const AMOUNT_NAME = 'opacity'
 /** How far each part's amount can go. */
 export const OVERLAY_MAX: Record<OverlayPartName, number> = { line: LINE_MAX, hover: 1 }
 /** The name a draft keeps one value of the overlay under. They are not CSS
  *  variables: the variables the app reads are worked out from them. */
-const overlayDraft = (part: OverlayPartName, key: OverlayKey): string => `--o-${part}-${key === 'amount' ? AMOUNT_NAME[part] : key}`
+const overlayDraft = (part: OverlayPartName, key: OverlayKey): string => `--o-${part}-${key === 'amount' ? AMOUNT_NAME : key}`
 
 /** A part of a theme's overlay as its file has it; what it leaves out is Slate's. */
 function fileOverlay(themeId: string, part: OverlayPartName): OverlayPart {
   const file = themeFile(themeId).overlay
   const pick: Partial<RampPick> = { ...SLATE.overlay?.[part], ...file?.[part] }
-  const amount = part === 'line' ? (file?.line?.opacity ?? SLATE.overlay?.line?.opacity) : (file?.hover?.intensity ?? SLATE.overlay?.hover?.intensity)
+  const amount = file?.[part]?.opacity ?? SLATE.overlay?.[part]?.opacity
   return { ramp: pick.ramp ?? 'surface', shade: pick.shade ?? '50', amount: amount ?? 0 }
 }
 
@@ -217,10 +217,10 @@ export function resetOverlay(themeId: string, part: OverlayPartName): void {
 }
 
 /** The names the overlay's values had in a draft until 2026-12-13, when
- *  the hover was an offset, the lines' color sat beside both, and the
- *  lines' number was an intensity. A draft that still has them keeps its
- *  values under the names of today. */
-const LEGACY_OVERLAY: Record<string, string> = { '--o-ramp': '--o-line-ramp', '--o-shade': '--o-line-shade', '--o-line': '--o-line-opacity', '--o-line-intensity': '--o-line-opacity', '--o-hover': '--o-hover-intensity' }
+ *  the hover was an offset, the lines' color sat beside both, and both
+ *  numbers were intensities. A draft that still has them keeps its values
+ *  under the names of today. */
+const LEGACY_OVERLAY: Record<string, string> = { '--o-ramp': '--o-line-ramp', '--o-shade': '--o-line-shade', '--o-line': '--o-line-opacity', '--o-line-intensity': '--o-line-opacity', '--o-hover': '--o-hover-opacity', '--o-hover-intensity': '--o-hover-opacity' }
 
 function withTodaysNames(draft: Draft): Draft {
   if (!Object.keys(LEGACY_OVERLAY).some(name => name in draft)) return draft
@@ -229,9 +229,9 @@ function withTodaysNames(draft: Draft): Draft {
     const today = LEGACY_OVERLAY[name]
     if (!today) { out[name] = value; continue }
     const n = Number(value) || 0
-    // The hover offset ran from -1 to 1; its size is the intensity. The
-    // lines' intensity stood for its square as an opacity.
-    out[today] = name === '--o-hover' ? String(Math.abs(n)) : today === '--o-line-opacity' ? String(Math.round(n * n * 100) / 100) : value
+    // An intensity stood for its square as an opacity. (The hover's was an
+    // offset from -1 to 1 before that; its size was the intensity.)
+    out[today] = today.endsWith('-opacity') ? String(Math.round(n * n * 100) / 100) : value
   }
   return out
 }
@@ -674,7 +674,7 @@ export function exportThemeFile(themeId: string): string {
   for (const part of OVERLAY_PARTS) {
     const overlay = overlayValue(themeId, part, draft)
     for (const key of OVERLAY_KEYS) {
-      if (overlay.changed[key]) out.overlay = { ...out.overlay, [part]: { ...out.overlay?.[part], [key === 'amount' ? AMOUNT_NAME[part] : key]: overlay[key] } }
+      if (overlay.changed[key]) out.overlay = { ...out.overlay, [part]: { ...out.overlay?.[part], [key === 'amount' ? AMOUNT_NAME : key]: overlay[key] } }
     }
   }
   for (const name of NAMED) {

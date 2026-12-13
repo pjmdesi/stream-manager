@@ -3,15 +3,9 @@
 // the tsconfigs, which is why the import carries its extension for Node.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { overlayOpacities, fillOpacities, opacityOf, OVERLAY_NAMES, FILL_STEP_NAMES, LINE_MAX, FILL_MAX } from './themeOverlay.ts'
+import { overlayOpacities, fillOpacities, OVERLAY_NAMES, FILL_STEP_NAMES, LINE_MAX, FILL_MAX } from './themeOverlay.ts'
 
-const SLATE = { line: 0.1, hover: 0.32 }
-
-test('a hover intensity stands for its square as an opacity', () => {
-  assert.equal(opacityOf(0), 0)
-  assert.equal(opacityOf(1), 1)
-  assert.ok(Math.abs(opacityOf(0.32) - 0.1024) < 1e-9)
-})
+const SLATE = { line: 0.1, hover: 0.1 }
 
 test('the overlay gives every name the app draws with', () => {
   const out = overlayOpacities(SLATE)
@@ -21,7 +15,7 @@ test('the overlay gives every name the app draws with', () => {
 
 test('a quiet border has half the standard one and an emphasized one twice as much', () => {
   // 5, 10 and 20 percent in the default theme, as they were set by hand.
-  assert.deepEqual(overlayOpacities(SLATE), { 'line-soft': 0.05, line: 0.1, 'line-strong': 0.2, hover: 0.102 })
+  assert.deepEqual(overlayOpacities(SLATE), { 'line-soft': 0.05, line: 0.1, 'line-strong': 0.2, hover: 0.1 })
   const black = overlayOpacities({ ...SLATE, line: 0.2 })
   assert.deepEqual([black['line-soft'], black.line, black['line-strong']], [0.1, 0.2, 0.4])
   assert.deepEqual(Object.values(overlayOpacities({ line: 0, hover: 0 })), [0, 0, 0, 0])
@@ -36,9 +30,9 @@ test('no step goes past full, and past 1 the quiet border keeps rising until it 
   assert.equal(LINE_MAX, 2)
 })
 
-test('the hover has the opacity of its own intensity, whatever the line has', () => {
-  assert.equal(overlayOpacities({ line: 0.9, hover: 0.4 }).hover, 0.16)
-  assert.equal(overlayOpacities({ line: 0.1, hover: 0.4 }).hover, 0.16)
+test('the hover has its own opacity, whatever the line has', () => {
+  assert.equal(overlayOpacities({ line: 0.9, hover: 0.4 }).hover, 0.4)
+  assert.equal(overlayOpacities({ line: 0.1, hover: 0.4 }).hover, 0.4)
   assert.equal(overlayOpacities({ ...SLATE, hover: 0 }).hover, 0)
   assert.equal(overlayOpacities({ ...SLATE, hover: 1 }).hover, 1)
 })
