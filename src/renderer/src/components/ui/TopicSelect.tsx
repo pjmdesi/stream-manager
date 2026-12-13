@@ -25,7 +25,7 @@ export function TopicSelect({ topics, value, onChange, className = '', ...rest }
       {...rest}
     >
       {topics.map(t => (
-        <option key={t} value={t} className="bg-field">{t}</option>
+        <option key={t} value={t} className="bg-field-solid">{t}</option>
       ))}
     </select>
   )

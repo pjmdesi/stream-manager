@@ -16,15 +16,18 @@
     },
     "card": {
       "ramp": "surface",
-      "shade": "800"
+      "shade": "800",
+      "alpha": 1
     },
     "field": {
       "ramp": "surface",
-      "shade": "900"
+      "shade": "900",
+      "alpha": 1
     },
     "well": {
       "ramp": "surface",
-      "shade": "900"
+      "shade": "900",
+      "alpha": 1
     },
     "tray": {
       "ramp": "surface",

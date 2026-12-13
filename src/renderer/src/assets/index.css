@@ -75,6 +75,13 @@
   .hover-layer-show {
     --hover-layer: 1;
   }
+  /* The field color as a solid, for the list of a dropdown. A theme may
+     make fields see-through, and the options of a native select cannot be:
+     they get the field at its opacity over the panel color, which is what
+     a floating list is drawn on. */
+  .bg-field-solid {
+    background-color: color-mix(in srgb, rgb(var(--c-field)) calc(var(--c-field-a) * 100%), rgb(var(--c-panel)));
+  }
 }
 
 /* The tones a hover layer can take: each color ramp's main shade. Two

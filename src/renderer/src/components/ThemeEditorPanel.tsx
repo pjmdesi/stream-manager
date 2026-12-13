@@ -2,10 +2,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import ReactDOM from 'react-dom'
 import { Palette, X, RotateCcw, Copy, Check, ChevronRight, LayoutGrid } from 'lucide-react'
 import { useStore } from '../hooks/useStore'
-import { useIsDevBuild } from '../hooks/useIsDevBuild'
 import { THEMES, resolveThemeId } from '../themes'
 import {
-  EDITOR_TOKENS, TOKEN_USES, RAMP_USES, OVERLAY_USES, OVERLAY_KEYS, type OverlayPartName, overlayValue, setOverlay, resetOverlay, type ThemeToken, type Draft, tokenTitle, tokenValue, rampShades, setToken, resetToken, resetDraft, useDraft, draftSize,
+  EDITOR_TOKENS, TOKEN_USES, RAMP_USES, OVERLAY_USES, OVERLAY_KEYS, OVERLAY_PARTS, type OverlayPartName, overlayValue, setOverlay, resetOverlay, type ThemeToken, type Draft, tokenTitle, tokenValue, rampShades, setToken, resetToken, resetDraft, useDraft, draftSize,
   exportThemeFile, setThemeEditorOpen, useThemeEditorOpen, shadeHex, PICK_RAMPS, namesDrawnFrom,
   SURFACE_NAMES, TEXT_NAMES, SURFACE_KEYS, SEE_THROUGH, surfaceValue, setSurface, resetSurface,
   BUTTON_USES, BUTTON_KEYS, buttonValue, setButton, resetButton, buttonKindsUsing,
@@ -18,7 +17,6 @@ import { cssGradientPreview } from '../lib/gradient'
 import { RAMP_POSITIONS } from '../../../shared/themeRamp'
 import { BUTTON_KINDS, BUTTON_SHADES, type ButtonKind } from '../../../shared/themeButtons'
 import { Tooltip } from './ui/Tooltip'
-import { TAG_COLORS } from '../constants/tagColors'
 
 // The theme editor (Dev Tools): a floating panel that changes the current
 // theme's colors while the app stays usable behind it. Every change lands in
@@ -57,13 +55,6 @@ function loadPos(): { x: number; y: number } {
 const clampPos = (p: { x: number; y: number }): { x: number; y: number } => ({
   x: Math.min(Math.max(8 - PANEL_W + 80, p.x), window.innerWidth - 80),
   y: Math.min(Math.max(44, p.y), window.innerHeight - 60),
-})
-
-/** The tag palette as the row shows it: each tag color with the family and
- *  shade its picker swatch is drawn in (`bg-tag-red-500` is red, 500). */
-const TAG_SWATCHES = TAG_COLORS.map(c => {
-  const use = /(?:^|\s)bg-tag-([a-z]+)-(\d{2,3})(?=$|\s)/.exec(c.swatch)
-  return { key: c.key, label: c.label, name: use?.[1], shade: use?.[2] }
 })
 
 const HIGHLIGHT = 'data-theme-highlight'
@@ -265,12 +256,14 @@ function TokenRow({ themeId, token, label, draft }: { themeId: string; token: Th
 
 /** The panel's small dropdown: the theme picker in its header and the
  *  choices of a button. */
-function PanelSelect({ value, onChange, options, label, className = '' }: {
+function PanelSelect({ value, onChange, options, label, dense, className = '' }: {
   value: string
   onChange: (value: string) => void
   options: { value: string; label: string }[]
   /** What the dropdown chooses, for screen readers. */
   label: string
+  /** The lower form, for the rows of the editor. */
+  dense?: boolean
   className?: string
 }) {
   return (
@@ -278,9 +271,9 @@ function PanelSelect({ value, onChange, options, label, className = '' }: {
       value={value}
       onChange={e => onChange(e.target.value)}
       aria-label={label}
-      className={`select-themed bg-field border border-line text-primary text-xs rounded-lg pl-2 pr-7 py-1 focus:outline-none focus:ring-1 focus:ring-accent-500/50 ${className}`}
+      className={`select-themed bg-field border border-line text-primary text-xs rounded-lg pl-2 pr-7 ${dense ? 'py-0.5' : 'py-1'} focus:outline-none focus:ring-1 focus:ring-accent-500/50 ${className}`}
     >
-      {options.map(o => <option key={o.value} value={o.value} className="bg-field">{o.label}</option>)}
+      {options.map(o => <option key={o.value} value={o.value} className="bg-field-solid">{o.label}</option>)}
     </select>
   )
 }
@@ -295,7 +288,9 @@ const RAMP_OPTIONS = PICK_RAMPS.map(family => ({ value: family, label: tokenTitl
  *  opacity) stays in its place, switched off, so the rows do not move.
  *  The name is one column and the controls the next: the dropdowns, under
  *  them the shades spread to the same left and right edge, then the
- *  slider. The reset sits beside the dropdowns. */
+ *  slider. The reset sits beside the dropdowns. The lines are low, and an
+ *  item has a little room above and below it for the divider between
+ *  items (PickList). */
 function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ramp, shade, onRamp, onShade, onReset, amount, controls }: {
   themeId: string
   draft: Draft
@@ -328,19 +323,19 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
   )
   const setAmount = (n: number): void => amount?.onChange(Math.round(n * 100) / 100)
   return (
-    <div className="flex gap-2">
-      <div className="flex items-center h-7 shrink-0">
+    <div className="flex gap-2 py-1">
+      <div className="flex items-center h-6 shrink-0">
         {uses
           ? <Tooltip content={uses} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{name}</Tooltip>
           : name}
       </div>
       <div className="flex-1 min-w-0 flex flex-col" {...controls}>
-        <div className="flex items-center gap-2 h-7">
+        <div className="flex items-center gap-2 h-6">
           {lead}
-          <PanelSelect value={ramp} onChange={onRamp} options={RAMP_OPTIONS} label={`${what}, color ramp`} className="flex-1 min-w-0" />
+          <PanelSelect dense value={ramp} onChange={onRamp} options={RAMP_OPTIONS} label={`${what}, color ramp`} className="flex-1 min-w-0" />
         </div>
         {/* The shades of the chosen ramp, lightest first; the one in use is ringed. */}
-        <div className="flex items-center justify-between h-6">
+        <div className="flex items-center justify-between h-5">
           {BUTTON_SHADES.map(s => {
             const hex = shadeHex(themeId, ramp, s, draft)
             const on = s === shade
@@ -361,7 +356,7 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
           })}
         </div>
         {amount && (
-          <div className={`flex items-center gap-2 h-7 ${amount.off ? 'opacity-40 pointer-events-none' : ''}`} aria-disabled={!!amount.off}>
+          <div className={`flex items-center gap-2 h-6 ${amount.off ? 'opacity-40 pointer-events-none' : ''}`} aria-disabled={!!amount.off}>
             <Tooltip content={amount.tooltip} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">
               <span className="w-[52px] shrink-0 text-[11px] text-secondary">{amount.label}</span>
             </Tooltip>
@@ -370,7 +365,7 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
           </div>
         )}
       </div>
-      <div className="flex items-center h-7 shrink-0">
+      <div className="flex items-center h-6 shrink-0">
         <Tooltip content={RESET_TIP} side="left">
           <button
             type="button"
@@ -385,6 +380,11 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
       </div>
     </div>
   )
+}
+
+/** The items of one tab, with a quiet line between them. */
+function PickList({ children }: { children: ReactNode }) {
+  return <div className="flex flex-col divide-y divide-line-soft">{children}</div>
 }
 
 /** One named color, a surface or a strength of text: the ramp its color
@@ -468,7 +468,7 @@ function ButtonRows({ themeId, kind, draft }: { themeId: string; kind: ButtonKin
       uses={BUTTON_USES[kind]}
       changed={BUTTON_KEYS.some(key => v.changed[key])}
       onName={over => highlightButtons(over ? kind : null)}
-      lead={<PanelSelect value={v.look} onChange={look => setButton(themeId, kind, 'look', look)} options={LOOK_OPTIONS} label={`${what}, style`} className="w-[74px] shrink-0" />}
+      lead={<PanelSelect dense value={v.look} onChange={look => setButton(themeId, kind, 'look', look)} options={LOOK_OPTIONS} label={`${what}, style`} className="w-[74px] shrink-0" />}
       ramp={v.ramp}
       shade={v.shade}
       onRamp={ramp => setButton(themeId, kind, 'ramp', ramp)}
@@ -600,21 +600,20 @@ function Section({ id, title, defaultOpen, divided, tooltip, aside, children }: 
   )
 }
 
-/** The tag palette at a glance: every tag color as a small round swatch,
- *  with its name and hex on hover. */
-function TagSwatches({ themeId, draft }: { themeId: string; draft: Draft }) {
-  return (
-    <span className="flex items-center gap-[2px]">
-      {TAG_SWATCHES.map(s => {
-        const hex = s.name && s.shade ? shadeHex(themeId, `tag-${s.name}`, s.shade, draft) : undefined
-        return (
-          <Tooltip key={s.key} side="top" content={<span>{s.label}{hex && <> <span className="font-mono">{hex}</span></>}</span>}>
-            <span className="block w-[11px] h-[11px] rounded-full border border-line-strong" style={{ backgroundColor: hex }} />
-          </Tooltip>
-        )
-      })}
-    </span>
-  )
+/** What draws with the ramps, one kind per tab. */
+const TABS = [
+  { id: 'surfaces', title: 'Surfaces', tooltip: undefined },
+  { id: 'overlays', title: 'Overlays', tooltip: 'What is drawn on top of the surfaces: Line is every border and divider, Hover is the tint under the pointer.' },
+  { id: 'text', title: 'Text', tooltip: undefined },
+  { id: 'buttons', title: 'Buttons', tooltip: 'How each kind of button looks: its style, Solid or Glass, its color as one shade of a ramp, and for Glass how much of that color its fill has.' },
+  { id: 'tags', title: 'Tag palette', tooltip: "The colors a tag can have. Each is one color: its lighter and darker shades follow it. They are kept apart from the rest of the theme, so changing another color never recolors your tags. The file classes in a stream's files (Recording, Clip, Short, Combined, the selected thumbnail) and the Short and Clip badges of videos use these colors too." },
+] as const
+type TabId = (typeof TABS)[number]['id']
+const TAB_KEY = 'sm.themeEditor.tab'
+
+function loadTab(): TabId {
+  try { const id = localStorage.getItem(TAB_KEY); if (TABS.some(tab => tab.id === id)) return id as TabId } catch { /* the first tab then */ }
+  return 'surfaces'
 }
 
 export function ThemeEditorPanel({ onOpenElements }: {
@@ -622,9 +621,6 @@ export function ThemeEditorPanel({ onOpenElements }: {
   onOpenElements: () => void
 }) {
   const open = useThemeEditorOpen()
-  // The color ramps are the raw values under the named colors. They are for
-  // development; a release build shows the named colors only.
-  const isDev = useIsDevBuild()
   const { config, updateConfig } = useStore()
   const themeId = resolveThemeId(config.theme)
   const draft = useDraft(themeId)
@@ -632,6 +628,11 @@ export function ThemeEditorPanel({ onOpenElements }: {
 
   const [pos, setPos] = useState(loadPos)
   const [copied, setCopied] = useState(false)
+  const [tab, setTab] = useState(loadTab)
+  const showTab = (id: TabId): void => {
+    setTab(id)
+    try { localStorage.setItem(TAB_KEY, id) } catch { /* the choice then lasts for this session only */ }
+  }
   // Reset asks once more before it throws a draft away.
   const [confirmReset, setConfirmReset] = useState(false)
   const drag = useRef<{ dx: number; dy: number } | null>(null)
@@ -647,6 +648,16 @@ export function ThemeEditorPanel({ onOpenElements }: {
   }, [open])
 
   if (!open) return null
+
+  // Which tabs hold a change of the draft, for the mark on the tab.
+  const pickChanged = (name: string): boolean => { const changed = surfaceValue(themeId, name, draft).changed; return SURFACE_KEYS.some(key => changed[key]) }
+  const tabChanged: Record<TabId, boolean> = {
+    surfaces: SURFACE_NAMES.some(pickChanged),
+    overlays: OVERLAY_PARTS.some(part => { const changed = overlayValue(themeId, part, draft).changed; return OVERLAY_KEYS.some(key => changed[key]) }),
+    text: TEXT_NAMES.some(pickChanged),
+    buttons: BUTTON_KINDS.some(kind => { const changed = buttonValue(themeId, kind, draft).changed; return BUTTON_KEYS.some(key => changed[key]) }),
+    tags: TAGS.some(token => tokenValue(themeId, token, draft).changed),
+  }
 
   const onHeaderDown = (e: React.PointerEvent<HTMLDivElement>): void => {
     if ((e.target as HTMLElement).closest('button, select')) return
@@ -705,57 +716,62 @@ export function ThemeEditorPanel({ onOpenElements }: {
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2 flex flex-col gap-3">
-        <Section id="surfaces" title="Surfaces" defaultOpen>
-          {SURFACE_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}
+        {/* The ramps first: they are the theme's colors, and what is most
+            likely to be changed. Everything under them picks from them. The
+            families most of the app is drawn in lead (the neutrals of the
+            surfaces, the text shades, the accent), then the color ramps,
+            which are named by what they are for. */}
+        <Section id="ramps" title="Color ramps" defaultOpen>
+          {FAMILIES.filter(f => BASE_FAMILIES.includes(f.name)).sort((a, b) => BASE_FAMILIES.indexOf(a.name) - BASE_FAMILIES.indexOf(b.name)).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
+          <div className="border-t border-line my-1.5" />
+          {FAMILIES.filter(f => !BASE_FAMILIES.includes(f.name)).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
         </Section>
-        {/* The lines and the hover tint, each a shade of a ramp and an
-            intensity (themeOverlay.ts). */}
-        <Section
-          id="overlay"
-          title="Overlays"
-          defaultOpen
-          tooltip="What is drawn on top of the surfaces: Line is every border and divider, Hover is the tint under the pointer."
-        >
-          <OverlayRows themeId={themeId} part="line" draft={draft} />
-          <OverlayRows themeId={themeId} part="hover" draft={draft} />
-        </Section>
-        <Section id="text" title="Text" defaultOpen>
-          {TEXT_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}
-        </Section>
-        {/* A kind of button takes one shade of a ramp as its color; the text,
-            the outline and the hover follow from that (themeButtons.ts). */}
-        <Section
-          id="buttons"
-          title="Buttons"
-          defaultOpen
-          tooltip="How each kind of button looks: its style, Solid or Glass, its color as one shade of a ramp, and for Glass how much of that color its fill has."
-        >
-          {BUTTON_KINDS.map(kind => <ButtonRows key={kind} themeId={themeId} kind={kind} draft={draft} />)}
-        </Section>
-        {isDev && (
-          <Section id="ramps" title="Color ramps" defaultOpen={false} divided>
-            {/* The families most of the app is drawn in first (the neutrals of
-                the surfaces, the accent, the text shades), then the color
-                ramps, which are named by what they are for. */}
-            {FAMILIES.filter(f => BASE_FAMILIES.includes(f.name)).sort((a, b) => BASE_FAMILIES.indexOf(a.name) - BASE_FAMILIES.indexOf(b.name)).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
-            <div className="border-t border-line my-1.5" />
-            {FAMILIES.filter(f => !BASE_FAMILIES.includes(f.name)).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
-          </Section>
-        )}
-        {/* The tag palette stands apart from the theme's other colors (its
-            own section of the theme file), hence the line above it and its
-            place at the end. A tag color is one color: its lighter and darker shades are
-            worked out from it, so a tag never gets a ramp of mixed colors. */}
-        <Section
-          id="tags"
-          title="Tag palette"
-          defaultOpen={false}
-          divided
-          tooltip="The colors a tag can have. Each is one color: its lighter and darker shades follow it. They are kept apart from the rest of the theme, so changing another color never recolors your tags. The file classes in a stream's files (Recording, Clip, Short, Combined, the selected thumbnail) and the Short and Clip badges of videos use these colors too."
-          aside={<TagSwatches themeId={themeId} draft={draft} />}
-        >
-          {TAGS.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
-        </Section>
+        {/* What draws with the ramps, one kind per tab, so the ramps stay in
+            reach above while a kind is being set. The tabs stay at the top
+            of the list while it scrolls. A tab with a change in the draft
+            carries the mark a changed row has. */}
+        <div className="flex flex-col border-t border-line">
+          <div role="tablist" aria-label="What draws with the ramps" className="sticky top-0 z-10 -mx-3 px-3 py-2 bg-panel">
+            <div className="flex bg-field border border-line rounded-lg overflow-hidden">
+              {TABS.map(({ id, title, tooltip }) => {
+                const button = (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === id}
+                    onClick={() => showTab(id)}
+                    className={`flex-auto px-1.5 py-1 text-[11px] whitespace-nowrap transition-colors ${tab === id ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'}`}
+                  >
+                    {title}
+                    {tabChanged[id] && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1 align-middle" />}
+                  </button>
+                )
+                return tooltip
+                  ? <Tooltip key={id} content={tooltip} side="top" maxWidth="max-w-[240px]" triggerClassName="flex flex-auto">{button}</Tooltip>
+                  : button
+              })}
+            </div>
+          </div>
+          {tab === 'surfaces' && <PickList>{SURFACE_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}</PickList>}
+          {/* The lines and the hover tint, each a shade of a ramp and an
+              intensity (themeOverlay.ts). */}
+          {tab === 'overlays' && (
+            <PickList>
+              <OverlayRows themeId={themeId} part="line" draft={draft} />
+              <OverlayRows themeId={themeId} part="hover" draft={draft} />
+            </PickList>
+          )}
+          {tab === 'text' && <PickList>{TEXT_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}</PickList>}
+          {/* A kind of button takes one shade of a ramp as its color; the text,
+              the outline and the hover follow from that (themeButtons.ts). */}
+          {tab === 'buttons' && <PickList>{BUTTON_KINDS.map(kind => <ButtonRows key={kind} themeId={themeId} kind={kind} draft={draft} />)}</PickList>}
+          {/* The tag palette stands apart from the theme's other colors (its
+              own section of the theme file). A tag color is one color: its
+              lighter and darker shades are worked out from it, so a tag
+              never gets a ramp of mixed colors. */}
+          {tab === 'tags' && <div className="flex flex-col">{TAGS.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}</div>}
+        </div>
       </div>
 
       <div className="flex items-center gap-2 px-3 py-2 border-t border-line">

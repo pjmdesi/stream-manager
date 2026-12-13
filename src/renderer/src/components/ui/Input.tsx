@@ -261,7 +261,7 @@ export const Select: React.FC<SelectProps> = ({
         {...props}
       >
         {options.map(opt => (
-          <option key={opt.value} value={opt.value} className="bg-field">
+          <option key={opt.value} value={opt.value} className="bg-field-solid">
             {opt.label}
           </option>
         ))}
