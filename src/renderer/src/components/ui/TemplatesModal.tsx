@@ -45,7 +45,7 @@ function TitleForm({ initial, onSave, onCancel }: {
     onSave({ id: initial.id ?? uuid(), name: name.trim(), template: template.trim() })
   }
   return (
-    <div className="flex flex-col gap-3 px-4 py-3 bg-white/[0.04] rounded-lg border border-accent-500/20">
+    <div className="flex flex-col gap-3 px-4 py-3 bg-fill-soft rounded-lg border border-accent-500/20">
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-gray-400">Template name</label>
         <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Gaming — Standard" autoFocus
@@ -85,7 +85,7 @@ function DescriptionForm({ initial, onSave, onCancel }: {
     onSave({ id: initial.id ?? uuid(), name: name.trim(), description })
   }
   return (
-    <div className="flex flex-col gap-3 px-4 py-3 bg-white/[0.04] rounded-lg border border-accent-500/20">
+    <div className="flex flex-col gap-3 px-4 py-3 bg-fill-soft rounded-lg border border-accent-500/20">
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-gray-400">Template name</label>
         <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Standard stream description" autoFocus
@@ -134,7 +134,7 @@ function TagForm({ initial, onSave, onCancel }: {
     onSave({ id: initial.id ?? uuid(), name: name.trim(), tags })
   }
   return (
-    <div className="flex flex-col gap-3 px-4 py-3 bg-white/[0.04] rounded-lg border border-accent-500/20">
+    <div className="flex flex-col gap-3 px-4 py-3 bg-fill-soft rounded-lg border border-accent-500/20">
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-gray-400">Template name</label>
         <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Elden Ring tags" autoFocus
@@ -179,7 +179,7 @@ function TwitchTagForm({ initial, onSave, onCancel }: {
     onSave({ id: initial.id ?? uuid(), name: name.trim(), tags: compat })
   }
   return (
-    <div className="flex flex-col gap-3 px-4 py-3 bg-white/[0.04] rounded-lg border border-accent-500/20">
+    <div className="flex flex-col gap-3 px-4 py-3 bg-fill-soft rounded-lg border border-accent-500/20">
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-gray-400">Template name</label>
         <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. EldenRing tags" autoFocus
@@ -263,7 +263,7 @@ function TemplateList<T extends { id: string; name: string }>({
             {renderForm(t, handleSave, () => setEditingId(null))}
           </div>
         ) : (
-          <div key={t.id} className="flex items-start justify-between gap-3 px-4 py-3 rounded-lg bg-white/[0.03] border border-line-soft">
+          <div key={t.id} className="flex items-start justify-between gap-3 px-4 py-3 rounded-lg bg-fill-soft border border-line-soft">
             <div className="min-w-0 flex-1 flex items-start gap-2">
               {onSetDefault && (
                 <Tooltip content={defaultId === t.id ? 'Default for new streams (click to clear)' : 'Set as default for new streams'} side="top">

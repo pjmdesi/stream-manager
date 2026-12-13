@@ -546,7 +546,7 @@ function TagListPanel({
                       <button
                         type="button"
                         onClick={() => startRename(item)}
-                        className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover-strong transition-colors"
+                        className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
                       >
                         <PencilLine size={14} />
                       </button>
@@ -558,7 +558,7 @@ function TagListPanel({
                         ref={el => { swatchBtnRefs.current[item] = el }}
                         type="button"
                         onClick={() => { setOpenColorPicker(prev => prev === item ? null : item); setOpenTexturePicker(null) }}
-                        className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover-strong transition-colors"
+                        className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
                       >
                         <SwatchBook size={14} />
                       </button>
@@ -570,7 +570,7 @@ function TagListPanel({
                         ref={el => { textureBtnRefs.current[item] = el }}
                         type="button"
                         onClick={() => { setOpenTexturePicker(prev => prev === item ? null : item); setOpenColorPicker(null) }}
-                        className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover-strong transition-colors"
+                        className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
                       >
                         <Layers size={14} />
                       </button>
@@ -591,7 +591,7 @@ function TagListPanel({
                           className={`p-1.5 rounded transition-colors ${
                             linkedTpl
                               ? 'text-info-400 hover:text-info-300 hover:bg-info-500/10'
-                              : 'text-gray-400 hover:text-gray-200 hover:bg-hover-strong'
+                              : 'text-gray-400 hover:text-gray-200 hover:bg-hover'
                           }`}
                         >
                           <Link2 size={14} />
@@ -627,7 +627,7 @@ function TagListPanel({
                     <button
                       type="button"
                       onClick={cancelRename}
-                      className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover-strong transition-colors"
+                      className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
                     >
                       <X size={14} />
                     </button>
@@ -651,7 +651,7 @@ function TagListPanel({
                   <button
                     type="button"
                     onClick={() => onSetDeleteTarget(null)}
-                    className="px-2 py-0.5 rounded bg-fill-soft text-gray-400 border border-line hover:bg-hover-strong transition-colors"
+                    className="px-2 py-0.5 rounded bg-fill-soft text-gray-400 border border-line hover:bg-fill-soft-hover transition-colors"
                   >
                     Cancel
                   </button>
@@ -729,7 +729,7 @@ function TagListPanel({
                     ref={newTagSwatchRef}
                     type="button"
                     onClick={() => { setNewTagColorOpen(p => !p); setNewTagTextureOpen(false) }}
-                    className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover-strong transition-colors"
+                    className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
                   >
                     <SwatchBook size={14} />
                   </button>
@@ -752,7 +752,7 @@ function TagListPanel({
                     ref={newTagTextureRef}
                     type="button"
                     onClick={() => { setNewTagTextureOpen(p => !p); setNewTagColorOpen(false) }}
-                    className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover-strong transition-colors"
+                    className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
                   >
                     <Layers size={14} />
                   </button>

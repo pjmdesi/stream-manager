@@ -30,7 +30,7 @@ const TONE: Record<RowActionTone, string> = {
   yellow: 'hover:text-caution-400 hover:bg-caution-500/10',
   blue: 'hover:text-info-400 hover:bg-info-500/10',
   accent: 'hover:text-accent-300 hover:bg-accent-500/10',
-  gray: 'hover:text-strong hover:bg-hover-strong',
+  gray: 'hover:text-strong hover:bg-hover',
   pink: 'hover:text-misc-400 hover:bg-misc-500/10',
   cyan: 'hover:text-cloud-400 hover:bg-cloud-500/10',
 }

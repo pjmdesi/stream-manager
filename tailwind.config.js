@@ -1,6 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 const plugin = require('tailwindcss/plugin')
 const { generateRamp, isRampHandles, tagRamp } = require('./src/shared/themeRamp.ts')
+const { overlayColors, OVERLAY_NAMES } = require('./src/shared/themeOverlay.ts')
 
 // Themed colors. Every color the app's classes use is written once, as a hex
 // value, in a theme file. Slate is the default theme: its values become CSS
@@ -65,6 +66,22 @@ const tagVariables = theme => {
   return vars
 }
 
+// The overlay: one color, an intensity for lines and one for fills, and a
+// hover offset (the theme file's `overlay`). Every line, faint fill and hover
+// tint is worked out from those (src/shared/themeOverlay.ts) and used as an
+// ordinary color class: border-line-soft, bg-fill, hover:bg-hover,
+// hover:bg-fill-hover. Another theme gives the values it changes; the rest
+// come from Slate.
+const overlayVariables = theme => {
+  const vars = {}
+  if (!theme.overlay) return vars
+  for (const [name, { color, alpha }] of Object.entries(overlayColors({ ...slate.overlay, ...theme.overlay }))) {
+    vars[`--c-${name}`] = channels(color, `${theme.id} overlay ${name}`)
+    vars[`--c-${name}-a`] = String(alpha)
+  }
+  return vars
+}
+
 const shadesOf = (theme, family, value) => {
   const base = slate.colors[family]
   if (!isRampHandles(base)) return value
@@ -90,7 +107,7 @@ const variablesOf = theme => {
     if (typeof value === 'string') { vars[`--c-${family}`] = channels(value, `${theme.id} ${family}`); continue }
     for (const [shade, hex] of Object.entries(shadesOf(theme, family, value))) vars[`--c-${family}-${shade}`] = channels(hex, `${theme.id} ${family}.${shade}`)
   }
-  return { ...vars, ...tagVariables(theme) }
+  return { ...vars, ...tagVariables(theme), ...overlayVariables(theme) }
 }
 
 const rootVariables = variablesOf(slate)
@@ -107,7 +124,7 @@ for (const [name, color] of Object.entries(slate.tags ?? {})) {
   themedColors[`tag-${name}`] = {}
   for (const shade of Object.keys(tagRamp(color))) themedColors[`tag-${name}`][shade] = `rgb(var(--c-tag-${name}-${shade}) / <alpha-value>)`
 }
-for (const name of Object.keys(slate.surfaces)) {
+for (const name of [...Object.keys(slate.surfaces), ...OVERLAY_NAMES]) {
   if (name in themedColors) throw new Error(`surface ${name} has the name of a color family`)
   themedColors[name] = `rgb(var(--c-${name}) / calc(var(--c-${name}-a) * <alpha-value>))`
 }

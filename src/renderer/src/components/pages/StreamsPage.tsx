@@ -5628,7 +5628,7 @@ const StreamListItem = memo(function StreamListItem({
           ? (isToday
               ? 'border-b border-info-900/30 bg-info-900/15 hover:bg-info-900/30'
               : 'border-b border-upcoming-900/30 bg-upcoming-900/15 hover:bg-upcoming-900/30')
-          : 'border-b border-line hover:bg-white/[0.03]'
+          : 'border-b border-line hover:bg-hover'
       } ${selected ? (
         // Right-edge indicator lives on the date cell below (search for
         // `selected-row-indicator`) so it stays visible when the sidebar
@@ -6385,7 +6385,7 @@ function SidebarMonthCalendar({
               // reflowed). Height stays constant since the calendar box is fixed.
               className={[
                 'relative w-full h-full flex items-center justify-center rounded transition-colors',
-                has ? 'cursor-pointer hover:bg-hover-strong' : 'cursor-default',
+                has ? 'cursor-pointer hover:bg-hover' : 'cursor-default',
                 c.isToday ? 'ring-1 ring-accent-500/50' : '',
               ].join(' ')}
             >
@@ -6434,7 +6434,7 @@ function SidebarMonthCalendar({
                     key={f.relativePath}
                     type="button"
                     onClick={() => onSelectStream(f)}
-                    className="text-left text-xs text-gray-100 hover:bg-hover-strong rounded px-2 py-1 truncate max-w-[260px] transition-colors"
+                    className="text-left text-xs text-gray-100 hover:bg-hover rounded px-2 py-1 truncate max-w-[260px] transition-colors"
                   >
                     {title}
                   </button>
@@ -10097,8 +10097,8 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
           tabbed
             ? `flex items-center gap-1 text-[10px] transition-colors focus:outline-none px-2 pt-0.5 pb-px rounded-t ${
                 tabActive
-                  ? 'bg-white/[0.18] text-gray-200 hover:bg-white/[0.22]'
-                  : 'bg-fill text-gray-400 hover:bg-white/15 hover:text-gray-200'
+                  ? 'bg-fill-strong text-gray-200 hover:bg-fill-strong-hover'
+                  : 'bg-fill text-gray-400 hover:bg-fill-hover hover:text-gray-200'
               }`
             : 'flex items-center gap-1 text-[10px] text-gray-400 hover:text-gray-200 transition-colors focus:outline-none'
         }

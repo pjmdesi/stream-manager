@@ -899,7 +899,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                     <button
                       onClick={() => removeGroup(g.id)}
                       disabled={isRunning}
-                      className="inline-flex shrink-0 items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-gray-400 transition-colors hover:text-strong hover:bg-hover-strong disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                      className="inline-flex shrink-0 items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-gray-400 transition-colors hover:text-strong hover:bg-hover disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
                     >
                       <ListX size={12} />
                       {g.completed ? 'Clear job' : 'Remove job'}
@@ -986,7 +986,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                         // Completed jobs keep their rows as a read-only
                         // record (links/tooltips still live); a file the
                         // run trashed is grayed with a struck name.
-                        className={`relative flex items-center gap-3 px-3 py-2 rounded-lg border border-line-soft bg-white/[0.03] hover:bg-white/[0.06] transition-all select-none ${
+                        className={`relative flex items-center gap-3 px-3 py-2 rounded-lg border border-line-soft bg-fill-soft hover:bg-fill-soft-hover transition-all select-none ${
                           isRunning ? 'opacity-50 pointer-events-none' : g.completed ? '' : 'cursor-grab active:cursor-grabbing'
                         } ${f.deleted ? 'opacity-50' : ''}`}
                       >

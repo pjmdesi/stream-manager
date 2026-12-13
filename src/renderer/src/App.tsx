@@ -89,7 +89,7 @@ class PageErrorBoundary extends Component<{ children: React.ReactNode }, { error
           <p className="text-xs text-gray-400 font-mono break-all max-w-lg">{this.state.error.message}</p>
           <button
             onClick={() => this.setState({ error: null })}
-            className="px-3 py-1.5 rounded text-xs bg-fill hover:bg-white/15 text-gray-300 transition-colors"
+            className="px-3 py-1.5 rounded text-xs bg-fill hover:bg-fill-hover text-gray-300 transition-colors"
           >
             Try again
           </button>
@@ -1240,20 +1240,20 @@ function AppInner() {
           <Tooltip content="Minimize to tray" side="bottom">
             <button
               onClick={() => window.api.windowMinimizeToTray()}
-              className="p-1.5 rounded hover:bg-hover-strong text-gray-400 hover:text-gray-300 transition-colors"
+              className="p-1.5 rounded hover:bg-hover text-gray-400 hover:text-gray-300 transition-colors"
             >
               <ArrowDownToDot size={14} />
             </button>
           </Tooltip>
           <button
             onClick={() => window.api.windowMinimize()}
-            className="p-1.5 rounded hover:bg-hover-strong text-gray-400 hover:text-gray-300 transition-colors"
+            className="p-1.5 rounded hover:bg-hover text-gray-400 hover:text-gray-300 transition-colors"
           >
             <Minus size={14} />
           </button>
           <button
             onClick={() => window.api.windowMaximize()}
-            className="p-1.5 rounded hover:bg-hover-strong text-gray-400 hover:text-gray-300 transition-colors"
+            className="p-1.5 rounded hover:bg-hover text-gray-400 hover:text-gray-300 transition-colors"
           >
             {isMaximized ? <Minimize2 size={14} /> : <Square size={14} />}
           </button>

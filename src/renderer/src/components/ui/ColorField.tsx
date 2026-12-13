@@ -535,7 +535,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
         <button
           type="button"
           onClick={() => { if (paletteOpen) setPaletteOpen(false); else openPopover() }}
-          className={`p-1 rounded shrink-0 transition-colors ${paletteOpen ? 'text-gray-200 bg-fill' : 'text-gray-400 hover:text-gray-200 hover:bg-hover-strong'}`}
+          className={`p-1 rounded shrink-0 transition-colors ${paletteOpen ? 'text-gray-200 bg-fill' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'}`}
         >
           <Palette size={12} />
         </button>

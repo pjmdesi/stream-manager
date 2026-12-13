@@ -33,7 +33,7 @@ export function parseSmThumbnailOrdinal(path: string): number | null {
   return m[1] ? parseInt(m[1], 10) : 1
 }
 
-const CARD = 'group/file relative flex gap-3 p-2 rounded-lg bg-white/[0.03] border border-line-soft hover:bg-hover transition-colors'
+const CARD = 'group/file relative flex gap-3 p-2 rounded-lg bg-fill-soft border border-line-soft hover:bg-fill-soft-hover transition-colors'
 const ACTION_ROW = 'mt-auto flex items-center justify-end gap-0.5 opacity-0 group-hover/file:opacity-100 transition-opacity'
 const TYPE_ICON = 'shrink-0 relative -top-0.5'
 const META_LINE = 'text-[11px] text-gray-400 mt-0.5 flex items-center gap-1 min-w-0'
@@ -83,7 +83,7 @@ const TRAY_CLS = 'flex w-full items-center justify-center gap-1 px-1.5 rounded-b
 // box recipe (py-1 + 1px border + text-[11px] line metrics via the ZWSP
 // child below) so the header row keeps the same height whether the filter
 // buttons render or not, expanded or collapsed — nothing below ever shifts.
-const COLLAPSE_BTN = 'inline-flex items-center px-1.5 py-1 rounded-md border border-transparent text-[11px] text-gray-400 hover:text-gray-200 hover:bg-hover-strong transition-colors'
+const COLLAPSE_BTN = 'inline-flex items-center px-1.5 py-1 rounded-md border border-transparent text-[11px] text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors'
 // Zero-width space: gives the icon-only button a real text line box, so its
 // content height matches the text-bearing FilterToggles exactly.
 const ZWSP = <span className="w-0 overflow-hidden select-none">&#8203;</span>

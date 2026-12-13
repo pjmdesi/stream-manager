@@ -39,7 +39,7 @@ When adding UI: reach for a primitive → if it doesn't fit, extend the primitiv
 - `white`, `black`, `transparent` and the brand tokens (`twitch-*`, `youtube-*`, `claude-*`) are not themed. White is for what must stay white in every theme: text on a colored button, and text and controls over a picture or a video.
 - Any other theme is a file in the same folder that lists only the colors it changes (`black.json` is Pure Black). Its values land under `:root[data-theme="<id>"]`, and the app sets `data-theme` on `<html>` from the `theme` setting. A new theme is a new file plus one line each in `src/renderer/src/themes/files.ts` and `tailwind.config.js`; a color Slate does not define stops the build.
 - Dev Tools has an Elements page (`components/pages/ElementsPage.tsx`): every reusable piece of the UI with sample content, built from the real shared components. A new shared component gets a specimen there. The same Dev Tools button opens it and the theme editor.
-- Dev Tools has a theme editor: a floating panel that changes the current theme's surfaces, lines, hover and fill tints, text colors and ramps live. Hovering a row outlines everything on screen that uses that color, on any page and in an open dialog or menu (it goes by class names, so a color set in the stylesheet or drawn on a canvas is not marked). The outline is drawn inside the element, where no parent can cut it off, and fades in and out so the element's own border shows part of the time. A hover tint only shows under the pointer, so while its row is hovered the tint is also painted on every element that would show it; a new color of that kind needs its name in `POINTER_TINTS` (`ThemeEditorPanel.tsx`) and a rule in `index.css`. Its sections open and close and keep their state. Changes are kept as a draft per theme (in the window's local storage) until they are reset, and "Copy theme file" gives the text to paste over the theme's file.
+- Dev Tools has a theme editor: a floating panel that changes the current theme's surfaces, the overlay (its color, the strength of lines and of fills, the hover offset), text colors, tag colors and ramps live. Hovering a row outlines everything on screen that uses that color, on any page and in an open dialog or menu (it goes by class names, so a color set in the stylesheet or drawn on a canvas is not marked). The outline is drawn inside the element, where no parent can cut it off, and fades in and out so the element's own border shows part of the time. A hover tint only shows under the pointer, so while its row is hovered the tint is also painted on every element that would show it; a new color of that kind needs its name in `POINTER_TINTS` (`ThemeEditorPanel.tsx`) and a rule in `index.css`. Its sections open and close and keep their state. Changes are kept as a draft per theme (in the window's local storage) until they are reset, and "Copy theme file" gives the text to paste over the theme's file.
 
 **Surfaces (APP-14, 2026-12-11).** Backgrounds are named by what the surface is for, so a theme can set each kind on its own (Pure Black makes pages and sidebars black and lifts inputs above them, the reverse of Slate). The names are the theme file's `surfaces`, used as ordinary color classes (`bg-field`, `bg-well/40`, `ring-offset-panel`).
 
@@ -52,20 +52,24 @@ When adding UI: reach for a primitive → if it doesn't fit, extend the primitiv
 | `field` | inputs, selects, text areas, and controls drawn like them (segmented tracks, bordered icon buttons) | `#0a0f1a` |
 | `well` | inset boxes: lists, previews, image placeholders, the widget strips in the nav | `#0a0f1a` |
 | `tray` | the container around a group of small buttons | black at 20% |
-| `line` | the standard border: inputs, dialogs, menus, buttons | white at 10% |
-| `line-soft` | quiet borders and dividers: cards, sections, rows, bars | white at 5% |
-| `line-strong` | emphasized borders: a control under the pointer, an active tab | white at 20% |
-| `hover` | the tint behind something under the pointer or in focus: rows, menu items, quiet buttons | white at 5% |
-| `hover-strong` | a stronger tint under the pointer: icon buttons in toolbars and the title bar | white at 10% |
-| `fill` | the faint fill of something at rest: an icon button that is on, a quiet button, scrollbar thumbs, slider tracks | white at 10% |
-| `fill-soft` | the faintest resting fill: note boxes, quiet chips, rows only just set apart | white at 5% |
 | `strong` | not a background: the strongest text on a normal surface (`text-strong`), such as dialog titles and a label under the pointer | `#ffffff` |
 | `texture-ink` | not a background: the ink of a tag texture drawn straight on a panel (the texture picker's swatches) | black at 50% |
 
 - A new background takes the surface name that says what it is. Pick by job, since several names share a color in Slate.
+**The overlay (APP-14, 2026-12-12).** Every border, divider, faint fill and hover tint comes from one place in the theme file, `overlay`: one color (white in a dark theme, black in a light one), an intensity from 0 to 1 for lines and one for fills, and a hover offset from -1 to 1. The steps the app draws with are worked out from those (`src/shared/themeOverlay.ts`) and used as ordinary color classes:
+
+| Name | What it is | Slate |
+|---|---|---|
+| `line-soft` · `line` · `line-strong` | quiet borders and dividers · the standard border · an emphasized one (a control under the pointer, an active tab) | white at 5 · 10 · 19% |
+| `fill-soft` · `fill` · `fill-strong` | the faintest resting fill (note boxes, file cards) · the usual one (a quiet button, a button that is on, slider tracks) · a stronger one (an applied state) | white at 5 · 10 · 19% |
+| `hover` | the tint under the pointer or in focus, on something with no fill of its own | white at 10% |
+| `fill-soft-hover` · `fill-hover` · `fill-strong-hover` | each fill with the hover tint on top of it | white at 15 · 19 · 28% |
+
+- An intensity is not an opacity: the opacity is its square (0.32 is about 10%), and the soft and strong steps follow the normal one on a fixed curve. A hover offset above 0 lightens, below 0 darkens.
+- There is one hover. Something with no fill takes `hover:bg-hover`; something that has a fill takes that fill's hover (`bg-fill hover:bg-fill-hover`), so it gets stronger under the pointer by the same tint. Never pair a fill with plain `hover:bg-hover` in one class list: at Slate's values they are the same strength and the hover would not show.
+- A thin divider drawn as a filled box (`w-px`, `h-px`) is a line and takes a line name (`bg-line`).
+- A white fill that is left in the code is one that must stay white: controls over a video or a picture.
 - Borders use the three line names (`border-line`, `border-line-soft`, `border-line-strong`, also with `divide-` and state prefixes). A white border at another strength is for outlines that must stay light, such as swatch tiles and handles over a picture.
-- Hover tints and resting fills use the four names above (`hover:bg-hover`, `bg-fill`), since a light theme needs them dark. Pick by state: a fill that appears under the pointer or on focus is a `hover` name, a fill that is there at rest is a `fill` name. A thin divider drawn as a filled box (`w-px`, `h-px`) is a line and takes a line name (`bg-line`).
-- Still written as white (2026-12-12), each to be decided: fills at strengths other than 5% and 10% (about 20, mostly a faint card at 3% that steps to 6% under the pointer, and buttons that step from 10% to 15%), and fills of 20% and more.
 - A surface may carry its own opacity in the theme file (`{ "color": "#000000", "alpha": 0.2 }`), which a class modifier multiplies (`bg-tray/50` is half of the theme's value).
 - About 40 backgrounds still use a `surface-*` shade directly: their Slate shade is not the one their kind of surface normally has (a popover in `surface-900`, an input in `surface-800`, placeholders in `surface-700`), so giving them the surface name would change Slate. They follow the theme's `surface` list until each is decided.
 

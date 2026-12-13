@@ -332,7 +332,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
                 <button
                   type="button"
                   onClick={e => { e.stopPropagation(); window.api.openUrl(`https://studio.youtube.com/video/${v.videoId}/edit`) }}
-                  className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover-strong transition-colors"
+                  className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
                 >
                   <ExternalLink size={13} />
                 </button>

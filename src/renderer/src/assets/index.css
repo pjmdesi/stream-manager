@@ -320,8 +320,14 @@ input[type='time']::-webkit-calendar-picker-indicator:hover {
 [data-theme-highlight='hover'] {
   background-color: rgb(var(--c-hover) / var(--c-hover-a)) !important;
 }
-[data-theme-highlight='hover-strong'] {
-  background-color: rgb(var(--c-hover-strong) / var(--c-hover-strong-a)) !important;
+[data-theme-highlight='fill-soft-hover'] {
+  background-color: rgb(var(--c-fill-soft-hover) / var(--c-fill-soft-hover-a)) !important;
+}
+[data-theme-highlight='fill-hover'] {
+  background-color: rgb(var(--c-fill-hover) / var(--c-fill-hover-a)) !important;
+}
+[data-theme-highlight='fill-strong-hover'] {
+  background-color: rgb(var(--c-fill-strong-hover) / var(--c-fill-strong-hover-a)) !important;
 }
 @keyframes theme-highlight-fade {
   /* 250 ms at full, 300 ms out, 250 ms at nothing, 300 ms in. */

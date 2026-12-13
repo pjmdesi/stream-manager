@@ -8,6 +8,7 @@
 // file (the editor's Copy button gives that file's text).
 import { useSyncExternalStore } from 'react'
 import { generateRamp, isRampHandles, tagRamp, type RampHandles } from '../../../shared/themeRamp'
+import { overlayColors, type Overlay } from '../../../shared/themeOverlay'
 import { SLATE, THEME_FILES, type SurfaceValue, type ThemeFile } from './files'
 
 export interface ThemeToken {
@@ -23,7 +24,7 @@ export interface ThemeToken {
   single?: boolean
   /** CSS variable that holds the opacity; surfaces only. */
   alphaVar?: string
-  /** 'surfaces', 'lines', 'tints', 'text', 'tags' (a color of the tag
+  /** 'surfaces', 'text', 'tags' (a color of the tag
    *  palette), or a color family's name. */
   group: string
   label: string
@@ -42,7 +43,7 @@ export const TOKENS: ThemeToken[] = (() => {
   for (const name of Object.keys(SLATE.surfaces ?? {})) {
     // The theme file keeps every named color in one list; the editor shows
     // them in groups by what they are.
-    const group = name.startsWith('line') ? 'lines' : /^(hover|fill)/.test(name) ? 'tints' : name === 'strong' ? 'text' : 'surfaces'
+    const group = name === 'strong' ? 'text' : 'surfaces'
     // A text color has no opacity part: the text shades do that job.
     out.push({ varName: `--c-${name}`, alphaVar: group === 'text' ? undefined : `--c-${name}-a`, group, label: name, path: ['surfaces', name] })
   }
@@ -79,15 +80,16 @@ export const TOKEN_USES: Record<string, string> = {
   field: 'Inputs and controls drawn like them, such as text fields, dropdowns, number fields and segmented controls.',
   well: 'Inset areas, such as file lists, previews, thumbnail placeholders and the Stream Relay strip in the navigation.',
   tray: 'The backing behind a group of small buttons, such as the arrows that step through streams.',
-  line: 'The standard border, such as around inputs, dialogs, menus and buttons, and the divider ticks between groups of buttons.',
-  'line-soft': 'Quiet borders and dividers, such as around cards and between sections, rows and bars.',
-  'line-strong': 'Emphasized borders, such as a control\'s border while the pointer is on it, or an active tab.',
-  hover: 'The tint behind something under the pointer, such as a row, a menu item or a quiet button.',
-  'hover-strong': 'A stronger tint under the pointer, such as on the icon buttons of toolbars and the title bar.',
-  fill: 'The faint fill of things at rest, such as an icon button that is switched on, a quiet button, a scrollbar\'s thumb and a slider\'s track.',
-  'fill-soft': 'The faintest fill, such as note boxes, quiet chips and rows that are only just set apart.',
   text: 'The default text color, used wherever text has no color of its own.',
   strong: 'The strongest text, such as dialog titles and a label under the pointer.',
+}
+
+/** What each control of the overlay does, shown as a tooltip on its row. */
+export const OVERLAY_USES: Record<OverlayKey, string> = {
+  color: 'The one color that draws every border, divider and faint fill. White suits a dark theme, black a light one.',
+  line: 'How strong borders and dividers are, from 0 (none) to 1 (solid). The quiet and the emphasized borders follow it.',
+  fill: 'How strong the faint fills are, such as a chip, a quiet button, a slider\'s track and a button that is switched on. The fainter and the stronger fills follow it.',
+  hover: 'What happens under the pointer: above 0 the spot gets lighter, below 0 darker, and further from 0 means more. It is drawn on top of whatever is there.',
 }
 
 /** What each color ramp is for, shown as a tooltip on its row. The ramps
@@ -137,6 +139,49 @@ function fileValue(file: ThemeFile, token: ThemeToken): TokenValue | undefined {
  *  from the default theme. */
 export function themeValue(themeId: string, token: ThemeToken): TokenValue {
   return fileValue(themeFile(themeId), token) ?? fileValue(SLATE, token) ?? { hex: '#000000', alpha: 1 }
+}
+
+// ── the overlay ─────────────────────────────────────────────────────────────
+
+export type OverlayKey = keyof Overlay
+export const OVERLAY_KEYS: OverlayKey[] = ['color', 'line', 'fill', 'hover']
+/** The names a draft keeps the overlay's values under. They are not CSS
+ *  variables: the variables the app reads are worked out from them. */
+const OVERLAY_DRAFT: Record<OverlayKey, string> = { color: '--o-color', line: '--o-line', fill: '--o-fill', hover: '--o-hover' }
+
+/** A theme's overlay as its file has it; what it leaves out is Slate's. */
+function fileOverlay(themeId: string): Overlay {
+  return { ...(SLATE.overlay as Overlay), ...themeFile(themeId).overlay }
+}
+
+/** The overlay right now, draft included, and which of its values the draft changed. */
+export function overlayValue(themeId: string, draft: Draft = getDraft(themeId)): Overlay & { changed: Record<OverlayKey, boolean> } {
+  const base = fileOverlay(themeId)
+  const raw = (key: OverlayKey): string | undefined => draft[OVERLAY_DRAFT[key]]
+  const num = (key: 'line' | 'fill' | 'hover'): number => { const n = Number(raw(key)); return raw(key) !== undefined && Number.isFinite(n) ? n : base[key] }
+  const color = raw('color')
+  return {
+    color: color && isHex(color) ? color : base.color,
+    line: num('line'),
+    fill: num('fill'),
+    hover: num('hover'),
+    changed: { color: raw('color') !== undefined, line: raw('line') !== undefined, fill: raw('fill') !== undefined, hover: raw('hover') !== undefined },
+  }
+}
+
+/** Changes one value of the overlay. A value equal to the theme file's
+ *  takes the change back out of the draft. */
+export function setOverlay(themeId: string, key: OverlayKey, value: string | number): void {
+  const base = fileOverlay(themeId)
+  changeDraft(themeId, draft => {
+    const same = key === 'color' ? String(value).toLowerCase() === base.color.toLowerCase() : Number(value) === base[key]
+    if (same) delete draft[OVERLAY_DRAFT[key]]
+    else draft[OVERLAY_DRAFT[key]] = String(value)
+  })
+}
+
+export function resetOverlay(themeId: string, key: OverlayKey): void {
+  changeDraft(themeId, draft => { delete draft[OVERLAY_DRAFT[key]] })
 }
 
 // ── hex and channels ────────────────────────────────────────────────────────
@@ -192,6 +237,14 @@ function withoutSettled(themeId: string, draft: Draft): Draft {
     drop(token.varName, raw => raw === toChannels(base.hex))
     drop(token.alphaVar, raw => Number(raw) === base.alpha)
   }
+  const overlay = fileOverlay(themeId)
+  for (const key of OVERLAY_KEYS) {
+    const raw = out[OVERLAY_DRAFT[key]]
+    if (raw === undefined) continue
+    if (key === 'color' ? raw.toLowerCase() !== overlay.color.toLowerCase() : Number(raw) !== overlay[key]) continue
+    if (out === draft) out = { ...draft }
+    delete out[OVERLAY_DRAFT[key]]
+  }
   if (out !== draft) {
     try {
       if (Object.keys(out).length) localStorage.setItem(STORAGE_PREFIX + themeId, JSON.stringify(out))
@@ -221,10 +274,20 @@ export function applyDraft(themeId: string): void {
   const draft = getDraft(themeId)
   const vars: Record<string, string> = {}
   const ramps = new Set<string>()
+  let overlayChanged = false
   for (const [name, value] of Object.entries(draft)) {
     const ramp = RAMP_OF.get(name)
     if (ramp) ramps.add(ramp)
+    else if (name.startsWith('--o-')) overlayChanged = true
     else vars[name] = value
+  }
+  // A changed overlay value changes every line, fill and hover step, which
+  // are the variables the app reads.
+  if (overlayChanged) {
+    for (const [name, { color, alpha }] of Object.entries(overlayColors(overlayValue(themeId, draft)))) {
+      vars[`--c-${name}`] = toChannels(color)
+      vars[`--c-${name}-a`] = String(alpha)
+    }
   }
   // A changed ramp color changes the ramp's shades, which are the variables
   // the app reads.
@@ -315,7 +378,8 @@ export function useDraft(themeId: string): Draft {
 
 /** How many tokens a theme's draft changes. */
 export function draftSize(themeId: string, draft: Draft = getDraft(themeId)): number {
-  return TOKENS.filter(t => tokenValue(themeId, t, draft).changed).length
+  const overlay = overlayValue(themeId, draft).changed
+  return TOKENS.filter(t => tokenValue(themeId, t, draft).changed).length + OVERLAY_KEYS.filter(k => overlay[k]).length
 }
 
 /** The theme's file with its draft written in, as the text to paste over
@@ -337,6 +401,10 @@ export function exportThemeFile(themeId: string): string {
       const family = colors[a]
       colors[a] = { ...(typeof family === 'object' ? family : {}), [b]: v.hex }
     }
+  }
+  const overlay = overlayValue(themeId, draft)
+  for (const key of OVERLAY_KEYS) {
+    if (overlay.changed[key]) out.overlay = { ...out.overlay, [key]: overlay[key] }
   }
   return JSON.stringify(out, null, 2) + '\n'
 }

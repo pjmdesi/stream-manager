@@ -708,7 +708,7 @@ function GroupRow({
               <button
                 onClick={e => { e.stopPropagation(); if (app.path) onLaunchApp(app) }}
                 disabled={!app.path}
-                className={`shrink-0 p-1 rounded hover:bg-hover-strong disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
+                className={`shrink-0 p-1 rounded hover:bg-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
                   appErrors[app.id] ? 'ring-1 ring-danger-500/60' : ''
                 }`}
               >
@@ -1054,7 +1054,7 @@ export function LauncherPage() {
                 <Tooltip content="Change icon" side="bottom">
                   <button
                     onClick={() => setIconPickerOpen(true)}
-                    className="shrink-0 w-9 h-9 flex items-center justify-center rounded-lg bg-fill-soft hover:bg-hover-strong text-gray-300 hover:text-gray-100 transition-colors"
+                    className="shrink-0 w-9 h-9 flex items-center justify-center rounded-lg bg-fill-soft hover:bg-fill-soft-hover text-gray-300 hover:text-gray-100 transition-colors"
                   >
                     <GroupIcon name={sidebarGroup.icon} size={18} />
                   </button>

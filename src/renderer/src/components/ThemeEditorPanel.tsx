@@ -5,12 +5,13 @@ import { useStore } from '../hooks/useStore'
 import { useIsDevBuild } from '../hooks/useIsDevBuild'
 import { THEMES, resolveThemeId } from '../themes'
 import {
-  EDITOR_TOKENS, TOKEN_USES, RAMP_USES, type ThemeToken, type Draft, tokenTitle, tokenValue, rampShades, setToken, resetToken, resetDraft, useDraft, draftSize,
+  EDITOR_TOKENS, TOKEN_USES, RAMP_USES, OVERLAY_USES, OVERLAY_KEYS, type OverlayKey, overlayValue, setOverlay, resetOverlay, type ThemeToken, type Draft, tokenTitle, tokenValue, rampShades, setToken, resetToken, resetDraft, useDraft, draftSize,
   exportThemeFile, setThemeEditorOpen, useThemeEditorOpen, shadeHex,
 } from '../themes/editor'
 import { Button } from './ui/Button'
 import { ColorAlphaField, joinColorAlpha, splitColorAlpha } from './ui/ColorField'
 import { GradientSpine } from './ui/GradientSpine'
+import { Slider } from './ui/Slider'
 import { cssGradientPreview } from '../lib/gradient'
 import { RAMP_POSITIONS } from '../../../shared/themeRamp'
 import { Tooltip } from './ui/Tooltip'
@@ -26,8 +27,6 @@ const POS_KEY = 'sm.themeEditor.pos'
 const PANEL_W = 340
 
 const SURFACES = EDITOR_TOKENS.filter(t => t.group === 'surfaces')
-const LINES = EDITOR_TOKENS.filter(t => t.group === 'lines')
-const TINTS = EDITOR_TOKENS.filter(t => t.group === 'tints')
 // The default text color first, then the stronger one.
 const TEXT = EDITOR_TOKENS.filter(t => t.group === 'text').sort((a, b) => Number(b.varName === '--c-base-text') - Number(a.varName === '--c-base-text'))
 // Ramps in the theme file's order, one group per family.
@@ -71,10 +70,7 @@ const HIGHLIGHT = 'data-theme-highlight'
  *  page and in an open dialog or menu. The editor's own panel is left out.
  *  A color set in the stylesheet (scrollbars, slider tracks) or drawn on a
  *  canvas has no class to find and is not marked.
- *
- *  A hover tint only shows under the pointer, and the pointer is here. So
- *  for those colors the mark carries the color's name, and index.css paints
- *  the tint on the element as if the pointer were on it. */
+ */
 function highlightUses(token: ThemeToken | null): void {
   for (const el of document.querySelectorAll(`[${HIGHLIGHT}]`)) el.removeAttribute(HIGHLIGHT)
   if (!token) return
@@ -88,7 +84,7 @@ function highlightUses(token: ThemeToken | null): void {
   for (const el of document.querySelectorAll(`[class*="-${hint}"]`)) {
     if (el.closest('[data-theme-editor]')) continue
     const cls = el.getAttribute('class')
-    if (cls && uses.test(cls)) el.setAttribute(HIGHLIGHT, shownInPlace(el, cls, hint) ? hint : '')
+    if (cls && uses.test(cls)) el.setAttribute(HIGHLIGHT, '')
   }
 }
 
@@ -107,24 +103,94 @@ function highlightUnnamed(on: boolean): void {
   }
 }
 
-/** The colors that only show under the pointer or in focus. index.css has a
- *  rule for each, which paints it on an element marked with its name. */
-const POINTER_TINTS = new Set(['hover', 'hover-strong'])
+/** The color names each control of the overlay stands behind. */
+const OVERLAY_CLASSES: Record<OverlayKey, string[]> = {
+  color: ['line-soft', 'line', 'line-strong', 'fill-soft', 'fill', 'fill-strong'],
+  line: ['line-soft', 'line', 'line-strong'],
+  fill: ['fill-soft', 'fill', 'fill-strong', 'fill-soft-hover', 'fill-hover', 'fill-strong-hover'],
+  hover: ['hover', 'fill-soft-hover', 'fill-hover', 'fill-strong-hover'],
+}
 
-/** Whether hovering the color's row should paint the color on `el`: the
- *  element takes it as a background in some state (`hover:bg-hover`,
- *  `group-hover/nav:bg-hover`, `focus:bg-hover`), and that state is one it
- *  can be in (`enabled:hover:` asks for a control that is not disabled,
- *  `disabled:hover:` for one that is). */
-function shownInPlace(el: Element, cls: string, name: string): boolean {
-  if (!POINTER_TINTS.has(name)) return false
-  const use = new RegExp(`(?:^|\\s)((?:[^\\s:]+:)+)!?bg-${name}(?=$|\\s)`).exec(cls)
-  if (!use) return false
+/** The names that only show under the pointer or in focus. index.css has a
+ *  rule for each, which paints it on an element marked with its name. */
+const POINTER_TINTS = ['hover', 'fill-soft-hover', 'fill-hover', 'fill-strong-hover']
+
+/** The pointer tint an element would show under the pointer, if any: it
+ *  takes one as a background in some state (`hover:bg-hover`,
+ *  `group-hover/nav:bg-hover`, `focus:bg-hover`, `hover:bg-fill-hover`), and
+ *  that state is one it can be in (`enabled:hover:` asks for a control that
+ *  is not disabled, `disabled:hover:` for one that is). */
+function pointerTint(el: Element, cls: string): string | null {
+  const use = new RegExp(`(?:^|\\s)((?:[^\\s:]+:)+)!?bg-(${POINTER_TINTS.join('|')})(?=$|\\s)`).exec(cls)
+  if (!use) return null
   const states = use[1].split(':')
   const disabled = el.matches(':disabled')
-  if (states.includes('enabled') && disabled) return false
-  if (states.includes('disabled') && !disabled) return false
-  return true
+  if (states.includes('enabled') && disabled) return null
+  if (states.includes('disabled') && !disabled) return null
+  return use[2]
+}
+
+/** Marks every element on screen that one control of the overlay reaches,
+ *  while its row is hovered. A hover tint only shows under the pointer, and
+ *  the pointer is here: so for the Hover row the mark carries the tint's
+ *  name, and index.css paints it on the element as if the pointer were on
+ *  it. */
+function highlightOverlay(key: OverlayKey | null): void {
+  for (const el of document.querySelectorAll(`[${HIGHLIGHT}]`)) el.removeAttribute(HIGHLIGHT)
+  if (!key) return
+  const names = OVERLAY_CLASSES[key]
+  const uses = new RegExp(`(^|[\\s:])!?(bg|text|border(-[trblxyse])?|ring|ring-offset|from|via|to|fill|stroke|divide|outline|shadow)-(${names.join('|')})(?=$|[\\s/])`)
+  for (const el of document.querySelectorAll('[class*="-line"], [class*="-fill"], [class*="-hover"]')) {
+    if (el.closest('[data-theme-editor]')) continue
+    const cls = el.getAttribute('class')
+    if (cls && uses.test(cls)) el.setAttribute(HIGHLIGHT, (key === 'hover' && pointerTint(el, cls)) || '')
+  }
+}
+
+/** One control of the overlay: its color, or a number set with a slider
+ *  (an intensity from 0 to 1 for lines and fills, an offset from -1 to 1
+ *  for the hover). */
+function OverlayRow({ themeId, id, draft }: { themeId: string; id: OverlayKey; draft: Draft }) {
+  const v = overlayValue(themeId, draft)
+  const title = tokenTitle(id)
+  const set = (n: number): void => setOverlay(themeId, id, Math.round(n * 100) / 100)
+  return (
+    <div className="flex items-center gap-2 h-7" onMouseEnter={() => highlightOverlay(id)} onMouseLeave={() => highlightOverlay(null)}>
+      <Tooltip content={OVERLAY_USES[id]} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">
+        <span className="w-[84px] shrink-0 truncate text-xs text-gray-200">
+          {title}
+          {v.changed[id] && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
+        </span>
+      </Tooltip>
+      {id === 'color' ? (
+        <div className="flex-1 min-w-0 flex">
+          <ColorAlphaField
+            value={v.color}
+            fallback={v.color}
+            showHex
+            showAlpha={false}
+            onChange={next => setOverlay(themeId, 'color', splitColorAlpha(next, v.color).rgb)}
+          />
+        </div>
+      ) : (
+        <div className="flex-1 min-w-0 flex items-center gap-2">
+          <Slider className="flex-1" value={v[id]} min={id === 'hover' ? -1 : 0} max={1} step={0.01} onChange={set} onDrag={set} />
+          <span className="w-10 shrink-0 text-right text-xs font-mono tabular-nums text-gray-300">{v[id].toFixed(2)}</span>
+        </div>
+      )}
+      <Tooltip content="Back to the theme's own value" side="left">
+        <button
+          type="button"
+          disabled={!v.changed[id]}
+          onClick={() => resetOverlay(themeId, id)}
+          aria-label={`Reset ${title}`}
+          className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-gray-400 disabled:hover:bg-transparent"
+        >
+          <RotateCcw size={11} />
+        </button>
+      </Tooltip>
+    </div>
+  )
 }
 
 /** One color of the theme: its name, the shared color field, and a reset.
@@ -408,11 +474,15 @@ export function ThemeEditorPanel({ onOpenElements }: {
         <Section id="surfaces" title="Surfaces" defaultOpen>
           {SURFACES.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
         </Section>
-        <Section id="lines" title="Lines" defaultOpen>
-          {LINES.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
-        </Section>
-        <Section id="tints" title="Hover and fill" defaultOpen>
-          {TINTS.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
+        {/* One color draws every line and faint fill; a strength for each
+            kind and one hover offset do the rest (themeOverlay.ts). */}
+        <Section
+          id="overlay"
+          title="Overlay"
+          defaultOpen
+          tooltip="One color draws every border, divider and faint fill. Line and Fill set how strong each kind is, and Hover says what happens under the pointer."
+        >
+          {OVERLAY_KEYS.map(k => <OverlayRow key={k} themeId={themeId} id={k} draft={draft} />)}
           {/* Temporary (2026-12-12): shows the fills that are still plain white. */}
           <div className="flex items-center gap-2 h-7" onMouseEnter={() => highlightUnnamed(true)} onMouseLeave={() => highlightUnnamed(false)}>
             <Tooltip

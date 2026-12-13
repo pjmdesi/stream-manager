@@ -172,7 +172,7 @@ export const FileDropZone: React.FC<FileDropZoneProps> = ({
         border-2 border-dashed rounded-xl cursor-pointer transition-all duration-200
         ${isDragging
           ? 'border-accent-500 bg-accent-600/10'
-          : 'border-line bg-white/2 hover:border-accent-500/50 hover:bg-accent-600/5'
+          : 'border-line hover:border-accent-500/50 hover:bg-accent-600/5'
         }
         ${className}
       `}

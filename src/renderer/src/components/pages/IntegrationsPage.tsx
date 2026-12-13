@@ -966,7 +966,7 @@ export function IntegrationsPage({ initialStatus }: {
                           className={`flex items-center justify-center px-3 py-1 rounded-lg text-xs font-medium border transition-colors ${
                             active
                               ? 'bg-accent-600/25 border-accent-500/40 text-accent-200'
-                              : 'bg-fill-soft border-line text-gray-400 hover:bg-hover-strong hover:text-gray-200'
+                              : 'bg-fill-soft border-line text-gray-400 hover:bg-fill-soft-hover hover:text-gray-200'
                           } disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-hover disabled:hover:text-gray-400`}
                         >
                           {label}

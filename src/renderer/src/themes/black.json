@@ -12,19 +12,10 @@
     "texture-ink": {
       "color": "#ffffff",
       "alpha": 0.2
-    },
-    "line": {
-      "color": "#ffffff",
-      "alpha": 0.2
-    },
-    "line-soft": {
-      "color": "#ffffff",
-      "alpha": 0.12
-    },
-    "line-strong": {
-      "color": "#ffffff",
-      "alpha": 0.3
     }
+  },
+  "overlay": {
+    "line": 0.45
   },
   "colors": {
     "surface": {

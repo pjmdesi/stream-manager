@@ -192,7 +192,7 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-4 px-4 py-4 bg-white/[0.04] rounded-lg border border-accent-500/20">
+    <div className="flex flex-col gap-4 px-4 py-4 bg-fill-soft rounded-lg border border-accent-500/20">
       {/* ── General ───────────────────────────────────────────────── */}
       <Section title="General">
         <div className="grid grid-cols-2 gap-3">

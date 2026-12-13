@@ -952,7 +952,7 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
                     className={`w-full text-left px-3 py-1.5 rounded-lg border transition-colors ${
                       checked
                         ? 'bg-accent-600/20 border-accent-600/40'
-                        : 'bg-white/[0.03] border-line-soft hover:bg-white/[0.06]'
+                        : 'bg-fill-soft border-line-soft hover:bg-fill-soft-hover'
                     }`}
                   >
                     <div className="flex items-center gap-2">
@@ -5387,7 +5387,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                     className={`w-5 h-4 rounded text-[9px] font-semibold transition-colors ${
                                       track.muted
                                         ? 'bg-danger-600/40 text-danger-100 border border-danger-500/60'
-                                        : 'bg-fill-soft text-gray-400 border border-line hover:bg-hover-strong hover:text-gray-200'
+                                        : 'bg-fill-soft text-gray-400 border border-line hover:bg-fill-soft-hover hover:text-gray-200'
                                     }`}
                                   >
                                     M
@@ -5399,7 +5399,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                     className={`w-5 h-4 rounded text-[9px] font-semibold transition-colors ${
                                       track.solo
                                         ? 'bg-caution-500/35 text-caution-100 border border-caution-400/60'
-                                        : 'bg-fill-soft text-gray-400 border border-line hover:bg-hover-strong hover:text-gray-200'
+                                        : 'bg-fill-soft text-gray-400 border border-line hover:bg-fill-soft-hover hover:text-gray-200'
                                     }`}
                                   >
                                     S
@@ -5501,7 +5501,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                     onClick={() => toggleTrackCollapsed(track.index)}
                                     className={`w-5 h-4 flex items-center justify-center rounded transition-colors ${
                                       collapsed
-                                        ? 'text-gray-400 hover:text-gray-200 hover:bg-hover-strong'
+                                        ? 'text-gray-400 hover:text-gray-200 hover:bg-hover'
                                         : 'text-accent-400 hover:text-accent-300 hover:bg-accent-600/15'
                                     }`}
                                   >
@@ -6452,7 +6452,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                     data-kbd-flash="marker-add"
                     onClick={addMarkerAtPlayhead}
                     disabled={!duration}
-                    className="px-1 py-1.5 rounded shrink-0 text-gray-400 hover:text-gray-100 hover:bg-hover-strong transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                    className="px-1 py-1.5 rounded shrink-0 text-gray-400 hover:text-gray-100 hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
                   >
                     <Bookmark size={14} />
                   </button>
@@ -6517,8 +6517,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         onClick={() => applyPlaybackRate(s)}
                         className={`px-1.5 py-1 rounded text-xs tabular-nums transition-colors ${
                           sel ? 'text-accent-300 bg-fill'
-                          : s === 8 ? 'text-caution-300/90 hover:text-caution-200 hover:bg-hover-strong'
-                          : 'text-gray-400 hover:text-gray-100 hover:bg-hover-strong'
+                          : s === 8 ? 'text-caution-300/90 hover:text-caution-200 hover:bg-hover'
+                          : 'text-gray-400 hover:text-gray-100 hover:bg-hover'
                         }`}
                       >
                         {speedLabel(s)}
@@ -6537,7 +6537,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       <div className={`flex items-center transition-opacity ${fadeCls}`} style={{ gap: `${controlsGap}px` }}>
                       {/* Skip to start */}
                       <Tooltip content="Skip to start" shortcut="Home">
-                        <button data-kbd-flash="skip-start" onClick={() => seekRef.current(0)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover-strong transition-colors">
+                        <button data-kbd-flash="skip-start" onClick={() => seekRef.current(0)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover transition-colors">
                           <ChevronsLeft size={15} />
                         </button>
                       </Tooltip>
@@ -6551,7 +6551,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                             data-kbd-flash="marker-prev"
                             onClick={() => jumpToMarker('prev')}
                             disabled={!hasPrevMarker}
-                            className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover-strong transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                            className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
                           >
                             <SkipBack size={14} />
                           </button>
@@ -6561,7 +6561,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       {/* Skip back: -5m, -1m, -10s, -5s, -1s */}
                       {[-300, -60, -10, -5, -1].map(s => (
                         <Tooltip key={s} content={skipTip(s)} shortcut={skipShortcut(s)} triggerClassName={skipVis(s)}>
-                          <button data-kbd-flash={`skip${s}`} onClick={() => skip(s)} className="px-1 py-1 rounded text-xs text-gray-400 hover:text-gray-100 hover:bg-hover-strong transition-colors tabular-nums">
+                          <button data-kbd-flash={`skip${s}`} onClick={() => skip(s)} className="px-1 py-1 rounded text-xs text-gray-400 hover:text-gray-100 hover:bg-hover transition-colors tabular-nums">
                             {skipLabel(s)}
                           </button>
                         </Tooltip>
@@ -6569,7 +6569,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
 
                       {/* Prev frame */}
                       <Tooltip content="Previous frame" shortcut="←">
-                        <button data-kbd-flash="frame-prev" onClick={() => stepFrame(-1)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover-strong transition-colors">
+                        <button data-kbd-flash="frame-prev" onClick={() => stepFrame(-1)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover transition-colors">
                           <ChevronLeft size={16} />
                         </button>
                       </Tooltip>
@@ -6616,7 +6616,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       <div className={`flex items-center transition-opacity ${fadeCls}`} style={{ gap: `${controlsGap}px` }}>
                       {/* Next frame */}
                       <Tooltip content="Next frame" shortcut="→">
-                        <button data-kbd-flash="frame-next" onClick={() => stepFrame(1)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover-strong transition-colors">
+                        <button data-kbd-flash="frame-next" onClick={() => stepFrame(1)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover transition-colors">
                           <ChevronRight size={16} />
                         </button>
                       </Tooltip>
@@ -6624,7 +6624,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       {/* Skip forward: +1s, +5s, +10s, +1m, +5m */}
                       {[1, 5, 10, 60, 300].map(s => (
                         <Tooltip key={s} content={skipTip(s)} shortcut={skipShortcut(s)} triggerClassName={skipVis(s)}>
-                          <button data-kbd-flash={`skip${s}`} onClick={() => skip(s)} className="px-1 py-1 rounded text-xs text-gray-400 hover:text-gray-100 hover:bg-hover-strong transition-colors tabular-nums">
+                          <button data-kbd-flash={`skip${s}`} onClick={() => skip(s)} className="px-1 py-1 rounded text-xs text-gray-400 hover:text-gray-100 hover:bg-hover transition-colors tabular-nums">
                             {skipLabel(s)}
                           </button>
                         </Tooltip>
@@ -6637,7 +6637,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                             data-kbd-flash="marker-next"
                             onClick={() => jumpToMarker('next')}
                             disabled={!hasNextMarker}
-                            className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover-strong transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                            className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
                           >
                             <SkipForward size={14} />
                           </button>
@@ -6646,7 +6646,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
 
                       {/* Skip to end */}
                       <Tooltip content="Skip to end" shortcut="End">
-                        <button data-kbd-flash="skip-end" onClick={() => seekRef.current(duration)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover-strong transition-colors">
+                        <button data-kbd-flash="skip-end" onClick={() => seekRef.current(duration)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover transition-colors">
                           <ChevronsRight size={15} />
                         </button>
                       </Tooltip>
@@ -6713,7 +6713,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                     <Tooltip content="Open a video file (Ctrl+O)" side="left">
                       <button
                         onClick={handleBrowse}
-                        className={`${topBtnBase} text-gray-300 hover:bg-hover-strong ${panelCollapsed ? '' : 'border border-line'}`}
+                        className={`${topBtnBase} text-gray-300 hover:bg-hover ${panelCollapsed ? '' : 'border border-line'}`}
                       >
                         <FolderOpen size={14} className="shrink-0" />
                         {!panelCollapsed && <span className="truncate">Open Video File</span>}
@@ -6994,7 +6994,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                 ref={sessionVideosTriggerRef}
                                 onMouseEnter={openSessionVideosPopup}
                                 onMouseLeave={scheduleCloseSessionVideosPopup}
-                                className={`flex items-center justify-center h-8 w-8 rounded transition-colors ${sessionVideosPopupOpen ? 'bg-fill text-gray-200' : 'text-gray-400 hover:bg-hover-strong hover:text-gray-200'}`}
+                                className={`flex items-center justify-center h-8 w-8 rounded transition-colors ${sessionVideosPopupOpen ? 'bg-fill text-gray-200' : 'text-gray-400 hover:bg-hover hover:text-gray-200'}`}
                                 aria-label="Session Videos"
                               >
                                 <Film size={14} />

@@ -417,7 +417,7 @@ export function OutOfSyncPanel({
                 <span>Couldn’t reach YouTube{netProblem === 'yt' ? ' (it looks like a YouTube problem, not your connection)' : ''}. The sync state is unknown.</span>
               </p>
               <button onClick={onRefresh} disabled={loading}
-                className="flex items-center gap-1 text-[10px] px-2 py-1 rounded bg-fill-soft hover:bg-hover-strong text-gray-200 hover:text-strong transition-colors disabled:opacity-50">
+                className="flex items-center gap-1 text-[10px] px-2 py-1 rounded bg-fill-soft hover:bg-fill-soft-hover text-gray-200 hover:text-strong transition-colors disabled:opacity-50">
                 {loading ? <Loader2 size={11} className="animate-spin" /> : <RefreshCw size={11} />} Retry
               </button>
             </div>
@@ -543,7 +543,7 @@ export function OutOfSyncPanel({
 function ActionBtn({ icon, label, onClick, accent }: { icon: React.ReactNode; label: string; onClick: () => void; accent?: string }) {
   return (
     <button onClick={onClick}
-      className={`flex items-center gap-1 text-[10px] px-2 py-1 rounded hover:bg-hover-strong transition-colors ${accent ?? 'text-gray-200'} hover:text-strong`}>
+      className={`flex items-center gap-1 text-[10px] px-2 py-1 rounded hover:bg-hover transition-colors ${accent ?? 'text-gray-200'} hover:text-strong`}>
       {icon}{label}
     </button>
   )
@@ -563,7 +563,7 @@ function Group({
       <div className="flex items-center justify-between gap-2 px-1.5">
         <span className={`text-[10px] font-medium ${accent}`}>{title} · {count}</span>
         {action && (
-          <button onClick={action.onClick} className="flex items-center gap-1 text-[10px] text-gray-300 hover:text-strong px-1.5 py-0.5 rounded hover:bg-hover-strong transition-colors">
+          <button onClick={action.onClick} className="flex items-center gap-1 text-[10px] text-gray-300 hover:text-strong px-1.5 py-0.5 rounded hover:bg-hover transition-colors">
             {action.icon}{action.label}
           </button>
         )}

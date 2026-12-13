@@ -266,7 +266,7 @@ export function DatePicker({
                     onClick={() => pick(c.iso)}
                     className={[
                       'relative h-7 w-full flex items-center justify-center rounded transition-colors',
-                      belowMin ? 'cursor-not-allowed opacity-30' : 'hover:bg-hover-strong cursor-pointer',
+                      belowMin ? 'cursor-not-allowed opacity-30' : 'hover:bg-hover cursor-pointer',
                       isSelected ? 'bg-accent-600/30 ring-1 ring-accent-500/50' : isToday ? 'ring-1 ring-accent-500/40' : '',
                     ].join(' ')}
                   >
