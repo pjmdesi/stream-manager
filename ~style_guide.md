@@ -43,23 +43,23 @@ When adding UI: reach for a primitive → if it doesn't fit, extend the primitiv
 
 **Surfaces (APP-14, 2026-12-11).** Backgrounds are named by what the surface is for, so a theme can set each kind on its own (Pure Black makes pages and sidebars black and lifts inputs above them, the reverse of Slate). The names are the theme file's `surfaces`, used as ordinary color classes (`bg-field`, `bg-well/40`, `ring-offset-panel`).
 
-**A surface takes its color from a ramp (2026-12-13).** In the theme file a surface is one shade of a ramp (`{ "ramp": "surface", "shade": "900" }`), with an opacity of its own where it is see-through, and its variable points at the ramp's (`--c-page: var(--c-surface-900)`). So no surface has a color picked by hand: the three colors of the Surfaces ramp move every surface together, and the editor sets a surface the way it sets a button, as a ramp and then a shade. The overlay names its color the same way (Surfaces 50 in Slate). The strongest text and the texture ink are still colors of their own.
+**A surface takes its color from a ramp (2026-12-13).** In the theme file a surface is one shade of a ramp (`{ "ramp": "surface", "shade": "900" }`), with an opacity of its own where it is see-through, and its variable points at the ramp's (`--c-page: var(--c-surface-900)`). So no surface has a color picked by hand: the three colors of the Surface ramp move every surface together, and the editor sets a surface the way it sets a button, as a ramp and then a shade. The overlay names its color the same way (Surface 50 in Slate); in the editor that pick sits on the Line row, with the lines' intensity under it. The strongest text and the texture ink are still colors of their own.
 
 | Surface | What it is | Slate value |
 |---|---|---|
-| `page` | the main background of a page | Surfaces 900, `#0a0f1a` |
-| `sidebar` | the nav, title bars, side panels, toolbars, sticky headers on them | Surfaces 800, `#121825` |
-| `panel` | modals, menus, popovers | Surfaces 700, `#1c2434` |
-| `card` | boxes that sit on a page: cards, rows, raised tracks | Surfaces 800 |
-| `field` | inputs, selects, text areas, and controls drawn like them (segmented tracks, bordered icon buttons) | Surfaces 900 |
-| `well` | inset boxes: lists, previews, image placeholders, the widget strips in the nav | Surfaces 900 |
-| `tray` | the container around a group of small buttons | Surfaces 950 at 20% |
-| `fill` | a see-through fill on top of another surface: a chip, a quiet button, a button that is on, slider tracks. `fill-soft` (note boxes, file items) and `fill-strong` (an applied state) follow its opacity | Surfaces 50 at 10% (soft 5%, strong 19%) |
+| `page` | the main background of a page | Surface 900, `#0a0f1a` |
+| `sidebar` | the nav, title bars, side panels, toolbars, sticky headers on them | Surface 800, `#121825` |
+| `panel` | modals, menus, popovers | Surface 700, `#1c2434` |
+| `card` | boxes that sit on a page: cards, rows, raised tracks | Surface 800 |
+| `field` | inputs, selects, text areas, and controls drawn like them (segmented tracks, bordered icon buttons) | Surface 900 |
+| `well` | inset boxes: lists, previews, image placeholders, the widget strips in the nav | Surface 900 |
+| `tray` | the container around a group of small buttons | Surface 950 at 20% |
+| `fill` | a see-through fill on top of another surface: a chip, a quiet button, a button that is on, slider tracks. `fill-soft` (note boxes, file items) and `fill-strong` (an applied state) follow its opacity | Surface 50 at 10% (soft 5%, strong 19%) |
 | `strong` | not a background: the strongest text on a normal surface (`text-strong`), such as dialog titles and a label under the pointer | `#ffffff` |
 | `texture-ink` | not a background: the ink of a tag texture drawn straight on a panel (the texture picker's swatches) | black at 50% |
 
 - A new background takes the surface name that says what it is. Pick by job, since several names share a color in Slate.
-**The overlay (APP-14, 2026-12-12).** Every border and divider and the hover tint come from one place in the theme file, `overlay`: one color, named as a shade of a ramp (a light shade in a dark theme, a dark one in a light theme; Surfaces 50 in Slate), an intensity from 0 to 1 for lines, and a hover offset from -1 to 1. The steps the app draws with are worked out from those (`src/shared/themeOverlay.ts`):
+**The overlay (APP-14, 2026-12-12).** Every border and divider and the hover tint come from one place in the theme file, `overlay`: one color, named as a shade of a ramp (a light shade in a dark theme, a dark one in a light theme; Surface 50 in Slate), an intensity from 0 to 1 for lines, and a hover offset from -1 to 1. The steps the app draws with are worked out from those (`src/shared/themeOverlay.ts`):
 
 | Name | What it is | Slate |
 |---|---|---|

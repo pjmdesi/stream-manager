@@ -72,7 +72,7 @@ export const tokenTitle = (label: string): string =>
   TITLES[label] ?? label.split('-').map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ')
 
 /** Names that read better than the token's own. */
-const TITLES: Record<string, string> = { strong: 'Strong Text', info: 'Tools/Info', surface: 'Surfaces' }
+const TITLES: Record<string, string> = { strong: 'Strong Text', info: 'Tools/Info' }
 
 /** Where a named color is used, for the editor's tooltips. Examples, not a
  *  full list. Keyed by the token's label. */
@@ -90,9 +90,9 @@ export const TOKEN_USES: Record<string, string> = {
 }
 
 /** What each control of the overlay does, shown as a tooltip on its row. */
-export const OVERLAY_USES: Record<'color' | 'line' | 'hover', string> = {
-  color: 'The one color that draws every border and divider. A light shade suits a dark theme, a dark shade a light one.',
-  line: 'How strong borders and dividers are, from 0 (none) to 1 (solid). The quiet and the emphasized borders follow it.',
+export const OVERLAY_USES: Record<'line' | 'intensity' | 'hover', string> = {
+  line: 'The color of every border and divider. A light shade suits a dark theme, a dark shade a light one.',
+  intensity: 'How strong borders and dividers are, from 0 (none) to 1 (solid). The quiet and the emphasized borders follow it.',
   hover: 'What happens under the pointer: above 0 the spot gets lighter, below 0 darker, and further from 0 means more. It is drawn on top of whatever is there. Where the hover says what a thing does, such as Delete, the tint takes that color at the same strength. A button takes only the strength from here: a Solid one gets lighter or darker by its own color, and a Glass one gets more of its color.',
 }
 
