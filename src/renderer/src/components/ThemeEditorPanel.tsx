@@ -32,13 +32,15 @@ const PANEL_W = 340
 // Ramps in the theme file's order, one group per family.
 const FAMILIES: { name: string; tokens: ThemeToken[] }[] = []
 for (const t of EDITOR_TOKENS) {
-  if (t.group === 'surfaces' || t.group === 'lines' || t.group === 'tints' || t.group === 'text' || t.group === 'tags') continue
+  // A token's group is its family's name, apart from the two kinds that
+  // are not ramps: a surface with a color of its own, and a tag color.
+  if (t.group === 'surfaces' || t.group === 'tags') continue
   const last = FAMILIES[FAMILIES.length - 1]
   if (last && last.name === t.group) last.tokens.push(t)
   else FAMILIES.push({ name: t.group, tokens: [t] })
 }
 // The families the first part of the Color ramps section lists, in its order.
-const BASE_FAMILIES = ['surface', 'accent', 'text']
+const BASE_FAMILIES = ['surface', 'text', 'accent']
 // The tag palette: one color per tag color, in a section of its own.
 const TAGS = EDITOR_TOKENS.filter(t => t.group === 'tags')
 const OPEN_KEY = 'sm.themeEditor.open'
