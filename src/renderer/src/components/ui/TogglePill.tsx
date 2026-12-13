@@ -27,7 +27,7 @@ export function TogglePill({ checked, onChange, tooltip, label, segment }: {
 }) {
   const stateCls = checked
     ? 'bg-accent-800 hover-layer text-white'
-    : `text-muted hover-layer hover:text-label${segment ? '' : ' bg-field/70'}`
+    : `text-muted hover-layer hover:text-label${segment ? '' : ' bg-field-soft'}`
   return (
     <Tooltip content={tooltip} side="top" triggerClassName={segment ? 'self-stretch flex' : undefined}>
       <button

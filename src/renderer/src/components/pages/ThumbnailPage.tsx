@@ -3362,7 +3362,7 @@ function PanelCard({ id, title, control, summary, mutedReason, headerTooltip, op
   // A filled slab: the border-only variant was tried during the THU-33
   // review and the fill kept.
   return (
-    <section data-card={id} className={`rounded-lg border border-line bg-well/40 ${mutedReason ? 'opacity-60' : ''}`}>
+    <section data-card={id} className={`rounded-lg border border-line bg-well-faint ${mutedReason ? 'opacity-60' : ''}`}>
       <div className="flex items-center gap-1 pl-1.5 pr-2 h-7">
         <button
           type="button"

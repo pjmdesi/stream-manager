@@ -251,7 +251,7 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
                     options={encodersForCodec(form.video.codec).map(e => ({ value: e, label: ENCODER_LABELS[e] }))}
                   />
                 ) : (
-                  <div className="w-full bg-field/50 border border-line text-secondary text-sm rounded-lg px-3 py-2 italic">
+                  <div className="w-full bg-field-soft border border-line text-secondary text-sm rounded-lg px-3 py-2 italic">
                     Detecting available encoders…
                   </div>
                 )}
@@ -382,7 +382,7 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
               className={`w-full font-mono text-xs rounded-lg px-3 py-2 border focus:outline-none focus:ring-2 focus:ring-accent-500/50 ${
                 advancedMode
                   ? 'bg-field border-line text-primary'
-                  : 'bg-field/50 border-line-soft text-secondary cursor-default'
+                  : 'bg-field-soft border-line-soft text-secondary cursor-default'
               }`}
             />
             <label className="flex items-center gap-2 text-xs text-secondary cursor-pointer">

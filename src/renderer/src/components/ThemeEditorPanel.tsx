@@ -16,6 +16,7 @@ import { Slider } from './ui/Slider'
 import { cssGradientPreview } from '../lib/gradient'
 import { RAMP_POSITIONS } from '../../../shared/themeRamp'
 import { BUTTON_KINDS, BUTTON_SHADES, type ButtonKind } from '../../../shared/themeButtons'
+import { STEPPED_SURFACES } from '../../../shared/themeSurfaces'
 import { Tooltip } from './ui/Tooltip'
 
 // The theme editor (Dev Tools): a floating panel that changes the current
@@ -89,8 +90,12 @@ function setMarks(found: { el: Element; tint?: string | null }[], outline: boole
 }
 
 /** The part of a class name a named color goes by. Fill and Line stand
- *  for their fainter and stronger steps too. */
-const classPart = (name: string): string => (name === 'fill' || name === 'line' ? `${name}(-soft|-strong)?` : name)
+ *  for their fainter and stronger steps too, and Card, Field and Well for
+ *  their soft and faint ones. */
+const classPart = (name: string): string =>
+  name === 'fill' || name === 'line' ? `${name}(-soft|-strong)?`
+    : (STEPPED_SURFACES as readonly string[]).includes(name) ? `${name}(-soft|-faint)?`
+      : name
 
 /** The elements on screen whose classes use one of the given colors
  *  (`parts` are the names as they appear in a class, as patterns). It goes
@@ -101,7 +106,7 @@ const classPart = (name: string): string => (name === 'fill' || name === 'line' 
  *  those names: the browser narrows the search to the classes that hold
  *  one at all, which keeps a page of many thousand elements quick. */
 function findUses(parts: string[], hints: string[]): Element[] {
-  // "field" is used as bg-field, bg-field/70, focus:bg-field, ring-offset-field ...
+  // "field" is used as bg-field, bg-field-soft, focus:bg-field, ring-offset-field ...
   const uses = new RegExp(`(^|[\\s:])!?(bg|text|border(-[trblxyse])?|ring|ring-offset|from|via|to|fill|stroke|divide|outline|placeholder|caret|decoration|shadow|accent)-(${parts.join('|')})(?=$|[\\s/])`)
   const found: Element[] = []
   for (const el of document.querySelectorAll(hints.map(hint => `[class*="-${hint}"]`).join(', '))) {
@@ -600,13 +605,14 @@ function Section({ id, title, defaultOpen, divided, tooltip, aside, children }: 
   )
 }
 
-/** What draws with the ramps, one kind per tab. */
+/** What draws with the ramps, one kind per tab. The tabs are equal in
+ *  width, which is why the tag palette's is called Tags. */
 const TABS = [
   { id: 'surfaces', title: 'Surfaces', tooltip: undefined },
   { id: 'overlays', title: 'Overlays', tooltip: 'What is drawn on top of the surfaces: Line is every border and divider, Hover is the tint under the pointer.' },
   { id: 'text', title: 'Text', tooltip: undefined },
   { id: 'buttons', title: 'Buttons', tooltip: 'How each kind of button looks: its style, Solid or Glass, its color as one shade of a ramp, and for Glass how much of that color its fill has.' },
-  { id: 'tags', title: 'Tag palette', tooltip: "The colors a tag can have. Each is one color: its lighter and darker shades follow it. They are kept apart from the rest of the theme, so changing another color never recolors your tags. The file classes in a stream's files (Recording, Clip, Short, Combined, the selected thumbnail) and the Short and Clip badges of videos use these colors too." },
+  { id: 'tags', title: 'Tags', tooltip: "The colors a tag can have. Each is one color: its lighter and darker shades follow it. They are kept apart from the rest of the theme, so changing another color never recolors your tags. The file classes in a stream's files (Recording, Clip, Short, Combined, the selected thumbnail) and the Short and Clip badges of videos use these colors too." },
 ] as const
 type TabId = (typeof TABS)[number]['id']
 const TAB_KEY = 'sm.themeEditor.tab'
@@ -741,15 +747,17 @@ export function ThemeEditorPanel({ onOpenElements }: {
                     role="tab"
                     aria-selected={tab === id}
                     onClick={() => showTab(id)}
-                    className={`flex-auto px-1.5 py-1 text-[11px] whitespace-nowrap transition-colors ${tab === id ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'}`}
+                    className={`flex-1 min-w-0 px-1 py-1 text-[11px] whitespace-nowrap transition-colors ${tab === id ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'}`}
                   >
                     {title}
                     {tabChanged[id] && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1 align-middle" />}
                   </button>
                 )
+                // Every tab sits in the same kind of box, with a tooltip or without,
+                // so that all five come out equally wide.
                 return tooltip
-                  ? <Tooltip key={id} content={tooltip} side="top" maxWidth="max-w-[240px]" triggerClassName="flex flex-auto">{button}</Tooltip>
-                  : button
+                  ? <Tooltip key={id} content={tooltip} side="top" maxWidth="max-w-[240px]" triggerClassName="flex flex-1 min-w-0">{button}</Tooltip>
+                  : <span key={id} className="flex flex-1 min-w-0">{button}</span>
               })}
             </div>
           </div>

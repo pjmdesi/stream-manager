@@ -5250,7 +5250,7 @@ export function StreamsPage({
               {pendingArchiveDecision.taggedFiles.length === 1 ? 's' : 've'}
               {' '}an "Archived Stream" tag in their container metadata, meaning they were encoded by a previous archive run. Re-encoding will lose quality without benefit.
             </p>
-            <div className="border border-line rounded-lg overflow-hidden bg-well/40">
+            <div className="border border-line rounded-lg overflow-hidden bg-well-faint">
               <div className="px-3 py-2 border-b border-line text-[10px] uppercase tracking-wide text-secondary">
                 Already archived
               </div>
@@ -8139,7 +8139,7 @@ function SidebarDetail({
                     <span className={`${activeTitleMergeKeys.has('season') ? MERGE_FIELD_CHIP_CLASS : MERGE_FIELD_CHIP_GHOST} normal-case tracking-normal`}>season</span>
                     <span className={`${activeTitleMergeKeys.has('episode') ? MERGE_FIELD_CHIP_CLASS : MERGE_FIELD_CHIP_GHOST} normal-case tracking-normal`}>episode</span>
                   </span>
-                  <div className="flex items-stretch w-fit bg-field/70 border border-line rounded-lg overflow-hidden">
+                  <div className="flex items-stretch w-fit bg-field-soft border border-line rounded-lg overflow-hidden">
                     {/* Shared TogglePill (unified 2026-08-30 — the
                         hand-rolled twin and the Twitch pills could drift).
                         Also clears the auto-detect pending flag — a manual
@@ -8347,7 +8347,7 @@ function SidebarDetail({
                 <div className="w-full flex flex-col">
                   <div
                     ref={descPreviewRef}
-                    className="relative z-10 w-full bg-field/70 border border-line rounded-lg rounded-tr-none px-2 py-1 text-xs text-primary leading-relaxed whitespace-pre-wrap overflow-y-auto"
+                    className="relative z-10 w-full bg-field-soft border border-line rounded-lg rounded-tr-none px-2 py-1 text-xs text-primary leading-relaxed whitespace-pre-wrap overflow-y-auto"
                     style={{ minHeight: 96, height: descHeight ?? undefined }}
                   >
                     {(meta?.ytDescription ?? '') || <span className="italic text-muted">Description for YouTube upload…</span>}
@@ -8573,7 +8573,7 @@ function SidebarDetail({
                              it left-aligns with the INSERT/PREVIEW lines
                              below, BELOW the box like the YouTube field. */
                           <div className="grid grid-cols-[auto_minmax(0,1fr)]">
-                            <div className={`flex bg-field/70 border border-r-0 rounded-l-lg overflow-hidden ${twitchTitleTplId ? 'border-line-strong' : 'border-line'}`}>
+                            <div className={`flex bg-field-soft border border-r-0 rounded-l-lg overflow-hidden ${twitchTitleTplId ? 'border-line-strong' : 'border-line'}`}>
                               {pill}
                             </div>
                             <div className="contents [&>p]:col-start-1 [&>p]:col-span-2">
@@ -8597,7 +8597,7 @@ function SidebarDetail({
                              a read-only view of the inherited YouTube title
                              (what the push actually sends). No hint sibling
                              here, so plain flex is safe. */
-                          <div className="flex items-stretch bg-field/70 border border-line rounded-lg overflow-hidden">
+                          <div className="flex items-stretch bg-field-soft border border-line rounded-lg overflow-hidden">
                             {pill}
                             <div className="flex-1 min-w-0 flex items-center">
                               <div className="w-full px-2 py-1 text-xs text-muted truncate cursor-not-allowed select-none">
@@ -8642,7 +8642,7 @@ function SidebarDetail({
                             none, a read-only view of the resolved tag.
                             Override mode swaps in the free-text field,
                             frameless the same way. */}
-                        <div className="flex items-stretch bg-field/70 border border-line rounded-lg overflow-hidden">
+                        <div className="flex items-stretch bg-field-soft border border-line rounded-lg overflow-hidden">
                           <TogglePill
                             segment
                             checked={override}
@@ -9013,7 +9013,7 @@ function SidebarDetail({
                 <div className="border-t border-line-soft">
                   <div className="flex flex-col gap-1 min-w-0 pt-1.5">
                     <span className="text-[10px] uppercase tracking-wide text-secondary flex items-center gap-1.5 px-2">Link by URL or ID</span>
-                    <div className="h-[30px] bg-field/70 border-t border-line">
+                    <div className="h-[30px] bg-field-soft border-t border-line">
                       <input
                         value={manualUrl}
                         onChange={e => handleManualUrlChange(e.target.value)}
@@ -9891,7 +9891,7 @@ function EditableTextField({
 
   const borderCls = tabActive ? 'border-line-strong' : 'border-line'
   const cornerCls = tabAttached ? 'rounded-lg rounded-tr-none' : 'rounded-lg'
-  const sharedCls = `w-full bg-field/70 border ${borderCls} ${cornerCls} px-2 py-1 text-xs text-primary placeholder-muted focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors ${saving ? 'opacity-60' : ''} ${className ?? ''}`
+  const sharedCls = `w-full bg-field-soft border ${borderCls} ${cornerCls} px-2 py-1 text-xs text-primary placeholder-muted focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors ${saving ? 'opacity-60' : ''} ${className ?? ''}`
 
   // Type-cast aliases for the input vs textarea render branches. Both
   // resolve to the same `sg.ref` DOM node — useFieldSuggestion attaches
@@ -10244,7 +10244,7 @@ function NumberStepperField({
         disabled={disabled}
         className={frameless
           ? `w-full bg-transparent px-1.5 py-1 text-xs text-primary placeholder-muted text-center focus:outline-none focus:bg-hover transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`
-          : `w-full bg-field/70 border border-r-0 border-line rounded-l-lg px-2 py-1 text-xs text-primary placeholder-muted text-center focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`}
+          : `w-full bg-field-soft border border-r-0 border-line rounded-l-lg px-2 py-1 text-xs text-primary placeholder-muted text-center focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`}
       />
       <div className="flex flex-col">
         <Tooltip content="Increment (Shift = ×10)" side="right" triggerClassName="flex-1 flex min-h-0">
@@ -10255,7 +10255,7 @@ function NumberStepperField({
           onClick={e => step(e.shiftKey ? 10 : 1)}
           className={frameless
             ? 'flex-1 flex items-center justify-center w-4 border-l border-line text-secondary hover:text-primary hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary'
-            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-b-0 border-line rounded-tr-lg text-secondary hover:text-primary hover-layer transition-colors disabled:cursor-not-allowed disabled:hover:text-secondary'}
+            : 'flex-1 flex items-center justify-center w-4 bg-field-soft border border-l-0 border-b-0 border-line rounded-tr-lg text-secondary hover:text-primary hover-layer transition-colors disabled:cursor-not-allowed disabled:hover:text-secondary'}
           aria-label="Increment"
         >
           <ChevronUp size={10} strokeWidth={2.5} />
@@ -10269,7 +10269,7 @@ function NumberStepperField({
           onClick={e => step(e.shiftKey ? -10 : -1)}
           className={frameless
             ? 'flex-1 flex items-center justify-center w-4 border-l border-t border-line text-secondary hover:text-primary hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary'
-            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-line rounded-br-lg text-secondary hover:text-primary hover-layer transition-colors disabled:cursor-not-allowed disabled:hover:text-secondary'}
+            : 'flex-1 flex items-center justify-center w-4 bg-field-soft border border-l-0 border-line rounded-br-lg text-secondary hover:text-primary hover-layer transition-colors disabled:cursor-not-allowed disabled:hover:text-secondary'}
           aria-label="Decrement"
         >
           <ChevronDown size={10} strokeWidth={2.5} />
@@ -10431,7 +10431,7 @@ function BroadcastTimePrivacyRow({
         {renderDot('Time', timeMismatch)}
         {renderDot('Privacy', privacyMismatch)}
       </span>
-      <div className={`flex items-stretch max-w-full h-[30px] bg-field/70 overflow-hidden ${
+      <div className={`flex items-stretch max-w-full h-[30px] bg-field-soft overflow-hidden ${
         flush ? 'border-t border-line' : 'border border-line rounded-lg'
       }`}>
         {/* The labels need more room beside the date and time than on
@@ -10927,7 +10927,7 @@ function RescheduleModal({
           </p>
 
           {canShowYouTube && linkedBroadcast && (
-            <div className="flex flex-col gap-2 p-3 rounded-lg border border-line bg-well/50">
+            <div className="flex flex-col gap-2 p-3 rounded-lg border border-line bg-well-soft">
               <Checkbox
                 checked={pushYoutube}
                 onChange={setPushYoutube}
@@ -10952,7 +10952,7 @@ function RescheduleModal({
                     <label className="text-[10px] text-secondary shrink-0">Privacy</label>
                     {/* The same three-way radio the footer's Broadcast
                         options use; @container so its labels show here. */}
-                    <div className="@container flex items-stretch h-[30px] bg-field/70 border border-line rounded-lg overflow-hidden">
+                    <div className="@container flex items-stretch h-[30px] bg-field-soft border border-line rounded-lg overflow-hidden">
                       <PrivacySegments value={pushPrivacy} onChange={setPushPrivacy} disabled={pushing} />
                     </div>
                   </div>
@@ -10962,7 +10962,7 @@ function RescheduleModal({
           )}
 
           {canShowTwitch && (
-            <div className="flex flex-col gap-2 p-3 rounded-lg border border-line bg-well/50">
+            <div className="flex flex-col gap-2 p-3 rounded-lg border border-line bg-well-soft">
               <Checkbox
                 checked={pushTwitch}
                 onChange={setPushTwitch}

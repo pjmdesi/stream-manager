@@ -3,6 +3,7 @@ const plugin = require('tailwindcss/plugin')
 const { generateRamp, isRampHandles, tagRamp } = require('./src/shared/themeRamp.ts')
 const { overlayOpacities, fillOpacities, OVERLAY_NAMES, FILL_STEP_NAMES } = require('./src/shared/themeOverlay.ts')
 const { buttonVariables, buttonKindRule, BUTTON_KINDS, BUTTON_SHADES } = require('./src/shared/themeButtons.ts')
+const { SURFACE_STEPS, STEPPED_SURFACES } = require('./src/shared/themeSurfaces.ts')
 
 // Themed colors. Every color the app's classes use is written once, as a hex
 // value, in a theme file. Slate is the default theme: its values become CSS
@@ -210,6 +211,17 @@ for (const [name, color] of Object.entries(slate.tags ?? {})) {
 for (const name of [...Object.keys(slate.surfaces), ...OVERLAY_NAMES, ...FILL_STEP_NAMES]) {
   if (name in themedColors) throw new Error(`surface ${name} has the name of a color family`)
   themedColors[name] = `rgb(var(--c-${name}) / calc(var(--c-${name}-a) * <alpha-value>))`
+}
+
+// The fainter steps of Card, Field and Well (`bg-well-soft`, `bg-well-faint`):
+// the surface's own color at a fixed share of its own opacity
+// (src/shared/themeSurfaces.ts). They are classes only and read the
+// surface's variables, so they follow a theme and the editor with it.
+for (const name of STEPPED_SURFACES) {
+  for (const [step, share] of Object.entries(SURFACE_STEPS)) {
+    if (`${name}-${step}` in themedColors) throw new Error(`the surface step ${name}-${step} is already the name of a color`)
+    themedColors[`${name}-${step}`] = `rgb(var(--c-${name}) / calc(var(--c-${name}-a) * ${share} * <alpha-value>))`
+  }
 }
 
 for (const name of Object.keys(slate.text)) {

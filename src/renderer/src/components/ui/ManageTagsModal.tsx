@@ -464,7 +464,7 @@ function TagListPanel({
                   ? 'bg-surface-700/80 border-caution-700/40 survivor-pulse'
                   : isDying
                   ? 'bg-surface-700/80 border-danger-700/30'
-                  : 'bg-card/60 border-line-soft hover:border-line'
+                  : 'bg-card-soft border-line-soft hover:border-line'
                 }
               `}
             >
@@ -694,7 +694,7 @@ function TagListPanel({
 
       {/* ── New tag row — mirrors existing list item layout ──────────────── */}
       {newTag && (
-        <div className="flex items-center gap-3 mt-1 px-3 py-2.5 rounded-lg border bg-card/60 border-line">
+        <div className="flex items-center gap-3 mt-1 px-3 py-2.5 rounded-lg border bg-card-soft border-line">
           {/* Chip with inline input */}
           <span
             className={`inline-flex items-center text-xs px-2 py-0.5 rounded-full border font-medium ${newTagError ? 'bg-danger-900/30 text-danger-300 border-danger-700/50' : getTagColor(newTag.colorKey).chip}`}
@@ -1005,7 +1005,7 @@ export function ManageTagsModal({
   return (
     <Modal title="Manage Tags" onClose={onClose} isOpen width="lg">
       {/* Tab switcher */}
-      <div className="flex gap-1 p-1 bg-field/60 rounded-lg mb-4">
+      <div className="flex gap-1 p-1 bg-field-soft rounded-lg mb-4">
         {tabs.map(t => (
           <button
             key={t.key}

@@ -331,7 +331,7 @@ function StepAutoRule({ streamsDir, recordingsDir, pattern, onRecordingsDirChang
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-label">Destination <span className="text-secondary font-normal">(your streams folder)</span></label>
           <input
-            className="flex-1 bg-field/50 border border-line text-secondary text-sm rounded-lg px-3 py-2 cursor-not-allowed"
+            className="flex-1 bg-field-soft border border-line text-secondary text-sm rounded-lg px-3 py-2 cursor-not-allowed"
             value={streamsDir}
             readOnly
           />

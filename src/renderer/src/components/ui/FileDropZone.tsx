@@ -132,7 +132,7 @@ export const FileDropZone: React.FC<FileDropZoneProps> = ({
         )}
         {notice && !isDragging && (
           <div className="absolute inset-x-0 top-3 z-10 flex justify-center pointer-events-none">
-            <div className="bg-card/90 border border-caution-500/40 text-caution-300 text-xs rounded-lg px-3 py-1.5">{notice}</div>
+            <div className="bg-card border border-caution-500/40 text-caution-300 text-xs rounded-lg px-3 py-1.5">{notice}</div>
           </div>
         )}
         {children}

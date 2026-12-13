@@ -516,13 +516,13 @@ export function OutOfSyncPanel({
               ))}
             </div>
             {confirm.pushItems.length > 0 && (
-              <div className="flex flex-col gap-1.5 text-[11px] text-label bg-well/60 border border-line rounded-md px-3 py-2 leading-snug">
+              <div className="flex flex-col gap-1.5 text-[11px] text-label bg-well-soft border border-line rounded-md px-3 py-2 leading-snug">
                 <p>Pushing overwrites each video's YouTube title, description, tags, category{confirm.pushItems.some(i => i.folder.meta?.ytPrivacyStatus) ? ', privacy' : ''}{confirm.pushItems.some(i => i.mismatch.has('thumbnail')) ? ', and thumbnail' : ''} with your local values.</p>
                 <p>Estimated API quota: <strong className="text-strong">~{estUnits.toLocaleString()} units</strong> of the {DAILY_QUOTA.toLocaleString()}/day default. Exceeding the daily limit blocks YouTube push/pull until it resets (~midnight Pacific). YouTube doesn't report remaining quota, so this is an estimate.</p>
               </div>
             )}
             {confirm.pullItems.length > 0 && (
-              <p className="text-[11px] text-label bg-well/60 border border-line rounded-md px-3 py-2 leading-snug">
+              <p className="text-[11px] text-label bg-well-soft border border-line rounded-md px-3 py-2 leading-snug">
                 Pulling overwrites local title, description, game, tags, category, and privacy for {confirm.pullItems.length} stream{confirm.pullItems.length === 1 ? '' : 's'} with YouTube's current values. No API quota — local change.
               </p>
             )}

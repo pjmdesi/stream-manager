@@ -1132,7 +1132,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                   {/* Completed: the done row takes the options footer's
                       place — the sources above stay as the run's record. */}
                   {g.completed ? (
-                    <div className="border-t border-line-soft bg-well/30">
+                    <div className="border-t border-line-soft bg-well-faint">
                       <CompletedRow
                         path={g.completed.path}
                         elapsedMs={g.completed.elapsedMs}
@@ -1157,7 +1157,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                        attempt while the file is mid-write — a partial
                        decode would cache a bogus frame; the real one
                        arrives with the done row. */
-                    <div className="border-t border-line-soft bg-well/30">
+                    <div className="border-t border-line-soft bg-well-faint">
                       <div className="relative isolate overflow-hidden flex items-stretch gap-3 px-4 py-3">
                         {/* Progress as the row background, converter parity:
                             tinted fill growing behind the content instead of
@@ -1302,7 +1302,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                     </div>
                   ) : (
                   /* Job options — the old page footer, per job now. */
-                  <div className="px-4 py-3 border-t border-line-soft bg-well/30 flex flex-col gap-3">
+                  <div className="px-4 py-3 border-t border-line-soft bg-well-faint flex flex-col gap-3">
                     {/* Output path */}
                     <div className="flex items-center gap-2">
                       <label className="text-xs text-secondary shrink-0">Output</label>

@@ -187,7 +187,7 @@ function CloudOpsSection({ direction, items, active, hasPending, cancelling, onC
   const doneCount = totals.done + totals.alreadyDone
 
   return (
-    <div className="rounded-lg border border-line bg-card/40 overflow-hidden">
+    <div className="rounded-lg border border-line bg-card-faint overflow-hidden">
       <div className="flex items-center justify-between gap-3 px-3 py-2 border-b border-line">
         <div className="flex items-center gap-2 text-sm text-primary">
           <Icon size={14} className={isOffload ? 'text-misc-300' : 'text-cloud-300'} />
@@ -245,7 +245,7 @@ function CloudOpsSection({ direction, items, active, hasPending, cancelling, onC
           />
         </div>
         <div className="border border-line rounded-lg overflow-hidden">
-          <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 px-3 py-1.5 text-[10px] uppercase tracking-wide text-secondary border-b border-line bg-well/60">
+          <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 px-3 py-1.5 text-[10px] uppercase tracking-wide text-secondary border-b border-line bg-well-soft">
             <span>File</span>
             <span className="text-right">Size</span>
             <span className="text-right w-40">Status</span>

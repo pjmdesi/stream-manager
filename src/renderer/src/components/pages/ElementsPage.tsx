@@ -38,6 +38,19 @@ import { TagColorSwatches } from '../ui/TagColorSwatches'
 
 // Class names are written out in full: Tailwind only keeps classes it can
 // find as literal text.
+// The fainter steps of the three surfaces that have them (themeSurfaces.ts).
+const SURFACE_STEP_SAMPLES: { cls: string; label: string }[] = [
+  { cls: 'bg-card', label: 'card' },
+  { cls: 'bg-card-soft', label: 'card-soft' },
+  { cls: 'bg-card-faint', label: 'card-faint' },
+  { cls: 'bg-field', label: 'field' },
+  { cls: 'bg-field-soft', label: 'field-soft' },
+  { cls: 'bg-field-faint', label: 'field-faint' },
+  { cls: 'bg-well', label: 'well' },
+  { cls: 'bg-well-soft', label: 'well-soft' },
+  { cls: 'bg-well-faint', label: 'well-faint' },
+]
+
 const SURFACES: { name: string; cls: string; note: string }[] = [
   { name: 'page', cls: 'bg-page', note: 'the main background' },
   { name: 'sidebar', cls: 'bg-sidebar', note: 'nav, bars, side panels' },
@@ -157,6 +170,13 @@ export function ElementsPage() {
               </div>
             ))}
           </div>
+          <Spec label="Card, Field and Well with their soft and faint steps, on a panel">
+            <div className="bg-panel border border-line rounded-lg p-3 grid grid-cols-3 gap-2 max-w-xl">
+              {SURFACE_STEP_SAMPLES.map(s => (
+                <div key={s.cls} className={`${s.cls} border border-line rounded-lg px-3 py-2 text-xs text-secondary`}>{s.label}</div>
+              ))}
+            </div>
+          </Spec>
           <Spec label="Card, with a header, holding a well and a field">
             <Card className="max-w-xl">
               <CardHeader className="flex items-center gap-2">
