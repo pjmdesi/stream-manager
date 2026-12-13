@@ -63,16 +63,45 @@ const TAG_SWATCHES = TAG_COLORS.map(c => {
 })
 
 const HIGHLIGHT = 'data-theme-highlight'
+/** Set beside the mark on an element too thin to hold an outline inside it. */
+const THIN = 'data-theme-highlight-thin'
+/** The hover tint painted in place: the tint's name, or `layer` for an
+ *  element that takes the tint on top of its own color (`hover-layer`). */
+const TINT = 'data-theme-tint'
 
-/** Marks every element on screen that uses a color, while that color's row
- *  is hovered here (the outline itself is in index.css). It goes by class
- *  names, so it finds a color that only shows under the pointer too, on any
- *  page and in an open dialog or menu. The editor's own panel is left out.
- *  A color set in the stylesheet (scrollbars, slider tracks) or drawn on a
- *  canvas has no class to find and is not marked.
+function clearMarks(): void {
+  for (const el of document.querySelectorAll(`[${HIGHLIGHT}], [${TINT}]`)) {
+    el.removeAttribute(HIGHLIGHT)
+    el.removeAttribute(THIN)
+    el.removeAttribute(TINT)
+  }
+}
+
+/** Marks the elements found (the outline and the tint are in index.css).
+ *  An outline drawn inside needs room, twice its width each way; a thinner
+ *  element (a one-pixel divider) is marked as thin and gets it outside.
+ *  Every size is read before anything is marked, so the page is laid out
+ *  once. */
+function setMarks(found: { el: Element; tint?: string | null }[], outline: boolean): void {
+  const thin = outline ? found.map(({ el }) => { const r = el.getBoundingClientRect(); return r.width < 4 || r.height < 4 }) : []
+  found.forEach(({ el, tint }, i) => {
+    if (outline) {
+      el.setAttribute(HIGHLIGHT, '')
+      if (thin[i]) el.setAttribute(THIN, '')
+    }
+    if (tint) el.setAttribute(TINT, tint)
+  })
+}
+
+/** Marks every element on screen that uses a color, while that color's
+ *  name is hovered here. It goes by class names, so it finds a color that
+ *  only shows under the pointer too, on any page and in an open dialog or
+ *  menu. The editor's own panel is left out. A color set in the stylesheet
+ *  (scrollbars, slider tracks) or drawn on a canvas has no class to find
+ *  and is not marked.
  */
 function highlightUses(token: ThemeToken | null): void {
-  for (const el of document.querySelectorAll(`[${HIGHLIGHT}]`)) el.removeAttribute(HIGHLIGHT)
+  clearMarks()
   if (!token) return
   // "--c-field" is used as bg-field, bg-field/70, focus:bg-field, ring-offset-field ...
   // ... and one of a ramp's three colors stands for every shade of its family.
@@ -81,26 +110,13 @@ function highlightUses(token: ThemeToken | null): void {
   // The browser narrows the search to the classes that hold the name at
   // all, which keeps a page of many thousand elements quick.
   const hint = token.ramp ?? token.varName.slice('--c-'.length)
+  const found: { el: Element }[] = []
   for (const el of document.querySelectorAll(`[class*="-${hint}"]`)) {
     if (el.closest('[data-theme-editor]')) continue
     const cls = el.getAttribute('class')
-    if (cls && uses.test(cls)) el.setAttribute(HIGHLIGHT, '')
+    if (cls && uses.test(cls)) found.push({ el })
   }
-}
-
-/** Marks every element that still takes plain white as a background, at
- *  rest or in some state: the fills that follow no color of the theme.
- *  Temporary (2026-12-12): it serves the row of the same name, which goes
- *  once those fills have names or are settled as staying white. */
-function highlightUnnamed(on: boolean): void {
-  for (const el of document.querySelectorAll(`[${HIGHLIGHT}]`)) el.removeAttribute(HIGHLIGHT)
-  if (!on) return
-  const uses = /(^|[\s:])!?bg-white(?=$|[\s/])/
-  for (const el of document.querySelectorAll('[class*="bg-white"]')) {
-    if (el.closest('[data-theme-editor]')) continue
-    const cls = el.getAttribute('class')
-    if (cls && uses.test(cls)) el.setAttribute(HIGHLIGHT, '')
-  }
+  setMarks(found, true)
 }
 
 /** The color names each control of the overlay stands behind. */
@@ -131,20 +147,25 @@ function pointerTint(el: Element, cls: string): string | null {
 }
 
 /** Marks every element on screen that one control of the overlay reaches,
- *  while its row is hovered. A hover tint only shows under the pointer, and
- *  the pointer is here: so for the Hover row the mark carries the tint's
- *  name, and index.css paints it on the element as if the pointer were on
- *  it. */
-function highlightOverlay(key: OverlayKey | null): void {
-  for (const el of document.querySelectorAll(`[${HIGHLIGHT}]`)) el.removeAttribute(HIGHLIGHT)
+ *  while its name is hovered. A hover tint only shows under the pointer, and
+ *  the pointer is here: so for Hover each element is also given the tint it
+ *  would show, and index.css paints it as if the pointer were on it.
+ *  `outline` false gives the tint alone, which is what the Hover slider
+ *  shows while it is being set. */
+function highlightOverlay(key: OverlayKey | null, outline = true): void {
+  clearMarks()
   if (!key) return
   const names = OVERLAY_CLASSES[key]
   const uses = new RegExp(`(^|[\\s:])!?(bg|text|border(-[trblxyse])?|ring|ring-offset|from|via|to|fill|stroke|divide|outline|shadow)-(${names.join('|')})(?=$|[\\s/])`)
-  for (const el of document.querySelectorAll('[class*="-line"], [class*="-fill"], [class*="-hover"]')) {
+  const found: { el: Element; tint?: string | null }[] = []
+  for (const el of document.querySelectorAll('[class*="-line"], [class*="-fill"], [class*="-hover"], .hover-layer')) {
     if (el.closest('[data-theme-editor]')) continue
+    // A thing with a color of its own takes the hover on top of it.
+    if (key === 'hover' && el.classList.contains('hover-layer')) { found.push({ el, tint: el.matches(':disabled') ? null : 'layer' }); continue }
     const cls = el.getAttribute('class')
-    if (cls && uses.test(cls)) el.setAttribute(HIGHLIGHT, (key === 'hover' && pointerTint(el, cls)) || '')
+    if (cls && uses.test(cls)) found.push({ el, tint: key === 'hover' ? pointerTint(el, cls) : null })
   }
+  setMarks(found, outline)
 }
 
 /** One control of the overlay: its color, or a number set with a slider
@@ -154,10 +175,28 @@ function OverlayRow({ themeId, id, draft }: { themeId: string; id: OverlayKey; d
   const v = overlayValue(themeId, draft)
   const title = tokenTitle(id)
   const set = (n: number): void => setOverlay(themeId, id, Math.round(n * 100) / 100)
+  // The name outlines what the control reaches. The control itself leaves
+  // the app as it is, so a change can be watched on the real thing. Hover
+  // is the exception: its tint only shows under the pointer, and the
+  // pointer is on the slider, so the slider shows the tint in place (with
+  // no outline) while the pointer is on it or it is being dragged.
+  const over = useRef({ name: false, slider: false, drag: false })
+  const mark = (change: Partial<{ name: boolean; slider: boolean; drag: boolean }>): void => {
+    Object.assign(over.current, change)
+    const o = over.current
+    if (o.name) highlightOverlay(id)
+    else if (id === 'hover' && (o.slider || o.drag)) highlightOverlay('hover', false)
+    else highlightOverlay(null)
+  }
+  const tintWhileSet = id === 'hover' ? {
+    onMouseEnter: () => mark({ slider: true }),
+    onMouseLeave: () => mark({ slider: false }),
+    onMouseDown: () => { mark({ drag: true }); window.addEventListener('mouseup', () => mark({ drag: false }), { once: true }) },
+  } : {}
   return (
-    <div className="flex items-center gap-2 h-7" onMouseEnter={() => highlightOverlay(id)} onMouseLeave={() => highlightOverlay(null)}>
+    <div className="flex items-center gap-2 h-7">
       <Tooltip content={OVERLAY_USES[id]} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">
-        <span className="w-[84px] shrink-0 truncate text-xs text-gray-200">
+        <span className="w-[84px] shrink-0 truncate text-xs text-gray-200" onMouseEnter={() => mark({ name: true })} onMouseLeave={() => mark({ name: false })}>
           {title}
           {v.changed[id] && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
         </span>
@@ -173,7 +212,7 @@ function OverlayRow({ themeId, id, draft }: { themeId: string; id: OverlayKey; d
           />
         </div>
       ) : (
-        <div className="flex-1 min-w-0 flex items-center gap-2">
+        <div className="flex-1 min-w-0 flex items-center gap-2" {...tintWhileSet}>
           <Slider className="flex-1" value={v[id]} min={id === 'hover' ? -1 : 0} max={1} step={0.01} onChange={set} onDrag={set} />
           <span className="w-10 shrink-0 text-right text-xs font-mono tabular-nums text-gray-300">{v[id].toFixed(2)}</span>
         </div>
@@ -199,14 +238,16 @@ function TokenRow({ themeId, token, label, draft }: { themeId: string; token: Th
   const v = tokenValue(themeId, token, draft)
   const hasAlpha = !!token.alphaVar
   const uses = TOKEN_USES[token.label]
+  // The name outlines what uses the color. The field leaves the app as it
+  // is, so a change can be watched on the real thing.
   const name = (
-    <span className="w-[84px] shrink-0 truncate text-xs text-gray-200">
+    <span className="w-[84px] shrink-0 truncate text-xs text-gray-200" onMouseEnter={() => highlightUses(token)} onMouseLeave={() => highlightUses(null)}>
       {tokenTitle(label)}
       {v.changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
     </span>
   )
   return (
-    <div className="flex items-center gap-2 h-7" onMouseEnter={() => highlightUses(token)} onMouseLeave={() => highlightUses(null)}>
+    <div className="flex items-center gap-2 h-7">
       {uses
         ? <Tooltip content={uses} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{name}</Tooltip>
         : name}
@@ -483,18 +524,6 @@ export function ThemeEditorPanel({ onOpenElements }: {
           tooltip="One color draws every border, divider and faint fill. Line and Fill set how strong each kind is, and Hover says what happens under the pointer."
         >
           {OVERLAY_KEYS.map(k => <OverlayRow key={k} themeId={themeId} id={k} draft={draft} />)}
-          {/* Temporary (2026-12-12): shows the fills that are still plain white. */}
-          <div className="flex items-center gap-2 h-7" onMouseEnter={() => highlightUnnamed(true)} onMouseLeave={() => highlightUnnamed(false)}>
-            <Tooltip
-              content="Fills that are still plain white and follow no color of the theme, such as faint cards, buttons that get stronger under the pointer, a switched-on state, and controls that sit over a picture. Hover to outline them."
-              side="left"
-              maxWidth="max-w-[240px]"
-              triggerClassName="flex shrink-0"
-            >
-              <span className="shrink-0 text-xs text-gray-200">Not Named Yet</span>
-            </Tooltip>
-            <span className="flex-1 min-w-0 truncate text-[11px] text-gray-500">plain white fills, nothing to set</span>
-          </div>
         </Section>
         <Section id="text" title="Text" defaultOpen>
           {TEXT.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}

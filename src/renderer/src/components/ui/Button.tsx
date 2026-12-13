@@ -58,14 +58,18 @@ export const Button: React.FC<ButtonProps> = ({
   labelCollapsed,
   ...props
 }) => {
-  const baseClasses = 'inline-flex items-center gap-2 font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-surface-800 disabled:opacity-50 disabled:cursor-not-allowed'
+  // `hover-layer` (index.css): under the pointer every variant gets the
+  // theme's hover tint on top of its own color, so they all react the same
+  // way and follow the theme's hover offset. A variant sets its resting
+  // color only.
+  const baseClasses = 'inline-flex items-center gap-2 font-medium rounded-lg transition-all duration-200 hover-layer focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-surface-800 disabled:opacity-50 disabled:cursor-not-allowed'
 
   const variantClasses = {
-    primary: 'bg-accent-800 hover:bg-accent-700 text-white focus:ring-accent-500 shadow-lg shadow-accent-900/30',
-    secondary: 'bg-surface-600 hover:bg-surface-650 text-gray-200 border border-line focus:ring-accent-500/50',
-    ghost: 'hover:bg-hover text-gray-400 hover:text-gray-200 focus:ring-accent-500/50',
-    danger: 'bg-danger-900/30 hover:bg-danger-800/50 text-danger-400 border border-danger-800/50 focus:ring-danger-500/50',
-    success: 'bg-success-900/30 hover:bg-success-800/50 text-success-400 border border-success-800/50 focus:ring-success-500/50'
+    primary: 'bg-accent-800 text-white focus:ring-accent-500 shadow-lg shadow-accent-900/30',
+    secondary: 'bg-surface-600 text-gray-200 border border-line focus:ring-accent-500/50',
+    ghost: 'text-gray-400 enabled:hover:text-gray-200 focus:ring-accent-500/50',
+    danger: 'bg-danger-900/30 text-danger-400 border border-danger-800/50 focus:ring-danger-500/50',
+    success: 'bg-success-900/30 text-success-400 border border-success-800/50 focus:ring-success-500/50'
   }
 
   const sizeClasses = {

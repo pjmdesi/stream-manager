@@ -213,6 +213,15 @@ module.exports = {
       transitionTimingFunction: {
         DEFAULT: 'linear',
       },
+      // Tailwind's own lists plus --hover-layer, so the hover tint of a
+      // `hover-layer` element (index.css) fades with its colors. `all` needs
+      // it named too: measured 2026-12-12, the browser's `all` leaves a
+      // registered custom property out and the tint snapped.
+      transitionProperty: {
+        all: 'all, --hover-layer',
+        DEFAULT: 'color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, --hover-layer',
+        colors: 'color, background-color, border-color, text-decoration-color, fill, stroke, --hover-layer',
+      },
     }
   },
   plugins: [

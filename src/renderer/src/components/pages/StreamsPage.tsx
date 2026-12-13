@@ -9505,7 +9505,7 @@ function SidebarDetail({
                         disabled={ytDisabled}
                         // A normal button: the logo, in its brand color, and the
                         // label say which platform it is.
-                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-surface-600 hover:bg-surface-650 border border-line text-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface-600"
+                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-surface-600 hover-layer border border-line text-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         {ytPushing || creatingBroadcast ? <Loader2 size={11} className="animate-spin" /> : <LucideYoutube size={11} className="text-youtube-400" />}
                         Push to YouTube
@@ -9524,7 +9524,7 @@ function SidebarDetail({
                         disabled={twDisabled}
                         // A normal button, like the YouTube one beside it:
                         // the logo carries the brand color.
-                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-surface-600 hover:bg-surface-650 border border-line text-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface-600"
+                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-surface-600 hover-layer border border-line text-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         {twPushing ? <Loader2 size={11} className="animate-spin" /> : <LucideTwitch size={11} className="text-twitch-400" />}
                         Push to Twitch

@@ -10044,7 +10044,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                         console.error('Failed to trash asset image', err)
                       }
                     }}
-                    className="bg-danger-600 hover:bg-danger-500 border-danger-600 hover:border-danger-500"
+                    className="bg-danger-600 border-danger-600"
                   >
                     Delete
                   </Button>
@@ -10085,7 +10085,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   </Button>
                   <Button variant="primary" size="sm" icon={<Trash2 size={12} />}
                     onClick={confirmDeleteThumbnail}
-                    className="bg-danger-600 hover:bg-danger-500 border-danger-600 hover:border-danger-500"
+                    className="bg-danger-600 border-danger-600"
                   >
                     Delete
                   </Button>
