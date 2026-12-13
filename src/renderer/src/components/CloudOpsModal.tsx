@@ -100,7 +100,7 @@ export function CloudOpsModal() {
       footer={<Button variant="primary" onClick={closeModal}>{anyActive ? 'Run in background' : 'Close'}</Button>}
     >
       {!anySectionVisible ? (
-        <div className="py-8 text-center text-sm text-gray-400">No cloud operations.</div>
+        <div className="py-8 text-center text-sm text-secondary">No cloud operations.</div>
       ) : (
         <div className="space-y-5">
           {offloadItems.length > 0 && (
@@ -189,7 +189,7 @@ function CloudOpsSection({ direction, items, active, hasPending, cancelling, onC
   return (
     <div className="rounded-lg border border-line bg-card/40 overflow-hidden">
       <div className="flex items-center justify-between gap-3 px-3 py-2 border-b border-line">
-        <div className="flex items-center gap-2 text-sm text-gray-200">
+        <div className="flex items-center gap-2 text-sm text-primary">
           <Icon size={14} className={isOffload ? 'text-misc-300' : 'text-cloud-300'} />
           <span className="font-medium">{title}</span>
           {active && <Loader2 size={11} className="text-cloud-300 animate-spin" />}
@@ -223,7 +223,7 @@ function CloudOpsSection({ direction, items, active, hasPending, cancelling, onC
       </div>
       <div className="px-3 py-3 space-y-3">
         {!isOffload && (
-          <p className="flex items-start gap-1.5 text-[11px] text-gray-400 leading-relaxed">
+          <p className="flex items-start gap-1.5 text-[11px] text-secondary leading-relaxed">
             <Info size={11} className="shrink-0 mt-0.5" />
             <span>
               Stream Manager can only see per-file completion, not live byte progress. For real-time download progress, check your cloud app (Synology Drive, OneDrive, etc.) or the Windows notification center.
@@ -245,7 +245,7 @@ function CloudOpsSection({ direction, items, active, hasPending, cancelling, onC
           />
         </div>
         <div className="border border-line rounded-lg overflow-hidden">
-          <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 px-3 py-1.5 text-[10px] uppercase tracking-wide text-gray-400 border-b border-line bg-well/60">
+          <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 px-3 py-1.5 text-[10px] uppercase tracking-wide text-secondary border-b border-line bg-well/60">
             <span>File</span>
             <span className="text-right">Size</span>
             <span className="text-right w-40">Status</span>
@@ -263,15 +263,15 @@ function CloudOpsSection({ direction, items, active, hasPending, cancelling, onC
                 className="grid grid-cols-[1fr_auto_auto] gap-x-4 px-3 h-7 text-xs items-center hover:bg-hover transition-colors"
               >
                 <Tooltip content={it.path} maxWidth="max-w-md" triggerClassName="block min-w-0">
-                  <span className="block truncate text-gray-300">{it.name}</span>
+                  <span className="block truncate text-label">{it.name}</span>
                 </Tooltip>
-                <span className="text-right tabular-nums text-gray-400">{it.size > 0 ? formatBytes(it.size) : ''}</span>
+                <span className="text-right tabular-nums text-secondary">{it.size > 0 ? formatBytes(it.size) : ''}</span>
                 <span className="w-40 inline-flex items-center justify-end gap-1.5">
                   {isRetryable(it.status) && (
                     <Tooltip content={isOffload ? 'Retry offload' : 'Retry download'}>
                       <button
                         onClick={() => retryItem(it)}
-                        className="text-gray-400 hover:text-gray-200 transition-colors"
+                        className="text-secondary hover:text-primary transition-colors"
                       >
                         <RotateCw size={11} />
                       </button>
@@ -289,13 +289,13 @@ function CloudOpsSection({ direction, items, active, hasPending, cancelling, onC
 }
 
 function SummaryStat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: 'error' | 'muted' }) {
-  const valueClass = tone === 'error' ? 'text-danger-300' : 'text-gray-200'
+  const valueClass = tone === 'error' ? 'text-danger-300' : 'text-primary'
   return (
     <div className="bg-well border border-line-soft rounded-lg px-3 py-2">
-      <div className="text-[10px] uppercase tracking-wide text-gray-400">{label}</div>
+      <div className="text-[10px] uppercase tracking-wide text-secondary">{label}</div>
       <div className={`text-sm tabular-nums ${valueClass}`}>
         {value}
-        {sub && <span className="text-gray-400 text-[10px] ml-1.5">{sub}</span>}
+        {sub && <span className="text-secondary text-[10px] ml-1.5">{sub}</span>}
       </div>
     </div>
   )
@@ -312,7 +312,7 @@ function StatusBadge({ status, reason, runningSince }: { status: CloudOpItemStat
   const iconCls = 'shrink-0'
   switch (status) {
     case 'pending':
-      return wrap('text-gray-400', 'Pending')
+      return wrap('text-secondary', 'Pending')
     case 'running': {
       const waited = runningSince ? Date.now() - runningSince : 0
       if (waited >= CLOUD_WAIT_HINT_MS) {
@@ -323,9 +323,9 @@ function StatusBadge({ status, reason, runningSince }: { status: CloudOpItemStat
     case 'done':
       return wrap('text-success-300', <><CheckCircle2 size={11} className={iconCls} /> Done</>)
     case 'already-offline':
-      return wrap('text-gray-400', <><Cloud size={11} className={iconCls} /> Already offline</>)
+      return wrap('text-secondary', <><Cloud size={11} className={iconCls} /> Already offline</>)
     case 'already-local':
-      return wrap('text-gray-400', <><CloudCheck size={11} className={iconCls} /> Already local</>)
+      return wrap('text-secondary', <><CloudCheck size={11} className={iconCls} /> Already local</>)
     case 'skipped-protected':
       return wrap('text-caution-300/80', <><Pin size={11} className={iconCls} /> Pinned</>, "Kept local because it's the stream's primary thumbnail")
     case 'failed':
@@ -335,7 +335,7 @@ function StatusBadge({ status, reason, runningSince }: { status: CloudOpItemStat
     case 'cloud-incomplete':
       return wrap('text-danger-300', <><CloudOff size={11} className={iconCls} /> Cloud copy incomplete</>, reason)
     case 'cancelled':
-      return wrap('text-gray-400', <><Ban size={11} className={iconCls} /> Cancelled</>)
+      return wrap('text-secondary', <><Ban size={11} className={iconCls} /> Cancelled</>)
   }
 }
 

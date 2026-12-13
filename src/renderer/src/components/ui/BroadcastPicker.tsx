@@ -124,7 +124,7 @@ export function BroadcastPicker({
         type="button"
         onClick={handleOpen}
         disabled={loading}
-        className={`w-full bg-field border border-line text-gray-200 text-xs rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:opacity-50 ${cursorCls} text-left relative ${
+        className={`w-full bg-field border border-line text-primary text-xs rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:opacity-50 ${cursorCls} text-left relative ${
           open ? 'ring-2 ring-accent-500/50' : ''
         } ${disableOpen ? 'opacity-70' : ''}`}
       >
@@ -145,18 +145,18 @@ export function BroadcastPicker({
             compact
           />
         ) : (
-          <span className="text-gray-400">
+          <span className="text-secondary">
             {broadcasts.length === 0 ? (emptyLabel ?? placeholder) : placeholder}
           </span>
         )}
         {loading
-          ? <Loader2 size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 animate-spin" />
-          : <ChevronDown size={12} className={`absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 transition-transform ${open ? 'rotate-180' : ''} ${disableOpen ? 'opacity-40' : ''}`} />
+          ? <Loader2 size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary animate-spin" />
+          : <ChevronDown size={12} className={`absolute right-3 top-1/2 -translate-y-1/2 text-secondary transition-transform ${open ? 'rotate-180' : ''} ${disableOpen ? 'opacity-40' : ''}`} />
         }
       </button>
       </Tooltip>
       {triggerHint && fallbackInUse && (
-        <p className="mt-1 text-[10px] text-gray-400 italic">{triggerHint}</p>
+        <p className="mt-1 text-[10px] text-secondary italic">{triggerHint}</p>
       )}
 
       {open && anchorRef.current && ReactDOM.createPortal(
@@ -184,7 +184,7 @@ export function BroadcastPicker({
                 className="bg-panel border border-line rounded-lg shadow-xl overflow-y-auto"
               >
                 {broadcasts.length === 0 ? (
-                  <p className="px-3 py-3 text-xs text-gray-400 italic">
+                  <p className="px-3 py-3 text-xs text-secondary italic">
                     {emptyLabel ?? 'No broadcasts available.'}
                   </p>
                 ) : broadcasts.map(b => {
@@ -196,12 +196,12 @@ export function BroadcastPicker({
                       type="button"
                       onClick={() => pick(b.id)}
                       className={`flex flex-col items-start w-full px-3 py-2 text-left transition-colors border-b border-line-soft last:border-b-0 ${
-                        isCurrent ? 'bg-fill hover-layer text-gray-100' : 'text-gray-300 hover:bg-hover'
+                        isCurrent ? 'bg-fill hover-layer text-strong' : 'text-label hover:bg-hover'
                       }`}
                     >
                       <RowContent broadcast={b} showDateOnly={showDateOnly} />
                       {isLikelyDefaultBroadcast(b) && (
-                        <span className="mt-1 inline-flex items-start gap-1 text-[10px] text-gray-300 bg-fill-soft border border-line rounded px-1.5 py-0.5">
+                        <span className="mt-1 inline-flex items-start gap-1 text-[10px] text-label bg-fill-soft border border-line rounded px-1.5 py-0.5">
                           <Radio size={9} className="shrink-0 mt-0.5" />
                           <span>Default livestream (no scheduled time)</span>
                         </span>
@@ -246,11 +246,11 @@ export function RowContent({
 
   return (
     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0 w-full leading-tight">
-      <span className={`text-xs text-gray-200 ${compact ? 'truncate' : 'break-words'} flex-shrink min-w-0`}>
+      <span className={`text-xs text-primary ${compact ? 'truncate' : 'break-words'} flex-shrink min-w-0`}>
         {title}
       </span>
       {formatted && (
-        <span className="text-[10px] text-gray-400 tabular-nums shrink-0">
+        <span className="text-[10px] text-secondary tabular-nums shrink-0">
           {formatted}
         </span>
       )}

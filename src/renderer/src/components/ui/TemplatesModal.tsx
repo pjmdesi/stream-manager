@@ -47,12 +47,12 @@ function TitleForm({ initial, onSave, onCancel }: {
   return (
     <div className="flex flex-col gap-3 px-4 py-3 bg-fill-soft rounded-lg border border-accent-500/20">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-gray-400">Template name</label>
+        <label className="text-xs font-medium text-secondary">Template name</label>
         <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Gaming — Standard" autoFocus
-          className="w-full bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
+          className="w-full bg-field border border-line text-primary text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
       </div>
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-gray-400">Title template</label>
+        <label className="text-xs font-medium text-secondary">Title template</label>
         <TemplateBodyEditor
           value={template}
           onSave={setTemplate}
@@ -87,13 +87,13 @@ function DescriptionForm({ initial, onSave, onCancel }: {
   return (
     <div className="flex flex-col gap-3 px-4 py-3 bg-fill-soft rounded-lg border border-accent-500/20">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-gray-400">Template name</label>
+        <label className="text-xs font-medium text-secondary">Template name</label>
         <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Standard stream description" autoFocus
-          className="w-full bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
+          className="w-full bg-field border border-line text-primary text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
       </div>
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-gray-400">Description</label>
-        <p className="text-xs text-gray-400 leading-relaxed">
+        <label className="text-xs font-medium text-secondary">Description</label>
+        <p className="text-xs text-secondary leading-relaxed">
           <FieldChip k="season_links" /> resolves
           to a list of previous-episode links, applied once when the template is selected.
         </p>
@@ -128,7 +128,7 @@ function TagForm({ initial, onSave, onCancel }: {
   const charCount = ytTagCharCount(tags.join(', '))
   const overLimit = charCount > YT_TAG_CHAR_LIMIT
   const nearLimit = !overLimit && charCount >= YT_TAG_CHAR_LIMIT * 0.85
-  const countColorCls = overLimit ? 'text-danger-400' : nearLimit ? 'text-caution-400' : 'text-gray-400'
+  const countColorCls = overLimit ? 'text-danger-400' : nearLimit ? 'text-caution-400' : 'text-secondary'
   const handleSave = () => {
     if (!name.trim()) { setError('Name is required.'); return }
     onSave({ id: initial.id ?? uuid(), name: name.trim(), tags })
@@ -136,12 +136,12 @@ function TagForm({ initial, onSave, onCancel }: {
   return (
     <div className="flex flex-col gap-3 px-4 py-3 bg-fill-soft rounded-lg border border-accent-500/20">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-gray-400">Template name</label>
+        <label className="text-xs font-medium text-secondary">Template name</label>
         <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Elden Ring tags" autoFocus
-          className="w-full bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
+          className="w-full bg-field border border-line text-primary text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
       </div>
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-gray-400">Tags</label>
+        <label className="text-xs font-medium text-secondary">Tags</label>
         <TagChipEditor
           value={tags}
           onChange={setTags}
@@ -181,19 +181,19 @@ function TwitchTagForm({ initial, onSave, onCancel }: {
   return (
     <div className="flex flex-col gap-3 px-4 py-3 bg-fill-soft rounded-lg border border-accent-500/20">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-gray-400">Template name</label>
+        <label className="text-xs font-medium text-secondary">Template name</label>
         <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. EldenRing tags" autoFocus
-          className="w-full bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
+          className="w-full bg-field border border-line text-primary text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
       </div>
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-gray-400">Tags</label>
-        <p className="text-xs text-gray-400">Twitch rules: alphanumeric only (no spaces or punctuation), max {TWITCH_TAG_MAX_COUNT} tags, max 25 chars each.</p>
+        <label className="text-xs font-medium text-secondary">Tags</label>
+        <p className="text-xs text-secondary">Twitch rules: alphanumeric only (no spaces or punctuation), max {TWITCH_TAG_MAX_COUNT} tags, max 25 chars each.</p>
         <TagChipEditor
           value={tags}
           onChange={setTags}
           placeholder="add tag…"
           footerRight={
-            <span className="text-xs tabular-nums text-gray-400">
+            <span className="text-xs tabular-nums text-secondary">
               {compat.length} / {TWITCH_TAG_MAX_COUNT} valid
               {skipped.length > 0 && <span className="text-caution-400 ml-1">· {skipped.length} invalid (will be dropped)</span>}
             </span>
@@ -255,7 +255,7 @@ function TemplateList<T extends { id: string; name: string }>({
   return (
     <div className="flex flex-col gap-2">
       {items.length === 0 && editingId !== '__new__' && (
-        <p className="text-xs text-gray-400 italic">No templates yet.</p>
+        <p className="text-xs text-secondary italic">No templates yet.</p>
       )}
       {items.map(t => (
         editingId === t.id ? (
@@ -273,7 +273,7 @@ function TemplateList<T extends { id: string; name: string }>({
                     className={`p-1 rounded transition-colors mt-0.5 ${
                       defaultId === t.id
                         ? 'text-defaults-400 hover:text-defaults-300'
-                        : 'text-gray-500 hover:text-gray-300'
+                        : 'text-muted hover:text-label'
                     }`}
                   >
                     <Star size={13} fill={defaultId === t.id ? 'currentColor' : 'none'} />
@@ -281,18 +281,18 @@ function TemplateList<T extends { id: string; name: string }>({
                 </Tooltip>
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-gray-200">{t.name}</p>
+                <p className="text-sm font-medium text-primary">{t.name}</p>
                 <div className="mt-0.5">{subtitle(t)}</div>
               </div>
             </div>
             <div className="flex items-center gap-1 shrink-0">
               <Button variant="ghost" size="sm" onClick={() => setEditingId(t.id)}>Edit</Button>
               <Tooltip content="Duplicate" side="top">
-                <button onClick={() => duplicate(t)} className="p-1.5 rounded text-gray-400 hover:text-gray-200 transition-colors">
+                <button onClick={() => duplicate(t)} className="p-1.5 rounded text-secondary hover:text-primary transition-colors">
                   <Copy size={13} />
                 </button>
               </Tooltip>
-              <button onClick={() => onDelete(t.id)} className="p-1.5 rounded text-gray-400 hover:text-danger-400 transition-colors">
+              <button onClick={() => onDelete(t.id)} className="p-1.5 rounded text-secondary hover:text-danger-400 transition-colors">
                 <Trash2 size={13} />
               </button>
             </div>
@@ -380,12 +380,12 @@ function BulkBindRow({
   return (
     <div className="flex items-start justify-between gap-3 px-4 py-3 rounded-lg bg-caution-500/[0.06] border border-caution-500/20">
       <div className="min-w-0 flex-1">
-        <p className="text-sm text-gray-200">
+        <p className="text-sm text-primary">
           <span className="font-medium">{candidates.length}</span> unbound stream{candidates.length === 1 ? '' : 's'} match{candidates.length === 1 ? 'es' : ''} a template exactly.
         </p>
-        <p className="mt-0.5 text-xs text-gray-400">
+        <p className="mt-0.5 text-xs text-secondary">
           Binding leaves tags as-is; future edits to {templateNames.length === 1 ? `the "${templateNames[0]}"` : 'these'} template{templateNames.length === 1 ? '' : 's'} will sync into the bound stream{candidates.length === 1 ? '' : 's'}.
-          {templateNames.length > 1 && <> Matched: <span className="text-gray-300">{templateNames.slice(0, 4).join(', ')}{templateNames.length > 4 ? `, +${templateNames.length - 4} more` : ''}</span>.</>}
+          {templateNames.length > 1 && <> Matched: <span className="text-label">{templateNames.slice(0, 4).join(', ')}{templateNames.length > 4 ? `, +${templateNames.length - 4} more` : ''}</span>.</>}
         </p>
       </div>
       <Button
@@ -492,21 +492,21 @@ export function TemplatesModal({ isOpen, onClose, onSaved, folders, onBulkBindYt
             className={`px-3 py-2 text-sm font-medium rounded-t transition-colors ${
               tab === t.id
                 ? 'text-strong border-b-2 border-accent-500'
-                : 'text-gray-400 hover:text-gray-300'
+                : 'text-secondary hover:text-label'
             }`}
           >
             {t.label}
             {t.id === 'titles' && titleTemplates.length > 0 && (
-              <span className="ml-1.5 text-xs text-gray-400">{titleTemplates.length}</span>
+              <span className="ml-1.5 text-xs text-secondary">{titleTemplates.length}</span>
             )}
             {t.id === 'descriptions' && descTemplates.length > 0 && (
-              <span className="ml-1.5 text-xs text-gray-400">{descTemplates.length}</span>
+              <span className="ml-1.5 text-xs text-secondary">{descTemplates.length}</span>
             )}
             {t.id === 'tags' && tagTemplates.length > 0 && (
-              <span className="ml-1.5 text-xs text-gray-400">{tagTemplates.length}</span>
+              <span className="ml-1.5 text-xs text-secondary">{tagTemplates.length}</span>
             )}
             {t.id === 'twitch-tags' && twitchTagTemplates.length > 0 && (
-              <span className="ml-1.5 text-xs text-gray-400">{twitchTagTemplates.length}</span>
+              <span className="ml-1.5 text-xs text-secondary">{twitchTagTemplates.length}</span>
             )}
           </button>
         ))}
@@ -520,13 +520,13 @@ export function TemplatesModal({ isOpen, onClose, onSaved, folders, onBulkBindYt
       <div className="h-[540px] overflow-y-auto -mx-6 px-6">
       {tab === 'titles' && (
         <div className="flex flex-col gap-3">
-          <p className="text-xs text-gray-400 leading-relaxed">
+          <p className="text-xs text-secondary leading-relaxed">
             Use <FieldChip k="topic" /> <FieldChip k="topics" /> <FieldChip k="season" /> <FieldChip k="episode" /> <FieldChip k="total_episodes" /> <FieldChip k="tagline" /> as merge fields.
             Title templates are shared between YouTube and Twitch.
           </p>
           <TemplateList
             items={titleTemplates}
-            subtitle={t => <p className="text-xs text-gray-400 truncate"><TemplateBodyPreview body={t.template} /></p>}
+            subtitle={t => <p className="text-xs text-secondary truncate"><TemplateBodyPreview body={t.template} /></p>}
             onSave={t => saveTitles(upsert(titleTemplates, t))}
             onDelete={id => saveTitles(titleTemplates.filter(t => t.id !== id))}
             onInsertAfter={(srcId, t) => saveTitles(insertAfter(titleTemplates, srcId, t))}
@@ -540,7 +540,7 @@ export function TemplatesModal({ isOpen, onClose, onSaved, folders, onBulkBindYt
 
       {tab === 'descriptions' && (
         <div className="flex flex-col gap-3">
-          <p className="text-xs text-gray-400 leading-relaxed">
+          <p className="text-xs text-secondary leading-relaxed">
             Pre-filled into the description field; can be edited before publishing.
             Supports the same merge fields as titles
             (<FieldChip k="topic" /> <FieldChip k="topics" /> <FieldChip k="season" /> <FieldChip k="episode" /> <FieldChip k="total_episodes" /> <FieldChip k="tagline" />),
@@ -549,7 +549,7 @@ export function TemplatesModal({ isOpen, onClose, onSaved, folders, onBulkBindYt
           </p>
           <TemplateList
             items={descTemplates}
-            subtitle={t => <p className="text-xs text-gray-400 line-clamp-2 whitespace-pre-wrap">{t.description ? <TemplateBodyPreview body={t.description} /> : <em className="text-gray-400">No description</em>}</p>}
+            subtitle={t => <p className="text-xs text-secondary line-clamp-2 whitespace-pre-wrap">{t.description ? <TemplateBodyPreview body={t.description} /> : <em className="text-secondary">No description</em>}</p>}
             onSave={t => saveDescs(upsert(descTemplates, t))}
             onDelete={id => saveDescs(descTemplates.filter(t => t.id !== id))}
             onInsertAfter={(srcId, t) => saveDescs(insertAfter(descTemplates, srcId, t))}
@@ -563,7 +563,7 @@ export function TemplatesModal({ isOpen, onClose, onSaved, folders, onBulkBindYt
 
       {tab === 'tags' && (
         <div className="flex flex-col gap-3">
-          <p className="text-xs text-gray-400">Curated YouTube tag lists you can mix and match per stream.</p>
+          <p className="text-xs text-secondary">Curated YouTube tag lists you can mix and match per stream.</p>
           {folders && onBulkBindYtTags && (
             <BulkBindRow
               folders={folders}
@@ -573,7 +573,7 @@ export function TemplatesModal({ isOpen, onClose, onSaved, folders, onBulkBindYt
           )}
           <TemplateList
             items={tagTemplates}
-            subtitle={t => <p className="text-xs text-gray-400">{t.tags.length} tags — <span className="text-gray-400 font-mono">{t.tags.slice(0, 5).join(', ')}{t.tags.length > 5 ? '…' : ''}</span></p>}
+            subtitle={t => <p className="text-xs text-secondary">{t.tags.length} tags — <span className="text-secondary font-mono">{t.tags.slice(0, 5).join(', ')}{t.tags.length > 5 ? '…' : ''}</span></p>}
             onSave={t => saveTags(upsert(tagTemplates, t))}
             onDelete={id => saveTags(tagTemplates.filter(t => t.id !== id))}
             onInsertAfter={(srcId, t) => saveTags(insertAfter(tagTemplates, srcId, t))}
@@ -589,14 +589,14 @@ export function TemplatesModal({ isOpen, onClose, onSaved, folders, onBulkBindYt
 
       {tab === 'twitch-tags' && (
         <div className="flex flex-col gap-3">
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-secondary">
             Twitch channel-tag lists. Twitch's rules differ from YouTube's:
             alphanumeric only (no spaces or punctuation), max {TWITCH_TAG_MAX_COUNT} tags,
             max 25 chars each. Invalid tags get dropped on save.
           </p>
           <TemplateList
             items={twitchTagTemplates}
-            subtitle={t => <p className="text-xs text-gray-400">{t.tags.length} tags — <span className="text-gray-400 font-mono">{t.tags.slice(0, 5).join(', ')}{t.tags.length > 5 ? '…' : ''}</span></p>}
+            subtitle={t => <p className="text-xs text-secondary">{t.tags.length} tags — <span className="text-secondary font-mono">{t.tags.slice(0, 5).join(', ')}{t.tags.length > 5 ? '…' : ''}</span></p>}
             onSave={t => saveTwitchTags(upsert(twitchTagTemplates, t))}
             onDelete={id => saveTwitchTags(twitchTagTemplates.filter(t => t.id !== id))}
             onInsertAfter={(srcId, t) => saveTwitchTags(insertAfter(twitchTagTemplates, srcId, t))}

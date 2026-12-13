@@ -247,10 +247,10 @@ function CompletedRow({ path, elapsedMs, stream, onNavigateToStream }: {
       <div className="flex-1 min-w-0 flex flex-col gap-1.5">
         <div className="flex items-center gap-2">
           <Tooltip content={path} maxWidth="max-w-md" triggerClassName="flex-1 min-w-0">
-            <span className="block font-mono text-sm text-gray-200 truncate">{nameOf(path)}</span>
+            <span className="block font-mono text-sm text-primary truncate">{nameOf(path)}</span>
           </Tooltip>
           {/* Output metadata where the converter shows its preset. */}
-          <span className="text-xs text-gray-400 shrink-0 tabular-nums">
+          <span className="text-xs text-secondary shrink-0 tabular-nums">
             {chips || <Loader2 size={11} className="animate-spin inline" />}
           </span>
         </div>
@@ -267,19 +267,19 @@ function CompletedRow({ path, elapsedMs, stream, onNavigateToStream }: {
         ) : (
           /* Same slot and size as the stream link, so rows keep one height
              whether or not a stream item owns the files (COMB-6). */
-          <span className="block text-[11px] text-gray-400">External files</span>
+          <span className="block text-[11px] text-secondary">External files</span>
         )}
         {/* No progress element — terminal rows revert to the plain
             background, converter parity (the old full green bar lingered
             here after the row-background-fill redesign). */}
-        <div className="flex items-center gap-3 text-xs text-gray-400 tabular-nums">
+        <div className="flex items-center gap-3 text-xs text-secondary tabular-nums">
           <span className="whitespace-nowrap">100%</span>
           <span className="whitespace-nowrap">Elapsed: {formatTimecode(elapsedMs / 1000)}</span>
           {outInfo?.size != null && <span className="whitespace-nowrap">Final size: {formatBytes(outInfo.size)}</span>}
           <Tooltip content={`Open output folder: ${displayPath(outDir)}`} maxWidth="max-w-md" side="top" triggerClassName="ml-auto min-w-0">
             <button
               onClick={() => window.api.openInExplorer(outDir)}
-              className="block max-w-full text-gray-400 hover:text-gray-300 transition-colors truncate"
+              className="block max-w-full text-secondary hover:text-label transition-colors truncate"
             >
               {displayPath(outDir)}
             </button>
@@ -819,7 +819,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
           label="Drop video files here to combine"
           className="w-full max-w-xl min-h-[140px]"
         />
-        <p className="text-sm text-gray-400 text-center">
+        <p className="text-sm text-secondary text-center">
           You can also send a stream's videos here with the <Film size={12} className="inline mb-0.5" /> button on a stream row with multiple videos.
         </p>
       </div>
@@ -834,7 +834,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
       <div className="flex items-center gap-3 px-6 py-4 border-b border-line-soft shrink-0">
         <div className="flex-1 min-w-0">
           <h1 className="text-lg font-semibold">Combine</h1>
-          <p className="text-xs text-gray-400 mt-0.5">
+          <p className="text-xs text-secondary mt-0.5">
             {groups.length} job{groups.length === 1 ? '' : 's'}{totalFiles > 0 ? ` · ${totalFiles} file${totalFiles === 1 ? '' : 's'}` : ''}
           </p>
         </div>
@@ -870,10 +870,10 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                     </button>
                   </Tooltip>
                 ) : (
-                  <span className="text-xs font-medium text-gray-200 truncate">{g.label}</span>
+                  <span className="text-xs font-medium text-primary truncate">{g.label}</span>
                 )}
-                {g.stream?.date && <span className="text-[11px] text-gray-400 shrink-0">· {g.stream.date}</span>}
-                <span className="text-[11px] text-gray-400 shrink-0 tabular-nums">
+                {g.stream?.date && <span className="text-[11px] text-secondary shrink-0">· {g.stream.date}</span>}
+                <span className="text-[11px] text-secondary shrink-0 tabular-nums">
                   {`· ${g.files.length} file${g.files.length === 1 ? '' : 's'}${totalDur > 0 ? ` · ${formatTimecode(totalDur)}` : ''}`}{g.completed ? ' · done' : ''}
                 </span>
                 <div className="ml-auto flex items-center gap-1 shrink-0">
@@ -882,7 +882,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                       <button
                         onClick={() => autoSortGroup(g.id)}
                         disabled={isRunning || g.files.length < 2}
-                        className="inline-flex shrink-0 items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-gray-400 transition-colors hover:text-gray-200 hover:bg-hover disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                        className="inline-flex shrink-0 items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-secondary transition-colors hover:text-primary hover:bg-hover disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
                       >
                         <Wand2 size={12} />
                         Auto-sort
@@ -899,7 +899,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                     <button
                       onClick={() => removeGroup(g.id)}
                       disabled={isRunning}
-                      className="inline-flex shrink-0 items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-gray-400 transition-colors hover:text-strong hover:bg-hover disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                      className="inline-flex shrink-0 items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-secondary transition-colors hover:text-strong hover:bg-hover disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
                     >
                       <ListX size={12} />
                       {g.completed ? 'Clear job' : 'Remove job'}
@@ -936,7 +936,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                     commitDrop(g.id, 0)
                   }}
                 >
-                  <p className="text-[11px] text-gray-500 italic mb-2">
+                  <p className="text-[11px] text-muted italic mb-2">
                     No files in this job. Drop files here to fill it, or remove it.
                   </p>
                   <FileDropZone
@@ -1002,10 +1002,10 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                         )}
                         {/* Drag handle — pointless on a finished job's
                             record rows, so it disappears with the run. */}
-                        {!g.completed && <GripVertical size={14} className="text-gray-400 shrink-0" />}
+                        {!g.completed && <GripVertical size={14} className="text-secondary shrink-0" />}
 
                         {/* Order number */}
-                        <span className="text-xs text-gray-400 font-mono w-5 text-right shrink-0">{i + 1}</span>
+                        <span className="text-xs text-secondary font-mono w-5 text-right shrink-0">{i + 1}</span>
 
                         {/* Thumbnail — converter-row treatment. */}
                         <div className="self-center shrink-0">
@@ -1015,7 +1015,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                         {/* Info column: filename, stream link, detail chips */}
                         <div className="flex-1 min-w-0 flex flex-col justify-center gap-0.5">
                           <Tooltip content={f.deleted ? `${f.path} (moved to the recycle bin)` : f.path} maxWidth="max-w-md" triggerClassName="block w-fit max-w-full min-w-0">
-                            <span className={`block text-sm text-gray-200 truncate font-mono ${f.deleted ? 'line-through' : ''}`}>
+                            <span className={`block text-sm text-primary truncate font-mono ${f.deleted ? 'line-through' : ''}`}>
                               {f.name}
                             </span>
                           </Tooltip>
@@ -1034,7 +1034,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                               </button>
                             </Tooltip>
                           ) : (
-                            <span className="block text-[11px] text-gray-400">External file</span>
+                            <span className="block text-[11px] text-secondary">External file</span>
                           )}
                           {/* Encoding + file details; segments appear as their
                               probe/size lookups land. Segments whose property
@@ -1051,7 +1051,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                               )
                             }
                             if (f.codec === null && f.size === null) {
-                              return <span className="text-[11px] text-gray-400"><Loader2 size={10} className="animate-spin inline" /></span>
+                              return <span className="text-[11px] text-secondary"><Loader2 size={10} className="animate-spin inline" /></span>
                             }
                             const segs: { text: string; cls?: string }[] = []
                             if (f.codec) segs.push({ text: f.codec, cls: compat.codecMismatch ? 'text-danger-400' : undefined })
@@ -1062,7 +1062,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                             const full = segs.map(s => s.text).join(' · ')
                             return (
                               <Tooltip content={full} maxWidth="max-w-md" triggerClassName="block w-fit max-w-full min-w-0">
-                                <span className="block text-[11px] text-gray-400 truncate tabular-nums">
+                                <span className="block text-[11px] text-secondary truncate tabular-nums">
                                   {segs.map((s, k) => (
                                     <React.Fragment key={k}>
                                       {k > 0 && ' · '}
@@ -1080,16 +1080,16 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                         {f.timestamp && (
                           <Tooltip content="Recording start time, parsed from the filename — this is the order Auto-sort uses" side="top" triggerClassName="shrink-0">
                             <div className="flex flex-col items-end">
-                              <span className="text-[9px] uppercase tracking-wider text-gray-400">Started</span>
-                              <span className="text-xs text-gray-400 tabular-nums">
+                              <span className="text-[9px] uppercase tracking-wider text-secondary">Started</span>
+                              <span className="text-xs text-secondary tabular-nums">
                                 {f.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                               </span>
                             </div>
                           </Tooltip>
                         )}
                         <div className="flex flex-col items-end w-16 shrink-0">
-                          <span className="text-[9px] uppercase tracking-wider text-gray-400">Duration</span>
-                          <span className="text-xs text-gray-400 font-mono">
+                          <span className="text-[9px] uppercase tracking-wider text-secondary">Duration</span>
+                          <span className="text-xs text-secondary font-mono">
                             {f.duration !== null
                               ? formatTimecode(f.duration)
                               : f.local === false
@@ -1106,7 +1106,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                           <Tooltip content="Remove from this job. The file itself is not touched.">
                             <button
                               onClick={() => removeFile(g.id, i)}
-                              className="text-gray-400 hover:text-strong transition-colors shrink-0"
+                              className="text-secondary hover:text-strong transition-colors shrink-0"
                             >
                               <ListX size={13} />
                             </button>
@@ -1173,7 +1173,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                         )}
                         <div className="self-center shrink-0 -my-1 -ms-2">
                           <div className="w-[100px] h-14 rounded-md bg-card border border-line-soft flex items-center justify-center">
-                            <Film size={13} className="text-gray-500" />
+                            <Film size={13} className="text-muted" />
                           </div>
                         </div>
                         {/* Status column — converter parity: doubled icon in
@@ -1189,13 +1189,13 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                           <div className="flex items-center gap-2">
                             <div className="flex-1 min-w-0 flex items-baseline gap-1.5">
                               <Tooltip content={g.outputPath} maxWidth="max-w-md" triggerClassName="min-w-0">
-                                <span className="block font-mono text-sm text-gray-200 truncate">{nameOf(g.outputPath)}</span>
+                                <span className="block font-mono text-sm text-primary truncate">{nameOf(g.outputPath)}</span>
                               </Tooltip>
                               {runOutputBytes != null && !downloading && (
-                                <span className="text-[11px] text-gray-500 tabular-nums shrink-0">{formatBytes(runOutputBytes)}</span>
+                                <span className="text-[11px] text-muted tabular-nums shrink-0">{formatBytes(runOutputBytes)}</span>
                               )}
                             </div>
-                            <span className="text-xs text-gray-400 shrink-0">
+                            <span className="text-xs text-secondary shrink-0">
                               Combining {g.files.length} files{g.files.every(f => f.size != null) ? ` · ${formatBytes(g.files.reduce((s, f) => s + (f.size ?? 0), 0))}` : ''}
                             </span>
                           </div>
@@ -1211,9 +1211,9 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                             </Tooltip>
                           ) : (
                             /* Same slot and size as the stream link (COMB-6). */
-                            <span className="block text-[11px] text-gray-400">External files</span>
+                            <span className="block text-[11px] text-secondary">External files</span>
                           )}
-                          <div className={`flex items-center gap-3 text-xs tabular-nums ${downloading ? 'text-cloud-300' : 'text-gray-400'}`}>
+                          <div className={`flex items-center gap-3 text-xs tabular-nums ${downloading ? 'text-cloud-300' : 'text-secondary'}`}>
                             {/* No % / elapsed during the download — that
                                 clock measures the combine, and hydration
                                 progress lives in the cloud widget. */}
@@ -1252,7 +1252,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                             <Tooltip content={`Open output folder: ${displayPath(dirOf(g.outputPath))}`} maxWidth="max-w-md" side="top" triggerClassName="ml-auto min-w-0">
                               <button
                                 onClick={() => window.api.openInExplorer(dirOf(g.outputPath))}
-                                className="block max-w-full text-gray-400 hover:text-gray-300 transition-colors truncate"
+                                className="block max-w-full text-secondary hover:text-label transition-colors truncate"
                               >
                                 {displayPath(dirOf(g.outputPath))}
                               </button>
@@ -1305,17 +1305,17 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                   <div className="px-4 py-3 border-t border-line-soft bg-well/30 flex flex-col gap-3">
                     {/* Output path */}
                     <div className="flex items-center gap-2">
-                      <label className="text-xs text-gray-400 shrink-0">Output</label>
+                      <label className="text-xs text-secondary shrink-0">Output</label>
                       <input
                         value={g.outputPath}
                         onChange={e => patchGroup(g.id, gg => ({ ...gg, outputPath: e.target.value }))}
-                        className="flex-1 bg-field border border-line text-gray-200 text-xs font-mono rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                        className="flex-1 bg-field border border-line text-primary text-xs font-mono rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                       />
                       <Button variant="ghost" size="sm" icon={<FolderOpen size={13} />} onClick={() => void browseOutput(g.id)} />
                     </div>
 
                     {g.cancelledNotice && (
-                      <div className="flex items-center gap-2 text-sm text-gray-400">
+                      <div className="flex items-center gap-2 text-sm text-secondary">
                         <X size={14} />
                         Combine cancelled — no partial output was left behind; the source files are untouched.
                       </div>
@@ -1414,7 +1414,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                         onChange={v => patchGroup(g.id, gg => ({ ...gg, deleteAfter: v }))}
                         color="red"
                         size="sm"
-                        label={<span className={g.deleteAfter ? 'text-danger-400' : 'text-gray-400'}>Delete source files after combining</span>}
+                        label={<span className={g.deleteAfter ? 'text-danger-400' : 'text-secondary'}>Delete source files after combining</span>}
                       />
                       {/* Armed only when ANOTHER job's run is the blocker —
                           otherwise the disabled state explains itself. */}

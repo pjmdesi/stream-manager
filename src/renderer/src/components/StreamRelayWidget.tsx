@@ -167,11 +167,11 @@ export function StreamRelayWidget({
           className="bg-panel border border-line rounded-lg shadow-xl w-72 overflow-y-auto"
         >
           <div className="sticky top-0 z-10 bg-panel px-3 py-2 border-b border-line-soft flex items-center gap-2">
-            <span className="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Pick a broadcast</span>
+            <span className="text-[10px] uppercase tracking-wider text-secondary font-semibold">Pick a broadcast</span>
             <Tooltip content="Refresh from YouTube" side="bottom">
               <button
                 onClick={refreshUpcoming}
-                className="ml-auto p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
+                className="ml-auto p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
               >
                 <RotateCcw size={11} />
               </button>
@@ -181,14 +181,14 @@ export function StreamRelayWidget({
           <button
             onClick={() => pickBroadcast(null)}
             className={`flex flex-col items-start w-full px-3 py-2 text-left transition-colors border-b border-line-soft ${
-              !active.isManual ? 'bg-accent-600/20 text-accent-200' : 'text-gray-300 hover:bg-hover'
+              !active.isManual ? 'bg-accent-600/20 text-accent-200' : 'text-label hover:bg-hover'
             }`}
           >
             <span className="text-[11px] font-medium">Use today's broadcast (auto)</span>
-            <span className="text-[10px] text-gray-400">SM auto-picks the same-day broadcast nearest to now</span>
+            <span className="text-[10px] text-secondary">SM auto-picks the same-day broadcast nearest to now</span>
           </button>
           {upcoming.length === 0 ? (
-            <p className="px-3 py-3 text-[11px] text-gray-400 italic">No upcoming broadcasts.</p>
+            <p className="px-3 py-3 text-[11px] text-secondary italic">No upcoming broadcasts.</p>
           ) : upcoming.map(b => {
             const isCurrent = active.isManual && active.broadcast?.id === b.id
             const title = b.snippet?.title?.trim() || 'Untitled broadcast'
@@ -200,11 +200,11 @@ export function StreamRelayWidget({
                 key={b.id}
                 onClick={() => pickBroadcast(b.id)}
                 className={`flex flex-col items-start w-full px-3 py-1.5 text-left transition-colors ${
-                  isCurrent ? 'bg-accent-600/20 text-accent-200' : 'text-gray-300 hover:bg-hover'
+                  isCurrent ? 'bg-accent-600/20 text-accent-200' : 'text-label hover:bg-hover'
                 }`}
               >
                 <span className="text-[11px] truncate w-full">{title}</span>
-                <span className="text-[10px] text-gray-400 tabular-nums">{when}</span>
+                <span className="text-[10px] text-secondary tabular-nums">{when}</span>
               </button>
             )
           })}
@@ -234,10 +234,10 @@ export function StreamRelayWidget({
     : isError ? 'Error'
     : 'Idle'
   const statusColor = isStreaming ? 'text-success-400'
-    : status.state === 'listening' ? 'text-gray-200'
+    : status.state === 'listening' ? 'text-primary'
     : status.state === 'starting' || status.state === 'restarting' ? 'text-caution-400'
     : isError ? 'text-danger-400'
-    : 'text-gray-400'
+    : 'text-secondary'
 
   return (
     <div className="border-y border-line-soft bg-well whitespace-nowrap">
@@ -252,7 +252,7 @@ export function StreamRelayWidget({
             // always rendered + cropped by the parent nav's
             // overflow-hidden. Keeps the icon visually anchored to
             // the same column as the rest of the sidebar.
-            className="relative flex items-center gap-3 w-full px-4 h-10 text-sm font-medium transition-colors text-gray-400 hover:text-gray-200"
+            className="relative flex items-center gap-3 w-full px-4 h-10 text-sm font-medium transition-colors text-secondary hover:text-primary"
           >
             <span className="shrink-0 inline-flex"><TrendingUpDown size={18} /></span>
             <span className="flex-1 min-w-0 text-left whitespace-nowrap overflow-hidden">Stream Relay</span>
@@ -261,7 +261,7 @@ export function StreamRelayWidget({
       ) : (
         <button
           onClick={() => onNavigate('integrations')}
-          className="flex items-center gap-3 w-full px-4 py-2.5 text-sm font-medium transition-colors text-gray-400 hover:text-gray-200"
+          className="flex items-center gap-3 w-full px-4 py-2.5 text-sm font-medium transition-colors text-secondary hover:text-primary"
         >
           <TrendingUpDown size={18} className="shrink-0" />
           <div className="flex flex-col items-start min-w-0 leading-tight">
@@ -293,15 +293,15 @@ export function StreamRelayWidget({
           >
             <Calendar size={11} className="text-accent-400 shrink-0 mt-0.5" />
             <div className="flex flex-col flex-1 min-w-0 leading-tight">
-              <span className="text-[11px] text-gray-200 truncate">{broadcastTitle}</span>
-              <span className="text-[10px] text-gray-400 tabular-nums">
+              <span className="text-[11px] text-primary truncate">{broadcastTitle}</span>
+              <span className="text-[10px] text-secondary tabular-nums">
                 {broadcastTime}
                 {active.isLiveSession && <span className="text-success-400 ml-1">· live</span>}
                 {!active.isLiveSession && active.isManual && <span className="text-accent-400 ml-1">· picked</span>}
-                {!active.isLiveSession && !active.isManual && <span className="text-gray-400 ml-1">· auto</span>}
+                {!active.isLiveSession && !active.isManual && <span className="text-secondary ml-1">· auto</span>}
               </span>
             </div>
-            {!isStreaming && <ChevronDown size={11} className="text-gray-400 shrink-0 mt-1" />}
+            {!isStreaming && <ChevronDown size={11} className="text-secondary shrink-0 mt-1" />}
           </button>
           </Tooltip>
         ) : (
@@ -321,11 +321,11 @@ export function StreamRelayWidget({
             disabled={isStreaming}
             className="flex items-center gap-1.5 w-full px-2 py-1 rounded text-left hover:bg-hover transition-colors disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent"
           >
-            <Calendar size={11} className="text-gray-400 shrink-0" />
-            <span className="text-[10px] text-gray-400 italic flex-1 truncate">
+            <Calendar size={11} className="text-secondary shrink-0" />
+            <span className="text-[10px] text-secondary italic flex-1 truncate">
               {upcoming.length > 0 ? 'No broadcast scheduled today.' : 'No upcoming broadcasts.'}
             </span>
-            {!isStreaming && <ChevronDown size={11} className="text-gray-400 shrink-0" />}
+            {!isStreaming && <ChevronDown size={11} className="text-secondary shrink-0" />}
           </button>
           </Tooltip>
         )}
@@ -368,12 +368,12 @@ export function StreamRelayWidget({
           </p>
         )}
         {lifecycle && lifecycle.stage === 'no-broadcast' && isStreaming && (
-          <TruncatedText text="Streaming without a bound broadcast (YouTube will auto-create one)." className="truncate text-[10px] text-gray-400 leading-tight" triggerClassName="block min-w-0 px-2" />
+          <TruncatedText text="Streaming without a bound broadcast (YouTube will auto-create one)." className="truncate text-[10px] text-secondary leading-tight" triggerClassName="block min-w-0 px-2" />
         )}
 
         {/* Live stats while streaming */}
         {isStreaming && stats && lifecycle?.stage !== 'going-live' && lifecycle?.stage !== 'binding' && lifecycle?.stage !== 'waiting-for-ingest' && (
-          <div className="px-2 pt-1 flex items-center gap-2 text-[10px] text-gray-400 tabular-nums">
+          <div className="px-2 pt-1 flex items-center gap-2 text-[10px] text-secondary tabular-nums">
             <span>{Math.round(stats.kbps)} kbps</span>
             <span>·</span>
             <span>{formatTimecode(stats.durationSec)}</span>
@@ -425,10 +425,10 @@ export function StreamRelayWidget({
           <div className="flex items-center justify-center gap-1 pb-2">
             <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
               isStreaming ? 'bg-success-400 animate-pulse' :
-              status.state === 'listening' ? 'bg-gray-200' :
+              status.state === 'listening' ? 'bg-text-200' :
               status.state === 'starting' || status.state === 'restarting' ? 'bg-caution-400' :
               isError ? 'bg-danger-400' :
-              'bg-gray-600'
+              'bg-text-600'
             }`} />
           </div>
         </SlideOpen>

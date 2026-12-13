@@ -166,16 +166,16 @@ function TagTemplateLinkPicker({
       style={{ position: 'fixed', top: rect.bottom + 6, left, width, zIndex: 10000 }}
       className="bg-panel border border-line rounded-xl shadow-2xl p-2 max-h-72 overflow-y-auto"
     >
-      <p className="text-[11px] text-gray-400 px-2 py-1">Link YT tags template</p>
+      <p className="text-[11px] text-secondary px-2 py-1">Link YT tags template</p>
       {templates.length === 0 ? (
-        <p className="text-xs text-gray-400 italic px-2 py-2">No templates yet. Create one in Templates first.</p>
+        <p className="text-xs text-secondary italic px-2 py-2">No templates yet. Create one in Templates first.</p>
       ) : (
         <div className="flex flex-col">
           {currentId && (
             <button
               type="button"
               onClick={() => { onPick(''); onClose() }}
-              className="flex items-center gap-2 px-2 py-1.5 rounded-md text-xs text-gray-400 hover:bg-hover hover:text-gray-200 transition-colors text-left"
+              className="flex items-center gap-2 px-2 py-1.5 rounded-md text-xs text-secondary hover:bg-hover hover:text-primary transition-colors text-left"
             >
               <Link2Off size={12} />
               Clear link
@@ -193,7 +193,7 @@ function TagTemplateLinkPicker({
                   flex items-center justify-between gap-2 px-2 py-1.5 rounded-md text-xs transition-colors text-left
                   ${isCurrent
                     ? 'bg-info-500/15 text-info-200'
-                    : 'text-gray-300 hover:bg-hover hover:text-gray-100'
+                    : 'text-label hover:bg-hover hover:text-strong'
                   }
                 `}
               >
@@ -402,7 +402,7 @@ function TagListPanel({
     <>
       {/* ── Header row ─────────────────────────────────────────────────── */}
       <div className="flex items-center justify-between mb-3">
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-secondary">
           {items.length} item{items.length !== 1 ? 's' : ''}
         </p>
         {!combineMode && items.length >= 2 && (
@@ -429,7 +429,7 @@ function TagListPanel({
       {/* ── List ───────────────────────────────────────────────────────── */}
       <div className="flex flex-col gap-1 overflow-y-auto max-h-[380px] pr-1">
         {sorted.length === 0 && (
-          <p className="text-sm text-gray-400 italic text-center py-6">Nothing here yet.</p>
+          <p className="text-sm text-secondary italic text-center py-6">Nothing here yet.</p>
         )}
 
         {(renameBusy && sorted.includes(renameBusy.from)
@@ -507,7 +507,7 @@ function TagListPanel({
                       if (e.key === 'Enter') { e.preventDefault(); commitRename() }
                       else if (e.key === 'Escape') { e.preventDefault(); cancelRename() }
                     }}
-                    className="bg-field border border-line text-sm text-gray-100 rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-accent-500/40 w-full min-w-0"
+                    className="bg-field border border-line text-sm text-strong rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-accent-500/40 w-full min-w-0"
                   />
                   {renameError && (
                     <span className="text-[11px] text-danger-400">{renameError}</span>
@@ -524,7 +524,7 @@ function TagListPanel({
 
               {/* Usage — hidden in rename mode to keep the input wide */}
               {!isRenaming && (
-                <span className="text-xs text-gray-400 shrink-0">
+                <span className="text-xs text-secondary shrink-0">
                   {usageCounts[item] ?? 0} stream{(usageCounts[item] ?? 0) !== 1 ? 's' : ''}
                 </span>
               )}
@@ -533,7 +533,7 @@ function TagListPanel({
 
               {/* In-flight rename — spinner replaces the action cluster */}
               {isRenameBusy && (
-                <span className="flex items-center gap-1.5 text-xs text-gray-400 shrink-0">
+                <span className="flex items-center gap-1.5 text-xs text-secondary shrink-0">
                   <Loader2 size={13} className="animate-spin" /> Renaming…
                 </span>
               )}
@@ -546,7 +546,7 @@ function TagListPanel({
                       <button
                         type="button"
                         onClick={() => startRename(item)}
-                        className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
+                        className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
                       >
                         <PencilLine size={14} />
                       </button>
@@ -558,7 +558,7 @@ function TagListPanel({
                         ref={el => { swatchBtnRefs.current[item] = el }}
                         type="button"
                         onClick={() => { setOpenColorPicker(prev => prev === item ? null : item); setOpenTexturePicker(null) }}
-                        className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
+                        className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
                       >
                         <SwatchBook size={14} />
                       </button>
@@ -570,7 +570,7 @@ function TagListPanel({
                         ref={el => { textureBtnRefs.current[item] = el }}
                         type="button"
                         onClick={() => { setOpenTexturePicker(prev => prev === item ? null : item); setOpenColorPicker(null) }}
-                        className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
+                        className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
                       >
                         <Layers size={14} />
                       </button>
@@ -591,7 +591,7 @@ function TagListPanel({
                           className={`p-1.5 rounded transition-colors ${
                             linkedTpl
                               ? 'text-info-400 hover:text-info-300 hover-layer hover-tone-info'
-                              : 'text-gray-400 hover:text-gray-200 hover:bg-hover'
+                              : 'text-secondary hover:text-primary hover:bg-hover'
                           }`}
                         >
                           <Link2 size={14} />
@@ -603,7 +603,7 @@ function TagListPanel({
                     <button
                       type="button"
                       onClick={() => onDeleteItem(item)}
-                      className="p-1.5 rounded text-gray-400 hover:text-danger-400 hover-layer hover-tone-danger transition-colors"
+                      className="p-1.5 rounded text-secondary hover:text-danger-400 hover-layer hover-tone-danger transition-colors"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -618,7 +618,7 @@ function TagListPanel({
                     <button
                       type="button"
                       onClick={commitRename}
-                      className="p-1.5 rounded text-gray-400 hover:text-success-400 hover-layer hover-tone-success transition-colors"
+                      className="p-1.5 rounded text-secondary hover:text-success-400 hover-layer hover-tone-success transition-colors"
                     >
                       <Check size={14} />
                     </button>
@@ -627,7 +627,7 @@ function TagListPanel({
                     <button
                       type="button"
                       onClick={cancelRename}
-                      className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
+                      className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
                     >
                       <X size={14} />
                     </button>
@@ -651,7 +651,7 @@ function TagListPanel({
                   <button
                     type="button"
                     onClick={() => onSetDeleteTarget(null)}
-                    className="px-2 py-0.5 rounded bg-fill-soft text-gray-400 border border-line hover-layer transition-colors"
+                    className="px-2 py-0.5 rounded bg-fill-soft text-secondary border border-line hover-layer transition-colors"
                   >
                     Cancel
                   </button>
@@ -715,7 +715,7 @@ function TagListPanel({
           </span>
 
           {/* Mirrors usage count slot */}
-          <span className="text-xs text-gray-400 shrink-0">0 streams</span>
+          <span className="text-xs text-secondary shrink-0">0 streams</span>
 
           <div className="flex-1" />
 
@@ -729,7 +729,7 @@ function TagListPanel({
                     ref={newTagSwatchRef}
                     type="button"
                     onClick={() => { setNewTagColorOpen(p => !p); setNewTagTextureOpen(false) }}
-                    className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
+                    className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
                   >
                     <SwatchBook size={14} />
                   </button>
@@ -752,7 +752,7 @@ function TagListPanel({
                     ref={newTagTextureRef}
                     type="button"
                     onClick={() => { setNewTagTextureOpen(p => !p); setNewTagColorOpen(false) }}
-                    className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
+                    className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
                   >
                     <Layers size={14} />
                   </button>
@@ -773,7 +773,7 @@ function TagListPanel({
                 type="button"
                 onClick={commitNewTag}
                 disabled={!newTag.name.trim()}
-                className="p-1.5 rounded text-gray-400 hover:text-success-400 hover-layer hover-tone-success transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                className="p-1.5 rounded text-secondary hover:text-success-400 hover-layer hover-tone-success transition-colors disabled:opacity-30 disabled:pointer-events-none"
               >
                 <Check size={14} />
               </button>
@@ -783,7 +783,7 @@ function TagListPanel({
               <button
                 type="button"
                 onClick={cancelNewTag}
-                className="p-1.5 rounded text-gray-400 hover:text-danger-400 hover-layer hover-tone-danger transition-colors"
+                className="p-1.5 rounded text-secondary hover:text-danger-400 hover-layer hover-tone-danger transition-colors"
               >
                 <X size={14} />
               </button>
@@ -797,7 +797,7 @@ function TagListPanel({
         <button
           type="button"
           onClick={openNewTag}
-          className="mt-2 w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-dashed border-line-strong text-xs text-gray-400 hover:text-gray-300 hover:border-line-strong transition-colors"
+          className="mt-2 w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-dashed border-line-strong text-xs text-secondary hover:text-label hover:border-line-strong transition-colors"
         >
           <Plus size={12} />
           Add Tag
@@ -806,8 +806,8 @@ function TagListPanel({
 
       {/* Combine summary */}
       {combineMode && (
-        <div className="mt-3 px-3 py-2.5 rounded-lg bg-surface-700/60 border border-line text-xs text-gray-400 flex items-center gap-2">
-          <GitMerge size={13} className="text-gray-400 shrink-0" />
+        <div className="mt-3 px-3 py-2.5 rounded-lg bg-surface-700/60 border border-line text-xs text-secondary flex items-center gap-2">
+          <GitMerge size={13} className="text-secondary shrink-0" />
           {selected.length === 0 && (
             <span>Select items to combine. The first item you pick becomes the survivor.</span>
           )}
@@ -834,7 +834,7 @@ function TagListPanel({
                 </React.Fragment>
               ))}
               {' '}— affecting{' '}
-              <span className="text-gray-200 font-medium">{combinedUsage}</span>
+              <span className="text-primary font-medium">{combinedUsage}</span>
               {' '}stream{combinedUsage !== 1 ? 's' : ''}.
             </span>
           )}
@@ -1014,13 +1014,13 @@ export function ManageTagsModal({
             className={`
               flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-sm transition-colors
               ${activeTab === t.key
-                ? 'bg-surface-700 text-gray-100 shadow-sm'
-                : 'text-gray-400 hover:text-gray-300'
+                ? 'bg-surface-700 text-strong shadow-sm'
+                : 'text-secondary hover:text-label'
               }
             `}
           >
             {t.label}
-            <span className={`text-xs px-1.5 py-0.5 rounded-full ${activeTab === t.key ? 'bg-fill text-gray-300' : 'bg-fill-soft text-gray-400'}`}>
+            <span className={`text-xs px-1.5 py-0.5 rounded-full ${activeTab === t.key ? 'bg-fill text-label' : 'bg-fill-soft text-secondary'}`}>
               {t.count}
             </span>
           </button>

@@ -92,7 +92,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
 
       {/* Counter */}
       {total > 1 && (
-        <div className="absolute top-5 left-1/2 -translate-x-1/2 text-xs text-gray-400 font-mono bg-black/50 px-3 py-1 rounded-full z-10">
+        <div className="absolute top-5 left-1/2 -translate-x-1/2 text-xs text-secondary font-mono bg-black/50 px-3 py-1 rounded-full z-10">
           {index + 1} / {total}
         </div>
       )}
@@ -139,7 +139,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
           draggable={false}
         />
         <div className="mt-3 flex items-center gap-3">
-          <p className="text-sm text-gray-400 font-mono">{filename}</p>
+          <p className="text-sm text-secondary font-mono">{filename}</p>
           {/* Edit control — only for SM-generated thumbnails (matches the
               `<date>_sm-thumbnail.png` pattern). Opens the thumbnail editor
               for the stream item via the parent's callback. Same gate used
@@ -147,7 +147,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
           {onEditThumbnail && SM_THUMB_REGEX.test(currentPath) && (
             <button
               onClick={() => onEditThumbnail(parseSmThumbnailOrdinal(currentPath) ?? undefined)}
-              className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-accent-600/40 border border-line-strong hover:border-accent-500/50 text-gray-300 hover:text-accent-200 text-xs font-medium transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-accent-600/40 border border-line-strong hover:border-accent-500/50 text-label hover:text-accent-200 text-xs font-medium transition-colors"
             >
               <PencilLine size={12} /> Edit thumbnail
             </button>
@@ -160,7 +160,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
             ) : (
               <button
                 onClick={() => onSetAsThumbnail(currentPath)}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-accent-600/40 border border-line-strong hover:border-accent-500/50 text-gray-300 hover:text-accent-200 text-xs font-medium transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-accent-600/40 border border-line-strong hover:border-accent-500/50 text-label hover:text-accent-200 text-xs font-medium transition-colors"
               >
                 <Bookmark size={12} /> Set as item thumbnail
               </button>
@@ -174,7 +174,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
             <Tooltip content={deleteBlockReason}>
               <button
                 disabled
-                className="flex items-center justify-center p-1.5 rounded-full bg-white/10 border border-line-strong text-gray-400 opacity-40 cursor-not-allowed"
+                className="flex items-center justify-center p-1.5 rounded-full bg-white/10 border border-line-strong text-secondary opacity-40 cursor-not-allowed"
               >
                 <Trash2 size={12} />
               </button>
@@ -185,7 +185,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => setDeleteConfirm(null)}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-line-strong text-gray-300 text-xs font-medium transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-line-strong text-label text-xs font-medium transition-colors"
                 >
                   Cancel
                 </button>
@@ -204,7 +204,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
               <Tooltip content="Delete image (moves to Recycle Bin)">
               <button
                 onClick={() => setDeleteConfirm(currentPath)}
-                className="flex items-center justify-center p-1.5 rounded-full bg-white/10 hover:bg-danger-600/30 border border-line-strong hover:border-danger-500/50 text-gray-400 hover:text-danger-300 transition-colors"
+                className="flex items-center justify-center p-1.5 rounded-full bg-white/10 hover:bg-danger-600/30 border border-line-strong hover:border-danger-500/50 text-secondary hover:text-danger-300 transition-colors"
               >
                 <Trash2 size={12} />
               </button>

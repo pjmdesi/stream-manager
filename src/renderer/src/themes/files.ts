@@ -23,15 +23,17 @@ export const isRampPick = (value: unknown): value is Partial<RampPick> & { alpha
 export interface ThemeFile {
   id: string
   name: string
-  base?: { text?: string }
   surfaces?: Record<string, SurfaceValue>
+  /** The strengths of text by name (strong, primary, label, secondary,
+   *  muted, faint), each one shade of a ramp. Used as color classes
+   *  (`text-secondary`). */
+  text?: Record<string, Partial<RampPick>>
   /** A family is a list of shades, or three colors a ramp is built from. */
   colors?: Record<string, string | Record<string, string>>
-  /** One color that draws every line, named as a shade of a ramp (or as a
-   *  `color` of its own), with an intensity for the lines (0 to 1) and a
-   *  hover offset (-1 to 1; above 0 lightens, below 0 darkens). See
-   *  src/shared/themeOverlay.ts. The faint fills are a surface, `fill`. */
-  overlay?: { ramp?: string; shade?: string; color?: string; line?: number; hover?: number }
+  /** The lines and the hover tint: each a shade of a ramp (or a `color` of
+   *  its own) and an intensity from 0 to 1. See src/shared/themeOverlay.ts.
+   *  The faint fills are a surface, `fill`. */
+  overlay?: Partial<Record<'line' | 'hover', Partial<RampPick> & { color?: string; intensity?: number }>>
   /** The tag palette: one color per tag color, apart from `colors` so that
    *  changing a color ramp does not recolor every tag. A tag's shades are
    *  worked out from its one color and used as `tag-<name>-<shade>`. */
@@ -54,6 +56,14 @@ export function slateShade(family: string, shade: string): string | undefined {
   const value = SLATE.colors?.[family]
   if (value === undefined || typeof value === 'string') return undefined
   return isRampHandles(value) ? generateRamp(value)[shade] : value[shade]
+}
+
+/** A strength of text in the default theme, as a hex value. */
+export function slateText(name: string): string {
+  const pick = SLATE.text?.[name]
+  const hex = pick?.ramp && pick.shade ? slateShade(pick.ramp, pick.shade) : undefined
+  if (!hex) throw new Error(`the default theme has no text named ${name}`)
+  return hex
 }
 
 /** A surface's color in the default theme, as a hex value, for places that

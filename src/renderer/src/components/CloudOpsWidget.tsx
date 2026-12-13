@@ -66,7 +66,7 @@ export function CloudOpsWidget({ collapsed }: { collapsed: boolean }) {
       className="w-full p-3 bg-well border-y border-line-soft hover:border-line hover-layer transition-colors text-left whitespace-nowrap"
     >
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-secondary flex items-center gap-1.5">
           <Cloud size={11} className="text-cloud-300" />
           Cloud sync
         </span>
@@ -78,7 +78,7 @@ export function CloudOpsWidget({ collapsed }: { collapsed: boolean }) {
           style={{ width: `${percent}%` }}
         />
       </div>
-      <div className="mt-1.5 text-[10px] text-gray-400 tabular-nums flex items-center justify-between">
+      <div className="mt-1.5 text-[10px] text-secondary tabular-nums flex items-center justify-between">
         <span>{completed} / {total} files</span>
         <RefreshCw size={10} className="text-cloud-300 animate-spin" />
       </div>

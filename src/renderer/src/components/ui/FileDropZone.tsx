@@ -159,8 +159,8 @@ export const FileDropZone: React.FC<FileDropZoneProps> = ({
       >
         {isDragging
           ? <Upload size={16} className="text-accent-400" />
-          : <Film size={16} className="text-gray-400" />}
-        <p className={`text-xs ${notice ? 'text-caution-300' : 'text-gray-400'}`}>{notice ?? label}</p>
+          : <Film size={16} className="text-secondary" />}
+        <p className={`text-xs ${notice ? 'text-caution-300' : 'text-secondary'}`}>{notice ?? label}</p>
       </div>
     )
   }
@@ -185,19 +185,19 @@ export const FileDropZone: React.FC<FileDropZoneProps> = ({
         {isDragging ? (
           <Upload size={32} className="text-accent-400" />
         ) : (
-          <Film size={32} className="text-gray-400" />
+          <Film size={32} className="text-secondary" />
         )}
       </div>
       <div className="text-center">
-        <p className="text-gray-300 font-medium">{label}</p>
+        <p className="text-label font-medium">{label}</p>
         {accept && accept.length > SUPPORTS_SHOWN + 1 ? (
           <Tooltip content={accept.join(', ')} triggerClassName="flex justify-center">
-            <p className="text-gray-400 text-sm mt-1">
+            <p className="text-secondary text-sm mt-1">
               Supports: {accept.slice(0, SUPPORTS_SHOWN).join(', ')} and {accept.length - SUPPORTS_SHOWN} more
             </p>
           </Tooltip>
         ) : accept && (
-          <p className="text-gray-400 text-sm mt-1">
+          <p className="text-secondary text-sm mt-1">
             Supports: {accept.join(', ')}
           </p>
         )}

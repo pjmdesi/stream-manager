@@ -53,16 +53,16 @@ export function CloudDownloadModal({
       }
     >
       <div className="flex flex-col gap-3">
-        <p className="text-sm text-gray-300">
-          <span className="font-medium text-gray-100">{fileName}</span> is stored in the cloud and has not been downloaded to this device.
+        <p className="text-sm text-label">
+          <span className="font-medium text-strong">{fileName}</span> is stored in the cloud and has not been downloaded to this device.
         </p>
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-secondary">
           Download it now?
         </p>
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-secondary">
           The download runs in the background (progress shows in the cloud sync widget), and when it finishes the file will {copy.verb} automatically. Stream Manager cannot interrupt a download once it has started.
         </p>
-        <p className="text-xs text-gray-400 font-mono break-all">{filePath}</p>
+        <p className="text-xs text-secondary font-mono break-all">{filePath}</p>
       </div>
     </Modal>
   )

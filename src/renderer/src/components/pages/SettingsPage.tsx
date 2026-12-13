@@ -37,10 +37,10 @@ function DirInput({
 
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-sm font-medium text-gray-300">{label}</label>
+      <label className="text-sm font-medium text-label">{label}</label>
       <div className="flex gap-2">
         <input
-          className="flex-1 bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+          className="flex-1 bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
           value={value}
           onChange={e => onChange(e.target.value)}
           placeholder="Select a folder…"
@@ -49,7 +49,7 @@ function DirInput({
           Browse
         </Button>
       </div>
-      {hint && <p className="text-xs text-gray-400">{hint}</p>}
+      {hint && <p className="text-xs text-secondary">{hint}</p>}
     </div>
   )
 }
@@ -72,7 +72,7 @@ function ForceQuotaToggle({
     <Checkbox
       checked={checked}
       onChange={onChange}
-      label={<div><div className="text-sm font-medium text-gray-200">Force YouTube quota-exceeded {labelSuffix}</div><div className="text-xs text-gray-400">Pretends the YouTube Data API returned a quota 403 for every call. All push/pull, auto-refresh, and relay broadcast lifecycle operations will fail with the same banner + gating as a real outage — useful for exercising the offline-cache fallbacks. Applied on Save; persists across restarts until you toggle it back off.</div></div>}
+      label={<div><div className="text-sm font-medium text-primary">Force YouTube quota-exceeded {labelSuffix}</div><div className="text-xs text-secondary">Pretends the YouTube Data API returned a quota 403 for every call. All push/pull, auto-refresh, and relay broadcast lifecycle operations will fail with the same banner + gating as a real outage — useful for exercising the offline-cache fallbacks. Applied on Save; persists across restarts until you toggle it back off.</div></div>}
     />
   )
 }
@@ -165,7 +165,7 @@ function Section({
       <Card>
         <CardHeader className="flex items-center gap-2">
           <span className={`shrink-0 ${dev ? 'text-caution-600' : 'text-accent-400'}`}>{icon}</span>
-          <h2 className={`text-xs font-medium ${dev ? 'text-caution-600' : 'text-gray-400'}`}>{title}</h2>
+          <h2 className={`text-xs font-medium ${dev ? 'text-caution-600' : 'text-secondary'}`}>{title}</h2>
         </CardHeader>
         <div className="px-4 py-4 flex flex-col gap-4">
           {children}
@@ -448,7 +448,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
   }
 
   if (loading) {
-    return <div className="flex items-center justify-center h-full text-gray-400 text-sm">Loading…</div>
+    return <div className="flex items-center justify-center h-full text-secondary text-sm">Loading…</div>
   }
 
   return (
@@ -456,7 +456,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
       <div className="flex items-center justify-between px-6 py-4 border-b border-line-soft shrink-0">
         <div>
           <h1 className="text-lg font-semibold">Settings</h1>
-          <p className="text-xs text-gray-400 mt-0.5">Configure default paths and preferences</p>
+          <p className="text-xs text-secondary mt-0.5">Configure default paths and preferences</p>
         </div>
         <Button
           variant={saved ? 'success' : 'primary'}
@@ -490,10 +490,10 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                   type="button"
                   onClick={() => jumpTo(s.id)}
                   className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs whitespace-nowrap transition-colors ${
-                    active ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'
+                    active ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'
                   }`}
                 >
-                  <span className={active ? 'text-accent-300' : (s.dev ? 'text-caution-600' : 'text-gray-500')}>{s.icon}</span>
+                  <span className={active ? 'text-accent-300' : (s.dev ? 'text-caution-600' : 'text-muted')}>{s.icon}</span>
                   {s.label}
                   {dirty && <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-info-400" />}
                 </button>
@@ -522,7 +522,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                   !online ? 'text-caution-400' :
                   ytStatus.connected && ytStatus.valid ? 'text-success-400' :
                   ytStatus.connected && !ytStatus.valid ? 'text-caution-400' :
-                  'text-gray-400'
+                  'text-secondary'
                 }`}>
                   {online && ytStatus.connected && !ytStatus.valid && ytStatus.reason !== 'network'
                     ? <AlertCircle size={18} />
@@ -537,14 +537,14 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               )}
               {twStatus && (
                 <span className={`flex items-center gap-1.5 text-xs ${
-                  !online ? 'text-caution-400' : twStatus.connected ? 'text-twitch-400' : 'text-gray-400'
+                  !online ? 'text-caution-400' : twStatus.connected ? 'text-twitch-400' : 'text-secondary'
                 }`}>
                   <Twitch size={18} />
                   {!online ? 'Offline' : twStatus.connected ? 'Connected' : 'Not connected'}
                 </span>
               )}
               <span className={`flex items-center gap-1.5 text-xs ${
-                !online ? 'text-caution-400' : local.claudeApiKey ? 'text-claude-500' : 'text-gray-400'
+                !online ? 'text-caution-400' : local.claudeApiKey ? 'text-claude-500' : 'text-secondary'
               }`}>
                 <Claude size={18} />
                 {!online ? 'Offline' : local.claudeApiKey ? 'Connected' : 'Not connected'}
@@ -552,7 +552,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               <button
                 type="button"
                 onClick={() => onNavigate?.('integrations')}
-                className="flex items-center gap-1 text-xs text-gray-400 hover:text-accent-300 transition-colors ml-auto"
+                className="flex items-center gap-1 text-xs text-secondary hover:text-accent-300 transition-colors ml-auto"
               >
                 Manage integrations
                 <ArrowRight size={12} />
@@ -565,8 +565,8 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
         <Section id="appearance" icon={<Palette size={14} />} title="Appearance" registerRef={registerSection}>
           <div className="flex flex-col gap-1.5">
             <div>
-              <div className="text-sm font-medium text-gray-200">Theme {dirtyDot('theme')}</div>
-              <div className="text-xs text-gray-400">The colors of the whole app. A choice shows right away as a preview; Save keeps it.</div>
+              <div className="text-sm font-medium text-primary">Theme {dirtyDot('theme')}</div>
+              <div className="text-xs text-secondary">The colors of the whole app. A choice shows right away as a preview; Save keeps it.</div>
             </div>
             <div className="flex bg-field border border-line rounded-lg overflow-hidden w-fit">
               {THEMES.map(theme => {
@@ -577,7 +577,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                     type="button"
                     onClick={() => set('theme', theme.id)}
                     className={`px-4 py-1.5 text-sm transition-colors ${
-                      selected ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'
+                      selected ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'
                     }`}
                   >
                     {theme.name}
@@ -589,12 +589,12 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
           <Checkbox
             checked={!!local.disableAnimations}
             onChange={v => set('disableAnimations', v)}
-            label={<div><div className="text-sm font-medium text-gray-200">Disable animations {dirtyDot('disableAnimations')}</div><div className="text-xs text-gray-400">Turn off motion animations throughout the app. Also applies automatically if your OS has "Reduce motion" enabled.</div></div>}
+            label={<div><div className="text-sm font-medium text-primary">Disable animations {dirtyDot('disableAnimations')}</div><div className="text-xs text-secondary">Turn off motion animations throughout the app. Also applies automatically if your OS has "Reduce motion" enabled.</div></div>}
           />
           <div className="flex flex-col gap-1.5">
             <div>
-              <div className="text-sm font-medium text-gray-200">First day of the week {dirtyDot('calendarFirstDayOfWeek')}</div>
-              <div className="text-xs text-gray-400">Sets the starting day for every calendar and date picker across the app, including the streams sidebar calendar. The sidebar calendar's own settings stay in sync with this.</div>
+              <div className="text-sm font-medium text-primary">First day of the week {dirtyDot('calendarFirstDayOfWeek')}</div>
+              <div className="text-xs text-secondary">Sets the starting day for every calendar and date picker across the app, including the streams sidebar calendar. The sidebar calendar's own settings stay in sync with this.</div>
             </div>
             <div className="flex bg-field border border-line rounded-lg overflow-hidden w-48">
               {(['sunday', 'monday'] as const).map(opt => {
@@ -605,7 +605,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                     type="button"
                     onClick={() => set('calendarFirstDayOfWeek', opt)}
                     className={`flex-1 py-1.5 text-sm capitalize transition-colors ${
-                      selected ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'
+                      selected ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'
                     }`}
                   >
                     {opt}
@@ -615,7 +615,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             </div>
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-gray-300">UI zoom (%) {dirtyDot('uiZoomPercent')}</label>
+            <label className="text-sm font-medium text-label">UI zoom (%) {dirtyDot('uiZoomPercent')}</label>
             <NumberInput
               value={local.uiZoomPercent ?? 100}
               onChange={v => set('uiZoomPercent', v)}
@@ -625,7 +625,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               className="w-28"
               aria-label="UI zoom percent"
             />
-            <p className="text-xs text-gray-400">Applies when you save. The Ctrl+= and Ctrl+- shortcuts zoom in steps at any time, and Ctrl+0 resets to 100%.</p>
+            <p className="text-xs text-secondary">Applies when you save. The Ctrl+= and Ctrl+- shortcuts zoom in steps at any time, and Ctrl+0 resets to 100%.</p>
           </div>
         </Section>
 
@@ -656,19 +656,19 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               the streams page was rebuilt, and copying an external template
               file into new streams is no longer something the app does. */}
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-gray-300">Default Archive Preset {dirtyDot('archivePresetId')}</label>
+            <label className="text-sm font-medium text-label">Default Archive Preset {dirtyDot('archivePresetId')}</label>
             <div className="relative">
               <select
                 value={local.archivePresetId ?? ''}
                 onChange={e => set('archivePresetId', e.target.value)}
-                className="w-full appearance-none bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                className="w-full appearance-none bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
               >
                 <option value="">— None selected —</option>
                 {allPresets.map(p => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
               </select>
-              <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+              <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
             </div>
             {local.archivePresetId && !allPresets.find(p => p.id === local.archivePresetId) && (
               <p className="flex items-center gap-1 text-xs text-caution-500">
@@ -676,68 +676,68 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                 Selected preset not found — it may have been removed or the presets directory hasn't loaded yet.
               </p>
             )}
-            <p className="text-xs text-gray-400">Converter preset used when archiving stream folders from the Streams page. Compresses MKVs in-place and marks them as archived.</p>
+            <p className="text-xs text-secondary">Converter preset used when archiving stream folders from the Streams page. Compresses MKVs in-place and marks them as archived.</p>
           </div>
 
           <Checkbox
             checked={local.checkEpisodeIteration ?? true}
             onChange={v => set('checkEpisodeIteration', v)}
-            label={<div><div className="text-sm font-medium text-gray-200">Number episodes automatically {dirtyDot('checkEpisodeIteration')}</div><div className="text-xs text-gray-400">When a stream joins a series, its episode number is filled in as the next one for that topic and season. Turn this off to leave the number empty and enter it yourself; the season still carries over.</div></div>}
+            label={<div><div className="text-sm font-medium text-primary">Number episodes automatically {dirtyDot('checkEpisodeIteration')}</div><div className="text-xs text-secondary">When a stream joins a series, its episode number is filled in as the next one for that topic and season. Turn this off to leave the number empty and enter it yourself; the season still carries over.</div></div>}
           />
 
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-gray-300">Default broadcast time {dirtyDot('defaultBroadcastTime')}</label>
+            <label className="text-sm font-medium text-label">Default broadcast time {dirtyDot('defaultBroadcastTime')}</label>
             <input
               type="time"
               value={local.defaultBroadcastTime || '19:00'}
               onChange={e => set('defaultBroadcastTime', e.target.value || '19:00')}
-              className="w-32 bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50 [color-scheme:dark]"
+              className="w-32 bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50 [color-scheme:dark]"
             />
-            <p className="text-xs text-gray-400">Pre-fills the start time when scheduling a YouTube broadcast — both when creating one from a stream item and when rescheduling. You can still change it per-broadcast.</p>
+            <p className="text-xs text-secondary">Pre-fills the start time when scheduling a YouTube broadcast — both when creating one from a stream item and when rescheduling. You can still change it per-broadcast.</p>
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-gray-300">Default YouTube category {dirtyDot('defaultYouTubeCategoryId')}</label>
+            <label className="text-sm font-medium text-label">Default YouTube category {dirtyDot('defaultYouTubeCategoryId')}</label>
             <div className="relative">
               <select
                 value={local.defaultYouTubeCategoryId ?? ''}
                 onChange={e => set('defaultYouTubeCategoryId', e.target.value)}
                 disabled={!ytStatus?.connected || ytCategories.length === 0}
-                className="w-full appearance-none bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 [color-scheme:dark] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-full appearance-none bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 [color-scheme:dark] disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <option value="">— None —</option>
                 {ytCategories.filter(c => c.assignable).map(c => (
                   <option key={c.id} value={c.id}>{c.title}</option>
                 ))}
               </select>
-              <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+              <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
             </div>
-            <p className="text-xs text-gray-400">Pre-fills the YouTube category field on newly-created streams (both "New stream" and "New episode"). YouTube requires a category on every video — picking a default here means the Push to YouTube button won't soft-block on new streams. Existing streams need to have a category picked manually before they can push to YouTube. {!ytStatus?.connected && <span className="text-caution-400">Connect YouTube to populate this list.</span>}</p>
+            <p className="text-xs text-secondary">Pre-fills the YouTube category field on newly-created streams (both "New stream" and "New episode"). YouTube requires a category on every video — picking a default here means the Push to YouTube button won't soft-block on new streams. Existing streams need to have a category picked manually before they can push to YouTube. {!ytStatus?.connected && <span className="text-caution-400">Connect YouTube to populate this list.</span>}</p>
           </div>
 
           <Checkbox
             checked={local.twitchSkipCategoryRenamePrompt ?? false}
             onChange={v => set('twitchSkipCategoryRenamePrompt', v)}
-            label={<div><div className="text-sm font-medium text-gray-200">Skip "rename category" prompt after Twitch pushes {dirtyDot('twitchSkipCategoryRenamePrompt')}</div><div className="text-xs text-gray-400">Twitch fuzzy-matches the pushed game name through its search → game_id round-trip, so a typed "Black Flag" may come back as "Assassin's Creed IV Black Flag." When this is unchecked and the canonical name differs from what you sent, a modal asks whether to rename your local game tag to match. The modal also has its own "Don't ask again" button that sets this option.</div></div>}
+            label={<div><div className="text-sm font-medium text-primary">Skip "rename category" prompt after Twitch pushes {dirtyDot('twitchSkipCategoryRenamePrompt')}</div><div className="text-xs text-secondary">Twitch fuzzy-matches the pushed game name through its search → game_id round-trip, so a typed "Black Flag" may come back as "Assassin's Creed IV Black Flag." When this is unchecked and the canonical name differs from what you sent, a modal asks whether to rename your local game tag to match. The modal also has its own "Don't ask again" button that sets this option.</div></div>}
           />
         </Section>
 
         {/* Video Player */}
         <Section id="player" icon={<Film size={14} />} title="Video Player" registerRef={registerSection}>
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-gray-300">Default Clip Export Preset {dirtyDot('clipPresetId')}</label>
+            <label className="text-sm font-medium text-label">Default Clip Export Preset {dirtyDot('clipPresetId')}</label>
             <div className="relative">
               <select
                 value={local.clipPresetId ?? ''}
                 onChange={e => set('clipPresetId', e.target.value)}
-                className="w-full appearance-none bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                className="w-full appearance-none bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
               >
                 <option value="">— Default (H.264 CRF 18 + AAC 192k) —</option>
                 {allPresets.filter(p => isClipExportCompatible(p.ffmpegArgs)).map(p => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
               </select>
-              <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+              <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
             </div>
             {local.clipPresetId && !allPresets.find(p => p.id === local.clipPresetId) && (
               <p className="flex items-center gap-1 text-xs text-caution-500">
@@ -751,11 +751,11 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                 Selected preset uses stream copy or is audio-only and can't be used for clip exports. Pick an encoding preset or leave blank.
               </p>
             )}
-            <p className="text-xs text-gray-400">Converter preset used when exporting clips from the player. Stream-copy and audio-only presets are filtered out — clips always re-encode because of trim/crop/bleep filters.</p>
+            <p className="text-xs text-secondary">Converter preset used when exporting clips from the player. Stream-copy and audio-only presets are filtered out — clips always re-encode because of trim/crop/bleep filters.</p>
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-gray-300">
+            <label className="text-sm font-medium text-label">
               Default Bleep Volume — <span className="text-accent-400 tabular-nums">{Math.round((local.defaultBleepVolume ?? 0.25) * 100)}%</span> {dirtyDot('defaultBleepVolume')}
             </label>
             <input
@@ -767,18 +767,18 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               onChange={e => set('defaultBleepVolume', parseFloat(e.target.value))}
               className="w-full accent-accent-500"
             />
-            <div className="flex justify-between text-xs text-gray-400">
+            <div className="flex justify-between text-xs text-secondary">
               <span>Silent</span>
               <span>100%</span>
               <span>150%</span>
             </div>
-            <p className="text-xs text-gray-400">Starting volume for bleep markers in clip mode. Can be adjusted per-session by dragging the line on a marker.</p>
+            <p className="text-xs text-secondary">Starting volume for bleep markers in clip mode. Can be adjusted per-session by dragging the line on a marker.</p>
           </div>
 
           <Checkbox
             checked={local.skipClipMergeWarning ?? false}
             onChange={v => set('skipClipMergeWarning', v)}
-            label={<div><div className="text-sm font-medium text-gray-200">Skip multi-track confirmation on entering clip mode {dirtyDot('skipClipMergeWarning')}</div><div className="text-xs text-gray-400">Enter clip mode immediately on videos with multiple audio tracks instead of prompting to enable multi-track mode. You can still enable multi-track mode when clip mode is active.</div></div>}
+            label={<div><div className="text-sm font-medium text-primary">Skip multi-track confirmation on entering clip mode {dirtyDot('skipClipMergeWarning')}</div><div className="text-xs text-secondary">Enter clip mode immediately on videos with multiple audio tracks instead of prompting to enable multi-track mode. You can still enable multi-track mode when clip mode is active.</div></div>}
           />
 
           {/* Default audio track names (PLR-23). Six slots to match OBS's
@@ -786,11 +786,11 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               tracks the recording leaves unnamed (MP4 cannot store names),
               and a per-file rename in the player wins over these. */}
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-gray-300">Default audio track names {dirtyDot('defaultAudioTrackNames')}</label>
+            <label className="text-sm font-medium text-label">Default audio track names {dirtyDot('defaultAudioTrackNames')}</label>
             <div className="grid grid-cols-2 gap-2">
               {Array.from({ length: DEFAULT_TRACK_NAME_SLOTS }, (_, i) => (
                 <div key={i} className="flex items-center gap-2">
-                  <span className="text-xs text-gray-400 tabular-nums w-14 shrink-0">Track {i + 1}</span>
+                  <span className="text-xs text-secondary tabular-nums w-14 shrink-0">Track {i + 1}</span>
                   <Input
                     value={local.defaultAudioTrackNames?.[i] ?? ''}
                     onChange={e => {
@@ -806,14 +806,14 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                 </div>
               ))}
             </div>
-            <p className="text-xs text-gray-400">Used for recordings whose tracks carry no names. MP4 cannot store track names, so OBS's Hybrid MP4 output always arrives unnamed; match this list to the track order in OBS's Audio tab. A name stored in the recording (MKV) wins over these, and any track can be renamed for one file by double-clicking its name in the player.</p>
+            <p className="text-xs text-secondary">Used for recordings whose tracks carry no names. MP4 cannot store track names, so OBS's Hybrid MP4 output always arrives unnamed; match this list to the track order in OBS's Audio tab. A name stored in the recording (MKV) wins over these, and any track can be renamed for one file by double-clicking its name in the player.</p>
           </div>
         </Section>
 
         {/* Converter */}
         <Section id="converter" icon={<Zap size={14} />} title="Converter" registerRef={registerSection}>
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-gray-300">Max simultaneous conversions {dirtyDot('maxConcurrentConversions')}</label>
+            <label className="text-sm font-medium text-label">Max simultaneous conversions {dirtyDot('maxConcurrentConversions')}</label>
             {/* NumberInput handles the 1-4 clamp that the old inline
                 Math.min/Math.max guard enforced. */}
             <NumberInput
@@ -826,12 +826,12 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               className="w-28"
               aria-label="Max simultaneous conversions"
             />
-            <p className="text-xs text-gray-400">How many conversions run at once — every start waits for a free slot, including manual starts and clip exports. 2 is usually fastest on a GPU — one encode often leaves the encoder half-idle and a second fills it; higher can hit GPU encoder-session limits, and CPU-only presets don't benefit from running in parallel.</p>
+            <p className="text-xs text-secondary">How many conversions run at once — every start waits for a free slot, including manual starts and clip exports. 2 is usually fastest on a GPU — one encode often leaves the encoder half-idle and a second fills it; higher can hit GPU encoder-session limits, and CPU-only presets don't benefit from running in parallel.</p>
           </div>
           <Checkbox
             checked={!!local.autoDeletePartialOnCancel}
             onChange={v => set('autoDeletePartialOnCancel', v)}
-            label={<div><div className="text-sm font-medium text-gray-200">Automatically delete partial files on cancel {dirtyDot('autoDeletePartialOnCancel')}</div><div className="text-xs text-gray-400">When unchecked, you'll be asked each time a conversion is cancelled.</div></div>}
+            label={<div><div className="text-sm font-medium text-primary">Automatically delete partial files on cancel {dirtyDot('autoDeletePartialOnCancel')}</div><div className="text-xs text-secondary">When unchecked, you'll be asked each time a conversion is cancelled.</div></div>}
           />
         </Section>
 
@@ -846,7 +846,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
           <Checkbox
             checked={local.autoStartWatcher}
             onChange={v => set('autoStartWatcher', v)}
-            label={<div><div className="text-sm font-medium text-gray-200">Auto-start file watcher on launch {dirtyDot('autoStartWatcher')}</div><div className="text-xs text-gray-400">Automatically activate all enabled rules when the app opens.</div></div>}
+            label={<div><div className="text-sm font-medium text-primary">Auto-start file watcher on launch {dirtyDot('autoStartWatcher')}</div><div className="text-xs text-secondary">Automatically activate all enabled rules when the app opens.</div></div>}
           />
         </Section>
 
@@ -857,7 +857,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             <Checkbox
               checked={local.aiPreventRepeatSuggestions !== false}
               onChange={v => set('aiPreventRepeatSuggestions', v)}
-              label={<div><div className="text-sm font-medium text-gray-200">Prevent repeat suggestions per stream item {dirtyDot('aiPreventRepeatSuggestions')}</div><div className="text-xs text-gray-400">When a suggestion is dismissed with Esc, it’s remembered for that field on that stream item, and future requests tell the AI to avoid suggesting the same thing again.</div></div>}
+              label={<div><div className="text-sm font-medium text-primary">Prevent repeat suggestions per stream item {dirtyDot('aiPreventRepeatSuggestions')}</div><div className="text-xs text-secondary">When a suggestion is dismissed with Esc, it’s remembered for that field on that stream item, and future requests tell the AI to avoid suggesting the same thing again.</div></div>}
             />
           </Section>
         )}
@@ -865,9 +865,9 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
         {/* Cache: maintenance, so it sits just above System. The copy says
             what is in it and steers away from clearing it for no reason. */}
         <Section id="cache" icon={<HardDrive size={14} />} title="Cache" registerRef={registerSection}>
-          <div className="flex flex-col gap-1.5 text-xs text-gray-400 leading-relaxed">
+          <div className="flex flex-col gap-1.5 text-xs text-secondary leading-relaxed">
             <p>Stream Manager generates and stores files to improve performance and avoid re-running expensive processes:</p>
-            <ul className="list-disc list-outside ps-4 marker:text-gray-500">
+            <ul className="list-disc list-outside ps-4 marker:text-muted">
               <li>Extracted audio tracks</li>
               <li>Thumbnails</li>
               <li>Waveforms</li>
@@ -875,13 +875,13 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             <p>After clearing, items repopulate on demand, so the cache will never stay empty.</p>
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-sm font-medium text-gray-300">Location</span>
+            <span className="text-sm font-medium text-label">Location</span>
             <div className="flex items-center gap-2 min-w-0">
               <Tooltip content="Open the cache folder in Explorer" triggerClassName="flex min-w-0">
                 <button
                   type="button"
                   onClick={() => { if (cacheDir) window.api.openInExplorer(cacheDir) }}
-                  className="text-xs font-mono text-gray-400 hover:text-gray-300 transition-colors truncate text-left"
+                  className="text-xs font-mono text-secondary hover:text-label transition-colors truncate text-left"
                 >
                   {cacheDir || '…'}
                 </button>
@@ -889,7 +889,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             </div>
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-gray-300">Cache limit {dirtyDot('audioCacheLimit')}</label>
+            <label className="text-sm font-medium text-label">Cache limit {dirtyDot('audioCacheLimit')}</label>
             <div className="flex items-center gap-2">
               {/* NumberInput (app-wide number-field convention): clamps to
                   min and max itself. Its spinner buttons self-document the
@@ -904,12 +904,12 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                 className="w-28"
                 aria-label="Cache limit in megabytes"
               />
-              <span className="text-sm text-gray-400">MB</span>
+              <span className="text-sm text-secondary">MB</span>
             </div>
-            <p className="text-xs text-gray-400">Past this size, the least recently used files are removed first.</p>
+            <p className="text-xs text-secondary">Past this size, the least recently used files are removed first.</p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-xs text-gray-400">Currently using: <span className="font-semibold text-gray-300">{formatBytes(cacheSize)}</span></span>
+            <span className="text-xs text-secondary">Currently using: <span className="font-semibold text-label">{formatBytes(cacheSize)}</span></span>
             <Button
               size="sm"
               icon={<Trash2 size={13} />}
@@ -930,8 +930,8 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               is said here: the portable build's copy of its video tools. */}
           {helperCopy && (
             <div className="flex flex-col gap-1">
-              <span className="text-sm font-medium text-gray-300">ffmpeg copy</span>
-              <p className="text-xs text-gray-400 leading-relaxed">
+              <span className="text-sm font-medium text-label">ffmpeg copy</span>
+              <p className="text-xs text-secondary leading-relaxed">
                 {helperCopy.error
                   ? 'Stream Manager keeps a copy of ffmpeg and ffprobe in the folder below so that they start quickly.'
                   : `Stream Manager keeps a copy of ffmpeg and ffprobe (${formatBytes(helperCopy.size)}) in the folder below so that they start quickly. It is separate from the cache and is replaced when the app updates.`}
@@ -941,7 +941,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                   <button
                     type="button"
                     onClick={() => window.api.openInExplorer(helperCopy.dir)}
-                    className="text-xs font-mono text-gray-400 hover:text-gray-300 transition-colors truncate text-left"
+                    className="text-xs font-mono text-secondary hover:text-label transition-colors truncate text-left"
                   >
                     {helperCopy.dir}
                   </button>
@@ -962,7 +962,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
           <Checkbox
             checked={local.checkForUpdates ?? true}
             onChange={v => set('checkForUpdates', v)}
-            label={<div><div className="text-sm font-medium text-gray-200">Check for app updates {dirtyDot('checkForUpdates')}</div><div className="text-xs text-gray-400">On launch and every six hours after, check the GitHub releases page for a newer version of Stream Manager.</div></div>}
+            label={<div><div className="text-sm font-medium text-primary">Check for app updates {dirtyDot('checkForUpdates')}</div><div className="text-xs text-secondary">On launch and every six hours after, check the GitHub releases page for a newer version of Stream Manager.</div></div>}
           />
           <Checkbox
             checked={!!local.startWithWindows}
@@ -970,11 +970,11 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             disabled={import.meta.env.DEV}
             label={
               <div>
-                <div className="text-sm font-medium text-gray-200">
+                <div className="text-sm font-medium text-primary">
                   Start with Windows {dirtyDot('startWithWindows')}
                   {import.meta.env.DEV && <span className="ml-2 text-xs text-caution-600 font-normal">(deployable builds only)</span>}
                 </div>
-                <div className="text-xs text-gray-400">Automatically launch Stream Manager when Windows starts</div>
+                <div className="text-xs text-secondary">Automatically launch Stream Manager when Windows starts</div>
               </div>
             }
           />
@@ -982,7 +982,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             checked={!!local.startMinimized}
             onChange={v => set('startMinimized', v)}
             disabled={import.meta.env.DEV || !local.startWithWindows}
-            label={<div><div className="text-sm font-medium text-gray-200">Start Minimized {dirtyDot('startMinimized')}</div><div className="text-xs text-gray-400">Hide to tray on launch instead of opening the window.</div></div>}
+            label={<div><div className="text-sm font-medium text-primary">Start Minimized {dirtyDot('startMinimized')}</div><div className="text-xs text-secondary">Hide to tray on launch instead of opening the window.</div></div>}
           />
           {/* Sub-option: indented under Start Minimized, disabled (but
               remembered) whenever its parent is off. */}
@@ -991,14 +991,14 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               checked={!!local.startMinimizedOnlyAtStartup}
               onChange={v => set('startMinimizedOnlyAtStartup', v)}
               disabled={import.meta.env.DEV || !local.startWithWindows || !local.startMinimized}
-              label={<div><div className="text-sm font-medium text-gray-200">Only when launched at startup {dirtyDot('startMinimizedOnlyAtStartup')}</div><div className="text-xs text-gray-400">Hide to tray only when Windows launched the app at startup. Launching it manually opens the window as usual.</div></div>}
+              label={<div><div className="text-sm font-medium text-primary">Only when launched at startup {dirtyDot('startMinimizedOnlyAtStartup')}</div><div className="text-xs text-secondary">Hide to tray only when Windows launched the app at startup. Launching it manually opens the window as usual.</div></div>}
             />
           </div>
           {/* The shared logs folder (APP-20, CONV-4): what is recorded, the
               button that opens the folder, and where it is. */}
           <div className="flex flex-col gap-1">
-            <span className="text-sm font-medium text-gray-200">Logs</span>
-            <p className="text-xs text-gray-400">Stream Manager logs details of all conversion jobs. Records are removed after 1 year.</p>
+            <span className="text-sm font-medium text-primary">Logs</span>
+            <p className="text-xs text-secondary">Stream Manager logs details of all conversion jobs. Records are removed after 1 year.</p>
             <div className="flex items-center gap-3 min-w-0">
               <Button
                 size="sm"
@@ -1008,7 +1008,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               >
                 Open logs folder
               </Button>
-              <TruncatedText text={logsDir || '…'} className="truncate text-xs font-mono text-gray-400" triggerClassName="flex-1 min-w-0" />
+              <TruncatedText text={logsDir || '…'} className="truncate text-xs font-mono text-secondary" triggerClassName="flex-1 min-w-0" />
             </div>
           </div>
         </Section>
@@ -1019,7 +1019,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               <Button variant="ghost" size="sm" onClick={() => { setThemeEditorOpen(true); onNavigate?.('elements') }}>
                 Theme editor and Elements page
               </Button>
-              <p className="text-xs text-gray-400">Opens the theme editor, a floating panel that changes the current theme's colors live, and goes to the Elements page, which shows every reusable piece of the UI. The panel stays open while you move through the app; this button brings the Elements page back. Color changes are kept on your PC as a draft, also after a restart, until they are reset or copied into the theme's file.</p>
+              <p className="text-xs text-secondary">Opens the theme editor, a floating panel that changes the current theme's colors live, and goes to the Elements page, which shows every reusable piece of the UI. The panel stays open while you move through the app; this button brings the Elements page back. Color changes are kept on your PC as a draft, also after a restart, until they are reset or copied into the theme's file.</p>
             </div>
             <div className="flex flex-col gap-1">
               <Button
@@ -1040,7 +1040,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               >
                 Reset onboarding
               </Button>
-              <p className="text-xs text-gray-400">Clears streamsDir and streamerName, then reloads the app to trigger the onboarding flow. Not visible in production builds.</p>
+              <p className="text-xs text-secondary">Clears streamsDir and streamerName, then reloads the app to trigger the onboarding flow. Not visible in production builds.</p>
               {resetOnboardingError && (
                 <p className="text-xs text-danger-400">Could not reset onboarding: {resetOnboardingError}</p>
               )}
@@ -1058,12 +1058,12 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               >
                 Reset one-time notices
               </Button>
-              <p className="text-xs text-gray-400">Brings back the notice before the first archive and the Help nudge, as a fresh install would see them.</p>
+              <p className="text-xs text-secondary">Brings back the notice before the first archive and the Help nudge, as a fresh install would see them.</p>
             </div>
             <Checkbox
               checked={!!local.slowAnimations}
               onChange={v => setLocal(prev => ({ ...prev, slowAnimations: v }))}
-              label={<div><div className="text-sm font-medium text-gray-200">Slow down animations (5×) {dirtyDot('slowAnimations')}</div><div className="text-xs text-gray-400">Multiplies all motion animation durations by 10 to make transitions easier to inspect.</div></div>}
+              label={<div><div className="text-sm font-medium text-primary">Slow down animations (5×) {dirtyDot('slowAnimations')}</div><div className="text-xs text-secondary">Multiplies all motion animation durations by 10 to make transitions easier to inspect.</div></div>}
             />
             <ForceQuotaToggle
               checked={!!local.devForceYouTubeQuotaExceeded}
@@ -1074,8 +1074,8 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               <Button variant="ghost" size="sm" disabled={backfillState === 'running'} onClick={runThumbnailBackfill}>
                 {backfillState === 'running' ? 'Stamping…' : 'Backfill thumbnail sync snapshots'}
               </Button>
-              <p className="text-xs text-gray-400">
-                One-time: records each <span className="text-gray-300">linked</span> stream's current thumbnail hash as its last-pushed snapshot, so thumbnails that were already up to date on YouTube stop showing as out-of-sync. Only fills in streams that have no snapshot yet — never overwrites a real push. Run this only if you're sure your local thumbnails already match YouTube.
+              <p className="text-xs text-secondary">
+                One-time: records each <span className="text-label">linked</span> stream's current thumbnail hash as its last-pushed snapshot, so thumbnails that were already up to date on YouTube stop showing as out-of-sync. Only fills in streams that have no snapshot yet — never overwrites a real push. Run this only if you're sure your local thumbnails already match YouTube.
               </p>
               {backfillState !== 'idle' && backfillState !== 'running' && (
                 <p className="text-xs text-caution-600">{backfillState}</p>
@@ -1142,7 +1142,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             </>
           }
         >
-          <p className="text-sm text-gray-300">
+          <p className="text-sm text-label">
             You have unsaved changes on the Settings page. What would you like to do?
           </p>
         </Modal>

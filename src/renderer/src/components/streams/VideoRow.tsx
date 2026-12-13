@@ -44,7 +44,7 @@ export function VideoRow({ broadcast, kind, chips, actions, onClick, onThumbFail
   // The second line: id, privacy, date, kind, with a dot between them.
   // In the footer the privacy is the video's link and the id is its
   // Studio link, each with a copy icon; in the picker they are text.
-  const linkCls = 'hover:text-gray-200 hover:underline underline-offset-2 transition-colors'
+  const linkCls = 'hover:text-primary hover:underline underline-offset-2 transition-colors'
   const meta: React.ReactNode[] = []
   // A link inside a pickable row must not pick it.
   const open = (url: string) => (e: React.MouseEvent) => { e.stopPropagation(); void window.api.openUrl(url) }
@@ -88,10 +88,10 @@ export function VideoRow({ broadcast, kind, chips, actions, onClick, onThumbFail
     <>
       <RowThumb url={broadcast?.snippet?.thumbnailUrl} locked={privacy === 'private'} loading={loading} onFailed={onThumbFailed} />
       <div className="flex-1 min-w-0 px-3 py-1 flex flex-col justify-center gap-0.5">
-        <TruncatedText text={title} className={`truncate text-xs ${broadcast ? 'text-gray-200' : 'text-gray-400'}`} />
+        <TruncatedText text={title} className={`truncate text-xs ${broadcast ? 'text-primary' : 'text-secondary'}`} />
         {/* Wraps when the row is narrow (the sidebar at its narrowest);
             the row grows with it and the thumbnail keeps its size. */}
-        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-gray-400 leading-[14px]">
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-secondary leading-[14px]">
           {meta.map((item, i) => (
             <React.Fragment key={i}>
               {i > 0 && <span className="shrink-0 select-none" aria-hidden>•</span>}
@@ -156,7 +156,7 @@ function InlineCopy({ url, label }: { url: string; label: string }) {
             timer.current = setTimeout(() => setCopied(false), 1500)
           } catch { /* clipboard refused */ }
         }}
-        className="inline-flex text-gray-400 hover:text-gray-200 transition-colors"
+        className="inline-flex text-secondary hover:text-primary transition-colors"
       >
         {copied ? <Check size={10} className="text-success-400" /> : <Copy size={10} />}
       </button>
@@ -187,7 +187,7 @@ export function RowChip({ tone, icon, children, className = '' }: {
     ? 'text-accent-300 border-accent-300/40'
     : tone === 'amber'
       ? 'text-caution-300 border-caution-300/40'
-      : 'text-gray-300 border-gray-300/40'
+      : 'text-label border-text-300/40'
   return (
     <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border min-w-0 leading-none ${toneCls} ${className}`}>
       {icon && <span className="shrink-0 flex">{icon}</span>}
@@ -206,7 +206,7 @@ function RowThumb({ url, locked, loading, onFailed }: { url?: string; locked?: b
   const [failed, setFailed] = useState(false)
   useEffect(() => { setFailed(false) }, [url])
   return (
-    <div className="h-16 self-start aspect-video shrink-0 overflow-hidden bg-surface-700 flex items-center justify-center text-gray-400">
+    <div className="h-16 self-start aspect-video shrink-0 overflow-hidden bg-surface-700 flex items-center justify-center text-secondary">
       {url && !failed
         ? <img src={url} loading="lazy" alt="" className="w-full h-full object-cover" onError={() => { setFailed(true); onFailed?.() }} />
         : loading ? <Loader2 size={14} className="animate-spin" />

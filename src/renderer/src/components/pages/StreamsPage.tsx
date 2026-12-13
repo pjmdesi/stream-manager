@@ -103,7 +103,7 @@ function LibrarySizeStat({ size }: { size: LibrarySize }) {
       maxWidth="max-w-sm"
       content={
         <div className="flex flex-col gap-1.5">
-          <div className="text-gray-400">
+          <div className="text-secondary">
             {size.cloud
               ? 'Space used on this PC / full size of the library. Offloaded files count toward the full size only.'
               : 'Disk space used by every file in the stream library.'}
@@ -112,8 +112,8 @@ function LibrarySizeStat({ size }: { size: LibrarySize }) {
             <tbody>
               {rows.map(([label, b]) => (
                 <tr key={label}>
-                  <td className="pr-3 text-gray-300">{label}</td>
-                  <td className="pr-3 text-right text-gray-400">{b.count} file{b.count === 1 ? '' : 's'}</td>
+                  <td className="pr-3 text-label">{label}</td>
+                  <td className="pr-3 text-right text-secondary">{b.count} file{b.count === 1 ? '' : 's'}</td>
                   <td className="text-right">{formatBucketSize(b, size.cloud)}</td>
                 </tr>
               ))}
@@ -3773,7 +3773,7 @@ export function StreamsPage({
 
   if (!streamsDir) {
     return (
-      <div className="flex flex-col items-center justify-center h-full gap-4 text-gray-400">
+      <div className="flex flex-col items-center justify-center h-full gap-4 text-secondary">
         <p className="text-sm">No streams directory configured. Set one in Settings to get started.</p>
       </div>
     )
@@ -3924,7 +3924,7 @@ export function StreamsPage({
                       }
                     }}
                     disabled={loading}
-                    className="p-1 rounded text-gray-400 hover:text-gray-300 hover:bg-hover transition-colors disabled:opacity-50"
+                    className="p-1 rounded text-secondary hover:text-label hover:bg-hover transition-colors disabled:opacity-50"
                   >
                     <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
                   </button>
@@ -3932,7 +3932,7 @@ export function StreamsPage({
               </h1>
               {/* A div, not a p: the library-size tooltip's trigger and
                   content are block elements, which a p may not contain. */}
-              <div className="text-xs text-gray-400 mt-0.5">
+              <div className="text-xs text-secondary mt-0.5">
                 {loading
                   ? 'Loading…'
                   : selectMode
@@ -3950,7 +3950,7 @@ export function StreamsPage({
                           {librarySize
                             ? librarySize.total.count > 0 && <> · <LibrarySizeStat size={librarySize} /></>
                             : folders.length > 0 && (
-                              <> · <Tooltip content="Calculating the library size" side="bottom" triggerClassName="inline-flex align-[-1px]"><Loader2 size={11} className="animate-spin text-gray-500" /></Tooltip></>
+                              <> · <Tooltip content="Calculating the library size" side="bottom" triggerClassName="inline-flex align-[-1px]"><Loader2 size={11} className="animate-spin text-muted" /></Tooltip></>
                             )}
                         </>
                       )}
@@ -4116,12 +4116,12 @@ export function StreamsPage({
               triggerClassName="flex-1"
               content={
                 <div className="flex flex-col gap-1">
-                  <span className="text-gray-200 font-medium">Search titles, topics, types, dates, and notes</span>
-                  <span className="text-gray-300">Comma: every term must match. Semicolon: any group matches.</span>
-                  <div className="flex flex-col gap-0.5 text-gray-400">
-                    <span><span className="font-mono text-gray-300">topic1, topic2</span> — both must match</span>
-                    <span><span className="font-mono text-gray-300">topic1; topic2</span> — either one matches</span>
-                    <span><span className="font-mono text-gray-300">topic1, type1; topic2, type2</span> — combine both</span>
+                  <span className="text-primary font-medium">Search titles, topics, types, dates, and notes</span>
+                  <span className="text-label">Comma: every term must match. Semicolon: any group matches.</span>
+                  <div className="flex flex-col gap-0.5 text-secondary">
+                    <span><span className="font-mono text-label">topic1, topic2</span> — both must match</span>
+                    <span><span className="font-mono text-label">topic1; topic2</span> — either one matches</span>
+                    <span><span className="font-mono text-label">topic1, type1; topic2, type2</span> — combine both</span>
                   </div>
                 </div>
               }
@@ -4139,13 +4139,13 @@ export function StreamsPage({
                   onFocus={() => setSearchFocused(true)}
                   onBlur={() => setSearchFocused(false)}
                   placeholder="Search title, topics, notes…  /"
-                  className="w-full bg-field border border-line text-gray-200 text-xs rounded-lg pl-3 pr-8 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40"
+                  className="w-full bg-field border border-line text-primary text-xs rounded-lg pl-3 pr-8 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-gray-500 hover:text-gray-300 hover:bg-hover"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-muted hover:text-label hover:bg-hover"
                     aria-label="Clear search"
                   >
                     <X size={12} />
@@ -4157,7 +4157,7 @@ export function StreamsPage({
             <select
               value={sortMode}
               onChange={e => setSortMode(e.target.value as typeof sortMode)}
-              className="select-themed bg-field border border-line text-gray-200 text-xs rounded-lg pl-2 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40"
+              className="select-themed bg-field border border-line text-primary text-xs rounded-lg pl-2 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40"
             >
               <option value="date-desc">Newest first</option>
               <option value="date-asc">Oldest first</option>
@@ -4168,12 +4168,12 @@ export function StreamsPage({
         </div>
         <div className="flex-1 overflow-y-auto" ref={listScrollRef}>
           {loading && folders.length === 0 ? (
-            <div className="flex items-center justify-center h-32 text-gray-400 text-sm gap-2">
+            <div className="flex items-center justify-center h-32 text-secondary text-sm gap-2">
               <Loader2 size={14} className="animate-spin" /> Loading…
             </div>
           ) : visibleFolders.length === 0 ? (
             searchQuery || filterTypes.size > 0 || filterGames.size > 0 ? (
-              <div className="flex items-center justify-center h-32 text-gray-400 text-sm">
+              <div className="flex items-center justify-center h-32 text-secondary text-sm">
                 No streams match the current filters.
               </div>
             ) : !ytConnected && !twConnected ? (
@@ -4182,8 +4182,8 @@ export function StreamsPage({
                  plain empty state below: no accounts to connect, nothing
                  to import.) */
               <div className="flex flex-col items-center justify-center gap-3 py-16 px-6 text-center">
-                <p className="text-sm font-semibold text-gray-200">Connect your accounts</p>
-                <p className="text-xs text-gray-400 leading-relaxed max-w-md">
+                <p className="text-sm font-semibold text-primary">Connect your accounts</p>
+                <p className="text-xs text-secondary leading-relaxed max-w-md">
                   Connect YouTube and Twitch on the Integrations page to sync your stream details,
                   import your existing videos, and stream through the built-in relay.
                 </p>
@@ -4195,8 +4195,8 @@ export function StreamsPage({
               /* YouTube connected but the library is empty — importing the
                  channel is almost certainly what a new user wants. */
               <div className="flex flex-col items-center justify-center gap-3 py-16 px-6 text-center">
-                <p className="text-sm font-semibold text-gray-200">Import videos from YouTube</p>
-                <p className="text-xs text-gray-400 leading-relaxed max-w-md">
+                <p className="text-sm font-semibold text-primary">Import videos from YouTube</p>
+                <p className="text-xs text-secondary leading-relaxed max-w-md">
                   Bring your channel's videos in as stream items — details and thumbnails included.
                   You can also import any time from the YouTube section of the Integrations page.
                 </p>
@@ -4214,14 +4214,14 @@ export function StreamsPage({
                 </div>
               </div>
             ) : (
-              <div className="flex items-center justify-center h-32 text-gray-400 text-sm">
+              <div className="flex items-center justify-center h-32 text-secondary text-sm">
                 No stream items.
               </div>
             )
           ) : (
             <table className="w-full text-sm border-collapse table-fixed">
               <thead className="sticky top-0 bg-sidebar/80 backdrop-blur-sm z-10 border-b border-white/50">
-                <tr className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                <tr className="text-[11px] font-semibold text-secondary uppercase tracking-wider">
                   {selectMode && <th className="pl-3 py-2 w-[36px]" />}
                   <th className="p-0" style={{ width: thumbWidth }}>Thumbnail</th>
                   <th className="p-1 w-[44px]" />
@@ -4244,7 +4244,7 @@ export function StreamsPage({
                           <Tooltip content="Filter by type" side="bottom">
                             <button
                               onClick={openTypeFilter}
-                              className={`p-0.5 rounded transition-colors ${filterTypes.size > 0 ? 'text-accent-400' : 'text-gray-400 hover:text-gray-300'}`}
+                              className={`p-0.5 rounded transition-colors ${filterTypes.size > 0 ? 'text-accent-400' : 'text-secondary hover:text-label'}`}
                             >
                               <ListFilter size={12} />
                             </button>
@@ -4254,7 +4254,7 @@ export function StreamsPage({
                               <div className="fixed inset-0 z-20" onClick={() => setOpenFilter(null)} />
                               <div className="absolute top-full left-0 mt-1 z-30 bg-panel border border-line rounded-lg shadow-xl overflow-hidden min-w-[160px] overflow-y-auto" style={{ maxHeight: typeFilterMaxHeight }}>
                                 {allStreamTypes.length === 0 ? (
-                                  <p className="px-3 py-2 text-xs text-gray-400">No types tagged yet</p>
+                                  <p className="px-3 py-2 text-xs text-secondary">No types tagged yet</p>
                                 ) : (
                                   <>
                                     <button
@@ -4277,7 +4277,7 @@ export function StreamsPage({
                                               ? 'opacity-30 cursor-default'
                                               : filterTypes.has(t)
                                                 ? `${color.text} hover:bg-hover`
-                                                : 'text-gray-300 hover:bg-hover'
+                                                : 'text-label hover:bg-hover'
                                           }`}
                                         >
                                           <span
@@ -4303,7 +4303,7 @@ export function StreamsPage({
                           <Tooltip content="Filter by topic or game" side="bottom">
                             <button
                               onClick={openGameFilter}
-                              className={`p-0.5 rounded transition-colors ${filterGames.size > 0 ? 'text-info-400' : 'text-gray-400 hover:text-gray-300'}`}
+                              className={`p-0.5 rounded transition-colors ${filterGames.size > 0 ? 'text-info-400' : 'text-secondary hover:text-label'}`}
                             >
                               <ListFilter size={12} />
                             </button>
@@ -4313,7 +4313,7 @@ export function StreamsPage({
                               <div className="fixed inset-0 z-20" onClick={() => setOpenFilter(null)} />
                               <div className="absolute top-full left-0 mt-1 z-30 bg-panel border border-line rounded-lg shadow-xl overflow-hidden min-w-[160px] overflow-y-auto" style={{ maxHeight: gameFilterMaxHeight }}>
                                 {allGames.length === 0 ? (
-                                  <p className="px-3 py-2 text-xs text-gray-400">No games tagged yet</p>
+                                  <p className="px-3 py-2 text-xs text-secondary">No games tagged yet</p>
                                 ) : (
                                   <>
                                     <input
@@ -4322,7 +4322,7 @@ export function StreamsPage({
                                       onChange={e => setGameFilterSearch(e.target.value)}
                                       onKeyDown={e => { if (e.key === 'Escape') setOpenFilter(null) }}
                                       placeholder="Filter topics…"
-                                      className="w-full bg-field border-b border-line text-gray-200 text-xs px-3 py-2 focus:outline-none placeholder-gray-500 sticky top-0 font-normal"
+                                      className="w-full bg-field border-b border-line text-primary text-xs px-3 py-2 focus:outline-none placeholder-muted sticky top-0 font-normal"
                                     />
                                     <button
                                       onClick={() => { setFilterGames(new Set()); setOpenFilter(null) }}
@@ -4333,7 +4333,7 @@ export function StreamsPage({
                                       Clear filters
                                     </button>
                                     {searchedGameOptions.length === 0 ? (
-                                      <p className="px-3 py-2 text-xs text-gray-400 italic font-normal">No matches</p>
+                                      <p className="px-3 py-2 text-xs text-secondary italic font-normal">No matches</p>
                                     ) : searchedGameOptions.map(g => {
                                       const viable = viableGameOptions.has(g)
                                       return (
@@ -4345,7 +4345,7 @@ export function StreamsPage({
                                               ? 'opacity-30 cursor-default'
                                               : filterGames.has(g)
                                                 ? 'text-info-300 hover:bg-hover'
-                                                : 'text-gray-300 hover:bg-hover'
+                                                : 'text-label hover:bg-hover'
                                           }`}
                                         >
                                           <span className={`w-3.5 h-3.5 rounded border shrink-0 flex items-center justify-center ${filterGames.has(g) ? 'bg-info-500 border-info-500' : 'border-line-strong'}`}>
@@ -4518,11 +4518,11 @@ export function StreamsPage({
             <button
               type="button"
               onClick={toggleSidebar}
-              className="flex flex-col items-center justify-start pt-4 gap-2 h-full w-full text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
+              className="flex flex-col items-center justify-start pt-4 gap-2 h-full w-full text-secondary hover:text-primary hover:bg-hover transition-colors"
               aria-label="Expand sidebar"
             >
               <ChevronLeft size={16} />
-              <span className="[writing-mode:vertical-rl] rotate-180 text-[10px] font-semibold uppercase tracking-wider text-gray-500 mt-2">Calendar</span>
+              <span className="[writing-mode:vertical-rl] rotate-180 text-[10px] font-semibold uppercase tracking-wider text-muted mt-2">Calendar</span>
             </button>
             </Tooltip>
           ) : (
@@ -5243,15 +5243,15 @@ export function StreamsPage({
           }
         >
           <div className="space-y-3">
-            <p className="text-sm text-gray-300">
+            <p className="text-sm text-label">
               <span className="text-caution-300 font-medium">{pendingArchiveDecision.taggedFiles.length}</span>
-              {' '}of <span className="text-gray-200">{pendingArchiveDecision.totalFiles}</span> selected file
+              {' '}of <span className="text-primary">{pendingArchiveDecision.totalFiles}</span> selected file
               {pendingArchiveDecision.totalFiles === 1 ? '' : 's'} ha
               {pendingArchiveDecision.taggedFiles.length === 1 ? 's' : 've'}
               {' '}an "Archived Stream" tag in their container metadata, meaning they were encoded by a previous archive run. Re-encoding will lose quality without benefit.
             </p>
             <div className="border border-line rounded-lg overflow-hidden bg-well/40">
-              <div className="px-3 py-2 border-b border-line text-[10px] uppercase tracking-wide text-gray-400">
+              <div className="px-3 py-2 border-b border-line text-[10px] uppercase tracking-wide text-secondary">
                 Already archived
               </div>
               <div className="max-h-[40vh] overflow-y-auto divide-y divide-line-soft">
@@ -5259,7 +5259,7 @@ export function StreamsPage({
                   const name = p.split(/[\\/]/).pop() ?? p
                   return (
                     <Tooltip key={p} content={p} maxWidth="max-w-md" triggerClassName="block min-w-0">
-                      <div className="px-3 py-1.5 text-xs text-gray-400 truncate">{name}</div>
+                      <div className="px-3 py-1.5 text-xs text-secondary truncate">{name}</div>
                     </Tooltip>
                   )
                 })}
@@ -5570,8 +5570,8 @@ const StreamListItem = memo(function StreamListItem({
   const statsRoomy = thumbWidth * 9 / 16 >= 70
   const statsIconSize = statsRoomy ? 11 : 10
   const statsLineClass = statsRoomy
-    ? 'inline-flex items-center gap-1 text-xs font-mono tabular-nums text-gray-400'
-    : 'inline-flex items-center gap-1 h-3 leading-none text-[10px] font-mono tabular-nums text-gray-400'
+    ? 'inline-flex items-center gap-1 text-xs font-mono tabular-nums text-secondary'
+    : 'inline-flex items-center gap-1 h-3 leading-none text-[10px] font-mono tabular-nums text-secondary'
   // Defensive case-insensitive dedupe: metas written before the rename-merge
   // fix (2026-07-11) can carry duplicate game tags, which render duplicate
   // chips with duplicate React keys. First occurrence wins.
@@ -5655,7 +5655,7 @@ const StreamListItem = memo(function StreamListItem({
           onClick={e => { e.stopPropagation(); onToggleMultiSelect(index, e.shiftKey) }}
         >
           <div className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-colors ${
-            multiSelected ? 'bg-accent-700 border-accent-700' : 'border-gray-600 hover:border-gray-400'
+            multiSelected ? 'bg-accent-700 border-accent-700' : 'border-text-600 hover:border-text-400'
           }`}>
             {multiSelected && <Check size={10} className="text-white" strokeWidth={3} />}
           </div>
@@ -5709,8 +5709,8 @@ const StreamListItem = memo(function StreamListItem({
             </>
           ) : (
             <div className="w-full h-full bg-fill-soft flex flex-col items-center justify-center gap-0.5">
-              <ImageOff size={14} className="text-gray-400" />
-              <span className="text-[9px] text-gray-400 leading-none">none</span>
+              <ImageOff size={14} className="text-secondary" />
+              <span className="text-[9px] text-secondary leading-none">none</span>
             </div>
           )}
         </div>
@@ -5736,7 +5736,7 @@ const StreamListItem = memo(function StreamListItem({
             const shortClipCount = vm ? Object.values(vm).filter(e => e.category === 'short' || e.category === 'clip').length : 0
             return (
               <div className="flex flex-col items-center gap-0.5 cursor-default">
-                <div className="flex items-center gap-1 text-xs font-mono text-gray-400">
+                <div className="flex items-center gap-1 text-xs font-mono text-secondary">
                   <Film size={11} className="shrink-0" />
                   <span>{fullCount}</span>
                 </div>
@@ -5770,7 +5770,7 @@ const StreamListItem = memo(function StreamListItem({
         <div className="flex items-center justify-between gap-1.5 w-full">
           <div className="inline-flex gap-1 mt-0.5">
             <Tooltip content={friendlyDate(date)} side="top">
-              <span className="font-mono text-sm text-gray-200">{date}</span>
+              <span className="font-mono text-sm text-primary">{date}</span>
             </Tooltip>
             {sameDayIndex && sameDayIndex > 1 && (
               <span className="font-mono text-sm text-accent-400/70 font-semibold">#{sameDayIndex}</span>
@@ -5853,7 +5853,7 @@ const StreamListItem = memo(function StreamListItem({
             })()}
             {!meta?.ytVideoId && (
               <Tooltip content={isPending ? 'Not linked to a YouTube broadcast' : 'Not linked to a YouTube video'}>
-                <span className="inline-flex items-center p-0.5 rounded bg-gray-700/30 text-gray-400 border border-gray-400/30 shrink-0">
+                <span className="inline-flex items-center p-0.5 rounded bg-text-700/30 text-secondary border border-text-400/30 shrink-0">
                   <Unlink2 size={12} />
                 </span>
               </Tooltip>
@@ -5863,7 +5863,7 @@ const StreamListItem = memo(function StreamListItem({
         {title && (
           <Tooltip content={title} side="bottom" triggerClassName="block">
             <div
-              className="text-[10px] leading-normal text-gray-400 max-w-[204px] overflow-hidden"
+              className="text-[10px] leading-normal text-secondary max-w-[204px] overflow-hidden"
               style={{ display: '-webkit-box', WebkitLineClamp: titleLines, WebkitBoxOrient: 'vertical' }}
             >
               {/* displayWrapTitle: same pipe-safe wrapping as the sidebar
@@ -5953,7 +5953,7 @@ const StreamListItem = memo(function StreamListItem({
                 })}
               </div>
             ) : (
-              <span className="text-xs text-gray-400">—</span>
+              <span className="text-xs text-secondary">—</span>
             )}
           </td>
 
@@ -5971,7 +5971,7 @@ const StreamListItem = memo(function StreamListItem({
                 ))}
               </div>
             ) : (
-              <span className="text-xs text-gray-400">—</span>
+              <span className="text-xs text-secondary">—</span>
             )}
           </td>
 
@@ -5979,7 +5979,7 @@ const StreamListItem = memo(function StreamListItem({
             {meta?.comments ? (
               <ClampedComment text={meta.comments} maxLines={Math.max(2, Math.floor((thumbWidth * 9 / 16) / 12.5))} />
             ) : (
-              <span className="text-xs text-gray-400">—</span>
+              <span className="text-xs text-secondary">—</span>
             )}
           </td>
 
@@ -6216,7 +6216,7 @@ function SidebarMonthCalendar({
           type="button"
           onClick={prevMonth}
           disabled={prevMonthDisabled}
-          className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+          className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
           aria-label="Previous month"
         >
           <ChevronLeft size={14} />
@@ -6224,14 +6224,14 @@ function SidebarMonthCalendar({
         <button
           type="button"
           onClick={openPicker}
-          className="text-xs font-medium text-gray-200 hover:text-strong px-2 py-0.5 rounded hover:bg-hover transition-colors"
+          className="text-xs font-medium text-primary hover:text-strong px-2 py-0.5 rounded hover:bg-hover transition-colors"
         >
           {monthLabel}
         </button>
         <button
           type="button"
           onClick={nextMonth}
-          className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
+          className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
           aria-label="Next month"
         >
           <ChevronRight size={14} />
@@ -6248,16 +6248,16 @@ function SidebarMonthCalendar({
                 type="button"
                 onClick={() => setPickerYear(pickerYear - 1)}
                 disabled={prevPickerYearDisabled}
-                className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
                 aria-label="Previous year"
               >
                 <ChevronLeft size={14} />
               </button>
-              <span className="text-xs font-medium text-gray-200">{pickerYear}</span>
+              <span className="text-xs font-medium text-primary">{pickerYear}</span>
               <button
                 type="button"
                 onClick={() => setPickerYear(pickerYear + 1)}
-                className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
+                className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
                 aria-label="Next year"
               >
                 <ChevronRight size={14} />
@@ -6277,10 +6277,10 @@ function SidebarMonthCalendar({
                     className={[
                       'py-1.5 rounded text-xs transition-colors',
                       disabled
-                        ? 'text-gray-700 cursor-not-allowed'
+                        ? 'text-text-700 cursor-not-allowed'
                         : isSelected
                           ? 'bg-accent-600/30 text-accent-200 border border-accent-500/40'
-                          : 'text-gray-300 hover:bg-hover',
+                          : 'text-label hover:bg-hover',
                     ].join(' ')}
                   >
                     {m}
@@ -6298,12 +6298,12 @@ function SidebarMonthCalendar({
           so the rest of the day labels stay aligned with their cells. */}
       <div className={`grid ${showWeekNumbers ? 'grid-cols-[auto_repeat(7,minmax(0,1fr))]' : 'grid-cols-7'} gap-0.5 mb-1`}>
         {showWeekNumbers && (
-          <div className="text-center text-[10px] uppercase tracking-wider text-gray-600 pr-1">wk</div>
+          <div className="text-center text-[10px] uppercase tracking-wider text-faint pr-1">wk</div>
         )}
         {DOW.map((d, i) => (
           <div
             key={i}
-            className="text-center text-[10px] uppercase tracking-wider text-gray-500"
+            className="text-center text-[10px] uppercase tracking-wider text-muted"
           >
             {d}
           </div>
@@ -6345,7 +6345,7 @@ function SidebarMonthCalendar({
           return (
             <Fragment key={weekIdx}>
               {showWeekNumbers && (
-                <div className="flex items-center justify-end pr-1 text-[10px] tabular-nums text-gray-600">
+                <div className="flex items-center justify-end pr-1 text-[10px] tabular-nums text-faint">
                   {wkNum}
                 </div>
               )}
@@ -6364,14 +6364,14 @@ function SidebarMonthCalendar({
           // Match the upcoming-stream badge color from the list rows
           // (bg-upcoming-900/30 + text-upcoming-400) so the two surfaces read as
           // the same status at a glance.
-          const dotColor = isFuture ? 'bg-upcoming-400' : 'bg-gray-400'
+          const dotColor = isFuture ? 'bg-upcoming-400' : 'bg-text-400'
           const dayNumberClass = c.isToday
             ? 'text-accent-300 font-semibold'
             : !c.inMonth
-              ? 'text-gray-600'
+              ? 'text-faint'
               : has
-                ? 'text-gray-200'
-                : 'text-gray-400'
+                ? 'text-primary'
+                : 'text-secondary'
 
           const cell = (
             <button
@@ -6434,7 +6434,7 @@ function SidebarMonthCalendar({
                     key={f.relativePath}
                     type="button"
                     onClick={() => onSelectStream(f)}
-                    className="text-left text-xs text-gray-100 hover:bg-hover rounded px-2 py-1 truncate max-w-[260px] transition-colors"
+                    className="text-left text-xs text-strong hover:bg-hover rounded px-2 py-1 truncate max-w-[260px] transition-colors"
                   >
                     {title}
                   </button>
@@ -6442,7 +6442,7 @@ function SidebarMonthCalendar({
               })}
             </div>
           ) : (
-            <div className="text-xs text-gray-100 truncate max-w-[240px]">
+            <div className="text-xs text-strong truncate max-w-[240px]">
               {renderStreamTitle(c.streams[0], folders)}
             </div>
           )
@@ -6476,8 +6476,8 @@ function SidebarMonthCalendar({
             onClick={() => setSettingsOpen(v => !v)}
             className={`p-1.5 rounded transition-colors ${
               settingsOpen
-                ? 'bg-fill text-gray-200'
-                : 'text-gray-400 hover:text-gray-200 hover:bg-hover'
+                ? 'bg-fill text-primary'
+                : 'text-secondary hover:text-primary hover:bg-hover'
             }`}
             aria-label="Calendar settings"
           >
@@ -6492,7 +6492,7 @@ function SidebarMonthCalendar({
           <div className="absolute top-full left-0 right-0 mt-1.5 z-20 bg-surface-900 border border-line rounded-lg shadow-lg p-2.5 flex flex-col gap-2.5">
             {/* First day of week — two-button segmented control */}
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-medium uppercase tracking-wider text-gray-400">First day of week</span>
+              <span className="text-[10px] font-medium uppercase tracking-wider text-secondary">First day of week</span>
               <div className="flex bg-card border border-line-soft rounded overflow-hidden">
                 {(['sunday', 'monday'] as const).map(opt => {
                   const selected = (config.calendarFirstDayOfWeek || 'sunday') === opt
@@ -6502,7 +6502,7 @@ function SidebarMonthCalendar({
                       type="button"
                       onClick={() => updateConfig({ calendarFirstDayOfWeek: opt })}
                       className={`flex-1 py-1 text-xs capitalize transition-colors ${
-                        selected ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'
+                        selected ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'
                       }`}
                     >
                       {opt}
@@ -7907,7 +7907,7 @@ function SidebarDetail({
             always visible, no tooltip needed); displayWrapTitle keeps a
             wrapped line from opening with a stray space or lone pipe. */}
         <div className="flex items-center gap-2">
-          <div className="flex-1 min-w-0 text-base font-semibold text-gray-100 break-words leading-snug">
+          <div className="flex-1 min-w-0 text-base font-semibold text-strong break-words leading-snug">
             {displayWrapTitle(title)}
           </div>
           {/* Labeled like the player/thumbnail close-session buttons
@@ -7931,7 +7931,7 @@ function SidebarDetail({
             <button
               type="button"
               onClick={() => onReschedule(broadcastMismatches.get('date'))}
-              className="text-xs text-gray-400 font-mono tabular-nums hover:text-accent-300 hover:bg-hover rounded px-1.5 py-0.5 -ml-1.5 transition-colors flex items-center gap-1"
+              className="text-xs text-secondary font-mono tabular-nums hover:text-accent-300 hover:bg-hover rounded px-1.5 py-0.5 -ml-1.5 transition-colors flex items-center gap-1"
             >
               <span>{folder.date}</span>
               <PencilLine size={9} />
@@ -7945,11 +7945,11 @@ function SidebarDetail({
                 const cls = dir === 'local' ? 'bg-info-400'
                   : dir === 'remote' ? 'bg-changed-400'
                   : dir === 'both' ? 'bg-gradient-to-br from-info-400 to-changed-400'
-                  : 'bg-gray-400'
+                  : 'bg-text-400'
                 const pulseColor = dir === 'local' ? 'rgb(var(--c-info-400) / 0.7)'
                   : dir === 'remote' ? 'rgb(var(--c-changed-400) / 0.7)'
                   : dir === 'both' ? 'rgb(var(--c-misc-500) / 0.7)'
-                  : 'rgb(var(--c-gray-400) / 0.7)'
+                  : 'rgb(var(--c-text-400) / 0.7)'
                 return (
                   <span
                     className={`inline-block w-1.5 h-1.5 rounded-full mismatch-dot-pulse ${cls} ml-0.5`}
@@ -7987,7 +7987,7 @@ function SidebarDetail({
               type="button"
               onClick={onNewEpisode}
               disabled={isStandalone(meta)}
-              className="p-1 rounded flex items-center gap-1 text-xs text-gray-400 hover:text-info-400 hover-layer hover-tone-info transition-colors disabled:opacity-30 disabled:cursor-default disabled:hover:text-gray-400"
+              className="p-1 rounded flex items-center gap-1 text-xs text-secondary hover:text-info-400 hover-layer hover-tone-info transition-colors disabled:opacity-30 disabled:cursor-default disabled:hover:text-secondary"
             >
               <CopyPlus size={13} />
               <CollapsibleLabel expandClass="@md:grid-cols-[1fr] @md:ms-0" collapsedMarginStart="-ms-1">New episode</CollapsibleLabel>
@@ -8133,9 +8133,9 @@ function SidebarDetail({
                   hint). S/E prefixes deliberately mirror the [S4E9]
                   title output format. */}
               <div className="flex flex-col">
-                  <span className="text-[10px] uppercase tracking-wide text-gray-400 flex items-center gap-1.5 min-h-[16px]">
+                  <span className="text-[10px] uppercase tracking-wide text-secondary flex items-center gap-1.5 min-h-[16px]">
                     Series
-                    <span className="text-gray-400 font-semibold normal-case">→</span>
+                    <span className="text-secondary font-semibold normal-case">→</span>
                     <span className={`${activeTitleMergeKeys.has('season') ? MERGE_FIELD_CHIP_CLASS : MERGE_FIELD_CHIP_GHOST} normal-case tracking-normal`}>season</span>
                     <span className={`${activeTitleMergeKeys.has('episode') ? MERGE_FIELD_CHIP_CLASS : MERGE_FIELD_CHIP_GHOST} normal-case tracking-normal`}>episode</span>
                   </span>
@@ -8167,7 +8167,7 @@ function SidebarDetail({
                       }}
                     />
                     <div className={`flex items-center ${isStandalone(meta) ? 'opacity-50' : ''}`}>
-                      <span className="pl-2 pr-0.5 text-[10px] font-medium text-gray-500 select-none">S</span>
+                      <span className="pl-2 pr-0.5 text-[10px] font-medium text-muted select-none">S</span>
                       <NumberStepperField
                         frameless
                         disabled={isStandalone(meta)}
@@ -8178,7 +8178,7 @@ function SidebarDetail({
                       />
                     </div>
                     <div className={`flex items-center border-l border-line ${isStandalone(meta) ? 'opacity-50' : ''}`}>
-                      <span className="pl-2 pr-0.5 text-[10px] font-medium text-gray-500 select-none">E</span>
+                      <span className="pl-2 pr-0.5 text-[10px] font-medium text-muted select-none">E</span>
                       <NumberStepperField
                         frameless
                         disabled={isStandalone(meta)}
@@ -8244,9 +8244,9 @@ function SidebarDetail({
                 return (
                   <>
                     {hasYtTitleMergeFields(meta?.ytTitle ?? '') && (
-                      <p className="mt-2 text-xs text-gray-200 leading-snug flex items-baseline gap-1.5">
-                        <span className="text-[10px] text-gray-500 uppercase tracking-wide shrink-0">Preview</span>
-                        <span>{rendered || <span className="italic text-gray-500">(empty)</span>}</span>
+                      <p className="mt-2 text-xs text-primary leading-snug flex items-baseline gap-1.5">
+                        <span className="text-[10px] text-muted uppercase tracking-wide shrink-0">Preview</span>
+                        <span>{rendered || <span className="italic text-muted">(empty)</span>}</span>
                       </p>
                     )}
                     <TitleCharCounter count={rendered.length} limit={YT_TITLE_CHAR_LIMIT} />
@@ -8284,13 +8284,13 @@ function SidebarDetail({
                 a primary that predates the guard or lost eligibility. */}
             <MetaRow label="YouTube thumbnail" mismatched={!!selectedBroadcast && thumbnailNeedsPush ? 'local' : undefined}>
               {folder.thumbnails.length === 0 ? (
-                <p className="text-xs text-gray-400 italic">No images found in this stream folder.</p>
+                <p className="text-xs text-secondary italic">No images found in this stream folder.</p>
               ) : (
                 <div className="flex flex-col gap-0.5 min-w-0">
-                  <p className="text-[11px] text-gray-300 font-mono truncate">
+                  <p className="text-[11px] text-label font-mono truncate">
                     {resolvedStreamItemThumb?.split(/[\\/]/).pop() ?? '(none)'}
                   </p>
-                  <p className="text-[10px] text-gray-400">The stream item thumbnail. Uploads alongside the YouTube push from the footer; change it from the files grid above.</p>
+                  <p className="text-[10px] text-secondary">The stream item thumbnail. Uploads alongside the YouTube push from the footer; change it from the files grid above.</p>
                   {primaryThumbUploadable === false && (
                     <p className="flex items-start gap-1 text-[10px] text-caution-300">
                       <AlertTriangle size={10} className="shrink-0 mt-0.5" />
@@ -8311,7 +8311,7 @@ function SidebarDetail({
                       <button
                         type="button"
                         onClick={() => setDescPreview(p => !p)}
-                        className={`p-1 rounded transition-colors ${descPreview ? 'bg-fill text-gray-200' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'}`}
+                        className={`p-1 rounded transition-colors ${descPreview ? 'bg-fill text-primary' : 'text-secondary hover:text-primary hover:bg-hover'}`}
                         aria-label={descPreview ? 'Back to editing' : 'Preview rendered text'}
                       >
                         {descPreview ? <PencilLine size={13} /> : <Eye size={13} />}
@@ -8347,10 +8347,10 @@ function SidebarDetail({
                 <div className="w-full flex flex-col">
                   <div
                     ref={descPreviewRef}
-                    className="relative z-10 w-full bg-field/70 border border-line rounded-lg rounded-tr-none px-2 py-1 text-xs text-gray-200 leading-relaxed whitespace-pre-wrap overflow-y-auto"
+                    className="relative z-10 w-full bg-field/70 border border-line rounded-lg rounded-tr-none px-2 py-1 text-xs text-primary leading-relaxed whitespace-pre-wrap overflow-y-auto"
                     style={{ minHeight: 96, height: descHeight ?? undefined }}
                   >
-                    {(meta?.ytDescription ?? '') || <span className="italic text-gray-500">Description for YouTube upload…</span>}
+                    {(meta?.ytDescription ?? '') || <span className="italic text-muted">Description for YouTube upload…</span>}
                   </div>
                   <div
                     onMouseDown={(e) => {
@@ -8368,7 +8368,7 @@ function SidebarDetail({
                     className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover:bg-hover transition-colors pt-[8px] mt-[-8px]"
                   >
                     <Tooltip content="Drag to resize · double-click to reset" side="bottom">
-                      <GripHorizontal size={10} className="text-gray-500 group-hover:text-gray-300" />
+                      <GripHorizontal size={10} className="text-muted group-hover:text-label" />
                     </Tooltip>
                   </div>
                 </div>
@@ -8399,7 +8399,7 @@ function SidebarDetail({
                 const rendered = meta?.ytDescription ?? ''
                 const over = rendered.length > YT_DESCRIPTION_CHAR_LIMIT
                 return (
-                  <p className={`mt-1 text-[10px] text-right ${over ? 'text-danger-400' : 'text-gray-500'}`}>
+                  <p className={`mt-1 text-[10px] text-right ${over ? 'text-danger-400' : 'text-muted'}`}>
                     {rendered.length} / {YT_DESCRIPTION_CHAR_LIMIT}
                   </p>
                 )
@@ -8423,7 +8423,7 @@ function SidebarDetail({
                       <button
                         type="button"
                         onClick={() => onUpdateMeta({ ytTagsTemplateId: matchingTagTemplate.id })}
-                        className="text-xs text-gray-400 hover:text-gray-200 transition-colors"
+                        className="text-xs text-secondary hover:text-primary transition-colors"
                       >
                         Bind to &ldquo;{matchingTagTemplate.name}&rdquo;
                       </button>
@@ -8463,7 +8463,7 @@ function SidebarDetail({
                     const chars = tags.reduce((n, t) => n + t.length + (/\s/.test(t) ? 2 : 0), 0) + Math.max(0, tags.length - 1)
                     const over = chars > YT_TAG_CHAR_LIMIT
                     const atMax = chars === YT_TAG_CHAR_LIMIT
-                    const cls = over ? 'text-danger-400' : atMax ? 'text-caution-400' : 'text-gray-400'
+                    const cls = over ? 'text-danger-400' : atMax ? 'text-caution-400' : 'text-secondary'
                     return (
                       <p className={`text-[10px] tabular-nums ${cls}`}>
                         {tags.length} tags · {chars} / {YT_TAG_CHAR_LIMIT} chars
@@ -8490,7 +8490,7 @@ function SidebarDetail({
                   ref={ytCategorySelectRef}
                   value={meta?.ytCategoryId ?? ''}
                   onChange={e => onUpdateMeta({ ytCategoryId: e.target.value || undefined })}
-                  className="select-themed w-full bg-field border border-line text-gray-200 text-xs rounded-lg pl-2 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="select-themed w-full bg-field border border-line text-primary text-xs rounded-lg pl-2 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40 disabled:opacity-40 disabled:cursor-not-allowed"
                   disabled={!ytConnected || ytCategories.length === 0}
                 >
                   <option value="">— None —</option>
@@ -8600,13 +8600,13 @@ function SidebarDetail({
                           <div className="flex items-stretch bg-field/70 border border-line rounded-lg overflow-hidden">
                             {pill}
                             <div className="flex-1 min-w-0 flex items-center">
-                              <div className="w-full px-2 py-1 text-xs text-gray-500 truncate cursor-not-allowed select-none">
+                              <div className="w-full px-2 py-1 text-xs text-muted truncate cursor-not-allowed select-none">
                                 {rendered || <span className="italic">(no YouTube title yet)</span>}
                               </div>
                             </div>
                           </div>
                         )}
-                        {!override && <span className="text-[10px] text-gray-400">Using YouTube title</span>}
+                        {!override && <span className="text-[10px] text-secondary">Using YouTube title</span>}
                         {override && (
                           <MergeFieldPicker
                             keys={titlePickerKeys}
@@ -8614,9 +8614,9 @@ function SidebarDetail({
                           />
                         )}
                         {override && hasYtTitleMergeFields(meta?.twitchTitle ?? '') && (
-                          <p className="mt-1 text-xs text-gray-200 leading-snug flex items-baseline gap-1.5">
-                            <span className="text-[10px] text-gray-500 uppercase tracking-wide shrink-0">Preview</span>
-                            <span>{rendered || <span className="italic text-gray-500">(empty)</span>}</span>
+                          <p className="mt-1 text-xs text-primary leading-snug flex items-baseline gap-1.5">
+                            <span className="text-[10px] text-muted uppercase tracking-wide shrink-0">Preview</span>
+                            <span>{rendered || <span className="italic text-muted">(empty)</span>}</span>
                           </p>
                         )}
                         {override && <TitleCharCounter count={rendered.length} limit={TWITCH_TITLE_CHAR_LIMIT} />}
@@ -8670,13 +8670,13 @@ function SidebarDetail({
                                 className="w-full !max-w-none !bg-transparent !border-0 !rounded-none mx-1"
                               />
                             ) : (
-                              <div className="w-full px-2 py-1 text-xs text-gray-500 truncate cursor-not-allowed select-none">
+                              <div className="w-full px-2 py-1 text-xs text-muted truncate cursor-not-allowed select-none">
                                 {resolveTwitchGame(meta) || <span className="italic">(no topic/game tag yet)</span>}
                               </div>
                             )}
                           </div>
                         </div>
-                        {!override && <span className="text-[10px] text-gray-400">Using the picked Topic / Game tag</span>}
+                        {!override && <span className="text-[10px] text-secondary">Using the picked Topic / Game tag</span>}
                       </div>
                     )
                   })()}
@@ -8719,7 +8719,7 @@ function SidebarDetail({
                     const tags = meta?.twitchTags ?? []
                     const { compat, skipped } = toTwitchCompatibleTags(tags)
                     return (
-                      <p className="text-[10px] tabular-nums text-gray-400 text-right">
+                      <p className="text-[10px] tabular-nums text-secondary text-right">
                         {compat.length} / {TWITCH_TAG_MAX_COUNT} valid
                         {skipped.length > 0 && <span className="text-caution-400 ml-1">· {skipped.length} invalid (alphanumeric only, ≤25 chars)</span>}
                       </p>
@@ -8841,7 +8841,7 @@ function SidebarDetail({
         {ytConnected && (
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] uppercase tracking-wide text-gray-200 flex items-center gap-1.5">
+              <span className="text-[10px] uppercase tracking-wide text-primary flex items-center gap-1.5">
                 <LucideYoutube size={11} className="text-youtube-400/70" />
                 {isPastStream ? 'Linked YouTube video' : 'Linked YouTube broadcast'}
               </span>
@@ -8884,7 +8884,7 @@ function SidebarDetail({
                         // (folder rename belongs to the reschedule flow).
                         onUpdateMeta(buildPullUpdate(selectedBroadcast))
                       }}
-                      className="text-[10px] text-gray-400 hover:text-gray-200 transition-colors flex items-center gap-1"
+                      className="text-[10px] text-secondary hover:text-primary transition-colors flex items-center gap-1"
                     >
                       <RefreshCw size={11} /> Pull stream details from YouTube
                     </button>
@@ -8901,7 +8901,7 @@ function SidebarDetail({
                       if (isPastStream) onLoadAllVods()
                       setLinkPickerOpen(true)
                     }}
-                    className="text-[10px] text-gray-400 hover:text-gray-200 transition-colors flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-400"
+                    className="text-[10px] text-secondary hover:text-primary transition-colors flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-secondary"
                   >
                     <Link2 size={11} /> {linkedId ? 'Change' : (isPastStream ? 'Link a video' : 'Link a broadcast')}
                   </button>
@@ -9012,13 +9012,13 @@ function SidebarDetail({
               {!linkedId && (
                 <div className="border-t border-line-soft">
                   <div className="flex flex-col gap-1 min-w-0 pt-1.5">
-                    <span className="text-[10px] uppercase tracking-wide text-gray-400 flex items-center gap-1.5 px-2">Link by URL or ID</span>
+                    <span className="text-[10px] uppercase tracking-wide text-secondary flex items-center gap-1.5 px-2">Link by URL or ID</span>
                     <div className="h-[30px] bg-field/70 border-t border-line">
                       <input
                         value={manualUrl}
                         onChange={e => handleManualUrlChange(e.target.value)}
                         placeholder="Paste a YouTube URL or video ID"
-                        className="w-full h-full bg-transparent text-gray-200 text-xs px-2 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-youtube-500/40 placeholder-gray-500"
+                        className="w-full h-full bg-transparent text-primary text-xs px-2 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-youtube-500/40 placeholder-muted"
                       />
                     </div>
                   </div>
@@ -9044,7 +9044,7 @@ function SidebarDetail({
               )}
             </div>
             {quotaExceeded && !selectedBroadcast && linkedId && (
-              <p className="mt-1 text-[10px] text-gray-400 italic">Cached — refresh blocked while YouTube quota is exhausted</p>
+              <p className="mt-1 text-[10px] text-secondary italic">Cached — refresh blocked while YouTube quota is exhausted</p>
             )}
             <LinkVideoModal
               isOpen={linkPickerOpen}
@@ -9136,7 +9136,7 @@ function SidebarDetail({
 
             {/* What the URL strip in the box is doing or found wrong. */}
             {!linkedId && manualUrlLoading && (
-              <p className="text-[10px] text-gray-400 flex items-center gap-1">
+              <p className="text-[10px] text-secondary flex items-center gap-1">
                 <Loader2 size={10} className="animate-spin shrink-0" />
                 Looking up video…
               </p>
@@ -9505,7 +9505,7 @@ function SidebarDetail({
                         disabled={ytDisabled}
                         // A normal button: the logo, in its brand color, and the
                         // label say which platform it is.
-                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-surface-600 hover-layer border border-line text-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-surface-600 hover-layer border border-line text-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         {ytPushing || creatingBroadcast ? <Loader2 size={11} className="animate-spin" /> : <LucideYoutube size={11} className="text-youtube-400" />}
                         Push to YouTube
@@ -9524,7 +9524,7 @@ function SidebarDetail({
                         disabled={twDisabled}
                         // A normal button, like the YouTube one beside it:
                         // the logo carries the brand color.
-                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-surface-600 hover-layer border border-line text-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-surface-600 hover-layer border border-line text-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         {twPushing ? <Loader2 size={11} className="animate-spin" /> : <LucideTwitch size={11} className="text-twitch-400" />}
                         Push to Twitch
@@ -9654,11 +9654,11 @@ function MetaRow({ label, mergeHint, right, attachRight, highlighted, mismatched
   // never reflows the row.
   const hintChip = mergeHint ? (
     <>
-      <span className="text-gray-400 font-semibold normal-case">→</span>
+      <span className="text-secondary font-semibold normal-case">→</span>
       <span className={`${highlighted ? MERGE_FIELD_CHIP_CLASS : MERGE_FIELD_CHIP_GHOST} normal-case tracking-normal`}>{mergeHint.replace(/[{}]/g, '')}</span>
     </>
   ) : null
-  const labelCls = 'text-[10px] uppercase tracking-wide text-gray-400 flex items-center gap-1.5'
+  const labelCls = 'text-[10px] uppercase tracking-wide text-secondary flex items-center gap-1.5'
 
   // Direction-aware mismatch dot. Color encodes who is "ahead" of the
   // last sync; tooltip explains the practical action:
@@ -9674,7 +9674,7 @@ function MetaRow({ label, mergeHint, right, attachRight, highlighted, mismatched
     local:   { cls: 'bg-info-400',     pulseColor: 'rgb(var(--c-info-400) / 0.7)',  tip: 'You changed this in SM since last sync — push to update YouTube.' },
     remote:  { cls: 'bg-changed-400',   pulseColor: 'rgb(var(--c-changed-400) / 0.7)',  tip: 'YouTube has a newer value than what SM last sync’d — pull to update SM, or push to overwrite YouTube with your local value.' },
     both:    { cls: 'bg-gradient-to-br from-info-400 to-changed-400', pulseColor: 'rgb(var(--c-misc-500) / 0.7)', tip: 'Both SM and YouTube have changed since the last sync — pulling will overwrite your local edits; pushing will overwrite YouTube’s.' },
-    unknown: { cls: 'bg-gray-400',     pulseColor: 'rgb(var(--c-gray-400) / 0.7)', tip: 'Doesn’t match YouTube. Direction unknown — this stream hasn’t been sync’d since the per-field tracker was added.' },
+    unknown: { cls: 'bg-text-400',     pulseColor: 'rgb(var(--c-text-400) / 0.7)', tip: 'Doesn’t match YouTube. Direction unknown — this stream hasn’t been sync’d since the per-field tracker was added.' },
   }
   const mismatchDot = mismatched ? (
     <Tooltip content={dotConfig[mismatched].tip} side="top">
@@ -9702,7 +9702,7 @@ function MetaRow({ label, mergeHint, right, attachRight, highlighted, mismatched
           </span>
           {right}
         </div>
-        <div className="text-gray-200">{children}</div>
+        <div className="text-primary">{children}</div>
       </div>
     )
   }
@@ -9720,7 +9720,7 @@ function MetaRow({ label, mergeHint, right, attachRight, highlighted, mismatched
         </span>
         {right}
       </div>
-      <div className="text-gray-200">{children}</div>
+      <div className="text-primary">{children}</div>
     </div>
   )
 }
@@ -9891,7 +9891,7 @@ function EditableTextField({
 
   const borderCls = tabActive ? 'border-line-strong' : 'border-line'
   const cornerCls = tabAttached ? 'rounded-lg rounded-tr-none' : 'rounded-lg'
-  const sharedCls = `w-full bg-field/70 border ${borderCls} ${cornerCls} px-2 py-1 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors ${saving ? 'opacity-60' : ''} ${className ?? ''}`
+  const sharedCls = `w-full bg-field/70 border ${borderCls} ${cornerCls} px-2 py-1 text-xs text-primary placeholder-muted focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors ${saving ? 'opacity-60' : ''} ${className ?? ''}`
 
   // Type-cast aliases for the input vs textarea render branches. Both
   // resolve to the same `sg.ref` DOM node — useFieldSuggestion attaches
@@ -9910,7 +9910,7 @@ function EditableTextField({
     await handleBlur()      // then autosave if dirty
   }
   const aiHint = aiEnabled && (sg.hint || true) ? (
-    <p className="flex items-center gap-1 text-[10px] text-gray-400 mt-0.5 min-h-[14px] min-w-0">
+    <p className="flex items-center gap-1 text-[10px] text-secondary mt-0.5 min-h-[14px] min-w-0">
       {sg.hint === 'loading' && <><Loader2 size={9} className="animate-spin" />Generating…</>}
       {sg.hint === 'accept' && <>Tab to accept · Esc to dismiss</>}
       {sg.hint === 'error' && (
@@ -9946,7 +9946,7 @@ function EditableTextField({
         className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover:bg-hover transition-colors pt-[8px] mt-[-8px]"
       >
         <Tooltip content="Drag to resize · double-click to reset" side="bottom">
-          <GripHorizontal size={10} className="text-gray-500 group-hover:text-gray-300" />
+          <GripHorizontal size={10} className="text-muted group-hover:text-label" />
         </Tooltip>
       </div>
       {aiHint}
@@ -9978,7 +9978,7 @@ function EditableTextField({
 function TitleCharCounter({ count, limit }: { count: number; limit: number }) {
   const over = count > limit
   const atMax = count === limit
-  const cls = over ? 'text-danger-400' : atMax ? 'text-caution-400' : 'text-gray-400'
+  const cls = over ? 'text-danger-400' : atMax ? 'text-caution-400' : 'text-secondary'
   return (
     <p className={`mt-1 text-[10px] tabular-nums ${cls}`}>
       {count} / {limit} chars
@@ -10022,7 +10022,7 @@ function UseSuggestedTagsButton({
       type="button"
       onClick={handleClick}
       className={`text-xs transition-colors ${
-        armed ? 'text-caution-400 hover:text-caution-300' : 'text-gray-400 hover:text-gray-200'
+        armed ? 'text-caution-400 hover:text-caution-300' : 'text-secondary hover:text-primary'
       }`}
     >
       {armed
@@ -10097,10 +10097,10 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
           tabbed
             ? `flex items-center gap-1 text-[10px] transition-colors focus:outline-none px-2 pt-0.5 pb-px rounded-t ${
                 tabActive
-                  ? 'bg-fill-strong text-gray-200 hover-layer'
-                  : 'bg-fill text-gray-400 hover-layer hover:text-gray-200'
+                  ? 'bg-fill-strong text-primary hover-layer'
+                  : 'bg-fill text-secondary hover-layer hover:text-primary'
               }`
-            : 'flex items-center gap-1 text-[10px] text-gray-400 hover:text-gray-200 transition-colors focus:outline-none'
+            : 'flex items-center gap-1 text-[10px] text-secondary hover:text-primary transition-colors focus:outline-none'
         }
       >
         {icon && <span className="shrink-0 opacity-80">{icon}</span>}
@@ -10116,20 +10116,20 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
         >
           {value && !labelOverride && (
             <button
-              className="w-full text-left px-3 py-2 text-xs text-gray-400 hover:bg-hover transition-colors border-b border-line-soft"
+              className="w-full text-left px-3 py-2 text-xs text-secondary hover:bg-hover transition-colors border-b border-line-soft"
               onClick={() => { onChange(''); close() }}
             >
               — Clear —
             </button>
           )}
           {items.length === 0 && (
-            <p className="px-3 py-2 text-xs text-gray-400 italic">No templates</p>
+            <p className="px-3 py-2 text-xs text-secondary italic">No templates</p>
           )}
           {items.map(t => (
             <button
               key={t.id}
               className={`w-full text-left px-3 py-2 text-xs transition-colors ${
-                t.id === value ? 'text-accent-300 bg-accent-600/20' : 'text-gray-300 hover:bg-hover'
+                t.id === value ? 'text-accent-300 bg-accent-600/20' : 'text-label hover:bg-hover'
               }`}
               onClick={() => { onChange(t.id); close() }}
             >
@@ -10243,8 +10243,8 @@ function NumberStepperField({
         // commit on the next blur, so concurrent edits aren't lost.
         disabled={disabled}
         className={frameless
-          ? `w-full bg-transparent px-1.5 py-1 text-xs text-gray-200 placeholder-gray-500 text-center focus:outline-none focus:bg-hover transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`
-          : `w-full bg-field/70 border border-r-0 border-line rounded-l-lg px-2 py-1 text-xs text-gray-200 placeholder-gray-500 text-center focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`}
+          ? `w-full bg-transparent px-1.5 py-1 text-xs text-primary placeholder-muted text-center focus:outline-none focus:bg-hover transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`
+          : `w-full bg-field/70 border border-r-0 border-line rounded-l-lg px-2 py-1 text-xs text-primary placeholder-muted text-center focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`}
       />
       <div className="flex flex-col">
         <Tooltip content="Increment (Shift = ×10)" side="right" triggerClassName="flex-1 flex min-h-0">
@@ -10254,8 +10254,8 @@ function NumberStepperField({
           disabled={disabled}
           onClick={e => step(e.shiftKey ? 10 : 1)}
           className={frameless
-            ? 'flex-1 flex items-center justify-center w-4 border-l border-line text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'
-            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-b-0 border-line rounded-tr-lg text-gray-400 hover:text-gray-200 hover-layer transition-colors disabled:cursor-not-allowed disabled:hover:text-gray-400'}
+            ? 'flex-1 flex items-center justify-center w-4 border-l border-line text-secondary hover:text-primary hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary'
+            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-b-0 border-line rounded-tr-lg text-secondary hover:text-primary hover-layer transition-colors disabled:cursor-not-allowed disabled:hover:text-secondary'}
           aria-label="Increment"
         >
           <ChevronUp size={10} strokeWidth={2.5} />
@@ -10268,8 +10268,8 @@ function NumberStepperField({
           disabled={disabled}
           onClick={e => step(e.shiftKey ? -10 : -1)}
           className={frameless
-            ? 'flex-1 flex items-center justify-center w-4 border-l border-t border-line text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'
-            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-line rounded-br-lg text-gray-400 hover:text-gray-200 hover-layer transition-colors disabled:cursor-not-allowed disabled:hover:text-gray-400'}
+            ? 'flex-1 flex items-center justify-center w-4 border-l border-t border-line text-secondary hover:text-primary hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary'
+            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-line rounded-br-lg text-secondary hover:text-primary hover-layer transition-colors disabled:cursor-not-allowed disabled:hover:text-secondary'}
           aria-label="Decrement"
         >
           <ChevronDown size={10} strokeWidth={2.5} />
@@ -10323,10 +10323,10 @@ function DateTooltipCalendar({ streamDate }: { streamDate: string }) {
   const monthLabel = first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
   return (
     <div className="flex flex-col gap-1 pt-1.5 mt-1.5 border-t border-line">
-      <span className="text-[10px] uppercase tracking-wide text-gray-400 text-center">{monthLabel}</span>
+      <span className="text-[10px] uppercase tracking-wide text-secondary text-center">{monthLabel}</span>
       <div className="grid grid-cols-7 gap-0.5">
         {DOW.map((d, i) => (
-          <span key={`h${i}`} className="w-5 h-4 text-[9px] text-gray-500 flex items-center justify-center">{d}</span>
+          <span key={`h${i}`} className="w-5 h-4 text-[9px] text-muted flex items-center justify-center">{d}</span>
         ))}
         {cells.map(c => (
           <span
@@ -10336,7 +10336,7 @@ function DateTooltipCalendar({ streamDate }: { streamDate: string }) {
                 ? 'bg-accent-600/60 text-white font-semibold'
                 : c.iso === today
                   ? 'border border-accent-400/60 text-accent-200'
-                  : c.inMonth ? 'text-gray-300' : 'text-gray-600'
+                  : c.inMonth ? 'text-label' : 'text-faint'
             }`}
           >
             {c.day}
@@ -10402,7 +10402,7 @@ function BroadcastTimePrivacyRow({
     local:   { cls: 'bg-info-400',     pulseColor: 'rgb(var(--c-info-400) / 0.7)',  tip: 'You changed this in SM since last sync — push to update YouTube.' },
     remote:  { cls: 'bg-changed-400',   pulseColor: 'rgb(var(--c-changed-400) / 0.7)',  tip: 'YouTube has a newer value than what SM last sync’d — pull to update SM, or push to overwrite YouTube with the SM value.' },
     both:    { cls: 'bg-gradient-to-br from-info-400 to-changed-400', pulseColor: 'rgb(var(--c-misc-500) / 0.7)', tip: 'Both SM and YouTube have changed since the last sync — pulling will overwrite your local edits, pushing will overwrite YouTube’s.' },
-    unknown: { cls: 'bg-gray-400',     pulseColor: 'rgb(var(--c-gray-400) / 0.7)', tip: 'Doesn’t match YouTube. Direction unknown — this stream hasn’t been sync’d since the per-field tracking was added.' },
+    unknown: { cls: 'bg-text-400',     pulseColor: 'rgb(var(--c-text-400) / 0.7)', tip: 'Doesn’t match YouTube. Direction unknown — this stream hasn’t been sync’d since the per-field tracking was added.' },
   }
   // The dots sit by the label, one per field that differs, each tooltip
   // naming its field; beside the fields they crowded the lockup.
@@ -10425,7 +10425,7 @@ function BroadcastTimePrivacyRow({
   const segment = 'flex items-center gap-1 px-2 border-l border-line'
   return (
     <div className={`flex flex-col gap-1 min-w-0 ${flush ? 'pt-1.5' : ''}`}>
-      <span className={`text-[10px] uppercase tracking-wide text-gray-400 flex items-center gap-1.5 ${flush ? 'px-2' : ''}`}>
+      <span className={`text-[10px] uppercase tracking-wide text-secondary flex items-center gap-1.5 ${flush ? 'px-2' : ''}`}>
         Broadcast options
         {renderDot('Date', dateMismatch)}
         {renderDot('Time', timeMismatch)}
@@ -10448,7 +10448,7 @@ function BroadcastTimePrivacyRow({
             <button
               type="button"
               onClick={onDateClick}
-              className={`${segment} whitespace-nowrap text-gray-200 font-mono tabular-nums text-xs hover:text-accent-300 transition-colors`}
+              className={`${segment} whitespace-nowrap text-primary font-mono tabular-nums text-xs hover:text-accent-300 transition-colors`}
             >
               {date}
               <PencilLine size={9} />
@@ -10456,7 +10456,7 @@ function BroadcastTimePrivacyRow({
           </Tooltip>
         )}
         {showTime && (
-          <div className={`${segment} ${timeInvalid ? 'text-danger-400' : 'text-gray-200'}`}>
+          <div className={`${segment} ${timeInvalid ? 'text-danger-400' : 'text-primary'}`}>
             <input
               type="time"
               value={time}
@@ -10504,7 +10504,7 @@ function PrivacySegments({ value, onChange, disabled, loading, expandClass = '@[
               onClick={() => onChange(opt.value)}
               className={`flex items-center gap-1 px-2 text-xs transition-colors disabled:cursor-not-allowed ${
                 i < PRIVACY_OPTIONS.length - 1 ? 'border-r border-line' : ''
-              } ${selected ? 'bg-accent-600/25 text-accent-200' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'}`}
+              } ${selected ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'}`}
             >
               <Icon size={11} />
               <CollapsibleLabel expandClass={expandClass} collapsedMarginStart="-ms-1">{opt.label}</CollapsibleLabel>
@@ -10854,11 +10854,11 @@ function RescheduleModal({
           />
 
           {sameDate && !pullMode && (
-            <p className="text-xs text-gray-400 italic">Choose a different date to reschedule.</p>
+            <p className="text-xs text-secondary italic">Choose a different date to reschedule.</p>
           )}
 
           {!sameDate && previewLoading && (
-            <p className="text-xs text-gray-400 flex items-center gap-1.5">
+            <p className="text-xs text-secondary flex items-center gap-1.5">
               <Loader2 size={11} className="animate-spin shrink-0" />
               Checking…
             </p>
@@ -10886,8 +10886,8 @@ function RescheduleModal({
               </p>
             ) : (
               <div className="flex flex-col gap-2">
-                <p className="text-xs text-gray-400">
-                  The following will be renamed from <span className="font-mono text-gray-300">{target.date}</span> to <span className="font-mono text-gray-300">{newDate}</span>:
+                <p className="text-xs text-secondary">
+                  The following will be renamed from <span className="font-mono text-label">{target.date}</span> to <span className="font-mono text-label">{newDate}</span>:
                 </p>
                 <PathList
                   maxHeight="max-h-48"
@@ -10922,8 +10922,8 @@ function RescheduleModal({
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          <p className="text-xs text-gray-400">
-            The stream has been rescheduled to <span className="font-mono text-gray-300">{newDate}</span>. Want to push the update to your connected platforms?
+          <p className="text-xs text-secondary">
+            The stream has been rescheduled to <span className="font-mono text-label">{newDate}</span>. Want to push the update to your connected platforms?
           </p>
 
           {canShowYouTube && linkedBroadcast && (
@@ -10933,23 +10933,23 @@ function RescheduleModal({
                 onChange={setPushYoutube}
                 label="Update YouTube broadcast"
               />
-              <p className="text-[10px] text-gray-400 pl-6 leading-snug">
+              <p className="text-[10px] text-secondary pl-6 leading-snug">
                 Only the scheduled time and privacy will be sent. Title, description, tags, and thumbnail will be left unchanged — keep iterating on those without an accidental publish.
               </p>
               {pushYoutube && (
                 <div className="flex items-center gap-3 pl-6 flex-wrap">
                   <div className="flex items-center gap-1.5">
-                    <label className="text-[10px] text-gray-400 shrink-0">Time</label>
+                    <label className="text-[10px] text-secondary shrink-0">Time</label>
                     <input
                       type="time"
                       value={pushTime}
                       onChange={e => setPushTime(e.target.value)}
                       disabled={pushing}
-                      className="bg-field border border-line text-gray-200 text-xs rounded-lg px-2 pt-[5px] pb-1 focus:outline-none focus:ring-2 focus:ring-danger-500/40 disabled:opacity-50 [color-scheme:dark]"
+                      className="bg-field border border-line text-primary text-xs rounded-lg px-2 pt-[5px] pb-1 focus:outline-none focus:ring-2 focus:ring-danger-500/40 disabled:opacity-50 [color-scheme:dark]"
                     />
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <label className="text-[10px] text-gray-400 shrink-0">Privacy</label>
+                    <label className="text-[10px] text-secondary shrink-0">Privacy</label>
                     {/* The same three-way radio the footer's Broadcast
                         options use; @container so its labels show here. */}
                     <div className="@container flex items-stretch h-[30px] bg-field/70 border border-line rounded-lg overflow-hidden">
@@ -10968,7 +10968,7 @@ function RescheduleModal({
                 onChange={setPushTwitch}
                 label="Update Twitch channel"
               />
-              <p className="text-[10px] text-gray-400 pl-6 leading-snug">
+              <p className="text-[10px] text-secondary pl-6 leading-snug">
                 This stream will be next up after the reschedule. Twitch will be set to this stream's title, game, and tags so the channel info matches when you go live.
               </p>
             </div>
@@ -11223,7 +11223,7 @@ function DeleteModal({
           Some of these files are currently in use. Close them (or cancel any conversion) before deleting.
         </div>
       )}
-      <p className="text-sm text-gray-300 mb-3">The following will be moved to the Recycle Bin:</p>
+      <p className="text-sm text-label mb-3">The following will be moved to the Recycle Bin:</p>
       <PathList
         className="mb-3"
         folder={isDumpMode ? undefined : `${target.folderName}/`}
@@ -11247,7 +11247,7 @@ function DeleteModal({
         })}
       >
         {filesInFolder === null ? (
-          <span className="text-gray-400 italic text-xs">Loading…</span>
+          <span className="text-secondary italic text-xs">Loading…</span>
         ) : listFailed ? (
           <span className="text-xs text-danger-400">
             Couldn't read this stream's file list — deletion is disabled.{' '}
@@ -11262,12 +11262,12 @@ function DeleteModal({
       {offloadedCount !== null && (
         filesInFolder && filesInFolder.length > 0
           ? <RecycleBinNote total={filesInFolder.length} offloaded={offloadedCount} className="mb-3" />
-          : <p className="text-xs text-gray-400 mb-3">This action can be undone from the Recycle Bin.</p>
+          : <p className="text-xs text-secondary mb-3">This action can be undone from the Recycle Bin.</p>
       )}
 
       {linkedVideoId && videoMissing && (
         <div className="border-t border-line pt-3">
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-secondary">
             The linked YouTube video (<span className="font-mono">{linkedVideoId}</span>) no longer exists on YouTube, so there is nothing to delete there.
           </p>
         </div>
@@ -11281,13 +11281,13 @@ function DeleteModal({
             size="sm"
             label={
               <div>
-                <div className="text-sm font-medium text-gray-200">Also delete the linked YouTube video</div>
-                <div className="text-xs text-gray-400 font-mono break-all">{linkedVideoId}</div>
+                <div className="text-sm font-medium text-primary">Also delete the linked YouTube video</div>
+                <div className="text-xs text-secondary font-mono break-all">{linkedVideoId}</div>
               </div>
             }
           />
           {ytLinkCheck === 'checking' && (
-            <p className="text-[10px] text-gray-400 flex items-center gap-1">
+            <p className="text-[10px] text-secondary flex items-center gap-1">
               <Loader2 size={10} className="animate-spin shrink-0" /> Checking that the linked video still exists on YouTube…
             </p>
           )}
@@ -11556,13 +11556,13 @@ function NewStreamModal({
     >
       <div className="flex flex-col gap-3">
         {isNewEpisode && source ? (
-          <p className="text-xs text-gray-400">
-            Creating a new episode based on <span className="font-mono text-gray-300">{source.date}</span>
-            {source.meta?.ytTitle?.trim() && <> — <span className="text-gray-300">{renderStreamTitle(source, folders ?? [source])}</span></>}.
+          <p className="text-xs text-secondary">
+            Creating a new episode based on <span className="font-mono text-label">{source.date}</span>
+            {source.meta?.ytTitle?.trim() && <> — <span className="text-label">{renderStreamTitle(source, folders ?? [source])}</span></>}.
             Games, season, tags, and thumbnail files will be carried over.
           </p>
         ) : (
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-secondary">
             Pick the stream's date. You'll fill in the title, games, and any other details from the sidebar once it's open.
           </p>
         )}

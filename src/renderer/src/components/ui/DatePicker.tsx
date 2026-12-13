@@ -178,7 +178,7 @@ export function DatePicker({
             <button
               type="button"
               onClick={prevMonth}
-              className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
+              className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
               aria-label="Previous month"
             >
               <ChevronLeft size={14} />
@@ -186,14 +186,14 @@ export function DatePicker({
             <button
               type="button"
               onClick={() => { setPickerYear(viewYear); setMonthPickerOpen(o => !o) }}
-              className="text-xs font-medium text-gray-200 hover:text-strong px-2 py-0.5 rounded hover:bg-hover transition-colors"
+              className="text-xs font-medium text-primary hover:text-strong px-2 py-0.5 rounded hover:bg-hover transition-colors"
             >
               {MONTHS_LONG[viewMonth]} {viewYear}
             </button>
             <button
               type="button"
               onClick={nextMonth}
-              className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
+              className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
               aria-label="Next month"
             >
               <ChevronRight size={14} />
@@ -202,11 +202,11 @@ export function DatePicker({
             {monthPickerOpen && (
               <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 z-10 bg-surface-900 border border-line rounded-lg shadow-lg p-2 w-56">
                 <div className="flex items-center justify-between mb-2">
-                  <button type="button" onClick={() => setPickerYear(y => y - 1)} className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors" aria-label="Previous year">
+                  <button type="button" onClick={() => setPickerYear(y => y - 1)} className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors" aria-label="Previous year">
                     <ChevronLeft size={14} />
                   </button>
-                  <span className="text-xs font-medium text-gray-200">{pickerYear}</span>
-                  <button type="button" onClick={() => setPickerYear(y => y + 1)} className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors" aria-label="Next year">
+                  <span className="text-xs font-medium text-primary">{pickerYear}</span>
+                  <button type="button" onClick={() => setPickerYear(y => y + 1)} className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors" aria-label="Next year">
                     <ChevronRight size={14} />
                   </button>
                 </div>
@@ -220,7 +220,7 @@ export function DatePicker({
                         onClick={() => { setViewYear(pickerYear); setViewMonth(i); setMonthPickerOpen(false) }}
                         className={[
                           'py-1.5 rounded text-xs transition-colors',
-                          isSel ? 'bg-accent-600/30 text-accent-200 border border-accent-500/40' : 'text-gray-300 hover:bg-hover',
+                          isSel ? 'bg-accent-600/30 text-accent-200 border border-accent-500/40' : 'text-label hover:bg-hover',
                         ].join(' ')}
                       >
                         {m}
@@ -235,7 +235,7 @@ export function DatePicker({
           {/* Day-of-week header */}
           <div className="grid grid-cols-7 gap-0.5 mb-1">
             {DOW.map((d, i) => (
-              <div key={i} className="text-center text-[10px] uppercase tracking-wider text-gray-500">{d}</div>
+              <div key={i} className="text-center text-[10px] uppercase tracking-wider text-muted">{d}</div>
             ))}
           </div>
 
@@ -248,16 +248,16 @@ export function DatePicker({
               const isSelected = c.iso === value
               const isFuture = c.iso > today
               const belowMin = !!min && c.iso < min
-              const dotColor = isFuture ? 'bg-upcoming-400' : 'bg-gray-400'
+              const dotColor = isFuture ? 'bg-upcoming-400' : 'bg-text-400'
               const dayNumberClass = isSelected
                 ? 'text-accent-100 font-semibold'
                 : isToday
                   ? 'text-accent-300 font-semibold'
                   : !c.inMonth
-                    ? 'text-gray-600'
+                    ? 'text-faint'
                     : has
-                      ? 'text-gray-200'
-                      : 'text-gray-400'
+                      ? 'text-primary'
+                      : 'text-secondary'
               return (
                 <Fragment key={`${c.iso}-${i}`}>
                   <button
@@ -317,7 +317,7 @@ export function DatePicker({
             min={min}
             onChange={e => onChange(e.target.value)}
             disabled={disabled}
-            className={`date-picker-input w-full bg-transparent text-xs text-gray-200 text-center px-1 py-0.5 rounded focus:outline-none focus:bg-hover disabled:opacity-60 [color-scheme:dark] ${className ?? ''}`}
+            className={`date-picker-input w-full bg-transparent text-xs text-primary text-center px-1 py-0.5 rounded focus:outline-none focus:bg-hover disabled:opacity-60 [color-scheme:dark] ${className ?? ''}`}
           />
         </div>
       </div>
@@ -342,7 +342,7 @@ export function DatePicker({
         onClick={() => !disabled && setOpen(o => !o)}
         disabled={disabled}
         aria-label="Open calendar"
-        className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+        className="absolute right-2 top-1/2 -translate-y-1/2 text-secondary hover:text-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         tabIndex={-1}
       >
         <CalendarDays size={14} />

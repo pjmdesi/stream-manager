@@ -18,7 +18,7 @@ class AppErrorBoundary extends Component<{ children: React.ReactNode }, { error:
   render() {
     if (this.state.error) {
       return (
-        <div className="flex flex-col h-screen bg-page text-gray-200">
+        <div className="flex flex-col h-screen bg-page text-primary">
           <div
             className="flex items-center justify-between h-10 bg-sidebar border-b border-line-soft px-4 shrink-0"
             style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
@@ -30,20 +30,20 @@ class AppErrorBoundary extends Component<{ children: React.ReactNode }, { error:
             >
               <button
                 onClick={() => window.api.windowMinimize()}
-                className="p-1.5 rounded hover:bg-hover text-gray-400 hover:text-gray-300 transition-colors"
+                className="p-1.5 rounded hover:bg-hover text-secondary hover:text-label transition-colors"
               >―</button>
               <button
                 onClick={() => window.api.windowClose()}
-                className="p-1.5 rounded hover:bg-danger-600 text-gray-400 hover:text-white transition-colors"
+                className="p-1.5 rounded hover:bg-danger-600 text-secondary hover:text-white transition-colors"
               >✕</button>
             </div>
           </div>
           <div className="flex flex-col items-center justify-center flex-1 gap-4 text-center px-8">
-            <p className="text-sm text-gray-300 font-medium">The app encountered an unexpected error.</p>
-            <p className="text-xs text-gray-400 font-mono break-all max-w-lg">{this.state.error.message}</p>
+            <p className="text-sm text-label font-medium">The app encountered an unexpected error.</p>
+            <p className="text-xs text-secondary font-mono break-all max-w-lg">{this.state.error.message}</p>
             <button
               onClick={() => window.location.reload()}
-              className="px-3 py-1.5 rounded text-xs bg-fill hover-layer text-gray-300 transition-colors"
+              className="px-3 py-1.5 rounded text-xs bg-fill hover-layer text-label transition-colors"
             >
               Reload app
             </button>

@@ -9,7 +9,7 @@ import { ThumbImage } from './ThumbImage'
 import { useStore } from '../../hooks/useStore'
 
 const SELECT_CLS =
-  'appearance-none bg-field border border-line text-gray-200 text-xs rounded-lg px-2 py-1.5 max-w-[260px] truncate focus:outline-none focus:ring-2 focus:ring-accent-500/50'
+  'appearance-none bg-field border border-line text-primary text-xs rounded-lg px-2 py-1.5 max-w-[260px] truncate focus:outline-none focus:ring-2 focus:ring-accent-500/50'
 
 // A stream crossing midnight gets a YouTube date one day off its folder date
 // (broadcast start vs. recording date), so pairing treats same-day OR
@@ -177,7 +177,7 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
           </div>
         ) : (
           <div className="flex items-center gap-3 w-full">
-            <span className="text-[11px] text-gray-400">{matchedCount} of {folders.length} matched</span>
+            <span className="text-[11px] text-secondary">{matchedCount} of {folders.length} matched</span>
             <div className="ml-auto flex items-center gap-2">
               <Button variant="ghost" size="sm" onClick={onClose} disabled={linking}>Cancel</Button>
               <Button
@@ -197,7 +197,7 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
       {summary ? (
         <div className="flex flex-col items-center justify-center text-center gap-3 min-h-[420px] px-6">
           <CheckCircle size={36} className="text-success-400" />
-          <p className="text-base font-semibold text-gray-100">
+          <p className="text-base font-semibold text-strong">
             Linked {okCount} stream{okCount === 1 ? '' : 's'}
             {failCount > 0 && <span className="text-caution-300 font-normal"> · {failCount} failed</span>}
           </p>
@@ -205,16 +205,16 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
             {summary.map((r, i) => (
               <div key={i} className="flex items-center gap-2 px-3 py-1.5">
                 {r.ok ? <Check size={12} className="text-success-400 shrink-0" /> : <X size={12} className="text-danger-400 shrink-0" />}
-                <span className="text-xs text-gray-300 truncate">{r.title}</span>
+                <span className="text-xs text-label truncate">{r.title}</span>
               </div>
             ))}
           </div>
-          <p className="text-[11px] text-gray-400">Open this again to link more.</p>
+          <p className="text-[11px] text-secondary">Open this again to link more.</p>
         </div>
       ) : (
       <div className="flex flex-col gap-3 min-h-[420px]">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[11px] text-gray-400 max-w-[44%]">
+          <p className="text-[11px] text-secondary max-w-[44%]">
             Pairs your existing folders to videos by date. Folders with no same-date video link manually from the stream's sidebar.
           </p>
           <div className="flex items-center gap-3 shrink-0">
@@ -222,20 +222,20 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
               size="sm"
               checked={showUnmatched}
               onChange={setShowUnmatched}
-              label={<span className="text-[11px] text-gray-400">Show unmatched</span>}
+              label={<span className="text-[11px] text-secondary">Show unmatched</span>}
             />
             <Checkbox
               size="sm"
               checked={pullMetadata}
               onChange={setPullMetadata}
-              label={<span className="text-[11px] text-gray-400">Pull all metadata (overwrite local)</span>}
+              label={<span className="text-[11px] text-secondary">Pull all metadata (overwrite local)</span>}
             />
           </div>
         </div>
 
         <div className="flex-1 min-h-[300px] max-h-[46vh] overflow-y-auto rounded-lg border border-line-soft divide-y divide-line-soft">
           {loading && (
-            <div className="h-[300px] flex items-center justify-center text-gray-400 text-sm gap-2">
+            <div className="h-[300px] flex items-center justify-center text-secondary text-sm gap-2">
               <Loader2 size={16} className="animate-spin" /> Loading streams &amp; videos…
             </div>
           )}
@@ -245,10 +245,10 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
             </div>
           )}
           {!loading && !loadError && folders.length === 0 && (
-            <div className="h-[300px] flex items-center justify-center text-gray-400 text-sm">All your streams are already linked.</div>
+            <div className="h-[300px] flex items-center justify-center text-secondary text-sm">All your streams are already linked.</div>
           )}
           {!loading && !loadError && folders.length > 0 && visibleFolders.length === 0 && (
-            <div className="h-[300px] flex items-center justify-center text-center px-6 text-gray-400 text-sm">No folders match a video by date. Turn on "Show unmatched" to see all unlinked streams.</div>
+            <div className="h-[300px] flex items-center justify-center text-center px-6 text-secondary text-sm">No folders match a video by date. Turn on "Show unmatched" to see all unlinked streams.</div>
           )}
           {!loading && visibleFolders.map(f => {
             const matchedId = matches[f.folderPath]
@@ -271,16 +271,16 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
                   )}
                 </div>
                 <div className="w-[26%] min-w-0">
-                  <TruncatedText text={folderTitle(f)} className="text-xs text-gray-200 truncate" />
-                  <p className="text-[10px] text-gray-400 tabular-nums mt-0.5">{f.date}</p>
+                  <TruncatedText text={folderTitle(f)} className="text-xs text-primary truncate" />
+                  <p className="text-[10px] text-secondary tabular-nums mt-0.5">{f.date}</p>
                 </div>
-                <ArrowRight size={14} className="shrink-0 text-gray-500" />
+                <ArrowRight size={14} className="shrink-0 text-muted" />
                 <div className="w-[56px] aspect-video shrink-0 rounded overflow-hidden bg-well">
                   {matched?.thumbnailUrl && <img src={matched.thumbnailUrl} loading="lazy" className="w-full h-full object-cover" />}
                 </div>
                 <div className="flex-1 min-w-0 flex items-center gap-2">
                   {!isMatchable(f) ? (
-                    <span className="text-[11px] text-gray-400 italic">No video on or next to this date</span>
+                    <span className="text-[11px] text-secondary italic">No video on or next to this date</span>
                   ) : (
                     <select
                       value={matchedId ?? ''}
@@ -298,7 +298,7 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
                   {matched && (
                     matched.isLivestream
                       ? <Radio size={11} className="shrink-0 text-danger-400" />
-                      : <Film size={11} className="shrink-0 text-gray-400" />
+                      : <Film size={11} className="shrink-0 text-secondary" />
                   )}
                 </div>
               </div>

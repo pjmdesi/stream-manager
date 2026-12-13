@@ -43,7 +43,7 @@ export function TrackNameLabel({ resolved, className = '', triggerClassName = ''
     : resolved.source === 'embedded' ? Tag
     : resolved.source === 'default' ? Settings2
     : CircleDashed
-  const iconTone = resolved.source === 'override' ? 'text-accent-300' : 'text-gray-500'
+  const iconTone = resolved.source === 'override' ? 'text-accent-300' : 'text-muted'
 
   return (
     <span className={`inline-flex items-center gap-1 min-w-0 ${triggerClassName}`} onDoubleClick={e => { e.stopPropagation(); begin() }}>
@@ -62,7 +62,7 @@ export function TrackNameLabel({ resolved, className = '', triggerClassName = ''
           }}
           onBlur={commit}
           aria-label="Track name"
-          className="min-w-0 flex-1 bg-field border border-accent-500/50 rounded px-1 py-0 text-[11px] leading-4 text-gray-200 focus:outline-none"
+          className="min-w-0 flex-1 bg-field border border-accent-500/50 rounded px-1 py-0 text-[11px] leading-4 text-primary focus:outline-none"
         />
       ) : (
         <TruncatedText text={resolved.name} className={className} triggerClassName="min-w-0 flex-1" />

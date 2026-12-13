@@ -31,7 +31,7 @@ function CopyValue({ value }: { value: string }) {
   const [copied, setCopied] = useState(false)
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className="font-mono text-gray-300 select-all">{value}</span>
+      <span className="font-mono text-label select-all">{value}</span>
       <Tooltip content={copied ? 'Copied' : 'Copy'}>
         <button
           onClick={async () => {
@@ -41,7 +41,7 @@ function CopyValue({ value }: { value: string }) {
               setTimeout(() => setCopied(false), 1500)
             } catch { /* clipboard refused — ignore */ }
           }}
-          className="text-gray-400 hover:text-gray-200 transition-colors"
+          className="text-secondary hover:text-primary transition-colors"
         >
           {copied ? <Check size={11} className="text-success-400" /> : <Copy size={11} />}
         </button>
@@ -62,7 +62,7 @@ const CONSOLE_STEPS: { key: string; title: string; linkLabel: string; url: strin
       <>
         <p>
           A cloud project of your own is what gives you a private API allowance: SM talks to YouTube
-          as <span className="text-gray-300">your</span> app, and nobody else shares your limits.
+          as <span className="text-label">your</span> app, and nobody else shares your limits.
         </p>
         <p>
           Sign in with the Google account connected to the YouTube account you <b>stream with</b> and create a project. Any name works
@@ -85,8 +85,8 @@ const CONSOLE_STEPS: { key: string; title: string; linkLabel: string; url: strin
         </p>
         <p>
           This switches on the YouTube API for your project. The link lands directly on
-          <span className="text-gray-300"> YouTube Data API v3</span>: click{' '}
-          <span className="text-gray-300">Enable</span>, and that&rsquo;s the whole step.
+          <span className="text-label"> YouTube Data API v3</span>: click{' '}
+          <span className="text-label">Enable</span>, and that&rsquo;s the whole step.
         </p>
       </>
     ),
@@ -99,17 +99,17 @@ const CONSOLE_STEPS: { key: string; title: string; linkLabel: string; url: strin
     body: (
       <>
         <p>
-          This screen is what Google shows <span className="text-gray-300">you</span> when SM connects.
-          The page usually opens with a lone <span className="text-gray-300">Get started</span> button:
+          This screen is what Google shows <span className="text-label">you</span> when SM connects.
+          The page usually opens with a lone <span className="text-label">Get started</span> button:
           click it and walk the short form (an already-configured project shows a Branding page
           instead).<br></br>
           The form&rsquo;s wording and order drift over time, but it only ever needs these,
           and everything else is optional:
         </p>
-        <ul className="list-disc list-outside ps-4 flex flex-col gap-1 marker:text-gray-500">
+        <ul className="list-disc list-outside ps-4 flex flex-col gap-1 marker:text-muted">
           <li>App name: &ldquo;Stream Manager&rdquo; works</li>
           <li>Every email field (support and contact): your own email</li>
-          <li>Audience / user type: <span className="text-gray-300">External</span></li>
+          <li>Audience / user type: <span className="text-label">External</span></li>
           <li>Read and Agree to Google&rsquo;s user data policy, then click create. No verification submission is ever needed.</li>
         </ul>
       </>
@@ -126,16 +126,16 @@ const CONSOLE_STEPS: { key: string; title: string; linkLabel: string; url: strin
           The quick setup form skips two fields that publishing (the next step) requires. On the
           Branding page, fill these:
         </p>
-        <ul className="list-disc list-outside ps-4 flex flex-col gap-1 marker:text-gray-500">
+        <ul className="list-disc list-outside ps-4 flex flex-col gap-1 marker:text-muted">
           <li>Application home page: <CopyValue value="https://stream-manager.app" /></li>
           <li>Privacy policy link: <CopyValue value="https://stream-manager.app/app-privacy" /></li>
         </ul>
         <p>
           Google then flags the links&rsquo; domain as missing under{' '}
-          <span className="text-gray-300">Authorized domains</span>: click{' '}
-          <span className="text-gray-300">Add domain</span>, enter{' '}
+          <span className="text-label">Authorized domains</span>: click{' '}
+          <span className="text-label">Add domain</span>, enter{' '}
           <CopyValue value="stream-manager.app" />, and{' '}
-          <span className="text-gray-300">Save</span>.
+          <span className="text-label">Save</span>.
         </p>
         <p>
           The pages the links point to describe what a personal app like yours is and how it handles data.
@@ -155,8 +155,8 @@ const CONSOLE_STEPS: { key: string; title: string; linkLabel: string; url: strin
           connection permanent; nothing is reviewed or sent to anyone.
         </p>
         <p>
-          Under <span className="text-gray-300">Publishing status</span>, click{' '}
-          <span className="text-gray-300">Publish app</span>.
+          Under <span className="text-label">Publishing status</span>, click{' '}
+          <span className="text-label">Publish app</span>.
         </p>
         <p>
           Grayed out behind an &ldquo;incomplete configuration&rdquo; banner? A field from the previous step
@@ -176,14 +176,14 @@ const CONSOLE_STEPS: { key: string; title: string; linkLabel: string; url: strin
     body: (
       <>
         <p>
-          Create an <span className="text-gray-300">OAuth client ID</span> with the application type{' '}
-          <span className="text-gray-300">Desktop app</span> (the name doesn&rsquo;t matter). Desktop is
+          Create an <span className="text-label">OAuth client ID</span> with the application type{' '}
+          <span className="text-label">Desktop app</span> (the name doesn&rsquo;t matter). Desktop is
           the type that lets SM receive Google&rsquo;s sign-in answer on this PC with no extra setup.
         </p>
         <p>
           A popup confirms the client was created. Click{' '}
-          <span className="text-gray-300">Download JSON</span> in it{' '}
-          <span className="text-gray-300">before closing it</span>: Google never shows the secret
+          <span className="text-label">Download JSON</span> in it{' '}
+          <span className="text-label">before closing it</span>: Google never shows the secret
           again afterwards. (Closed it anyway? Just create another client.) That file is the next step.
         </p>
       </>
@@ -362,12 +362,12 @@ export function YouTubeSetupWizard({
     const header = (
       <button
         onClick={() => setActiveKey(key)}
-        className={`flex items-center gap-2.5 w-full text-left py-1.5 transition-colors ${isActive ? 'text-gray-100' : 'text-gray-400 hover:text-gray-200'}`}
+        className={`flex items-center gap-2.5 w-full text-left py-1.5 transition-colors ${isActive ? 'text-strong' : 'text-secondary hover:text-primary'}`}
       >
         <span className={`w-5 h-5 rounded-full border flex items-center justify-center text-[10px] tabular-nums shrink-0 transition-colors ${
           isDone ? 'bg-success-600/25 border-success-500/50 text-success-300'
             : isUnverified ? 'bg-caution-600/15 border-caution-500/50 text-caution-300'
-            : isActive ? 'border-accent-400 text-accent-300' : 'border-line-strong text-gray-400'
+            : isActive ? 'border-accent-400 text-accent-300' : 'border-line-strong text-secondary'
         }`}>
           {/* The check glyph's ink sits up-left of its box (the stroke's
               tail reaches the top-right corner), so mathematical centering
@@ -375,7 +375,7 @@ export function YouTubeSetupWizard({
           {isDone ? <Check size={11} strokeWidth={3} className="relative left-px top-px" /> : isUnverified ? <Ellipsis size={12} strokeWidth={2.5} /> : index + 1}
         </span>
         <span className="text-sm flex-1">{title}</span>
-        <ChevronRight size={13} className={`shrink-0 transition-transform ${isActive ? 'rotate-90 text-gray-300' : 'text-gray-500'}`} />
+        <ChevronRight size={13} className={`shrink-0 transition-transform ${isActive ? 'rotate-90 text-label' : 'text-muted'}`} />
       </button>
     )
     if (!isUnverified) return header
@@ -400,10 +400,10 @@ export function YouTubeSetupWizard({
       title="Connect YouTube — setup guide"
       width="xl"
       autoFocus="none"
-      headerExtra={<span className="text-[11px] text-gray-400 select-none">Progress is saved</span>}
+      headerExtra={<span className="text-[11px] text-secondary select-none">Progress is saved</span>}
     >
       <div className="flex flex-col gap-1">
-        <p className="text-xs text-gray-400 leading-relaxed mb-2">
+        <p className="text-xs text-secondary leading-relaxed mb-2">
           Don&rsquo;t worry: this looks like a lot, but it&rsquo;s mostly copy-paste and you only ever do it once.<br></br>
           This wizard will guide you through creating your own <b>private Google credentials</b>, so nobody sits between SM and your channel.<br></br>
           Each step&rsquo;s button opens a new browser tab; there&rsquo;s no need to close finished tabs as you go.
@@ -416,7 +416,7 @@ export function YouTubeSetupWizard({
             {effectiveActive === step.key && (
               <div className="pl-[30px] pb-3 flex flex-col gap-2.5">
                 {/* div, not p — step bodies hold their own paragraphs/lists */}
-                <div className="text-xs text-gray-400 leading-relaxed flex flex-col gap-1.5">{step.body}</div>
+                <div className="text-xs text-secondary leading-relaxed flex flex-col gap-1.5">{step.body}</div>
                 {isStepUnverified(step.key) && (
                   <p className="text-xs text-caution-300/90 leading-relaxed flex items-start gap-1.5">
                     <Ellipsis size={13} className="shrink-0 mt-0.5" />
@@ -440,7 +440,7 @@ export function YouTubeSetupWizard({
                   </Tooltip>
                   {done.has(step.key) && (
                     <Tooltip content="Un-check this step">
-                      <button onClick={() => markDone(step.key, false)} className="text-[11px] text-gray-400 hover:text-gray-300 transition-colors">
+                      <button onClick={() => markDone(step.key, false)} className="text-[11px] text-secondary hover:text-label transition-colors">
                         Mark not done
                       </button>
                     </Tooltip>
@@ -456,9 +456,9 @@ export function YouTubeSetupWizard({
           {stepHeader('import', CONSOLE_STEPS.length, 'Hand the credentials to SM')}
           {effectiveActive === 'import' && (
             <div className="pl-[30px] pb-3 flex flex-col gap-2.5">
-              <p className="text-xs text-gray-400 leading-relaxed">
+              <p className="text-xs text-secondary leading-relaxed">
                 Drop the downloaded JSON below. SM reads two values from it (the client ID and secret),
-                stores them <span className="text-gray-300">on this PC only</span>, and sends them nowhere
+                stores them <span className="text-label">on this PC only</span>, and sends them nowhere
                 except Google.
               </p>
               <p className="text-xs text-caution-300/90 leading-relaxed flex items-start gap-1.5">
@@ -485,7 +485,7 @@ export function YouTubeSetupWizard({
               {manualIssue && (
                 <p className="text-xs text-danger-400 flex items-center gap-1.5"><TriangleAlert size={12} className="shrink-0" />{manualIssue}</p>
               )}
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-secondary">
                 Prefer typing? The fields on the Integrations page accept the two values directly, and
                 this step checks itself off once both look right.
               </p>
@@ -498,13 +498,13 @@ export function YouTubeSetupWizard({
           {stepHeader('connect', CONSOLE_STEPS.length + 1, 'Connect and verify')}
           {effectiveActive === 'connect' && (
             <div className="pl-[30px] pb-1 flex flex-col gap-2.5">
-              <p className="text-xs text-gray-400 leading-relaxed">
+              <p className="text-xs text-secondary leading-relaxed">
                 This opens Google&rsquo;s sign-in in your browser. Pick the account (or brand account) for
                 the channel you stream on.
               </p>
-              <p className="text-xs text-gray-400 leading-relaxed">
+              <p className="text-xs text-secondary leading-relaxed">
                 Google shows a one-time &ldquo;Google hasn&rsquo;t verified this app&rdquo; screen: expected
-                for a personal app. Click <span className="text-gray-300">Advanced</span>, then continue.
+                for a personal app. Click <span className="text-label">Advanced</span>, then continue.
                 Back in SM, one tiny API call proves the whole chain works.
               </p>
               <div className="flex items-center gap-2">
@@ -551,7 +551,7 @@ export function YouTubeSetupWizard({
                 setConnectError(null)
                 setProbeResult(null)
               }}
-              className="self-start mt-2 text-[11px] text-gray-400 hover:text-caution-300 transition-colors"
+              className="self-start mt-2 text-[11px] text-secondary hover:text-caution-300 transition-colors"
             >
               Start over (dev)
             </button>

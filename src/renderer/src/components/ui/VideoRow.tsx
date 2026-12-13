@@ -28,7 +28,7 @@ function probeOnce(path: string): Promise<VideoInfo | null> {
 
 const CAT_LABEL: Record<string, string> = { full: 'VID', short: 'SHORT', clip: 'CLIP' }
 const CAT_STYLE: Record<string, string> = {
-  full: 'text-gray-300 border-gray-500/40',
+  full: 'text-label border-text-500/40',
   short: 'text-tag-purple-300 border-tag-purple-400/40',
   clip: 'text-tag-pink-300 border-tag-pink-400/40',
 }
@@ -105,9 +105,9 @@ export function VideoRow({
 
   const cloudIcon = !cloudSyncActive ? null
     : hydrating ? <Loader2 size={12} className="shrink-0 text-cloud-300 animate-spin" />
-    : isLocal === undefined ? <Loader2 size={12} className="shrink-0 text-gray-400 animate-spin" />
-    : isLocal ? <CloudCheck size={12} className="shrink-0 text-gray-400" />
-    : <Cloud size={12} className="shrink-0 text-gray-500" />
+    : isLocal === undefined ? <Loader2 size={12} className="shrink-0 text-secondary animate-spin" />
+    : isLocal ? <CloudCheck size={12} className="shrink-0 text-secondary" />
+    : <Cloud size={12} className="shrink-0 text-muted" />
 
   const indent = indented ? (compact ? 'pl-3 pr-1' : 'pl-6 pr-2') : (compact ? 'px-1' : 'px-2')
   const row = (
@@ -121,14 +121,14 @@ export function VideoRow({
       {!compact && (
         <>
           <div className="min-w-0 flex-1">
-            <div className={`text-[11px] font-medium truncate leading-tight ${active ? 'text-accent-200' : 'text-gray-200'}`}>{name}</div>
+            <div className={`text-[11px] font-medium truncate leading-tight ${active ? 'text-accent-200' : 'text-primary'}`}>{name}</div>
             <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
               {category && (
                 <span className={`shrink-0 inline-block text-[9px] font-mono border rounded px-1 leading-tight ${CAT_STYLE[category] ?? ''}`}>
                   {CAT_LABEL[category] ?? category}
                 </span>
               )}
-              <span className="text-[10px] text-gray-400 tabular-nums truncate">{metaLine}</span>
+              <span className="text-[10px] text-secondary tabular-nums truncate">{metaLine}</span>
             </div>
           </div>
           {cloudIcon}
@@ -154,7 +154,7 @@ export function VideoRow({
   const tip = (
     <span className="block">
       <span className="block font-medium break-all">{name}</span>
-      {tipMeta && <span className="block text-gray-400 tabular-nums mt-0.5">{tipMeta}</span>}
+      {tipMeta && <span className="block text-secondary tabular-nums mt-0.5">{tipMeta}</span>}
     </span>
   )
   return (

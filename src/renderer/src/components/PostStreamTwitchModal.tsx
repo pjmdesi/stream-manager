@@ -111,7 +111,7 @@ export function PostStreamTwitchModal() {
         </div>
       }
     >
-      <div className="flex flex-col gap-3 text-sm text-gray-300">
+      <div className="flex flex-col gap-3 text-sm text-label">
         <p>
           Your previous stream just ended. Push the next-upcoming stream item's
           title, game, and tags to your Twitch channel?
@@ -121,9 +121,9 @@ export function PostStreamTwitchModal() {
           <LucideTwitch size={14} className="text-twitch-400 shrink-0 mt-0.5" />
           <div className="min-w-0 flex-1">
             <div className="text-[10px] uppercase tracking-wider text-twitch-300/80">Next stream</div>
-            <TruncatedText text={suggestion.displayTitle} className="text-sm text-gray-100 truncate" />
+            <TruncatedText text={suggestion.displayTitle} className="text-sm text-strong truncate" />
             {suggestion.payload.game && (
-              <div className="text-xs text-gray-400 truncate">{suggestion.payload.game}</div>
+              <div className="text-xs text-secondary truncate">{suggestion.payload.game}</div>
             )}
             {suggestion.payload.tags.length > 0 && (
               <div className="mt-1 flex flex-wrap gap-1">
@@ -135,14 +135,14 @@ export function PostStreamTwitchModal() {
           </div>
         </div>
 
-        <ul className="text-xs text-gray-400 leading-relaxed list-disc pl-5 flex flex-col gap-1">
-          <li><strong className="text-gray-300">Update</strong> — push this one time.</li>
-          <li><strong className="text-gray-300">Always</strong> — push now and silently push after every future stream.</li>
-          <li><strong className="text-gray-300">Never</strong> — don't push, and don't ask again.</li>
-          <li><strong className="text-gray-300">Cancel</strong> — dismiss for now; the prompt will reappear after the next stream.</li>
+        <ul className="text-xs text-secondary leading-relaxed list-disc pl-5 flex flex-col gap-1">
+          <li><strong className="text-label">Update</strong> — push this one time.</li>
+          <li><strong className="text-label">Always</strong> — push now and silently push after every future stream.</li>
+          <li><strong className="text-label">Never</strong> — don't push, and don't ask again.</li>
+          <li><strong className="text-label">Cancel</strong> — dismiss for now; the prompt will reappear after the next stream.</li>
         </ul>
 
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-muted">
           You can change this anytime in Settings → Integrations → Twitch.
         </p>
 

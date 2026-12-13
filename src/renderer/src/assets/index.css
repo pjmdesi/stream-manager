@@ -10,7 +10,7 @@
    wrapper element is needed for the arrow. Callers set the horizontal
    padding themselves (pl to match the neighboring inputs, pr wide enough
    for the chevron: pr-7 at text-xs, pr-9 at text-sm). The chevron is the
-   gray-400 token drawn at 12px; color-scheme keeps the option list dark. */
+   Text 400 color drawn at 12px; color-scheme keeps the option list dark. */
 /* A page kept mounted but hidden while another is open resolves its
    container queries only once it is shown again, so a label that depends
    on one would transition from its hidden-state value every time the page
@@ -172,7 +172,7 @@
   --color-bg:           rgb(var(--c-page));
   --color-bg-elevated:  rgb(var(--c-sidebar));
   --color-panel:        rgb(var(--c-panel));
-  --color-text:         rgb(var(--c-base-text));
+  --color-text:         rgb(var(--c-primary));
   --color-accent:       rgb(var(--c-accent-500));
   --color-accent-light: rgb(var(--c-accent-300));
 }
@@ -359,7 +359,7 @@ input[type='time']::-webkit-calendar-picker-indicator:hover {
    we want to show the placeholder for. */
 .template-body-editor:empty::before {
   content: attr(data-placeholder);
-  color: rgb(var(--c-gray-500));
+  color: rgb(var(--c-text-500));
   pointer-events: none;
 }
 
@@ -403,12 +403,12 @@ input[type='time']::-webkit-calendar-picker-indicator:hover {
    brightens the text. Hovering settles it so the click feels deliberate. */
 .help-attention {
   --pulse-color: rgb(var(--c-misc-400) / 0.9);
-  color: rgb(var(--c-gray-200));
+  color: rgb(var(--c-text-200));
   animation: outline-pulse 1.8s linear infinite;
 }
 .help-attention:hover {
   animation: none;
-  color: rgb(var(--c-gray-100));
+  color: rgb(var(--c-text-100));
 }
 
 /* Theme editor: the outline on the elements that use the color whose name

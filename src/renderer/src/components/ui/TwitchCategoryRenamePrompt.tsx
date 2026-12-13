@@ -54,14 +54,14 @@ export const TwitchCategoryRenamePrompt: React.FC<TwitchCategoryRenamePromptProp
     }
   >
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-gray-300 text-pretty">
+      <p className="text-sm text-label text-pretty">
         Twitch resolved your game name through its category search and stored a
         different canonical name on the channel. Do you want to rename your
         local tag everywhere it's used to match?
       </p>
       <div className="flex items-center justify-center gap-3 py-2">
         <span className={TOPIC_CHIP}>{sent}</span>
-        <ArrowRight size={14} className="text-gray-400 shrink-0" />
+        <ArrowRight size={14} className="text-secondary shrink-0" />
         <span className={TOPIC_CHIP}>{canonical}</span>
       </div>
     </div>

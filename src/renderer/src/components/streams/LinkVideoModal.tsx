@@ -180,7 +180,7 @@ export function LinkVideoModal({ isOpen, onClose, kind, stream, nav, items, curr
       return <span className="flex items-center gap-1.5"><Loader2 size={12} className="animate-spin shrink-0" /> Checking for new videos</span>
     }
     if (state.newIds.length > 0) {
-      return <span className="text-gray-200">{state.newIds.length} new {state.newIds.length === 1 ? 'video' : 'videos'} since last time</span>
+      return <span className="text-primary">{state.newIds.length} new {state.newIds.length === 1 ? 'video' : 'videos'} since last time</span>
     }
     return <span>Up to date</span>
   })()
@@ -249,7 +249,7 @@ export function LinkVideoModal({ isOpen, onClose, kind, stream, nav, items, curr
 
   // The two boxes draw the same row on purpose, for the comparison; the
   // labels and their icons are what tell them apart.
-  const sectionLabel = 'text-[10px] uppercase tracking-wide text-gray-400 flex items-center gap-1.5'
+  const sectionLabel = 'text-[10px] uppercase tracking-wide text-secondary flex items-center gap-1.5'
 
   return (
     <Modal
@@ -280,14 +280,14 @@ export function LinkVideoModal({ isOpen, onClose, kind, stream, nav, items, curr
           </div>
           <div className="rounded-lg border border-line bg-well overflow-hidden">
             <div className="flex items-stretch h-16">
-              <div className="self-stretch aspect-video shrink-0 overflow-hidden bg-surface-700 flex items-center justify-center text-gray-400">
+              <div className="self-stretch aspect-video shrink-0 overflow-hidden bg-surface-700 flex items-center justify-center text-secondary">
                 {stream.thumbPath
                   ? <ThumbImage path={stream.thumbPath} thumbsKey={stream.thumbsKey} className="w-full h-full object-cover" placeholderClassName="w-full h-full flex items-center justify-center" iconSize={14} />
                   : <ImageOff size={14} />}
               </div>
               <div className="flex-1 min-w-0 px-3 flex flex-col justify-center gap-0.5">
-                <TruncatedText text={stream.title || 'Untitled stream'} className="truncate text-xs text-gray-200" />
-                <div className="h-[14px] flex items-center text-[10px] text-gray-400 tabular-nums">{formatFolderDate(stream.date)}</div>
+                <TruncatedText text={stream.title || 'Untitled stream'} className="truncate text-xs text-primary" />
+                <div className="h-[14px] flex items-center text-[10px] text-secondary tabular-nums">{formatFolderDate(stream.date)}</div>
               </div>
             </div>
           </div>
@@ -321,7 +321,7 @@ export function LinkVideoModal({ isOpen, onClose, kind, stream, nav, items, curr
               regular videos (STR-53). The regular-videos pill is always
               there and sits last, so the linked pill's coming and going
               with the search never moves it. */}
-          <div className="h-8 flex items-center justify-between gap-3 text-[11px] text-gray-400 min-w-0">
+          <div className="h-8 flex items-center justify-between gap-3 text-[11px] text-secondary min-w-0">
             <div className="min-w-0 flex items-center">{statusLine}</div>
             <div className="flex items-center gap-2 shrink-0">
               {linkedCount > 0 && (
@@ -352,10 +352,10 @@ export function LinkVideoModal({ isOpen, onClose, kind, stream, nav, items, curr
             {bestVideo && renderRow(bestVideo, false)}
             {visible.map(b => renderRow(b, false))}
             {emptyLine && (
-              <p className="px-3 py-6 text-xs text-gray-400 italic text-center">{emptyLine}</p>
+              <p className="px-3 py-6 text-xs text-secondary italic text-center">{emptyLine}</p>
             )}
             {state.phase === 'loading' && (
-              <div className="flex items-center justify-center gap-1.5 px-3 py-3 text-[11px] text-gray-400">
+              <div className="flex items-center justify-center gap-1.5 px-3 py-3 text-[11px] text-secondary">
                 <Loader2 size={12} className="animate-spin" /> Loading more
               </div>
             )}

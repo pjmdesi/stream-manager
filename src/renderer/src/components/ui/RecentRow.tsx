@@ -114,7 +114,7 @@ export function RecentRow({ thumbSrc, thumbIsLocal, thumbFallback, title, subtit
             : thumbFallback}
         </div>
         <div className="flex-1 min-w-0 py-2">
-          <p className="text-xs text-gray-300 truncate">{title}</p>
+          <p className="text-xs text-label truncate">{title}</p>
           {subtitle}
         </div>
       </button>
@@ -122,7 +122,7 @@ export function RecentRow({ thumbSrc, thumbIsLocal, thumbFallback, title, subtit
       <Tooltip content="Remove from recents" triggerClassName="shrink-0">
         <button
           onClick={onRemove}
-          className="p-1.5 rounded text-gray-500 hover:text-danger-400 hover-layer hover-tone-danger transition-colors opacity-0 group-hover:opacity-100"
+          className="p-1.5 rounded text-muted hover:text-danger-400 hover-layer hover-tone-danger transition-colors opacity-0 group-hover:opacity-100"
           aria-label="Remove from recents"
         >
           <X size={13} />

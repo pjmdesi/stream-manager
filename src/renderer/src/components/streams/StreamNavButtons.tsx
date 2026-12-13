@@ -32,7 +32,7 @@ const ICON = 13
 const BTN = 'p-1 hover:bg-hover'
 const GROUP = 'rounded-md bg-tray p-0.5'
 
-const BTN_BASE = 'rounded text-gray-400 hover:text-gray-200 transition-colors disabled:opacity-30 disabled:cursor-default disabled:hover:bg-transparent disabled:hover:text-gray-400'
+const BTN_BASE = 'rounded text-secondary hover:text-primary transition-colors disabled:opacity-30 disabled:cursor-default disabled:hover:bg-transparent disabled:hover:text-secondary'
 
 /**
  * Previous/next navigation shared by the stream-detail sidebar header, the
@@ -155,7 +155,7 @@ export function StreamNavButtons({
         type="button"
         onClick={() => setPickerOpen(o => !o)}
         disabled={!showPicker}
-        className={`${btnCls} ${pickerOpen ? 'bg-fill text-gray-200' : ''}`}
+        className={`${btnCls} ${pickerOpen ? 'bg-fill text-primary' : ''}`}
         aria-label="Jump to episode"
       >
         <List size={ICON} />
@@ -204,7 +204,7 @@ export function StreamNavButtons({
               const unavailable = !isCurrent && !!isEpisodeUnavailable?.(ep)
               const disabled = isCurrent || unavailable
               const epNum = ep.meta?.ytEpisode || '?'
-              const tone = isCurrent ? 'text-accent-300' : 'text-gray-400'
+              const tone = isCurrent ? 'text-accent-300' : 'text-secondary'
               return (
                 <button
                   key={ep.relativePath}
@@ -213,15 +213,15 @@ export function StreamNavButtons({
                   disabled={disabled}
                   className={`flex items-baseline gap-2 w-full px-3 py-1 text-xs text-left transition-colors ${
                     isCurrent ? 'bg-accent-900/25 text-accent-300 cursor-default'
-                      : unavailable ? 'text-gray-400 cursor-default'
-                      : 'text-gray-300 hover:bg-hover'
+                      : unavailable ? 'text-secondary cursor-default'
+                      : 'text-label hover:bg-hover'
                   }`}
                 >
                   <span className={`tabular-nums shrink-0 w-6 text-right ${tone}`}>{epNum}:</span>
                   <span className={`tabular-nums shrink-0 ${tone}`}>{ep.date}</span>
                   <span className={`shrink-0 ${tone}`}>·</span>
-                  <TruncatedText text={titleOf(ep)} className={`truncate ${isCurrent ? 'text-accent-300 font-medium' : unavailable ? 'text-gray-400' : 'text-gray-200'}`} />
-                  {unavailable && <span className="shrink-0 text-gray-400 italic">(no videos)</span>}
+                  <TruncatedText text={titleOf(ep)} className={`truncate ${isCurrent ? 'text-accent-300 font-medium' : unavailable ? 'text-secondary' : 'text-primary'}`} />
+                  {unavailable && <span className="shrink-0 text-secondary italic">(no videos)</span>}
                 </button>
               )
             })}

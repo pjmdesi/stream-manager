@@ -19,7 +19,7 @@ export function ClampedComment({ text, maxLines = 3 }: { text: string; maxLines?
   const span = (
     <span
       ref={spanRef}
-      className="text-[10px] leading-tight text-gray-400 whitespace-pre-wrap overflow-hidden"
+      className="text-[10px] leading-tight text-secondary whitespace-pre-wrap overflow-hidden"
       style={{
         display: '-webkit-box',
         WebkitLineClamp: maxLines,

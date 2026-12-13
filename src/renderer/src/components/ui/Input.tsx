@@ -28,21 +28,21 @@ export const Input: React.FC<InputProps> = ({
   return (
     <div className="flex flex-col gap-1">
       {label && (
-        <label htmlFor={inputId} className="text-sm font-medium text-gray-300">
+        <label htmlFor={inputId} className="text-sm font-medium text-label">
           {label}{labelSuffix}
         </label>
       )}
       <div className="relative flex items-center">
         {prefix && (
-          <span className="absolute left-3 text-gray-400 pointer-events-none">
+          <span className="absolute left-3 text-secondary pointer-events-none">
             {prefix}
           </span>
         )}
         <input
           id={inputId}
           className={`
-            w-full bg-field border text-gray-200 text-sm rounded-lg
-            px-3 py-2 placeholder-gray-600
+            w-full bg-field border text-primary text-sm rounded-lg
+            px-3 py-2 placeholder-faint
             focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500/50
             transition-colors duration-200
             ${error ? 'border-danger-500/50' : 'border-line'}
@@ -53,13 +53,13 @@ export const Input: React.FC<InputProps> = ({
           {...props}
         />
         {suffix && (
-          <span className="absolute right-3 text-gray-400">
+          <span className="absolute right-3 text-secondary">
             {suffix}
           </span>
         )}
       </div>
       {error && <p className="text-xs text-danger-400">{error}</p>}
-      {hint && !error && <p className="text-xs text-gray-400">{hint}</p>}
+      {hint && !error && <p className="text-xs text-secondary">{hint}</p>}
     </div>
   )
 }
@@ -176,7 +176,7 @@ export const Textarea: React.FC<TextareaProps> = ({
   return (
     <div className="flex flex-col gap-1">
       {label && (
-        <label htmlFor={inputId} className="text-sm font-medium text-gray-300">
+        <label htmlFor={inputId} className="text-sm font-medium text-label">
           {label}
         </label>
       )}
@@ -187,8 +187,8 @@ export const Textarea: React.FC<TextareaProps> = ({
           value={value}
           className={`
             relative z-10
-            w-full bg-field border text-gray-200 text-sm rounded-lg
-            px-3 py-2 placeholder-gray-600 resize-none
+            w-full bg-field border text-primary text-sm rounded-lg
+            px-3 py-2 placeholder-faint resize-none
             focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500/50
             transition-colors duration-200
             ${error ? 'border-danger-500/50' : 'border-line'}
@@ -211,13 +211,13 @@ export const Textarea: React.FC<TextareaProps> = ({
             className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover:bg-hover transition-colors pt-[8px] mt-[-8px]"
           >
             <Tooltip content="Drag to resize · double-click to reset" side="bottom">
-              <GripHorizontal size={10} className="text-gray-500 group-hover:text-gray-300" />
+              <GripHorizontal size={10} className="text-muted group-hover:text-label" />
             </Tooltip>
           </div>
         )}
       </div>
       {error && <p className="text-xs text-danger-400">{error}</p>}
-      {hint && !error && <p className="text-xs text-gray-400">{hint}</p>}
+      {hint && !error && <p className="text-xs text-secondary">{hint}</p>}
     </div>
   )
 }
@@ -241,7 +241,7 @@ export const Select: React.FC<SelectProps> = ({
   return (
     <div className="flex flex-col gap-1">
       {label && (
-        <label htmlFor={inputId} className="text-sm font-medium text-gray-300">
+        <label htmlFor={inputId} className="text-sm font-medium text-label">
           {label}
         </label>
       )}
@@ -251,7 +251,7 @@ export const Select: React.FC<SelectProps> = ({
         // as a background, so the text sits at the same inset as Input's
         // and no wrapper is needed for the arrow (APP-29).
         className={`
-          select-themed w-full bg-field border text-gray-200 text-sm rounded-lg
+          select-themed w-full bg-field border text-primary text-sm rounded-lg
           pl-3 pr-9 py-2
           focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500/50
           transition-colors duration-200
@@ -379,7 +379,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
   const field = (
     <div className={`relative flex items-stretch ${className}`}>
       {inlineNote && (
-        <span className="absolute right-5 top-1/2 -translate-y-1/2 text-[10px] text-gray-500 tabular-nums pointer-events-none">
+        <span className="absolute right-5 top-1/2 -translate-y-1/2 text-[10px] text-muted tabular-nums pointer-events-none">
           ({inlineNote})
         </span>
       )}
@@ -451,7 +451,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
         aria-label={ariaLabel}
         // The arbitrary selectors strip Chromium's native spin buttons
         // since we render our own vertical +/- buttons to the right.
-        className={`w-full font-mono font-[350] ${merged ? 'ps-1' : 'ps-2'} py-1 ${inlineNote ? 'pr-12' : ''} text-xs text-gray-200 placeholder-gray-500 focus:outline-none transition-colors disabled:opacity-50 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${
+        className={`w-full font-mono font-[350] ${merged ? 'ps-1' : 'ps-2'} py-1 ${inlineNote ? 'pr-12' : ''} text-xs text-primary placeholder-muted focus:outline-none transition-colors disabled:opacity-50 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${
           frameless ? 'bg-transparent' : 'bg-field border border-r-0 border-line rounded-l-lg focus:border-accent-500/50'
         }`}
       />
@@ -464,7 +464,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
           tabIndex={-1}
           onClick={e => stepBy(1, e.shiftKey)}
           disabled={disabled || atMax}
-          className={`flex-1 flex items-center justify-center w-4 text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400 ${
+          className={`flex-1 flex items-center justify-center w-4 text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary ${
             frameless ? '' : 'bg-field border border-l-0 border-b-0 border-line rounded-tr-lg'
           }`}
           aria-label="Increment"
@@ -478,7 +478,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
           tabIndex={-1}
           onClick={e => stepBy(-1, e.shiftKey)}
           disabled={disabled || atMin}
-          className={`flex-1 flex items-center justify-center w-4 text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400 ${
+          className={`flex-1 flex items-center justify-center w-4 text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary ${
             frameless ? '' : 'bg-field border border-l-0 border-line rounded-br-lg'
           }`}
           aria-label="Decrement"

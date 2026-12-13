@@ -148,7 +148,7 @@ function insertGhost(el: HTMLElement, text: string, charOffset: number) {
   const span = document.createElement('span')
   span.dataset.ghost = 'true'
   span.contentEditable = 'false'
-  span.className = 'text-gray-400 pointer-events-none select-none'
+  span.className = 'text-secondary pointer-events-none select-none'
   span.textContent = text
 
   const pos = findPosition(el, charOffset)

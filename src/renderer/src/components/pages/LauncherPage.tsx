@@ -50,14 +50,14 @@ function EditableLabel({
           onChange={e => setDraft(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') cancel() }}
           onBlur={commit}
-          className="flex-1 min-w-0 bg-field border border-accent-500/50 rounded-lg px-2 py-0.5 text-sm text-gray-200 outline-none focus:ring-1 focus:ring-accent-500/50"
+          className="flex-1 min-w-0 bg-field border border-accent-500/50 rounded-lg px-2 py-0.5 text-sm text-primary outline-none focus:ring-1 focus:ring-accent-500/50"
           placeholder={placeholder}
           autoFocus
         />
         <button onMouseDown={e => { e.preventDefault(); commit() }} className="text-success-400 hover:text-success-300 transition-colors">
           <Check size={13} />
         </button>
-        <button onMouseDown={e => { e.preventDefault(); cancel() }} className="text-gray-400 hover:text-gray-300 transition-colors">
+        <button onMouseDown={e => { e.preventDefault(); cancel() }} className="text-secondary hover:text-label transition-colors">
           <X size={13} />
         </button>
       </div>
@@ -66,8 +66,8 @@ function EditableLabel({
 
   return (
     <button onClick={start} className={`group flex items-center gap-1.5 min-w-0 text-left ${className}`}>
-      <span className="truncate">{value || <span className="text-gray-400 italic">{placeholder}</span>}</span>
-      <Pencil size={11} className="shrink-0 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+      <span className="truncate">{value || <span className="text-secondary italic">{placeholder}</span>}</span>
+      <Pencil size={11} className="shrink-0 text-secondary opacity-0 group-hover:opacity-100 transition-opacity" />
     </button>
   )
 }
@@ -124,7 +124,7 @@ function AppIcon({ path, size = 20 }: { path: string; size?: number }) {
     if (favicon) {
       return <img src={favicon} alt="" style={{ width: size, height: size }} className="rounded-sm shrink-0 object-contain" />
     }
-    return <Globe size={size * 0.8} style={{ width: size, height: size }} className="shrink-0 text-gray-400 p-px" />
+    return <Globe size={size * 0.8} style={{ width: size, height: size }} className="shrink-0 text-secondary p-px" />
   }
   if (!iconUrl) {
     return <div style={{ width: size, height: size }} className="rounded-sm bg-fill-soft shrink-0" />
@@ -188,12 +188,12 @@ function AppDropZone({ onClick, onFileDrop, compact = false }: {
             : 'border-line hover:border-accent-500/40'
           }`}
       >
-        <div className={`shrink-0 transition-colors ${isDragging ? 'text-accent-400' : 'text-gray-400'}`}>
+        <div className={`shrink-0 transition-colors ${isDragging ? 'text-accent-400' : 'text-secondary'}`}>
           {isDragging ? <Upload size={14} /> : <Plus size={14} />}
         </div>
         <div className="pointer-events-none">
-          <p className="text-gray-300 font-medium text-sm">Drop an app here, or click to add an app or website</p>
-          <p className="text-gray-400 text-xs mt-0.5">Supports: .exe, .lnk</p>
+          <p className="text-label font-medium text-sm">Drop an app here, or click to add an app or website</p>
+          <p className="text-secondary text-xs mt-0.5">Supports: .exe, .lnk</p>
         </div>
       </div>
     )
@@ -212,12 +212,12 @@ function AppDropZone({ onClick, onFileDrop, compact = false }: {
       <div className="p-3 rounded-full transition-colors pointer-events-none">
         {isDragging
           ? <Upload size={24} className="text-accent-400" />
-          : <Plus size={24} className="text-gray-400" />
+          : <Plus size={24} className="text-secondary" />
         }
       </div>
       <div className="text-center pointer-events-none">
-        <p className="text-gray-300 font-medium">Drop an app here, or click to add an app or website</p>
-        <p className="text-gray-400 text-sm mt-1">Supports: .exe, .lnk</p>
+        <p className="text-label font-medium">Drop an app here, or click to add an app or website</p>
+        <p className="text-secondary text-sm mt-1">Supports: .exe, .lnk</p>
       </div>
     </div>
   )
@@ -335,7 +335,7 @@ function AddAppModal({
         {/* Previously added apps dropdown */}
         {existingApps.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Previously Added</label>
+            <label className="text-xs font-medium text-secondary uppercase tracking-wider">Previously Added</label>
             <button
               ref={anchorRef}
               type="button"
@@ -345,14 +345,14 @@ function AddAppModal({
               {selectedExisting ? (
                 <>
                   <AppIcon path={selectedExisting.path} size={18} />
-                  <span className="flex-1 truncate text-gray-200">
+                  <span className="flex-1 truncate text-primary">
                     {selectedExisting.name || selectedExisting.path.replace(/.*[\\/]/, '').replace(/\.[^.]+$/, '')}
                   </span>
                 </>
               ) : (
-                <span className="flex-1 text-gray-400">Select a previously added item</span>
+                <span className="flex-1 text-secondary">Select a previously added item</span>
               )}
-              <ChevronDown size={13} className={`shrink-0 text-gray-400 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown size={13} className={`shrink-0 text-secondary transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
             </button>
             {dropdownOpen && anchorRef.current && ReactDOM.createPortal(
               <div
@@ -369,7 +369,7 @@ function AddAppModal({
               >
                 {selectedExistingId && (
                   <button
-                    className="w-full text-left px-3 py-2 text-xs text-gray-400 hover:bg-hover transition-colors border-b border-line-soft"
+                    className="w-full text-left px-3 py-2 text-xs text-secondary hover:bg-hover transition-colors border-b border-line-soft"
                     onClick={() => { setSelectedExistingId(''); setDropdownOpen(false) }}
                   >
                     — Clear selection —
@@ -383,7 +383,7 @@ function AddAppModal({
                       className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm text-left transition-colors ${
                         app.id === selectedExistingId
                           ? 'bg-accent-600/20 text-accent-300'
-                          : 'text-gray-300 hover:bg-hover'
+                          : 'text-label hover:bg-hover'
                       }`}
                     >
                       <AppIcon path={app.path} size={18} />
@@ -408,7 +408,7 @@ function AddAppModal({
                 type="button"
                 onClick={() => setItemType(t)}
                 className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
-                  itemType === t ? 'bg-accent-600/30 text-accent-200' : 'text-gray-400 hover:text-gray-200'
+                  itemType === t ? 'bg-accent-600/30 text-accent-200' : 'text-secondary hover:text-primary'
                 }`}
               >
                 {lbl}
@@ -420,7 +420,7 @@ function AddAppModal({
         {/* Path picker (App) — hidden when an existing app is selected */}
         {itemType === 'app' && (
         <div className={`flex flex-col gap-1.5 ${!newAppMode ? 'opacity-40 pointer-events-none select-none' : ''}`}>
-          <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Application</label>
+          <label className="text-xs font-medium text-secondary uppercase tracking-wider">Application</label>
           <div className="flex gap-2">
             <div
               className="flex-1 flex items-center gap-2 bg-field border border-line rounded-lg px-3 py-2 cursor-pointer hover:border-line-strong transition-colors"
@@ -432,10 +432,10 @@ function AddAppModal({
                     ? <img src={iconUrl} alt="" className="w-5 h-5 shrink-0 object-contain" />
                     : <div className="w-5 h-5 rounded-sm bg-fill shrink-0" />
                   }
-                  <span className="text-sm text-gray-200 truncate">{path.replace(/.*[\\/]/, '')}</span>
+                  <span className="text-sm text-primary truncate">{path.replace(/.*[\\/]/, '')}</span>
                 </>
               ) : (
-                <span className="text-sm text-gray-400">No file selected…</span>
+                <span className="text-sm text-secondary">No file selected…</span>
               )}
             </div>
             <Button variant="secondary" size="sm" icon={<FolderOpen size={14} />} onClick={browse}>
@@ -443,7 +443,7 @@ function AddAppModal({
             </Button>
           </div>
           {path && (
-            <p className="text-[11px] text-gray-400 font-mono truncate px-1">{path}</p>
+            <p className="text-[11px] text-secondary font-mono truncate px-1">{path}</p>
           )}
         </div>
         )}
@@ -451,25 +451,25 @@ function AddAppModal({
         {/* URL input (Website) */}
         {itemType === 'url' && (
         <div className={`flex flex-col gap-1.5 ${!newAppMode ? 'opacity-40 pointer-events-none select-none' : ''}`}>
-          <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Website URL</label>
+          <label className="text-xs font-medium text-secondary uppercase tracking-wider">Website URL</label>
           <input
             value={path}
             onChange={e => setPath(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') confirm() }}
             placeholder="https://example.com"
             autoFocus
-            className="bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+            className="bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-accent-500/50"
           />
-          <p className="text-[11px] text-gray-400 px-1">Opens in your default browser when the group launches.</p>
+          <p className="text-[11px] text-secondary px-1">Opens in your default browser when the group launches.</p>
         </div>
         )}
 
         {/* Icon + name — hidden when an existing app is selected */}
         <div className={`flex flex-col gap-1.5 ${!newAppMode ? 'opacity-40 pointer-events-none select-none' : ''}`}>
-          <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Name</label>
+          <label className="text-xs font-medium text-secondary uppercase tracking-wider">Name</label>
           <div className="flex items-center gap-2">
             {itemType === 'url' ? (
-              <Globe size={20} className="w-8 h-8 shrink-0 text-gray-400 p-1.5" />
+              <Globe size={20} className="w-8 h-8 shrink-0 text-secondary p-1.5" />
             ) : iconUrl ? (
               <img src={iconUrl} alt="" className="w-8 h-8 shrink-0 object-contain rounded" />
             ) : null}
@@ -479,7 +479,7 @@ function AddAppModal({
               onKeyDown={e => { if (e.key === 'Enter') confirm() }}
               placeholder={itemType === 'url' ? 'Website name (optional)' : 'App name'}
               disabled={!newAppMode}
-              className="flex-1 bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:cursor-not-allowed"
+              className="flex-1 bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:cursor-not-allowed"
             />
           </div>
         </div>
@@ -553,7 +553,7 @@ function AppRow({
     >
       <GripVertical
         size={14}
-        className="text-gray-400 shrink-0 cursor-grab active:cursor-grabbing"
+        className="text-secondary shrink-0 cursor-grab active:cursor-grabbing"
         onMouseDown={onGripMouseDown}
       />
       <AppIcon path={app.path} size={20} />
@@ -563,7 +563,7 @@ function AppRow({
             value={app.name}
             onSave={name => onUpdate({ ...app, name })}
             placeholder="App name"
-            className="text-sm font-medium text-gray-200"
+            className="text-sm font-medium text-primary"
           />
           {error && (
             <Tooltip content={error} side="top">
@@ -579,7 +579,7 @@ function AppRow({
               value={app.path}
               onSave={p => onUpdate({ ...app, path: p })}
               placeholder="https://…"
-              className="text-xs text-gray-400 truncate font-mono"
+              className="text-xs text-secondary truncate font-mono"
             />
           ) : (
             <>
@@ -587,18 +587,18 @@ function AppRow({
                 <Tooltip content="Open file location" side="top" triggerClassName="min-w-0">
                   <button
                     onClick={() => { void window.api.openInExplorer(app.path) }}
-                    className="block max-w-full text-left text-xs text-gray-400 hover:text-gray-300 truncate font-mono transition-colors"
+                    className="block max-w-full text-left text-xs text-secondary hover:text-label truncate font-mono transition-colors"
                   >
                     {app.path}
                   </button>
                 </Tooltip>
               ) : (
-                <span className="text-xs text-gray-400 truncate font-mono">No path set</span>
+                <span className="text-xs text-secondary truncate font-mono">No path set</span>
               )}
               <Tooltip content="Change executable" side="top">
                 <button
                   onClick={browsePath}
-                  className="shrink-0 p-0.5 text-gray-400 hover:text-gray-300 transition-colors opacity-0 group-hover:opacity-100"
+                  className="shrink-0 p-0.5 text-secondary hover:text-label transition-colors opacity-0 group-hover:opacity-100"
                 >
                   <FolderOpen size={12} />
                 </button>
@@ -616,7 +616,7 @@ function AppRow({
               ? 'text-danger-400 hover:text-danger-300' // errored: always visible, red
               : launched
                 ? 'text-success-400 opacity-0 group-hover:opacity-100'
-                : 'text-gray-400 hover:text-success-400 opacity-0 group-hover:opacity-100'
+                : 'text-secondary hover:text-success-400 opacity-0 group-hover:opacity-100'
           }`}
         >
           <Play size={13} />
@@ -625,7 +625,7 @@ function AppRow({
       <Tooltip content="Remove" side="left">
         <button
           onClick={onRemove}
-          className="shrink-0 p-1 text-gray-400 hover:text-danger-400 transition-colors opacity-0 group-hover:opacity-100"
+          className="shrink-0 p-1 text-secondary hover:text-danger-400 transition-colors opacity-0 group-hover:opacity-100"
         >
           <Trash2 size={13} />
         </button>
@@ -680,15 +680,15 @@ function GroupRow({
         style={{ width: GROUP_ROW_WIDTH }}
       >
         <div className={`shrink-0 w-9 h-9 flex items-center justify-center rounded-lg ${
-          selected ? 'bg-accent-500/20 text-accent-200' : 'bg-fill-soft text-gray-300'
+          selected ? 'bg-accent-500/20 text-accent-200' : 'bg-fill-soft text-label'
         }`}>
           <GroupIcon name={group.icon} size={18} />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className={`text-sm font-medium truncate ${selected ? 'text-accent-200' : 'text-gray-200'}`}>{group.name}</span>
+            <span className={`text-sm font-medium truncate ${selected ? 'text-accent-200' : 'text-primary'}`}>{group.name}</span>
           </div>
-          <span className="text-[11px] text-gray-400">{group.apps.length} {group.apps.length === 1 ? 'app' : 'apps'}</span>
+          <span className="text-[11px] text-secondary">{group.apps.length} {group.apps.length === 1 ? 'app' : 'apps'}</span>
         </div>
       </div>
 
@@ -696,7 +696,7 @@ function GroupRow({
       <div className="flex-1 min-w-0 flex items-center gap-3 pr-4 py-3">
         <div className="flex-1 min-w-0 flex flex-wrap items-center gap-1.5">
           {group.apps.length === 0 ? (
-            <span className="text-xs text-gray-400 italic">No apps yet</span>
+            <span className="text-xs text-secondary italic">No apps yet</span>
           ) : group.apps.map(app => (
             <Tooltip
               key={app.id}
@@ -722,7 +722,7 @@ function GroupRow({
             <button
               onClick={e => { e.stopPropagation(); onToggleWidget() }}
               className={`p-1.5 rounded transition-colors ${
-                isWidget ? 'text-defaults-400' : 'text-gray-400 opacity-0 group-hover/row:opacity-100 hover:text-gray-200'
+                isWidget ? 'text-defaults-400' : 'text-secondary opacity-0 group-hover/row:opacity-100 hover:text-primary'
               }`}
             >
               <Star size={13} className={isWidget ? 'fill-defaults-400' : ''} />
@@ -1009,8 +1009,8 @@ export function LauncherPage() {
         <div className="flex-1 overflow-y-auto">
           {groups.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full gap-3 text-center px-8">
-              <Rocket size={32} className="text-gray-400" />
-              <p className="text-sm text-gray-400">Create a launch group to get started.</p>
+              <Rocket size={32} className="text-secondary" />
+              <p className="text-sm text-secondary">Create a launch group to get started.</p>
               <Button variant="secondary" size="sm" icon={<Plus size={13} />} onClick={addGroup}>New Group</Button>
             </div>
           ) : (
@@ -1054,7 +1054,7 @@ export function LauncherPage() {
                 <Tooltip content="Change icon" side="bottom">
                   <button
                     onClick={() => setIconPickerOpen(true)}
-                    className="shrink-0 w-9 h-9 flex items-center justify-center rounded-lg bg-fill-soft hover-layer text-gray-300 hover:text-gray-100 transition-colors"
+                    className="shrink-0 w-9 h-9 flex items-center justify-center rounded-lg bg-fill-soft hover-layer text-label hover:text-strong transition-colors"
                   >
                     <GroupIcon name={sidebarGroup.icon} size={18} />
                   </button>
@@ -1063,7 +1063,7 @@ export function LauncherPage() {
                   value={sidebarGroup.name}
                   onSave={name => updateGroup(sidebarGroup.id, { name })}
                   placeholder="Group name"
-                  className="text-lg font-semibold text-gray-200"
+                  className="text-lg font-semibold text-primary"
                 />
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
@@ -1071,7 +1071,7 @@ export function LauncherPage() {
                   <button
                     onClick={() => setWidgetGroupId(widgetGroupId === sidebarGroup.id ? '' : sidebarGroup.id)}
                     className={`p-1.5 rounded transition-colors ${
-                      widgetGroupId === sidebarGroup.id ? 'text-defaults-400' : 'text-gray-400 hover:text-gray-200'
+                      widgetGroupId === sidebarGroup.id ? 'text-defaults-400' : 'text-secondary hover:text-primary'
                     }`}
                   >
                     <Star size={15} className={widgetGroupId === sidebarGroup.id ? 'fill-defaults-400' : ''} />
@@ -1080,7 +1080,7 @@ export function LauncherPage() {
                 <Tooltip content="Duplicate this group" side="bottom">
                   <button
                     onClick={() => duplicateGroup(sidebarGroup.id)}
-                    className="p-1.5 text-gray-400 hover:text-gray-200 transition-colors"
+                    className="p-1.5 text-secondary hover:text-primary transition-colors"
                   >
                     <Copy size={15} />
                   </button>
@@ -1088,7 +1088,7 @@ export function LauncherPage() {
                 <Tooltip content="Remove this group" side="bottom">
                   <button
                     onClick={() => removeGroup(sidebarGroup.id)}
-                    className="p-1.5 text-gray-400 hover:text-danger-400 transition-colors"
+                    className="p-1.5 text-secondary hover:text-danger-400 transition-colors"
                   >
                     <Trash2 size={15} />
                   </button>

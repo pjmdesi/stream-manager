@@ -49,14 +49,14 @@ const SURFACES: { name: string; cls: string; note: string }[] = [
   { name: 'fill', cls: 'bg-fill', note: 'see-through, on top of another surface' },
 ]
 
-const GRAYS: { cls: string; label: string }[] = [
-  { cls: 'text-strong', label: 'strong: strongest text' },
-  { cls: 'text-gray-100', label: 'gray-100: strong' },
-  { cls: 'text-gray-200', label: 'gray-200: primary' },
-  { cls: 'text-gray-300', label: 'gray-300: labels' },
-  { cls: 'text-gray-400', label: 'gray-400: secondary' },
-  { cls: 'text-gray-500', label: 'gray-500: muted' },
-  { cls: 'text-gray-600', label: 'gray-600: faint' },
+// The strengths of text, by the names a theme gives them (its `text`).
+const TEXT_STRENGTHS: { cls: string; label: string }[] = [
+  { cls: 'text-strong', label: 'strong: dialog titles, a label under the pointer' },
+  { cls: 'text-primary', label: 'primary: names, titles, what you type' },
+  { cls: 'text-label', label: 'label: the labels of fields' },
+  { cls: 'text-secondary', label: 'secondary: descriptions, details, most icons' },
+  { cls: 'text-muted', label: 'muted: placeholders, small captions' },
+  { cls: 'text-faint', label: 'faint: the faintest text' },
 ]
 
 const ACCENT_TEXT: { cls: string; label: string }[] = [
@@ -104,7 +104,7 @@ const LONG_TEXT = 'A long line of sample text that does not fit in the space it 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-300 border-b border-line-soft pb-2">{title}</h2>
+      <h2 className="text-sm font-semibold uppercase tracking-wider text-label border-b border-line-soft pb-2">{title}</h2>
       {children}
     </section>
   )
@@ -114,7 +114,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 function Spec({ label, children, className = '' }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={`flex flex-col gap-1.5 min-w-0 ${className}`}>
-      <span className="text-[10px] uppercase tracking-wider text-gray-500">{label}</span>
+      <span className="text-[10px] uppercase tracking-wider text-muted">{label}</span>
       {children}
     </div>
   )
@@ -143,7 +143,7 @@ export function ElementsPage() {
       <div className="flex items-center justify-between px-6 py-4 border-b border-line-soft shrink-0">
         <div>
           <h1 className="text-lg font-semibold">Elements</h1>
-          <p className="text-xs text-gray-400 mt-0.5">Every reusable piece of the UI, with sample content. Nothing here touches your library.</p>
+          <p className="text-xs text-secondary mt-0.5">Every reusable piece of the UI, with sample content. Nothing here touches your library.</p>
         </div>
       </div>
 
@@ -152,8 +152,8 @@ export function ElementsPage() {
           <div className="grid grid-cols-2 wide:grid-cols-4 gap-3">
             {SURFACES.map(s => (
               <div key={s.name} className={`${s.cls} border border-line rounded-lg px-3 py-3 flex flex-col gap-0.5`}>
-                <span className="text-sm font-medium text-gray-200">{s.name}</span>
-                <span className="text-xs text-gray-400">{s.note}</span>
+                <span className="text-sm font-medium text-primary">{s.name}</span>
+                <span className="text-xs text-secondary">{s.note}</span>
               </div>
             ))}
           </div>
@@ -161,10 +161,10 @@ export function ElementsPage() {
             <Card className="max-w-xl">
               <CardHeader className="flex items-center gap-2">
                 <Radio size={14} className="text-accent-400 shrink-0" />
-                <span className="text-xs font-medium text-gray-400">A card title</span>
+                <span className="text-xs font-medium text-secondary">A card title</span>
               </CardHeader>
               <div className="px-4 py-4 flex flex-col gap-4">
-                <div className="bg-well border border-line-soft rounded-lg px-3 py-2 text-xs text-gray-400">A well inside the card</div>
+                <div className="bg-well border border-line-soft rounded-lg px-3 py-2 text-xs text-secondary">A well inside the card</div>
                 <Input value={text} onChange={e => setText(e.target.value)} placeholder="A field inside the card" />
               </div>
             </Card>
@@ -173,20 +173,20 @@ export function ElementsPage() {
 
         <Group title="Text">
           <div className="grid grid-cols-1 wide:grid-cols-3 gap-6">
-            <Spec label="Gray ramp">
-              {GRAYS.map(g => <span key={g.cls} className={`text-sm ${g.cls}`}>{g.label}</span>)}
+            <Spec label="Text">
+              {TEXT_STRENGTHS.map(g => <span key={g.cls} className={`text-sm ${g.cls}`}>{g.label}</span>)}
             </Spec>
             <Spec label="Accent and status">
               {ACCENT_TEXT.map(g => <span key={g.cls} className={`text-sm ${g.cls}`}>{g.label}</span>)}
               {STATUS_TEXT.map(g => <span key={g.cls} className={`text-sm ${g.cls}`}>{g.label}</span>)}
             </Spec>
             <Spec label="Sizes">
-              <span className="text-lg font-semibold text-gray-200">Page title, text-lg</span>
-              <span className="text-base text-gray-200">Body, text-base</span>
-              <span className="text-sm text-gray-200">Body, text-sm</span>
-              <span className="text-xs text-gray-400">Help text, text-xs</span>
-              <span className="text-[11px] text-gray-400">Fine print, 11px</span>
-              <span className="text-sm font-mono text-gray-200">Mono 0123456789</span>
+              <span className="text-lg font-semibold text-primary">Page title, text-lg</span>
+              <span className="text-base text-primary">Body, text-base</span>
+              <span className="text-sm text-primary">Body, text-sm</span>
+              <span className="text-xs text-secondary">Help text, text-xs</span>
+              <span className="text-[11px] text-secondary">Fine print, 11px</span>
+              <span className="text-sm font-mono text-primary">Mono 0123456789</span>
             </Spec>
           </div>
         </Group>
@@ -194,7 +194,7 @@ export function ElementsPage() {
         <Group title="Borders">
           <div className="grid grid-cols-2 wide:grid-cols-4 gap-3">
             {BORDERS.map(b => (
-              <div key={b.cls} className={`border ${b.cls} rounded-lg px-3 py-3 text-xs text-gray-400`}>{b.label}</div>
+              <div key={b.cls} className={`border ${b.cls} rounded-lg px-3 py-3 text-xs text-secondary`}>{b.label}</div>
             ))}
           </div>
         </Group>
@@ -202,12 +202,12 @@ export function ElementsPage() {
         <Group title="Buttons">
           {BUTTON_SIZES.map(size => (
             <div key={size} className="flex flex-wrap items-center gap-2">
-              <span className="w-8 text-[10px] uppercase tracking-wider text-gray-500">{size}</span>
+              <span className="w-8 text-[10px] uppercase tracking-wider text-muted">{size}</span>
               {BUTTON_VARIANTS.map(variant => <Button key={variant} variant={variant} size={size}>{variant}</Button>)}
             </div>
           ))}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="w-8 text-[10px] uppercase tracking-wider text-gray-500">more</span>
+            <span className="w-8 text-[10px] uppercase tracking-wider text-muted">more</span>
             <Button variant="primary" size="sm" icon={<Plus size={14} />}>With icon</Button>
             <Button variant="secondary" size="sm" icon={<Save size={14} />} loading>Loading</Button>
             <Button variant="primary" size="sm" disabled>Disabled</Button>
@@ -349,9 +349,9 @@ export function ElementsPage() {
             </Spec>
             <Spec label="Menu (a panel with rows)">
               <div className="bg-panel border border-line rounded-lg shadow-xl py-1 w-56">
-                <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-gray-200 hover:bg-hover transition-colors">A menu row</button>
+                <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-primary hover:bg-hover transition-colors">A menu row</button>
                 <button type="button" className="w-full text-left px-3 py-1.5 text-xs bg-accent-600/25 text-accent-200">The selected row</button>
-                <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-gray-200 hover:bg-hover transition-colors">Another row</button>
+                <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-primary hover:bg-hover transition-colors">Another row</button>
                 <div className="border-t border-line my-1" />
                 <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-danger-400 hover-layer hover-tone-danger transition-colors">A destructive row</button>
               </div>
@@ -362,10 +362,10 @@ export function ElementsPage() {
         <Group title="Small pieces">
           <div className="grid grid-cols-1 wide:grid-cols-2 gap-6">
             <Spec label="Truncated text (hover for the rest)">
-              <div className="max-w-xs"><TruncatedText text={LONG_TEXT} className="truncate text-sm text-gray-200" /></div>
+              <div className="max-w-xs"><TruncatedText text={LONG_TEXT} className="truncate text-sm text-primary" /></div>
             </Spec>
             <Spec label="Clamped comment (hover for the rest)">
-              <div className="max-w-xs text-xs text-gray-400"><ClampedComment text={`${LONG_TEXT} ${LONG_TEXT}`} maxLines={2} /></div>
+              <div className="max-w-xs text-xs text-secondary"><ClampedComment text={`${LONG_TEXT} ${LONG_TEXT}`} maxLines={2} /></div>
             </Spec>
             <Spec label="Path list">
               <PathList
@@ -380,10 +380,10 @@ export function ElementsPage() {
             <Spec label="Recent row">
               <RecentRow
                 thumbSrc={null}
-                thumbFallback={<ImageOff size={16} className="text-gray-500" />}
+                thumbFallback={<ImageOff size={16} className="text-muted" />}
                 title="A recent item"
-                subtitle={<p className="text-[10px] text-gray-400 truncate">2 thumbnails</p>}
-                trailing={<span className="text-[11px] text-gray-500 pr-2">12:34</span>}
+                subtitle={<p className="text-[10px] text-secondary truncate">2 thumbnails</p>}
+                trailing={<span className="text-[11px] text-muted pr-2">12:34</span>}
                 onOpen={() => {}}
                 onRemove={() => {}}
               />
@@ -392,7 +392,7 @@ export function ElementsPage() {
               <SaveAsTemplateButton onSave={() => {}} suggestedName="Sample template" existingNames={['Existing template']} />
             </Spec>
             <Spec label="Icons">
-              <div className="flex items-center gap-4 text-gray-300">
+              <div className="flex items-center gap-4 text-label">
                 <Youtube size={20} className="text-youtube-400" />
                 <Twitch size={20} className="text-twitch-400" />
                 <Claude size={20} className="text-claude-500" />
@@ -418,7 +418,7 @@ export function ElementsPage() {
         }
       >
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-gray-300">The body of a modal, with a field and a note, the way most dialogs are built.</p>
+          <p className="text-sm text-label">The body of a modal, with a field and a note, the way most dialogs are built.</p>
           <Input label="A field in a modal" value={text} onChange={e => setText(e.target.value)} />
           <div className="flex items-start gap-2 text-xs border rounded-lg px-3 py-2 leading-relaxed text-caution-300 bg-caution-500/10 border-caution-500/30">
             <AlertTriangle size={14} className="shrink-0 mt-0.5" />

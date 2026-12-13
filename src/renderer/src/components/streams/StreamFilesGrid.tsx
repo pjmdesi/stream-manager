@@ -36,8 +36,8 @@ export function parseSmThumbnailOrdinal(path: string): number | null {
 const CARD = 'group/file relative flex gap-3 p-2 rounded-lg bg-fill-soft border border-line-soft hover-layer transition-colors'
 const ACTION_ROW = 'mt-auto flex items-center justify-end gap-0.5 opacity-0 group-hover/file:opacity-100 transition-opacity'
 const TYPE_ICON = 'shrink-0 relative -top-0.5'
-const META_LINE = 'text-[11px] text-gray-400 mt-0.5 flex items-center gap-1 min-w-0'
-const META_SECONDARY = 'text-[11px] text-gray-500 truncate'
+const META_LINE = 'text-[11px] text-secondary mt-0.5 flex items-center gap-1 min-w-0'
+const META_SECONDARY = 'text-[11px] text-muted truncate'
 // A tag "wraps" its thumbnail: a colored ring around the frame plus a label
 // tray that pops out of the bottom edge. (Class strings are full literals so
 // Tailwind's JIT picks them up — don't build them dynamically.)
@@ -75,7 +75,7 @@ const TAG_TRAY_BG: Record<TagColor, string> = {
   orange: 'bg-tag-orange-500/20 text-tag-orange-100',
   teal: 'bg-tag-teal-500/20 text-tag-teal-100',
   blue: 'bg-tag-blue-500/20 text-tag-blue-100',
-  neutral: 'bg-card text-gray-200',
+  neutral: 'bg-card text-primary',
 }
 const TRAY_CLS = 'flex w-full items-center justify-center gap-1 px-1.5 rounded-b-md border border-t-0 text-[9px] uppercase tracking-wide leading-[15px] whitespace-nowrap'
 
@@ -83,7 +83,7 @@ const TRAY_CLS = 'flex w-full items-center justify-center gap-1 px-1.5 rounded-b
 // box recipe (py-1 + 1px border + text-[11px] line metrics via the ZWSP
 // child below) so the header row keeps the same height whether the filter
 // buttons render or not, expanded or collapsed — nothing below ever shifts.
-const COLLAPSE_BTN = 'inline-flex items-center px-1.5 py-1 rounded-md border border-transparent text-[11px] text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors'
+const COLLAPSE_BTN = 'inline-flex items-center px-1.5 py-1 rounded-md border border-transparent text-[11px] text-secondary hover:text-primary hover:bg-hover transition-colors'
 // Zero-width space: gives the icon-only button a real text line box, so its
 // content height matches the text-bearing FilterToggles exactly.
 const ZWSP = <span className="w-0 overflow-hidden select-none">&#8203;</span>
@@ -96,15 +96,15 @@ function CloudStatus({ isLocal, active, busy }: { isLocal: boolean | undefined; 
   if (busy || isLocal === undefined) {
     return (
       <Tooltip content={busy ? 'Syncing…' : 'Checking…'} side="top">
-        <Loader2 size={11} className="shrink-0 text-gray-400 animate-spin" />
+        <Loader2 size={11} className="shrink-0 text-secondary animate-spin" />
       </Tooltip>
     )
   }
   return (
     <Tooltip content={isLocal ? 'Available on this device' : 'Offloaded to the cloud'} side="top">
       {isLocal
-        ? <CloudCheck size={11} className="shrink-0 text-gray-400" />
-        : <Cloud size={11} className="shrink-0 text-gray-500" />}
+        ? <CloudCheck size={11} className="shrink-0 text-secondary" />
+        : <Cloud size={11} className="shrink-0 text-muted" />}
     </Tooltip>
   )
 }
@@ -193,7 +193,7 @@ function SelectBox({ checked, onToggle }: { checked: boolean; onToggle: (shiftKe
       onMouseDown={e => e.stopPropagation()}
       onClick={e => { e.stopPropagation(); onToggle(e.shiftKey) }}
       className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-colors ${
-        checked ? 'bg-accent-700 border-accent-700' : 'bg-field/70 border-gray-500 hover:border-gray-300'
+        checked ? 'bg-accent-700 border-accent-700' : 'bg-field/70 border-text-500 hover:border-text-300'
       }`}
     >
       {checked && <Check size={10} className="text-white" strokeWidth={3} />}
@@ -341,7 +341,7 @@ function VideoCard({ path, entry, probed, isLocal, cloudSyncActive, busy, archiv
       </div>
       <div className="flex-1 min-w-0 flex flex-col">
         <div className="flex items-center gap-1.5 min-w-0">
-          <TruncatedText text={name} className="text-xs text-gray-200 truncate" />
+          <TruncatedText text={name} className="text-xs text-primary truncate" />
         </div>
         <div className={META_LINE}>
           {isShort || isClip ? <Scissors size={11} className={TYPE_ICON} /> : isCombined ? <Combine size={11} className={TYPE_ICON} /> : <Film size={11} className={TYPE_ICON} />}
@@ -351,11 +351,11 @@ function VideoCard({ path, entry, probed, isLocal, cloudSyncActive, busy, archiv
               side="top"
               content={
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-medium text-gray-200">
+                  <span className="font-medium text-primary">
                     Unexported clip draft{drafts.length !== 1 ? 's' : ''} — click to open in player
                   </span>
                   {drafts.map(d => (
-                    <span key={d.id} className="text-gray-300">{draftLabel(d)} · {timeAgo(d.updatedAt)}</span>
+                    <span key={d.id} className="text-label">{draftLabel(d)} · {timeAgo(d.updatedAt)}</span>
                   ))}
                 </div>
               }
@@ -520,7 +520,7 @@ function ImageCard({ path, thumbIndex, isLocal, cloudIsLocal, cloudSyncActive, b
         />
       </div>
       <div className="flex-1 min-w-0 flex flex-col">
-        <TruncatedText text={name} className="text-xs text-gray-200 truncate" />
+        <TruncatedText text={name} className="text-xs text-primary truncate" />
         <div className={META_LINE}>
           {isSm ? <FileImage size={11} className={TYPE_ICON} /> : <ImageIcon size={11} className={TYPE_ICON} />}
           <span className="flex-1 truncate min-w-0">{dims ? `${dims.width}×${dims.height}` : 'Image'}</span>
@@ -1176,7 +1176,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
             <ChevronRight size={14} />{ZWSP}
           </button>
         </Tooltip>
-        <span className="text-[11px] text-gray-400">{collapsedSummary}</span>
+        <span className="text-[11px] text-secondary">{collapsedSummary}</span>
         <div className="ml-auto">{streamOps}</div>
       </div>
     )
@@ -1217,7 +1217,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
             </>
           ) : (
             <>
-              <span className="text-[11px] text-gray-400 mr-1">{selectedPaths.length} selected</span>
+              <span className="text-[11px] text-secondary mr-1">{selectedPaths.length} selected</span>
               {selectedVideos.length > 0 && (
                 <>
                   <Tooltip content={`Send selected (${selectedVideos.length}) to converter`} side="top">
@@ -1343,11 +1343,11 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
           <button
             type="button"
             onClick={() => onEditThumbnail()}
-            className="flex flex-col items-center justify-center gap-1 p-2 min-h-[74px] rounded-lg border-2 border-dashed border-line text-gray-400 text-center transition-colors hover:border-accent-500/50 hover-layer hover-tone-accent hover:text-gray-300"
+            className="flex flex-col items-center justify-center gap-1 p-2 min-h-[74px] rounded-lg border-2 border-dashed border-line text-secondary text-center transition-colors hover:border-accent-500/50 hover-layer hover-tone-accent hover:text-label"
           >
             <FileImage size={16} />
             <span className="text-[11px]">Create thumbnail</span>
-            <span className="text-[10px] text-gray-500">Design one in the thumbnail editor</span>
+            <span className="text-[10px] text-muted">Design one in the thumbnail editor</span>
           </button>
         )}
         {showImage && folder.thumbnails.map((path, i) => {
@@ -1402,13 +1402,13 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
             disabled={importBusy}
             className={`flex flex-col items-center justify-center gap-1 p-2 min-h-[74px] rounded-lg border-2 border-dashed text-center transition-colors ${
               importBusy
-                ? 'border-line text-gray-500 cursor-default'
-                : 'border-line text-gray-400 hover:border-accent-500/50 hover-layer hover-tone-accent hover:text-gray-300'
+                ? 'border-line text-muted cursor-default'
+                : 'border-line text-secondary hover:border-accent-500/50 hover-layer hover-tone-accent hover:text-label'
             }`}
           >
             {importBusy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
             <span className="text-[11px]">{importBusy ? 'Adding files…' : 'Drop files or click to add'}</span>
-            <span className="text-[10px] text-gray-500">Moves into this stream's folder · hold Ctrl while dropping to copy</span>
+            <span className="text-[10px] text-muted">Moves into this stream's folder · hold Ctrl while dropping to copy</span>
           </button>
         )}
       </div>
@@ -1460,7 +1460,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
               </>
             }
           >
-            <p className="text-sm text-gray-300 mb-3">{many ? 'The following will be moved to the Recycle Bin:' : 'This file will be moved to the Recycle Bin:'}</p>
+            <p className="text-sm text-label mb-3">{many ? 'The following will be moved to the Recycle Bin:' : 'This file will be moved to the Recycle Bin:'}</p>
             <PathList
               className="mb-3"
               items={items.map(i => ({
@@ -1498,7 +1498,7 @@ function FilterToggle({ active, onClick, icon, label }: { active: boolean; onCli
       className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] border transition-colors ${
         active
           ? 'text-accent-200 border-accent-500/40 bg-accent-500/15'
-          : 'text-gray-500 border-line hover:text-gray-300'
+          : 'text-muted border-line hover:text-label'
       }`}
     >
       {/* Label folds with the rest of the files-header row (@[600px] vs

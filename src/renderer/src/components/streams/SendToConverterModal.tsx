@@ -121,10 +121,10 @@ export function SendToConverterModal({ isOpen, folder, onClose, onSend }: Props)
     >
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-400">{selected.size} of {rows.length} selected</span>
+          <span className="text-xs text-secondary">{selected.size} of {rows.length} selected</span>
           <div className="flex items-center gap-3">
             <button onClick={selectAll} className="text-xs text-accent-300 hover:text-accent-200 transition-colors">Select all</button>
-            <button onClick={clear} className="text-xs text-gray-400 hover:text-gray-300 transition-colors">Clear</button>
+            <button onClick={clear} className="text-xs text-secondary hover:text-label transition-colors">Clear</button>
           </div>
         </div>
         <div className="flex flex-col gap-1 max-h-[480px] overflow-y-auto -mx-1 px-1">
@@ -139,8 +139,8 @@ export function SendToConverterModal({ isOpen, folder, onClose, onSend }: Props)
                   toggle when the click bubbles up. */}
               <Checkbox checked={selected.has(row.path)} onChange={() => {}} />
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-gray-200 truncate">{row.name}</p>
-                <p className="text-xs text-gray-400 truncate">{metaLine(row)}</p>
+                <p className="text-sm text-primary truncate">{row.name}</p>
+                <p className="text-xs text-secondary truncate">{metaLine(row)}</p>
               </div>
             </div>
           ))}

@@ -79,12 +79,12 @@ function Row({
       <span className="relative w-12 h-7 rounded overflow-hidden bg-fill-soft shrink-0 flex items-center justify-center">
         {thumb
           ? <ThumbImage path={thumb} thumbsKey={thumbsKey} isLocal={thumbLocal} className="w-full h-full object-cover" iconSize={11} />
-          : <ImageOff size={12} className="text-gray-400" />}
+          : <ImageOff size={12} className="text-secondary" />}
       </span>
       <span className="flex flex-col min-w-0 flex-1 leading-tight">
-        <span className={`text-[11px] truncate ${ignoredRow ? 'text-gray-400' : 'text-gray-300'}`}>{title}</span>
+        <span className={`text-[11px] truncate ${ignoredRow ? 'text-secondary' : 'text-label'}`}>{title}</span>
         <span className="flex items-center gap-1.5 text-[10px] min-w-0">
-          <span className="text-gray-400 tabular-nums shrink-0">{folder.date}</span>
+          <span className="text-secondary tabular-nums shrink-0">{folder.date}</span>
           <FieldChips item={item} />
         </span>
       </span>
@@ -99,7 +99,7 @@ function Row({
         onClick={e => onSelectClick(e.shiftKey)}
         className={`flex items-center gap-2 px-2 py-1.5 rounded-lg transition-colors cursor-pointer select-none ${selected ? 'bg-accent-600/20' : 'hover:bg-hover'}`}
       >
-        <span className={`w-4 h-4 rounded border-2 shrink-0 flex items-center justify-center transition-colors ${selected ? 'bg-accent-700 border-accent-700' : 'border-gray-600 hover:border-gray-400'}`}>
+        <span className={`w-4 h-4 rounded border-2 shrink-0 flex items-center justify-center transition-colors ${selected ? 'bg-accent-700 border-accent-700' : 'border-text-600 hover:border-text-400'}`}>
           {selected && <Check size={10} className="text-white" strokeWidth={3} />}
         </span>
         {inner}
@@ -114,7 +114,7 @@ function Row({
       </button>
       {ignoredRow ? (
         <Tooltip content="Un-ignore" side="left">
-          <button onClick={onUnignore} className="shrink-0 p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors opacity-0 group-hover/item:opacity-100 focus:opacity-100" aria-label="Un-ignore">
+          <button onClick={onUnignore} className="shrink-0 p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors opacity-0 group-hover/item:opacity-100 focus:opacity-100" aria-label="Un-ignore">
             <RotateCcw size={13} />
           </button>
         </Tooltip>
@@ -132,7 +132,7 @@ function Row({
           </button>
         </Tooltip>
       ) : (
-        <ChevronRight size={13} className="text-gray-500 shrink-0" />
+        <ChevronRight size={13} className="text-muted shrink-0" />
       )}
     </div>
   )
@@ -353,14 +353,14 @@ export function OutOfSyncPanel({
       <div className="sticky top-0 z-10 bg-sidebar flex items-center justify-between gap-2 px-3 py-2">
         {selectMode ? (
           <>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-300">{selected.size} selected</span>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-label">{selected.size} selected</span>
             <div className="flex items-center gap-1">
               <button onClick={() => setSelected(allSelected ? new Set() : new Set(allItems.map(i => i.folder.folderPath)))}
-                className="text-[10px] text-gray-400 hover:text-gray-200 px-1.5 py-0.5 rounded hover:bg-hover transition-colors">
+                className="text-[10px] text-secondary hover:text-primary px-1.5 py-0.5 rounded hover:bg-hover transition-colors">
                 {allSelected ? 'None' : 'All'}
               </button>
               <Tooltip content="Done" side="top">
-                <button onClick={() => setSelectMode(false)} className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors" aria-label="Exit select mode">
+                <button onClick={() => setSelectMode(false)} className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors" aria-label="Exit select mode">
                   <X size={13} />
                 </button>
               </Tooltip>
@@ -368,7 +368,7 @@ export function OutOfSyncPanel({
           </>
         ) : (
           <>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-secondary">
               {checkedAt === null
                 ? (netProblem === 'offline' ? 'Can’t check YouTube' : error ? 'YouTube check failed' : 'Checking YouTube…')
                 : active.length > 0 ? `Out of sync · ${active.length}` : 'In sync with YouTube'}
@@ -376,7 +376,7 @@ export function OutOfSyncPanel({
             <div className="flex items-center gap-0.5">
               {active.length > 0 && (
                 <Tooltip content="Select multiple" side="top">
-                  <button onClick={() => setSelectMode(true)} className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors" aria-label="Select multiple">
+                  <button onClick={() => setSelectMode(true)} className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors" aria-label="Select multiple">
                     <ListChecks size={13} />
                   </button>
                 </Tooltip>
@@ -385,7 +385,7 @@ export function OutOfSyncPanel({
                 netProblem === 'offline' ? 'No internet connection.'
                   : checkedLabel ? `Re-check YouTube — ${checkedLabel}` : 'Re-check YouTube'
               } side="top">
-                <button onClick={onRefresh} disabled={loading || netProblem === 'offline'} className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-50" aria-label="Re-check YouTube">
+                <button onClick={onRefresh} disabled={loading || netProblem === 'offline'} className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-50" aria-label="Re-check YouTube">
                   {loading ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
                 </button>
               </Tooltip>
@@ -417,17 +417,17 @@ export function OutOfSyncPanel({
                 <span>Couldn’t reach YouTube{netProblem === 'yt' ? ' (it looks like a YouTube problem, not your connection)' : ''}. The sync state is unknown.</span>
               </p>
               <button onClick={onRefresh} disabled={loading}
-                className="flex items-center gap-1 text-[10px] px-2 py-1 rounded bg-fill-soft hover-layer text-gray-200 hover:text-strong transition-colors disabled:opacity-50">
+                className="flex items-center gap-1 text-[10px] px-2 py-1 rounded bg-fill-soft hover-layer text-primary hover:text-strong transition-colors disabled:opacity-50">
                 {loading ? <Loader2 size={11} className="animate-spin" /> : <RefreshCw size={11} />} Retry
               </button>
             </div>
           ) : (
-            <p className="flex items-center gap-1.5 text-[10px] text-gray-400 px-1.5 py-1">
+            <p className="flex items-center gap-1.5 text-[10px] text-secondary px-1.5 py-1">
               <Loader2 size={11} className="animate-spin" /> Checking YouTube…
             </p>
           )
         ) : active.length === 0 && ignored.length === 0 ? (
-          <p className="flex items-center gap-1.5 text-[10px] text-gray-400 px-1.5 py-1">
+          <p className="flex items-center gap-1.5 text-[10px] text-secondary px-1.5 py-1">
             <Check size={11} className="text-success-400" /> Every linked stream matches YouTube.
           </p>
         ) : (
@@ -447,18 +447,18 @@ export function OutOfSyncPanel({
             {conflictShown.length > 0 && (
               <Group title="Conflicts" count={conflict.length} accent="text-danger-300">
                 {conflictShown.map(it => renderRow(it))}
-                <p className="text-[10px] text-gray-400 leading-snug px-2">Both sides changed — open each to resolve which value wins.</p>
+                <p className="text-[10px] text-secondary leading-snug px-2">Both sides changed — open each to resolve which value wins.</p>
               </Group>
             )}
             {hiddenActive > 0 && (
-              <div ref={loadMoreRef} className="flex items-center justify-center gap-1.5 py-1.5 text-[10px] text-gray-500">
+              <div ref={loadMoreRef} className="flex items-center justify-center gap-1.5 py-1.5 text-[10px] text-muted">
                 <Loader2 size={11} className="animate-spin" /> Loading {hiddenActive} more…
               </div>
             )}
             {ignored.length > 0 && (
               <div className="flex flex-col gap-0.5">
                 <button onClick={() => setShowIgnored(v => !v)}
-                  className="flex items-center gap-1 px-1.5 text-[10px] text-gray-500 hover:text-gray-300 transition-colors">
+                  className="flex items-center gap-1 px-1.5 text-[10px] text-muted hover:text-label transition-colors">
                   {showIgnored ? <Eye size={11} /> : <EyeOff size={11} />} Ignored · {ignored.length}
                 </button>
                 {showIgnored && <div className="flex flex-col gap-px">{ignoredShown.map(it => renderRow(it, { ignoredRow: true }))}</div>}
@@ -510,19 +510,19 @@ export function OutOfSyncPanel({
             <div className="flex flex-col gap-1 max-h-52 overflow-y-auto pr-1">
               {[...confirm.pushItems.map(i => ({ it: i, dir: 'push' as const })), ...confirm.pullItems.map(i => ({ it: i, dir: 'pull' as const }))].map(({ it, dir }) => (
                 <div key={it.folder.folderPath} className="flex items-baseline justify-between gap-3 text-xs">
-                  <span className="text-gray-200 truncate">{renderStreamTitle(it.folder, folders)}</span>
+                  <span className="text-primary truncate">{renderStreamTitle(it.folder, folders)}</span>
                   <span className={`shrink-0 text-[10px] uppercase tracking-wide ${dir === 'push' ? 'text-info-300' : 'text-changed-300'}`}>{dir}</span>
                 </div>
               ))}
             </div>
             {confirm.pushItems.length > 0 && (
-              <div className="flex flex-col gap-1.5 text-[11px] text-gray-300 bg-well/60 border border-line rounded-md px-3 py-2 leading-snug">
+              <div className="flex flex-col gap-1.5 text-[11px] text-label bg-well/60 border border-line rounded-md px-3 py-2 leading-snug">
                 <p>Pushing overwrites each video's YouTube title, description, tags, category{confirm.pushItems.some(i => i.folder.meta?.ytPrivacyStatus) ? ', privacy' : ''}{confirm.pushItems.some(i => i.mismatch.has('thumbnail')) ? ', and thumbnail' : ''} with your local values.</p>
-                <p>Estimated API quota: <strong className="text-gray-100">~{estUnits.toLocaleString()} units</strong> of the {DAILY_QUOTA.toLocaleString()}/day default. Exceeding the daily limit blocks YouTube push/pull until it resets (~midnight Pacific). YouTube doesn't report remaining quota, so this is an estimate.</p>
+                <p>Estimated API quota: <strong className="text-strong">~{estUnits.toLocaleString()} units</strong> of the {DAILY_QUOTA.toLocaleString()}/day default. Exceeding the daily limit blocks YouTube push/pull until it resets (~midnight Pacific). YouTube doesn't report remaining quota, so this is an estimate.</p>
               </div>
             )}
             {confirm.pullItems.length > 0 && (
-              <p className="text-[11px] text-gray-300 bg-well/60 border border-line rounded-md px-3 py-2 leading-snug">
+              <p className="text-[11px] text-label bg-well/60 border border-line rounded-md px-3 py-2 leading-snug">
                 Pulling overwrites local title, description, game, tags, category, and privacy for {confirm.pullItems.length} stream{confirm.pullItems.length === 1 ? '' : 's'} with YouTube's current values. No API quota — local change.
               </p>
             )}
@@ -530,7 +530,7 @@ export function OutOfSyncPanel({
               <label className="flex flex-col gap-1 text-[11px] text-caution-300">
                 <span>This is a large push. Type <strong className="text-caution-200">confirm</strong> to proceed.</span>
                 <input value={confirmText} onChange={e => setConfirmText(e.target.value)} placeholder="confirm" autoFocus
-                  className="bg-field border border-line rounded-md px-2 py-1 text-xs text-gray-200 placeholder-gray-600 outline-none focus:border-caution-500/50 w-40" />
+                  className="bg-field border border-line rounded-md px-2 py-1 text-xs text-primary placeholder-faint outline-none focus:border-caution-500/50 w-40" />
               </label>
             )}
           </div>
@@ -543,7 +543,7 @@ export function OutOfSyncPanel({
 function ActionBtn({ icon, label, onClick, accent }: { icon: React.ReactNode; label: string; onClick: () => void; accent?: string }) {
   return (
     <button onClick={onClick}
-      className={`flex items-center gap-1 text-[10px] px-2 py-1 rounded hover:bg-hover transition-colors ${accent ?? 'text-gray-200'} hover:text-strong`}>
+      className={`flex items-center gap-1 text-[10px] px-2 py-1 rounded hover:bg-hover transition-colors ${accent ?? 'text-primary'} hover:text-strong`}>
       {icon}{label}
     </button>
   )
@@ -563,7 +563,7 @@ function Group({
       <div className="flex items-center justify-between gap-2 px-1.5">
         <span className={`text-[10px] font-medium ${accent}`}>{title} · {count}</span>
         {action && (
-          <button onClick={action.onClick} className="flex items-center gap-1 text-[10px] text-gray-300 hover:text-strong px-1.5 py-0.5 rounded hover:bg-hover transition-colors">
+          <button onClick={action.onClick} className="flex items-center gap-1 text-[10px] text-label hover:text-strong px-1.5 py-0.5 rounded hover:bg-hover transition-colors">
             {action.icon}{action.label}
           </button>
         )}

@@ -37,7 +37,9 @@
     }
   },
   "overlay": {
-    "line": 0.45
+    "line": {
+      "intensity": 0.45
+    }
   },
   "colors": {
     "surface": {

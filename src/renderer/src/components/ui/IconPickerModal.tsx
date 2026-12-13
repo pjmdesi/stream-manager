@@ -50,19 +50,19 @@ export function IconPickerModal({ isOpen, onClose, value, onChange }: IconPicker
 
         {/* Search */}
         <div className="relative">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
           <input
             ref={inputRef}
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }}
             placeholder="Search by name or keyword…"
-            className="w-full bg-field border border-line text-gray-200 text-sm rounded-lg pl-8 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+            className="w-full bg-field border border-line text-primary text-sm rounded-lg pl-8 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-400 transition-colors"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-secondary transition-colors"
             >
               <X size={13} />
             </button>
@@ -72,7 +72,7 @@ export function IconPickerModal({ isOpen, onClose, value, onChange }: IconPicker
         {/* Grid */}
         <div className="h-[520px] overflow-y-auto pr-1">
           {filtered.length === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-10">No icons found for "{query}"</p>
+            <p className="text-sm text-secondary text-center py-10">No icons found for "{query}"</p>
           ) : (
             <>
               <div className="grid grid-cols-[repeat(auto-fill,minmax(52px,1fr))] gap-1">
@@ -85,7 +85,7 @@ export function IconPickerModal({ isOpen, onClose, value, onChange }: IconPicker
                       className={`w-full flex flex-col items-center justify-center h-12 rounded-lg transition-colors ${
                         isSelected
                           ? 'bg-accent-600/30 text-accent-300 ring-1 ring-accent-500/50'
-                          : 'text-gray-300 hover:bg-hover hover:text-strong'
+                          : 'text-label hover:bg-hover hover:text-strong'
                       }`}
                     >
                       <Icon size={18} />

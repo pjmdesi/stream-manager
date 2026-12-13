@@ -208,7 +208,7 @@ export function SwatchPopoverBody({ onApplySolid, onApplyGradient }: {
   return (
     <>
       {pal.length === 0 ? (
-        <p className="text-[10px] text-gray-400 px-1">
+        <p className="text-[10px] text-secondary px-1">
           {onApplySolid
             ? 'Palette is empty — add colors in the Palette panel.'
             : 'No gradients in the palette yet — edit a gradient, then save it from the Recent row.'}
@@ -225,7 +225,7 @@ export function SwatchPopoverBody({ onApplySolid, onApplyGradient }: {
       {rec.length > 0 && (
         <>
           <div className="border-t border-line-strong" />
-          <p className="text-[9px] uppercase tracking-wider text-gray-400">Recent</p>
+          <p className="text-[9px] uppercase tracking-wider text-secondary">Recent</p>
           <div className="flex flex-wrap gap-1.5">
             {rec.map(e => (
               <Tooltip key={e.id} content={swatchDescription(e.value)}>
@@ -498,7 +498,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
             // instead, which shows the user what's wrong rather than
             // swallowing a keystroke.
             maxLength={9}
-            className={`flex-1 min-w-0 bg-transparent border-l border-line px-1 text-xs text-gray-200 focus:outline-none h-6 font-mono ${
+            className={`flex-1 min-w-0 bg-transparent border-l border-line px-1 text-xs text-primary focus:outline-none h-6 font-mono ${
               hexInvalid ? 'ring-1 ring-inset ring-danger-500' : ''
             }`}
           />
@@ -535,7 +535,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
         <button
           type="button"
           onClick={() => { if (paletteOpen) setPaletteOpen(false); else openPopover() }}
-          className={`p-1 rounded shrink-0 transition-colors ${paletteOpen ? 'text-gray-200 bg-fill' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'}`}
+          className={`p-1 rounded shrink-0 transition-colors ${paletteOpen ? 'text-primary bg-fill' : 'text-secondary hover:text-primary hover:bg-hover'}`}
         >
           <Palette size={12} />
         </button>

@@ -8,11 +8,11 @@ import { useStore } from '../hooks/useStore'
 function ElementSection({ icon, title, anchorId, children }: { icon: React.ReactNode; title: string; anchorId?: string; children: React.ReactNode }) {
   return (
     <div id={anchorId} className="flex flex-col gap-1.5 scroll-mt-2">
-      <div className="flex items-center gap-2 text-gray-200">
+      <div className="flex items-center gap-2 text-primary">
         <span className="text-accent-300 shrink-0">{icon}</span>
         <h4 className="text-sm font-semibold">{title}</h4>
       </div>
-      <div className="text-[13px] text-gray-400 leading-relaxed pl-6 [&_p]:m-0 flex flex-col gap-2">
+      <div className="text-[13px] text-secondary leading-relaxed pl-6 [&_p]:m-0 flex flex-col gap-2">
         {children}
       </div>
     </div>
@@ -27,7 +27,7 @@ function MF({ k, inapplicable }: { k: string; inapplicable?: boolean }) {
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="inline-flex items-center justify-center min-w-[1.4rem] h-[1.4rem] px-1.5 rounded border border-line bg-fill-soft font-mono text-[11px] text-gray-200 leading-none shrink-0">
+    <kbd className="inline-flex items-center justify-center min-w-[1.4rem] h-[1.4rem] px-1.5 rounded border border-line bg-fill-soft font-mono text-[11px] text-primary leading-none shrink-0">
       {children}
     </kbd>
   )
@@ -39,12 +39,12 @@ function ShortcutRow({ keys, label }: { keys: React.ReactNode[]; label: string }
       <div className="flex items-center gap-1 shrink-0">
         {keys.map((k, i) => (
           <React.Fragment key={i}>
-            {i > 0 && <span className="text-gray-400">+</span>}
+            {i > 0 && <span className="text-secondary">+</span>}
             <Kbd>{k}</Kbd>
           </React.Fragment>
         ))}
       </div>
-      <span className="text-[13px] text-gray-400">{label}</span>
+      <span className="text-[13px] text-secondary">{label}</span>
     </div>
   )
 }
@@ -52,7 +52,7 @@ function ShortcutRow({ keys, label }: { keys: React.ReactNode[]; label: string }
 function ShortcutGroup({ title, rows }: { title: string; rows: { keys: React.ReactNode[]; label: string }[] }) {
   return (
     <div className="flex flex-col gap-1">
-      <div className="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">{title}</div>
+      <div className="text-[10px] uppercase tracking-wider text-secondary font-semibold">{title}</div>
       <div className="flex flex-col gap-1">
         {rows.map((r, i) => <ShortcutRow key={i} keys={r.keys} label={r.label} />)}
       </div>
@@ -89,7 +89,7 @@ function getItems(isDumpMode: boolean): HelpItem[] {
         <p>Stream items are listed as rows, newest first. Teal rows are upcoming streams; blue is today's. Click a row to open the details sidebar; that's where all editing happens.</p>
 
         <ElementSection icon={<ImageIcon size={14} />} title="Thumbnail">
-          <p>The stream's picked image (or the best image found in its folder). Change it from the <strong className="text-gray-300">Files</strong> section in the details sidebar; click an image there to view them all full screen.</p>
+          <p>The stream's picked image (or the best image found in its folder). Change it from the <strong className="text-label">Files</strong> section in the details sidebar; click an image there to view them all full screen.</p>
         </ElementSection>
 
         <ElementSection icon={<Film size={14} />} title="Video Counter">
@@ -98,14 +98,14 @@ function getItems(isDumpMode: boolean): HelpItem[] {
 
         <ElementSection icon={<Archive size={14} />} title="Status Badges">
           <ul className="list-none pl-0 flex flex-col gap-1">
-            <li className="flex items-baseline gap-2"><Archive size={11} className="shrink-0 text-success-400 translate-y-0.5" /><span><strong className="text-gray-300">Archived</strong>: the recordings have been compressed by the archive process.</span></li>
-            <li className="flex items-baseline gap-2"><Radio size={11} className="shrink-0 text-upcoming-400 translate-y-0.5" /><span><strong className="text-gray-300">Upcoming</strong>: scheduled but not aired yet.</span></li>
-            <li className="flex items-baseline gap-2"><Youtube size={11} className="shrink-0 text-youtube-400 translate-y-0.5" /><span><strong className="text-gray-300">YouTube</strong>: linked to a YouTube livestream or video; a second icon shows its privacy.</span></li>
+            <li className="flex items-baseline gap-2"><Archive size={11} className="shrink-0 text-success-400 translate-y-0.5" /><span><strong className="text-label">Archived</strong>: the recordings have been compressed by the archive process.</span></li>
+            <li className="flex items-baseline gap-2"><Radio size={11} className="shrink-0 text-upcoming-400 translate-y-0.5" /><span><strong className="text-label">Upcoming</strong>: scheduled but not aired yet.</span></li>
+            <li className="flex items-baseline gap-2"><Youtube size={11} className="shrink-0 text-youtube-400 translate-y-0.5" /><span><strong className="text-label">YouTube</strong>: linked to a YouTube livestream or video; a second icon shows its privacy.</span></li>
           </ul>
         </ElementSection>
 
         <ElementSection icon={<Tag size={14} />} title="Type Tags">
-          <p>Categorize streams however you like. Create and customize tags (colors, textures) via <strong className="text-gray-300">Manage Tags</strong> in the page header.</p>
+          <p>Categorize streams however you like. Create and customize tags (colors, textures) via <strong className="text-label">Manage Tags</strong> in the page header.</p>
         </ElementSection>
 
         <ElementSection icon={<Hash size={14} />} title="Topics / Games">
@@ -117,56 +117,56 @@ function getItems(isDumpMode: boolean): HelpItem[] {
         </ElementSection>
 
         <ElementSection icon={<Zap size={14} />} title="Action Buttons">
-          <p>Hovering a row shows quick actions on its right: <strong className="text-gray-300">Send to Player</strong>, <strong className="text-gray-300">Send to Converter</strong>, and <strong className="text-gray-300">Create / Edit thumbnail</strong>.</p>
+          <p>Hovering a row shows quick actions on its right: <strong className="text-label">Send to Player</strong>, <strong className="text-label">Send to Converter</strong>, and <strong className="text-label">Create / Edit thumbnail</strong>.</p>
         </ElementSection>
 
         <ElementSection icon={<LayoutGrid size={14} />} title="Files">
-          <p>The <strong className="text-gray-300">Files</strong> section near the top of the details sidebar lays out media files in the stream's folder: recordings, clips, and images. Use the <em>Video</em> and <em>Images</em> toggles above the grid to show or hide each type.</p>
-          <p>Hover a card for its actions: send a video to the <strong className="text-gray-300">Player</strong> or <strong className="text-gray-300">Converter</strong>, set an image as the stream's <strong className="text-gray-300">thumbnail</strong>, <strong className="text-gray-300">edit</strong> SM-made thumbnails, <strong className="text-gray-300">offload / pin</strong> the file (cloud sync), or <strong className="text-gray-300">delete</strong> it. Cards are tagged by role (Clip, Short, Archived, current thumbnail) and show cloud status. An offload the sync client is not ready for (its upload unfinished, or its record of the cloud copy a different size than the file) is refused, with the reason on the file's row in the Cloud sync window, and the file stays on this PC.</p>
-          <p>The section's header has the same file actions for the whole stream at once (<strong className="text-gray-300">Offload</strong>, <strong className="text-gray-300">Pin local</strong>, <strong className="text-gray-300">Open folder</strong>), plus a <strong className="text-gray-300">Select</strong> mode for bulk actions on specific files.</p>
-          <p>No SM-made thumbnail yet? A <strong className="text-gray-300">Create thumbnail</strong> tile in the grid opens the thumbnail editor.</p>
+          <p>The <strong className="text-label">Files</strong> section near the top of the details sidebar lays out media files in the stream's folder: recordings, clips, and images. Use the <em>Video</em> and <em>Images</em> toggles above the grid to show or hide each type.</p>
+          <p>Hover a card for its actions: send a video to the <strong className="text-label">Player</strong> or <strong className="text-label">Converter</strong>, set an image as the stream's <strong className="text-label">thumbnail</strong>, <strong className="text-label">edit</strong> SM-made thumbnails, <strong className="text-label">offload / pin</strong> the file (cloud sync), or <strong className="text-label">delete</strong> it. Cards are tagged by role (Clip, Short, Archived, current thumbnail) and show cloud status. An offload the sync client is not ready for (its upload unfinished, or its record of the cloud copy a different size than the file) is refused, with the reason on the file's row in the Cloud sync window, and the file stays on this PC.</p>
+          <p>The section's header has the same file actions for the whole stream at once (<strong className="text-label">Offload</strong>, <strong className="text-label">Pin local</strong>, <strong className="text-label">Open folder</strong>), plus a <strong className="text-label">Select</strong> mode for bulk actions on specific files.</p>
+          <p>No SM-made thumbnail yet? A <strong className="text-label">Create thumbnail</strong> tile in the grid opens the thumbnail editor.</p>
         </ElementSection>
 
         <ElementSection icon={<PanelRight size={14} />} title="Details Sidebar">
-          <p>Every field edits inline and autosaves as you go. This is where you prepare and publish a stream's YouTube &amp; Twitch metadata. A few fields feed the title and description templates as <strong className="text-gray-300">merge fields</strong>:</p>
+          <p>Every field edits inline and autosaves as you go. This is where you prepare and publish a stream's YouTube &amp; Twitch metadata. A few fields feed the title and description templates as <strong className="text-label">merge fields</strong>:</p>
           <ul className="list-none pl-0 flex flex-col gap-1">
-            <li className="flex items-baseline gap-2"><Hash size={11} className="shrink-0 text-accent-300 translate-y-0.5" /><span><strong className="text-gray-300">Topics / Games</strong>: the selected tag is the <em>primary</em> one. It sets the <MF k="topic" /> merge field (use <MF k="topics" /> for all of them) and is the Twitch category by default.</span></li>
-            <li className="flex items-baseline gap-2"><PencilLine size={11} className="shrink-0 text-accent-300 translate-y-0.5" /><span><strong className="text-gray-300">Tagline</strong>: a short catchy phrase that sets the <MF k="tagline" /> merge field. Press <Kbd>Ctrl</Kbd>+<Kbd>Space</Kbd> in the field for an AI suggestion using the stream's details, previous taglines in the series, and your preferences prompt configurable on the integrations page.</span></li>
-            <li className="flex items-baseline gap-2"><Layers size={11} className="shrink-0 text-accent-300 translate-y-0.5" /><span><strong className="text-gray-300">Series / Season / Episode</strong>: for a stream series, these set the <MF k="season" />, <MF k="episode" />, and <MF k="total_episodes" /> merge fields. Turn off <em>Series</em> for one-off streams or to otherwise opt-out of the series system.</span></li>
+            <li className="flex items-baseline gap-2"><Hash size={11} className="shrink-0 text-accent-300 translate-y-0.5" /><span><strong className="text-label">Topics / Games</strong>: the selected tag is the <em>primary</em> one. It sets the <MF k="topic" /> merge field (use <MF k="topics" /> for all of them) and is the Twitch category by default.</span></li>
+            <li className="flex items-baseline gap-2"><PencilLine size={11} className="shrink-0 text-accent-300 translate-y-0.5" /><span><strong className="text-label">Tagline</strong>: a short catchy phrase that sets the <MF k="tagline" /> merge field. Press <Kbd>Ctrl</Kbd>+<Kbd>Space</Kbd> in the field for an AI suggestion using the stream's details, previous taglines in the series, and your preferences prompt configurable on the integrations page.</span></li>
+            <li className="flex items-baseline gap-2"><Layers size={11} className="shrink-0 text-accent-300 translate-y-0.5" /><span><strong className="text-label">Series / Season / Episode</strong>: for a stream series, these set the <MF k="season" />, <MF k="episode" />, and <MF k="total_episodes" /> merge fields. Turn off <em>Series</em> for one-off streams or to otherwise opt-out of the series system.</span></li>
           </ul>
           <p>Fields that feed a merge field wear the chip right in their label (an arrow pointing at the chip); the chip lights up when the bound title template actually uses it.</p>
-          <p>The header's <strong className="text-gray-300">New episode</strong> button creates the next episode of the series (<Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>N</Kbd>). The footer holds <strong className="text-gray-300">Archive</strong> (compresses the recordings with your default archive preset; can't be undone) and <strong className="text-gray-300">Delete</strong>.</p>
+          <p>The header's <strong className="text-label">New episode</strong> button creates the next episode of the series (<Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>N</Kbd>). The footer holds <strong className="text-label">Archive</strong> (compresses the recordings with your default archive preset; can't be undone) and <strong className="text-label">Delete</strong>.</p>
         </ElementSection>
 
         <ElementSection icon={<Type size={14} />} title="Title fields & merge fields">
-          <p>The YouTube Title and the Twitch Title (when you enable <em>Custom title</em>) are mini template editors. Type plain text, or insert a <strong className="text-gray-300">merge-field chip</strong> from the <em>Insert</em> row beneath the field. Chips like <MF k="topic" /> or <MF k="episode" /> are substituted live from the fields above.</p>
+          <p>The YouTube Title and the Twitch Title (when you enable <em>Custom title</em>) are mini template editors. Type plain text, or insert a <strong className="text-label">merge-field chip</strong> from the <em>Insert</em> row beneath the field. Chips like <MF k="topic" /> or <MF k="episode" /> are substituted live from the fields above.</p>
           <ul className="list-none pl-0 flex flex-col gap-1.5">
-            <li className="flex items-baseline gap-2"><Braces size={11} className="shrink-0 text-accent-300 translate-y-0.5" /><span><strong className="text-gray-300">Preview</strong>: when a title contains merge fields, a preview line shows the final rendered title (exactly what publishes).</span></li>
-            <li className="flex items-baseline gap-2"><Hash size={11} className="shrink-0 text-gray-400 translate-y-0.5" /><span><strong className="text-gray-300">Character counter</strong>: counts the rendered title against the platform limit (100 for YouTube, 140 for Twitch) and turns red when you go over.</span></li>
+            <li className="flex items-baseline gap-2"><Braces size={11} className="shrink-0 text-accent-300 translate-y-0.5" /><span><strong className="text-label">Preview</strong>: when a title contains merge fields, a preview line shows the final rendered title (exactly what publishes).</span></li>
+            <li className="flex items-baseline gap-2"><Hash size={11} className="shrink-0 text-secondary translate-y-0.5" /><span><strong className="text-label">Character counter</strong>: counts the rendered title against the platform limit (100 for YouTube, 140 for Twitch) and turns red when you go over.</span></li>
             <li className="flex items-baseline gap-2"><Braces size={11} className="shrink-0 text-danger-400 translate-y-0.5" /><span>A merge field that doesn't apply, like <MF k="episode" inapplicable /> on a standalone stream, shows as a red chip. Turn on <em>Series</em> to use it.</span></li>
           </ul>
         </ElementSection>
 
         <ElementSection icon={<SquareDashedText size={14} />} title="Templates">
-          <p>Save reusable Titles, Descriptions, and Tag lists from the <strong className="text-gray-300">Templates</strong> button in the Streams page header. Title &amp; Description templates use the same merge-field chips; tag templates are reusable tag lists.</p>
+          <p>Save reusable Titles, Descriptions, and Tag lists from the <strong className="text-label">Templates</strong> button in the Streams page header. Title &amp; Description templates use the same merge-field chips; tag templates are reusable tag lists.</p>
           <ul className="list-none pl-0 flex flex-col gap-1.5">
-            <li>Assign a Titles template from the dropdown above the title field. It fills the field with the template's body and stays <strong className="text-gray-300">bound</strong> (the tab lights up); hand-editing the field detaches it. The same Titles templates work for both YouTube and Twitch.</li>
-            <li className="flex items-baseline gap-2"><Star size={11} className="shrink-0 text-defaults-400 translate-y-0.5" /><span><strong className="text-gray-300">Default tag templates</strong>: star a tag template to auto-fill it onto every new stream (set separately for YouTube and Twitch).</span></li>
-            <li className="flex items-baseline gap-2"><Link2 size={11} className="shrink-0 text-info-400 translate-y-0.5" /><span><strong className="text-gray-300">Linked tags</strong>: in Manage Tags, link a Topic/Game to a tag template so its tags auto-fill whenever you add that topic or game tag to the stream item. Only the primary tag (either the first or manually selected topic/game tag) will be used to fill the tags fields with its linked list if it has one. The Templates dialog can also bulk-bind existing streams whose tags already match a template.</span></li>
+            <li>Assign a Titles template from the dropdown above the title field. It fills the field with the template's body and stays <strong className="text-label">bound</strong> (the tab lights up); hand-editing the field detaches it. The same Titles templates work for both YouTube and Twitch.</li>
+            <li className="flex items-baseline gap-2"><Star size={11} className="shrink-0 text-defaults-400 translate-y-0.5" /><span><strong className="text-label">Default tag templates</strong>: star a tag template to auto-fill it onto every new stream (set separately for YouTube and Twitch).</span></li>
+            <li className="flex items-baseline gap-2"><Link2 size={11} className="shrink-0 text-info-400 translate-y-0.5" /><span><strong className="text-label">Linked tags</strong>: in Manage Tags, link a Topic/Game to a tag template so its tags auto-fill whenever you add that topic or game tag to the stream item. Only the primary tag (either the first or manually selected topic/game tag) will be used to fill the tags fields with its linked list if it has one. The Templates dialog can also bulk-bind existing streams whose tags already match a template.</span></li>
           </ul>
         </ElementSection>
 
         <ElementSection icon={<Youtube size={14} />} title="Publishing to YouTube & Twitch">
-          <p>Link a stream to a YouTube broadcast or video from the sidebar footer, then edit its title, description, tags, category, privacy, and scheduled time locally and <strong className="text-gray-300">Push to YouTube</strong> when ready. <strong className="text-gray-300">Pull from YouTube</strong> copies YouTube's current values back onto the stream.</p>
+          <p>Link a stream to a YouTube broadcast or video from the sidebar footer, then edit its title, description, tags, category, privacy, and scheduled time locally and <strong className="text-label">Push to YouTube</strong> when ready. <strong className="text-label">Pull from YouTube</strong> copies YouTube's current values back onto the stream.</p>
           <p>A colored dot next to a field means it differs from YouTube, and which way it's out of sync:</p>
           <ul className="list-none pl-0 flex flex-col gap-1">
-            <li className="flex items-baseline gap-2"><span className="shrink-0 w-2 h-2 rounded-full bg-info-400" /><span><strong className="text-gray-300">Blue</strong>: you changed it locally; push to update YouTube.</span></li>
-            <li className="flex items-baseline gap-2"><span className="shrink-0 w-2 h-2 rounded-full bg-changed-400" /><span><strong className="text-gray-300">Orange</strong>: YouTube has a newer value; pull to update the stream (or push to overwrite YouTube with yours).</span></li>
-            <li className="flex items-baseline gap-2"><span className="shrink-0 w-2 h-2 rounded-full bg-gradient-to-br from-info-400 to-changed-400" /><span><strong className="text-gray-300">Two-tone</strong>: a conflict: both sides changed since the last sync. Pulling overwrites your local edits; pushing overwrites YouTube's.</span></li>
-            <li className="flex items-baseline gap-2"><span className="shrink-0 w-2 h-2 rounded-full bg-gray-400" /><span><strong className="text-gray-300">Gray</strong>: the field differs from YouTube but the direction is unknown, because the stream hasn't been synced since per-field tracking was added. Push or pull once to start tracking direction.</span></li>
+            <li className="flex items-baseline gap-2"><span className="shrink-0 w-2 h-2 rounded-full bg-info-400" /><span><strong className="text-label">Blue</strong>: you changed it locally; push to update YouTube.</span></li>
+            <li className="flex items-baseline gap-2"><span className="shrink-0 w-2 h-2 rounded-full bg-changed-400" /><span><strong className="text-label">Orange</strong>: YouTube has a newer value; pull to update the stream (or push to overwrite YouTube with yours).</span></li>
+            <li className="flex items-baseline gap-2"><span className="shrink-0 w-2 h-2 rounded-full bg-gradient-to-br from-info-400 to-changed-400" /><span><strong className="text-label">Two-tone</strong>: a conflict: both sides changed since the last sync. Pulling overwrites your local edits; pushing overwrites YouTube's.</span></li>
+            <li className="flex items-baseline gap-2"><span className="shrink-0 w-2 h-2 rounded-full bg-text-400" /><span><strong className="text-label">Gray</strong>: the field differs from YouTube but the direction is unknown, because the stream hasn't been synced since per-field tracking was added. Push or pull once to start tracking direction.</span></li>
           </ul>
-          <p className="flex items-baseline gap-2"><Twitch size={11} className="shrink-0 text-gray-400 translate-y-0.5" /><span>Twitch pushes the title, category, and tags to your channel. By default the title mirrors the YouTube title and the category comes from your topic tags (a dropdown picks which when there are several); each field shows exactly what will be pushed. Toggle <em>Custom title</em> or <em>Custom category</em> to override: the custom field starts pre-filled with the inherited value so you can edit from there.</span></p>
-          <p>Twitch fields don't show the per-field dots. Twitch holds one channel state at a time, so the <strong className="text-gray-300">Push to Twitch</strong> button simply lights up when your channel doesn't match this stream and disables once they're in sync.</p>
+          <p className="flex items-baseline gap-2"><Twitch size={11} className="shrink-0 text-secondary translate-y-0.5" /><span>Twitch pushes the title, category, and tags to your channel. By default the title mirrors the YouTube title and the category comes from your topic tags (a dropdown picks which when there are several); each field shows exactly what will be pushed. Toggle <em>Custom title</em> or <em>Custom category</em> to override: the custom field starts pre-filled with the inherited value so you can edit from there.</span></p>
+          <p>Twitch fields don't show the per-field dots. Twitch holds one channel state at a time, so the <strong className="text-label">Push to Twitch</strong> button simply lights up when your channel doesn't match this stream and disables once they're in sync.</p>
         </ElementSection>
       </>
     ),
@@ -214,7 +214,7 @@ function getItems(isDumpMode: boolean): HelpItem[] {
         </ElementSection>
 
         <ElementSection icon={<Film size={14} />} title="Player">
-          <p className="text-[11px] text-gray-400">Active anywhere on the Player page (except while typing in a text field).</p>
+          <p className="text-[11px] text-secondary">Active anywhere on the Player page (except while typing in a text field).</p>
           <ShortcutGroup title="Playback" rows={[
             { keys: ['Space'], label: 'Play / pause' },
             { keys: ['J'], label: 'Playback speed down one step' },
@@ -306,16 +306,16 @@ function getItems(isDumpMode: boolean): HelpItem[] {
         <ElementSection icon={<PanelRight size={14} />} title="Sidebar">
           <p>The right sidebar shows info and controls for the stream and loaded video.</p>
           <ul className="list-none pl-0 flex flex-col gap-1.5">
-            <li><strong className="text-gray-300">Selected Stream</strong>: the stream item the loaded video belongs to, with its thumbnail, date, and title.</li>
-            <li><strong className="text-gray-300">Session Videos</strong>: displays every video in the same stream folder. Clip drafts and exports nest under their parent recording.</li>
-            <li className="flex items-baseline gap-2"><AlertTriangle size={11} className="shrink-0 text-caution-400 translate-y-0.5" /><span><strong className="text-gray-300">Warning:</strong> making changes outside the app such as renaming or moving files will break clip file connections to their source clip in the app.</span></li>
+            <li><strong className="text-label">Selected Stream</strong>: the stream item the loaded video belongs to, with its thumbnail, date, and title.</li>
+            <li><strong className="text-label">Session Videos</strong>: displays every video in the same stream folder. Clip drafts and exports nest under their parent recording.</li>
+            <li className="flex items-baseline gap-2"><AlertTriangle size={11} className="shrink-0 text-caution-400 translate-y-0.5" /><span><strong className="text-label">Warning:</strong> making changes outside the app such as renaming or moving files will break clip file connections to their source clip in the app.</span></li>
           </ul>
         </ElementSection>
 
         <ElementSection icon={<Film size={14} />} title="Timeline">
           <p>A thumbnail filmstrip stacked above one or more audio waveforms.</p>
-          <p><strong className="text-gray-300">Scroll/zoom bar</strong>: sits beneath the timeline and represents the full duration. The colored thumb shows your current zoom region; its rounded boundary caps mark the in/out edges of what's visible above. Drag a cap to resize, drag the thumb body to pan, or drag the thin playhead needle directly to scrub.</p>
-          <p><strong className="text-gray-300">Zoom controls</strong>: use the toolbar above the timeline, <Kbd>Numpad +</Kbd>/<Kbd>Numpad -</Kbd>, or the mouse wheel.</p>
+          <p><strong className="text-label">Scroll/zoom bar</strong>: sits beneath the timeline and represents the full duration. The colored thumb shows your current zoom region; its rounded boundary caps mark the in/out edges of what's visible above. Drag a cap to resize, drag the thumb body to pan, or drag the thin playhead needle directly to scrub.</p>
+          <p><strong className="text-label">Zoom controls</strong>: use the toolbar above the timeline, <Kbd>Numpad +</Kbd>/<Kbd>Numpad -</Kbd>, or the mouse wheel.</p>
         </ElementSection>
 
         <ElementSection icon={<Bookmark size={14} />} title="Markers">
@@ -330,22 +330,22 @@ function getItems(isDumpMode: boolean): HelpItem[] {
         </ElementSection>
 
         <ElementSection icon={<CircleHelp size={14} />} title="Recording setup for multi-track" anchorId="multitrack-setup">
-          <p>The layout that works best: <strong className="text-gray-300">Track 1 carries the full mix</strong> (everything, exactly as your stream sounds), and each source gets its own track after it (game, microphone, music, friends). SM plays Track 1 by default, and the per-source tracks are what make clips flexible later: keep the mic, drop the music, and so on.</p>
+          <p>The layout that works best: <strong className="text-label">Track 1 carries the full mix</strong> (everything, exactly as your stream sounds), and each source gets its own track after it (game, microphone, music, friends). SM plays Track 1 by default, and the per-source tracks are what make clips flexible later: keep the mic, drop the music, and so on.</p>
           <p>In OBS: set Settings &gt; Output to <em>Advanced</em>, then under <em>Recording</em> tick the audio tracks your recordings should include (the <em>Audio</em> tab there names each track; those names show up on SM's track rows). Finally, open <em>Advanced Audio Properties</em> from the mixer and set each source's Tracks: everything checked on 1, and each source also checked on its own number. Other tools (Streamlabs, XSplit) offer the same per-track routing under different menus; the same layout applies.</p>
           <p>Both MP4 and MKV recordings carry multiple tracks. OBS's Hybrid MP4 output additionally supports the chapter markers SM reads (see Markers above).</p>
-          <p><strong className="text-gray-300">Track names and MP4.</strong> MP4 has no field for a track name, so the names from OBS's Audio tab only reach MKV recordings; an MP4 arrives with unnamed tracks. Fill in <em>Default audio track names</em> under Settings &gt; Video Player to match your OBS track order and SM labels unnamed tracks with them. A name stored in the recording always wins over the default, and you can rename any track for one file by double-clicking its name in the track row; a small icon beside the name says which of the three it is.</p>
+          <p><strong className="text-label">Track names and MP4.</strong> MP4 has no field for a track name, so the names from OBS's Audio tab only reach MKV recordings; an MP4 arrives with unnamed tracks. Fill in <em>Default audio track names</em> under Settings &gt; Video Player to match your OBS track order and SM labels unnamed tracks with them. A name stored in the recording always wins over the default, and you can rename any track for one file by double-clicking its name in the track row; a small icon beside the name says which of the three it is.</p>
         </ElementSection>
 
         <ElementSection icon={<Scissors size={14} />} title="Clip mode">
           <p>Toggle clip mode with <Kbd>C</Kbd> or the <em>Start Clipping</em> sidebar button. A toolbar appears above the timeline with controls for segments, bleeps, and cropping.</p>
           <ul className="list-none pl-0 flex flex-col gap-1.5">
-            <li><strong className="text-gray-300">Segments</strong>: press <Kbd>A</Kbd> or click the <em>Add Segment</em> button to add a clip segment centered on the playhead. Drag the in/out handles to refine; click a handle for a precise timecode input. Hold <Kbd>Alt</Kbd> while dragging a handle to move both ends at once and keep the segment centered. Multiple segments are concatenated into one export. <Kbd>S</Kbd> splits the segment under the playhead.</li>
+            <li><strong className="text-label">Segments</strong>: press <Kbd>A</Kbd> or click the <em>Add Segment</em> button to add a clip segment centered on the playhead. Drag the in/out handles to refine; click a handle for a precise timecode input. Hold <Kbd>Alt</Kbd> while dragging a handle to move both ends at once and keep the segment centered. Multiple segments are concatenated into one export. <Kbd>S</Kbd> splits the segment under the playhead.</li>
             <li>When segments are bumped against each other, a button to merge them into a single segment will appear over the touching edges.</li>
-            <li className="border border-surface-500 px-2 py-1 bg-surface-600 rounded leading-4 text-gray-200"><small>Tip: If you want a segment to <i>start</i> at the playhead, place a segment normally, then leave the playhead where it is and split the segment. Then delete the left-hand segment.</small></li>
-            <li><strong className="text-gray-300">Bleeps</strong>: add a bleep with <Kbd>B</Kbd>. Drag horizontally to move it, drag its edges to resize, and drag the volume marker up/down to set its loudness. The volume setting is shared across every bleep in the session.</li>
-            <li><strong className="text-gray-300">Crop</strong>: turn on the <em>Crop</em> toggle in the clip toolbar and a crop rectangle appears on the video with its controls (aspect ratio, position, size) attached to it. Drag inside the rectangle to pan, drag the corners to resize. Each clip region can have its own crop position.</li>
-            <li><strong className="text-gray-300">Drafts</strong>: clipping work autosaves per source video. Multiple drafts can be added to the same source video file. Clip drafts can be renamed in the Session Videos panel.</li>
-            <li><strong className="text-gray-300">Export</strong>: <Kbd>Ctrl</Kbd>+<Kbd>E</Kbd> opens the export dialog. Clips are re-encoded with whatever encoding preset you pick, defaulting to the default encoder preset in the app settings. "Copy only" encoders are not available for clip exporting due to the complexity of the available features.</li>
+            <li className="border border-surface-500 px-2 py-1 bg-surface-600 rounded leading-4 text-primary"><small>Tip: If you want a segment to <i>start</i> at the playhead, place a segment normally, then leave the playhead where it is and split the segment. Then delete the left-hand segment.</small></li>
+            <li><strong className="text-label">Bleeps</strong>: add a bleep with <Kbd>B</Kbd>. Drag horizontally to move it, drag its edges to resize, and drag the volume marker up/down to set its loudness. The volume setting is shared across every bleep in the session.</li>
+            <li><strong className="text-label">Crop</strong>: turn on the <em>Crop</em> toggle in the clip toolbar and a crop rectangle appears on the video with its controls (aspect ratio, position, size) attached to it. Drag inside the rectangle to pan, drag the corners to resize. Each clip region can have its own crop position.</li>
+            <li><strong className="text-label">Drafts</strong>: clipping work autosaves per source video. Multiple drafts can be added to the same source video file. Clip drafts can be renamed in the Session Videos panel.</li>
+            <li><strong className="text-label">Export</strong>: <Kbd>Ctrl</Kbd>+<Kbd>E</Kbd> opens the export dialog. Clips are re-encoded with whatever encoding preset you pick, defaulting to the default encoder preset in the app settings. "Copy only" encoders are not available for clip exporting due to the complexity of the available features.</li>
 
           </ul>
         </ElementSection>
@@ -364,15 +364,15 @@ function getItems(isDumpMode: boolean): HelpItem[] {
         <ElementSection icon={<Layers size={14} />} title="Built-in presets">
           <p>A handful of presets cover the most common needs out of the box:</p>
           <ul className="list-none pl-0 flex flex-col gap-1.5">
-            <li><strong className="text-gray-300">YouTube Ready (H.264)</strong>: re-encodes at 8 Mbps H.264 with AAC audio. The general-purpose choice for files you plan to upload to YouTube. Preserves all audio tracks.</li>
-            <li><strong className="text-gray-300">Compress VOD (H.265)</strong>: re-encodes at 4 Mbps H.265 with AAC audio. Roughly half the file size of the YouTube preset at comparable quality. Good for everyday storage when you don't need to upload. Preserves all audio tracks.</li>
-            <li><strong className="text-gray-300">Fast Web Preview</strong>: low-bitrate quick encode. Useful when you just need a watchable preview to share over the web. Preserves all audio tracks.</li>
-            <li><strong className="text-gray-300">Archive (AV1)</strong>: long-term storage with the strongest size-to-quality ratio. Keeps all audio tracks and subtitles. Automatically swaps to a hardware AV1 encoder (NVENC / QSV / AMF) if your GPU supports it.</li>
-            <li><strong className="text-gray-300">Archive (H.265)</strong>: long-term storage at a slightly larger size than AV1, but with much wider playback compatibility. Pick this instead of AV1 when you need files that play back smoothly on older hardware, phones, TVs, or other devices that may not support AV1 decoding yet. Keeps all audio tracks and subtitles. GPU-accelerated automatically when available.</li>
-            <li><strong className="text-gray-300">Lossless Copy (Remux to MP4)</strong>: wraps the existing video and audio into an MP4 container without re-encoding. This is the same operation as OBS's built-in <em>Remux Recordings</em> utility. Fast and lossless; useful for fixing container compatibility without waiting for a full encode.</li>
-            <li><strong className="text-gray-300">Extract Audio</strong>: pulls one audio track out as a stereo MP3. When a file has several tracks, a per-file dropdown in the queue lets you pick which one. Other tracks are dropped (MP3 supports only a single track); use a video preset if you need to keep them all.</li>
+            <li><strong className="text-label">YouTube Ready (H.264)</strong>: re-encodes at 8 Mbps H.264 with AAC audio. The general-purpose choice for files you plan to upload to YouTube. Preserves all audio tracks.</li>
+            <li><strong className="text-label">Compress VOD (H.265)</strong>: re-encodes at 4 Mbps H.265 with AAC audio. Roughly half the file size of the YouTube preset at comparable quality. Good for everyday storage when you don't need to upload. Preserves all audio tracks.</li>
+            <li><strong className="text-label">Fast Web Preview</strong>: low-bitrate quick encode. Useful when you just need a watchable preview to share over the web. Preserves all audio tracks.</li>
+            <li><strong className="text-label">Archive (AV1)</strong>: long-term storage with the strongest size-to-quality ratio. Keeps all audio tracks and subtitles. Automatically swaps to a hardware AV1 encoder (NVENC / QSV / AMF) if your GPU supports it.</li>
+            <li><strong className="text-label">Archive (H.265)</strong>: long-term storage at a slightly larger size than AV1, but with much wider playback compatibility. Pick this instead of AV1 when you need files that play back smoothly on older hardware, phones, TVs, or other devices that may not support AV1 decoding yet. Keeps all audio tracks and subtitles. GPU-accelerated automatically when available.</li>
+            <li><strong className="text-label">Lossless Copy (Remux to MP4)</strong>: wraps the existing video and audio into an MP4 container without re-encoding. This is the same operation as OBS's built-in <em>Remux Recordings</em> utility. Fast and lossless; useful for fixing container compatibility without waiting for a full encode.</li>
+            <li><strong className="text-label">Extract Audio</strong>: pulls one audio track out as a stereo MP3. When a file has several tracks, a per-file dropdown in the queue lets you pick which one. Other tracks are dropped (MP3 supports only a single track); use a video preset if you need to keep them all.</li>
           </ul>
-          <p>One archive preset can be marked as your <strong className="text-gray-300">default archive preset</strong> in Settings. The Archive action on the Streams page always uses this preset, so it's worth setting it to your preferred archival format. The app recommends AV1 when a compatible GPU is detected.</p>
+          <p>One archive preset can be marked as your <strong className="text-label">default archive preset</strong> in Settings. The Archive action on the Streams page always uses this preset, so it's worth setting it to your preferred archival format. The app recommends AV1 when a compatible GPU is detected.</p>
         </ElementSection>
 
         <ElementSection icon={<PencilLine size={14} />} title="Custom presets">
@@ -396,7 +396,7 @@ function getItems(isDumpMode: boolean): HelpItem[] {
     icon: <Combine size={16} />,
     body: (
       <>
-        <p>Stitch multi-part recordings into a single file, for when OBS splits a long stream across several files. The parts are copied as-is (no re-encoding), so combining is fast and loses no quality. Start from the Combine page, or select the parts in a stream's Files section and use its <strong className="text-gray-300">Combine</strong> action.</p>
+        <p>Stitch multi-part recordings into a single file, for when OBS splits a long stream across several files. The parts are copied as-is (no re-encoding), so combining is fast and loses no quality. Start from the Combine page, or select the parts in a stream's Files section and use its <strong className="text-label">Combine</strong> action.</p>
 
         <ElementSection icon={<Layers size={14} />} title="Jobs">
           <p>Dropping files starts a job; add more files to it or drop elsewhere to start another. Reorder the parts before combining. Several jobs can be set up, but only one combines at a time; the others wait their turn. Offloaded sources download from the cloud automatically before the run starts.</p>
@@ -407,7 +407,7 @@ function getItems(isDumpMode: boolean): HelpItem[] {
         </ElementSection>
 
         <ElementSection icon={<FolderOpen size={14} />} title="Output & sources">
-          <p>Each job shows its output file and where it lands. Source files are kept unless you check <strong className="text-gray-300">Delete source files after combining</strong>.</p>
+          <p>Each job shows its output file and where it lands. Source files are kept unless you check <strong className="text-label">Delete source files after combining</strong>.</p>
         </ElementSection>
       </>
     ),
@@ -421,11 +421,11 @@ function getItems(isDumpMode: boolean): HelpItem[] {
         <p>Design 1280×720 thumbnails for your streams from images, text, and shapes. Open the editor from a stream (<Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>T</Kbd>, the row action, or the Files section) or start on the Thumbnails page itself.</p>
 
         <ElementSection icon={<ImageIcon size={14} />} title="Sessions & saving">
-          <p>A stream session autosaves as you edit; the saved PNG lands in the stream's folder and shows up in the Files section and the stream row. Use <strong className="text-gray-300">Close session</strong> when you're done. Template sessions are the opposite: nothing is saved until you click <strong className="text-gray-300">Update template</strong>, so experiments can be abandoned safely.</p>
+          <p>A stream session autosaves as you edit; the saved PNG lands in the stream's folder and shows up in the Files section and the stream row. Use <strong className="text-label">Close session</strong> when you're done. Template sessions are the opposite: nothing is saved until you click <strong className="text-label">Update template</strong>, so experiments can be abandoned safely.</p>
         </ElementSection>
 
         <ElementSection icon={<Layers size={14} />} title="Layers & properties">
-          <p>Add image, text, and shape layers; reorder them in the <strong className="text-gray-300">Layers</strong> panel. Select a layer to edit it in the <strong className="text-gray-300">Properties</strong> panel: position and size, colors (solid or gradient), stroke, shadow, filters, and fonts for text.</p>
+          <p>Add image, text, and shape layers; reorder them in the <strong className="text-label">Layers</strong> panel. Select a layer to edit it in the <strong className="text-label">Properties</strong> panel: position and size, colors (solid or gradient), stroke, shadow, filters, and fonts for text.</p>
         </ElementSection>
 
         <ElementSection icon={<Type size={14} />} title="Merge fields in text">
@@ -433,7 +433,7 @@ function getItems(isDumpMode: boolean): HelpItem[] {
         </ElementSection>
 
         <ElementSection icon={<SquareDashedText size={14} />} title="Templates">
-          <p>Templates are reusable designs. Pick one when creating a stream and the editor auto-loads it as the starting point. Build and edit templates from the Thumbnails page; <strong className="text-gray-300">Update template</strong> saves your changes back to the template itself.</p>
+          <p>Templates are reusable designs. Pick one when creating a stream and the editor auto-loads it as the starting point. Build and edit templates from the Thumbnails page; <strong className="text-label">Update template</strong> saves your changes back to the template itself.</p>
         </ElementSection>
 
         <ElementSection icon={<LayoutGrid size={14} />} title="Variants">
@@ -441,7 +441,7 @@ function getItems(isDumpMode: boolean): HelpItem[] {
         </ElementSection>
 
         <ElementSection icon={<Palette size={14} />} title="Assets & palette">
-          <p>The <strong className="text-gray-300">Assets</strong> panel lists images you can drop onto the canvas; the button in its header picks which folders it pulls from. The <strong className="text-gray-300">Palette</strong> panel keeps your recently used colors and a saved swatch list (the pencil edits it); swatches can hold gradients too. <strong className="text-gray-300">Frame grabs</strong> from the player page appear in the <strong className="text-gray-300">Assets</strong> panel automatically.</p>
+          <p>The <strong className="text-label">Assets</strong> panel lists images you can drop onto the canvas; the button in its header picks which folders it pulls from. The <strong className="text-label">Palette</strong> panel keeps your recently used colors and a saved swatch list (the pencil edits it); swatches can hold gradients too. <strong className="text-label">Frame grabs</strong> from the player page appear in the <strong className="text-label">Assets</strong> panel automatically.</p>
         </ElementSection>
       </>
     ),
@@ -470,14 +470,14 @@ function getItems(isDumpMode: boolean): HelpItem[] {
         </ElementSection>
 
         <ElementSection icon={<TrendingUpDown size={14} />} title="Stream Relay">
-          <p>The relay routes your streaming app (OBS, Xsplit, etc.) to YouTube through a small local RTMP server that Stream Manager runs in the background. Its job is to <strong className="text-gray-300">automatically connect your stream to the right scheduled broadcast and take it live</strong>: so you don't have to touch YouTube Studio when you start streaming.</p>
-          <p><strong className="text-gray-300">Setup</strong> (requires YouTube connected):</p>
+          <p>The relay routes your streaming app (OBS, Xsplit, etc.) to YouTube through a small local RTMP server that Stream Manager runs in the background. Its job is to <strong className="text-label">automatically connect your stream to the right scheduled broadcast and take it live</strong>: so you don't have to touch YouTube Studio when you start streaming.</p>
+          <p><strong className="text-label">Setup</strong> (requires YouTube connected):</p>
           <ul className="list-none pl-0 flex flex-col gap-1">
-            <li className="flex items-baseline gap-2"><span className="shrink-0 text-gray-500">1.</span><span>Toggle <strong className="text-gray-300">Enabled</strong>. Stream Manager auto-fills your channel's persistent stream key from YouTube.</span></li>
-            <li className="flex items-baseline gap-2"><span className="shrink-0 text-gray-500">2.</span><span>In your streaming app's stream settings, set a <em>Custom</em> server to the <strong className="text-gray-300">Server URL</strong> and <strong className="text-gray-300">Stream Key</strong> shown in the card (click either to copy). These point at Stream Manager, not YouTube directly.</span></li>
-            <li className="flex items-baseline gap-2"><span className="shrink-0 text-gray-500">3.</span><span>Leave the relay enabled; it starts with the app and listens for your streaming software to connect.</span></li>
+            <li className="flex items-baseline gap-2"><span className="shrink-0 text-muted">1.</span><span>Toggle <strong className="text-label">Enabled</strong>. Stream Manager auto-fills your channel's persistent stream key from YouTube.</span></li>
+            <li className="flex items-baseline gap-2"><span className="shrink-0 text-muted">2.</span><span>In your streaming app's stream settings, set a <em>Custom</em> server to the <strong className="text-label">Server URL</strong> and <strong className="text-label">Stream Key</strong> shown in the card (click either to copy). These point at Stream Manager, not YouTube directly.</span></li>
+            <li className="flex items-baseline gap-2"><span className="shrink-0 text-muted">3.</span><span>Leave the relay enabled; it starts with the app and listens for your streaming software to connect.</span></li>
           </ul>
-          <p><strong className="text-gray-300">Active-broadcast workflow.</strong> Stream Manager binds your stream to one upcoming YouTube broadcast. By default it auto-picks the broadcast scheduled for <em>today</em> nearest to the current time (a late start still binds the right one, and a broadcast around midnight counts for either day); it never auto-picks a broadcast on a future day. You can override this from the <strong className="text-gray-300">Stream Relay widget</strong> in the navigation sidebar (pick a specific broadcast on any day, or switch back to auto). When you go live in your streaming app, the relay binds that broadcast, waits for YouTube to start receiving the feed, and transitions it to live. You'll see the stage progress in the widget.</p>
+          <p><strong className="text-label">Active-broadcast workflow.</strong> Stream Manager binds your stream to one upcoming YouTube broadcast. By default it auto-picks the broadcast scheduled for <em>today</em> nearest to the current time (a late start still binds the right one, and a broadcast around midnight counts for either day); it never auto-picks a broadcast on a future day. You can override this from the <strong className="text-label">Stream Relay widget</strong> in the navigation sidebar (pick a specific broadcast on any day, or switch back to auto). When you go live in your streaming app, the relay binds that broadcast, waits for YouTube to start receiving the feed, and transitions it to live. You'll see the stage progress in the widget.</p>
           <p>When you stop streaming, the broadcast is finalized after a short grace period, so a brief disconnect/reconnect won't end it. If you start streaming without a broadcast picked, bytes still reach YouTube and it creates a broadcast on its own; Stream Manager just won't be managing the details for that stream.</p>
         </ElementSection>
 
@@ -554,10 +554,10 @@ export function HelpModal({ isOpen, onClose, openTo }: { isOpen: boolean; onClos
                 className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm transition-colors text-left ${
                   isActive
                     ? 'bg-accent-700/30 text-accent-200 border border-accent-700/40'
-                    : 'text-gray-400 hover:text-gray-200 hover:bg-hover border border-transparent'
+                    : 'text-secondary hover:text-primary hover:bg-hover border border-transparent'
                 }`}
               >
-                <span className={isActive ? 'text-accent-300' : 'text-gray-400'}>{i.icon}</span>
+                <span className={isActive ? 'text-accent-300' : 'text-secondary'}>{i.icon}</span>
                 <span>{i.label}</span>
               </button>
             )
@@ -568,8 +568,8 @@ export function HelpModal({ isOpen, onClose, openTo }: { isOpen: boolean; onClos
             every descendant block element, so all paragraphs + list
             items in every section get the orphan-avoiding wrap rule
             without scattering the class through each section body. */}
-        <div className="flex-1 min-w-0 flex flex-col gap-3 text-sm text-gray-400 leading-relaxed text-pretty [&_p]:m-0 overflow-y-auto pr-2">
-          <div className="flex items-center gap-2 text-gray-200">
+        <div className="flex-1 min-w-0 flex flex-col gap-3 text-sm text-secondary leading-relaxed text-pretty [&_p]:m-0 overflow-y-auto pr-2">
+          <div className="flex items-center gap-2 text-primary">
             <span className="text-accent-300">{item.icon}</span>
             <h3 className="text-base font-semibold">{item.label}</h3>
           </div>

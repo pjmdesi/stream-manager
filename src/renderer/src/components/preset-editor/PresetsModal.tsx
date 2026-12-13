@@ -97,7 +97,7 @@ export function PresetsModal({
               <button
                 type="button"
                 onClick={() => updateConfig({ defaultConversionPresetId: isDefault ? '' : p.id })}
-                className={`p-1 rounded transition-colors ${isDefault ? 'text-defaults-400 hover:text-defaults-300' : 'text-gray-500 hover:text-gray-300'}`}
+                className={`p-1 rounded transition-colors ${isDefault ? 'text-defaults-400 hover:text-defaults-300' : 'text-muted hover:text-label'}`}
               >
                 <Star size={13} fill={isDefault ? 'currentColor' : 'none'} />
               </button>
@@ -106,7 +106,7 @@ export function PresetsModal({
               <button
                 type="button"
                 onClick={() => updateConfig({ archivePresetId: isArchive ? '' : p.id })}
-                className={`p-1 rounded transition-colors ${isArchive ? 'text-accent-400 hover:text-accent-300' : 'text-gray-500 hover:text-gray-300'}`}
+                className={`p-1 rounded transition-colors ${isArchive ? 'text-accent-400 hover:text-accent-300' : 'text-muted hover:text-label'}`}
               >
                 <Archive size={13} />
               </button>
@@ -114,17 +114,17 @@ export function PresetsModal({
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <p className="text-sm font-medium text-gray-200 truncate">{p.name}</p>
+              <p className="text-sm font-medium text-primary truncate">{p.name}</p>
               {isRecommended && (
                 <Tooltip content="Recommended for your system" side="top">
                   <span><ThumbsUp size={11} className="text-success-400 shrink-0" /></span>
                 </Tooltip>
               )}
             </div>
-            {p.description && <p className="text-xs text-gray-400 mt-0.5 line-clamp-2">{p.description}</p>}
+            {p.description && <p className="text-xs text-secondary mt-0.5 line-clamp-2">{p.description}</p>}
             {runsAs[p.id]?.encoder && (
-              <p className="text-xs text-gray-400 mt-0.5">
-                Runs on this PC as <span className="text-gray-300">{encoderLabel(runsAs[p.id].encoder!)}</span>
+              <p className="text-xs text-secondary mt-0.5">
+                Runs on this PC as <span className="text-label">{encoderLabel(runsAs[p.id].encoder!)}</span>
               </p>
             )}
           </div>
@@ -132,7 +132,7 @@ export function PresetsModal({
         {editable && (
           <div className="flex items-center gap-1 shrink-0">
             <Button variant="ghost" size="sm" onClick={() => setEditingId(p.id)}>Edit</Button>
-            <button onClick={() => onDeletePreset(p.id)} className="p-1.5 rounded text-gray-400 hover:text-danger-400 transition-colors">
+            <button onClick={() => onDeletePreset(p.id)} className="p-1.5 rounded text-secondary hover:text-danger-400 transition-colors">
               <Trash2 size={13} />
             </button>
           </div>
@@ -144,7 +144,7 @@ export function PresetsModal({
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Conversion Presets" width="2xl">
       <div className="h-[580px] overflow-y-auto -mx-6 px-6 flex flex-col gap-5">
-        <p className="text-xs text-gray-400 leading-relaxed">
+        <p className="text-xs text-secondary leading-relaxed">
           Mark a preset as the <Star size={11} className="inline -mt-0.5 text-defaults-400" fill="currentColor" /> default for new
           conversions, or the <Archive size={11} className="inline -mt-0.5 text-accent-400" /> default for archiving streams.
           The <ThumbsUp size={11} className="inline -mt-0.5 text-success-400" /> badge marks the encoder we recommend for this machine.
@@ -152,15 +152,15 @@ export function PresetsModal({
 
         {/* Built-in presets */}
         <section className="flex flex-col gap-2">
-          <h3 className="text-[10px] uppercase tracking-wider text-gray-400 font-semibold px-1">Built-in</h3>
+          <h3 className="text-[10px] uppercase tracking-wider text-secondary font-semibold px-1">Built-in</h3>
           {builtinPresets.map(p => renderRow(p, false))}
         </section>
 
         {/* Custom / imported presets */}
         <section className="flex flex-col gap-2">
-          <h3 className="text-[10px] uppercase tracking-wider text-gray-400 font-semibold px-1">Custom &amp; imported</h3>
+          <h3 className="text-[10px] uppercase tracking-wider text-secondary font-semibold px-1">Custom &amp; imported</h3>
           {importedPresets.length === 0 && editingId !== '__new__' && (
-            <p className="text-xs text-gray-400 italic px-1">No custom presets yet.</p>
+            <p className="text-xs text-secondary italic px-1">No custom presets yet.</p>
           )}
           {importedPresets.map(p => renderRow(p, true))}
 

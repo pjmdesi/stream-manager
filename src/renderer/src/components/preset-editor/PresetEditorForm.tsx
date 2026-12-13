@@ -203,7 +203,7 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
               onChange={e => setName(e.target.value)}
               placeholder="e.g. YouTube 1080p"
               autoFocus
-              className="w-full bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+              className="w-full bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
             />
           </Field>
           <Field label="Output container">
@@ -221,7 +221,7 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
             value={description}
             onChange={e => setDescription(e.target.value)}
             placeholder="What is this preset for?"
-            className="w-full bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+            className="w-full bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
           />
         </Field>
       </Section>
@@ -251,12 +251,12 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
                     options={encodersForCodec(form.video.codec).map(e => ({ value: e, label: ENCODER_LABELS[e] }))}
                   />
                 ) : (
-                  <div className="w-full bg-field/50 border border-line text-gray-400 text-sm rounded-lg px-3 py-2 italic">
+                  <div className="w-full bg-field/50 border border-line text-secondary text-sm rounded-lg px-3 py-2 italic">
                     Detecting available encoders…
                   </div>
                 )}
                 {encodersReady && encoderAutoPicked && encodersForCodec(form.video.codec).length > 1 && (
-                  <p className="text-[11px] text-gray-400 italic">
+                  <p className="text-[11px] text-secondary italic">
                     Auto-picked the best available encoder for {CODEC_LABELS[form.video.codec].split(' ')[0]} on this machine.
                   </p>
                 )}
@@ -269,7 +269,7 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
           <Field label="Quality">
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center gap-3">
-                <span className="text-[10px] text-gray-400 w-12 shrink-0">Lower</span>
+                <span className="text-[10px] text-secondary w-12 shrink-0">Lower</span>
                 <Slider
                   value={form.video.quality}
                   min={0}
@@ -281,15 +281,15 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
                   }}
                   className="flex-1"
                 />
-                <span className="text-[10px] text-gray-400 w-12 shrink-0 text-right">Higher</span>
-                <span className="text-xs text-gray-300 tabular-nums w-10 text-right">{form.video.quality}%</span>
+                <span className="text-[10px] text-secondary w-12 shrink-0 text-right">Higher</span>
+                <span className="text-xs text-label tabular-nums w-10 text-right">{form.video.quality}%</span>
               </div>
               {resolvedQuality && !advancedMode && (
-                <p className="text-[11px] text-gray-400">
-                  <span className="text-gray-400">{resolvedQuality.speedLabel}</span>
-                  <span className="text-gray-400"> · </span>
+                <p className="text-[11px] text-secondary">
+                  <span className="text-secondary">{resolvedQuality.speedLabel}</span>
+                  <span className="text-secondary"> · </span>
                   CRF {resolvedQuality.qualityValue}, preset <span className="font-mono">{resolvedQuality.presetValue}</span>
-                  <span className="text-gray-400"> · </span>
+                  <span className="text-secondary"> · </span>
                   slower presets compress better at the same quality
                 </p>
               )}
@@ -346,8 +346,8 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
               className="accent-accent-500 mt-0.5"
             />
             <span className="flex flex-col gap-0.5">
-              <span className="text-gray-300">Keep all audio tracks</span>
-              <span className="text-[11px] text-gray-400 leading-relaxed">
+              <span className="text-label">Keep all audio tracks</span>
+              <span className="text-[11px] text-secondary leading-relaxed">
                 Preserve every audio track in the input (game / mic / music etc.) instead of just the first.
                 Useful for OBS multi-track recordings.
               </span>
@@ -361,14 +361,14 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
         <button
           type="button"
           onClick={() => setAdvancedExpanded(e => !e)}
-          className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-gray-200 transition-colors self-start"
+          className="flex items-center gap-1.5 text-xs text-secondary hover:text-primary transition-colors self-start"
         >
           {advancedExpanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
           Advanced (raw ffmpeg args)
         </button>
         {advancedExpanded && (
           <div className="flex flex-col gap-2">
-            <p className="text-xs text-gray-400 italic">
+            <p className="text-xs text-secondary italic">
               {advancedMode
                 ? 'Editing the raw args. The form fields above are disabled.'
                 : 'Auto-generated from the form above. Toggle "Edit raw" to override and disable the form.'}
@@ -381,11 +381,11 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
               rows={3}
               className={`w-full font-mono text-xs rounded-lg px-3 py-2 border focus:outline-none focus:ring-2 focus:ring-accent-500/50 ${
                 advancedMode
-                  ? 'bg-field border-line text-gray-200'
-                  : 'bg-field/50 border-line-soft text-gray-400 cursor-default'
+                  ? 'bg-field border-line text-primary'
+                  : 'bg-field/50 border-line-soft text-secondary cursor-default'
               }`}
             />
-            <label className="flex items-center gap-2 text-xs text-gray-400 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-secondary cursor-pointer">
               <input
                 type="checkbox"
                 checked={advancedMode}
@@ -414,7 +414,7 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">{title}</h3>
+      <h3 className="text-[10px] uppercase tracking-wider text-secondary font-semibold">{title}</h3>
       <div className="flex flex-col gap-3">
         {children}
       </div>
@@ -425,9 +425,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Field({ label, optional, children }: { label: string; optional?: boolean; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-xs text-gray-400">
+      <label className="text-xs text-secondary">
         {label}
-        {optional && <span className="text-gray-400"> · optional</span>}
+        {optional && <span className="text-secondary"> · optional</span>}
       </label>
       {children}
     </div>
@@ -451,13 +451,13 @@ function SelectMenu({
         value={value}
         onChange={e => onChange(e.target.value)}
         disabled={disabled}
-        className="w-full appearance-none bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full appearance-none bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {options.map(o => (
           <option key={o.value} value={o.value}>{o.label}</option>
         ))}
       </select>
-      <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+      <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
     </div>
   )
 }

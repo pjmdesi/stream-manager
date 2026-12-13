@@ -22,11 +22,11 @@ interface ImportResult {
 const PRIVACY: Record<string, { label: string; cls: string; Icon: typeof Globe }> = {
   public: { label: 'Public', cls: 'text-success-300 border-success-400/40', Icon: Globe },
   unlisted: { label: 'Unlisted', cls: 'text-caution-300 border-caution-400/40', Icon: LinkIcon },
-  private: { label: 'Private', cls: 'text-gray-400 border-line-strong', Icon: Lock },
+  private: { label: 'Private', cls: 'text-secondary border-line-strong', Icon: Lock },
 }
 
 const SELECT_CLS =
-  'appearance-none bg-field border border-line text-gray-200 text-xs rounded-lg pl-2 pr-6 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50'
+  'appearance-none bg-field border border-line text-primary text-xs rounded-lg pl-2 pr-6 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50'
 
 /**
  * Phase 1 of "Import from YouTube": a read-only picker listing the connected
@@ -170,7 +170,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
           </div>
         ) : (
           <div className="flex items-center gap-3 w-full">
-            <span className="text-[11px] text-gray-400">Imports details + thumbnails only — not video files.</span>
+            <span className="text-[11px] text-secondary">Imports details + thumbnails only — not video files.</span>
             <div className="ml-auto flex items-center gap-2">
               <Button variant="ghost" size="sm" onClick={onClose} disabled={importing}>Cancel</Button>
               <Button
@@ -192,7 +192,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
       {summary ? (
         <div className="flex flex-col items-center justify-center text-center gap-3 min-h-[420px] px-6">
           <CheckCircle size={36} className="text-success-400" />
-          <p className="text-base font-semibold text-gray-100">
+          <p className="text-base font-semibold text-strong">
             Imported {okCount} stream item{okCount === 1 ? '' : 's'}
             {failCount > 0 && <span className="text-caution-300 font-normal"> · {failCount} failed</span>}
             {alongsideCount > 0 && <span className="text-caution-300 font-normal"> · {alongsideCount} on a day that already had a stream</span>}
@@ -202,7 +202,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
               <div key={i} className="flex flex-col gap-1 px-3 py-1.5">
                 <div className="flex items-center gap-2 min-w-0">
                   {r.ok ? <Check size={12} className="text-success-400 shrink-0" /> : <X size={12} className="text-danger-400 shrink-0" />}
-                  <span className="text-xs text-gray-300 truncate">{r.title}</span>
+                  <span className="text-xs text-label truncate">{r.title}</span>
                 </div>
                 {r.alongside && (
                   // The New stream notice's wording, after the fact.
@@ -215,25 +215,25 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
             ))}
           </div>
           {okCount > 0 && (
-            <p className="text-[11px] text-gray-400 max-w-md">
+            <p className="text-[11px] text-secondary max-w-md">
               A folder was created for each imported stream. To add your recording files,
               open a stream item and drag them onto its Files grid (or click the add-files
               tile) — they'll be moved into the stream's folder.
             </p>
           )}
-          <p className="text-[11px] text-gray-400">Open this again to import more.</p>
+          <p className="text-[11px] text-secondary">Open this again to import more.</p>
         </div>
       ) : (
       <div className="flex flex-col gap-3 min-h-[420px]">
         {/* Controls */}
         <div className="flex items-center gap-2 flex-wrap">
           <div className="relative flex-1 min-w-[180px]">
-            <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+            <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search titles…"
-              className="w-full bg-field border border-line text-gray-200 text-xs rounded-lg pl-8 pr-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+              className="w-full bg-field border border-line text-primary text-xs rounded-lg pl-8 pr-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
             />
           </div>
           <select value={sortDir} onChange={e => setSortDir(e.target.value as any)} className={SELECT_CLS}>
@@ -252,7 +252,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
             <option value="private">Private</option>
           </select>
           {importedCount > 0 && (
-            <label className="flex items-center gap-1.5 text-[11px] text-gray-400 cursor-pointer">
+            <label className="flex items-center gap-1.5 text-[11px] text-secondary cursor-pointer">
               <input type="checkbox" checked={hideImported} onChange={e => setHideImported(e.target.checked)} className="accent-accent-600" />
               Hide imported
             </label>
@@ -260,12 +260,12 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
         </div>
 
         {/* Selection bar */}
-        <div className="flex items-center gap-2 text-[11px] text-gray-400">
+        <div className="flex items-center gap-2 text-[11px] text-secondary">
           <span>{selected.size} selected</span>
-          <span className="text-gray-600">·</span>
+          <span className="text-faint">·</span>
           <button
             onClick={() => setSelected(allSelected ? new Set() : new Set(selectableIds))}
-            className="text-gray-300 hover:text-strong transition-colors"
+            className="text-label hover:text-strong transition-colors"
           >
             {allSelected ? 'Clear' : 'Select all'}
           </button>
@@ -275,7 +275,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
         {/* List */}
         <div className="flex-1 min-h-[300px] max-h-[46vh] overflow-y-auto rounded-lg border border-line-soft divide-y divide-line-soft">
           {videos === null && !loadError && (
-            <div className="h-[300px] flex items-center justify-center text-gray-400 text-sm gap-2">
+            <div className="h-[300px] flex items-center justify-center text-secondary text-sm gap-2">
               <Loader2 size={16} className="animate-spin" /> Loading your videos…
             </div>
           )}
@@ -285,7 +285,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
             </div>
           )}
           {videos !== null && !loadError && visible.length === 0 && (
-            <div className="h-[300px] flex items-center justify-center text-gray-400 text-sm">No videos match the filters.</div>
+            <div className="h-[300px] flex items-center justify-center text-secondary text-sm">No videos match the filters.</div>
           )}
           {videos !== null && visible.map(v => {
             const imported = linkedIds.has(v.videoId)
@@ -301,7 +301,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
                 }`}
               >
                 <div className={`w-4 h-4 shrink-0 rounded border-2 flex items-center justify-center transition-colors ${
-                  imported ? 'border-line' : isSelected ? 'bg-accent-700 border-accent-700' : 'border-gray-500'
+                  imported ? 'border-line' : isSelected ? 'bg-accent-700 border-accent-700' : 'border-text-500'
                 }`}>
                   {isSelected && !imported && <Check size={10} className="text-white" strokeWidth={3} />}
                 </div>
@@ -311,17 +311,17 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <TruncatedText text={v.title || '(untitled)'} className="text-xs text-gray-200 truncate" />
-                  <div className="flex items-center gap-1.5 mt-1 text-[10px] text-gray-400 flex-wrap">
+                  <TruncatedText text={v.title || '(untitled)'} className="text-xs text-primary truncate" />
+                  <div className="flex items-center gap-1.5 mt-1 text-[10px] text-secondary flex-wrap">
                     {v.isLivestream
                       ? <span className="inline-flex items-center gap-1 text-danger-400"><Radio size={10} /> Live</span>
                       : <span className="inline-flex items-center gap-1"><Film size={10} /> Video</span>}
-                    <span className="text-gray-600">·</span>
+                    <span className="text-faint">·</span>
                     <span className="tabular-nums">{v.date || '—'}</span>
-                    {v.durationSeconds ? <><span className="text-gray-600">·</span><span className="tabular-nums">{formatTimecode(v.durationSeconds)}</span></> : null}
+                    {v.durationSeconds ? <><span className="text-faint">·</span><span className="tabular-nums">{formatTimecode(v.durationSeconds)}</span></> : null}
                     {p
                       ? <span className={`px-1.5 rounded border inline-flex items-center gap-1 ${p.cls}`}><p.Icon size={9} /> {p.label}</span>
-                      : <span className="px-1.5 rounded border border-line-strong text-gray-400">{v.privacyStatus}</span>}
+                      : <span className="px-1.5 rounded border border-line-strong text-secondary">{v.privacyStatus}</span>}
                     {imported && <span className="px-1.5 rounded border border-info-400/40 text-info-300">Imported</span>}
                     {v.isUpcoming
                       ? <span className="px-1.5 rounded border border-upcoming-400/40 text-upcoming-300">Upcoming</span>
@@ -332,7 +332,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
                 <button
                   type="button"
                   onClick={e => { e.stopPropagation(); window.api.openUrl(`https://studio.youtube.com/video/${v.videoId}/edit`) }}
-                  className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
+                  className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
                 >
                   <ExternalLink size={13} />
                 </button>

@@ -85,11 +85,11 @@ class PageErrorBoundary extends Component<{ children: React.ReactNode }, { error
       return (
         <div className="flex flex-col items-center justify-center h-full gap-4 text-center px-8">
           <AlertTriangle size={32} className="text-danger-400" />
-          <p className="text-sm text-gray-300 font-medium">Something went wrong on this page.</p>
-          <p className="text-xs text-gray-400 font-mono break-all max-w-lg">{this.state.error.message}</p>
+          <p className="text-sm text-label font-medium">Something went wrong on this page.</p>
+          <p className="text-xs text-secondary font-mono break-all max-w-lg">{this.state.error.message}</p>
           <button
             onClick={() => this.setState({ error: null })}
-            className="px-3 py-1.5 rounded text-xs bg-fill hover-layer text-gray-300 transition-colors"
+            className="px-3 py-1.5 rounded text-xs bg-fill hover-layer text-label transition-colors"
           >
             Try again
           </button>
@@ -386,13 +386,13 @@ function ConverterNavExtra({ collapsed }: { collapsed: boolean }) {
       <div className="mt-1 text-[10px] tabular-nums flex items-center justify-between gap-2">
         <span className="min-w-0 overflow-hidden">
           <span className={`font-medium ${statusColor}`}>{label}</span>
-          <span className="text-gray-400">
+          <span className="text-secondary">
             {allDownloading
               ? ` · ${active.length} downloading`
               : ` · ${totalProgress.toFixed(1)}% · ${done.length}/${relevant.length} done`}
           </span>
         </span>
-        {etaText && <Tooltip content={etaTitle}><span className="text-gray-400 shrink-0">{etaText}</span></Tooltip>}
+        {etaText && <Tooltip content={etaTitle}><span className="text-secondary shrink-0">{etaText}</span></Tooltip>}
       </div>
     </div>
   )
@@ -420,7 +420,7 @@ function AutoRulesSubline() {
   // subtitle that still popped).
   return (
     <NavSublineReveal show={running} durationMs={anim.duration(200)}>
-      <span className="flex items-center gap-1.5 leading-tight text-[10px] font-normal text-gray-400">
+      <span className="flex items-center gap-1.5 leading-tight text-[10px] font-normal text-secondary">
         <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-success-400 animate-pulse" />
         <span className="truncate">Running • {enabledCount}/{rules.length}</span>
       </span>
@@ -445,7 +445,7 @@ function IntegrationsSubline({ status }: { status: Record<'youtube' | 'twitch' |
       {shown.map(s => (
         <span key={s.key} className="flex items-center gap-1">
           <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${status[s.key].healthy ? 'bg-success-400' : 'bg-caution-400'}`} />
-          <span className="text-gray-400 inline-flex">{s.icon}</span>
+          <span className="text-secondary inline-flex">{s.icon}</span>
         </span>
       ))}
     </span>
@@ -502,7 +502,7 @@ function AutoRulesNavAction({ collapsed, active, onNavigate }: { collapsed: bool
         {running && (
           <div className="flex items-center justify-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-success-400 animate-pulse" />
-            <span className="text-[10px] text-gray-400 tabular-nums">{enabledCount}/{rules.length}</span>
+            <span className="text-[10px] text-secondary tabular-nums">{enabledCount}/{rules.length}</span>
           </div>
         )}
       </div>
@@ -544,7 +544,7 @@ function NavSubtextReveal({ text, durationMs }: { text: string | null | undefine
       style={{ gridTemplateRows: shown ? '1fr' : '0fr', transitionDuration: `${durationMs}ms` }}
     >
       <span
-        className={`block truncate leading-tight text-[10px] font-normal text-gray-400 min-h-0 overflow-hidden transition-[opacity,transform] ease-out ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'}`}
+        className={`block truncate leading-tight text-[10px] font-normal text-secondary min-h-0 overflow-hidden transition-[opacity,transform] ease-out ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'}`}
         style={{ transitionDuration: `${durationMs}ms` }}
       >
         {held}
@@ -650,11 +650,11 @@ function LauncherNavAction({ collapsed, active, onNavigate }: { collapsed: boole
   const appCount = group.apps.length
   const tooltipContent = (
     <div className="flex flex-col gap-0.5">
-      <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
+      <p className="text-[10px] font-semibold text-secondary uppercase tracking-wider mb-1">
         {feedback ? feedback.text : `Launch ${group.name}`}
       </p>
       {group.apps.map(a => (
-        <p key={a.id} className="text-xs text-gray-200">{a.name}</p>
+        <p key={a.id} className="text-xs text-primary">{a.name}</p>
       ))}
     </div>
   )
@@ -1217,7 +1217,7 @@ function AppInner() {
   }, [_setNavigate])
 
   return (
-    <div className="flex flex-col h-screen bg-page text-gray-200 overflow-hidden">
+    <div className="flex flex-col h-screen bg-page text-primary overflow-hidden">
       {/* Custom title bar. Asymmetric horizontal padding so the right
           edge of the close button sits ~6px from the window's right
           edge, matching the ~5–7px the buttons sit from the window's
@@ -1240,26 +1240,26 @@ function AppInner() {
           <Tooltip content="Minimize to tray" side="bottom">
             <button
               onClick={() => window.api.windowMinimizeToTray()}
-              className="p-1.5 rounded hover:bg-hover text-gray-400 hover:text-gray-300 transition-colors"
+              className="p-1.5 rounded hover:bg-hover text-secondary hover:text-label transition-colors"
             >
               <ArrowDownToDot size={14} />
             </button>
           </Tooltip>
           <button
             onClick={() => window.api.windowMinimize()}
-            className="p-1.5 rounded hover:bg-hover text-gray-400 hover:text-gray-300 transition-colors"
+            className="p-1.5 rounded hover:bg-hover text-secondary hover:text-label transition-colors"
           >
             <Minus size={14} />
           </button>
           <button
             onClick={() => window.api.windowMaximize()}
-            className="p-1.5 rounded hover:bg-hover text-gray-400 hover:text-gray-300 transition-colors"
+            className="p-1.5 rounded hover:bg-hover text-secondary hover:text-label transition-colors"
           >
             {isMaximized ? <Minimize2 size={14} /> : <Square size={14} />}
           </button>
           <button
             onClick={() => window.api.windowClose()}
-            className="p-1.5 rounded hover:bg-danger-600 text-gray-400 hover:text-white transition-colors"
+            className="p-1.5 rounded hover:bg-danger-600 text-secondary hover:text-white transition-colors"
           >
             {/* Lucide's X has more whitespace around its strokes than Square's
                 box outline, so it visually reads ~1–2px smaller at the same
@@ -1346,8 +1346,8 @@ function AppInner() {
                       ${isSelected
                         ? `bg-accent-600/20 text-accent-300 border-accent-600/30${railCollapsed && RowAction ? ' border-b-transparent' : ''}`
                         : hasActivity
-                          ? 'text-gray-100 group-hover/nav:text-strong group-hover/nav:bg-hover border-transparent'
-                          : 'text-gray-400 group-hover/nav:text-gray-200 group-hover/nav:bg-hover border-transparent'
+                          ? 'text-strong group-hover/nav:text-strong group-hover/nav:bg-hover border-transparent'
+                          : 'text-secondary group-hover/nav:text-primary group-hover/nav:bg-hover border-transparent'
                       }
                     `}
                   >
@@ -1475,7 +1475,7 @@ function AppInner() {
                         className={`w-3.5 h-10 flex items-center justify-center transition-colors opacity-0 group-hover/nav:opacity-100 ${
                           isStartupPage
                             ? 'text-defaults-400'
-                            : 'text-gray-400 hover:text-gray-200'
+                            : 'text-secondary hover:text-primary'
                         }`}
                         aria-label={isStartupPage ? 'Startup page' : 'Set as startup page'}
                       >
@@ -1551,16 +1551,16 @@ function AppInner() {
             <Tooltip content="Open help" side="top" shortcut="?">
               <button
                 onClick={() => { setHelpOpen(true); if (!config.hasOpenedHelp) updateConfig({ hasOpenedHelp: true }) }}
-                className={`text-[10px] transition-colors whitespace-nowrap rounded px-1 -mx-1 ${!loading && !config.hasOpenedHelp ? 'help-attention' : 'text-gray-400 hover:text-gray-300'}`}
+                className={`text-[10px] transition-colors whitespace-nowrap rounded px-1 -mx-1 ${!loading && !config.hasOpenedHelp ? 'help-attention' : 'text-secondary hover:text-label'}`}
               >
                 {sidebarCollapsed ? 'Help' : 'How to use'}
               </button>
             </Tooltip>
-            {!sidebarCollapsed && <span className="text-[10px] text-gray-400">·</span>}
+            {!sidebarCollapsed && <span className="text-[10px] text-secondary">·</span>}
             <Tooltip content={updateInfo ? `Update available: v${updateInfo.latest.replace(/^v/, '')} — click for details` : `Stream Manager v${appVersion}`} side="top">
               <button
                 onClick={() => setAboutOpen(true)}
-                className={`text-[10px] transition-colors flex items-center gap-1 ${sidebarCollapsed ? 'flex-col gap-0.5' : ''} ${updateInfo ? 'text-caution-400 hover:text-caution-300' : 'text-gray-400 hover:text-gray-300'}`}
+                className={`text-[10px] transition-colors flex items-center gap-1 ${sidebarCollapsed ? 'flex-col gap-0.5' : ''} ${updateInfo ? 'text-caution-400 hover:text-caution-300' : 'text-secondary hover:text-label'}`}
               >
                 {updateInfo && <span className="w-1.5 h-1.5 rounded-full bg-caution-400 animate-pulse" aria-label="update available" />}
                 v{appVersion}
@@ -1680,10 +1680,10 @@ function AppInner() {
             </>
           }
         >
-          <p className="text-sm text-gray-300 leading-relaxed">
+          <p className="text-sm text-label leading-relaxed">
             The post-stream update pushed the title and tags for{' '}
-            <span className="text-gray-100">{autoPushError.title}</span> to Twitch, but no Twitch category
-            matches <span className="text-gray-100">"{autoPushError.game}"</span> — the channel's category was
+            <span className="text-strong">{autoPushError.title}</span> to Twitch, but no Twitch category
+            matches <span className="text-strong">"{autoPushError.game}"</span> — the channel's category was
             left unchanged. Open the stream and pick a category in its Twitch section (it searches real
             Twitch categories).
           </p>
@@ -1705,9 +1705,9 @@ function AppInner() {
           }
         >
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-gray-300 leading-relaxed">
+            <p className="text-sm text-label leading-relaxed">
               Launched {trayLaunchError.launched} of {trayLaunchError.launched + trayLaunchError.failed.length} from{' '}
-              <span className="text-gray-100">"{trayLaunchError.groupName}"</span> — the rest failed:
+              <span className="text-strong">"{trayLaunchError.groupName}"</span> — the rest failed:
             </p>
             <ul className="flex flex-col gap-1.5">
               {trayLaunchError.failed.map((f, i) => (
@@ -1743,23 +1743,23 @@ function AppInner() {
             <AlertTriangle size={20} className="text-caution-400 shrink-0 mt-0.5" />
             <div className="flex flex-col gap-1.5 text-sm">
               {quitConfirm.running > 0 && (
-                <p className="text-gray-200">
+                <p className="text-primary">
                   {quitConfirm.running} conversion{quitConfirm.running === 1 ? ' is' : 's are'} still running
                   {quitConfirm.queued > 0 ? ` (and ${quitConfirm.queued} queued)` : ''}.
                 </p>
               )}
               {quitConfirm.fileOps > 0 && (
-                <p className="text-gray-200">
+                <p className="text-primary">
                   {quitConfirm.fileOps} auto-rule file operation{quitConfirm.fileOps === 1 ? ' is' : 's are'} still
                   moving or copying files.
                 </p>
               )}
               {quitConfirm.settingsDirty && (
-                <p className="text-gray-200">
+                <p className="text-primary">
                   The Settings page has unsaved changes.
                 </p>
               )}
-              <p className="text-gray-400">
+              <p className="text-secondary">
                 {(quitConfirm.running > 0 || quitConfirm.fileOps > 0) &&
                   'Quitting now stops all conversions and their encoding progress will be lost. Regular conversions will be waiting in the Converter next launch. You can start them manually. Archive batches and clip exports are not restored. A partially-converted file is cleaned up and its original stays in place.'}
                 {quitConfirm.settingsDirty && 'Unsaved Settings changes will be discarded.'}
@@ -1785,7 +1785,7 @@ function AppInner() {
           </Button>
         }
       >
-        <p className="text-sm text-gray-300 leading-relaxed">
+        <p className="text-sm text-label leading-relaxed">
           You launched Stream Manager again, but this instance was already open — it may have
           been sitting in the system tray. If you meant to start a newer version (for example
           after switching branches or pulling changes), close this one first, then launch again.
@@ -1808,7 +1808,7 @@ function AppInner() {
           {/* The transition class rides ONLY the fading state: appearing
               (and snapping back on a re-zoom mid-fade) must be instant,
               only the exit fades. */}
-          <div className={`px-6 py-3 rounded-xl bg-black/70 shadow-lg shadow-black/50 text-3xl leading-none text-gray-100 tabular-nums ${zoomOsdFading ? 'transition-opacity duration-500 opacity-0' : 'opacity-100'}`}>
+          <div className={`px-6 py-3 rounded-xl bg-black/70 shadow-lg shadow-black/50 text-3xl leading-none text-strong tabular-nums ${zoomOsdFading ? 'transition-opacity duration-500 opacity-0' : 'opacity-100'}`}>
             <ZoomOdometer from={zoomOsd.from} to={zoomOsd.to} blankZero={zoomOsd.blankZero} animate={!config.disableAnimations} />
           </div>
         </div>
@@ -1818,10 +1818,10 @@ function AppInner() {
         <div className="flex flex-col items-center gap-4 py-2 text-center">
           <img src={logoUrl} alt="" className="w-12 h-12 opacity-90" />
           <div className="flex flex-col gap-1">
-            <p className="text-sm text-gray-300 leading-relaxed">
+            <p className="text-sm text-label leading-relaxed">
               A desktop app for streamers to manage their workflow and files from stream to VOD.
             </p>
-            <p className="text-xs text-gray-400 mt-1">Version {appVersion}{branchBadge ? ` — ${branchBadge} branch` : ''}{isDevServer ? ' — dev server' : ''}</p>
+            <p className="text-xs text-secondary mt-1">Version {appVersion}{branchBadge ? ` — ${branchBadge} branch` : ''}{isDevServer ? ' — dev server' : ''}</p>
           </div>
           {updateInfo && (
             <div className="w-full flex flex-col gap-2 p-3 rounded-lg bg-caution-400/10 border border-caution-400/30">
@@ -1844,14 +1844,14 @@ function AppInner() {
           {/* Third-party libraries (APP-17): what ships in the product,
               each chip opening the project's own page. */}
           <div className="w-full flex flex-col gap-2">
-            <p className="text-[10px] uppercase tracking-wide text-gray-400">Built with open source</p>
+            <p className="text-[10px] uppercase tracking-wide text-secondary">Built with open source</p>
             <div className="flex flex-wrap justify-center gap-1.5">
               {THIRD_PARTY_LIBS.map(lib => (
                 <Tooltip key={lib.name} content={lib.role} side="top">
                   <button
                     type="button"
                     onClick={() => window.api.openUrl(lib.url)}
-                    className="px-2 py-0.5 rounded bg-field border border-line text-[11px] text-gray-300 hover:text-accent-200 hover:border-line-strong hover-layer transition-colors"
+                    className="px-2 py-0.5 rounded bg-field border border-line text-[11px] text-label hover:text-accent-200 hover:border-line-strong hover-layer transition-colors"
                   >
                     {lib.name}
                   </button>

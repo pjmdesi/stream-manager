@@ -5,9 +5,9 @@ import { useStore } from '../hooks/useStore'
 import { useIsDevBuild } from '../hooks/useIsDevBuild'
 import { THEMES, resolveThemeId } from '../themes'
 import {
-  EDITOR_TOKENS, TOKEN_USES, RAMP_USES, OVERLAY_USES, overlayValue, setOverlay, resetOverlay, type ThemeToken, type Draft, tokenTitle, tokenValue, rampShades, setToken, resetToken, resetDraft, useDraft, draftSize,
+  EDITOR_TOKENS, TOKEN_USES, RAMP_USES, OVERLAY_USES, OVERLAY_KEYS, type OverlayPartName, overlayValue, setOverlay, resetOverlay, type ThemeToken, type Draft, tokenTitle, tokenValue, rampShades, setToken, resetToken, resetDraft, useDraft, draftSize,
   exportThemeFile, setThemeEditorOpen, useThemeEditorOpen, shadeHex, PICK_RAMPS, namesDrawnFrom,
-  SURFACE_NAMES, SURFACE_KEYS, SEE_THROUGH, surfaceValue, setSurface, resetSurface,
+  SURFACE_NAMES, TEXT_NAMES, SURFACE_KEYS, SEE_THROUGH, surfaceValue, setSurface, resetSurface,
   BUTTON_USES, BUTTON_KEYS, buttonValue, setButton, resetButton, buttonKindsUsing,
 } from '../themes/editor'
 import { Button } from './ui/Button'
@@ -29,8 +29,6 @@ import { TAG_COLORS } from '../constants/tagColors'
 const POS_KEY = 'sm.themeEditor.pos'
 const PANEL_W = 340
 
-// The default text color first, then the stronger one.
-const TEXT = EDITOR_TOKENS.filter(t => t.group === 'text').sort((a, b) => Number(b.varName === '--c-base-text') - Number(a.varName === '--c-base-text'))
 // Ramps in the theme file's order, one group per family.
 const FAMILIES: { name: string; tokens: ThemeToken[] }[] = []
 for (const t of EDITOR_TOKENS) {
@@ -40,7 +38,7 @@ for (const t of EDITOR_TOKENS) {
   else FAMILIES.push({ name: t.group, tokens: [t] })
 }
 // The families the first part of the Color ramps section lists, in its order.
-const BASE_FAMILIES = ['surface', 'accent', 'gray']
+const BASE_FAMILIES = ['surface', 'accent', 'text']
 // The tag palette: one color per tag color, in a section of its own.
 const TAGS = EDITOR_TOKENS.filter(t => t.group === 'tags')
 const OPEN_KEY = 'sm.themeEditor.open'
@@ -163,8 +161,7 @@ function highlightButtons(kind: ButtonKind | null): void {
 }
 
 /** The color names each control of the overlay stands behind. */
-type OverlayRowId = 'line' | 'hover'
-const OVERLAY_CLASSES: Record<OverlayRowId, string[]> = {
+const OVERLAY_CLASSES: Record<OverlayPartName, string[]> = {
   line: ['line-soft', 'line', 'line-strong'],
   hover: ['hover'],
 }
@@ -198,7 +195,7 @@ function pointerTint(el: Element, cls: string): string | null {
  *  would show, and index.css paints it as if the pointer were on it.
  *  `outline` false gives the tint alone, which is what the Hover slider
  *  shows while it is being set. */
-function highlightOverlay(key: OverlayRowId | null, outline = true): void {
+function highlightOverlay(key: OverlayPartName | null, outline = true): void {
   clearMarks()
   if (!key) return
   const names = OVERLAY_CLASSES[key]
@@ -214,57 +211,6 @@ function highlightOverlay(key: OverlayRowId | null, outline = true): void {
   setMarks(found, outline)
 }
 
-/** The hover: an offset from -1 to 1, set with a slider. */
-function HoverRow({ themeId, draft }: { themeId: string; draft: Draft }) {
-  const id = 'hover'
-  const v = overlayValue(themeId, draft)
-  const title = tokenTitle(id)
-  const set = (n: number): void => setOverlay(themeId, id, Math.round(n * 100) / 100)
-  // The name outlines what the control reaches. The control itself leaves
-  // the app as it is, so a change can be watched on the real thing. Hover
-  // is the exception: its tint only shows under the pointer, and the
-  // pointer is on the slider, so the slider shows the tint in place (with
-  // no outline) while the pointer is on it or it is being dragged.
-  const over = useRef({ name: false, slider: false, drag: false })
-  const mark = (change: Partial<{ name: boolean; slider: boolean; drag: boolean }>): void => {
-    Object.assign(over.current, change)
-    const o = over.current
-    if (o.name) highlightOverlay(id)
-    else if (o.slider || o.drag) highlightOverlay('hover', false)
-    else highlightOverlay(null)
-  }
-  const tintWhileSet = {
-    onMouseEnter: () => mark({ slider: true }),
-    onMouseLeave: () => mark({ slider: false }),
-    onMouseDown: () => { mark({ drag: true }); window.addEventListener('mouseup', () => mark({ drag: false }), { once: true }) },
-  }
-  return (
-    <div className="flex items-center gap-2 h-7">
-      <Tooltip content={OVERLAY_USES[id]} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">
-        <span className="w-[84px] shrink-0 truncate text-xs text-gray-200" onMouseEnter={() => mark({ name: true })} onMouseLeave={() => mark({ name: false })}>
-          {title}
-          {v.changed[id] && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
-        </span>
-      </Tooltip>
-      <div className="flex-1 min-w-0 flex items-center gap-2" {...tintWhileSet}>
-        <Slider className="flex-1" value={v[id]} min={-1} max={1} step={0.01} onChange={set} onDrag={set} />
-        <span className="w-10 shrink-0 text-right text-xs font-mono tabular-nums text-gray-300">{v[id].toFixed(2)}</span>
-      </div>
-      <Tooltip content={RESET_TIP} side="left">
-        <button
-          type="button"
-          disabled={!v.changed[id]}
-          onClick={() => resetOverlay(themeId, id)}
-          aria-label={`Reset ${title}`}
-          className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-gray-400 disabled:hover:bg-transparent"
-        >
-          <RotateCcw size={11} />
-        </button>
-      </Tooltip>
-    </div>
-  )
-}
-
 /** The tooltip of every reset button. */
 const RESET_TIP = 'Reset back to the theme default'
 
@@ -277,7 +223,7 @@ function TokenRow({ themeId, token, label, draft }: { themeId: string; token: Th
   // The name outlines what uses the color. The field leaves the app as it
   // is, so a change can be watched on the real thing.
   const name = (
-    <span className="w-[84px] shrink-0 truncate text-xs text-gray-200" onMouseEnter={() => highlightUses(token, themeId)} onMouseLeave={() => highlightUses(null)}>
+    <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => highlightUses(token, themeId)} onMouseLeave={() => highlightUses(null)}>
       {tokenTitle(label)}
       {v.changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
     </span>
@@ -306,7 +252,7 @@ function TokenRow({ themeId, token, label, draft }: { themeId: string; token: Th
           disabled={!v.changed}
           onClick={() => resetToken(themeId, token)}
           aria-label={`Reset ${tokenTitle(label)}`}
-          className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-gray-400 disabled:hover:bg-transparent"
+          className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
         >
           <RotateCcw size={11} />
         </button>
@@ -330,7 +276,7 @@ function PanelSelect({ value, onChange, options, label, className = '' }: {
       value={value}
       onChange={e => onChange(e.target.value)}
       aria-label={label}
-      className={`select-themed bg-field border border-line text-gray-200 text-xs rounded-lg pl-2 pr-7 py-1 focus:outline-none focus:ring-1 focus:ring-accent-500/50 ${className}`}
+      className={`select-themed bg-field border border-line text-primary text-xs rounded-lg pl-2 pr-7 py-1 focus:outline-none focus:ring-1 focus:ring-accent-500/50 ${className}`}
     >
       {options.map(o => <option key={o.value} value={o.value} className="bg-field">{o.label}</option>)}
     </select>
@@ -348,7 +294,7 @@ const RAMP_OPTIONS = PICK_RAMPS.map(family => ({ value: family, label: tokenTitl
  *  The name is one column and the controls the next: the dropdowns, under
  *  them the shades spread to the same left and right edge, then the
  *  slider. The reset sits beside the dropdowns. */
-function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ramp, shade, onRamp, onShade, onReset, amount }: {
+function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ramp, shade, onRamp, onShade, onReset, amount, controls }: {
   themeId: string
   draft: Draft
   /** The name on the row, and what is being set, for the labels a screen
@@ -368,9 +314,12 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
   onShade: (shade: string) => void
   onReset: () => void
   amount?: { label: string; value: number; onChange: (value: number) => void; tooltip: string; off?: boolean }
+  /** Pointer handlers for the column of controls (the Hover row shows its
+   *  tint in place while the pointer is on them). */
+  controls?: Pick<React.HTMLAttributes<HTMLDivElement>, 'onMouseEnter' | 'onMouseLeave' | 'onMouseDown'>
 }) {
   const name = (
-    <span className="w-[84px] shrink-0 truncate text-xs text-gray-200" onMouseEnter={() => onName(true)} onMouseLeave={() => onName(false)}>
+    <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => onName(true)} onMouseLeave={() => onName(false)}>
       {title}
       {changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
     </span>
@@ -383,7 +332,7 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
           ? <Tooltip content={uses} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{name}</Tooltip>
           : name}
       </div>
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col" {...controls}>
         <div className="flex items-center gap-2 h-7">
           {lead}
           <PanelSelect value={ramp} onChange={onRamp} options={RAMP_OPTIONS} label={`${what}, color ramp`} className="flex-1 min-w-0" />
@@ -412,10 +361,10 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
         {amount && (
           <div className={`flex items-center gap-2 h-7 ${amount.off ? 'opacity-40 pointer-events-none' : ''}`} aria-disabled={!!amount.off}>
             <Tooltip content={amount.tooltip} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">
-              <span className="w-[52px] shrink-0 text-[11px] text-gray-400">{amount.label}</span>
+              <span className="w-[52px] shrink-0 text-[11px] text-secondary">{amount.label}</span>
             </Tooltip>
             <Slider className="flex-1" value={amount.value} min={0} max={1} step={0.01} onChange={setAmount} onDrag={setAmount} />
-            <span className="w-8 shrink-0 text-right text-xs font-mono tabular-nums text-gray-300">{amount.value.toFixed(2)}</span>
+            <span className="w-8 shrink-0 text-right text-xs font-mono tabular-nums text-label">{amount.value.toFixed(2)}</span>
           </div>
         )}
       </div>
@@ -426,7 +375,7 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
             disabled={!changed}
             onClick={onReset}
             aria-label={`Reset ${what}`}
-            className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-gray-400 disabled:hover:bg-transparent"
+            className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
           >
             <RotateCcw size={11} />
           </button>
@@ -436,9 +385,10 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
   )
 }
 
-/** One surface: the ramp its color comes from and the shade of it, and an
- *  opacity for the surfaces that are see-through. */
-function SurfaceRows({ themeId, name, draft }: { themeId: string; name: string; draft: Draft }) {
+/** One named color, a surface or a strength of text: the ramp its color
+ *  comes from and the shade of it, and an opacity for the surfaces that
+ *  are see-through. */
+function NamedRows({ themeId, name, draft }: { themeId: string; name: string; draft: Draft }) {
   const v = surfaceValue(themeId, name, draft)
   const title = tokenTitle(name)
   return (
@@ -460,25 +410,43 @@ function SurfaceRows({ themeId, name, draft }: { themeId: string; name: string; 
   )
 }
 
-/** The lines: the ramp shade that draws every border and divider, and how
- *  strong they are. */
-function LineRows({ themeId, draft }: { themeId: string; draft: Draft }) {
-  const v = overlayValue(themeId, draft)
+/** One part of the overlay, the lines or the hover tint, set like a
+ *  surface: the ramp and the shade it is drawn in, and its intensity. The
+ *  name outlines what the part reaches. The hover tint only shows under
+ *  the pointer, and the pointer is here: so while it is on the Hover row's
+ *  controls, or one of them is being dragged, the tint is shown in place
+ *  (with no outline) and a change can be watched on the real thing. */
+function OverlayRows({ themeId, part, draft }: { themeId: string; part: OverlayPartName; draft: Draft }) {
+  const v = overlayValue(themeId, part, draft)
+  const title = tokenTitle(part)
+  const over = useRef({ name: false, controls: false, drag: false })
+  const mark = (change: Partial<{ name: boolean; controls: boolean; drag: boolean }>): void => {
+    Object.assign(over.current, change)
+    const o = over.current
+    if (o.name) highlightOverlay(part)
+    else if (part === 'hover' && (o.controls || o.drag)) highlightOverlay('hover', false)
+    else highlightOverlay(null)
+  }
   return (
     <PickRows
       themeId={themeId}
       draft={draft}
-      title="Line"
-      what="Line"
-      uses={OVERLAY_USES.line}
-      changed={v.changed.ramp || v.changed.shade || v.changed.line}
-      onName={over => highlightOverlay(over ? 'line' : null)}
+      title={title}
+      what={title}
+      uses={OVERLAY_USES[part].name}
+      changed={OVERLAY_KEYS.some(key => v.changed[key])}
+      onName={name => mark({ name })}
       ramp={v.ramp}
       shade={v.shade}
-      onRamp={ramp => setOverlay(themeId, 'ramp', ramp)}
-      onShade={shade => setOverlay(themeId, 'shade', shade)}
-      onReset={() => resetOverlay(themeId, 'ramp', 'shade', 'line')}
-      amount={{ label: 'Intensity', value: v.line, onChange: line => setOverlay(themeId, 'line', line), tooltip: OVERLAY_USES.intensity }}
+      onRamp={ramp => setOverlay(themeId, part, 'ramp', ramp)}
+      onShade={shade => setOverlay(themeId, part, 'shade', shade)}
+      onReset={() => resetOverlay(themeId, part)}
+      amount={{ label: 'Intensity', value: v.intensity, onChange: intensity => setOverlay(themeId, part, 'intensity', intensity), tooltip: OVERLAY_USES[part].intensity }}
+      controls={part === 'hover' ? {
+        onMouseEnter: () => mark({ controls: true }),
+        onMouseLeave: () => mark({ controls: false }),
+        onMouseDown: () => { mark({ drag: true }); window.addEventListener('mouseup', () => mark({ drag: false }), { once: true }) },
+      } : undefined}
     />
   )
 }
@@ -527,8 +495,8 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
     : values.map((v, i) => ({ shade: tokens.length > 1 ? tokens[i].label : '', hex: v.hex }))
   const toggle = (
     <button type="button" aria-expanded={open} className="flex items-center gap-2 text-left">
-      <ChevronRight size={11} className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
-      <span className="w-[70px] shrink-0 truncate text-[11px] text-gray-300">
+      <ChevronRight size={11} className={`shrink-0 text-secondary transition-transform ${open ? 'rotate-90' : ''}`} />
+      <span className="w-[70px] shrink-0 truncate text-[11px] text-label">
         {tokenTitle(name)}
         {changed > 0 && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
       </span>
@@ -610,7 +578,7 @@ function Section({ id, title, defaultOpen, divided, tooltip, aside, children }: 
     try { localStorage.setItem(OPEN_KEY, JSON.stringify({ ...loadOpen(), [id]: next })) } catch { /* the choice then lasts for this session only */ }
   }
   const heading = (
-    <button type="button" aria-expanded={open} className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400 group-hover/section:text-gray-200 transition-colors">
+    <button type="button" aria-expanded={open} className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-secondary group-hover/section:text-primary transition-colors">
       <ChevronRight size={11} className={`shrink-0 transition-transform ${open ? 'rotate-90' : ''}`} />
       {title}
     </button>
@@ -701,7 +669,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
     <div
       data-theme-editor
       style={{ position: 'fixed', left: pos.x, top: pos.y, width: PANEL_W, zIndex: 9000 }}
-      className="max-h-[80vh] flex flex-col bg-panel border border-line-strong rounded-xl shadow-2xl shadow-black/50 text-gray-200"
+      className="max-h-[80vh] flex flex-col bg-panel border border-line-strong rounded-xl shadow-2xl shadow-black/50 text-primary"
     >
       <div
         onPointerDown={onHeaderDown}
@@ -717,7 +685,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
             type="button"
             onClick={onOpenElements}
             aria-label="Go to the Elements page"
-            className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
+            className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
           >
             <LayoutGrid size={14} />
           </button>
@@ -727,7 +695,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
             type="button"
             onClick={() => setThemeEditorOpen(false)}
             aria-label="Close the theme editor"
-            className="p-1.5 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors"
+            className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
           >
             <X size={14} />
           </button>
@@ -735,22 +703,22 @@ export function ThemeEditorPanel({ onOpenElements }: {
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2 flex flex-col gap-3">
-        <Section id="surfaces" title="Surface" defaultOpen>
-          {SURFACE_NAMES.map(name => <SurfaceRows key={name} themeId={themeId} name={name} draft={draft} />)}
+        <Section id="surfaces" title="Surfaces" defaultOpen>
+          {SURFACE_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}
         </Section>
-        {/* One color draws every line; its strength and one hover offset do
-            the rest (themeOverlay.ts). */}
+        {/* The lines and the hover tint, each a shade of a ramp and an
+            intensity (themeOverlay.ts). */}
         <Section
           id="overlay"
-          title="Overlay"
+          title="Overlays"
           defaultOpen
-          tooltip="Line is the color and the strength of every border and divider. Hover says what happens under the pointer."
+          tooltip="What is drawn on top of the surfaces: Line is every border and divider, Hover is the tint under the pointer."
         >
-          <LineRows themeId={themeId} draft={draft} />
-          <HoverRow themeId={themeId} draft={draft} />
+          <OverlayRows themeId={themeId} part="line" draft={draft} />
+          <OverlayRows themeId={themeId} part="hover" draft={draft} />
         </Section>
         <Section id="text" title="Text" defaultOpen>
-          {TEXT.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
+          {TEXT_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}
         </Section>
         {/* A kind of button takes one shade of a ramp as its color; the text,
             the outline and the hover follow from that (themeButtons.ts). */}
@@ -790,7 +758,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
 
       <div className="flex items-center gap-2 px-3 py-2 border-t border-line">
         <Tooltip content="Changes are kept as a draft on your PC, also after a restart, until they are reset" side="top" maxWidth="max-w-[240px]" triggerClassName="flex-1 min-w-0 flex">
-          <span className="truncate text-[11px] text-gray-400">
+          <span className="truncate text-[11px] text-secondary">
             {changes === 0 ? 'No changes' : `${changes} changed`}
           </span>
         </Tooltip>

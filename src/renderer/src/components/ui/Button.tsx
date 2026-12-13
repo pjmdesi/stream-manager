@@ -71,7 +71,7 @@ export const Button: React.FC<ButtonProps> = ({
   const variantClasses = {
     primary: 'btn-look btn-primary [--btn-ring:1px] focus:ring-accent-500',
     secondary: 'btn-look btn-secondary border focus:ring-accent-500/50',
-    ghost: 'text-gray-400 enabled:hover:text-gray-200 focus:ring-accent-500/50',
+    ghost: 'text-secondary enabled:hover:text-primary focus:ring-accent-500/50',
     danger: 'btn-look btn-danger border focus:ring-danger-500/50',
     success: 'btn-look btn-success border focus:ring-success-500/50'
   }

@@ -153,10 +153,10 @@ export function ThumbImage({
     // stays a single styled div — no layout change vs the old native title=.
     return (
       <Tooltip content={tooltip} triggerClassName={cls} triggerStyle={placeholderStyle}>
-        {status === 'syncing' && <Loader2 size={iconSize} className="text-gray-400 animate-spin" />}
-        {status === 'cloud'   && <Cloud   size={iconSize} className="text-gray-400" />}
+        {status === 'syncing' && <Loader2 size={iconSize} className="text-secondary animate-spin" />}
+        {status === 'cloud'   && <Cloud   size={iconSize} className="text-secondary" />}
         {status === 'error'   && <AlertTriangle size={iconSize} className="text-caution-500" />}
-        {status === 'syncing' && <span className="text-[9px] text-gray-400 leading-none">Syncing…</span>}
+        {status === 'syncing' && <span className="text-[9px] text-secondary leading-none">Syncing…</span>}
         {status === 'error'   && <span className="text-[9px] text-caution-600 leading-none">Sync failed</span>}
       </Tooltip>
     )

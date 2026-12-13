@@ -42,7 +42,7 @@ function shortenDir(dir: string): string {
 // every row. Raw themed selects rather than the Select primitive: the
 // preset list needs optgroups and both need the compact row size, which
 // the primitive does not offer yet (style guide, open decision 5).
-const ROW_SELECT = 'appearance-none bg-field border border-line text-gray-200 text-xs rounded-lg pl-2 pr-6 py-1 focus:outline-none focus:ring-2 focus:ring-accent-500/50'
+const ROW_SELECT = 'appearance-none bg-field border border-line text-primary text-xs rounded-lg pl-2 pr-6 py-1 focus:outline-none focus:ring-2 focus:ring-accent-500/50'
 
 function PresetSelect({ value, onChange, builtinPresets, importedPresets }: {
   value: string
@@ -62,7 +62,7 @@ function PresetSelect({ value, onChange, builtinPresets, importedPresets }: {
           </optgroup>
         )}
       </select>
-      <ChevronDown size={12} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+      <ChevronDown size={12} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
     </div>
   )
 }
@@ -98,7 +98,7 @@ function OutputDirSelect({ value, pickedDir, onChange }: {
         {pickedDir && <option value={pickedDir}>{shortenDir(pickedDir)}</option>}
         <option value="__choose__">Choose location…</option>
       </select>
-      <ChevronDown size={12} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+      <ChevronDown size={12} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
     </div>
   )
 }
@@ -161,7 +161,7 @@ function moveItem<T>(list: T[], from: number, to: number): T[] {
 function DragHandle({ className = '' }: { className?: string }) {
   return (
     <Tooltip content="Drag to change the order" side="top" triggerClassName={`flex self-center shrink-0 cursor-grab active:cursor-grabbing ${className}`}>
-      <GripVertical size={14} className="text-gray-400" />
+      <GripVertical size={14} className="text-secondary" />
     </Tooltip>
   )
 }
@@ -218,7 +218,7 @@ function statusColorClass(status: ConversionJob['status'], kept?: ConversionJob[
   if (status === 'running')     return 'text-accent-400'
   if (status === 'replacing')   return 'text-accent-300'
   if (status === 'paused')      return 'text-caution-400'
-  if (status === 'cancelled')   return 'text-gray-400'
+  if (status === 'cancelled')   return 'text-secondary'
   return 'text-info-300'
 }
 
@@ -961,22 +961,22 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
             {/* Each name carries its size in small text: the source's logical
                 size, and the output as it grows or its final size once done. */}
             <div className="shrink-0 max-w-[30%] min-w-0 flex items-baseline gap-1.5">
-              <div className="min-w-0"><TruncText text={job.inputFile.split(/[\\/]/).pop() ?? job.inputFile} className="font-mono text-sm text-gray-400" /></div>
+              <div className="min-w-0"><TruncText text={job.inputFile.split(/[\\/]/).pop() ?? job.inputFile} className="font-mono text-sm text-secondary" /></div>
               {typeof job.inputSize === 'number' && (
-                <span className="text-[11px] text-gray-500 tabular-nums shrink-0">{formatBytes(job.inputSize)}</span>
+                <span className="text-[11px] text-muted tabular-nums shrink-0">{formatBytes(job.inputSize)}</span>
               )}
             </div>
-            <span className="text-sm text-gray-400 shrink-0">→</span>
+            <span className="text-sm text-secondary shrink-0">→</span>
             {/* Hide the temp-file name for replaceInput jobs — they're invisible
                 to the user; show the input file's name instead so the row reads
                 as "input → input (replaced in place)". */}
             <div className="flex-1 min-w-0 flex items-baseline gap-1.5">
-              <div className="min-w-0"><TruncText text={(job.replaceInput ? job.inputFile.split(/[\\/]/).pop() : outputName) ?? ''} className="font-mono text-sm text-gray-200" /></div>
+              <div className="min-w-0"><TruncText text={(job.replaceInput ? job.inputFile.split(/[\\/]/).pop() : outputName) ?? ''} className="font-mono text-sm text-primary" /></div>
               {outputBytesNow != null && (
-                <span className="text-[11px] text-gray-500 tabular-nums shrink-0">{formatBytes(outputBytesNow)}</span>
+                <span className="text-[11px] text-muted tabular-nums shrink-0">{formatBytes(outputBytesNow)}</span>
               )}
             </div>
-            <span className="text-xs text-gray-400 shrink-0">{job.preset.name}</span>
+            <span className="text-xs text-secondary shrink-0">{job.preset.name}</span>
           </div>
 
           {/* Link back to the source stream (only for files sent from one). */}
@@ -1015,7 +1015,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
           {isReplacing && (
             <div className="flex items-center gap-3 text-xs text-accent-200 tabular-nums">
               <span>Replacing original…</span>
-              {elapsed > 0 && <span className="text-gray-400">Elapsed: {formatTimecode(elapsed / 1000)}</span>}
+              {elapsed > 0 && <span className="text-secondary">Elapsed: {formatTimecode(elapsed / 1000)}</span>}
             </div>
           )}
 
@@ -1024,7 +1024,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
               not fit is clipped at the column's edge rather than run under
               the buttons (seen 2026-10-26 at about 800 px). */}
           {isActive && (
-            <div className="flex items-center gap-3 overflow-hidden text-xs text-gray-400 tabular-nums">
+            <div className="flex items-center gap-3 overflow-hidden text-xs text-secondary tabular-nums">
               {elapsed > 0 && <span className="whitespace-nowrap">Elapsed: {formatTimecode(elapsed / 1000)}</span>}
               <span className="whitespace-nowrap">
                 {job.progress === 0
@@ -1038,7 +1038,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
                 <Tooltip content={`Open output folder: ${outputDirText}`} maxWidth="max-w-md" side="top" triggerClassName="ml-auto min-w-0">
                   <button
                     onClick={() => window.api.openInExplorer(outputDir)}
-                    className="block max-w-full text-gray-400 hover:text-gray-300 transition-colors truncate"
+                    className="block max-w-full text-secondary hover:text-label transition-colors truncate"
                   >
                     {outputDirText}
                   </button>
@@ -1048,14 +1048,14 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
           )}
 
           {isDone && (
-            <div className="flex items-center gap-3 overflow-hidden text-xs text-gray-400 tabular-nums">
+            <div className="flex items-center gap-3 overflow-hidden text-xs text-secondary tabular-nums">
               {finalElapsed > 0 && <span className="whitespace-nowrap">Elapsed: {formatTimecode(finalElapsed / 1000)}</span>}
               {finalSizeText && <span className="whitespace-nowrap">Final size: {finalSizeText}</span>}
               {!job.replaceInput && (
                 <Tooltip content={`Open output folder: ${outputDirText}`} maxWidth="max-w-md" side="top" triggerClassName="ml-auto min-w-0">
                   <button
                     onClick={() => window.api.openInExplorer(outputDir)}
-                    className="block max-w-full text-gray-400 hover:text-gray-300 transition-colors truncate"
+                    className="block max-w-full text-secondary hover:text-label transition-colors truncate"
                   >
                     {outputDirText}
                   </button>
@@ -1066,7 +1066,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
 
           {kept && (
             <div className="flex flex-col gap-1.5 text-xs">
-              <span className={kept.resolved === 'replaced' ? 'text-gray-400' : 'text-caution-300'}>{keptText}</span>
+              <span className={kept.resolved === 'replaced' ? 'text-secondary' : 'text-caution-300'}>{keptText}</span>
               {!kept.resolved && (
                 <div className="flex items-center gap-1">
                   <Tooltip content="Delete the original recording and put the larger file in its place" side="top">
@@ -1081,7 +1081,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
           )}
 
           {isCancelled && (
-            <div className="flex items-center gap-3 overflow-hidden text-xs text-gray-400 tabular-nums">
+            <div className="flex items-center gap-3 overflow-hidden text-xs text-secondary tabular-nums">
               <span className="whitespace-nowrap">Conversion cancelled</span>
               {/* A kept partial is a file in the output folder, so the folder
                   link stays; it goes only when the setting deletes partials
@@ -1090,7 +1090,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
                 <Tooltip content={`Open output folder: ${outputDirText}`} maxWidth="max-w-md" side="top" triggerClassName="ml-auto min-w-0">
                   <button
                     onClick={() => window.api.openInExplorer(outputDir)}
-                    className="block max-w-full text-gray-400 hover:text-gray-300 transition-colors truncate"
+                    className="block max-w-full text-secondary hover:text-label transition-colors truncate"
                   >
                     {outputDirText}
                   </button>
@@ -1119,7 +1119,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
           )}
           {job.status === 'queued' && job.autoStart && (
             <Tooltip content="Waiting for a free conversion slot (max simultaneous conversions in Settings). Starts automatically when one frees up." side="top">
-              <span className="inline-flex shrink-0 min-w-max items-center gap-1.5 px-2 py-1.5 rounded-md text-[11px] text-gray-400 cursor-default">
+              <span className="inline-flex shrink-0 min-w-max items-center gap-1.5 px-2 py-1.5 rounded-md text-[11px] text-secondary cursor-default">
                 <Clock size={13} />
                 <CollapsibleLabel expandClass="@[900px]:grid-cols-[1fr] @[900px]:ms-0" collapsedMarginStart="-ms-1.5">Waiting</CollapsibleLabel>
               </span>
@@ -1194,13 +1194,13 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
         <div className="flex-1 overflow-hidden pr-2"><div ref={pageScrollRef} className="h-full overflow-y-auto p-4 flex flex-col gap-4">
           <div className="bg-card border border-line-soft rounded-lg overflow-hidden shrink-0">
               <div className="flex items-center flex-wrap gap-x-3 gap-y-2 px-4 py-2 border-b border-line-soft">
-                <span className="text-xs font-medium text-gray-400">{queuedFiles.length} file(s) ready</span>
+                <span className="text-xs font-medium text-secondary">{queuedFiles.length} file(s) ready</span>
                 {/* Set all: left-aligned after the count so its dropdowns line
                     up over the rows' own; wraps under the count when the
                     panel is narrow. */}
                 <div className="w-px h-4 bg-line shrink-0" />
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-gray-500">Set all</span>
+                  <span className="text-[11px] text-muted">Set all</span>
                   <Tooltip content="Encode preset to apply to every file in the list" side="top">
                     <PresetSelect
                       value={setAllPreset?.id ?? ''}
@@ -1243,7 +1243,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
                 </Tooltip>
               </div>
               {queuedFiles.length === 0 && jobs.length === 0 && (
-                <div className="px-4 py-6 text-center text-xs text-gray-400">No files queued</div>
+                <div className="px-4 py-6 text-center text-xs text-secondary">No files queued</div>
               )}
               {queuedFiles.map((file, index) => {
                 const { path, outputDir, pickedDir, stream } = file
@@ -1270,11 +1270,11 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
                     {/* Info column: filenames on top, controls below */}
                     <div className="flex-1 min-w-0 flex flex-col justify-center gap-1.5">
                       <div className="flex items-center gap-1.5 text-xs min-w-0">
-                        <TruncText text={sourceName} className="text-gray-400" />
+                        <TruncText text={sourceName} className="text-secondary" />
                         {preset && (
                           <>
-                            <span className="shrink-0 text-gray-400">→</span>
-                            <TruncText text={destName} className="text-gray-300" />
+                            <span className="shrink-0 text-secondary">→</span>
+                            <TruncText text={destName} className="text-label" />
                           </>
                         )}
                       </div>
@@ -1319,11 +1319,11 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
                               <div className="relative shrink-0">
                                 <select
                                   disabled
-                                  className="appearance-none max-w-[200px] bg-field border border-line text-gray-400 text-xs rounded-lg pl-2 pr-6 py-1 opacity-60 cursor-not-allowed"
+                                  className="appearance-none max-w-[200px] bg-field border border-line text-secondary text-xs rounded-lg pl-2 pr-6 py-1 opacity-60 cursor-not-allowed"
                                 >
                                   <option>Audio track…</option>
                                 </select>
-                                <ChevronDown size={12} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                                <ChevronDown size={12} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
                               </div>
                             </Tooltip>
                             <span className="flex items-center gap-1.5 text-[11px] text-cloud-300 shrink-0">
@@ -1338,13 +1338,13 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
                             <select
                               value={String(file.audioTrackIndex ?? 0)}
                               onChange={e => setFileAudioTrack(path, Number(e.target.value))}
-                              className="appearance-none max-w-[200px] bg-field border border-line text-gray-200 text-xs rounded-lg pl-2 pr-6 py-1 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                              className="appearance-none max-w-[200px] bg-field border border-line text-primary text-xs rounded-lg pl-2 pr-6 py-1 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                             >
                               {audioTracksByPath[path].map(t => (
                                 <option key={t.index} value={String(t.index)}>{audioTrackLabel(t, config.defaultAudioTrackNames, trackOverrideFor(path, t.index))}</option>
                               ))}
                             </select>
-                            <ChevronDown size={12} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                            <ChevronDown size={12} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
                           </div>
                         )}
                       </div>
@@ -1396,7 +1396,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
           {convertingJobs.length > 0 && (
             <div className="bg-card border border-line-soft rounded-lg overflow-hidden shrink-0">
               <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-line-soft">
-                <span className="text-xs font-medium text-gray-400">Converting ({convertingJobs.length})</span>
+                <span className="text-xs font-medium text-secondary">Converting ({convertingJobs.length})</span>
                 <div className="flex items-center gap-1">
                   {(() => {
                     // Both buttons can show at once (mixed running + paused),
@@ -1453,7 +1453,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
           {finishedJobs.length > 0 && (
             <div className="bg-card border border-line-soft rounded-lg overflow-hidden shrink-0">
               <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-line-soft">
-                <span className="text-xs font-medium text-gray-400">
+                <span className="text-xs font-medium text-secondary">
                   Finished ({finishedJobs.length})
                   {(() => {
                     const failed = finishedJobs.filter(j => j.status === 'error').length
@@ -1482,7 +1482,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
                 label="Drop video files here to convert"
                 className="min-h-[100px] shrink-0"
               />
-              <p className="text-xs text-gray-400 px-1">You can also send videos here from the Streams page using the action buttons on each row.</p>
+              <p className="text-xs text-secondary px-1">You can also send videos here from the Streams page using the action buttons on each row.</p>
             </>
           )}
         </div></div>
@@ -1495,7 +1495,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
       width="sm"
     >
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-gray-300">
+        <p className="text-sm text-label">
           The conversion was cancelled. Do you want to delete the partial output file?
         </p>
         {deleteDialog && (
@@ -1528,7 +1528,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
     >
       {replaceDialog && (
         <div className="flex flex-col gap-4">
-          <p className="text-sm text-gray-300">
+          <p className="text-sm text-label">
             The archive is larger than the original ({formatBytes(replaceDialog.keptOriginal?.outputBytes ?? 0)} against {formatBytes(replaceDialog.keptOriginal?.inputBytes ?? 0)}). Replacing deletes the original recording, and that cannot be undone.
           </p>
           <PathList items={[{ key: replaceDialog.inputFile, label: replaceDialog.inputFile.replace(/.*[\\/]/, ''), tooltip: replaceDialog.inputFile }]} />
@@ -1556,7 +1556,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
       width="sm"
     >
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-gray-300">
+        <p className="text-sm text-label">
           {(() => {
             // One line: what stops. What happens to partial files follows
             // the setting the user already chose, as it does for a single
@@ -1639,14 +1639,14 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
                 />
               )}
               <Archive size={13} className="text-success-400 shrink-0" />
-              <span className="text-xs font-semibold text-gray-200 shrink-0">{job.groupLabel ?? 'Group'}</span>
-              <span className="text-[11px] text-gray-400 shrink-0 tabular-nums">· {groupSummary}</span>
+              <span className="text-xs font-semibold text-primary shrink-0">{job.groupLabel ?? 'Group'}</span>
+              <span className="text-[11px] text-secondary shrink-0 tabular-nums">· {groupSummary}</span>
               <div className="flex-1" />
               {groupActive && (
                 <Tooltip content="Cancel all jobs in this group">
                   <button
                     onClick={() => window.api.cancelJobGroup(job.groupId!)}
-                    className="p-1 text-gray-400 hover:text-danger-400 transition-colors shrink-0"
+                    className="p-1 text-secondary hover:text-danger-400 transition-colors shrink-0"
                   >
                     <Ban size={13} />
                   </button>

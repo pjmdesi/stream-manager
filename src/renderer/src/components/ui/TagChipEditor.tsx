@@ -38,7 +38,7 @@ function EditorTagChip({
       <button
         type="button"
         onClick={onRemove}
-        className="text-gray-500 hover:text-danger-400 transition-colors leading-none shrink-0"
+        className="text-muted hover:text-danger-400 transition-colors leading-none shrink-0"
         aria-label={`Remove ${tag}`}
       >
         <X size={9} />
@@ -194,7 +194,7 @@ export function TagChipEditor({
           onKeyDown={handleKeyDown}
           onBlur={handleBlur}
           placeholder={value.length === 0 ? placeholder : ''}
-          className="flex-1 min-w-[80px] bg-transparent text-[11px] text-gray-200 placeholder-gray-500 outline-none border-none p-0.5"
+          className="flex-1 min-w-[80px] bg-transparent text-[11px] text-primary placeholder-muted outline-none border-none p-0.5"
         />
         {value.length > 0 && (
           <>
@@ -215,7 +215,7 @@ export function TagChipEditor({
                 className={`shrink-0 p-1 rounded transition-colors leading-none ${
                   justCopied
                     ? 'text-success-400 bg-success-500/10'
-                    : 'text-gray-500 hover:text-gray-200'
+                    : 'text-muted hover:text-primary'
                 }`}
               >
                 {justCopied ? <Check size={11} /> : <Copy size={11} />}
@@ -243,7 +243,7 @@ export function TagChipEditor({
                 className={`shrink-0 p-1 rounded transition-colors leading-none ${
                   clearArmed
                     ? 'text-caution-400 hover:text-caution-300 bg-caution-500/10'
-                    : 'text-gray-500 hover:text-danger-400'
+                    : 'text-muted hover:text-danger-400'
                 }`}
               >
                 <Trash2 size={11} />
@@ -255,7 +255,7 @@ export function TagChipEditor({
       {(aiEnabled || footerRight) && (
         <div className="flex items-center justify-between gap-2 mt-0.5 min-h-[14px]">
           {aiEnabled ? (
-            <p className="flex items-center gap-1 text-[10px] text-gray-400 min-w-0">
+            <p className="flex items-center gap-1 text-[10px] text-secondary min-w-0">
               {sg.hint === 'loading' && <><Loader2 size={9} className="animate-spin" />Generating…</>}
               {sg.hint === 'accept' && <>Tab to accept · Esc to dismiss</>}
               {sg.hint === 'error' && (

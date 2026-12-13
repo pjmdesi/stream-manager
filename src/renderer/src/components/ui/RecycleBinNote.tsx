@@ -28,7 +28,7 @@ export function RecycleBinNote({ total, offloaded, className }: {
         </div>
       )}
       {total > offloaded && (
-        <p className={`text-xs text-gray-400${className ? ` ${className}` : ''}`}>
+        <p className={`text-xs text-secondary${className ? ` ${className}` : ''}`}>
           {offloaded > 0 ? 'The local files can be undone from the Recycle Bin.' : 'This action can be undone from the Recycle Bin.'}
         </p>
       )}

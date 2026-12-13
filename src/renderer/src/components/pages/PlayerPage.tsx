@@ -367,7 +367,7 @@ function TrackWaveformStrip({
       onMouseLeave={onHoverLeave}
     >
       {loading && !path && (
-        <div className="absolute inset-0 flex items-center justify-center gap-1.5 text-[10px] text-gray-400 pointer-events-none">
+        <div className="absolute inset-0 flex items-center justify-center gap-1.5 text-[10px] text-secondary pointer-events-none">
           <Loader2 size={10} className="animate-spin" />
           Generating waveform…
         </div>
@@ -381,7 +381,7 @@ function TrackWaveformStrip({
         >
           <path
             d={path}
-            className={dimmed ? 'fill-gray-500/30' : fillClass}
+            className={dimmed ? 'fill-muted/30' : fillClass}
           />
         </svg>
       )}
@@ -445,7 +445,7 @@ function CropNumberInput({ value, onChange, min, disabled, ariaLabel }: {
 }) {
   const clampMin = (n: number) => (min !== undefined ? Math.max(min, n) : n)
   const stepBy = (dir: 1 | -1, shift: boolean) => onChange(clampMin(value + dir * (shift ? 10 : 1)))
-  const spinCls = 'flex-1 flex items-center justify-center w-3 bg-surface-800 border border-l-0 border-line text-gray-400 hover:text-gray-200 hover-layer transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-400'
+  const spinCls = 'flex-1 flex items-center justify-center w-3 bg-surface-800 border border-l-0 border-line text-secondary hover:text-primary hover-layer transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-secondary'
   return (
     <div className="flex items-stretch">
       <input
@@ -459,7 +459,7 @@ function CropNumberInput({ value, onChange, min, disabled, ariaLabel }: {
           if (e.key === 'ArrowUp') { e.preventDefault(); stepBy(1, e.shiftKey) }
           else if (e.key === 'ArrowDown') { e.preventDefault(); stepBy(-1, e.shiftKey) }
         }}
-        className="w-10 px-0.5 py-0 text-[10px] tabular-nums text-right bg-surface-800 border border-r-0 border-line rounded-l text-gray-200 focus:outline-none focus:border-info-400/40 disabled:opacity-40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="w-10 px-0.5 py-0 text-[10px] tabular-nums text-right bg-surface-800 border border-r-0 border-line rounded-l text-primary focus:outline-none focus:border-info-400/40 disabled:opacity-40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
       <div className="flex flex-col shrink-0">
         {/* Spinner tooltips are dropped entirely while disabled — a hint on
@@ -675,7 +675,7 @@ function MarkerEditPopup({
           onKeyDown={e => { if (e.key === 'Enter') { commitName(); onClose() } }}
           onBlur={commitName}
           placeholder="Marker name"
-          className="w-full px-1.5 py-1 text-xs bg-surface-800 border border-line rounded text-gray-200 placeholder-gray-500 focus:outline-none focus:border-accent-500/50"
+          className="w-full px-1.5 py-1 text-xs bg-surface-800 border border-line rounded text-primary placeholder-muted focus:outline-none focus:border-accent-500/50"
         />
         <div className="flex items-center gap-1.5">
           <input
@@ -688,12 +688,12 @@ function MarkerEditPopup({
               if (e.key === 'Enter') { commitTime(); onClose() }
             }}
             onBlur={commitTime}
-            className="w-24 px-1.5 py-1 text-[11px] tabular-nums bg-surface-800 border border-line rounded text-gray-200 focus:outline-none focus:border-accent-500/50"
+            className="w-24 px-1.5 py-1 text-[11px] tabular-nums bg-surface-800 border border-line rounded text-primary focus:outline-none focus:border-accent-500/50"
           />
           <div className="flex-1" />
           {kind === 'chapter' ? (
             <Tooltip content="Chapter read from the video file. Edits are saved beside the file — the file itself is never changed.">
-              <span className="flex items-center gap-1 text-[10px] text-gray-400 select-none">
+              <span className="flex items-center gap-1 text-[10px] text-secondary select-none">
                 <Film size={10} /> From file
               </span>
             </Tooltip>
@@ -701,7 +701,7 @@ function MarkerEditPopup({
             <Tooltip content="Discard edits and show the file's chapter as read">
               <button
                 onClick={onRemove}
-                className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] text-gray-400 border border-line-strong hover:text-caution-300 hover:border-caution-400/40 transition-colors"
+                className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] text-secondary border border-line-strong hover:text-caution-300 hover:border-caution-400/40 transition-colors"
               >
                 <RotateCcw size={10} /> Reset
               </button>
@@ -866,28 +866,28 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
       <div className="flex flex-col gap-4">
         {/* Preset */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-gray-300">Encoding Preset</label>
+          <label className="text-sm font-medium text-label">Encoding Preset</label>
           <div className="relative">
             <select
               value={presetId}
               onChange={e => setPresetId(e.target.value)}
-              className="w-full appearance-none bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+              className="w-full appearance-none bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
             >
               <option value="">— Default (H.264 CRF 18 + AAC 192k) —</option>
               {presets.map(p => (
                 <option key={p.id} value={p.id}>{p.name}</option>
               ))}
             </select>
-            <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+            <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
           </div>
-          <p className="text-xs text-gray-400 leading-relaxed">
+          <p className="text-xs text-secondary leading-relaxed">
             Clip exports always re-encode (trim/crop/bleep filters require decoded frames), so stream-copy presets aren't shown.
           </p>
         </div>
 
         {/* Save location */}
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-gray-300">Save Location</label>
+          <label className="text-sm font-medium text-label">Save Location</label>
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <input
               type="checkbox"
@@ -895,13 +895,13 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
               onChange={e => setSaveNextToSource(e.target.checked)}
               className="w-4 h-4 rounded accent-accent-500"
             />
-            <span className="text-sm text-gray-300">Save next to source</span>
+            <span className="text-sm text-label">Save next to source</span>
           </label>
           {!saveNextToSource && (
             <>
               <div className="flex gap-2">
                 <input
-                  className="flex-1 bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                  className="flex-1 bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                   value={outputDir}
                   readOnly
                   placeholder="Select output folder…"
@@ -919,7 +919,7 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
             </>
           )}
           {saveNextToSource && (
-            <p className="text-xs text-gray-400 break-all">{sourceDir}</p>
+            <p className="text-xs text-secondary break-all">{sourceDir}</p>
           )}
         </div>
 
@@ -932,7 +932,7 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
             the source on export. */}
         {audioTracks.length > 1 && (
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-gray-300">Audio Tracks to Include</label>
+            <label className="text-sm font-medium text-label">Audio Tracks to Include</label>
             <div className="flex flex-col gap-1">
               {audioTracks.map((t, i) => {
                 const checked = selectedTrackIndices.has(i)
@@ -957,22 +957,22 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
                   >
                     <div className="flex items-center gap-2">
                       <div className={`w-3.5 h-3.5 rounded border-2 flex items-center justify-center transition-colors shrink-0 ${
-                        checked ? 'bg-accent-700 border-accent-700' : 'border-gray-600'
+                        checked ? 'bg-accent-700 border-accent-700' : 'border-text-600'
                       }`}>
                         {checked && <Check size={10} className="text-white" strokeWidth={3} />}
                       </div>
                       <div className="flex flex-col min-w-0 flex-1">
-                        <span className={`text-xs font-medium leading-tight ${checked ? 'text-accent-200' : 'text-gray-300'}`}>
+                        <span className={`text-xs font-medium leading-tight ${checked ? 'text-accent-200' : 'text-label'}`}>
                           {label}
-                          <span className="text-gray-400 font-normal"> · Track {i + 1}</span>
+                          <span className="text-secondary font-normal"> · Track {i + 1}</span>
                         </span>
-                        <span className="text-[11px] text-gray-400 leading-tight mt-0.5">{detail}</span>
+                        <span className="text-[11px] text-secondary leading-tight mt-0.5">{detail}</span>
                       </div>
                       {isUnextracted && (
-                        <span className="text-[10px] text-gray-400 shrink-0 italic">not playing</span>
+                        <span className="text-[10px] text-secondary shrink-0 italic">not playing</span>
                       )}
                       <Tooltip content="Volume from the audio controls row — adjust there to change it for the export." triggerClassName="shrink-0">
-                        <span className={`text-[11px] tabular-nums ${checked ? 'text-accent-200' : 'text-gray-400'}`}>
+                        <span className={`text-[11px] tabular-nums ${checked ? 'text-accent-200' : 'text-secondary'}`}>
                           {volPct}%
                         </span>
                       </Tooltip>
@@ -989,15 +989,15 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
 
         {/* Suffix */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-gray-300">Filename Suffix</label>
+          <label className="text-sm font-medium text-label">Filename Suffix</label>
           <input
-            className="w-full bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+            className="w-full bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
             value={suffix}
             onChange={e => setSuffix(e.target.value)}
             placeholder="_clip"
             spellCheck={false}
           />
-          <p className="text-xs text-gray-400">Added to the end of the filename before the extension.</p>
+          <p className="text-xs text-secondary">Added to the end of the filename before the extension.</p>
         </div>
 
         {/* Warning: bleeps outside all clip regions */}
@@ -1132,11 +1132,11 @@ function DraftSessionItem({
   const tooltipContent = (
     <span className="block">
       <span className="block font-medium">{displayName}</span>
-      <span className="block text-gray-400 tabular-nums mt-0.5">
+      <span className="block text-secondary tabular-nums mt-0.5">
         {isExporting ? 'exporting' : 'draft'} · {segmentCount} seg{segmentCount === 1 ? '' : 's'}
         {totalDuration > 0 ? ` · ${formatTime(totalDuration, sourceFps)}` : ''}
       </span>
-      <span className="block text-gray-400 mt-0.5">
+      <span className="block text-secondary mt-0.5">
         {isExporting
           ? 'Exporting — wait for the conversion to finish (or cancel it) before editing.'
           : `Open clip draft for ${draft.sourceName}`}
@@ -1174,7 +1174,7 @@ function DraftSessionItem({
                 }}
                 onBlur={commit}
                 onClick={e => e.stopPropagation()}
-                className={`w-full text-[11px] font-medium bg-field border rounded-lg px-1.5 py-0.5 text-gray-200 focus:outline-none focus:ring-1 ${
+                className={`w-full text-[11px] font-medium bg-field border rounded-lg px-1.5 py-0.5 text-primary focus:outline-none focus:ring-1 ${
                   error ? 'border-danger-500/60 focus:ring-danger-500/40' : 'border-line-strong focus:ring-accent-500/40'
                 }`}
                 spellCheck={false}
@@ -1182,7 +1182,7 @@ function DraftSessionItem({
               </Tooltip>
             ) : (
               <div className="flex items-center gap-1 min-w-0">
-                <div className={`text-[11px] font-medium truncate leading-tight ${isActive ? 'text-accent-200' : 'text-gray-300'}`}>
+                <div className={`text-[11px] font-medium truncate leading-tight ${isActive ? 'text-accent-200' : 'text-label'}`}>
                   {displayName}
                 </div>
                 <Tooltip content="Rename draft" side="top" triggerClassName="ml-auto shrink-0 opacity-0 group-hover/item:opacity-100 transition-opacity">
@@ -1192,7 +1192,7 @@ function DraftSessionItem({
                       session-video item types. */}
                   <button
                     onClick={e => { e.stopPropagation(); setEditing(true) }}
-                    className="block p-0.5 -my-0.5 text-gray-400 hover:text-gray-300 transition-colors"
+                    className="block p-0.5 -my-0.5 text-secondary hover:text-label transition-colors"
                   >
                     <PencilLine size={11} />
                   </button>
@@ -1205,10 +1205,10 @@ function DraftSessionItem({
                 tooltip, so truncation loses nothing. */}
             <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
               {/* Neutral gray while exporting (blue read as "actionable"). */}
-              <span className={`shrink-0 inline-block text-[9px] font-mono border rounded px-1 leading-tight ${isExporting ? 'text-gray-300 border-gray-400/50' : 'text-caution-400 border-caution-400/50'}`}>
+              <span className={`shrink-0 inline-block text-[9px] font-mono border rounded px-1 leading-tight ${isExporting ? 'text-label border-text-400/50' : 'text-caution-400 border-caution-400/50'}`}>
                 {isExporting ? 'exporting' : 'draft'}
               </span>
-              <span className="text-[10px] text-gray-400 tabular-nums whitespace-nowrap truncate min-w-0">
+              <span className="text-[10px] text-secondary tabular-nums whitespace-nowrap truncate min-w-0">
                 {segmentCount} seg{segmentCount === 1 ? '' : 's'}
                 {totalDuration > 0 && ` · ${formatTime(totalDuration, sourceFps)}`}
               </span>
@@ -1223,7 +1223,7 @@ function DraftSessionItem({
               <button
                 onClick={isExporting ? undefined : e => { e.stopPropagation(); onDelete() }}
                 disabled={isExporting}
-                className="p-1 text-gray-400 hover:text-danger-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-400"
+                className="p-1 text-secondary hover:text-danger-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-secondary"
               >
                 <Trash2 size={12} />
               </button>
@@ -1302,7 +1302,7 @@ function CropAspectSelector({ value, onChange, videoW, videoH }: {
           className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] border transition-colors ${
             isOn
               ? 'text-info-300 border-info-400/60 bg-info-950/60'
-              : 'text-gray-400 border-line-strong hover:text-info-300 hover:border-info-400/40'
+              : 'text-secondary border-line-strong hover:text-info-300 hover:border-info-400/40'
           }`}
         >
           <Crop size={11} />{label}
@@ -1316,7 +1316,7 @@ function CropAspectSelector({ value, onChange, videoW, videoH }: {
             className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] border transition-colors ${
               isOn
                 ? 'text-info-300 border-info-400/60 bg-info-950/60'
-                : 'text-gray-400 border-line-strong hover:text-info-300 hover:border-info-400/40'
+                : 'text-secondary border-line-strong hover:text-info-300 hover:border-info-400/40'
             }`}
           >
             <Crop size={11} />{label}
@@ -1331,7 +1331,7 @@ function CropAspectSelector({ value, onChange, videoW, videoH }: {
               key={o.value}
               onClick={() => { onChange(o.value); setOpen(false) }}
               className={`w-full text-left px-3 py-1.5 text-[11px] transition-colors ${
-                o.value === value ? 'text-info-300 bg-info-950/40' : 'text-gray-300 hover:bg-hover'
+                o.value === value ? 'text-info-300 bg-info-950/40' : 'text-label hover:bg-hover'
               }`}
             >
               {o.label}
@@ -4638,23 +4638,23 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
           </div>
           <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-8 min-h-0">
           <section>
-            <h2 className="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-3">Open a video</h2>
+            <h2 className="text-sm font-semibold text-label uppercase tracking-wider mb-3">Open a video</h2>
             <FileDropZone
               onFiles={handleFiles}
               accept={VIDEO_EXTENSIONS}
               label="Drop a video file here or click to browse"
               className="w-full"
             />
-            <p className="text-xs text-gray-400 mt-2">You can also send a video here from the Streams page using the action buttons on each row.</p>
+            <p className="text-xs text-secondary mt-2">You can also send a video here from the Streams page using the action buttons on each row.</p>
           </section>
 
           {foldersLoaded && displayRecents.length > 0 && (
             <section>
               <div className="flex items-center justify-between mb-3">
-                <h2 className="text-sm font-semibold text-gray-300 uppercase tracking-wider">Recent</h2>
+                <h2 className="text-sm font-semibold text-label uppercase tracking-wider">Recent</h2>
                 <button
                   onClick={clearRecents}
-                  className="text-[10px] text-gray-400 hover:text-gray-200 px-1.5 py-0.5 rounded hover:bg-hover transition-colors"
+                  className="text-[10px] text-secondary hover:text-primary px-1.5 py-0.5 rounded hover:bg-hover transition-colors"
                 >
                   Clear all
                 </button>
@@ -4668,7 +4668,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       key={r.filePath}
                       thumbSrc={thumb ? `file://${thumb.path.replace(/\\/g, '/')}?t=${recentsThumbsKey}` : null}
                       thumbIsLocal={thumb?.isLocal}
-                      thumbFallback={<Film size={16} className="text-gray-500" />}
+                      thumbFallback={<Film size={16} className="text-muted" />}
                       title={r.streamTitle ?? r.fileName}
                       subtitle={
                         /* Session items show a video count; a single video
@@ -4676,7 +4676,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                            so it's distinguishable from the stream sessions.
                            div, not p: the Tooltip inside renders a div, and
                            a div inside a p is invalid DOM nesting. */
-                        <div className="text-[10px] text-gray-400 flex items-center gap-1 min-w-0">
+                        <div className="text-[10px] text-secondary flex items-center gap-1 min-w-0">
                           <span className="truncate min-w-0">
                             {r.folder
                               ? `${r.folder.videoCount} video${r.folder.videoCount === 1 ? '' : 's'}`
@@ -4684,11 +4684,11 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                           </span>
                           {hydratingRecentPaths.has(r.filePath) ? (
                             <Tooltip content="Downloading from the cloud. It opens here when it lands; progress is in the cloud sync widget.">
-                              <Loader2 size={10} className="shrink-0 text-gray-400 animate-spin" />
+                              <Loader2 size={10} className="shrink-0 text-secondary animate-spin" />
                             </Tooltip>
                           ) : r.folder && offlineRecentKeys.has(r.folder.relativePath) && (
                             <Tooltip content="All of this stream's videos are in the cloud — clicking will prompt a download">
-                              <Cloud size={10} className="shrink-0 text-gray-400" />
+                              <Cloud size={10} className="shrink-0 text-secondary" />
                             </Tooltip>
                           )}
                         </div>
@@ -4696,8 +4696,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       /* Stream items show their date here; externals get an
                          italic tag so they read as distinct from sessions. */
                       trailing={r.folderPath
-                        ? (r.streamDate && <span className="text-[10px] text-gray-400 shrink-0 py-2">{r.streamDate}</span>)
-                        : <span className="text-[10px] text-gray-400 shrink-0 py-2 italic">external</span>}
+                        ? (r.streamDate && <span className="text-[10px] text-secondary shrink-0 py-2">{r.streamDate}</span>)
+                        : <span className="text-[10px] text-secondary shrink-0 py-2 italic">external</span>}
                       onOpen={() => openRecent(r)}
                       onRemove={() => removeRecent(r)}
                     />
@@ -4720,13 +4720,13 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
               <FileDropZone onFiles={handleFiles} accept={VIDEO_EXTENSIONS} className="flex-1 relative bg-black min-h-0" overlayLabel="Drop a video file here">
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="text-center px-6 max-w-md">
-                    <Cloud size={28} className="mx-auto text-gray-500 mb-3" />
-                    <p className="text-sm text-gray-300">No videos from this stream are on this PC.</p>
-                    <p className="text-xs text-gray-400 mt-1">Click one in Session Videos to download it. It opens when it lands.</p>
+                    <Cloud size={28} className="mx-auto text-muted mb-3" />
+                    <p className="text-sm text-label">No videos from this stream are on this PC.</p>
+                    <p className="text-xs text-secondary mt-1">Click one in Session Videos to download it. It opens when it lands.</p>
                   </div>
                 </div>
               </FileDropZone>
-              <div className="bg-sidebar border-t border-line-soft py-2 px-3 shrink-0 flex items-center justify-between text-xs text-gray-500 tabular-nums">
+              <div className="bg-sidebar border-t border-line-soft py-2 px-3 shrink-0 flex items-center justify-between text-xs text-muted tabular-nums">
                 <span>00:00:00:00</span>
                 <span>--:--:--:--</span>
               </div>
@@ -4888,7 +4888,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                   }
                   const setHeight = (px: number) => setWidth((px / maxH) * maxW)
                   const reset = () => apply({ cropX: DEFAULT_CROP_X, cropY: DEFAULT_CROP_Y, cropScale: DEFAULT_CROP_SCALE })
-                  const labelCls = 'text-[10px] text-gray-400 select-none w-2'
+                  const labelCls = 'text-[10px] text-secondary select-none w-2'
                   return (
                     <AnchoredPanel
                       anchor={anchor}
@@ -4932,7 +4932,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                 type="button"
                                 disabled={disabled}
                                 onClick={reset}
-                                className="flex items-center px-1 py-0.5 rounded text-[11px] text-gray-400 border border-line-strong hover:text-info-300 hover:border-info-400/40 transition-colors disabled:opacity-40 disabled:cursor-not-allowed self-center"
+                                className="flex items-center px-1 py-0.5 rounded text-[11px] text-secondary border border-line-strong hover:text-info-300 hover:border-info-400/40 transition-colors disabled:opacity-40 disabled:cursor-not-allowed self-center"
                               >
                                 <RotateCcw size={11} />
                               </button>
@@ -5000,8 +5000,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
               {isPopupOpen && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/80 pointer-events-none">
                   <Tv2 size={28} className="text-accent-400 opacity-60" />
-                  <p className="text-sm text-gray-400">Video opened in separate window</p>
-                  <p className="text-xs text-gray-400">Controls still work from here</p>
+                  <p className="text-sm text-secondary">Video opened in separate window</p>
+                  <p className="text-xs text-secondary">Controls still work from here</p>
                 </div>
               )}
 
@@ -5112,7 +5112,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         setActiveBleepId(newId)
                         setBleepLengthInput((end - s).toFixed(2))
                       }}
-                        className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] text-gray-400 border border-line-strong hover:text-info-300 hover:border-info-400/40 transition-colors"
+                        className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] text-secondary border border-line-strong hover:text-info-300 hover:border-info-400/40 transition-colors"
                       >
                         <AudioWaveform size={11} /><CollapsibleLabel expandClass="@2xl:grid-cols-[1fr] @2xl:ms-0" collapsedMarginStart="-ms-1">Add Bleep</CollapsibleLabel>
                       </button>
@@ -5131,7 +5131,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] border transition-colors ${
                           clipState.cropAspect !== 'off'
                             ? 'text-info-300 border-info-400/60 bg-info-950/60'
-                            : 'text-gray-400 border-line-strong hover:text-info-300 hover:border-info-400/40'
+                            : 'text-secondary border-line-strong hover:text-info-300 hover:border-info-400/40'
                         }`}
                       >
                         <Crop size={11} /><CollapsibleLabel expandClass="@2xl:grid-cols-[1fr] @2xl:ms-0" collapsedMarginStart="-ms-1">Crop</CollapsibleLabel>
@@ -5199,7 +5199,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                             className="absolute h-full flex items-center justify-center pointer-events-none"
                             style={{ left: `${i * naturalW}px`, width: `${naturalW}px` }}
                           >
-                            <Loader2 size={8} className="animate-spin text-gray-400" />
+                            <Loader2 size={8} className="animate-spin text-secondary" />
                           </div>
                         ) : null
                         const isHovered = !isClipMode && hoverRatio !== null &&
@@ -5223,7 +5223,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                 })()}
 
                 {generating && (
-                  <div className="absolute inset-0 flex items-center justify-center gap-1.5 text-[10px] text-gray-400 pointer-events-none">
+                  <div className="absolute inset-0 flex items-center justify-center gap-1.5 text-[10px] text-secondary pointer-events-none">
                     <Loader2 size={10} className="animate-spin" />
                     Generating thumbnails…
                   </div>
@@ -5254,7 +5254,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                     onMouseLeave={() => { if (!isPlayheadDraggingRef.current) setHoverRatio(null) }}
                   >
                     {waveformLoading && (
-                      <div className="absolute inset-0 flex items-center justify-center gap-1.5 text-[10px] text-gray-400 pointer-events-none">
+                      <div className="absolute inset-0 flex items-center justify-center gap-1.5 text-[10px] text-secondary pointer-events-none">
                         <Loader2 size={10} className="animate-spin" />
                         Generating waveform…
                       </div>
@@ -5267,7 +5267,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       >
                         <path
                           d={waveformPath}
-                          className="fill-gray-300/60"
+                          className="fill-label/60"
                         />
                       </svg>
                     )}
@@ -5366,12 +5366,12 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                     style={{ width: `${track.extractProgress}%` }}
                                   />
                                 </div>
-                                <span className="text-[10px] tabular-nums text-gray-400 shrink-0 w-8 text-right">{track.extractProgress}%</span>
-                                {nameEl('text-[10px] text-gray-400 truncate', 'min-w-0 flex-shrink ml-1')}
+                                <span className="text-[10px] tabular-nums text-secondary shrink-0 w-8 text-right">{track.extractProgress}%</span>
+                                {nameEl('text-[10px] text-secondary truncate', 'min-w-0 flex-shrink ml-1')}
                                 <Tooltip content="Cancel extraction" triggerClassName="shrink-0">
                                 <button
                                   onClick={() => cancelTrackExtraction(track.index)}
-                                  className="w-4 h-4 flex items-center justify-center rounded text-gray-400 hover:text-danger-300 hover-layer hover-tone-danger transition-colors"
+                                  className="w-4 h-4 flex items-center justify-center rounded text-secondary hover:text-danger-300 hover-layer hover-tone-danger transition-colors"
                                 >
                                   <X size={12} />
                                 </button>
@@ -5387,7 +5387,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                     className={`w-5 h-4 rounded text-[9px] font-semibold transition-colors ${
                                       track.muted
                                         ? 'bg-danger-600/40 text-danger-100 border border-danger-500/60'
-                                        : 'bg-fill-soft text-gray-400 border border-line hover-layer hover:text-gray-200'
+                                        : 'bg-fill-soft text-secondary border border-line hover-layer hover:text-primary'
                                     }`}
                                   >
                                     M
@@ -5399,7 +5399,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                     className={`w-5 h-4 rounded text-[9px] font-semibold transition-colors ${
                                       track.solo
                                         ? 'bg-caution-500/35 text-caution-100 border border-caution-400/60'
-                                        : 'bg-fill-soft text-gray-400 border border-line hover-layer hover:text-gray-200'
+                                        : 'bg-fill-soft text-secondary border border-line hover-layer hover:text-primary'
                                     }`}
                                   >
                                     S
@@ -5487,21 +5487,21 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                             }
                                           }}
                                           onBlur={e => commit(e.currentTarget.value)}
-                                          className="w-7 text-[11px] text-gray-300 tabular-nums bg-transparent focus:outline-none text-right"
+                                          className="w-7 text-[11px] text-label tabular-nums bg-transparent focus:outline-none text-right"
                                         />
-                                        <span className="text-[10px] text-gray-400 select-none -ml-0.5">%</span>
+                                        <span className="text-[10px] text-secondary select-none -ml-0.5">%</span>
                                       </>
                                     )
                                   })()}
                                 </div>
                                 <div className="flex items-center gap-1.5 min-w-0">
-                                  {nameEl('truncate text-gray-300', 'flex-1 min-w-0')}
+                                  {nameEl('truncate text-label', 'flex-1 min-w-0')}
                                   <Tooltip content={collapsed ? 'Expand waveform' : 'Collapse waveform'} triggerClassName="shrink-0">
                                   <button
                                     onClick={() => toggleTrackCollapsed(track.index)}
                                     className={`w-5 h-4 flex items-center justify-center rounded transition-colors ${
                                       collapsed
-                                        ? 'text-gray-400 hover:text-gray-200 hover:bg-hover'
+                                        ? 'text-secondary hover:text-primary hover:bg-hover'
                                         : 'text-accent-400 hover:text-accent-300 hover-layer hover-tone-accent'
                                     }`}
                                   >
@@ -5524,7 +5524,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                   </button>
                                   </Tooltip>
                                 </div>
-                                {nameEl('truncate text-gray-400', 'min-w-0')}
+                                {nameEl('truncate text-secondary', 'min-w-0')}
                               </>
                             )}
                           </div>
@@ -6433,7 +6433,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                 ) : (
                   <Tooltip content="Click to enter timecode" shortcut="T">
                     <span
-                      className="text-xs text-gray-400 tabular-nums w-20 shrink-0 cursor-text hover:text-gray-200 transition-colors"
+                      className="text-xs text-secondary tabular-nums w-20 shrink-0 cursor-text hover:text-primary transition-colors"
                       onClick={() => {
                         if (!duration) return
                         setTimecodeInput(formatViewTime(currentTime, videoInfo?.fps))
@@ -6452,7 +6452,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                     data-kbd-flash="marker-add"
                     onClick={addMarkerAtPlayhead}
                     disabled={!duration}
-                    className="px-1 py-1.5 rounded shrink-0 text-gray-400 hover:text-gray-100 hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                    className="px-1 py-1.5 rounded shrink-0 text-secondary hover:text-strong hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
                   >
                     <Bookmark size={14} />
                   </button>
@@ -6518,7 +6518,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         className={`px-1.5 py-1 rounded text-xs tabular-nums transition-colors ${
                           sel ? 'text-accent-300 bg-fill'
                           : s === 8 ? 'text-caution-300/90 hover:text-caution-200 hover:bg-hover'
-                          : 'text-gray-400 hover:text-gray-100 hover:bg-hover'
+                          : 'text-secondary hover:text-strong hover:bg-hover'
                         }`}
                       >
                         {speedLabel(s)}
@@ -6537,7 +6537,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       <div className={`flex items-center transition-opacity ${fadeCls}`} style={{ gap: `${controlsGap}px` }}>
                       {/* Skip to start */}
                       <Tooltip content="Skip to start" shortcut="Home">
-                        <button data-kbd-flash="skip-start" onClick={() => seekRef.current(0)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover transition-colors">
+                        <button data-kbd-flash="skip-start" onClick={() => seekRef.current(0)} className="px-1 py-1.5 rounded text-secondary hover:text-strong hover:bg-hover transition-colors">
                           <ChevronsLeft size={15} />
                         </button>
                       </Tooltip>
@@ -6551,7 +6551,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                             data-kbd-flash="marker-prev"
                             onClick={() => jumpToMarker('prev')}
                             disabled={!hasPrevMarker}
-                            className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                            className="px-1 py-1.5 rounded text-secondary hover:text-strong hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
                           >
                             <SkipBack size={14} />
                           </button>
@@ -6561,7 +6561,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       {/* Skip back: -5m, -1m, -10s, -5s, -1s */}
                       {[-300, -60, -10, -5, -1].map(s => (
                         <Tooltip key={s} content={skipTip(s)} shortcut={skipShortcut(s)} triggerClassName={skipVis(s)}>
-                          <button data-kbd-flash={`skip${s}`} onClick={() => skip(s)} className="px-1 py-1 rounded text-xs text-gray-400 hover:text-gray-100 hover:bg-hover transition-colors tabular-nums">
+                          <button data-kbd-flash={`skip${s}`} onClick={() => skip(s)} className="px-1 py-1 rounded text-xs text-secondary hover:text-strong hover:bg-hover transition-colors tabular-nums">
                             {skipLabel(s)}
                           </button>
                         </Tooltip>
@@ -6569,7 +6569,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
 
                       {/* Prev frame */}
                       <Tooltip content="Previous frame" shortcut="←">
-                        <button data-kbd-flash="frame-prev" onClick={() => stepFrame(-1)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover transition-colors">
+                        <button data-kbd-flash="frame-prev" onClick={() => stepFrame(-1)} className="px-1 py-1.5 rounded text-secondary hover:text-strong hover:bg-hover transition-colors">
                           <ChevronLeft size={16} />
                         </button>
                       </Tooltip>
@@ -6616,7 +6616,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       <div className={`flex items-center transition-opacity ${fadeCls}`} style={{ gap: `${controlsGap}px` }}>
                       {/* Next frame */}
                       <Tooltip content="Next frame" shortcut="→">
-                        <button data-kbd-flash="frame-next" onClick={() => stepFrame(1)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover transition-colors">
+                        <button data-kbd-flash="frame-next" onClick={() => stepFrame(1)} className="px-1 py-1.5 rounded text-secondary hover:text-strong hover:bg-hover transition-colors">
                           <ChevronRight size={16} />
                         </button>
                       </Tooltip>
@@ -6624,7 +6624,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       {/* Skip forward: +1s, +5s, +10s, +1m, +5m */}
                       {[1, 5, 10, 60, 300].map(s => (
                         <Tooltip key={s} content={skipTip(s)} shortcut={skipShortcut(s)} triggerClassName={skipVis(s)}>
-                          <button data-kbd-flash={`skip${s}`} onClick={() => skip(s)} className="px-1 py-1 rounded text-xs text-gray-400 hover:text-gray-100 hover:bg-hover transition-colors tabular-nums">
+                          <button data-kbd-flash={`skip${s}`} onClick={() => skip(s)} className="px-1 py-1 rounded text-xs text-secondary hover:text-strong hover:bg-hover transition-colors tabular-nums">
                             {skipLabel(s)}
                           </button>
                         </Tooltip>
@@ -6637,7 +6637,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                             data-kbd-flash="marker-next"
                             onClick={() => jumpToMarker('next')}
                             disabled={!hasNextMarker}
-                            className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                            className="px-1 py-1.5 rounded text-secondary hover:text-strong hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
                           >
                             <SkipForward size={14} />
                           </button>
@@ -6646,7 +6646,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
 
                       {/* Skip to end */}
                       <Tooltip content="Skip to end" shortcut="End">
-                        <button data-kbd-flash="skip-end" onClick={() => seekRef.current(duration)} className="px-1 py-1.5 rounded text-gray-400 hover:text-gray-100 hover:bg-hover transition-colors">
+                        <button data-kbd-flash="skip-end" onClick={() => seekRef.current(duration)} className="px-1 py-1.5 rounded text-secondary hover:text-strong hover:bg-hover transition-colors">
                           <ChevronsRight size={15} />
                         </button>
                       </Tooltip>
@@ -6655,7 +6655,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                   )
                 })()}
                 </div>
-                <span className="text-xs text-gray-400 tabular-nums w-20 shrink-0 text-right">{formatTime(duration, videoInfo?.fps)}</span>
+                <span className="text-xs text-secondary tabular-nums w-20 shrink-0 text-right">{formatTime(duration, videoInfo?.fps)}</span>
               </div>
 
               {/* Note: the contextual action buttons (Start Clipping,
@@ -6713,7 +6713,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                     <Tooltip content="Open a video file (Ctrl+O)" side="left">
                       <button
                         onClick={handleBrowse}
-                        className={`${topBtnBase} text-gray-300 hover:bg-hover ${panelCollapsed ? '' : 'border border-line'}`}
+                        className={`${topBtnBase} text-label hover:bg-hover ${panelCollapsed ? '' : 'border border-line'}`}
                       >
                         <FolderOpen size={14} className="shrink-0" />
                         {!panelCollapsed && <span className="truncate">Open Video File</span>}
@@ -6749,8 +6749,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                 const thumbNode = thumbPath && thumbLocal
                   ? <img src={'file:///' + thumbPath.replace(/\\/g, '/')} className="w-full h-full object-cover" draggable={false} />
                   : thumbPath
-                    ? <div className="w-full h-full flex items-center justify-center bg-surface-700"><Cloud size={panelCollapsed ? 12 : 16} className="text-gray-400" /></div>
-                    : <div className="w-full h-full flex items-center justify-center bg-surface-700"><Film size={panelCollapsed ? 12 : 16} className="text-gray-400" /></div>
+                    ? <div className="w-full h-full flex items-center justify-center bg-surface-700"><Cloud size={panelCollapsed ? 12 : 16} className="text-secondary" /></div>
+                    : <div className="w-full h-full flex items-center justify-center bg-surface-700"><Film size={panelCollapsed ? 12 : 16} className="text-secondary" /></div>
                 // Chevron convention: up = next (chronologically newer),
                 // down = previous (older), on both the stream and the
                 // episode pair. StreamNavButtons lays the expanded header
@@ -6791,7 +6791,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                 return (
                   <div className="flex flex-col gap-1.5 p-2 border-b border-line-soft">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Selected Stream</h3>
+                      <h3 className="text-[10px] font-semibold text-secondary uppercase tracking-wider">Selected Stream</h3>
                       <StreamNavButtons
                         current={currentStreamFolder}
                         folders={sortedStreamFolders}
@@ -6819,19 +6819,19 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         </button>
                       </Tooltip>
                       <div className="flex flex-col min-w-0 flex-1 leading-tight">
-                        <span className="text-[11px] text-gray-400 tabular-nums">{currentStreamFolder.date}</span>
+                        <span className="text-[11px] text-secondary tabular-nums">{currentStreamFolder.date}</span>
                         <Tooltip content={`${title} · Open this stream on the Streams page`} side="bottom" triggerClassName="block min-w-0">
                           <button
                             type="button"
                             onClick={() => onNavigateToStream?.(currentStreamFolder.folderPath)}
                             disabled={!onNavigateToStream}
-                            className="block max-w-full truncate text-xs text-left text-gray-200 enabled:hover:text-accent-200 enabled:hover:underline transition-colors"
+                            className="block max-w-full truncate text-xs text-left text-primary enabled:hover:text-accent-200 enabled:hover:underline transition-colors"
                           >
                             {title}
                           </button>
                         </Tooltip>
                         {meta?.games && meta.games.length > 0 && meta.ytTitle && (
-                          <TruncatedText text={meta.games.join(' · ')} className="text-[10px] text-gray-400 truncate" side="bottom" />
+                          <TruncatedText text={meta.games.join(' · ')} className="text-[10px] text-secondary truncate" side="bottom" />
                         )}
                       </div>
                     </div>
@@ -6896,19 +6896,19 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       const renderSessionVideos = () => (
                         <>
                           <div className="sticky top-0 z-10 bg-sidebar px-4 py-2.5 border-b border-line-soft flex items-center gap-2">
-                            <Film size={12} className="text-gray-400 shrink-0" />
-                            <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Session Videos</h3>
+                            <Film size={12} className="text-secondary shrink-0" />
+                            <h3 className="text-xs font-semibold text-secondary uppercase tracking-wider">Session Videos</h3>
                           </div>
                           {isExtracting ? (
-                            <div className="px-3 py-4 text-xs text-gray-400 text-center leading-relaxed">Available when audio extraction is complete or cancelled</div>
+                            <div className="px-3 py-4 text-xs text-secondary text-center leading-relaxed">Available when audio extraction is complete or cancelled</div>
                           ) : sessionPanelLoading ? (
                             /* PLR-35: a move to another stream shows this until its
                                rows are in, never the previous stream's files. */
                             <div className="px-3 py-4 min-h-[72px] flex items-center justify-center">
-                              <Loader2 size={14} className="animate-spin text-gray-400" />
+                              <Loader2 size={14} className="animate-spin text-secondary" />
                             </div>
                           ) : siblingFiles.length === 0 && folderDrafts.length === 0 ? (
-                            <div className="px-3 py-4 text-xs text-gray-400 text-center leading-relaxed">
+                            <div className="px-3 py-4 text-xs text-secondary text-center leading-relaxed">
                               {state.filePath ? 'No other videos in this folder' : 'Open a video to see siblings here'}
                             </div>
                           ) : (() => {
@@ -6994,7 +6994,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                 ref={sessionVideosTriggerRef}
                                 onMouseEnter={openSessionVideosPopup}
                                 onMouseLeave={scheduleCloseSessionVideosPopup}
-                                className={`flex items-center justify-center h-8 w-8 rounded transition-colors ${sessionVideosPopupOpen ? 'bg-fill text-gray-200' : 'text-gray-400 hover:bg-hover hover:text-gray-200'}`}
+                                className={`flex items-center justify-center h-8 w-8 rounded transition-colors ${sessionVideosPopupOpen ? 'bg-fill text-primary' : 'text-secondary hover:bg-hover hover:text-primary'}`}
                                 aria-label="Session Videos"
                               >
                                 <Film size={14} />
@@ -7116,8 +7116,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                             <button
                               onClick={() => onOpenHelp?.('multitrack-setup')}
                               className={panelCollapsed
-                                ? 'flex items-center justify-center h-8 w-8 rounded transition-colors shrink-0 text-gray-400 hover:text-gray-200 hover:bg-hover'
-                                : 'flex items-center justify-center w-8 rounded border border-line text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors'}
+                                ? 'flex items-center justify-center h-8 w-8 rounded transition-colors shrink-0 text-secondary hover:text-primary hover:bg-hover'
+                                : 'flex items-center justify-center w-8 rounded border border-line text-secondary hover:text-primary hover:bg-hover transition-colors'}
                             >
                               <CircleHelp size={14} className="shrink-0" />
                             </button>
@@ -7138,7 +7138,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         >
                           <button
                             onClick={() => state.filePath && window.api.openInExplorer(state.filePath)}
-                            className={`${btnBase} text-gray-400 hover:text-gray-200 hover:bg-hover min-w-0`}
+                            className={`${btnBase} text-secondary hover:text-primary hover:bg-hover min-w-0`}
                           >
                             <Info size={14} className="shrink-0" />
                             {!panelCollapsed && (
@@ -7146,7 +7146,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                 <span className="truncate w-full text-[11px]">
                                   {videoInfo.width}×{videoInfo.height}{videoInfo.fps && ` · ${videoInfo.fps.toFixed(2)}fps`}
                                 </span>
-                                <span className="truncate w-full text-[10px] text-gray-400">
+                                <span className="truncate w-full text-[10px] text-secondary">
                                   {videoInfo.videoCodec}{state.filePath && ` · ${state.filePath.split(/[\\/]/).pop()}`}
                                 </span>
                               </div>
@@ -7209,8 +7209,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
         }
       >
         {draftPendingDelete && (
-          <p className="text-sm text-gray-300 leading-relaxed">
-            Delete <span className="text-gray-100 font-medium">{draftDisplayName(draftPendingDelete)}</span>? This can't be undone.
+          <p className="text-sm text-label leading-relaxed">
+            Delete <span className="text-strong font-medium">{draftDisplayName(draftPendingDelete)}</span>? This can't be undone.
           </p>
         )}
       </Modal>
@@ -7246,7 +7246,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
           </Button>
         }
       >
-        <p className="text-sm text-gray-300 leading-relaxed">
+        <p className="text-sm text-label leading-relaxed">
           Audio tracks are still being extracted for the current video. Wait for the extraction to finish, or cancel it from the track list, before opening another video.
         </p>
       </Modal>
@@ -7306,14 +7306,14 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
         }
       >
         <div className="flex flex-col gap-3">
-          <div className="flex items-start gap-2.5 text-sm text-gray-300 leading-relaxed">
+          <div className="flex items-start gap-2.5 text-sm text-label leading-relaxed">
             <Layers size={15} className="text-accent-400 mt-0.5 shrink-0" />
             <span>
               This video has <strong className="text-strong">{videoInfo?.audioTracks.length} audio tracks</strong>.
               You'll only hear <strong className="text-strong">Track 1</strong> unless you enable multi-track playback.
             </span>
           </div>
-          <p className="text-xs text-gray-400 leading-relaxed pl-[23px]">
+          <p className="text-xs text-secondary leading-relaxed pl-[23px]">
             Multi-track playback splits each track into its own timeline row with mute, solo, and volume controls. Individual tracks are decoded on demand when you click "Play this track". Exported clips always include every source audio track regardless.
           </p>
           <div className="pl-[23px] pt-1">

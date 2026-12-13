@@ -399,7 +399,7 @@ export function IntegrationsPage({ initialStatus }: {
       <div className="flex items-center gap-3 px-6 py-4 border-b border-line-soft shrink-0">
         <div>
           <h1 className="text-lg font-semibold">Integrations</h1>
-          <p className="text-xs text-gray-400 mt-0.5">Connect and manage your streaming platform accounts.</p>
+          <p className="text-xs text-secondary mt-0.5">Connect and manage your streaming platform accounts.</p>
         </div>
         <Button
           variant="secondary"
@@ -434,12 +434,12 @@ export function IntegrationsPage({ initialStatus }: {
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2 px-1">
             <Youtube size={16} className="text-youtube-400 shrink-0" />
-            <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">YouTube</span>
+            <span className="text-xs font-semibold text-secondary uppercase tracking-wider">YouTube</span>
             <span className={`ml-auto text-xs font-medium ${
               !online ? 'text-caution-400' :
               ytConnected && ytTokenValid ? 'text-success-400' :
               ytConnected && !ytTokenValid ? 'text-caution-400' :
-              'text-gray-400'
+              'text-secondary'
             }`}>
               {!online ? 'Offline' :
                ytConnected && ytTokenValid ? 'Connected' :
@@ -471,7 +471,7 @@ export function IntegrationsPage({ initialStatus }: {
           {ytConnected && ytQuota && (
             <Card>
               <CardHeader className="flex items-center gap-2">
-                <span className="text-xs font-medium text-gray-400">API quota used today</span>
+                <span className="text-xs font-medium text-secondary">API quota used today</span>
                 <span
                   className="ml-auto text-xs font-mono font-medium tabular-nums"
                   style={{ color: quotaColor(ytQuota.used / ytQuota.limit) }}
@@ -489,7 +489,7 @@ export function IntegrationsPage({ initialStatus }: {
                     }}
                   />
                 </div>
-                <p className="text-[11px] text-gray-400 leading-relaxed">
+                <p className="text-[11px] text-secondary leading-relaxed">
                   Estimated YouTube Data API units used today against the default 10,000-unit daily
                   limit. Reads cost ~1 unit, writes ~50. This is an estimate and resets at midnight
                   Pacific Time.
@@ -503,8 +503,8 @@ export function IntegrationsPage({ initialStatus }: {
           {ytConnected && ytTokenValid && (
             <div className="bg-card border border-line-soft rounded-lg px-4 py-3 flex items-center gap-3">
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium text-gray-300">Import from YouTube</p>
-                <p className="text-[11px] text-gray-400 mt-0.5">
+                <p className="text-xs font-medium text-label">Import from YouTube</p>
+                <p className="text-[11px] text-secondary mt-0.5">
                   {config.streamMode === 'dump-folder'
                     ? 'Unavailable in dump-folder mode — switch to folder-per-stream so each import gets its own folder for recordings.'
                     : 'Create new stream items from your videos, or link videos to existing streams. Details + thumbnail only, not the video files.'}
@@ -520,10 +520,10 @@ export function IntegrationsPage({ initialStatus }: {
           {/* YT Credentials */}
           <Card>
             <CardHeader>
-              <span className="text-xs font-medium text-gray-400">Google API Credentials</span>
+              <span className="text-xs font-medium text-secondary">Google API Credentials</span>
             </CardHeader>
             <div className="px-4 py-4 flex flex-col gap-4">
-              <div className="flex flex-col gap-2.5 text-xs text-gray-400 leading-relaxed">
+              <div className="flex flex-col gap-2.5 text-xs text-secondary leading-relaxed">
                 <p>
                   SM connects to YouTube with OAuth credentials you create yourself in the{' '}
                   <button onClick={() => window.api.openUrl('https://console.cloud.google.com')} className="text-accent-400 hover:text-accent-300 hover:underline transition-colors">Google Cloud Console</button>:
@@ -545,25 +545,25 @@ export function IntegrationsPage({ initialStatus }: {
               </div>
               <div className="flex flex-col gap-3">
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-medium text-gray-400">Client ID</label>
+                  <label className="text-xs font-medium text-secondary">Client ID</label>
                   <input
                     value={config.youtubeClientId ?? ''}
                     onChange={e => updateConfig({ youtubeClientId: e.target.value })}
                     placeholder="…apps.googleusercontent.com"
-                    className="w-full bg-field border border-line text-gray-200 text-xs font-mono rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                    className="w-full bg-field border border-line text-primary text-xs font-mono rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-medium text-gray-400">Client Secret</label>
+                  <label className="text-xs font-medium text-secondary">Client Secret</label>
                   <div className="relative">
                     <input
                       type={revealed.has('yt-secret') ? 'text' : 'password'}
                       value={config.youtubeClientSecret ?? ''}
                       onChange={e => updateConfig({ youtubeClientSecret: e.target.value })}
                       placeholder="GOCSPX-…"
-                      className="w-full bg-field border border-line text-gray-200 text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                      className="w-full bg-field border border-line text-primary text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                     />
-                    <button onClick={() => requestReveal('yt-secret')} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-400 transition-colors">
+                    <button onClick={() => requestReveal('yt-secret')} className="absolute right-2 top-1/2 -translate-y-1/2 text-secondary hover:text-secondary transition-colors">
                       {revealed.has('yt-secret') ? <EyeOff size={13} /> : <Eye size={13} />}
                     </button>
                   </div>
@@ -610,17 +610,17 @@ export function IntegrationsPage({ initialStatus }: {
                   18px there) — deliberately larger than sibling header icons
                   so the section is recognizable as the widget's home. */}
               <TrendingUpDown size={16} className="text-accent-400 shrink-0" />
-              <span className="text-xs font-medium text-gray-400">Stream Relay</span>
+              <span className="text-xs font-medium text-secondary">Stream Relay</span>
               {/* Status pill always renders so the user has a clear "Off"
                   affordance when the feature is disabled. When enabled, the
                   pill tracks the manager's live state. */}
               <span className={`text-[11px] font-medium ${
-                !config.streamRelayEnabled ? 'text-gray-400' :
+                !config.streamRelayEnabled ? 'text-secondary' :
                 srStatus.state === 'streaming' ? 'text-success-400' :
-                srStatus.state === 'listening' ? 'text-gray-200' :
+                srStatus.state === 'listening' ? 'text-primary' :
                 srStatus.state === 'starting' || srStatus.state === 'restarting' ? 'text-caution-400' :
                 srStatus.state === 'error' ? 'text-danger-400' :
-                'text-gray-400'
+                'text-secondary'
               }`}>
                 {!config.streamRelayEnabled ? '○ Off' :
                  srStatus.state === 'streaming' ? '● Streaming' :
@@ -679,12 +679,12 @@ export function IntegrationsPage({ initialStatus }: {
               return (
                 <div className="px-4 py-2 border-b border-line-soft flex flex-wrap items-center gap-x-3 gap-y-1">
                   {lifecycleMsg && (
-                    <span className={`text-[11px] tabular-nums ${lc?.stage === 'no-broadcast' ? 'text-gray-400' : 'text-caution-400'}`}>
+                    <span className={`text-[11px] tabular-nums ${lc?.stage === 'no-broadcast' ? 'text-secondary' : 'text-caution-400'}`}>
                       {lifecycleMsg}
                     </span>
                   )}
                   {showStats && (
-                    <span className="flex items-center gap-2 text-[11px] text-gray-400 tabular-nums">
+                    <span className="flex items-center gap-2 text-[11px] text-secondary tabular-nums">
                       <span>{Math.round(srStats!.kbps)} kbps</span>
                       <span>·</span>
                       <span>{srFormatDuration(srStats!.durationSec)}</span>
@@ -696,7 +696,7 @@ export function IntegrationsPage({ initialStatus }: {
               )
             })()}
             <div className="px-4 py-4 flex flex-col gap-4">
-              <p className="text-xs text-gray-400 leading-relaxed">
+              <p className="text-xs text-secondary leading-relaxed">
                 Routes your stream to YouTube with the option to automatically connect to the next scheduled
                 broadcast in Stream Manager.
               </p>
@@ -714,20 +714,20 @@ export function IntegrationsPage({ initialStatus }: {
                   rather than at the far right edge so it's clear what the
                   click target encompasses. */}
               <div className="flex flex-col gap-2">
-                <span className="text-xs font-medium text-gray-400">In your streaming software (OBS, etc.), configure a custom output:</span>
+                <span className="text-xs font-medium text-secondary">In your streaming software (OBS, etc.), configure a custom output:</span>
                 <div className="flex flex-col gap-0.5">
                   <Tooltip content="Click to copy" triggerClassName="self-start">
                   <button
                     onClick={() => srCopyToClipboard(`rtmp://localhost:${srPort || 1935}/sm`, 'server')}
                     className="group flex items-center gap-3 px-2 py-1 rounded hover:bg-hover transition-colors text-left"
                   >
-                    <span className="text-xs text-gray-400 w-20 shrink-0">Server URL</span>
-                    <code className="font-mono text-xs font-semibold text-gray-200 select-all">
+                    <span className="text-xs text-secondary w-20 shrink-0">Server URL</span>
+                    <code className="font-mono text-xs font-semibold text-primary select-all">
                       rtmp://localhost:{srPort || 1935}/sm
                     </code>
                     {srCopied === 'server'
                       ? <Check size={12} className="text-success-400 shrink-0" />
-                      : <Copy size={12} className="text-gray-400 group-hover:text-gray-200 transition-colors shrink-0" />}
+                      : <Copy size={12} className="text-secondary group-hover:text-primary transition-colors shrink-0" />}
                   </button>
                   </Tooltip>
                   <Tooltip content="Click to copy" triggerClassName="self-start">
@@ -735,13 +735,13 @@ export function IntegrationsPage({ initialStatus }: {
                     onClick={() => srCopyToClipboard(config.streamRelayInboundKey || 'live', 'key')}
                     className="group flex items-center gap-3 px-2 py-1 rounded hover:bg-hover transition-colors text-left"
                   >
-                    <span className="text-xs text-gray-400 w-20 shrink-0">Stream Key</span>
-                    <code className="font-mono text-xs font-semibold text-gray-200 select-all">
+                    <span className="text-xs text-secondary w-20 shrink-0">Stream Key</span>
+                    <code className="font-mono text-xs font-semibold text-primary select-all">
                       {config.streamRelayInboundKey || 'live'}
                     </code>
                     {srCopied === 'key'
                       ? <Check size={12} className="text-success-400 shrink-0" />
-                      : <Copy size={12} className="text-gray-400 group-hover:text-gray-200 transition-colors shrink-0" />}
+                      : <Copy size={12} className="text-secondary group-hover:text-primary transition-colors shrink-0" />}
                   </button>
                   </Tooltip>
                 </div>
@@ -784,14 +784,14 @@ export function IntegrationsPage({ initialStatus }: {
                       className="w-24"
                       aria-label="Relay RTMP port"
                     />
-                    <p className="text-xs text-gray-400">RTMP's default is 1935. Change only if it conflicts with something else on your machine.</p>
+                    <p className="text-xs text-secondary">RTMP's default is 1935. Change only if it conflicts with something else on your machine.</p>
                   </div>
                 )}
               </div>
 
               {/* Outbound key (YouTube channel default) */}
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium text-gray-400">YouTube channel default stream key</label>
+                <label className="text-xs font-medium text-secondary">YouTube channel default stream key</label>
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
                     <input
@@ -818,11 +818,11 @@ export function IntegrationsPage({ initialStatus }: {
                       }}
                       placeholder="xxxx-xxxx-xxxx-xxxx"
                       disabled={srFieldsLocked}
-                      className="w-full bg-field border border-line text-gray-200 text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full bg-field border border-line text-primary text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
                     />
                     <button
                       onClick={() => requestReveal('sr-key')}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-400 transition-colors"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-secondary hover:text-secondary transition-colors"
                     >
                       {revealed.has('sr-key') ? <EyeOff size={13} /> : <Eye size={13} />}
                     </button>
@@ -839,7 +839,7 @@ export function IntegrationsPage({ initialStatus }: {
                     </Button>
                   </Tooltip>
                 </div>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-secondary">
                   The persistent key for your channel's default ingestion stream. Click Auto-fill to grab it from YouTube,
                   or paste it manually from YT Studio → Stream → Stream Key.
                 </p>
@@ -870,9 +870,9 @@ export function IntegrationsPage({ initialStatus }: {
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2 px-1">
             <Twitch size={16} className="text-twitch-400 shrink-0" />
-            <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Twitch</span>
+            <span className="text-xs font-semibold text-secondary uppercase tracking-wider">Twitch</span>
             <span className={`ml-auto text-xs font-medium ${
-              !online ? 'text-caution-400' : twConnected ? 'text-success-400' : 'text-gray-400'
+              !online ? 'text-caution-400' : twConnected ? 'text-success-400' : 'text-secondary'
             }`}>
               {!online ? 'Offline' : twConnected ? 'Connected' : 'Not connected'}
             </span>
@@ -881,41 +881,41 @@ export function IntegrationsPage({ initialStatus }: {
           {/* Twitch Credentials */}
           <Card>
             <CardHeader>
-              <span className="text-xs font-medium text-gray-400">Twitch API Credentials</span>
+              <span className="text-xs font-medium text-secondary">Twitch API Credentials</span>
             </CardHeader>
             <div className="px-4 py-4 flex flex-col gap-4">
-              <p className="text-xs text-gray-400 leading-relaxed">
+              <p className="text-xs text-secondary leading-relaxed">
                 Create an application at{' '}
                 <button onClick={() => window.api.openUrl('https://dev.twitch.tv/console')}
                   className="font-mono text-accent-400 hover:text-accent-300 hover:underline transition-colors">
                   dev.twitch.tv/console
                 </button>
-                {' '}using <strong className="text-gray-300">Confidential</strong> as the Client Type,
+                {' '}using <strong className="text-label">Confidential</strong> as the Client Type,
                 and add the following as a redirect URL:{' '}
-                <span className="font-mono text-gray-400 select-all">http://localhost:42814/oauth2callback</span>
+                <span className="font-mono text-secondary select-all">http://localhost:42814/oauth2callback</span>
                 {' '}Stored locally only.
               </p>
               <div className="flex flex-col gap-3">
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-medium text-gray-400">Client ID</label>
+                  <label className="text-xs font-medium text-secondary">Client ID</label>
                   <input
                     value={config.twitchClientId ?? ''}
                     onChange={e => updateConfig({ twitchClientId: e.target.value })}
                     placeholder="Twitch Client ID"
-                    className="w-full bg-field border border-line text-gray-200 text-xs font-mono rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                    className="w-full bg-field border border-line text-primary text-xs font-mono rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-medium text-gray-400">Client Secret</label>
+                  <label className="text-xs font-medium text-secondary">Client Secret</label>
                   <div className="relative">
                     <input
                       type={revealed.has('tw-secret') ? 'text' : 'password'}
                       value={config.twitchClientSecret ?? ''}
                       onChange={e => updateConfig({ twitchClientSecret: e.target.value })}
                       placeholder="Twitch Client Secret"
-                      className="w-full bg-field border border-line text-gray-200 text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                      className="w-full bg-field border border-line text-primary text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                     />
-                    <button onClick={() => requestReveal('tw-secret')} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-400 transition-colors">
+                    <button onClick={() => requestReveal('tw-secret')} className="absolute right-2 top-1/2 -translate-y-1/2 text-secondary hover:text-secondary transition-colors">
                       {revealed.has('tw-secret') ? <EyeOff size={13} /> : <Eye size={13} />}
                     </button>
                   </div>
@@ -946,8 +946,8 @@ export function IntegrationsPage({ initialStatus }: {
                   entirely. Mirrors the buttons shown inside the modal. */}
               <div className="pt-3 border-t border-line-soft flex flex-col gap-2">
                 <div>
-                  <div className="text-sm font-medium text-gray-200">After a stream ends, push the next stream's Twitch details</div>
-                  <div className="text-xs text-gray-400">When a SM-orchestrated stream completes, the next-upcoming stream item's title, game, and tags can be pushed to your Twitch channel.</div>
+                  <div className="text-sm font-medium text-primary">After a stream ends, push the next stream's Twitch details</div>
+                  <div className="text-xs text-secondary">When a SM-orchestrated stream completes, the next-upcoming stream item's title, game, and tags can be pushed to your Twitch channel.</div>
                 </div>
                 <div className="flex items-center gap-1.5">
                   {([
@@ -965,8 +965,8 @@ export function IntegrationsPage({ initialStatus }: {
                           className={`flex items-center justify-center px-3 py-1 rounded-lg text-xs font-medium border transition-colors ${
                             active
                               ? 'bg-accent-600/25 border-accent-500/40 text-accent-200'
-                              : 'bg-fill-soft border-line text-gray-400 hover-layer hover:text-gray-200'
-                          } disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-hover disabled:hover:text-gray-400`}
+                              : 'bg-fill-soft border-line text-secondary hover-layer hover:text-primary'
+                          } disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-hover disabled:hover:text-secondary`}
                         >
                           {label}
                         </button>
@@ -983,9 +983,9 @@ export function IntegrationsPage({ initialStatus }: {
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2 px-1">
             <Claude size={16} className="text-claude-500 shrink-0" />
-            <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Claude AI</span>
+            <span className="text-xs font-semibold text-secondary uppercase tracking-wider">Claude AI</span>
             <span className={`ml-auto text-xs font-medium ${
-              !online ? 'text-caution-400' : config.claudeApiKey ? 'text-success-400' : 'text-gray-400'
+              !online ? 'text-caution-400' : config.claudeApiKey ? 'text-success-400' : 'text-secondary'
             }`}>
               {!online ? 'Offline' : config.claudeApiKey ? 'Connected' : 'Not connected'}
             </span>
@@ -993,36 +993,36 @@ export function IntegrationsPage({ initialStatus }: {
 
           <Card>
             <CardHeader>
-              <span className="text-xs font-medium text-gray-400">Claude API</span>
+              <span className="text-xs font-medium text-secondary">Claude API</span>
             </CardHeader>
             <div className="px-4 py-4 flex flex-col gap-4">
-              <p className="text-xs text-gray-400 leading-relaxed">
+              <p className="text-xs text-secondary leading-relaxed">
                 Connect your Anthropic API key to enable AI-generated suggestions for stream titles, descriptions, and tags.
                 Get a key at <button onClick={() => window.api.openUrl('https://console.anthropic.com')} className="text-accent-400 font-mono hover:text-accent-300 hover:underline transition-colors">console.anthropic.com</button>. Stored locally only.
               </p>
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium text-gray-400">API Key</label>
+                <label className="text-xs font-medium text-secondary">API Key</label>
                 <div className="relative">
                   <input
                     type={revealed.has('claude-key') ? 'text' : 'password'}
                     value={config.claudeApiKey ?? ''}
                     onChange={e => updateConfig({ claudeApiKey: e.target.value })}
                     placeholder="sk-ant-…"
-                    className="w-full bg-field border border-line text-gray-200 text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                    className="w-full bg-field border border-line text-primary text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                   />
-                  <button onClick={() => requestReveal('claude-key')} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-400 transition-colors">
+                  <button onClick={() => requestReveal('claude-key')} className="absolute right-2 top-1/2 -translate-y-1/2 text-secondary hover:text-secondary transition-colors">
                     {revealed.has('claude-key') ? <EyeOff size={13} /> : <Eye size={13} />}
                   </button>
                 </div>
               </div>
               {(config.claudeApiKey ?? '').trim() && (
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-medium text-gray-400">Model</label>
+                  <label className="text-xs font-medium text-secondary">Model</label>
                   <div className="relative">
                     <select
                       value={config.claudeModel ?? ''}
                       onChange={e => updateConfig({ claudeModel: e.target.value })}
-                      className="w-full appearance-none bg-field border border-line text-gray-200 text-xs rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                      className="w-full appearance-none bg-field border border-line text-primary text-xs rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
                     >
                       <option value="">Default (Claude Sonnet 4.6)</option>
                       {/* Stored model that isn't in the fetched list (not loaded
@@ -1035,9 +1035,9 @@ export function IntegrationsPage({ initialStatus }: {
                         <option key={m.id} value={m.id}>{m.displayName}</option>
                       ))}
                     </select>
-                    <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                    <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
                   </div>
-                  <p className="text-xs text-gray-400 flex items-center gap-1.5">
+                  <p className="text-xs text-secondary flex items-center gap-1.5">
                     {claudeModelsLoading
                       ? <><Loader2 size={11} className="animate-spin" /> Loading available models…</>
                       : claudeModelsError
@@ -1047,9 +1047,9 @@ export function IntegrationsPage({ initialStatus }: {
                 </div>
               )}
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium text-gray-400">
+                <label className="text-xs font-medium text-secondary">
                   Preferences / System Prompt
-                  <span className="text-gray-400 font-normal ml-1">(optional)</span>
+                  <span className="text-secondary font-normal ml-1">(optional)</span>
                 </label>
                 <Textarea
                   value={claudePromptLocal}
@@ -1063,7 +1063,7 @@ export function IntegrationsPage({ initialStatus }: {
                   placeholder="e.g. I stream horror games. Keep titles under 60 characters. Always include the episode number. My channel tagline is …"
                   className="text-xs"
                 />
-                <p className="text-xs text-gray-400">Tell Claude about your channel, content style, or any preferences for how suggestions should be worded.</p>
+                <p className="text-xs text-secondary">Tell Claude about your channel, content style, or any preferences for how suggestions should be worded.</p>
               </div>
               <div className="flex items-center gap-3 flex-wrap">
                 <Button variant="secondary" size="sm" onClick={testClaudeKey}
@@ -1102,12 +1102,12 @@ export function IntegrationsPage({ initialStatus }: {
         }
       >
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-gray-300 leading-relaxed">
+          <p className="text-sm text-label leading-relaxed">
             {pendingReveal === 'all'
               ? 'These values are sensitive and should be kept private.'
               : 'This value is sensitive and should be kept private.'}
           </p>
-          <ul className="flex flex-col gap-1.5 text-xs text-gray-400 leading-relaxed list-disc list-outside ps-4 marker:text-gray-600">
+          <ul className="flex flex-col gap-1.5 text-xs text-secondary leading-relaxed list-disc list-outside ps-4 marker:text-faint">
             <li>Never share this with anyone.</li>
             <li>Make sure you are not currently streaming or recording your screen.</li>
             <li>Close this view when you are done.</li>

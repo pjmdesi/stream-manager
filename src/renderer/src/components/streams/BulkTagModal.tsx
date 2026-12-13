@@ -76,7 +76,7 @@ export function BulkTagModal({
                 style={{ width: `${pct}%` }}
               />
             </div>
-            <p className="text-xs text-gray-400 text-center">
+            <p className="text-xs text-secondary text-center">
               {progress.done} / {progress.total} streams updated…
             </p>
           </div>
@@ -104,28 +104,28 @@ export function BulkTagModal({
           <div className="flex rounded-lg overflow-hidden border border-line self-start">
             <button
               onClick={() => switchMode('add')}
-              className={`px-4 py-1.5 text-xs font-medium transition-colors ${mode === 'add' ? 'bg-accent-600 text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'}`}
+              className={`px-4 py-1.5 text-xs font-medium transition-colors ${mode === 'add' ? 'bg-accent-600 text-white' : 'text-secondary hover:text-primary hover:bg-hover'}`}
             >
               Add Tags
             </button>
             <button
               onClick={() => switchMode('remove')}
-              className={`px-4 py-1.5 text-xs font-medium transition-colors border-l border-line ${mode === 'remove' ? 'bg-danger-700/70 text-white' : 'text-gray-400 hover:text-gray-200 hover:bg-hover'}`}
+              className={`px-4 py-1.5 text-xs font-medium transition-colors border-l border-line ${mode === 'remove' ? 'bg-danger-700/70 text-white' : 'text-secondary hover:text-primary hover:bg-hover'}`}
             >
               Remove Tags
             </button>
           </div>
         )}
         {!progress && (
-          <p className="text-xs text-gray-400 -mt-2">
+          <p className="text-xs text-secondary -mt-2">
             {isRemoving
               ? <>Selected tags will be <span className="text-danger-400">removed from</span> each stream's existing tags.</>
-              : <>Selected tags will be <span className="text-gray-300">added to</span> each stream's existing tags.</>
+              : <>Selected tags will be <span className="text-label">added to</span> each stream's existing tags.</>
             }
           </p>
         )}
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-medium text-gray-400 uppercase tracking-wide">Stream Types</label>
+          <label className="text-xs font-medium text-secondary uppercase tracking-wide">Stream Types</label>
           <TagComboBox
             values={streamTypes}
             onChange={progress ? () => {} : setStreamTypes}
@@ -137,7 +137,7 @@ export function BulkTagModal({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-medium text-gray-400 uppercase tracking-wide">Topics / Games</label>
+          <label className="text-xs font-medium text-secondary uppercase tracking-wide">Topics / Games</label>
           <TagComboBox
             values={games}
             onChange={progress ? () => {} : setGames}

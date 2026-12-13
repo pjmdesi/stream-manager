@@ -333,7 +333,7 @@ export function TagComboBox({
 
       <input
         ref={inputRef}
-        className="flex-1 min-w-[120px] bg-transparent text-gray-200 text-sm outline-none placeholder:text-gray-600"
+        className="flex-1 min-w-[120px] bg-transparent text-primary text-sm outline-none placeholder:text-faint"
         value={input}
         onChange={e => { setInput(e.target.value); setOpen(true) }}
         onFocus={() => setOpen(true)}

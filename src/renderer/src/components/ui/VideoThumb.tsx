@@ -181,7 +181,7 @@ export function VideoThumb({ path, width, height = 56, checker = false, rounded 
           // Opaque fill so the (always-present) checker backdrop doesn't show
           // behind the placeholder — only behind a real, letterboxed frame.
           <div className="w-full h-full flex items-center justify-center bg-card">
-            <Film size={13} className="text-gray-500" />
+            <Film size={13} className="text-muted" />
           </div>
         )}
     </div>

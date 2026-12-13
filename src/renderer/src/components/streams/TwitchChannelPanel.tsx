@@ -48,7 +48,7 @@ export function TwitchChannelPanel({
   return (
     <div className="border-t border-line-soft">
       <div className="flex items-center justify-between gap-2 px-3 py-2">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 truncate">{heading}</span>
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-secondary truncate">{heading}</span>
         <Tooltip
           content={offline ? 'No internet connection.' : checkedLabel ? `Re-check Twitch (${checkedLabel})` : 'Re-check Twitch'}
           side="top"
@@ -57,7 +57,7 @@ export function TwitchChannelPanel({
             type="button"
             onClick={onRefresh}
             disabled={loading || offline}
-            className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-50"
+            className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-50"
             aria-label="Re-check Twitch"
           >
             {loading ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
@@ -74,11 +74,11 @@ export function TwitchChannelPanel({
             <div className="flex items-start gap-2">
               <LucideTwitch size={11} className="text-twitch-400/70 shrink-0 mt-0.5" />
               <div className="min-w-0 flex-1 flex flex-col gap-1">
-                <div className={`text-xs leading-snug break-words ${channel.title ? 'text-gray-200' : 'text-gray-500 italic'}`}>
+                <div className={`text-xs leading-snug break-words ${channel.title ? 'text-primary' : 'text-muted italic'}`}>
                   {channel.title || 'No title'}
                 </div>
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className={`text-[11px] truncate ${channel.gameName ? 'text-gray-400' : 'text-gray-500 italic'}`}>
+                  <span className={`text-[11px] truncate ${channel.gameName ? 'text-secondary' : 'text-muted italic'}`}>
                     {channel.gameName || 'No category'}
                   </span>
                   {tagCount > 0 && (
@@ -105,7 +105,7 @@ export function TwitchChannelPanel({
             <div className="mt-2 text-[11px] flex items-baseline gap-1 min-w-0">
               {sourceFolder ? (
                 <>
-                  <span className="text-gray-500 shrink-0">Set by</span>
+                  <span className="text-muted shrink-0">Set by</span>
                   <Tooltip content="Open this stream" side="top" triggerClassName="block min-w-0">
                     <button
                       type="button"
@@ -119,7 +119,7 @@ export function TwitchChannelPanel({
                   </Tooltip>
                 </>
               ) : (
-                <span className="text-gray-500">No stream item matches these details.</span>
+                <span className="text-muted">No stream item matches these details.</span>
               )}
             </div>
           </>

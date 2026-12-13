@@ -5,11 +5,11 @@ import { Youtube } from './ui/BrandIcons'
 function FeatureCard({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5 p-3 rounded-lg bg-card/60 border border-line-soft">
-      <div className="flex items-center gap-1.5 text-gray-200">
+      <div className="flex items-center gap-1.5 text-primary">
         <span className="text-accent-400">{icon}</span>
         <span className="text-xs font-semibold">{title}</span>
       </div>
-      <p className="text-[11px] text-gray-300 leading-relaxed">{children}</p>
+      <p className="text-[11px] text-label leading-relaxed">{children}</p>
     </div>
   )
 }
@@ -22,16 +22,16 @@ export function DumpConvertExplainer() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <p className="text-sm text-gray-400 leading-relaxed">
+        <p className="text-sm text-secondary leading-relaxed">
           The dump-folder layout is being retired: Stream Manager 3.0.0 will open a library only in the folder-per-stream layout, and no date is set for that release. The app can convert your dump folder into that layout in one click.
         </p>
-        <p className="text-xs text-gray-400 italic leading-relaxed">
+        <p className="text-xs text-secondary italic leading-relaxed">
           Recording and thumbnail files need <span className="font-mono">YYYY-MM-DD</span> in the name (OBS's default). Subfolders won't be touched.
         </p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">What changes with folder-per-stream</h3>
+        <h3 className="text-xs font-semibold text-secondary uppercase tracking-wider">What changes with folder-per-stream</h3>
         <div className="grid grid-cols-2 gap-2">
           <FeatureCard icon={<Youtube size={14} />} title="YouTube Import">
             Import your channel's videos as stream items — details and thumbnails included. Not available in dump-folder mode.

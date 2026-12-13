@@ -8,7 +8,7 @@
 // file (the editor's Copy button gives that file's text).
 import { useSyncExternalStore } from 'react'
 import { generateRamp, isRampHandles, tagRamp, type RampHandles } from '../../../shared/themeRamp'
-import { overlayColors, fillSteps } from '../../../shared/themeOverlay'
+import { overlayOpacities, fillOpacities } from '../../../shared/themeOverlay'
 import { buttonVariables, buttonShades, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
 import { SLATE, THEME_FILES, isRampPick, type RampPick, type SurfaceValue, type ThemeFile } from './files'
 
@@ -25,12 +25,12 @@ export interface ThemeToken {
   single?: boolean
   /** CSS variable that holds the opacity; surfaces only. */
   alphaVar?: string
-  /** 'surfaces', 'text', 'tags' (a color of the tag
-   *  palette), or a color family's name. */
+  /** 'surfaces', 'tags' (a color of the tag palette), or a color family's
+   *  name. */
   group: string
   label: string
   /** Where the value sits in a theme file. */
-  path: ['base', string] | ['surfaces', string] | ['colors', string] | ['colors', string, string] | ['tags', string]
+  path: ['surfaces', string] | ['colors', string] | ['colors', string, string] | ['tags', string]
 }
 
 export interface TokenValue {
@@ -45,13 +45,8 @@ export const TOKENS: ThemeToken[] = (() => {
     // A surface that takes its color from a ramp is not a color of its own:
     // it is edited as that pick (SURFACE_NAMES below).
     if (isRampPick(value)) continue
-    // The theme file keeps every named color in one list; the editor shows
-    // them in groups by what they are.
-    const group = name === 'strong' ? 'text' : 'surfaces'
-    // A text color has no opacity part: the text shades do that job.
-    out.push({ varName: `--c-${name}`, alphaVar: group === 'text' ? undefined : `--c-${name}-a`, group, label: name, path: ['surfaces', name] })
+    out.push({ varName: `--c-${name}`, alphaVar: `--c-${name}-a`, group: 'surfaces', label: name, path: ['surfaces', name] })
   }
-  out.push({ varName: '--c-base-text', group: 'text', label: 'text', path: ['base', 'text'] })
   for (const [family, value] of Object.entries(SLATE.colors ?? {})) {
     if (typeof value === 'string') { out.push({ varName: `--c-${family}`, group: family, label: family, path: ['colors', family] }); continue }
     // A ramp built from three colors is edited through those three; a
@@ -72,7 +67,7 @@ export const tokenTitle = (label: string): string =>
   TITLES[label] ?? label.split('-').map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ')
 
 /** Names that read better than the token's own. */
-const TITLES: Record<string, string> = { strong: 'Strong Text', info: 'Tools/Info' }
+const TITLES: Record<string, string> = { info: 'Tools/Info', surface: 'Surfaces' }
 
 /** Where a named color is used, for the editor's tooltips. Examples, not a
  *  full list. Keyed by the token's label. */
@@ -85,15 +80,25 @@ export const TOKEN_USES: Record<string, string> = {
   well: 'Inset areas, such as file lists, previews, thumbnail placeholders and the Stream Relay strip in the navigation.',
   tray: 'The backing behind a group of small buttons, such as the arrows that step through streams.',
   fill: 'A see-through fill that sits on top of another surface, such as a chip, a quiet button, a slider\'s track, a button that is switched on and a file in a stream\'s files. The fainter and the stronger fills follow its opacity.',
-  text: 'The default text color, used wherever text has no color of its own.',
   strong: 'The strongest text, such as dialog titles and a label under the pointer.',
+  primary: 'Primary text, such as names, titles and what you type into a field.',
+  label: 'The labels of fields.',
+  secondary: 'Secondary text and most icons, such as descriptions and details.',
+  muted: 'Muted text, such as placeholders and small captions.',
+  faint: 'The faintest text.',
 }
 
-/** What each control of the overlay does, shown as a tooltip on its row. */
-export const OVERLAY_USES: Record<'line' | 'intensity' | 'hover', string> = {
-  line: 'The color of every border and divider. A light shade suits a dark theme, a dark shade a light one.',
-  intensity: 'How strong borders and dividers are, from 0 (none) to 1 (solid). The quiet and the emphasized borders follow it.',
-  hover: 'What happens under the pointer: above 0 the spot gets lighter, below 0 darker, and further from 0 means more. It is drawn on top of whatever is there. Where the hover says what a thing does, such as Delete, the tint takes that color at the same strength. A button takes only the strength from here: a Solid one gets lighter or darker by its own color, and a Glass one gets more of its color.',
+/** What the two parts of the overlay are, shown as a tooltip on each
+ *  one's name, and what the intensity of each does. */
+export const OVERLAY_USES: Record<'line' | 'hover', { name: string; intensity: string }> = {
+  line: {
+    name: 'The color of every border and divider. A light shade suits a dark theme, a dark shade a light one.',
+    intensity: 'How strong borders and dividers are, from 0 (none) to 1 (solid). The quiet and the emphasized borders follow it.',
+  },
+  hover: {
+    name: 'The tint under the pointer on rows, menu items and quiet buttons. A light shade lightens what is under it, a dark shade darkens it.',
+    intensity: 'How strong the tint is, from 0 (none) to 1 (solid). Buttons and colored hovers, such as Delete turning red, keep their own color and take this strength.',
+  },
 }
 
 /** What each color ramp is for, shown as a tooltip on its row. The ramps
@@ -101,7 +106,7 @@ export const OVERLAY_USES: Record<'line' | 'intensity' | 'hover', string> = {
 export const RAMP_USES: Record<string, string> = {
   surface: 'The neutrals most of the app is drawn in. The surfaces, the borders and the Secondary button take their colors from this ramp.',
   accent: 'The app\'s accent, such as the primary button, the selected page in the navigation and focus rings.',
-  gray: 'The text shades, from the lightest text to the faintest.',
+  text: 'The shades text is drawn in. The strengths of text take their colors from this ramp.',
   danger: 'Errors and destructive actions, such as a failed step, a Delete button, a muted audio track and a live broadcast.',
   caution: 'Warnings and things that need attention, such as a limit reached, a paused job, an expired sign-in, an update waiting and Dev Tools sections.',
   success: 'Things that went well or are healthy, such as a finished job, a connected service, a running relay and an archived recording.',
@@ -125,7 +130,6 @@ const themeFile = (themeId: string): ThemeFile => THEME_FILES.find(t => t.id ===
 
 function fileValue(file: ThemeFile, token: ThemeToken): TokenValue | undefined {
   const [section, a, b] = token.path
-  if (section === 'base') { const hex = file.base?.text; return hex ? { hex, alpha: 1 } : undefined }
   if (section === 'surfaces') {
     const v: SurfaceValue | undefined = file.surfaces?.[a]
     if (v === undefined || isRampPick(v)) return undefined
@@ -157,57 +161,81 @@ const isShade = (shade: string): boolean => (BUTTON_SHADES as readonly string[])
 
 // ── the overlay ─────────────────────────────────────────────────────────────
 
-/** The overlay as the editor holds it: the ramp shade that draws every
- *  line, the lines' intensity and the hover offset. */
-export interface OverlayValue extends RampPick {
-  line: number
-  hover: number
+/** The two parts of the overlay: the lines and the hover tint. Each is the
+ *  shade of a ramp it is drawn in, and an intensity from 0 to 1. */
+export type OverlayPartName = 'line' | 'hover'
+export const OVERLAY_PARTS: OverlayPartName[] = ['line', 'hover']
+export interface OverlayPart extends RampPick {
+  intensity: number
 }
-export type OverlayKey = keyof OverlayValue
-export const OVERLAY_KEYS: OverlayKey[] = ['ramp', 'shade', 'line', 'hover']
-/** The names a draft keeps the overlay's values under. They are not CSS
+export type OverlayKey = keyof OverlayPart
+export const OVERLAY_KEYS: OverlayKey[] = ['ramp', 'shade', 'intensity']
+/** The name a draft keeps one value of the overlay under. They are not CSS
  *  variables: the variables the app reads are worked out from them. */
-const OVERLAY_DRAFT: Record<OverlayKey, string> = { ramp: '--o-ramp', shade: '--o-shade', line: '--o-line', hover: '--o-hover' }
+const overlayDraft = (part: OverlayPartName, key: OverlayKey): string => `--o-${part}-${key}`
 
-/** A theme's overlay as its file has it; what it leaves out is Slate's. */
-function fileOverlay(themeId: string): OverlayValue {
-  const merged = { ...SLATE.overlay, ...themeFile(themeId).overlay }
-  return { ramp: merged.ramp ?? 'surface', shade: merged.shade ?? '50', line: merged.line ?? 0, hover: merged.hover ?? 0 }
+/** A part of a theme's overlay as its file has it; what it leaves out is Slate's. */
+function fileOverlay(themeId: string, part: OverlayPartName): OverlayPart {
+  const merged = { ...SLATE.overlay?.[part], ...themeFile(themeId).overlay?.[part] }
+  return { ramp: merged.ramp ?? 'surface', shade: merged.shade ?? '50', intensity: merged.intensity ?? 0 }
 }
 
-/** The overlay right now, draft included, and which of its values the draft changed. */
-export function overlayValue(themeId: string, draft: Draft = getDraft(themeId)): OverlayValue & { changed: Record<OverlayKey, boolean> } {
-  const base = fileOverlay(themeId)
-  const raw = (key: OverlayKey): string | undefined => draft[OVERLAY_DRAFT[key]]
-  const num = (key: 'line' | 'hover'): number => { const n = Number(raw(key)); return raw(key) !== undefined && Number.isFinite(n) ? n : base[key] }
-  const ramp = raw('ramp'), shade = raw('shade')
+/** A part of the overlay right now, draft included, and which of its values the draft changed. */
+export function overlayValue(themeId: string, part: OverlayPartName, draft: Draft = getDraft(themeId)): OverlayPart & { changed: Record<OverlayKey, boolean> } {
+  const base = fileOverlay(themeId, part)
+  const raw = (key: OverlayKey): string | undefined => draft[overlayDraft(part, key)]
+  const ramp = raw('ramp'), shade = raw('shade'), intensity = Number(raw('intensity'))
   return {
     ramp: ramp !== undefined && PICK_RAMPS.includes(ramp) ? ramp : base.ramp,
     shade: shade !== undefined && isShade(shade) ? shade : base.shade,
-    line: num('line'),
-    hover: num('hover'),
-    changed: { ramp: ramp !== undefined, shade: shade !== undefined, line: raw('line') !== undefined, hover: raw('hover') !== undefined },
+    intensity: raw('intensity') !== undefined && Number.isFinite(intensity) ? Math.min(1, Math.max(0, intensity)) : base.intensity,
+    changed: { ramp: ramp !== undefined, shade: shade !== undefined, intensity: raw('intensity') !== undefined },
   }
 }
 
-/** Changes one value of the overlay. A value equal to the theme file's
- *  takes the change back out of the draft. */
-export function setOverlay(themeId: string, key: OverlayKey, value: string | number): void {
-  const base = fileOverlay(themeId)
+/** Changes one value of a part of the overlay. A value equal to the theme
+ *  file's takes the change back out of the draft. */
+export function setOverlay(themeId: string, part: OverlayPartName, key: OverlayKey, value: string | number): void {
+  const base = fileOverlay(themeId, part)
   changeDraft(themeId, draft => {
-    if (String(value) === String(base[key])) delete draft[OVERLAY_DRAFT[key]]
-    else draft[OVERLAY_DRAFT[key]] = String(value)
+    if (String(value) === String(base[key])) delete draft[overlayDraft(part, key)]
+    else draft[overlayDraft(part, key)] = String(value)
   })
 }
 
-export function resetOverlay(themeId: string, ...keys: OverlayKey[]): void {
-  changeDraft(themeId, draft => { for (const key of keys) delete draft[OVERLAY_DRAFT[key]] })
+export function resetOverlay(themeId: string, part: OverlayPartName): void {
+  changeDraft(themeId, draft => { for (const key of OVERLAY_KEYS) delete draft[overlayDraft(part, key)] })
 }
 
-// ── surfaces ────────────────────────────────────────────────────────────────
+/** The names the overlay's values had in a draft until 2026-12-13, when
+ *  the hover was an offset and the lines' color sat beside both. A draft
+ *  that still has them keeps its values under the names of today. */
+const LEGACY_OVERLAY: Record<string, string> = { '--o-ramp': '--o-line-ramp', '--o-shade': '--o-line-shade', '--o-line': '--o-line-intensity', '--o-hover': '--o-hover-intensity' }
+
+function withTodaysNames(draft: Draft): Draft {
+  if (!Object.keys(LEGACY_OVERLAY).some(name => name in draft)) return draft
+  const out: Draft = {}
+  for (const [name, value] of Object.entries(draft)) {
+    const today = LEGACY_OVERLAY[name]
+    // The hover offset ran from -1 to 1; its size is the intensity.
+    if (today) out[today] = name === '--o-hover' ? String(Math.abs(Number(value)) || 0) : value
+    else out[name] = value
+  }
+  return out
+}
+
+// ── named colors: surfaces and the strengths of text ───────────────────────
 
 /** The surfaces that take their color from a ramp, in the theme file's order. */
 export const SURFACE_NAMES: string[] = Object.entries(SLATE.surfaces ?? {}).filter(([, value]) => isRampPick(value)).map(([name]) => name)
+
+/** The strengths of text, strongest first. Each takes its color from a ramp. */
+export const TEXT_NAMES: string[] = Object.keys(SLATE.text ?? {})
+
+/** Every color that has a name and is picked from a ramp. The names are
+ *  the color classes' (`bg-page`, `text-secondary`), so no two are alike. */
+const NAMED: string[] = [...SURFACE_NAMES, ...TEXT_NAMES]
+const sectionOf = (name: string): 'surfaces' | 'text' => (TEXT_NAMES.includes(name) ? 'text' : 'surfaces')
 
 /** The surfaces a theme gives an opacity of their own (in Slate the tray
  *  and the fill). The editor shows an opacity for these. */
@@ -222,8 +250,13 @@ export type SurfacePick = RampPick & { alpha: number }
  *  the surface's color variable is worked out from them. */
 const surfaceDraft = (name: string, key: SurfaceKey): string => (key === 'alpha' ? `--c-${name}-a` : `--s-${name}-${key}`)
 
-/** A surface as a theme's file has it; what it leaves out is Slate's. */
+/** A surface or a strength of text as a theme's file has it; what it
+ *  leaves out is Slate's. Text has no opacity of its own. */
 function fileSurface(themeId: string, name: string): SurfacePick {
+  if (sectionOf(name) === 'text') {
+    const merged = { ...SLATE.text?.[name], ...themeFile(themeId).text?.[name] }
+    return { ramp: merged.ramp ?? 'text', shade: merged.shade ?? '500', alpha: 1 }
+  }
   const base = SLATE.surfaces?.[name], own = themeFile(themeId).surfaces?.[name]
   const merged = { ...(isRampPick(base) ? base : {}), ...(isRampPick(own) ? own : {}) }
   return { ramp: merged.ramp ?? 'surface', shade: merged.shade ?? '500', alpha: merged.alpha ?? 1 }
@@ -257,12 +290,13 @@ export function resetSurface(themeId: string, name: string): void {
 }
 
 /** The named colors that draw with a ramp right now, as the names their
- *  classes carry (`page`, `fill`, `line`): every surface on the family
- *  and the overlay's lines, or with `shade` only those on that shade. */
+ *  classes carry (`page`, `secondary`, `line`, `hover`): every surface
+ *  and strength of text on the family, and the overlay's lines and hover,
+ *  or with `shade` only those on that shade. */
 export function namesDrawnFrom(themeId: string, family: string, shade?: string): string[] {
   const on = (pick: RampPick): boolean => pick.ramp === family && (shade === undefined || pick.shade === shade)
-  const names = SURFACE_NAMES.filter(name => on(surfaceValue(themeId, name)))
-  if (on(overlayValue(themeId))) names.push('line')
+  const names = NAMED.filter(name => on(surfaceValue(themeId, name)))
+  for (const part of OVERLAY_PARTS) if (on(overlayValue(themeId, part))) names.push(part)
   return names
 }
 
@@ -362,7 +396,10 @@ export function getDraft(themeId: string): Draft {
       const parsed: unknown = raw ? JSON.parse(raw) : null
       if (parsed && typeof parsed === 'object') d = parsed as Draft
     } catch { /* an unreadable draft counts as none */ }
-    d = withoutSettled(themeId, d)
+    const read = d
+    d = withoutSettled(themeId, withTodaysNames(read))
+    // A draft whose names were only brought up to date is kept that way.
+    if (d !== read) { try { if (Object.keys(d).length) localStorage.setItem(STORAGE_PREFIX + themeId, JSON.stringify(d)); else localStorage.removeItem(STORAGE_PREFIX + themeId) } catch { /* it still applies for this run */ } }
     drafts.set(themeId, d)
   }
   return d
@@ -373,8 +410,9 @@ export function getDraft(themeId: string): Draft {
  *  those are dropped, since nothing here could show or reset them. */
 const DRAFT_NAMES = new Set<string>([
   ...TOKENS.flatMap(t => (t.alphaVar ? [t.varName, t.alphaVar] : [t.varName])),
-  ...Object.values(OVERLAY_DRAFT),
+  ...OVERLAY_PARTS.flatMap(part => OVERLAY_KEYS.map(key => overlayDraft(part, key))),
   ...SURFACE_NAMES.flatMap(name => SURFACE_KEYS.map(key => surfaceDraft(name, key))),
+  ...TEXT_NAMES.flatMap(name => [surfaceDraft(name, 'ramp'), surfaceDraft(name, 'shade')]),
   ...BUTTON_KINDS.flatMap(kind => BUTTON_KEYS.map(key => buttonDraft(kind, key))),
 ])
 
@@ -405,15 +443,17 @@ function withoutSettled(themeId: string, draft: Draft): Draft {
     drop(token.varName, raw => raw === toChannels(base.hex))
     drop(token.alphaVar, raw => Number(raw) === base.alpha)
   }
-  const overlay = fileOverlay(themeId)
-  for (const key of OVERLAY_KEYS) {
-    const raw = out[OVERLAY_DRAFT[key]]
-    if (raw === undefined) continue
-    if (key === 'ramp' || key === 'shade' ? raw !== overlay[key] : Number(raw) !== overlay[key]) continue
-    if (out === draft) out = { ...draft }
-    delete out[OVERLAY_DRAFT[key]]
+  for (const part of OVERLAY_PARTS) {
+    const overlay = fileOverlay(themeId, part)
+    for (const key of OVERLAY_KEYS) {
+      const raw = out[overlayDraft(part, key)]
+      if (raw === undefined) continue
+      if (key === 'intensity' ? Number(raw) !== overlay.intensity : raw !== overlay[key]) continue
+      if (out === draft) out = { ...draft }
+      delete out[overlayDraft(part, key)]
+    }
   }
-  for (const name of SURFACE_NAMES) {
+  for (const name of NAMED) {
     const surface = fileSurface(themeId, name)
     for (const key of SURFACE_KEYS) {
       const raw = out[surfaceDraft(name, key)]
@@ -468,7 +508,7 @@ export function applyDraft(themeId: string): void {
     const ramp = RAMP_OF.get(name)
     if (ramp) ramps.add(ramp)
     else if (name.startsWith('--o-')) overlayChanged = true
-    else if (name.startsWith('--s-')) { const surface = SURFACE_NAMES.find(s => name === `--s-${s}-ramp` || name === `--s-${s}-shade`); if (surface) surfaces.add(surface) }
+    else if (name.startsWith('--s-')) { const surface = NAMED.find(s => name === `--s-${s}-ramp` || name === `--s-${s}-shade`); if (surface) surfaces.add(surface) }
     else if (name.startsWith('--b-')) { const kind = BUTTON_KINDS.find(k => name.startsWith(`--b-${k}-`)); if (kind) buttons.add(kind) }
     else vars[name] = value
   }
@@ -478,23 +518,24 @@ export function applyDraft(themeId: string): void {
   // A color picked from a ramp is written as that ramp shade's variable,
   // so it keeps following the ramp.
   const shadeVar = (pick: RampPick): string => `var(--c-${pick.ramp}-${pick.shade})`
-  // A changed overlay value changes every line and the hover tint, which
-  // are the variables the app reads. overlayColors works out the strengths;
-  // the lines take the picked shade, the hover tint is white or black.
+  // A changed overlay value changes the lines and the hover tint, which
+  // are the variables the app reads: each in its picked shade, at the
+  // opacity its intensity stands for.
   if (overlayChanged) {
-    const overlay = overlayValue(themeId, draft)
-    for (const [name, { color, alpha }] of Object.entries(overlayColors({ color: '#000000', line: overlay.line, hover: overlay.hover }))) {
-      vars[`--c-${name}`] = name === 'hover' ? toChannels(color) : shadeVar(overlay)
+    const line = overlayValue(themeId, 'line', draft), hover = overlayValue(themeId, 'hover', draft)
+    for (const [name, alpha] of Object.entries(overlayOpacities({ line: line.intensity, hover: hover.intensity }))) {
+      vars[`--c-${name}`] = shadeVar(name === 'hover' ? hover : line)
       vars[`--c-${name}-a`] = String(alpha)
     }
   }
-  // A surface's changed ramp or shade changes its color variable. (Its
-  // opacity is a variable of its own and went into the list above.)
+  // A changed ramp or shade of a surface or a strength of text changes its
+  // color variable. (A surface's opacity is a variable of its own and went
+  // into the list above.)
   for (const name of surfaces) vars[`--c-${name}`] = shadeVar(surfaceValue(themeId, name, draft))
   // A changed Fill changes the fainter and the stronger fill with it.
   if (surfaces.has('fill') || draft['--c-fill-a'] !== undefined) {
     const fill = surfaceValue(themeId, 'fill', draft)
-    for (const [name, { alpha }] of Object.entries(fillSteps({ color: '#000000', alpha: fill.alpha }))) {
+    for (const [name, alpha] of Object.entries(fillOpacities(fill.alpha))) {
       vars[`--c-${name}`] = shadeVar(fill)
       vars[`--c-${name}-a`] = String(alpha)
     }
@@ -588,10 +629,10 @@ export function useDraft(themeId: string): Draft {
 
 /** How many tokens a theme's draft changes. */
 export function draftSize(themeId: string, draft: Draft = getDraft(themeId)): number {
-  const overlay = overlayValue(themeId, draft).changed
+  const overlay = OVERLAY_PARTS.reduce((n, part) => { const changed = overlayValue(themeId, part, draft).changed; return n + OVERLAY_KEYS.filter(k => changed[k]).length }, 0)
   const buttons = BUTTON_KINDS.reduce((n, kind) => { const changed = buttonValue(themeId, kind, draft).changed; return n + BUTTON_KEYS.filter(k => changed[k]).length }, 0)
-  const surfaces = SURFACE_NAMES.reduce((n, name) => { const changed = surfaceValue(themeId, name, draft).changed; return n + SURFACE_KEYS.filter(k => changed[k]).length }, 0)
-  return TOKENS.filter(t => tokenValue(themeId, t, draft).changed).length + OVERLAY_KEYS.filter(k => overlay[k]).length + buttons + surfaces
+  const surfaces = NAMED.reduce((n, name) => { const changed = surfaceValue(themeId, name, draft).changed; return n + SURFACE_KEYS.filter(k => changed[k]).length }, 0)
+  return TOKENS.filter(t => tokenValue(themeId, t, draft).changed).length + overlay + buttons + surfaces
 }
 
 /** The theme's file with its draft written in, as the text to paste over
@@ -604,8 +645,7 @@ export function exportThemeFile(themeId: string): string {
     const v = tokenValue(themeId, token, draft)
     if (!v.changed) continue
     const [section, a, b] = token.path
-    if (section === 'base') out.base = { ...out.base, text: v.hex }
-    else if (section === 'surfaces') (out.surfaces ??= {})[a] = v.alpha === 1 ? v.hex : { color: v.hex, alpha: v.alpha }
+    if (section === 'surfaces') (out.surfaces ??= {})[a] = v.alpha === 1 ? v.hex : { color: v.hex, alpha: v.alpha }
     else if (section === 'tags') (out.tags ??= {})[a] = v.hex
     else if (b === undefined) (out.colors ??= {})[a] = v.hex
     else {
@@ -614,13 +654,16 @@ export function exportThemeFile(themeId: string): string {
       colors[a] = { ...(typeof family === 'object' ? family : {}), [b]: v.hex }
     }
   }
-  const overlay = overlayValue(themeId, draft)
-  for (const key of OVERLAY_KEYS) {
-    if (overlay.changed[key]) out.overlay = { ...out.overlay, [key]: overlay[key] }
+  for (const part of OVERLAY_PARTS) {
+    const overlay = overlayValue(themeId, part, draft)
+    for (const key of OVERLAY_KEYS) {
+      if (overlay.changed[key]) out.overlay = { ...out.overlay, [part]: { ...out.overlay?.[part], [key]: overlay[key] } }
+    }
   }
-  for (const name of SURFACE_NAMES) {
+  for (const name of NAMED) {
     const surface = surfaceValue(themeId, name, draft)
     if (!SURFACE_KEYS.some(key => surface.changed[key])) continue
+    if (sectionOf(name) === 'text') { (out.text ??= {})[name] = { ramp: surface.ramp, shade: surface.shade }; continue }
     // The whole pick, so the file reads the same for every surface; the
     // opacity only where the surface has one.
     const pick: SurfaceValue = { ramp: surface.ramp, shade: surface.shade, ...(SEE_THROUGH.has(name) || surface.alpha !== 1 ? { alpha: surface.alpha } : {}) }

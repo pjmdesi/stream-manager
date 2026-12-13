@@ -233,14 +233,14 @@ export function Tooltip({ content, side = 'top', width = 'w-max', maxWidth = 'ma
       {effectiveVisible && createPortal(
         <div
           ref={tooltipRef}
-          className={`fixed ${interactive ? 'pointer-events-auto' : 'pointer-events-none'} z-[10001] ${width} ${maxWidth} rounded-lg bg-surface-800 border border-line px-3 py-2.5 text-xs text-gray-300 leading-relaxed shadow-xl`}
+          className={`fixed ${interactive ? 'pointer-events-auto' : 'pointer-events-none'} z-[10001] ${width} ${maxWidth} rounded-lg bg-surface-800 border border-line px-3 py-2.5 text-xs text-label leading-relaxed shadow-xl`}
           style={{ top: pos.top, left: pos.left, transform: TRANSFORM[side] }}
           onMouseEnter={interactive ? cancelClose : undefined}
           onMouseLeave={interactive ? close : undefined}
           onClick={interactive ? () => setVisible(false) : undefined}
         >
           {content}
-          {shortcut != null && <div className="mt-1 text-[10px] text-center text-gray-400">{shortcut}</div>}
+          {shortcut != null && <div className="mt-1 text-[10px] text-center text-secondary">{shortcut}</div>}
           <div ref={arrowRef} className={ARROW[side]} />
         </div>,
         document.body

@@ -76,12 +76,12 @@ export function PresetPickerModal({ onPick, onClose, isDumpMode, defaultPresetId
         }
       >
         <div className="flex flex-col gap-3 text-sm leading-relaxed">
-          <p className="text-gray-200">
+          <p className="text-primary">
             Archiving replaces the original recording with a smaller, lower quality version. The original is not kept, and this cannot be undone.
           </p>
-          <p className="text-gray-400">Test the preset on one recording first:</p>
-          <ol className="list-decimal pl-5 flex flex-col gap-1.5 text-gray-400">
-            <li>Use <strong className="text-gray-300">Convert</strong> on a stream, or add a recording on the Converter page. Choose the archive preset, keep the output next to the original and start it. This writes a new file beside the original; nothing is replaced.</li>
+          <p className="text-secondary">Test the preset on one recording first:</p>
+          <ol className="list-decimal pl-5 flex flex-col gap-1.5 text-secondary">
+            <li>Use <strong className="text-label">Convert</strong> on a stream, or add a recording on the Converter page. Choose the archive preset, keep the output next to the original and start it. This writes a new file beside the original; nothing is replaced.</li>
             <li>Play both files and compare the picture and the size.</li>
             <li>If the result is not what you want, create a custom preset in Manage presets with a different quality and test again. The Archive action can use any converter preset.</li>
           </ol>
@@ -106,18 +106,18 @@ export function PresetPickerModal({ onPick, onClose, isDumpMode, defaultPresetId
       }
     >
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-secondary">
           {isOverride
             ? 'Confirm the preset to use, or pick a different one for this run.'
             : 'No default archive preset is set. Choose which converter preset to use for compression.'}
         </p>
         {isDumpMode && (
-          <p className="text-xs text-gray-400 italic">
+          <p className="text-xs text-secondary italic">
             In dump-folder mode, archived files are converted in place — they replace the originals in the same folder.
           </p>
         )}
         {loading ? (
-          <div className="flex items-center gap-2 text-gray-400 text-sm"><Loader2 size={14} className="animate-spin" /> Loading presets…</div>
+          <div className="flex items-center gap-2 text-secondary text-sm"><Loader2 size={14} className="animate-spin" /> Loading presets…</div>
         ) : loadError ? (
           <p className="text-sm text-danger-400">Couldn’t load the preset list. Close this dialog and try again.</p>
         ) : presets.length === 0 ? (
@@ -127,19 +127,19 @@ export function PresetPickerModal({ onPick, onClose, isDumpMode, defaultPresetId
             <select
               value={selected}
               onChange={e => setSelected(e.target.value)}
-              className="w-full appearance-none bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+              className="w-full appearance-none bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
             >
               {presets.map(p => (
                 <option key={p.id} value={p.id}>{p.name}</option>
               ))}
             </select>
-            <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+            <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
           </div>
         )}
         {selected !== defaultPresetId && (
           <Checkbox checked={setAsDefault} onChange={setSetAsDefault} label="Save as default archive preset" />
         )}
-        <p className="text-xs text-gray-400 italic leading-relaxed">
+        <p className="text-xs text-secondary italic leading-relaxed">
           Test your preset on a few video files in the Converter page first to verify the output quality before archiving in bulk.
         </p>
       </div>

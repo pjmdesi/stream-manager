@@ -894,7 +894,7 @@ export function TemplateBodyEditor({
   // long content behaves like a normal text input (clipped, revealed by
   // cursor movement).
   const wrapCls = multiline ? 'whitespace-pre-wrap leading-relaxed overflow-y-auto resize-none' : 'whitespace-nowrap overflow-x-hidden leading-snug'
-  const cls = `template-body-editor w-full bg-field/70 border ${borderCls} ${cornerCls} px-2 py-1 text-xs text-gray-200 focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors ${saving ? 'opacity-60' : ''} ${wrapCls}`
+  const cls = `template-body-editor w-full bg-field/70 border ${borderCls} ${cornerCls} px-2 py-1 text-xs text-primary focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors ${saving ? 'opacity-60' : ''} ${wrapCls}`
 
   const editor = (
     <div
@@ -930,13 +930,13 @@ export function TemplateBodyEditor({
             className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover:bg-hover transition-colors pt-[8px] mt-[-8px]"
           >
             <Tooltip content="Drag to resize · double-click to reset" side="bottom">
-              <GripHorizontal size={10} className="text-gray-500 group-hover:text-gray-300" />
+              <GripHorizontal size={10} className="text-muted group-hover:text-label" />
             </Tooltip>
           </div>
         </div>
       ) : editor}
       {aiFetcher && (
-        <p className="flex items-center gap-1 text-[10px] text-gray-400 mt-0.5 min-h-[14px] min-w-0">
+        <p className="flex items-center gap-1 text-[10px] text-secondary mt-0.5 min-h-[14px] min-w-0">
           {aiError
             ? <span className="flex items-center gap-1 text-danger-400 min-w-0">
                 <AlertTriangle size={9} className="shrink-0" /><TruncatedText text={aiError} className="truncate" />
@@ -962,7 +962,7 @@ export function TemplateBodyEditor({
           content={<>
             <span className="font-mono text-danger-300">{`{${hoveredInapplicable.key}}`}</span>{' '}
             doesn't apply to standalone streams — turn on{' '}
-            <span className="font-medium text-gray-200">Series</span> to use it.
+            <span className="font-medium text-primary">Series</span> to use it.
           </>}
         >
           {null}
@@ -985,7 +985,7 @@ export function MergeFieldPicker({
 }) {
   return (
     <div className="mt-1 flex items-center flex-wrap gap-1">
-      <span className="text-[10px] uppercase tracking-wide text-gray-500 mr-1">Insert</span>
+      <span className="text-[10px] uppercase tracking-wide text-muted mr-1">Insert</span>
       {keys.map(k => (
         <button
           key={k}

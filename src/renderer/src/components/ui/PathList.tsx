@@ -35,7 +35,7 @@ function Rename({ from, to, icon }: { from: React.ReactNode; to: string; icon?: 
   return (
     <span className="flex items-center min-w-0 gap-1.5">
       <span className="truncate flex-1 min-w-0 max-w-max">{icon}{from}</span>
-      <span className="shrink-0 text-gray-400">→</span>
+      <span className="shrink-0 text-secondary">→</span>
       <span className="truncate flex-1 min-w-0 max-w-max">{to}</span>
     </span>
   )
@@ -56,25 +56,25 @@ export function PathList({ folder, folderTo, items, empty, maxHeight = 'max-h-64
   children?: React.ReactNode
 }) {
   return (
-    <div className={`bg-well border border-line-soft rounded-lg px-3 py-2.5 font-mono text-sm text-gray-200 ${maxHeight} overflow-y-auto ${className}`}>
+    <div className={`bg-well border border-line-soft rounded-lg px-3 py-2.5 font-mono text-sm text-primary ${maxHeight} overflow-y-auto ${className}`}>
       {folder && (
-        <div className="flex items-center gap-1.5 text-gray-300 mb-1 min-w-0">
-          <Folder size={13} className="shrink-0 text-gray-400" />
+        <div className="flex items-center gap-1.5 text-label mb-1 min-w-0">
+          <Folder size={13} className="shrink-0 text-secondary" />
           {folderTo ? <Rename from={folder} to={folderTo} /> : <span className="truncate">{folder}</span>}
         </div>
       )}
       {children != null ? children : items.length === 0 ? (
-        <span className="text-gray-400 italic text-xs">{empty}</span>
+        <span className="text-secondary italic text-xs">{empty}</span>
       ) : items.map(i => (
         <div key={i.key} className={`flex items-center gap-1.5 py-px ${i.tone === 'danger' ? 'text-danger-400' : ''}`}>
-          <span className="shrink-0 text-gray-400">·</span>
+          <span className="shrink-0 text-secondary">·</span>
           <Tooltip content={i.tooltip ?? (i.to ? `${i.label} → ${i.to}` : i.label)} maxWidth="max-w-md" triggerClassName="block min-w-0 flex-1">
             {i.to
               ? <Rename from={i.label} to={i.to} icon={i.icon} />
-              : <span className={`block truncate ${i.struck ? 'line-through text-gray-400' : ''}`}>{i.icon}{i.label}</span>}
+              : <span className={`block truncate ${i.struck ? 'line-through text-secondary' : ''}`}>{i.icon}{i.label}</span>}
           </Tooltip>
           {i.trailing != null && i.trailing !== '' && (
-            <span className="shrink-0 text-xs text-gray-400">{i.trailing}</span>
+            <span className="shrink-0 text-xs text-secondary">{i.trailing}</span>
           )}
         </div>
       ))}

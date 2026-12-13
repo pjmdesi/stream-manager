@@ -78,14 +78,14 @@ function DetectionBanner({ detection }: { detection: DetectedStructure }) {
   const colorClasses =
     tone === 'ok'   ? 'border-success-400/20 bg-success-400/5 text-success-200' :
     tone === 'warn' ? 'border-caution-500/20 bg-caution-500/5 text-caution-200' :
-                      'border-line bg-fill-soft text-gray-200'
+                      'border-line bg-fill-soft text-primary'
   const Icon = tone === 'ok' ? CheckCircle : tone === 'warn' ? AlertTriangle : Info
   return (
     <div className={`flex items-start gap-2.5 rounded-lg border px-4 py-3 ${colorClasses}`}>
       <Icon size={16} className="shrink-0 mt-0.5" />
       <div className="flex flex-col gap-1">
         <p className="text-sm font-semibold">{headline}</p>
-        <p className="text-xs text-gray-400 leading-relaxed">{detail}</p>
+        <p className="text-xs text-secondary leading-relaxed">{detail}</p>
         {note && <p className="text-xs leading-relaxed">{note}</p>}
       </div>
     </div>
@@ -99,14 +99,14 @@ function SamplesList({ samples, total }: { samples: DetectedStructure['samples']
     <div className="flex flex-col divide-y divide-line-soft rounded-xl border border-line overflow-hidden">
       {samples.map(s => (
         <div key={s.relativePath} className="flex items-center justify-between gap-4 px-4 py-2.5">
-          <span className="text-sm text-gray-300 font-medium tabular-nums shrink-0">{s.date}</span>
-          <span className="text-xs text-gray-400 truncate text-right">
+          <span className="text-sm text-label font-medium tabular-nums shrink-0">{s.date}</span>
+          <span className="text-xs text-secondary truncate text-right">
             {s.games.length > 0 ? s.games.join(', ') : '—'}
           </span>
         </div>
       ))}
       {overflow > 0 && (
-        <div className="px-4 py-2.5 text-xs text-gray-400">
+        <div className="px-4 py-2.5 text-xs text-secondary">
           …and {overflow} more
         </div>
       )}
@@ -120,13 +120,13 @@ function StepSetup({ streamsDir, detection, scanning, onPickDir }: StepSetupProp
   // else is folder-per-stream.
   return (
     <div className="flex flex-col gap-5">
-      <p className="text-sm text-gray-400 leading-relaxed">
+      <p className="text-sm text-secondary leading-relaxed">
         Select the folder where your stream sessions live. Stream Manager will scan it and figure out how it's organized so you can confirm and continue.
       </p>
 
       <div className="flex gap-2">
         <input
-          className="flex-1 bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+          className="flex-1 bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
           value={streamsDir}
           readOnly
           placeholder="Select your streams folder…"
@@ -137,7 +137,7 @@ function StepSetup({ streamsDir, detection, scanning, onPickDir }: StepSetupProp
       </div>
 
       {scanning && (
-        <p className="text-sm text-gray-400 animate-pulse">Scanning folder…</p>
+        <p className="text-sm text-secondary animate-pulse">Scanning folder…</p>
       )}
 
       {!scanning && detection && (
@@ -151,7 +151,7 @@ function StepSetup({ streamsDir, detection, scanning, onPickDir }: StepSetupProp
           )}
           {detection.samples.length > 0 && (
             <div className="flex flex-col gap-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400">Sample sessions</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-secondary">Sample sessions</h3>
               <SamplesList samples={detection.samples} total={detection.sessionCount} />
             </div>
           )}
@@ -263,7 +263,7 @@ function StepConvert({ dir, result, onResult, onConverted }: StepConvertProps) {
       )}
 
       {status === 'undone' && (
-        <div className="flex items-start gap-2 text-sm text-gray-400 bg-fill-soft border border-line rounded-lg px-4 py-3">
+        <div className="flex items-start gap-2 text-sm text-secondary bg-fill-soft border border-line rounded-lg px-4 py-3">
           <CheckCircle size={16} className="shrink-0 mt-0.5" />
           <span>Undone — files have been moved back to their original locations.</span>
         </div>
@@ -297,17 +297,17 @@ function StepAutoRule({ streamsDir, recordingsDir, pattern, onRecordingsDirChang
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="text-sm text-gray-400 leading-relaxed">
-        If your streaming software saves recordings to a separate folder, Stream Manager can auto-move new files into your streams folder. Skip this step if it doesn't match your workflow — rules can be added or changed later on the <span className="font-semibold text-gray-200">Auto-rules</span> page.
+      <p className="text-sm text-secondary leading-relaxed">
+        If your streaming software saves recordings to a separate folder, Stream Manager can auto-move new files into your streams folder. Skip this step if it doesn't match your workflow — rules can be added or changed later on the <span className="font-semibold text-primary">Auto-rules</span> page.
       </p>
 
       <div className="flex flex-col gap-4">
         {/* Source */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-gray-300">Recordings folder <span className="text-gray-400 font-normal">(where your streaming software saves files)</span></label>
+          <label className="text-sm font-medium text-label">Recordings folder <span className="text-secondary font-normal">(where your streaming software saves files)</span></label>
           <div className="flex gap-2">
             <input
-              className="flex-1 bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+              className="flex-1 bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
               value={recordingsDir}
               readOnly
               placeholder="Select your recordings folder…"
@@ -321,7 +321,7 @@ function StepAutoRule({ streamsDir, recordingsDir, pattern, onRecordingsDirChang
         {/* Arrow + destination */}
         <div className="flex items-center gap-3">
           <div className="flex-1 h-px bg-line" />
-          <div className="flex items-center gap-1.5 text-xs text-gray-400">
+          <div className="flex items-center gap-1.5 text-xs text-secondary">
             <MoveRight size={14} />
             <span>moves to</span>
           </div>
@@ -329,9 +329,9 @@ function StepAutoRule({ streamsDir, recordingsDir, pattern, onRecordingsDirChang
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-gray-300">Destination <span className="text-gray-400 font-normal">(your streams folder)</span></label>
+          <label className="text-sm font-medium text-label">Destination <span className="text-secondary font-normal">(your streams folder)</span></label>
           <input
-            className="flex-1 bg-field/50 border border-line text-gray-400 text-sm rounded-lg px-3 py-2 cursor-not-allowed"
+            className="flex-1 bg-field/50 border border-line text-secondary text-sm rounded-lg px-3 py-2 cursor-not-allowed"
             value={streamsDir}
             readOnly
           />
@@ -340,25 +340,25 @@ function StepAutoRule({ streamsDir, recordingsDir, pattern, onRecordingsDirChang
         {/* Pattern */}
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-1.5">
-            <label className="text-sm font-medium text-gray-300">File pattern <span className="text-gray-400 font-normal">(which files to watch for)</span></label>
+            <label className="text-sm font-medium text-label">File pattern <span className="text-secondary font-normal">(which files to watch for)</span></label>
             <Tooltip width="w-72" content={
               <>
-                <p className="font-semibold text-gray-200 mb-1">Glob pattern syntax</p>
+                <p className="font-semibold text-primary mb-1">Glob pattern syntax</p>
                 <p><span className="font-mono text-accent-300">*</span> — matches any sequence of characters</p>
                 <p><span className="font-mono text-accent-300">?</span> — matches any single character</p>
                 <p><span className="font-mono text-accent-300">{'*.{mkv,mp4}'}</span> — matches multiple types using comma-separated values inside <span className="font-mono">{'{}'}</span></p>
-                <p className="mt-1.5 font-semibold text-gray-400">Examples</p>
+                <p className="mt-1.5 font-semibold text-secondary">Examples</p>
                 <p><span className="font-mono text-accent-300">*.mkv</span> — all MKV files (OBS default)</p>
                 <p><span className="font-mono text-accent-300">*.mp4</span> — all MP4 files</p>
                 <p><span className="font-mono text-accent-300">{'*.{mkv,mp4}'}</span> — MKV or MP4</p>
-                <p><span className="font-mono text-accent-300">*</span> — all files <span className="text-gray-400">(not recommended)</span></p>
+                <p><span className="font-mono text-accent-300">*</span> — all files <span className="text-secondary">(not recommended)</span></p>
               </>
             }>
-              <HelpCircle size={14} className="text-gray-400 hover:text-gray-400 cursor-default transition-colors" />
+              <HelpCircle size={14} className="text-secondary hover:text-secondary cursor-default transition-colors" />
             </Tooltip>
           </div>
           <input
-            className="w-48 bg-field border border-line text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+            className="w-48 bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
             value={pattern}
             onChange={e => onPatternChange(e.target.value)}
             placeholder="e.g. *.mkv"
@@ -383,69 +383,69 @@ function StepDone({ mode, streamsDir, convertResult, autoRule }: StepDoneProps) 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400">Summary</h3>
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-secondary">Summary</h3>
         <div className="flex flex-col divide-y divide-line-soft rounded-xl border border-line overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3">
-            <span className="text-sm text-gray-400">Mode</span>
-            <span className="text-sm text-gray-200 font-medium">
+            <span className="text-sm text-secondary">Mode</span>
+            <span className="text-sm text-primary font-medium">
               {mode === 'folder-per-stream' ? 'Folder per stream' : 'Dump folder'}
             </span>
           </div>
           <div className="flex items-start justify-between gap-4 px-4 py-3">
-            <span className="text-sm text-gray-400 shrink-0">Streams directory</span>
-            <span className="text-sm text-gray-200 font-medium text-right break-all">{streamsDir}</span>
+            <span className="text-sm text-secondary shrink-0">Streams directory</span>
+            <span className="text-sm text-primary font-medium text-right break-all">{streamsDir}</span>
           </div>
           {convertResult && (
             <div className="flex items-center justify-between px-4 py-3">
-              <span className="text-sm text-gray-400">Structure update</span>
-              <span className="text-sm text-gray-200 font-medium">
+              <span className="text-sm text-secondary">Structure update</span>
+              <span className="text-sm text-primary font-medium">
                 {convertResult.manifest.createdFolders.length} folder{convertResult.manifest.createdFolders.length !== 1 ? 's' : ''} created, {convertResult.moved} file{convertResult.moved !== 1 ? 's' : ''} organized
               </span>
             </div>
           )}
           {autoRule && (
             <div className="flex items-start justify-between gap-4 px-4 py-3">
-              <span className="text-sm text-gray-400 shrink-0">Auto-rule created</span>
-              <span className="text-sm text-gray-200 font-medium text-right break-all">{autoRule.watchPath}</span>
+              <span className="text-sm text-secondary shrink-0">Auto-rule created</span>
+              <span className="text-sm text-primary font-medium text-right break-all">{autoRule.watchPath}</span>
             </div>
           )}
         </div>
       </div>
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400">Suggested next steps</h3>
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-secondary">Suggested next steps</h3>
         <div className="flex flex-col divide-y divide-line-soft rounded-xl border border-line overflow-hidden">
           <div className="flex items-start gap-3 px-4 py-3">
             <span className="shrink-0 w-5 h-5 rounded-full bg-accent-600/30 text-accent-200 text-xs font-semibold flex items-center justify-center mt-0.5">1</span>
-            <p className="text-sm text-gray-300 leading-relaxed">
-              <span className="font-semibold text-gray-200">Connect your accounts</span> on the{' '}
-              <span className="font-semibold text-gray-200">Integrations</span> page. Connecting YouTube and
+            <p className="text-sm text-label leading-relaxed">
+              <span className="font-semibold text-primary">Connect your accounts</span> on the{' '}
+              <span className="font-semibold text-primary">Integrations</span> page. Connecting YouTube and
               Twitch unlocks detail syncing and publishing, the built-in stream relay, and importing — setup is
               guided in-app.
             </p>
           </div>
           <div className="flex items-start gap-3 px-4 py-3">
             <span className="shrink-0 w-5 h-5 rounded-full bg-accent-600/30 text-accent-200 text-xs font-semibold flex items-center justify-center mt-0.5">2</span>
-            <p className="text-sm text-gray-300 leading-relaxed">
-              <span className="font-semibold text-gray-200">Import your channel.</span> Once YouTube is
-              connected, <span className="font-semibold text-gray-200">Import from YouTube</span> brings your
+            <p className="text-sm text-label leading-relaxed">
+              <span className="font-semibold text-primary">Import your channel.</span> Once YouTube is
+              connected, <span className="font-semibold text-primary">Import from YouTube</span> brings your
               existing videos in as stream items — details and thumbnails included.
             </p>
           </div>
           <div className="flex items-start gap-3 px-4 py-3">
             <span className="shrink-0 w-5 h-5 rounded-full bg-accent-600/30 text-accent-200 text-xs font-semibold flex items-center justify-center mt-0.5">3</span>
-            <p className="text-sm text-gray-300 leading-relaxed">
-              <span className="font-semibold text-gray-200">Learn the ropes</span> with{' '}
-              <span className="font-semibold text-gray-200">How to use</span> at the bottom of the sidebar —
+            <p className="text-sm text-label leading-relaxed">
+              <span className="font-semibold text-primary">Learn the ropes</span> with{' '}
+              <span className="font-semibold text-primary">How to use</span> at the bottom of the sidebar —
               every page and feature is covered there.
             </p>
           </div>
         </div>
       </div>
 
-      <p className="text-sm text-gray-400 leading-relaxed">
+      <p className="text-sm text-secondary leading-relaxed">
         You're all set up! The app will scan your directory and show the detected sessions on the{' '}
-        <span className="font-bold text-gray-200">Streams</span> page. For a large library, the first scan can
+        <span className="font-bold text-primary">Streams</span> page. For a large library, the first scan can
         take a minute or two while video details are read.
       </p>
     </div>
