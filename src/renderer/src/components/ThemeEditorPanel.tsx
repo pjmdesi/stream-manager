@@ -10,6 +10,7 @@ import {
   BUTTON_USES, BUTTON_KEYS, buttonValue, setButton, resetButton, buttonKindsUsing,
 } from '../themes/editor'
 import { Button } from './ui/Button'
+import { NumberInput } from './ui/Input'
 import { ColorAlphaField, joinColorAlpha, splitColorAlpha } from './ui/ColorField'
 import { GradientSpine } from './ui/GradientSpine'
 import { Slider } from './ui/Slider'
@@ -294,9 +295,10 @@ const RAMP_OPTIONS = PICK_RAMPS.map(family => ({ value: family, label: tokenTitl
  *  opacity) stays in its place, switched off, so the rows do not move.
  *  The name is one column and the controls the next: the dropdowns, under
  *  them the shades spread to the same left and right edge, then the
- *  slider. The reset sits beside the dropdowns. The lines are low, and an
- *  item has a little room above and below it for the divider between
- *  items (PickList). */
+ *  slider with its number as a field. The slider's label sits in the name
+ *  column, beside it. The reset sits beside the dropdowns. The lines are
+ *  low, and an item has a little room above and below it for the divider
+ *  between items (PickList). */
 function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ramp, shade, onRamp, onShade, onReset, amount, controls }: {
   themeId: string
   draft: Draft
@@ -317,8 +319,7 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
   onShade: (shade: string) => void
   onReset: () => void
   /** `max` above 1 lets the number go past 1, into overdrive
-   *  (OverdriveSlider). On trial: such a row shows both forms of that
-   *  slider, one above the other. */
+   *  (OverdriveSlider). */
   amount?: { label: string; value: number; onChange: (value: number) => void; tooltip: string; off?: boolean; max?: number }
   /** Pointer handlers for the column of controls (the Hover row shows its
    *  tint in place while the pointer is on them). */
@@ -331,12 +332,23 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
     </span>
   )
   const setAmount = (n: number): void => amount?.onChange(Math.round(n * 100) / 100)
+  const amountMax = amount?.max ?? 1
   return (
     <div className="flex gap-2 py-1">
-      <div className="flex items-center h-6 shrink-0">
-        {uses
-          ? <Tooltip content={uses} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{name}</Tooltip>
-          : name}
+      <div className="flex flex-col shrink-0">
+        <div className="flex items-center h-6">
+          {uses
+            ? <Tooltip content={uses} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{name}</Tooltip>
+            : name}
+        </div>
+        {amount && (
+          // Beside the swatches nothing, beside the slider its label.
+          <div className={`flex items-center h-7 mt-5 ${amount.off ? 'opacity-40' : ''}`}>
+            <Tooltip content={amount.tooltip} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">
+              <span className="w-[84px] shrink-0 text-[11px] text-secondary">{amount.label}</span>
+            </Tooltip>
+          </div>
+        )}
       </div>
       <div className="flex-1 min-w-0 flex flex-col" {...controls}>
         <div className="flex items-center gap-2 h-6">
@@ -365,22 +377,12 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
           })}
         </div>
         {amount && (
-          <div className={`flex items-center gap-2 h-6 ${amount.off ? 'opacity-40 pointer-events-none' : ''}`} aria-disabled={!!amount.off}>
-            <Tooltip content={amount.tooltip} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">
-              <span className="w-[52px] shrink-0 text-[11px] text-secondary">{amount.label}</span>
-            </Tooltip>
-            {amount.max && amount.max > 1
-              ? <OverdriveSlider className="flex-1" variant="lap" value={amount.value} max={amount.max} onChange={setAmount} />
+          <div className={`flex items-center gap-2 h-7 ${amount.off ? 'opacity-40 pointer-events-none' : ''}`} aria-disabled={!!amount.off}>
+            {amountMax > 1
+              ? <OverdriveSlider className="flex-1" value={amount.value} max={amountMax} onChange={setAmount} />
               : <Slider className="flex-1" value={amount.value} min={0} max={1} step={0.01} onChange={setAmount} onDrag={setAmount} />}
-            <span className="w-8 shrink-0 text-right text-xs font-mono tabular-nums text-label">{amount.value.toFixed(2)}</span>
-          </div>
-        )}
-        {/* On trial: the same number on the other form of the overdrive slider. */}
-        {amount && amount.max && amount.max > 1 && (
-          <div className={`flex items-center gap-2 h-6 ${amount.off ? 'opacity-40 pointer-events-none' : ''}`}>
-            <span className="w-[52px] shrink-0" />
-            <OverdriveSlider className="flex-1" variant="zone" value={amount.value} max={amount.max} onChange={setAmount} />
-            <span className="w-8 shrink-0" />
+            {/* The number as a field: typed, stepped by 0.01, or by 0.1 with Shift. */}
+            <NumberInput value={amount.value} onChange={setAmount} min={0} max={amountMax} step={0.01} disabled={amount.off} className="w-16 shrink-0" aria-label={`${what}, ${amount.label.toLowerCase()}`} />
           </div>
         )}
       </div>

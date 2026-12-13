@@ -320,9 +320,8 @@ export function ElementsPage() {
               <Slider value={70} min={0} max={100} onChange={() => {}} color="blue" />
               <Slider value={25} min={0} max={100} onChange={() => {}} color="green" />
             </Spec>
-            <Spec label="Overdrive slider, on trial in two forms (one value)">
-              <OverdriveSlider variant="lap" value={over} max={2} onChange={setOver} />
-              <OverdriveSlider variant="zone" value={over} max={2} onChange={setOver} />
+            <Spec label="Overdrive slider (drag past the right end; here it starts in overdrive)">
+              <OverdriveSlider value={over} max={2} onChange={setOver} />
             </Spec>
           </div>
         </Group>

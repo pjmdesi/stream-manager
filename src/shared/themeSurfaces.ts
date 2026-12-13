@@ -27,6 +27,6 @@ export type SurfaceStep = keyof typeof SURFACE_STEPS
 /** The surfaces that have the steps. */
 export const STEPPED_SURFACES = ['card', 'field', 'well'] as const
 
-/** How far the opacity of such a surface can go: at this value its
- *  faintest step is full too. */
-export const SURFACE_MAX = 1 / Math.min(...Object.values(SURFACE_STEPS))
+/** How far the opacity of such a surface can go: the first value, in
+ *  hundredths, at which its faintest step is full too (2.86). */
+export const SURFACE_MAX = Math.ceil(100 / Math.min(...Object.values(SURFACE_STEPS))) / 100

@@ -5,32 +5,31 @@ import React, { useRef, useCallback } from 'react'
 // of what it sets keep rising until they are full too (themeOverlay.ts,
 // themeSurfaces.ts).
 //
-// ON TRIAL in two forms, shown one above the other in the theme editor, so
-// they can be compared by hand. One of them goes, or both do.
+// The overdrive is not shown until it is used, so nobody lands in it by
+// accident. The track is the range from 0 to 1. Dragging on past its right
+// end starts the overdrive: a second bar, in the caution color, fills from
+// the left over the full first one, as far as the pointer has gone past the
+// end (one track's length past it is the whole overdrive).
 //
-// - `lap`: the track is the range from 0 to 1. Dragging on past its right
-//   end starts the overdrive: a second bar, in the caution color, fills
-//   from the left over the full first one, as far as the pointer has gone
-//   past the end (one track's length past it is the whole overdrive). While
-//   that bar shows, a click or a drag inside the track moves only it.
-//   Dragging out past the left end leaves the overdrive: the value rests at
-//   1 until the button is let go, and the next drag moves the first bar
-//   again.
-// - `zone`: one track holds both ranges. The first part is 0 to 1 and the
-//   rest, past a mark, is the overdrive, filled in the caution color.
+// While that bar shows, the track is the overdrive: a click or a drag
+// inside it moves only that bar. Dragging on past the left end takes the
+// overdrive away and then pulls the first bar back, as far as the pointer
+// has gone past that end; coming back in brings the overdrive back.
+//
+// So one drag is always one unbroken run of values. The range the drag
+// began in lies on the track, and the other one beside it: the overdrive
+// to the right of the track, or the range from 0 to 1 to its left.
+// (A second form, with the overdrive as a marked zone at the end of one
+// track, was tried beside this one on 2026-12-13 and dropped.)
 
 const STEP = 0.01
-/** How much of the `zone` track the range from 0 to 1 takes. */
-const ZONE_SPLIT = 0.7
-
 const snap = (value: number): number => Math.round(value / STEP) * STEP
 
-export function OverdriveSlider({ value, max, onChange, variant, className = '' }: {
+export function OverdriveSlider({ value, max, onChange, className = '' }: {
   value: number
   /** The end of the overdrive, more than 1. */
   max: number
   onChange: (value: number) => void
-  variant: 'lap' | 'zone'
   className?: string
 }) {
   const trackRef = useRef<HTMLDivElement>(null)
@@ -44,23 +43,13 @@ export function OverdriveSlider({ value, max, onChange, variant, className = '' 
   const startDrag = useCallback((e: React.MouseEvent) => {
     if (e.button !== 0) return
     e.preventDefault()
-    // `lap` only: the drag began with the overdrive bar showing, and whether
-    // it has since left it past the left end.
+    // Which range lies on the track for this drag: the overdrive if its bar
+    // showed when the drag began, else the range from 0 to 1.
     const beganOver = value > 1
-    let left = false
     const valueAt = (clientX: number): number => {
       const r = along(clientX)
-      if (variant === 'zone') {
-        const p = Math.max(0, Math.min(1, r))
-        return p <= ZONE_SPLIT ? p / ZONE_SPLIT : 1 + ((p - ZONE_SPLIT) / (1 - ZONE_SPLIT)) * (max - 1)
-      }
-      if (beganOver) {
-        if (left) return 1
-        if (r < 0) { left = true; return 1 }
-        return 1 + Math.min(1, r) * (max - 1)
-      }
-      if (r <= 1) return Math.max(0, r)
-      return Math.min(max, 1 + (r - 1) * (max - 1))
+      if (beganOver) return r >= 0 ? 1 + Math.min(1, r) * (max - 1) : Math.max(0, 1 + r)
+      return r <= 1 ? Math.max(0, r) : Math.min(max, 1 + (r - 1) * (max - 1))
     }
     const set = (clientX: number): void => onChange(Math.max(0, Math.min(max, snap(valueAt(clientX)))))
     set(e.clientX)
@@ -72,7 +61,7 @@ export function OverdriveSlider({ value, max, onChange, variant, className = '' 
     }
     window.addEventListener('mousemove', onMove)
     window.addEventListener('mouseup', onUp)
-  }, [along, max, onChange, value, variant])
+  }, [along, max, onChange, value])
 
   const base = Math.max(0, Math.min(1, value))
   const over = Math.max(0, Math.min(1, (value - 1) / (max - 1)))
@@ -87,19 +76,8 @@ export function OverdriveSlider({ value, max, onChange, variant, className = '' 
       onMouseDown={startDrag}
     >
       <div className="relative w-full h-1.5 bg-fill rounded-full overflow-hidden pointer-events-none">
-        {variant === 'lap' ? (
-          <>
-            <div className="absolute h-full bg-accent-500" style={{ width: `${base * 100}%` }} />
-            <div className="absolute h-full bg-caution-500" style={{ width: `${over * 100}%` }} />
-          </>
-        ) : (
-          <>
-            <div className="absolute h-full bg-accent-500" style={{ width: `${base * ZONE_SPLIT * 100}%` }} />
-            <div className="absolute h-full bg-caution-500" style={{ left: `${ZONE_SPLIT * 100}%`, width: `${over * (1 - ZONE_SPLIT) * 100}%` }} />
-            {/* The mark where 1 is and the overdrive begins. */}
-            <div className="absolute h-full w-px bg-strong" style={{ left: `${ZONE_SPLIT * 100}%` }} />
-          </>
-        )}
+        <div className="absolute h-full bg-accent-500" style={{ width: `${base * 100}%` }} />
+        <div className="absolute h-full bg-caution-500" style={{ width: `${over * 100}%` }} />
       </div>
     </div>
   )
