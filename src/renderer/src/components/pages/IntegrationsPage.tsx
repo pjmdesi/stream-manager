@@ -924,8 +924,7 @@ export function IntegrationsPage({ initialStatus }: {
               <div className="flex items-center gap-3">
                 {!twConnected
                   ? <Button variant="primary" size="sm" onClick={connectTw} disabled={!config.twitchClientId || !config.twitchClientSecret || twConnecting}
-                      icon={twConnecting ? <Loader2 size={13} className="animate-spin" /> : <Twitch size={13} />}
-                      className="bg-accent-600">
+                      icon={twConnecting ? <Loader2 size={13} className="animate-spin" /> : <Twitch size={13} />}>
                       {twConnecting ? 'Connecting…' : 'Connect to Twitch'}
                     </Button>
                   : <Button variant="danger" size="sm" onClick={disconnectTw}>Disconnect</Button>

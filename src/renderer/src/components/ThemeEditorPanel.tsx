@@ -7,6 +7,7 @@ import { THEMES, resolveThemeId } from '../themes'
 import {
   EDITOR_TOKENS, TOKEN_USES, RAMP_USES, OVERLAY_USES, OVERLAY_KEYS, type OverlayKey, overlayValue, setOverlay, resetOverlay, type ThemeToken, type Draft, tokenTitle, tokenValue, rampShades, setToken, resetToken, resetDraft, useDraft, draftSize,
   exportThemeFile, setThemeEditorOpen, useThemeEditorOpen, shadeHex,
+  BUTTON_USES, BUTTON_KEYS, BUTTON_RAMPS, buttonValue, setButton, resetButton, buttonKindsUsing,
 } from '../themes/editor'
 import { Button } from './ui/Button'
 import { ColorAlphaField, joinColorAlpha, splitColorAlpha } from './ui/ColorField'
@@ -14,6 +15,7 @@ import { GradientSpine } from './ui/GradientSpine'
 import { Slider } from './ui/Slider'
 import { cssGradientPreview } from '../lib/gradient'
 import { RAMP_POSITIONS } from '../../../shared/themeRamp'
+import { BUTTON_KINDS, BUTTON_SHADES, type ButtonKind } from '../../../shared/themeButtons'
 import { Tooltip } from './ui/Tooltip'
 import { TAG_COLORS } from '../constants/tagColors'
 
@@ -98,9 +100,10 @@ function setMarks(found: { el: Element; tint?: string | null }[], outline: boole
  *  only shows under the pointer too, on any page and in an open dialog or
  *  menu. The editor's own panel is left out. A color set in the stylesheet
  *  (scrollbars, slider tracks) or drawn on a canvas has no class to find
- *  and is not marked.
+ *  and is not marked. A themed button has no color class either, but its
+ *  kind says which ramp it draws with, so buttons are found by kind.
  */
-function highlightUses(token: ThemeToken | null): void {
+function highlightUses(token: ThemeToken | null, themeId?: string): void {
   clearMarks()
   if (!token) return
   // "--c-field" is used as bg-field, bg-field/70, focus:bg-field, ring-offset-field ...
@@ -117,7 +120,26 @@ function highlightUses(token: ThemeToken | null): void {
     const cls = el.getAttribute('class')
     if (cls && uses.test(cls)) found.push({ el })
   }
+  // One of a ramp's three colors stands for every shade; a listed shade
+  // for itself.
+  const [section, family, shade] = token.path
+  if (themeId && section === 'colors') {
+    for (const kind of buttonKindsUsing(themeId, family, token.ramp ? undefined : shade)) {
+      for (const el of buttonsOf(kind)) if (!found.some(f => f.el === el)) found.push({ el })
+    }
+  }
   setMarks(found, true)
+}
+
+/** Every button of one kind on screen, the editor's own left out. */
+function buttonsOf(kind: ButtonKind): Element[] {
+  return [...document.querySelectorAll(`.btn-${kind}`)].filter(el => !el.closest('[data-theme-editor]'))
+}
+
+/** Marks every button of one kind, while its name is hovered here. */
+function highlightButtons(kind: ButtonKind | null): void {
+  clearMarks()
+  if (kind) setMarks(buttonsOf(kind).map(el => ({ el })), true)
 }
 
 /** The color names each control of the overlay stands behind. */
@@ -245,7 +267,7 @@ function TokenRow({ themeId, token, label, draft }: { themeId: string; token: Th
   // The name outlines what uses the color. The field leaves the app as it
   // is, so a change can be watched on the real thing.
   const name = (
-    <span className="w-[84px] shrink-0 truncate text-xs text-gray-200" onMouseEnter={() => highlightUses(token)} onMouseLeave={() => highlightUses(null)}>
+    <span className="w-[84px] shrink-0 truncate text-xs text-gray-200" onMouseEnter={() => highlightUses(token, themeId)} onMouseLeave={() => highlightUses(null)}>
       {tokenTitle(label)}
       {v.changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
     </span>
@@ -279,6 +301,94 @@ function TokenRow({ themeId, token, label, draft }: { themeId: string; token: Th
           <RotateCcw size={11} />
         </button>
       </Tooltip>
+    </div>
+  )
+}
+
+/** The panel's small dropdown: the theme picker in its header and the
+ *  choices of a button. */
+function PanelSelect({ value, onChange, options, label, className = '' }: {
+  value: string
+  onChange: (value: string) => void
+  options: { value: string; label: string }[]
+  /** What the dropdown chooses, for screen readers. */
+  label: string
+  className?: string
+}) {
+  return (
+    <select
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      aria-label={label}
+      className={`select-themed bg-field border border-line text-gray-200 text-xs rounded-lg pl-2 pr-7 py-1 focus:outline-none focus:ring-1 focus:ring-accent-500/50 ${className}`}
+    >
+      {options.map(o => <option key={o.value} value={o.value} className="bg-field">{o.label}</option>)}
+    </select>
+  )
+}
+
+const LOOK_OPTIONS = [{ value: 'solid', label: 'Solid' }, { value: 'glass', label: 'Glass' }]
+const RAMP_OPTIONS = BUTTON_RAMPS.map(family => ({ value: family, label: tokenTitle(family) }))
+
+/** One kind of button: Solid or Glass, the ramp its color comes from, the
+ *  shade of that ramp, and for Glass the opacity of its fill. The opacity
+ *  stays in its place on a Solid button, switched off, so the rows do not
+ *  move when the style changes. */
+function ButtonRows({ themeId, kind, draft }: { themeId: string; kind: ButtonKind; draft: Draft }) {
+  const v = buttonValue(themeId, kind, draft)
+  const changed = BUTTON_KEYS.some(key => v.changed[key])
+  const title = tokenTitle(kind)
+  const glass = v.look === 'glass'
+  const setOpacity = (n: number): void => setButton(themeId, kind, 'opacity', Math.round(n * 100) / 100)
+  return (
+    <div className="flex flex-col">
+      <div className="flex items-center gap-2 h-7">
+        <Tooltip content={BUTTON_USES[kind]} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">
+          <span className="w-[84px] shrink-0 truncate text-xs text-gray-200" onMouseEnter={() => highlightButtons(kind)} onMouseLeave={() => highlightButtons(null)}>
+            {title}
+            {changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
+          </span>
+        </Tooltip>
+        <PanelSelect value={v.look} onChange={look => setButton(themeId, kind, 'look', look)} options={LOOK_OPTIONS} label={`${title} button, style`} className="w-[74px] shrink-0" />
+        <PanelSelect value={v.ramp} onChange={ramp => setButton(themeId, kind, 'ramp', ramp)} options={RAMP_OPTIONS} label={`${title} button, color ramp`} className="flex-1 min-w-0" />
+        <Tooltip content="Back to the theme's own values" side="left">
+          <button
+            type="button"
+            disabled={!changed}
+            onClick={() => resetButton(themeId, kind)}
+            aria-label={`Reset the ${title} button`}
+            className="p-1 rounded text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-gray-400 disabled:hover:bg-transparent"
+          >
+            <RotateCcw size={11} />
+          </button>
+        </Tooltip>
+      </div>
+      {/* The shades of the chosen ramp, lightest first; the one in use is ringed. */}
+      <div className="flex items-center gap-[3px] h-6 pl-[92px]">
+        {BUTTON_SHADES.map(shade => {
+          const hex = shadeHex(themeId, v.ramp, shade, draft)
+          const on = shade === v.shade
+          return (
+            <Tooltip key={shade} side="top" content={<span>{tokenTitle(v.ramp)} {shade}{hex && <> <span className="font-mono">{hex}</span></>}</span>}>
+              <button
+                type="button"
+                aria-label={`${title} button, shade ${shade}`}
+                aria-pressed={on}
+                onClick={() => setButton(themeId, kind, 'shade', shade)}
+                className={`block w-[14px] h-[14px] rounded-sm border ${on ? 'border-strong ring-1 ring-strong' : 'border-line-strong'}`}
+                style={{ backgroundColor: hex }}
+              />
+            </Tooltip>
+          )
+        })}
+      </div>
+      <div className={`flex items-center gap-2 h-7 pl-[92px] ${glass ? '' : 'opacity-40 pointer-events-none'}`} aria-disabled={!glass}>
+        <Tooltip content="How much of the color a Glass button's fill has. Its outline is always another shade and a little stronger, so a Glass button never turns into a Solid one." side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">
+          <span className="w-[46px] shrink-0 text-[11px] text-gray-400">Opacity</span>
+        </Tooltip>
+        <Slider className="flex-1" value={v.opacity} min={0} max={1} step={0.01} onChange={setOpacity} onDrag={setOpacity} />
+        <span className="w-10 shrink-0 text-right text-xs font-mono tabular-nums text-gray-300">{v.opacity.toFixed(2)}</span>
+      </div>
     </div>
   )
 }
@@ -485,14 +595,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
       >
         <Palette size={14} className="text-strong shrink-0" />
         <span className="text-sm font-semibold">Theme editor</span>
-        <select
-          value={themeId}
-          onChange={e => { void updateConfig({ theme: e.target.value }) }}
-          aria-label="Theme to edit"
-          className="select-themed ml-auto bg-field border border-line text-gray-200 text-xs rounded-lg pl-2 pr-7 py-1 focus:outline-none focus:ring-1 focus:ring-accent-500/50"
-        >
-          {THEMES.map(t => <option key={t.id} value={t.id} className="bg-field">{t.name}</option>)}
-        </select>
+        <PanelSelect value={themeId} onChange={id => { void updateConfig({ theme: id }) }} options={THEMES.map(th => ({ value: th.id, label: th.name }))} label="Theme to edit" className="ml-auto" />
         <Tooltip content="Go to the Elements page" side="bottom">
           <button
             type="button"
@@ -531,6 +634,16 @@ export function ThemeEditorPanel({ onOpenElements }: {
         </Section>
         <Section id="text" title="Text" defaultOpen>
           {TEXT.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
+        </Section>
+        {/* A kind of button takes one shade of a ramp as its color; the text,
+            the outline and the hover follow from that (themeButtons.ts). */}
+        <Section
+          id="buttons"
+          title="Buttons"
+          defaultOpen
+          tooltip="How each kind of button looks: its style, Solid or Glass, its color as one shade of a ramp, and for Glass how much of that color its fill has. The text, the outline and the hover follow from those."
+        >
+          {BUTTON_KINDS.map(kind => <ButtonRows key={kind} themeId={themeId} kind={kind} draft={draft} />)}
         </Section>
         {/* The tag palette stands apart from the theme's other colors (its
             own section of the theme file), hence the lines above and below

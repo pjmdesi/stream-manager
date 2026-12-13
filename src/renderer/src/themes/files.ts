@@ -22,6 +22,11 @@ export interface ThemeFile {
    *  changing a color ramp does not recolor every tag. A tag's shades are
    *  worked out from its one color and used as `tag-<name>-<shade>`. */
   tags?: Record<string, string>
+  /** How each kind of button looks (primary, secondary, danger, success):
+   *  `look` is solid or glass, `ramp` and `shade` name its color, and
+   *  `opacity` (0 to 1) is how much of that color a Glass button's fill has.
+   *  See src/shared/themeButtons.ts. */
+  buttons?: Record<string, { look?: string; ramp?: string; shade?: string; opacity?: number }>
 }
 
 export const SLATE: ThemeFile = slate

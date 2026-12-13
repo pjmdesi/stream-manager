@@ -11,7 +11,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 ## Colors
 
 - Colors mean one thing each now. A cloud download is the same color everywhere, every star is the same gold, a live stream is red, and a Short or a Clip has the same color in the Player as in a stream's files. Some warnings that were yellow are amber.
-- Hovering is consistent: buttons, rows and menu items get the same tint under the pointer, drawn on top of their own color. A button keeps its color and gets lighter.
+- Hovering is consistent: buttons, rows and menu items get the same tint under the pointer, drawn on top of their own color. A filled button gets lighter, and an outlined one, such as Delete, gets more of its color.
 
 ## Streams
 

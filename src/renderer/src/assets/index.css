@@ -36,19 +36,26 @@
    has a tone: `hover-tone-danger` beside `hover-layer` makes it that
    ramp's main color at the same strength, for a thing whose hover says
    what it does (Delete turns red). --hover-tone is reset on every layer,
-   so a tone is not handed down to a layer inside a toned one. */
+   so a tone is not handed down to a layer inside a toned one.
+   An element that works out its own tint gives it whole, as --hover-paint
+   (a themed button does, see `btn-look` below). That variable is
+   registered so that it is not handed down either. */
 @property --hover-layer {
   syntax: '<number>';
   inherits: false;
   initial-value: 0;
+}
+@property --hover-paint {
+  syntax: '*';
+  inherits: false;
 }
 
 @layer utilities {
   .hover-layer {
     --hover-tone: initial;
     background-image: linear-gradient(
-      rgb(var(--hover-tone, var(--c-hover)) / calc(var(--c-hover-a) * var(--hover-layer))),
-      rgb(var(--hover-tone, var(--c-hover)) / calc(var(--c-hover-a) * var(--hover-layer)))
+      var(--hover-paint, rgb(var(--hover-tone, var(--c-hover)) / calc(var(--c-hover-a) * var(--hover-layer)))),
+      var(--hover-paint, rgb(var(--hover-tone, var(--c-hover)) / calc(var(--c-hover-a) * var(--hover-layer))))
     );
   }
   .hover-layer:hover:not(:disabled) {
@@ -61,8 +68,8 @@
   .hover-layer-idle {
     --hover-tone: initial;
     background-image: linear-gradient(
-      rgb(var(--hover-tone, var(--c-hover)) / calc(var(--c-hover-a) * var(--hover-layer))),
-      rgb(var(--hover-tone, var(--c-hover)) / calc(var(--c-hover-a) * var(--hover-layer)))
+      var(--hover-paint, rgb(var(--hover-tone, var(--c-hover)) / calc(var(--c-hover-a) * var(--hover-layer)))),
+      var(--hover-paint, rgb(var(--hover-tone, var(--c-hover)) / calc(var(--c-hover-a) * var(--hover-layer))))
     );
   }
   .hover-layer-show {
@@ -84,41 +91,45 @@
 .hover-layer.hover-tone-accent { --hover-tone: var(--c-accent-500); }
 .hover-layer.hover-tone-tag-pink { --hover-tone: var(--c-tag-pink-500); }
 
-/* Button looks, on trial (APP-14): Solid and Glass, drawn from colors the
-   caller gives as variables (shades of one ramp, as channels like every
-   --c-* variable). Today only the Elements page uses them, through Button's
-   `look`.
-   Solid is filled with --btn-fill. Its text and its hover follow how light
-   that fill is: on a dark fill the text is white and the hover lightens,
-   on a light fill the text is a dark shade of the fill and the hover
-   darkens. "Light" is the fill's OKLCH lightness above --btn-flip (0 to 1,
-   0.7 unless something sets it); the browser works it out from the color,
-   so a theme or the editor can change the fill and both follow. The
-   strength of the hover is the theme's hover strength. The soft shadow
-   under it is the one the Primary button has, written through Tailwind's
-   shadow variable so a focus ring still shows.
-   Glass is a see-through wash (--btn-wash) with an outline (--btn-line) and
-   colored text (--btn-ink); under the pointer it gets more of its own
-   color (--btn-tone), as a hover tone. */
-.hover-layer.btn-solid {
-  --btn-bg: rgb(var(--btn-fill));
-  /* 1 on a dark fill, 0 on a light one */
-  --btn-on-dark: clamp(0, (var(--btn-flip, 0.7) - l) * 1000, 1);
-  --tw-shadow: 0 10px 15px -3px rgb(var(--btn-wash) / 0.3), 0 4px 6px -4px rgb(var(--btn-wash) / 0.3);
-  background-color: var(--btn-bg);
-  border: 1px solid transparent;
-  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
-  color: oklch(from var(--btn-bg) calc(0.2 + 0.8 * var(--btn-on-dark)) calc(c * 0.4 * (1 - var(--btn-on-dark))) h);
-  background-image: linear-gradient(
-    oklch(from var(--btn-bg) var(--btn-on-dark) 0 0 / calc(var(--c-hover-a) * var(--hover-layer))),
-    oklch(from var(--btn-bg) var(--btn-on-dark) 0 0 / calc(var(--c-hover-a) * var(--hover-layer)))
-  );
-}
-.hover-layer.btn-glass {
-  --hover-tone: var(--btn-tone);
-  background-color: rgb(var(--btn-wash) / 0.3);
-  border: 1px solid rgb(var(--btn-line) / 0.5);
-  color: rgb(var(--btn-ink));
+/* The look of a button (APP-14). A theme says how each kind of button
+   looks: Solid or Glass, one shade of a ramp as its color, and for Glass
+   the opacity of its fill. tailwind.config.js writes that as variables, the
+   class of the kind (`btn-primary` and so on) hands them to the button,
+   and `btn-look` draws the button from them. The rules for the shades are
+   in src/shared/themeButtons.ts.
+   What is worked out here, by the browser, is what depends on how the
+   button ends up looking, so it follows a change of the ramp or the page
+   at once: --btn-seen is the fill at its opacity over the page color, and
+   --btn-mark is white when that is dark and black when it is light (its
+   OKLCH lightness under or over 0.7).
+   - Solid: the text is white on a dark fill and a dark shade of the fill
+     on a light one. The hover lightens a dark fill and darkens a light one.
+   - Glass: the text is the lighter of its two text shades on a dark button
+     and the darker on a light one. The hover is a wash of that text color.
+   A Solid button has no text shades: the theme leaves those two variables
+   without a value, so --btn-glass-text has none either and the Solid text
+   takes its place. That is how the two looks are told apart.
+   The hover goes through `hover-layer`, as --hover-paint, at the theme's
+   hover strength. A kind without a border (Primary) sets --btn-ring and
+   gets its outline drawn inside its edge, so no look changes a button's
+   size. The shadows go through Tailwind's shadow variable, so a focus ring
+   still shows.
+   This sits in the components layer, so a color class on one button
+   (`bg-danger-600`) still wins over the look. */
+@layer components {
+  .btn-look {
+    --btn-seen: color-mix(in srgb, rgb(var(--btn-fill)) calc(var(--btn-a) * 100%), rgb(var(--c-page)));
+    --btn-mark: oklch(from var(--btn-seen) clamp(0, (0.7 - l) * 1000, 1) 0 0);
+    --btn-glass-text: rgb(from color-mix(in srgb, rgb(from var(--btn-mark) var(--btn-ink-light) / calc(r / 255)), rgb(from var(--btn-mark) var(--btn-ink-dark) / calc(1 - r / 255))) r g b / 1);
+    --btn-solid-text: oklch(from var(--btn-seen) calc(0.2 + 0.8 * clamp(0, (0.7 - l) * 1000, 1)) calc(c * 0.4 * (1 - clamp(0, (0.7 - l) * 1000, 1))) h);
+    --btn-tint: var(--btn-glass-text, var(--btn-mark));
+    --hover-paint: rgb(from var(--btn-tint) r g b / calc(var(--c-hover-a) * var(--hover-layer)));
+    --tw-shadow: inset 0 0 0 var(--btn-ring, 0px) rgb(var(--btn-line) / var(--btn-line-a)), 0 10px 15px -3px rgb(var(--btn-shadow) / var(--btn-shadow-a)), 0 4px 6px -4px rgb(var(--btn-shadow) / var(--btn-shadow-a));
+    background-color: rgb(var(--btn-fill) / var(--btn-a));
+    border-color: rgb(var(--btn-line) / var(--btn-line-a));
+    color: var(--btn-glass-text, var(--btn-solid-text));
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }
 }
 
 @layer components {
@@ -158,9 +169,9 @@
    the theme's values, written by tailwind.config.js from the theme file
    (src/renderer/src/themes); nothing here holds a color of its own. */
 :root {
-  --color-bg:           rgb(var(--c-surface-900));
-  --color-bg-elevated:  rgb(var(--c-surface-800));
-  --color-panel:        rgb(var(--c-surface-700));
+  --color-bg:           rgb(var(--c-page));
+  --color-bg-elevated:  rgb(var(--c-sidebar));
+  --color-panel:        rgb(var(--c-panel));
   --color-text:         rgb(var(--c-base-text));
   --color-accent:       rgb(var(--c-accent-500));
   --color-accent-light: rgb(var(--c-accent-300));

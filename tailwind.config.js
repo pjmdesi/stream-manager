@@ -2,6 +2,7 @@
 const plugin = require('tailwindcss/plugin')
 const { generateRamp, isRampHandles, tagRamp } = require('./src/shared/themeRamp.ts')
 const { overlayColors, fillSteps, OVERLAY_NAMES, FILL_STEP_NAMES } = require('./src/shared/themeOverlay.ts')
+const { buttonVariables, buttonKindRule, BUTTON_KINDS, BUTTON_SHADES } = require('./src/shared/themeButtons.ts')
 
 // Themed colors. Every color the app's classes use is written once, as a hex
 // value, in a theme file. Slate is the default theme: its values become CSS
@@ -10,9 +11,11 @@ const { overlayColors, fillSteps, OVERLAY_NAMES, FILL_STEP_NAMES } = require('./
 // a theme recolors the app by redefining variables and no class changes.
 //
 // The families in the file:
-// - surface: the dark neutrals of backgrounds, five shades from 500 to 900
-//   (it was two families, navy and surface, until 2026-12-12). Most
-//   backgrounds use the surface names below; this family is what is left.
+// - surface: the neutrals of backgrounds, a ramp built from three colors like
+//   the color ramps (a list of five dark shades until 2026-12-13, and two
+//   families, navy and surface, until 2026-12-12). Its dark half is what a
+//   few backgrounds still use directly; most use the surface names below.
+//   Its 500 is a dark shade, where a color ramp's 500 is its main color.
 // - accent: the app's semantic accent, a slate hue with +5pp HSL saturation
 //   over Tailwind's slate scale. Until APP-16 (2026-09) these values were
 //   remapped over the purple-* family; purple-* is Tailwind's real purple
@@ -47,9 +50,10 @@ const channels = (hex, where) => {
 // (`--c-tray-a`) that the class multiplies in.
 //
 // A color family is written one of two ways, and Slate decides which:
-// - a list of shades (gray, the text ramp, and the short background ramps),
+// - a list of shades (gray, the text ramp, and the accent),
 // - three colors, lightest, middle and darkest, from which the eleven shades
-//   are worked out (src/shared/themeRamp.ts). Every color ramp is this kind.
+//   are worked out (src/shared/themeRamp.ts). Every color ramp is this kind,
+//   and so is surface.
 // Another theme that changes a three-color ramp gives the colors it changes;
 // the rest come from Slate.
 // The tag palette has a section of its own in the theme file, `tags`: one
@@ -97,6 +101,26 @@ const fillVariables = theme => {
   return vars
 }
 
+// Buttons: a theme says how each kind of button looks (the theme file's
+// `buttons`): Solid or Glass, one shade of one ramp as its color, and for
+// Glass the opacity of its fill. src/shared/themeButtons.ts turns that into
+// the variables of that kind (`--btn-primary-fill` and so on), which point at
+// the ramp's own variables. The class `btn-<kind>` hands them to a button and
+// `btn-look` (index.css) draws it. Another theme gives the values it changes;
+// the rest come from Slate.
+const buttonsVariables = theme => {
+  const vars = {}
+  for (const [kind, value] of Object.entries(theme.buttons ?? {})) {
+    if (!BUTTON_KINDS.includes(kind)) throw new Error(`theme ${theme.id}: ${kind} is not a kind of button`)
+    const setting = { ...slate.buttons[kind], ...value }
+    const family = slate.colors[setting.ramp]
+    const shades = family && typeof family !== 'string' ? Object.keys(shadesOf(slate, setting.ramp, family)) : []
+    if (!BUTTON_SHADES.every(shade => shades.includes(shade))) throw new Error(`theme ${theme.id}: the ${kind} button needs a ramp with all eleven shades, and ${setting.ramp} is not one`)
+    Object.assign(vars, buttonVariables(kind, setting))
+  }
+  return vars
+}
+
 const shadesOf = (theme, family, value) => {
   const base = slate.colors[family]
   if (!isRampHandles(base)) return value
@@ -122,7 +146,7 @@ const variablesOf = theme => {
     if (typeof value === 'string') { vars[`--c-${family}`] = channels(value, `${theme.id} ${family}`); continue }
     for (const [shade, hex] of Object.entries(shadesOf(theme, family, value))) vars[`--c-${family}-${shade}`] = channels(hex, `${theme.id} ${family}.${shade}`)
   }
-  return { ...vars, ...tagVariables(theme), ...overlayVariables(theme), ...fillVariables(theme) }
+  return { ...vars, ...tagVariables(theme), ...overlayVariables(theme), ...fillVariables(theme), ...buttonsVariables(theme) }
 }
 
 const rootVariables = variablesOf(slate)
@@ -241,7 +265,11 @@ module.exports = {
   },
   plugins: [
     require('@tailwindcss/container-queries'),
-    // The themes' values, as variables every color class reads.
-    plugin(({ addBase }) => addBase(themeRules)),
+    // The themes' values, as variables every color class reads, and the
+    // class of each kind of button, which hands that kind's variables on.
+    plugin(({ addBase, addComponents }) => {
+      addBase(themeRules)
+      addComponents(Object.fromEntries(BUTTON_KINDS.map(kind => [`.btn-${kind}`, buttonKindRule(kind)])))
+    }),
   ]
 }

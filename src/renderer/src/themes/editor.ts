@@ -9,6 +9,7 @@
 import { useSyncExternalStore } from 'react'
 import { generateRamp, isRampHandles, tagRamp, type RampHandles } from '../../../shared/themeRamp'
 import { overlayColors, fillSteps, type Overlay } from '../../../shared/themeOverlay'
+import { buttonVariables, buttonShades, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
 import { SLATE, THEME_FILES, type SurfaceValue, type ThemeFile } from './files'
 
 export interface ThemeToken {
@@ -89,13 +90,13 @@ export const TOKEN_USES: Record<string, string> = {
 export const OVERLAY_USES: Record<OverlayKey, string> = {
   color: 'The one color that draws every border and divider. White suits a dark theme, black a light one.',
   line: 'How strong borders and dividers are, from 0 (none) to 1 (solid). The quiet and the emphasized borders follow it.',
-  hover: 'What happens under the pointer: above 0 the spot gets lighter, below 0 darker, and further from 0 means more. It is drawn on top of whatever is there, so a button keeps its own color. Where the hover says what a thing does, such as Delete, the tint takes that color at the same strength.',
+  hover: 'What happens under the pointer: above 0 the spot gets lighter, below 0 darker, and further from 0 means more. It is drawn on top of whatever is there. Where the hover says what a thing does, such as Delete, the tint takes that color at the same strength. A button takes only the strength from here: a Solid one gets lighter or darker by its own color, and a Glass one gets more of its color.',
 }
 
 /** What each color ramp is for, shown as a tooltip on its row. The ramps
  *  are named by use, so a theme can make any of them any color. */
 export const RAMP_USES: Record<string, string> = {
-  surface: 'The dark neutrals behind the surface colors above. A few backgrounds still use them directly.',
+  surface: 'The neutrals behind the surface colors above. The Secondary button takes its color from them, and a few backgrounds still use the dark shades directly.',
   accent: 'The app\'s accent, such as the primary button, the selected page in the navigation and focus rings.',
   gray: 'The text shades, from the lightest text to the faintest.',
   danger: 'Errors and destructive actions, such as a failed step, a Delete button, a muted audio track and a live broadcast.',
@@ -183,6 +184,75 @@ export function resetOverlay(themeId: string, key: OverlayKey): void {
   changeDraft(themeId, draft => { delete draft[OVERLAY_DRAFT[key]] })
 }
 
+// ── buttons ─────────────────────────────────────────────────────────────────
+
+export type ButtonKey = keyof ButtonSetting
+export const BUTTON_KEYS: ButtonKey[] = ['look', 'ramp', 'shade', 'opacity']
+
+/** The families a button can take its color from: those with all eleven
+ *  shades, in the theme file's order. */
+export const BUTTON_RAMPS: string[] = Object.entries(SLATE.colors ?? {})
+  .filter(([, value]) => typeof value !== 'string' && (isRampHandles(value) || BUTTON_SHADES.every(shade => shade in value)))
+  .map(([family]) => family)
+
+/** What each kind of button is for, shown as a tooltip on its row. */
+export const BUTTON_USES: Record<ButtonKind, string> = {
+  primary: 'The main action of a place, such as Save, New stream and Connect.',
+  secondary: 'Every ordinary button, such as Browse, Copy and the button beside a main action.',
+  danger: 'Actions that delete something or cannot be undone, such as Delete and Disconnect.',
+  success: 'A button that says something went through, such as Saved.',
+}
+
+/** The name a draft keeps one value of a button under. Like the overlay's,
+ *  it is not a CSS variable: the button's variables are worked out from it. */
+const buttonDraft = (kind: ButtonKind, key: ButtonKey): string => `--b-${kind}-${key}`
+
+/** A kind of button as a theme's file has it; what it leaves out is Slate's. */
+function fileButton(themeId: string, kind: ButtonKind): ButtonSetting {
+  return { ...(SLATE.buttons?.[kind] as ButtonSetting), ...(themeFile(themeId).buttons?.[kind] as Partial<ButtonSetting> | undefined) }
+}
+
+/** A kind of button right now, draft included, and which of its values the draft changed. */
+export function buttonValue(themeId: string, kind: ButtonKind, draft: Draft = getDraft(themeId)): ButtonSetting & { changed: Record<ButtonKey, boolean> } {
+  const base = fileButton(themeId, kind)
+  const raw = (key: ButtonKey): string | undefined => draft[buttonDraft(kind, key)]
+  const look = raw('look'), ramp = raw('ramp'), shade = raw('shade'), opacity = Number(raw('opacity'))
+  return {
+    look: look !== undefined && (BUTTON_LOOKS as readonly string[]).includes(look) ? look as ButtonLook : base.look,
+    ramp: ramp !== undefined && BUTTON_RAMPS.includes(ramp) ? ramp : base.ramp,
+    shade: shade !== undefined && (BUTTON_SHADES as readonly string[]).includes(shade) ? shade : base.shade,
+    opacity: raw('opacity') !== undefined && Number.isFinite(opacity) ? Math.min(1, Math.max(0, opacity)) : base.opacity,
+    changed: { look: raw('look') !== undefined, ramp: raw('ramp') !== undefined, shade: raw('shade') !== undefined, opacity: raw('opacity') !== undefined },
+  }
+}
+
+/** Changes one value of a kind of button. A value equal to the theme
+ *  file's takes the change back out of the draft. */
+export function setButton(themeId: string, kind: ButtonKind, key: ButtonKey, value: string | number): void {
+  const base = fileButton(themeId, kind)
+  changeDraft(themeId, draft => {
+    if (String(value) === String(base[key])) delete draft[buttonDraft(kind, key)]
+    else draft[buttonDraft(kind, key)] = String(value)
+  })
+}
+
+export function resetButton(themeId: string, kind: ButtonKind): void {
+  changeDraft(themeId, draft => { for (const key of BUTTON_KEYS) delete draft[buttonDraft(kind, key)] })
+}
+
+/** The kinds of button that draw with a color right now: every kind on the
+ *  family, or with `shade` only those that use that shade of it. */
+export function buttonKindsUsing(themeId: string, family: string, shade?: string): ButtonKind[] {
+  return BUTTON_KINDS.filter(kind => {
+    const setting = buttonValue(themeId, kind)
+    if (setting.ramp !== family) return false
+    if (shade === undefined) return true
+    const shades = buttonShades(setting)
+    const used = setting.look === 'solid' ? [shades.fill, shades.shadow] : [shades.fill, shades.line, shades.inkLight, shades.inkDark]
+    return used.includes(shade)
+  })
+}
+
 // ── hex and channels ────────────────────────────────────────────────────────
 
 export const isHex = (s: string): boolean => /^#[0-9a-f]{6}$/i.test(s)
@@ -228,6 +298,7 @@ export function getDraft(themeId: string): Draft {
 const DRAFT_NAMES = new Set<string>([
   ...TOKENS.flatMap(t => (t.alphaVar ? [t.varName, t.alphaVar] : [t.varName])),
   ...Object.values(OVERLAY_DRAFT),
+  ...BUTTON_KINDS.flatMap(kind => BUTTON_KEYS.map(key => buttonDraft(kind, key))),
 ])
 
 /** A draft without the values its theme's file already holds. Once a
@@ -256,6 +327,15 @@ function withoutSettled(themeId: string, draft: Draft): Draft {
     if (key === 'color' ? raw.toLowerCase() !== overlay.color.toLowerCase() : Number(raw) !== overlay[key]) continue
     if (out === draft) out = { ...draft }
     delete out[OVERLAY_DRAFT[key]]
+  }
+  for (const kind of BUTTON_KINDS) {
+    const button = fileButton(themeId, kind)
+    for (const key of BUTTON_KEYS) {
+      const raw = out[buttonDraft(kind, key)]
+      if (raw === undefined || raw !== String(button[key])) continue
+      if (out === draft) out = { ...draft }
+      delete out[buttonDraft(kind, key)]
+    }
   }
   if (out !== draft) {
     try {
@@ -286,13 +366,18 @@ export function applyDraft(themeId: string): void {
   const draft = getDraft(themeId)
   const vars: Record<string, string> = {}
   const ramps = new Set<string>()
+  const buttons = new Set<ButtonKind>()
   let overlayChanged = false
   for (const [name, value] of Object.entries(draft)) {
     const ramp = RAMP_OF.get(name)
     if (ramp) ramps.add(ramp)
     else if (name.startsWith('--o-')) overlayChanged = true
+    else if (name.startsWith('--b-')) { const kind = BUTTON_KINDS.find(k => name.startsWith(`--b-${k}-`)); if (kind) buttons.add(kind) }
     else vars[name] = value
   }
+  // A changed value of a button changes that kind's variables, which are
+  // what the button reads.
+  for (const kind of buttons) Object.assign(vars, buttonVariables(kind, buttonValue(themeId, kind, draft)))
   // A changed overlay value changes every line and the hover tint, which
   // are the variables the app reads.
   if (overlayChanged) {
@@ -402,7 +487,8 @@ export function useDraft(themeId: string): Draft {
 /** How many tokens a theme's draft changes. */
 export function draftSize(themeId: string, draft: Draft = getDraft(themeId)): number {
   const overlay = overlayValue(themeId, draft).changed
-  return TOKENS.filter(t => tokenValue(themeId, t, draft).changed).length + OVERLAY_KEYS.filter(k => overlay[k]).length
+  const buttons = BUTTON_KINDS.reduce((n, kind) => { const changed = buttonValue(themeId, kind, draft).changed; return n + BUTTON_KEYS.filter(k => changed[k]).length }, 0)
+  return TOKENS.filter(t => tokenValue(themeId, t, draft).changed).length + OVERLAY_KEYS.filter(k => overlay[k]).length + buttons
 }
 
 /** The theme's file with its draft written in, as the text to paste over
@@ -428,6 +514,12 @@ export function exportThemeFile(themeId: string): string {
   const overlay = overlayValue(themeId, draft)
   for (const key of OVERLAY_KEYS) {
     if (overlay.changed[key]) out.overlay = { ...out.overlay, [key]: overlay[key] }
+  }
+  for (const kind of BUTTON_KINDS) {
+    const button = buttonValue(themeId, kind, draft)
+    for (const key of BUTTON_KEYS) {
+      if (button.changed[key]) out.buttons = { ...out.buttons, [kind]: { ...out.buttons?.[kind], [key]: button[key] } }
+    }
   }
   return JSON.stringify(out, null, 2) + '\n'
 }

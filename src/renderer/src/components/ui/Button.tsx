@@ -44,13 +44,6 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
    * Only meaningful when `collapsibleLabel` is also set.
    */
   labelCollapsed?: boolean
-  /**
-   * On trial (APP-14): draws the button in one of the two looks of
-   * index.css (`btn-solid`, `btn-glass`) in place of the variant's colors.
-   * The caller gives the colors as `--btn-*` variables in `style`. Only the
-   * Elements page uses it, to show every color ramp in both looks.
-   */
-  look?: 'solid' | 'glass'
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -63,28 +56,25 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   collapsibleLabel,
   labelCollapsed,
-  look,
   ...props
 }) => {
-  // `hover-layer` (index.css): under the pointer every variant gets the
-  // theme's hover tint on top of its own color, so they all react the same
-  // way and follow the theme's hover offset. A variant sets its resting
-  // color only.
+  // `hover-layer` (index.css): under the pointer every variant gets a tint
+  // on top of its own color, at the theme's hover strength.
   const baseClasses = 'inline-flex items-center gap-2 font-medium rounded-lg transition-all duration-200 hover-layer focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-surface-800 disabled:opacity-50 disabled:cursor-not-allowed'
 
+  // The four kinds a theme styles take their colors from it: `btn-look`
+  // draws the button (Solid or Glass, index.css) from the variables that
+  // `btn-<kind>` hands it, so a variant holds no color of its own. Primary
+  // has no border, as it never had; were a theme to make it Glass, its
+  // outline is drawn inside its edge (--btn-ring), so its size stays. Ghost
+  // is a third kind, with nothing at rest, and no theme setting.
   const variantClasses = {
-    primary: 'bg-accent-800 text-white focus:ring-accent-500 shadow-lg shadow-accent-900/30',
-    secondary: 'bg-surface-600 text-gray-200 border border-line focus:ring-accent-500/50',
+    primary: 'btn-look btn-primary [--btn-ring:1px] focus:ring-accent-500',
+    secondary: 'btn-look btn-secondary border focus:ring-accent-500/50',
     ghost: 'text-gray-400 enabled:hover:text-gray-200 focus:ring-accent-500/50',
-    danger: 'bg-danger-900/30 text-danger-400 border border-danger-800/50 focus:ring-danger-500/50',
-    success: 'bg-success-900/30 text-success-400 border border-success-800/50 focus:ring-success-500/50'
+    danger: 'btn-look btn-danger border focus:ring-danger-500/50',
+    success: 'btn-look btn-success border focus:ring-success-500/50'
   }
-
-  const lookClasses = {
-    solid: 'btn-solid focus:ring-accent-500/50',
-    glass: 'btn-glass focus:ring-accent-500/50'
-  }
-  const colorClasses = look ? lookClasses[look] : variantClasses[variant]
 
   const sizeClasses = {
     'icon-sm': 'p-2 text-xs',
@@ -95,7 +85,7 @@ export const Button: React.FC<ButtonProps> = ({
 
   return (
     <button
-      className={`${baseClasses} ${colorClasses} ${sizeClasses[size]} ${className}`}
+      className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
       disabled={disabled || loading}
       // data-variant lets the Modal autofocus logic distinguish
       // action buttons (primary / danger / success) from cancel-style

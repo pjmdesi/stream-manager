@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import {
   Plus, Trash2, Save, Pencil, Info, AlertTriangle, CheckCircle2, XCircle, ImageOff, Film, FolderOpen, Download, Radio,
 } from 'lucide-react'
@@ -96,24 +96,6 @@ const ROW_TONES: RowActionTone[] = ['gray', 'accent', 'blue', 'green', 'yellow',
 const BUTTON_VARIANTS = ['primary', 'secondary', 'ghost', 'danger', 'success'] as const
 const BUTTON_SIZES = ['sm', 'md', 'lg'] as const
 
-// The two button looks on trial (APP-14): every color a button could take,
-// the accent first, then the color ramps.
-const LOOK_RAMPS = ['accent', 'danger', 'caution', 'success', 'info', 'cloud', 'upcoming', 'changed', 'defaults', 'misc'] as const
-const SOLID_SHADES = ['400', '500', '600', '700', '800'].map(shade => ({ value: shade, label: shade }))
-
-/** One ramp's colors for Button's two looks, as the --btn-* variables of
- *  index.css. Solid is filled with the chosen shade; Glass takes the shades
- *  the Danger and Success buttons have today. */
-function lookColors(ramp: string, solidShade: string): React.CSSProperties {
-  return {
-    '--btn-fill': `var(--c-${ramp}-${solidShade})`,
-    '--btn-wash': `var(--c-${ramp}-900)`,
-    '--btn-line': `var(--c-${ramp}-800)`,
-    '--btn-ink': `var(--c-${ramp}-400)`,
-    '--btn-tone': `var(--c-${ramp}-500)`,
-  } as React.CSSProperties
-}
-
 const SAMPLE_TOPICS = ['Hollow Knight', 'Celeste', 'Factorio', 'Outer Wilds']
 const SAMPLE_TAG_COLORS: Record<string, string> = { 'Hollow Knight': 'blue', Celeste: 'pink', Factorio: 'orange', 'Outer Wilds': 'teal' }
 const SAMPLE_TAG_TEXTURES: Record<string, string> = { 'Hollow Knight': 'solid', Celeste: 'diagonal', Factorio: 'dots', 'Outer Wilds': 'crosshatch' }
@@ -155,8 +137,6 @@ export function ElementsPage() {
   const [slide, setSlide] = useState(40)
   const [tags, setTags] = useState(['Hollow Knight', 'Celeste'])
   const [modal, setModal] = useState(false)
-  const [solidShade, setSolidShade] = useState('600')
-  const [flip, setFlip] = useState(0.7)
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
@@ -235,36 +215,6 @@ export function ElementsPage() {
             <Button variant="ghost" size="icon-sm" icon={<Pencil size={14} />} aria-label="Icon only" />
             <Button variant="danger" size="icon-sm" icon={<Trash2 size={14} />} aria-label="Icon only, danger" />
           </div>
-          <Spec label="Looks, on trial: every color as a Solid and as a Glass button">
-            <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
-              <div className="w-32">
-                <Select label="Solid fill, shade" value={solidShade} onChange={e => setSolidShade(e.target.value)} options={SOLID_SHADES} />
-              </div>
-              <div className="flex flex-col gap-2 w-64">
-                <span className="text-xs text-gray-400">Dark text and a darker hover above lightness <span className="font-mono text-gray-200">{flip.toFixed(2)}</span></span>
-                <Slider value={flip} min={0.4} max={0.9} step={0.01} onChange={setFlip} />
-              </div>
-            </div>
-            <div
-              className="grid grid-cols-[auto_auto_auto_auto_auto] w-max items-center gap-x-4 gap-y-3 mt-2"
-              style={{ '--btn-flip': flip } as React.CSSProperties}
-            >
-              <span />
-              <span className="text-[10px] uppercase tracking-wider text-gray-500">Solid</span>
-              <span className="text-[10px] uppercase tracking-wider text-gray-500">Glass</span>
-              <span className="text-[10px] uppercase tracking-wider text-gray-500">Solid, disabled</span>
-              <span className="text-[10px] uppercase tracking-wider text-gray-500">Glass, disabled</span>
-              {LOOK_RAMPS.map(ramp => (
-                <Fragment key={ramp}>
-                  <span className="text-xs text-gray-400">{ramp}</span>
-                  <Button look="solid" size="sm" icon={<Save size={14} />} style={lookColors(ramp, solidShade)}>Save changes</Button>
-                  <Button look="glass" size="sm" icon={<Save size={14} />} style={lookColors(ramp, solidShade)}>Save changes</Button>
-                  <Button look="solid" size="sm" style={lookColors(ramp, solidShade)} disabled>Disabled</Button>
-                  <Button look="glass" size="sm" style={lookColors(ramp, solidShade)} disabled>Disabled</Button>
-                </Fragment>
-              ))}
-            </div>
-          </Spec>
           <Spec label="Row actions (hover for the tone)">
             <div className="flex flex-wrap items-center gap-1">
               {ROW_TONES.map(tone => (

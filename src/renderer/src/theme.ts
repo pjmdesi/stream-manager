@@ -5,11 +5,14 @@
 import slate from './themes/slate.json'
 
 const colors = slate.colors
+// The backgrounds are the named surfaces (the surface family is built from
+// three colors and has no listed shades to read).
+const surfaces = slate.surfaces
 
 export const theme = {
-  bg: colors.surface['900'],
-  bgElevated: colors.surface['800'],
-  panel: colors.surface['700'],
+  bg: surfaces.page,
+  bgElevated: surfaces.sidebar,
+  panel: surfaces.panel,
   text: slate.base.text,
   accent: colors.accent['500'],
   accentLight: colors.accent['300'],
@@ -22,6 +25,6 @@ const withAlpha = (hex: string) => {
 
 // Convenience: rgba helpers from the same palette
 export const rgba = {
-  bg: withAlpha(colors.surface['900']),
-  panel: withAlpha(colors.surface['700']),
+  bg: withAlpha(surfaces.page),
+  panel: withAlpha(surfaces.panel),
 }
