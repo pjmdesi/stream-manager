@@ -33,7 +33,7 @@ export function parseSmThumbnailOrdinal(path: string): number | null {
   return m[1] ? parseInt(m[1], 10) : 1
 }
 
-const CARD = 'group/file relative flex gap-3 p-2 rounded-lg bg-fill-soft border border-line-soft hover:bg-fill-soft-hover transition-colors'
+const CARD = 'group/file relative flex gap-3 p-2 rounded-lg bg-fill-soft border border-line-soft hover-layer transition-colors'
 const ACTION_ROW = 'mt-auto flex items-center justify-end gap-0.5 opacity-0 group-hover/file:opacity-100 transition-opacity'
 const TYPE_ICON = 'shrink-0 relative -top-0.5'
 const META_LINE = 'text-[11px] text-gray-400 mt-0.5 flex items-center gap-1 min-w-0'
@@ -362,7 +362,7 @@ function VideoCard({ path, entry, probed, isLocal, cloudSyncActive, busy, archiv
             >
               <button
                 onClick={() => onSendToPlayer(path)}
-                className="shrink-0 inline-flex items-center gap-0.5 px-1 py-px rounded text-[10px] text-tag-pink-300 border border-tag-pink-300/40 hover:bg-tag-pink-500/10 transition-colors"
+                className="shrink-0 inline-flex items-center gap-0.5 px-1 py-px rounded text-[10px] text-tag-pink-300 border border-tag-pink-300/40 hover-layer transition-colors"
               >
                 <Scissors size={9} /> {drafts.length}
               </button>
@@ -1343,7 +1343,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
           <button
             type="button"
             onClick={() => onEditThumbnail()}
-            className="flex flex-col items-center justify-center gap-1 p-2 min-h-[74px] rounded-lg border-2 border-dashed border-line text-gray-400 text-center transition-colors hover:border-accent-500/50 hover:bg-accent-600/5 hover:text-gray-300"
+            className="flex flex-col items-center justify-center gap-1 p-2 min-h-[74px] rounded-lg border-2 border-dashed border-line text-gray-400 text-center transition-colors hover:border-accent-500/50 hover-layer hover:text-gray-300"
           >
             <FileImage size={16} />
             <span className="text-[11px]">Create thumbnail</span>
@@ -1403,7 +1403,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
             className={`flex flex-col items-center justify-center gap-1 p-2 min-h-[74px] rounded-lg border-2 border-dashed text-center transition-colors ${
               importBusy
                 ? 'border-line text-gray-500 cursor-default'
-                : 'border-line text-gray-400 hover:border-accent-500/50 hover:bg-accent-600/5 hover:text-gray-300'
+                : 'border-line text-gray-400 hover:border-accent-500/50 hover-layer hover:text-gray-300'
             }`}
           >
             {importBusy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}

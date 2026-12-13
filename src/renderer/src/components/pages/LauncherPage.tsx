@@ -206,7 +206,7 @@ function AppDropZone({ onClick, onFileDrop, compact = false }: {
       className={`flex flex-col items-center justify-center gap-3 p-8 border-2 border-dashed rounded-xl cursor-pointer transition-all duration-200
         ${isDragging
           ? 'border-accent-500 bg-accent-600/10'
-          : 'border-line hover:border-accent-500/50 hover:bg-accent-600/5'
+          : 'border-line hover:border-accent-500/50 hover-layer'
         }`}
     >
       <div className="p-3 rounded-full transition-colors pointer-events-none">
@@ -1054,7 +1054,7 @@ export function LauncherPage() {
                 <Tooltip content="Change icon" side="bottom">
                   <button
                     onClick={() => setIconPickerOpen(true)}
-                    className="shrink-0 w-9 h-9 flex items-center justify-center rounded-lg bg-fill-soft hover:bg-fill-soft-hover text-gray-300 hover:text-gray-100 transition-colors"
+                    className="shrink-0 w-9 h-9 flex items-center justify-center rounded-lg bg-fill-soft hover-layer text-gray-300 hover:text-gray-100 transition-colors"
                   >
                     <GroupIcon name={sidebarGroup.icon} size={18} />
                   </button>

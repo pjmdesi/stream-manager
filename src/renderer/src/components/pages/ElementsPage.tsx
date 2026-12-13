@@ -46,6 +46,7 @@ const SURFACES: { name: string; cls: string; note: string }[] = [
   { name: 'field', cls: 'bg-field', note: 'inputs and controls like them' },
   { name: 'well', cls: 'bg-well', note: 'inset boxes' },
   { name: 'tray', cls: 'bg-tray', note: 'around a group of small buttons' },
+  { name: 'fill', cls: 'bg-fill', note: 'see-through, on top of another surface' },
 ]
 
 const GRAYS: { cls: string; label: string }[] = [
@@ -352,7 +353,7 @@ export function ElementsPage() {
                 <button type="button" className="w-full text-left px-3 py-1.5 text-xs bg-accent-600/25 text-accent-200">The selected row</button>
                 <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-gray-200 hover:bg-hover transition-colors">Another row</button>
                 <div className="border-t border-line my-1" />
-                <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-danger-400 hover:bg-danger-500/10 transition-colors">A destructive row</button>
+                <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-danger-400 hover-layer transition-colors">A destructive row</button>
               </div>
             </Spec>
           </div>

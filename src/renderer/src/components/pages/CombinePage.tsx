@@ -986,7 +986,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                         // Completed jobs keep their rows as a read-only
                         // record (links/tooltips still live); a file the
                         // run trashed is grayed with a struck name.
-                        className={`relative flex items-center gap-3 px-3 py-2 rounded-lg border border-line-soft bg-fill-soft hover:bg-fill-soft-hover transition-all select-none ${
+                        className={`relative flex items-center gap-3 px-3 py-2 rounded-lg border border-line-soft bg-fill-soft hover-layer transition-all select-none ${
                           isRunning ? 'opacity-50 pointer-events-none' : g.completed ? '' : 'cursor-grab active:cursor-grabbing'
                         } ${f.deleted ? 'opacity-50' : ''}`}
                       >

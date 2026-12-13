@@ -43,7 +43,7 @@ class AppErrorBoundary extends Component<{ children: React.ReactNode }, { error:
             <p className="text-xs text-gray-400 font-mono break-all max-w-lg">{this.state.error.message}</p>
             <button
               onClick={() => window.location.reload()}
-              className="px-3 py-1.5 rounded text-xs bg-fill hover:bg-fill-hover text-gray-300 transition-colors"
+              className="px-3 py-1.5 rounded text-xs bg-fill hover-layer text-gray-300 transition-colors"
             >
               Reload app
             </button>

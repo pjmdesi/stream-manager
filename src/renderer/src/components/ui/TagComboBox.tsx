@@ -389,7 +389,7 @@ export function TagComboBox({
             <button
               type="button"
               onMouseDown={e => { e.preventDefault(); add(input.trim()) }}
-              className="w-full text-left px-3 py-2 text-sm text-accent-400 hover:bg-accent-600/20 transition-colors border-t border-line-soft"
+              className="w-full text-left px-3 py-2 text-sm text-accent-400 hover-layer transition-colors border-t border-line-soft"
             >
               Add "{input.trim()}"
             </button>

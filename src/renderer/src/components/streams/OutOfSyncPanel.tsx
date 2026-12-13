@@ -124,8 +124,8 @@ function Row({
             onClick={onQuickResolve}
             disabled={busy}
             className={`shrink-0 p-1 rounded transition-colors opacity-0 group-hover/item:opacity-100 focus:opacity-100 disabled:opacity-100 ${item.kind === 'push'
-              ? 'text-info-400 hover:text-info-300 hover:bg-info-500/10'
-              : 'text-changed-400 hover:text-changed-300 hover:bg-changed-500/10'}`}
+              ? 'text-info-400 hover:text-info-300 hover-layer'
+              : 'text-changed-400 hover:text-changed-300 hover-layer'}`}
             aria-label={item.kind === 'push' ? 'Push to YouTube' : 'Pull into SM'}
           >
             {busy ? <Loader2 size={13} className="animate-spin" /> : (item.kind === 'push' ? <Upload size={13} /> : <Download size={13} />)}
@@ -417,7 +417,7 @@ export function OutOfSyncPanel({
                 <span>Couldn’t reach YouTube{netProblem === 'yt' ? ' (it looks like a YouTube problem, not your connection)' : ''}. The sync state is unknown.</span>
               </p>
               <button onClick={onRefresh} disabled={loading}
-                className="flex items-center gap-1 text-[10px] px-2 py-1 rounded bg-fill-soft hover:bg-fill-soft-hover text-gray-200 hover:text-strong transition-colors disabled:opacity-50">
+                className="flex items-center gap-1 text-[10px] px-2 py-1 rounded bg-fill-soft hover-layer text-gray-200 hover:text-strong transition-colors disabled:opacity-50">
                 {loading ? <Loader2 size={11} className="animate-spin" /> : <RefreshCw size={11} />} Retry
               </button>
             </div>

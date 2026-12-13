@@ -15,6 +15,10 @@
       "color": "#000000",
       "alpha": 0.2
     },
+    "fill": {
+      "color": "#ffffff",
+      "alpha": 0.1
+    },
     "strong": "#ffffff",
     "texture-ink": {
       "color": "#000000",
@@ -24,7 +28,6 @@
   "overlay": {
     "color": "#ffffff",
     "line": 0.32,
-    "fill": 0.32,
     "hover": 0.32
   },
   "colors": {

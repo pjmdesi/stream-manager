@@ -105,7 +105,8 @@ function highlightUses(token: ThemeToken | null): void {
   if (!token) return
   // "--c-field" is used as bg-field, bg-field/70, focus:bg-field, ring-offset-field ...
   // ... and one of a ramp's three colors stands for every shade of its family.
-  const name = token.ramp ? `${token.ramp}-\\d{2,3}` : token.varName.slice('--c-'.length)
+  // Fill stands for its fainter and stronger steps too.
+  const name = token.ramp ? `${token.ramp}-\\d{2,3}` : token.varName === '--c-fill' ? 'fill(-soft|-strong)?' : token.varName.slice('--c-'.length)
   const uses = new RegExp(`(^|[\\s:])!?(bg|text|border(-[trblxyse])?|ring|ring-offset|from|via|to|fill|stroke|divide|outline|placeholder|caret|decoration|shadow|accent)-${name}(?=$|[\\s/])`)
   // The browser narrows the search to the classes that hold the name at
   // all, which keeps a page of many thousand elements quick.
@@ -121,19 +122,22 @@ function highlightUses(token: ThemeToken | null): void {
 
 /** The color names each control of the overlay stands behind. */
 const OVERLAY_CLASSES: Record<OverlayKey, string[]> = {
-  color: ['line-soft', 'line', 'line-strong', 'fill-soft', 'fill', 'fill-strong'],
+  color: ['line-soft', 'line', 'line-strong'],
   line: ['line-soft', 'line', 'line-strong'],
-  fill: ['fill-soft', 'fill', 'fill-strong', 'fill-soft-hover', 'fill-hover', 'fill-strong-hover'],
-  hover: ['hover', 'fill-soft-hover', 'fill-hover', 'fill-strong-hover'],
+  hover: ['hover'],
 }
 
 /** The names that only show under the pointer or in focus. index.css has a
  *  rule for each, which paints it on an element marked with its name. */
-const POINTER_TINTS = ['hover', 'fill-soft-hover', 'fill-hover', 'fill-strong-hover']
+const POINTER_TINTS = ['hover']
+
+/** The classes of the hover layer: the tint drawn on top of an element's
+ *  own color, under its own pointer or when another class says so. */
+const LAYER = '.hover-layer, .hover-layer-idle'
 
 /** The pointer tint an element would show under the pointer, if any: it
  *  takes one as a background in some state (`hover:bg-hover`,
- *  `group-hover/nav:bg-hover`, `focus:bg-hover`, `hover:bg-fill-hover`), and
+ *  `group-hover/nav:bg-hover`, `focus:bg-hover`), and
  *  that state is one it can be in (`enabled:hover:` asks for a control that
  *  is not disabled, `disabled:hover:` for one that is). */
 function pointerTint(el: Element, cls: string): string | null {
@@ -158,10 +162,10 @@ function highlightOverlay(key: OverlayKey | null, outline = true): void {
   const names = OVERLAY_CLASSES[key]
   const uses = new RegExp(`(^|[\\s:])!?(bg|text|border(-[trblxyse])?|ring|ring-offset|from|via|to|fill|stroke|divide|outline|shadow)-(${names.join('|')})(?=$|[\\s/])`)
   const found: { el: Element; tint?: string | null }[] = []
-  for (const el of document.querySelectorAll('[class*="-line"], [class*="-fill"], [class*="-hover"], .hover-layer')) {
+  for (const el of document.querySelectorAll(`[class*="-line"], [class*="-hover"], ${LAYER}`)) {
     if (el.closest('[data-theme-editor]')) continue
     // A thing with a color of its own takes the hover on top of it.
-    if (key === 'hover' && el.classList.contains('hover-layer')) { found.push({ el, tint: el.matches(':disabled') ? null : 'layer' }); continue }
+    if (key === 'hover' && el.matches(LAYER)) { found.push({ el, tint: el.matches(':disabled') ? null : 'layer' }); continue }
     const cls = el.getAttribute('class')
     if (cls && uses.test(cls)) found.push({ el, tint: key === 'hover' ? pointerTint(el, cls) : null })
   }
@@ -169,8 +173,8 @@ function highlightOverlay(key: OverlayKey | null, outline = true): void {
 }
 
 /** One control of the overlay: its color, or a number set with a slider
- *  (an intensity from 0 to 1 for lines and fills, an offset from -1 to 1
- *  for the hover). */
+ *  (an intensity from 0 to 1 for lines, an offset from -1 to 1 for the
+ *  hover). */
 function OverlayRow({ themeId, id, draft }: { themeId: string; id: OverlayKey; draft: Draft }) {
   const v = overlayValue(themeId, draft)
   const title = tokenTitle(id)
@@ -515,13 +519,13 @@ export function ThemeEditorPanel({ onOpenElements }: {
         <Section id="surfaces" title="Surfaces" defaultOpen>
           {SURFACES.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}
         </Section>
-        {/* One color draws every line and faint fill; a strength for each
-            kind and one hover offset do the rest (themeOverlay.ts). */}
+        {/* One color draws every line; its strength and one hover offset do
+            the rest (themeOverlay.ts). */}
         <Section
           id="overlay"
           title="Overlay"
           defaultOpen
-          tooltip="One color draws every border, divider and faint fill. Line and Fill set how strong each kind is, and Hover says what happens under the pointer."
+          tooltip="One color draws every border and divider, and Line sets how strong they are. Hover says what happens under the pointer."
         >
           {OVERLAY_KEYS.map(k => <OverlayRow key={k} themeId={themeId} id={k} draft={draft} />)}
         </Section>

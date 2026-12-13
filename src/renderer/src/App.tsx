@@ -89,7 +89,7 @@ class PageErrorBoundary extends Component<{ children: React.ReactNode }, { error
           <p className="text-xs text-gray-400 font-mono break-all max-w-lg">{this.state.error.message}</p>
           <button
             onClick={() => this.setState({ error: null })}
-            className="px-3 py-1.5 rounded text-xs bg-fill hover:bg-fill-hover text-gray-300 transition-colors"
+            className="px-3 py-1.5 rounded text-xs bg-fill hover-layer text-gray-300 transition-colors"
           >
             Try again
           </button>
@@ -1851,7 +1851,7 @@ function AppInner() {
                   <button
                     type="button"
                     onClick={() => window.api.openUrl(lib.url)}
-                    className="px-2 py-0.5 rounded bg-field border border-line text-[11px] text-gray-300 hover:text-accent-200 hover:border-line-strong hover:bg-hover transition-colors"
+                    className="px-2 py-0.5 rounded bg-field border border-line text-[11px] text-gray-300 hover:text-accent-200 hover:border-line-strong hover-layer transition-colors"
                   >
                     {lib.name}
                   </button>
@@ -1862,7 +1862,7 @@ function AppInner() {
           <a
             href="https://buymeacoffee.com/pjm"
             onClick={e => { e.preventDefault(); window.api.openUrl('https://buymeacoffee.com/pjm') }}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-bmc-400/10 border border-bmc-400/30 hover:bg-bmc-400/20 transition-colors text-xs text-bmc-300 font-medium"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-bmc-400/10 border border-bmc-400/30 hover-layer transition-colors text-xs text-bmc-300 font-medium"
           >
             ☕ Buy me a coffee
           </a>

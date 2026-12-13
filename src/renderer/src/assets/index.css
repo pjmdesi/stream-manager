@@ -48,6 +48,19 @@
   .hover-layer:hover:not(:disabled) {
     --hover-layer: 1;
   }
+  /* For a part that lights up with another element and never on its own
+     (the frame around the platform buttons, which follows Push to all):
+     `hover-layer-idle` gives it the layer, and `hover-layer-show` behind
+     a state shows it (`group-has-[...]:hover-layer-show`). */
+  .hover-layer-idle {
+    background-image: linear-gradient(
+      rgb(var(--c-hover) / calc(var(--c-hover-a) * var(--hover-layer))),
+      rgb(var(--c-hover) / calc(var(--c-hover-a) * var(--hover-layer)))
+    );
+  }
+  .hover-layer-show {
+    --hover-layer: 1;
+  }
 }
 
 @layer components {
@@ -358,15 +371,6 @@ input[type='time']::-webkit-calendar-picker-indicator:hover {
    an element that takes the tint on top of its own color (`hover-layer`). */
 [data-theme-tint='hover'] {
   background-color: rgb(var(--c-hover) / var(--c-hover-a)) !important;
-}
-[data-theme-tint='fill-soft-hover'] {
-  background-color: rgb(var(--c-fill-soft-hover) / var(--c-fill-soft-hover-a)) !important;
-}
-[data-theme-tint='fill-hover'] {
-  background-color: rgb(var(--c-fill-hover) / var(--c-fill-hover-a)) !important;
-}
-[data-theme-tint='fill-strong-hover'] {
-  background-color: rgb(var(--c-fill-strong-hover) / var(--c-fill-strong-hover-a)) !important;
 }
 [data-theme-tint='layer'] {
   --hover-layer: 1 !important;

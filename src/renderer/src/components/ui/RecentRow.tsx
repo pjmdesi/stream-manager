@@ -106,7 +106,7 @@ export function RecentRow({ thumbSrc, thumbIsLocal, thumbFallback, title, subtit
   useEffect(() => { setErr(false) }, [thumbSrc])
   const showImage = !!thumbSrc && thumbIsLocal !== false && !err
   return (
-    <div className="group flex items-center gap-3 pr-1 rounded-lg bg-card border border-line-soft hover:border-line-strong hover:bg-hover transition-colors overflow-hidden">
+    <div className="group flex items-center gap-3 pr-1 rounded-lg bg-card border border-line-soft hover:border-line-strong hover-layer transition-colors overflow-hidden">
       <button onClick={onOpen} className="flex items-center gap-3 flex-1 min-w-0 text-left">
         <div className="w-20 shrink-0 self-stretch bg-well rounded-l-lg overflow-hidden flex items-center justify-center">
           {showImage
@@ -122,7 +122,7 @@ export function RecentRow({ thumbSrc, thumbIsLocal, thumbFallback, title, subtit
       <Tooltip content="Remove from recents" triggerClassName="shrink-0">
         <button
           onClick={onRemove}
-          className="p-1.5 rounded text-gray-500 hover:text-danger-400 hover:bg-danger-500/10 transition-colors opacity-0 group-hover:opacity-100"
+          className="p-1.5 rounded text-gray-500 hover:text-danger-400 hover-layer transition-colors opacity-0 group-hover:opacity-100"
           aria-label="Remove from recents"
         >
           <X size={13} />

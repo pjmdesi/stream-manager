@@ -3884,7 +3884,7 @@ export function StreamsPage({
                 <button
                   type="button"
                   onClick={() => { setMetaHealth({ ok: true }); void window.api.dismissMetaNote() }}
-                  className="shrink-0 p-0.5 rounded text-caution-300/80 hover:text-caution-200 hover:bg-caution-500/15 transition-colors"
+                  className="shrink-0 p-0.5 rounded text-caution-300/80 hover:text-caution-200 hover-layer transition-colors"
                 >
                   <X size={13} />
                 </button>
@@ -5626,8 +5626,8 @@ const StreamListItem = memo(function StreamListItem({
       className={`group transition-colors cursor-pointer ${leaveRowCls} ${
         isPending
           ? (isToday
-              ? 'border-b border-info-900/30 bg-info-900/15 hover:bg-info-900/30'
-              : 'border-b border-upcoming-900/30 bg-upcoming-900/15 hover:bg-upcoming-900/30')
+              ? 'border-b border-info-900/30 bg-info-900/15 hover-layer'
+              : 'border-b border-upcoming-900/30 bg-upcoming-900/15 hover-layer')
           : 'border-b border-line hover:bg-hover'
       } ${selected ? (
         // Right-edge indicator lives on the date cell below (search for
@@ -5635,15 +5635,15 @@ const StreamListItem = memo(function StreamListItem({
         // overlay covers the row's actual right edge.
         `${isPending
           ? (isToday
-              ? 'border-b border-info-700/40 !bg-info-700/30 hover:!bg-info-700/40'
-              : 'border-b border-upcoming-700/40 !bg-upcoming-700/30 hover:!bg-upcoming-700/40')
+              ? 'border-b border-info-700/40 !bg-info-700/30 hover-layer'
+              : 'border-b border-upcoming-700/40 !bg-upcoming-700/30 hover-layer')
           : '!bg-accent-900/20'}`
       ) : ''} ${selectMode && multiSelected ? (
         isPending
           ? (isToday
-              ? '!bg-info-600/30 hover:!bg-info-600/40'
-              : '!bg-upcoming-600/30 hover:!bg-upcoming-600/40')
-          : '!bg-accent-600/30 hover:!bg-accent-600/40')
+              ? '!bg-info-600/30 hover-layer'
+              : '!bg-upcoming-600/30 hover-layer')
+          : '!bg-accent-600/30 hover-layer')
         : ''}`}
     >
       {/* Checkbox column — only renders in select mode. The pl-3 keeps
@@ -5818,8 +5818,8 @@ const StreamListItem = memo(function StreamListItem({
                       onClick={e => { e.stopPropagation(); window.api.openUrl(`https://studio.youtube.com/video/${meta.ytVideoId}/livestreaming`) }}
                       className={`inline-flex items-center gap-0.5 p-0.5 rounded border transition-colors shrink-0 ${
                         isLive
-                          ? 'bg-success-900/30 text-success-400 border-success-400/40 hover:bg-success-900/50 hover:text-success-300'
-                          : 'bg-upcoming-900/30 text-upcoming-400 border-upcoming-400/40 hover:bg-upcoming-900/50 hover:text-upcoming-300'
+                          ? 'bg-success-900/30 text-success-400 border-success-400/40 hover-layer hover:text-success-300'
+                          : 'bg-upcoming-900/30 text-upcoming-400 border-upcoming-400/40 hover-layer hover:text-upcoming-300'
                       }`}
                     >
                       {isProcessing ? <Loader2 size={12} className="animate-spin" /> : <Radio size={12} />}
@@ -5843,7 +5843,7 @@ const StreamListItem = memo(function StreamListItem({
                   <button
                     type="button"
                     onClick={e => { e.stopPropagation(); window.api.openUrl(`https://studio.youtube.com/video/${meta.ytVideoId}`) }}
-                    className="inline-flex items-center gap-0.5 p-0.5 rounded bg-youtube-900/30 text-youtube-400 border border-youtube-400/40 hover:bg-youtube-900/50 hover:text-youtube-300 transition-colors shrink-0"
+                    className="inline-flex items-center gap-0.5 p-0.5 rounded bg-youtube-900/30 text-youtube-400 border border-youtube-400/40 hover-layer hover:text-youtube-300 transition-colors shrink-0"
                   >
                     {isProcessing ? <Loader2 size={12} className="animate-spin" /> : <KindIcon size={12} />}
                     {PrivacyIcon && <PrivacyIcon size={12} />}
@@ -7987,7 +7987,7 @@ function SidebarDetail({
               type="button"
               onClick={onNewEpisode}
               disabled={isStandalone(meta)}
-              className="p-1 rounded flex items-center gap-1 text-xs text-gray-400 hover:text-info-400 hover:bg-info-500/10 transition-colors disabled:opacity-30 disabled:cursor-default disabled:hover:bg-transparent disabled:hover:text-gray-400"
+              className="p-1 rounded flex items-center gap-1 text-xs text-gray-400 hover:text-info-400 hover-layer transition-colors disabled:opacity-30 disabled:cursor-default disabled:hover:text-gray-400"
             >
               <CopyPlus size={13} />
               <CollapsibleLabel expandClass="@md:grid-cols-[1fr] @md:ms-0" collapsedMarginStart="-ms-1">New episode</CollapsibleLabel>
@@ -8779,8 +8779,8 @@ function SidebarDetail({
                 onClick={() => onDismissBanner(banner.id)}
                 className={`flex items-center gap-2 text-left text-[11px] rounded-md px-2.5 py-1.5 border transition-colors cursor-pointer ${
                   banner.type === 'success'
-                    ? 'bg-success-500/10 border-success-500/30 text-success-300 hover:bg-success-500/15'
-                    : 'bg-danger-500/10 border-danger-500/30 text-danger-300 hover:bg-danger-500/15'
+                    ? 'bg-success-500/10 border-success-500/30 text-success-300 hover-layer'
+                    : 'bg-danger-500/10 border-danger-500/30 text-danger-300 hover-layer'
                 }`}
               >
                 <span className="flex-1">{banner.message}</span>
@@ -9475,7 +9475,7 @@ function SidebarDetail({
                     `:hover` still fires on disabled elements in
                     modern browsers, which would otherwise let the
                     hover bg win over the disabled bg. */}
-                <div className="relative bg-accent-800 group-has-[.push-all-btn:hover:not(:disabled)]:bg-accent-700 group-has-[.push-all-btn:focus-visible:not(:disabled)]:bg-accent-700 group-has-[.push-all-btn:disabled]:bg-accent-800/50 transition-colors rounded-tl-lg rounded-tr-lg @[280px]:rounded-tr-none @[280px]:rounded-bl-lg">
+                <div className="relative bg-accent-800 hover-layer-idle group-has-[.push-all-btn:hover:not(:disabled)]:hover-layer-show group-has-[.push-all-btn:focus-visible:not(:disabled)]:bg-accent-700 group-has-[.push-all-btn:disabled]:bg-accent-800/50 transition-colors rounded-tl-lg rounded-tr-lg @[280px]:rounded-tr-none @[280px]:rounded-bl-lg">
                   {/* Layer 2: sidebar-bg overlay, 1px inset, all four
                       corners rounded — gives the inner "transparent"
                       area its soft pill shape regardless of which
@@ -9548,7 +9548,7 @@ function SidebarDetail({
                     type="button"
                     onClick={handlePushAll}
                     disabled={allDisabled}
-                    className="push-all-btn flex items-center justify-center px-3 py-1.5 rounded-bl-lg rounded-br-lg @[280px]:rounded-bl-none @[280px]:rounded-tr-lg text-xs font-medium bg-accent-800 hover:bg-accent-700 text-white shadow-lg shadow-accent-900/30 transition-colors focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-1 focus:ring-offset-sidebar disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent-800 whitespace-nowrap"
+                    className="push-all-btn flex items-center justify-center px-3 py-1.5 rounded-bl-lg rounded-br-lg @[280px]:rounded-bl-none @[280px]:rounded-tr-lg text-xs font-medium bg-accent-800 hover-layer text-white shadow-lg shadow-accent-900/30 transition-colors focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-1 focus:ring-offset-sidebar disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
                   >
                     Push to all
                   </button>
@@ -10097,8 +10097,8 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
           tabbed
             ? `flex items-center gap-1 text-[10px] transition-colors focus:outline-none px-2 pt-0.5 pb-px rounded-t ${
                 tabActive
-                  ? 'bg-fill-strong text-gray-200 hover:bg-fill-strong-hover'
-                  : 'bg-fill text-gray-400 hover:bg-fill-hover hover:text-gray-200'
+                  ? 'bg-fill-strong text-gray-200 hover-layer'
+                  : 'bg-fill text-gray-400 hover-layer hover:text-gray-200'
               }`
             : 'flex items-center gap-1 text-[10px] text-gray-400 hover:text-gray-200 transition-colors focus:outline-none'
         }
@@ -10255,7 +10255,7 @@ function NumberStepperField({
           onClick={e => step(e.shiftKey ? 10 : 1)}
           className={frameless
             ? 'flex-1 flex items-center justify-center w-4 border-l border-line text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'
-            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-b-0 border-line rounded-tr-lg text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'}
+            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-b-0 border-line rounded-tr-lg text-gray-400 hover:text-gray-200 hover-layer transition-colors disabled:cursor-not-allowed disabled:hover:text-gray-400'}
           aria-label="Increment"
         >
           <ChevronUp size={10} strokeWidth={2.5} />
@@ -10269,7 +10269,7 @@ function NumberStepperField({
           onClick={e => step(e.shiftKey ? -10 : -1)}
           className={frameless
             ? 'flex-1 flex items-center justify-center w-4 border-l border-t border-line text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'
-            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-line rounded-br-lg text-gray-400 hover:text-gray-200 hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400'}
+            : 'flex-1 flex items-center justify-center w-4 bg-field/70 border border-l-0 border-line rounded-br-lg text-gray-400 hover:text-gray-200 hover-layer transition-colors disabled:cursor-not-allowed disabled:hover:text-gray-400'}
           aria-label="Decrement"
         >
           <ChevronDown size={10} strokeWidth={2.5} />

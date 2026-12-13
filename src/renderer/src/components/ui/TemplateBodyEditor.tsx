@@ -993,7 +993,7 @@ export function MergeFieldPicker({
           // onMouseDown over onClick + preventDefault so the editor
           // doesn't lose focus before we insert.
           onMouseDown={e => { e.preventDefault(); onInsert(k) }}
-          className={`${MERGE_FIELD_CHIP_CLASS} hover:bg-accent-900 hover:border-accent-700 transition-colors`}
+          className={`${MERGE_FIELD_CHIP_CLASS} hover-layer hover:border-accent-700 transition-colors`}
         >
           {k}
         </button>
