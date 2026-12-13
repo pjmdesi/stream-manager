@@ -44,6 +44,13 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
    * Only meaningful when `collapsibleLabel` is also set.
    */
   labelCollapsed?: boolean
+  /**
+   * On trial (APP-14): draws the button in one of the two looks of
+   * index.css (`btn-solid`, `btn-glass`) in place of the variant's colors.
+   * The caller gives the colors as `--btn-*` variables in `style`. Only the
+   * Elements page uses it, to show every color ramp in both looks.
+   */
+  look?: 'solid' | 'glass'
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -56,6 +63,7 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   collapsibleLabel,
   labelCollapsed,
+  look,
   ...props
 }) => {
   // `hover-layer` (index.css): under the pointer every variant gets the
@@ -72,6 +80,12 @@ export const Button: React.FC<ButtonProps> = ({
     success: 'bg-success-900/30 text-success-400 border border-success-800/50 focus:ring-success-500/50'
   }
 
+  const lookClasses = {
+    solid: 'btn-solid focus:ring-accent-500/50',
+    glass: 'btn-glass focus:ring-accent-500/50'
+  }
+  const colorClasses = look ? lookClasses[look] : variantClasses[variant]
+
   const sizeClasses = {
     'icon-sm': 'p-2 text-xs',
     sm: 'px-2.5 py-1.5 text-xs',
@@ -81,7 +95,7 @@ export const Button: React.FC<ButtonProps> = ({
 
   return (
     <button
-      className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      className={`${baseClasses} ${colorClasses} ${sizeClasses[size]} ${className}`}
       disabled={disabled || loading}
       // data-variant lets the Modal autofocus logic distinguish
       // action buttons (primary / danger / success) from cancel-style

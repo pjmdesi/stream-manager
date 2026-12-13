@@ -84,6 +84,43 @@
 .hover-layer.hover-tone-accent { --hover-tone: var(--c-accent-500); }
 .hover-layer.hover-tone-tag-pink { --hover-tone: var(--c-tag-pink-500); }
 
+/* Button looks, on trial (APP-14): Solid and Glass, drawn from colors the
+   caller gives as variables (shades of one ramp, as channels like every
+   --c-* variable). Today only the Elements page uses them, through Button's
+   `look`.
+   Solid is filled with --btn-fill. Its text and its hover follow how light
+   that fill is: on a dark fill the text is white and the hover lightens,
+   on a light fill the text is a dark shade of the fill and the hover
+   darkens. "Light" is the fill's OKLCH lightness above --btn-flip (0 to 1,
+   0.7 unless something sets it); the browser works it out from the color,
+   so a theme or the editor can change the fill and both follow. The
+   strength of the hover is the theme's hover strength. The soft shadow
+   under it is the one the Primary button has, written through Tailwind's
+   shadow variable so a focus ring still shows.
+   Glass is a see-through wash (--btn-wash) with an outline (--btn-line) and
+   colored text (--btn-ink); under the pointer it gets more of its own
+   color (--btn-tone), as a hover tone. */
+.hover-layer.btn-solid {
+  --btn-bg: rgb(var(--btn-fill));
+  /* 1 on a dark fill, 0 on a light one */
+  --btn-on-dark: clamp(0, (var(--btn-flip, 0.7) - l) * 1000, 1);
+  --tw-shadow: 0 10px 15px -3px rgb(var(--btn-wash) / 0.3), 0 4px 6px -4px rgb(var(--btn-wash) / 0.3);
+  background-color: var(--btn-bg);
+  border: 1px solid transparent;
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  color: oklch(from var(--btn-bg) calc(0.2 + 0.8 * var(--btn-on-dark)) calc(c * 0.4 * (1 - var(--btn-on-dark))) h);
+  background-image: linear-gradient(
+    oklch(from var(--btn-bg) var(--btn-on-dark) 0 0 / calc(var(--c-hover-a) * var(--hover-layer))),
+    oklch(from var(--btn-bg) var(--btn-on-dark) 0 0 / calc(var(--c-hover-a) * var(--hover-layer)))
+  );
+}
+.hover-layer.btn-glass {
+  --hover-tone: var(--btn-tone);
+  background-color: rgb(var(--btn-wash) / 0.3);
+  border: 1px solid rgb(var(--btn-line) / 0.5);
+  color: rgb(var(--btn-ink));
+}
+
 @layer components {
   .select-themed {
     appearance: none;
