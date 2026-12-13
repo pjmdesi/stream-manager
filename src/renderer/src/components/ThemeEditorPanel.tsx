@@ -19,10 +19,10 @@ import { BUTTON_KINDS, BUTTON_SHADES, type ButtonKind } from '../../../shared/th
 import { STEPPED_SURFACES } from '../../../shared/themeSurfaces'
 import { Tooltip } from './ui/Tooltip'
 
-// The theme editor (Dev Tools): a floating panel that changes the current
+// The theme editor (Settings, Appearance): a floating panel that changes the current
 // theme's colors while the app stays usable behind it. Every change lands in
 // the theme's draft (themes/editor.ts), which recolors the app at once and
-// survives a restart. "Copy theme file" gives the text to paste over the
+// survives a restart. The Copy button gives the text to paste over the
 // theme's file once a draft is worth keeping.
 
 const POS_KEY = 'sm.themeEditor.pos'
@@ -617,6 +617,9 @@ const TABS = [
 ] as const
 type TabId = (typeof TABS)[number]['id']
 const TAB_KEY = 'sm.themeEditor.tab'
+/** Set once the button to the Elements page has been used: it then stops
+ *  drawing attention to itself. */
+const ELEMENTS_SEEN_KEY = 'sm.themeEditor.elementsSeen'
 
 function loadTab(): TabId {
   try { const id = localStorage.getItem(TAB_KEY); if (TABS.some(tab => tab.id === id)) return id as TabId } catch { /* the first tab then */ }
@@ -636,6 +639,14 @@ export function ThemeEditorPanel({ onOpenElements }: {
   const [pos, setPos] = useState(loadPos)
   const [copied, setCopied] = useState(false)
   const [tab, setTab] = useState(loadTab)
+  const [elementsSeen, setElementsSeen] = useState(() => { try { return localStorage.getItem(ELEMENTS_SEEN_KEY) === '1' } catch { return true } })
+  const openElements = (): void => {
+    if (!elementsSeen) {
+      setElementsSeen(true)
+      try { localStorage.setItem(ELEMENTS_SEEN_KEY, '1') } catch { /* it then pulses again next time */ }
+    }
+    onOpenElements()
+  }
   const showTab = (id: TabId): void => {
     setTab(id)
     try { localStorage.setItem(TAB_KEY, id) } catch { /* the choice then lasts for this session only */ }
@@ -700,12 +711,15 @@ export function ThemeEditorPanel({ onOpenElements }: {
         <Palette size={14} className="text-strong shrink-0" />
         <span className="text-sm font-semibold">Theme editor</span>
         <PanelSelect value={themeId} onChange={id => { void updateConfig({ theme: id }) }} options={THEMES.map(th => ({ value: th.id, label: th.name }))} label="Theme to edit" className="ml-auto" />
+        {/* The Elements page shows every piece of the UI at once, which is
+            where a theme is best judged. Until the button has been used once
+            it pulses three times each time the editor opens (index.css). */}
         <Tooltip content="Go to the Elements page" side="bottom">
           <button
             type="button"
-            onClick={onOpenElements}
+            onClick={openElements}
             aria-label="Go to the Elements page"
-            className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+            className={`p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors ${elementsSeen ? '' : 'elements-attention'}`}
           >
             <LayoutGrid size={14} />
           </button>
@@ -798,10 +812,8 @@ export function ThemeEditorPanel({ onOpenElements }: {
         >
           {confirmReset ? 'Discard them?' : 'Reset'}
         </Button>
-        <Tooltip content="The theme's file with these changes, to paste over the file in src/renderer/src/themes" side="top" maxWidth="max-w-[260px]">
-          <Button variant="secondary" size="sm" icon={copied ? <Check size={12} /> : <Copy size={12} />} onClick={() => { void copy() }}>
-            {copied ? 'Copied' : 'Copy theme file'}
-          </Button>
+        <Tooltip content="Copy the JSON for this theme to the clipboard" side="top" maxWidth="max-w-[260px]">
+          <Button variant="secondary" size="icon-sm" icon={copied ? <Check size={12} /> : <Copy size={12} />} onClick={() => { void copy() }} aria-label="Copy the JSON for this theme to the clipboard" />
         </Tooltip>
       </div>
     </div>,

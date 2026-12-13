@@ -1,4 +1,4 @@
-// The data side of the theme editor (Dev Tools): the list of colors a theme
+// The data side of the theme editor: the list of colors a theme
 // can set, and drafts.
 //
 // A draft is a set of changed colors for one theme. It is written on <html>

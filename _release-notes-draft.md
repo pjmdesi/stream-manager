@@ -7,6 +7,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 ## Themes
 
 - Settings has a theme picker at the top of Appearance. The first new theme is Pure Black, for OLED screens. (In progress: its colors are a first draft and more themes follow; at startup the splash still shows the default colors.)
+- The Create/Edit Theme button under the theme picker opens the theme editor, a floating panel that changes the app's colors while you look at them. (In progress: changes are kept on your PC as a draft; saving them as a theme of your own follows.)
 
 ## Colors
 

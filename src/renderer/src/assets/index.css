@@ -417,6 +417,15 @@ input[type='time']::-webkit-calendar-picker-indicator:hover {
   animation: none;
   color: rgb(var(--c-text-100));
 }
+/* The same ring on the theme editor's button to the Elements page: three
+   times each time the editor opens, until the button has been used once. */
+.elements-attention {
+  --pulse-color: rgb(var(--c-misc-400) / 0.9);
+  animation: outline-pulse 1.8s linear 3;
+}
+.elements-attention:hover {
+  animation: none;
+}
 
 /* Theme editor: the outline on the elements that use the color whose name
    is hovered in the editor, on any page. It is drawn inside the element,

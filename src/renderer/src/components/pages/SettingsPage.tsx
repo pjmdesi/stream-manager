@@ -10,7 +10,7 @@ import { useOnlineStatus } from '../../hooks/useOnlineStatus'
 import { Button } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
 import { Checkbox } from '../ui/Checkbox'
-import { Input, NumberInput } from '../ui/Input'
+import { Input, NumberInput, Select } from '../ui/Input'
 import { Modal } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
 import { TruncatedText } from '../ui/TruncatedText'
@@ -87,6 +87,10 @@ function ForceQuotaToggle({
 //      0x80070187 sensitivity, OneDrive's API rate limit, attribute-flag
 //      heuristics — instead of a one-size-fits-all CFAPI path. Remove this
 //      note if we either ship the settings or decide they're not warranted.
+/** Themes that are planned and not built yet. The theme picker shows them
+ *  switched off. */
+const COMING_THEMES = ['Light', 'Clown Vomit', 'Cyberstream 2070']
+
 interface SettingsPageProps {
   /** Called after a save in which the streams root changed AND the new
    *  directory has no _meta.json. The app interprets this as "the user is
@@ -576,7 +580,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                     key={theme.id}
                     type="button"
                     onClick={() => set('theme', theme.id)}
-                    className={`px-4 py-1.5 text-sm transition-colors ${
+                    className={`px-3 py-1.5 text-sm whitespace-nowrap transition-colors ${
                       selected ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'
                     }`}
                   >
@@ -584,6 +588,27 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                   </button>
                 )
               })}
+              {/* The themes that are planned and the place for a theme of the
+                  user's own hold their spot, switched off, so the row does
+                  not change when one arrives. A switched-off button takes no
+                  pointer, so the tooltip's own box gets it. */}
+              {COMING_THEMES.map(name => (
+                <Tooltip key={name} content="Not available yet" side="top">
+                  <button type="button" disabled className="px-3 py-1.5 text-sm whitespace-nowrap text-secondary opacity-40 pointer-events-none">{name}</button>
+                </Tooltip>
+              ))}
+              <Tooltip content="Available once you have a theme of your own" side="top">
+                <button type="button" disabled className="px-3 py-1.5 text-sm whitespace-nowrap text-secondary opacity-40 pointer-events-none">Custom</button>
+              </Tooltip>
+            </div>
+            {/* Which theme of the user's own Custom stands for, and the way
+                into the theme editor. The list is switched off until there is
+                such a theme and Custom is chosen. */}
+            <div className="flex items-center gap-2">
+              <div className="w-64">
+                <Select aria-label="Custom theme" value="" onChange={() => {}} options={[{ value: '', label: 'No custom themes' }]} disabled className="disabled:opacity-50 disabled:cursor-not-allowed" />
+              </div>
+              <Button variant="secondary" size="sm" icon={<Palette size={13} />} onClick={() => setThemeEditorOpen(true)}>Create/Edit Theme</Button>
             </div>
           </div>
           <Checkbox
@@ -1015,12 +1040,6 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
 
         {isDev && (
           <Section id="devtools" icon={<FlaskConical size={14} />} title="Dev Tools" dev registerRef={registerSection}>
-            <div className="flex flex-col gap-1">
-              <Button variant="ghost" size="sm" onClick={() => { setThemeEditorOpen(true); onNavigate?.('elements') }}>
-                Theme editor and Elements page
-              </Button>
-              <p className="text-xs text-secondary">Opens the theme editor, a floating panel that changes the current theme's colors live, and goes to the Elements page, which shows every reusable piece of the UI. The panel stays open while you move through the app; this button brings the Elements page back. Color changes are kept on your PC as a draft, also after a restart, until they are reset or copied into the theme's file.</p>
-            </div>
             <div className="flex flex-col gap-1">
               <Button
                 variant="ghost"

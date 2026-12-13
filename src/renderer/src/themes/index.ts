@@ -23,7 +23,7 @@ export function resolveThemeId(value: unknown): string {
 }
 
 /** Switches the whole window to a theme, with that theme's draft on top if
- *  the theme editor (Dev Tools) left one. */
+ *  the theme editor left one. */
 export function applyTheme(value: unknown): void {
   const id = resolveThemeId(value)
   document.documentElement.dataset.theme = id

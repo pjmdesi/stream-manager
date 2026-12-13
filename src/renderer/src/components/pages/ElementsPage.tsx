@@ -30,7 +30,7 @@ import { SaveAsTemplateButton } from '../streams/SaveAsTemplateButton'
 import { TAG_COLORS, TAG_TEXTURES, getTagTextureStyle, DEFAULT_TAG_COLOR } from '../../constants/tagColors'
 import { TagColorSwatches } from '../ui/TagColorSwatches'
 
-// The Elements page (Dev Tools): every reusable piece of the UI on one page,
+// The Elements page (reached from the theme editor): every reusable piece of the UI on one page,
 // with fixed sample content, so a theme can be judged against all of them at
 // once. It shows the real shared components, so it cannot drift from them.
 // Markup that lives inside a page (stream rows, the player timeline) is not
