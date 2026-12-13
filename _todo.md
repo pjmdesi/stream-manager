@@ -824,6 +824,9 @@
 
   Below the cube viewport would be the typical dimension value inputs for whatever color space is selected. We'd need a color space picker at the top of the popup, then the cube 3D rendering, then the value inputs (with the 2 visible axes highlighted in some way).
 
+- **APP-71** [ui] [investigate] [impact:2]
+  Sweep the app for sliders and decide, one by one, whether each should become the value bar (`ui/ValueBar.tsx`: label inside the bar, number field joined to it, drag, type or step). The theme editor took it over from the thumbnail editor on 2026-12-13, which raised the question for the rest of the app. The volume sliders stay as they are: they have little room, and a volume control is expected to look like one. Everything else is a case-by-case call. Found that day: `ui/Slider.tsx` is used once outside the Elements page (the preset editor), and there is one native range input each in the Player and in Settings; sliders built by hand inside a page are not counted yet.
+
 ### Onboarding & Setup
 
 - **ONB-1** [investigate]
