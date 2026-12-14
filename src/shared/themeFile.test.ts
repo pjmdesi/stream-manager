@@ -82,6 +82,26 @@ test('a value that is not valid refuses the file and says which one', () => {
   assert.match(refused({ surfaces: 'dark' }), /surfaces must be a list of named values/)
 })
 
+test('the shape of buttons is kept, in the short form or corner by corner, and Slate\'s where a file gives none', () => {
+  assert.deepEqual(whole(black).shapes, { button: { shape: 'round', radius: 8 } })
+  assert.deepEqual(whole({ shapes: { button: { shape: 'bevel' } } }).shapes, { button: { shape: 'bevel', radius: 8 } })
+  const corners = [{ shape: 'round', radius: 0 }, { shape: 'notch', radius: 10 }, { shape: 'round', radius: 8 }, { shape: 'scoop', radius: 8 }]
+  const file = whole({ shapes: { button: { corners }, lamp: { shape: 'round', radius: 1 } } })
+  assert.deepEqual(file.shapes, { button: { corners } })
+  const vars = themeVariables(slate, file)
+  assert.equal(vars['--shape-button-corner-tr'], 'notch')
+  assert.equal(vars['--shape-button-radius-tr'], '10px')
+  assert.ok(themeRule(slate, 'custom-shapes', file).includes('--shape-button-corner-bl:scoop;'))
+})
+
+test('a shape that is not valid refuses the file', () => {
+  assert.match(refused({ shapes: { button: { shape: 'star' } } }), /shapes\.button needs a corner shape/)
+  assert.match(refused({ shapes: { button: { radius: 99 } } }), /shapes\.button needs a radius from 0 to 24/)
+  assert.match(refused({ shapes: { button: { radius: '8px; }' } } }), /shapes\.button needs a radius/)
+  assert.match(refused({ shapes: { button: { corners: [{}, {}] } } }), /shapes\.button\.corners must be four corners/)
+  assert.match(refused({ shapes: { button: 'round' } }), /shapes\.button must be a corner shape and a radius/)
+})
+
 test('a shade written as a number is read as the shade', () => {
   const file = whole({ surfaces: { page: { ramp: 'surface', shade: 950 } } })
   assert.deepEqual((file.surfaces ?? {}).page, { ramp: 'surface', shade: '950' })

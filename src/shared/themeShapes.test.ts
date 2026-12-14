@@ -1,0 +1,57 @@
+// The shape of an element's corners (APP-14). Run with `npm test` (Node's
+// own runner). Excluded from the tsconfigs, which is why the imports carry
+// their extension for Node.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { resolveCorners, checkCorners, shapeValueOf, shapeVariables, cornersAlike, CORNERS, CORNER_SHAPES, RADIUS_MAX, type Corners } from './themeShapes.ts'
+
+const all = (shape: string, radius: number): Corners => [0, 1, 2, 3].map(() => ({ shape, radius })) as Corners
+const slate = resolveCorners({ shape: 'round', radius: 8 })
+
+test('one corner in a file stands for all four', () => {
+  assert.deepEqual(slate, all('round', 8))
+  assert.ok(cornersAlike(slate))
+})
+
+test('a theme gives only what it changes; the rest is what it starts from', () => {
+  assert.deepEqual(resolveCorners({ shape: 'bevel' }, slate), all('bevel', 8))
+  assert.deepEqual(resolveCorners({ radius: 2 }, slate), all('round', 2))
+  assert.deepEqual(resolveCorners(undefined, slate), slate)
+  assert.notEqual(resolveCorners(undefined, slate)[0], slate[0], 'a copy, so a change to it does not reach what it came from')
+})
+
+test('four corners are read in the order CSS lists them, each over what all four share', () => {
+  const corners = resolveCorners({ shape: 'squircle', corners: [{ radius: 0 }, {}, { shape: 'notch', radius: 12 }, {}] }, slate)
+  assert.deepEqual(corners, [{ shape: 'squircle', radius: 0 }, { shape: 'squircle', radius: 8 }, { shape: 'notch', radius: 12 }, { shape: 'squircle', radius: 8 }])
+  assert.deepEqual(CORNERS, ['tl', 'tr', 'br', 'bl'])
+})
+
+test('a file is written in the short form when the corners are alike, and in full when they are not', () => {
+  assert.deepEqual(shapeValueOf(all('scoop', 6)), { shape: 'scoop', radius: 6 })
+  const mixed: Corners = [{ shape: 'round', radius: 8 }, { shape: 'bevel', radius: 8 }, { shape: 'round', radius: 8 }, { shape: 'round', radius: 0 }]
+  assert.deepEqual(shapeValueOf(mixed), { corners: mixed })
+  // And what was written reads back as it was.
+  assert.deepEqual(resolveCorners(shapeValueOf(mixed)), mixed)
+  assert.deepEqual(resolveCorners(shapeValueOf(all('scoop', 6))), all('scoop', 6))
+})
+
+test('a shape or a radius that is not valid is named', () => {
+  assert.equal(checkCorners(slate), null)
+  for (const shape of CORNER_SHAPES) assert.equal(checkCorners(all(shape, RADIUS_MAX)), null)
+  assert.match(checkCorners(all('star', 8)) ?? '', /needs a corner shape/)
+  assert.match(checkCorners(all('round', RADIUS_MAX + 1)) ?? '', /needs a radius from 0 to/)
+  assert.match(checkCorners(all('round', -1)) ?? '', /needs a radius/)
+  assert.match(checkCorners(all('round', '8px; }' as unknown as number)) ?? '', /needs a radius/)
+  assert.match(checkCorners(all('round; } body {' as string, 8)) ?? '', /needs a corner shape/)
+})
+
+test('a shape becomes a radius and a kind of corner per corner', () => {
+  const vars = shapeVariables('button', [{ shape: 'round', radius: 8 }, { shape: 'bevel', radius: 12.345 }, { shape: 'notch', radius: 0 }, { shape: 'scoop', radius: 24 }])
+  assert.deepEqual(vars, {
+    '--shape-button-radius-tl': '8px', '--shape-button-corner-tl': 'round',
+    '--shape-button-radius-tr': '12.35px', '--shape-button-corner-tr': 'bevel',
+    '--shape-button-radius-br': '0px', '--shape-button-corner-br': 'notch',
+    '--shape-button-radius-bl': '24px', '--shape-button-corner-bl': 'scoop',
+  })
+  assert.throws(() => shapeVariables('button', all('star', 8)), /the shape of button needs a corner shape/)
+})

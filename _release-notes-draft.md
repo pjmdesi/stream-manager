@@ -9,6 +9,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - Settings has a theme picker at the top of Appearance. The first new theme is Pure Black, for OLED screens. (In progress: its colors are a first draft and more themes follow; at startup the splash still shows the default colors.)
 - You can make your own themes. The Create/Edit Theme button under the theme picker opens the theme editor, a floating panel that changes the app's colors while you look at them. Save as keeps the result as a theme of your own, which then shows under Custom in the picker. The built-in themes stay as they are.
 - Your themes can be exported as a JSON file and imported on another PC, and deleted from Settings.
+- A theme can also set the shape of buttons: round, squircle, bevel, scoop or notch corners, how large they are, and each corner on its own if you like.
 
 ## Colors
 

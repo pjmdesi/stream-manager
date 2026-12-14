@@ -13,6 +13,7 @@ import { isRampHandles } from './themeRamp'
 import { LINE_MAX, FILL_MAX } from './themeOverlay'
 import { BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
+import { SHAPED, resolveCorners, checkCorners, shapeValueOf, type ShapeValue } from './themeShapes'
 
 /** A color named as one shade of a ramp (`{ ramp: 'surface', shade: '900' }`). */
 export interface RampPick {
@@ -56,6 +57,10 @@ export interface ThemeFile {
    *  `opacity` (0 to 1) is how much of that color a Glass button's fill has.
    *  See src/shared/themeButtons.ts. */
   buttons?: Record<string, { look?: string; ramp?: string; shade?: string; opacity?: number }>
+  /** The shape of the corners of what has one (buttons, for now): the kind
+   *  of corner and its size in pixels, for all four corners or each on its
+   *  own. See src/shared/themeShapes.ts. */
+  shapes?: Record<string, ShapeValue>
 }
 
 /** The form of the file this version of the app writes. */
@@ -188,12 +193,27 @@ export function completeThemeFile(slate: ThemeFile, input: unknown): ThemeFileRe
       buttons[kind] = { look: merged.look, ...pickAt(merged, where), opacity: numberAt(merged.opacity, `${where}.opacity`, 1) }
     }
 
+    const shapes: Record<string, ShapeValue> = {}
+    const givenShapes = sectionAt(input, 'shapes')
+    for (const name of SHAPED) {
+      const base = slate.shapes?.[name]
+      if (!base) continue
+      const where = `shapes.${name}`
+      const own = givenShapes?.[name]
+      if (own !== undefined && !isObject(own)) return bad(where, 'a corner shape and a radius')
+      if (isObject(own) && own.corners !== undefined && (!Array.isArray(own.corners) || own.corners.length !== 4 || !own.corners.every(isObject))) return bad(`${where}.corners`, 'four corners: top left, top right, bottom right, bottom left')
+      const corners = resolveCorners(own as ShapeValue | undefined, resolveCorners(base))
+      const problem = checkCorners(corners)
+      if (problem) throw new Invalid(`${where} ${problem}`)
+      shapes[name] = shapeValueOf(corners)
+    }
+
     const tags: Record<string, string> = {}
     const givenTags = sectionAt(input, 'tags')
     for (const [name, base] of Object.entries(slate.tags ?? {})) tags[name] = givenTags?.[name] === undefined ? base : hexAt(givenTags[name], `tags.${name}`)
 
     const name = typeof input.name === 'string' ? input.name.trim().slice(0, THEME_NAME_MAX) : ''
-    return { ok: true, file: { id: '', name, format: THEME_FILE_FORMAT, surfaces, text, overlay, colors, buttons, tags } }
+    return { ok: true, file: { id: '', name, format: THEME_FILE_FORMAT, surfaces, text, overlay, colors, buttons, shapes, tags } }
   } catch (err) {
     if (err instanceof Invalid) return { ok: false, error: `${err.message}.` }
     throw err

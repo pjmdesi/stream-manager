@@ -10,11 +10,13 @@ import { Tooltip } from './Tooltip'
  * `size="compact"` is the lower form for a tight row: 24 px segments, 10 px
  * text, a smaller corner radius. A segment's `lead` is something square to
  * show at its left edge, edge to edge (the gradient kinds show the current
- * stops drawn as each kind); the label centers in the rest.
+ * stops drawn as each kind); the label centers in the rest. A segment's
+ * `icon` shows in place of its label, which then is its name for a screen
+ * reader (the theme editor's corner shapes).
  */
 export function SegmentedRadio<T extends string>({ 'aria-label': ariaLabel, options, value, onChange, disabled = false, size = 'default', className = '' }: {
   'aria-label': string
-  options: { value: T; label: string; tooltip: string; lead?: React.ReactNode }[]
+  options: { value: T; label: string; tooltip: string; lead?: React.ReactNode; icon?: React.ReactNode }[]
   value: T
   onChange: (value: T) => void
   disabled?: boolean
@@ -34,6 +36,7 @@ export function SegmentedRadio<T extends string>({ 'aria-label': ariaLabel, opti
               type="button"
               role="radio"
               aria-checked={on}
+              aria-label={o.icon ? o.label : undefined}
               disabled={disabled}
               onClick={() => { if (!on) onChange(o.value) }}
               className={`flex-1 min-w-0 transition-colors disabled:cursor-not-allowed ${
@@ -48,9 +51,9 @@ export function SegmentedRadio<T extends string>({ 'aria-label': ariaLabel, opti
                       no padding; the group's rounded corners clip the outer
                       ones. */}
                   {o.lead && <span className="absolute inset-y-0 left-0 w-6" aria-hidden>{o.lead}</span>}
-                  <span className="truncate px-0.5">{o.label}</span>
+                  {o.icon ?? <span className="truncate px-0.5">{o.label}</span>}
                 </>
-              ) : o.label}
+              ) : (o.icon ?? o.label)}
             </button>
           </Tooltip>
         )

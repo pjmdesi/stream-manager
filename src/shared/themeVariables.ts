@@ -32,6 +32,7 @@ import { generateRamp, isRampHandles, tagRamp, type RampHandles } from './themeR
 import { overlayOpacities, fillOpacities, FILL_MAX } from './themeOverlay'
 import { buttonVariables, BUTTON_KINDS, BUTTON_SHADES, type ButtonKind, type ButtonSetting } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
+import { SHAPED, resolveCorners, shapeVariables, type ShapedName } from './themeShapes'
 import type { ThemeFile } from './themeFile'
 
 type Variables = Record<string, string>
@@ -154,6 +155,20 @@ function buttonsVariables(slate: ThemeFile, theme: ThemeFile): Variables {
   return vars
 }
 
+// Shapes: the corners of what has a shape (the theme file's `shapes`;
+// buttons, for now): the kind of corner and its size, for all four corners
+// or each on its own. themeShapes.ts turns that into the variables the
+// class `btn-shape` reads (index.css).
+function shapesVariables(slate: ThemeFile, theme: ThemeFile): Variables {
+  const vars: Variables = {}
+  for (const [name, value] of Object.entries(theme.shapes ?? {})) {
+    if (!(SHAPED as readonly string[]).includes(name)) throw new Error(`theme ${theme.id}: ${name} is not something a theme gives a shape`)
+    const base = slate.shapes?.[name]
+    Object.assign(vars, shapeVariables(name as ShapedName, resolveCorners(value, base ? resolveCorners(base) : undefined)))
+  }
+  return vars
+}
+
 // Text: the strengths of text have names (the theme file's `text`): strong,
 // primary, label, secondary, muted and faint. Each is one shade of a ramp,
 // as a surface is, and is used as an ordinary color class (`text-secondary`,
@@ -185,12 +200,13 @@ export function themeVariables(slate: ThemeFile, theme: ThemeFile): Variables {
     if (typeof value === 'string') { vars[`--c-${family}`] = channels(value, `${theme.id} ${family}`); continue }
     for (const [shade, hex] of Object.entries(familyShades(slate, theme.id, family, value))) vars[`--c-${family}-${shade}`] = channels(hex, `${theme.id} ${family}.${shade}`)
   }
-  return { ...vars, ...textVariables(slate, theme), ...tagVariables(theme), ...overlayVariables(slate, theme), ...fillVariables(slate, theme), ...buttonsVariables(slate, theme) }
+  return { ...vars, ...textVariables(slate, theme), ...tagVariables(theme), ...overlayVariables(slate, theme), ...fillVariables(slate, theme), ...buttonsVariables(slate, theme), ...shapesVariables(slate, theme) }
 }
 
 // What a variable's value may look like: a color's three channels, a
-// pointer at another variable, a number, or `initial`.
-const SAFE_VALUE = /^(\d{1,3} \d{1,3} \d{1,3}|var\(--[a-z0-9-]+\)|\d+(\.\d+)?(e-?\d+)?|initial)$/
+// pointer at another variable, a number, a length in pixels, a corner
+// shape, or `initial`.
+const SAFE_VALUE = /^(\d{1,3} \d{1,3} \d{1,3}|var\(--[a-z0-9-]+\)|\d+(\.\d+)?(e-?\d+)?|\d+(\.\d+)?px|round|squircle|bevel|scoop|notch|initial)$/
 
 /** The CSS rule that gives a theme of the user's own its colors while the
  *  app runs: its variables under `:root[data-theme="<id>"]`, as a built-in

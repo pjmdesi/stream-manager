@@ -186,6 +186,12 @@
       "opacity": 0.3
     }
   },
+  "shapes": {
+    "button": {
+      "shape": "round",
+      "radius": 8
+    }
+  },
   "tags": {
     "red": "#ef4444",
     "orange": "#f97316",

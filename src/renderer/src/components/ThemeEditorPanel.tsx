@@ -9,6 +9,7 @@ import {
   exportThemeFile, setThemeEditorOpen, useThemeEditorOpen, shadeHex, PICK_RAMPS, namesDrawnFrom, themesWithDrafts, clearAllDrafts,
   SURFACE_NAMES, TEXT_NAMES, SURFACE_KEYS, SEE_THROUGH, surfaceValue, setSurface, resetSurface,
   BUTTON_USES, BUTTON_KEYS, buttonValue, setButton, resetButton, buttonKindsUsing,
+  cornersValue, setCorner, joinCorners, resetShape,
 } from '../themes/editor'
 import { Button } from './ui/Button'
 import { ColorAlphaField, joinColorAlpha, splitColorAlpha } from './ui/ColorField'
@@ -18,6 +19,8 @@ import { cssGradientPreview } from '../lib/gradient'
 import { RAMP_POSITIONS } from '../../../shared/themeRamp'
 import { BUTTON_KINDS, BUTTON_SHADES, type ButtonKind } from '../../../shared/themeButtons'
 import { STEPPED_SURFACES } from '../../../shared/themeSurfaces'
+import { CORNERS, CORNER_SHAPES, CORNER_TITLES, RADIUS_MAX, type Corner, type CornerShape, type ShapedName } from '../../../shared/themeShapes'
+import { SegmentedRadio } from './ui/SegmentedRadio'
 import { THEME_NAME_MAX } from '../../../shared/themeFile'
 import { Tooltip } from './ui/Tooltip'
 import { TruncatedText } from './ui/TruncatedText'
@@ -177,6 +180,13 @@ function buttonsOf(kind: ButtonKind): Element[] {
 function highlightButtons(kind: ButtonKind | null): void {
   clearMarks()
   if (kind) setMarks(buttonsOf(kind).map(el => ({ el })), true)
+}
+
+/** Marks everything that takes the shape of buttons, while Shape's name is
+ *  hovered here: every button, of any kind. */
+function highlightShaped(on: boolean): void {
+  clearMarks()
+  if (on) setMarks([...document.querySelectorAll('.btn-shape')].filter(el => !el.closest('[data-theme-editor]')).map(el => ({ el })), true)
 }
 
 /** The color names each control of the overlay stands behind. */
@@ -482,6 +492,109 @@ function OverlayRows({ themeId, part, draft }: { themeId: string; part: OverlayP
 
 /** One kind of button: Solid or Glass, then its color, and for Glass the
  *  opacity of its fill. */
+// ── Shape: the corners of buttons ───────────────────────────────────────────
+
+/** Each kind of corner as a line: the top left corner of a box, from its
+ *  left edge up and around to its top edge. Turned by quarters, the same
+ *  drawing stands for the other three corners. */
+const CORNER_PATHS: Record<CornerShape, string> = {
+  round: 'M3 14V9a6 6 0 0 1 6-6h5',
+  squircle: 'M3 14v-3.5C3 4.5 4.5 3 10.5 3H14',
+  bevel: 'M3 14V9l6-6h5',
+  scoop: 'M3 14V9a6 6 0 0 0 6-6h5',
+  notch: 'M3 14V9h6V3h5',
+}
+const SHAPE_TITLES: Record<CornerShape, string> = { round: 'Round', squircle: 'Squircle', bevel: 'Bevel', scoop: 'Scoop', notch: 'Notch' }
+const SHAPE_TIPS: Record<CornerShape, string> = {
+  round: 'Round: the usual rounded corner',
+  squircle: 'Squircle: a rounded corner that eases into the edges',
+  bevel: 'Bevel: a straight cut across the corner',
+  scoop: 'Scoop: a curve cut into the corner',
+  notch: 'Notch: a square step cut into the corner',
+}
+
+function CornerIcon({ shape, turns }: { shape: CornerShape; turns: number }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ transform: `rotate(${turns * 90}deg)` }} aria-hidden>
+      <path d={CORNER_PATHS[shape]} />
+    </svg>
+  )
+}
+
+/** The two controls of a corner: the kind of corner, as a radio of icons
+ *  that are drawn as that corner, and its size. `corner` is which of the
+ *  four it sets, or all of them. */
+function CornerControls({ themeId, name, corner, value, what }: { themeId: string; name: ShapedName; corner: number | 'all'; value: Corner; what: string }) {
+  const key = corner === 'all' ? 'all' : CORNERS[corner]
+  const turns = corner === 'all' ? 0 : corner
+  return (
+    <div className="flex flex-col gap-0.5">
+      <SegmentedRadio
+        aria-label={`${what}, kind of corner`}
+        size="compact"
+        value={value.shape}
+        onChange={shape => setCorner(themeId, name, key, 'shape', shape)}
+        options={CORNER_SHAPES.map(shape => ({ value: shape, label: SHAPE_TITLES[shape], tooltip: SHAPE_TIPS[shape], icon: <CornerIcon shape={shape} turns={turns} /> }))}
+      />
+      <ValueBar label="Radius px" min={0} max={RADIUS_MAX} step={1} value={value.radius} onChange={radius => setCorner(themeId, name, key, 'radius', Math.round(radius))} tooltip="How large the corner is, in pixels. 0 is a square corner." />
+    </div>
+  )
+}
+
+/** Shape, an item of the Buttons tab: the corners of every button. One set
+ *  of controls for all four corners, and under "Separate corners" a set for
+ *  each, in the order CSS lists corners (top left, top right, bottom right,
+ *  bottom left), the icons turned to the corner they set. The link keeps
+ *  its place and puts the corners back together. */
+function ShapeRows({ themeId, name, title, uses, draft }: { themeId: string; name: ShapedName; title: string; uses: string; draft: Draft }) {
+  const v = cornersValue(themeId, name, draft)
+  // Open by choice, or because the theme's corners differ already.
+  const [opened, setOpened] = useState(false)
+  const separate = opened || !v.alike
+  const label = (
+    <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => highlightShaped(true)} onMouseLeave={() => highlightShaped(false)}>
+      {title}
+      {v.changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
+    </span>
+  )
+  return (
+    <div className="flex gap-2 py-1">
+      <div className="flex items-center h-6 shrink-0">
+        <Tooltip content={uses} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{label}</Tooltip>
+      </div>
+      <div className="flex-1 min-w-0 flex flex-col gap-1">
+        <CornerControls themeId={themeId} name={name} corner={separate ? 0 : 'all'} value={v.corners[0]} what={separate ? `${title}, ${CORNER_TITLES.tl.toLowerCase()} corner` : title} />
+        <div className="flex items-center h-5">
+          <button
+            type="button"
+            aria-expanded={separate}
+            onClick={() => { if (separate) { joinCorners(themeId, name); setOpened(false) } else setOpened(true) }}
+            className="text-xs text-secondary hover:text-primary transition-colors"
+          >
+            {separate ? 'Join corners' : 'Separate corners'}
+          </button>
+        </div>
+        {separate && [1, 2, 3].map(i => (
+          <CornerControls key={i} themeId={themeId} name={name} corner={i} value={v.corners[i]} what={`${title}, ${CORNER_TITLES[CORNERS[i]].toLowerCase()} corner`} />
+        ))}
+      </div>
+      <div className="flex items-center h-6 shrink-0">
+        <Tooltip content={RESET_TIP} side="left">
+          <button
+            type="button"
+            disabled={!v.changed}
+            onClick={() => { resetShape(themeId, name); setOpened(false) }}
+            aria-label={`Reset ${title}`}
+            className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+          >
+            <RotateCcw size={11} />
+          </button>
+        </Tooltip>
+      </div>
+    </div>
+  )
+}
+
 function ButtonRows({ themeId, kind, draft }: { themeId: string; kind: ButtonKind; draft: Draft }) {
   const v = buttonValue(themeId, kind, draft)
   const title = tokenTitle(kind)
@@ -713,7 +826,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
     surfaces: SURFACE_NAMES.some(pickChanged),
     overlays: OVERLAY_PARTS.some(part => { const changed = overlayValue(themeId, part, draft).changed; return OVERLAY_KEYS.some(key => changed[key]) }),
     text: TEXT_NAMES.some(pickChanged),
-    buttons: BUTTON_KINDS.some(kind => { const changed = buttonValue(themeId, kind, draft).changed; return BUTTON_KEYS.some(key => changed[key]) }),
+    buttons: cornersValue(themeId, 'button', draft).changed || BUTTON_KINDS.some(kind => { const changed = buttonValue(themeId, kind, draft).changed; return BUTTON_KEYS.some(key => changed[key]) }),
     tags: TAGS.some(token => tokenValue(themeId, token, draft).changed),
   }
 
@@ -907,7 +1020,13 @@ export function ThemeEditorPanel({ onOpenElements }: {
           {tab === 'text' && <PickList>{TEXT_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}</PickList>}
           {/* A kind of button takes one shade of a ramp as its color; the text,
               the outline and the hover follow from that (themeButtons.ts). */}
-          {tab === 'buttons' && <PickList>{BUTTON_KINDS.map(kind => <ButtonRows key={kind} themeId={themeId} kind={kind} draft={draft} />)}</PickList>}
+          {tab === 'buttons' && (
+            <PickList>
+              {/* What all buttons share comes first: the shape of their corners. */}
+              <ShapeRows themeId={themeId} name="button" title="Shape" uses="The corners of every button: what kind they are and how large. Fields, cards and panels keep their own corners." draft={draft} />
+              {BUTTON_KINDS.map(kind => <ButtonRows key={kind} themeId={themeId} kind={kind} draft={draft} />)}
+            </PickList>
+          )}
           {/* The tag palette stands apart from the theme's other colors (its
               own section of the theme file). A tag color is one color: its
               lighter and darker shades are worked out from it, so a tag

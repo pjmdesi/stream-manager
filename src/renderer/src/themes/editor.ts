@@ -14,6 +14,7 @@ import { generateRamp, isRampHandles, tagRamp, type RampHandles } from '../../..
 import { overlayOpacities, fillOpacities, LINE_MAX, FILL_MAX } from '../../../shared/themeOverlay'
 import { STEPPED_SURFACES, SURFACE_MAX } from '../../../shared/themeSurfaces'
 import { buttonVariables, buttonShades, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
+import { CORNERS, CORNER_SHAPES, SHAPED, RADIUS_MAX, resolveCorners, shapeVariables, shapeValueOf, cornersAlike, type Corners, type CornerKey, type CornerShape, type ShapedName } from '../../../shared/themeShapes'
 import { SLATE, themeFileOf, isRampPick, type RampPick, type SurfaceValue, type ThemeFile } from './files'
 
 export interface ThemeToken {
@@ -383,6 +384,68 @@ export function buttonKindsUsing(themeId: string, family: string, shade?: string
   })
 }
 
+// ── shapes ──────────────────────────────────────────────────────────────────
+
+export type CornerProp = 'shape' | 'radius'
+const CORNER_PROPS: CornerProp[] = ['shape', 'radius']
+
+/** The name a draft keeps one value of one corner under. Like a button's,
+ *  it is not a CSS variable: the shape's variables are worked out from it. */
+const shapeDraft = (name: ShapedName, corner: CornerKey, prop: CornerProp): string => `--h-${name}-${corner}-${prop}`
+
+/** The four corners of a shaped thing as a theme's file has them; what it
+ *  leaves out is Slate's. */
+function fileCorners(themeId: string, name: ShapedName): Corners {
+  return resolveCorners(themeFile(themeId).shapes?.[name], resolveCorners(SLATE.shapes?.[name]))
+}
+
+/** The four corners right now, draft included; whether the draft changed
+ *  any of them, and whether the four are alike. */
+export function cornersValue(themeId: string, name: ShapedName, draft: Draft = getDraft(themeId)): { corners: Corners; changed: boolean; alike: boolean } {
+  let changed = false
+  const corners = fileCorners(themeId, name).map((corner, i) => {
+    const shape = draft[shapeDraft(name, CORNERS[i], 'shape')], rawRadius = draft[shapeDraft(name, CORNERS[i], 'radius')]
+    const radius = Number(rawRadius)
+    if (shape !== undefined || rawRadius !== undefined) changed = true
+    return {
+      shape: shape !== undefined && (CORNER_SHAPES as readonly string[]).includes(shape) ? shape as CornerShape : corner.shape,
+      radius: rawRadius !== undefined && Number.isFinite(radius) ? Math.min(RADIUS_MAX, Math.max(0, radius)) : corner.radius,
+    }
+  }) as Corners
+  return { corners, changed, alike: cornersAlike(corners) }
+}
+
+/** Changes one value of one corner, or of all four. A value equal to the
+ *  theme file's takes the change back out of the draft. */
+export function setCorner(themeId: string, name: ShapedName, corner: CornerKey | 'all', prop: CornerProp, value: string | number): void {
+  const base = fileCorners(themeId, name)
+  changeDraft(themeId, draft => {
+    CORNERS.forEach((key, i) => {
+      if (corner !== 'all' && corner !== key) return
+      if (String(value) === String(base[i][prop])) delete draft[shapeDraft(name, key, prop)]
+      else draft[shapeDraft(name, key, prop)] = String(value)
+    })
+  })
+}
+
+/** Makes all four corners what the top left one is. */
+export function joinCorners(themeId: string, name: ShapedName): void {
+  const first = cornersValue(themeId, name).corners[0]
+  const base = fileCorners(themeId, name)
+  changeDraft(themeId, draft => {
+    CORNERS.forEach((key, i) => {
+      for (const prop of CORNER_PROPS) {
+        if (String(first[prop]) === String(base[i][prop])) delete draft[shapeDraft(name, key, prop)]
+        else draft[shapeDraft(name, key, prop)] = String(first[prop])
+      }
+    })
+  })
+}
+
+export function resetShape(themeId: string, name: ShapedName): void {
+  changeDraft(themeId, draft => { for (const key of CORNERS) for (const prop of CORNER_PROPS) delete draft[shapeDraft(name, key, prop)] })
+}
+
 // ── hex and channels ────────────────────────────────────────────────────────
 
 export const isHex = (s: string): boolean => /^#[0-9a-f]{6}$/i.test(s)
@@ -447,6 +510,7 @@ const DRAFT_NAMES = new Set<string>([
   ...SURFACE_NAMES.flatMap(name => SURFACE_KEYS.map(key => surfaceDraft(name, key))),
   ...TEXT_NAMES.flatMap(name => [surfaceDraft(name, 'ramp'), surfaceDraft(name, 'shade')]),
   ...BUTTON_KINDS.flatMap(kind => BUTTON_KEYS.map(key => buttonDraft(kind, key))),
+  ...SHAPED.flatMap(name => CORNERS.flatMap(corner => CORNER_PROPS.map(prop => shapeDraft(name, corner, prop)))),
 ])
 
 /** Where a draft is kept once, whole, before values it holds are dropped
@@ -505,6 +569,17 @@ function withoutSettled(themeId: string, draft: Draft): Draft {
       delete out[buttonDraft(kind, key)]
     }
   }
+  for (const name of SHAPED) {
+    const corners = fileCorners(themeId, name)
+    CORNERS.forEach((corner, i) => {
+      for (const prop of CORNER_PROPS) {
+        const raw = out[shapeDraft(name, corner, prop)]
+        if (raw === undefined || raw !== String(corners[i][prop])) continue
+        if (out === draft) out = { ...draft }
+        delete out[shapeDraft(name, corner, prop)]
+      }
+    })
+  }
   if (out !== draft) {
     try {
       if (Object.keys(out).length) sessionStorage.setItem(STORAGE_PREFIX + themeId, JSON.stringify(out))
@@ -536,6 +611,7 @@ export function applyDraft(themeId: string): void {
   const ramps = new Set<string>()
   const buttons = new Set<ButtonKind>()
   const surfaces = new Set<string>()
+  const shapes = new Set<ShapedName>()
   let overlayChanged = false
   for (const [name, value] of Object.entries(draft)) {
     const ramp = RAMP_OF.get(name)
@@ -543,11 +619,15 @@ export function applyDraft(themeId: string): void {
     else if (name.startsWith('--o-')) overlayChanged = true
     else if (name.startsWith('--s-')) { const surface = NAMED.find(s => name === `--s-${s}-ramp` || name === `--s-${s}-shade`); if (surface) surfaces.add(surface) }
     else if (name.startsWith('--b-')) { const kind = BUTTON_KINDS.find(k => name.startsWith(`--b-${k}-`)); if (kind) buttons.add(kind) }
+    else if (name.startsWith('--h-')) { const shaped = SHAPED.find(s => name.startsWith(`--h-${s}-`)); if (shaped) shapes.add(shaped) }
     else vars[name] = value
   }
   // A changed value of a button changes that kind's variables, which are
   // what the button reads.
   for (const kind of buttons) Object.assign(vars, buttonVariables(kind, buttonValue(themeId, kind, draft)))
+  // A changed corner changes the variables of that shape, all four corners
+  // of it, which are what the element reads.
+  for (const name of shapes) Object.assign(vars, shapeVariables(name, cornersValue(themeId, name, draft).corners))
   // A color picked from a ramp is written as that ramp shade's variable,
   // so it keeps following the ramp.
   const shadeVar = (pick: RampPick): string => `var(--c-${pick.ramp}-${pick.shade})`
@@ -690,7 +770,13 @@ export function draftSize(themeId: string, draft: Draft = getDraft(themeId)): nu
   const overlay = OVERLAY_PARTS.reduce((n, part) => { const changed = overlayValue(themeId, part, draft).changed; return n + OVERLAY_KEYS.filter(k => changed[k]).length }, 0)
   const buttons = BUTTON_KINDS.reduce((n, kind) => { const changed = buttonValue(themeId, kind, draft).changed; return n + BUTTON_KEYS.filter(k => changed[k]).length }, 0)
   const surfaces = NAMED.reduce((n, name) => { const changed = surfaceValue(themeId, name, draft).changed; return n + SURFACE_KEYS.filter(k => changed[k]).length }, 0)
-  return TOKENS.filter(t => tokenValue(themeId, t, draft).changed).length + overlay + buttons + surfaces
+  // A value set for all four corners at once is one change, not four.
+  const shapes = SHAPED.reduce((n, name) => n + CORNER_PROPS.reduce((m, prop) => {
+    const set = CORNERS.map(corner => draft[shapeDraft(name, corner, prop)])
+    const given = set.filter(value => value !== undefined)
+    return m + (given.length === 4 && given.every(value => value === given[0]) ? 1 : given.length)
+  }, 0), 0)
+  return TOKENS.filter(t => tokenValue(themeId, t, draft).changed).length + overlay + buttons + surfaces + shapes
 }
 
 /** The theme's file with its draft written in, as JSON text: what the Copy
@@ -732,6 +818,10 @@ export function exportThemeFile(themeId: string): string {
     for (const key of BUTTON_KEYS) {
       if (button.changed[key]) out.buttons = { ...out.buttons, [kind]: { ...out.buttons?.[kind], [key]: button[key] } }
     }
+  }
+  for (const name of SHAPED) {
+    const shape = cornersValue(themeId, name, draft)
+    if (shape.changed) out.shapes = { ...out.shapes, [name]: shapeValueOf(shape.corners) }
   }
   return JSON.stringify(out, null, 2) + '\n'
 }

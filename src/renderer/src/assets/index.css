@@ -139,6 +139,17 @@
   }
 }
 
+/* The shape of a button's corners, from the theme (its `shapes.button`,
+   src/shared/themeShapes.ts): how large each corner is and what kind it is
+   (round, squircle, bevel, scoop, notch). The four corners can differ.
+   In the components layer, so a radius class on one button still wins. */
+@layer components {
+  .btn-shape {
+    border-radius: var(--shape-button-radius-tl) var(--shape-button-radius-tr) var(--shape-button-radius-br) var(--shape-button-radius-bl);
+    corner-shape: var(--shape-button-corner-tl) var(--shape-button-corner-tr) var(--shape-button-corner-br) var(--shape-button-corner-bl);
+  }
+}
+
 @layer components {
   .select-themed {
     appearance: none;

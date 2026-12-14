@@ -59,8 +59,9 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   // `hover-layer` (index.css): under the pointer every variant gets a tint
-  // on top of its own color, at the theme's hover strength.
-  const baseClasses = 'inline-flex items-center gap-2 font-medium rounded-lg transition-all duration-200 hover-layer focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-surface-800 disabled:opacity-50 disabled:cursor-not-allowed'
+  // on top of its own color, at the theme's hover strength. `btn-shape`
+  // gives every variant the corners the theme sets for buttons.
+  const baseClasses = 'inline-flex items-center gap-2 font-medium btn-shape transition-all duration-200 hover-layer focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-surface-800 disabled:opacity-50 disabled:cursor-not-allowed'
 
   // The four kinds a theme styles take their colors from it: `btn-look`
   // draws the button (Solid or Glass, index.css) from the variables that
