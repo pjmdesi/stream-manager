@@ -22,7 +22,10 @@ import {
 // is wider than its face.
 //
 // A tipped view shows the same three planes at an angle: scrolling the
-// depth then visibly moves the facing plane through the cube.
+// depth then visibly moves the facing plane through the cube, and a drag
+// with the middle button turns the view toward another plane. A frame
+// marks the plane the picker works on, or the one such a drag would
+// bring to the front.
 //
 // Drawn on a 2D canvas: without perspective a turned plane is its picture
 // under an affine transform. The planes cut through each other, so each is
@@ -98,9 +101,25 @@ export function drawTurn(ctx: CanvasRenderingContext2D, scene: CubeScene, view: 
   drawScene(ctx, scene, turnMatrix(view, turn, (Math.PI / 2) * t, TILT * Math.sin(Math.PI * t)), dpr)
 }
 
-/** The view tipped by a yaw and a pitch (see tipMatrix). */
-export function drawTipped(ctx: CanvasRenderingContext2D, scene: CubeScene, view: CubeView, yaw: number, pitch: number, dpr: number): void {
-  drawScene(ctx, scene, tipMatrix(view, yaw, pitch), dpr)
+/**
+ * The view tipped by a yaw and a pitch (see tipMatrix). A view turned
+ * around one axis alone looks flat without perspective, so each angle
+ * lifts the other a little, the way a turn tips: most at half of a quarter
+ * turn, not at all when flat or at a full quarter, so a view that ends on a
+ * plane ends square on it.
+ */
+export function drawTipped(ctx: CanvasRenderingContext2D, scene: CubeScene, view: CubeView, yaw: number, pitch: number, dpr: number, frame?: PlaneFrame): void {
+  const lift = (angle: number): number => TILT * Math.sin(2 * Math.min(Math.PI / 2, Math.abs(angle)))
+  drawScene(ctx, scene, tipMatrix(view, yaw + lift(pitch), pitch + lift(yaw)), dpr, frame)
+}
+
+/** A frame drawn around one plane, to say which one the picker works on. */
+export interface PlaneFrame {
+  /** The dimension the plane lies across. */
+  plane: 0 | 1 | 2
+  color: string
+  /** 0 to 1. */
+  strength: number
 }
 
 /**
@@ -108,7 +127,7 @@ export function drawTipped(ctx: CanvasRenderingContext2D, scene: CubeScene, view
  * (see viewMatrix). The canvas is the face plus TURN_MARGIN on every side,
  * in CSS pixels; `dpr` is how many canvas pixels one of those has.
  */
-function drawScene(ctx: CanvasRenderingContext2D, scene: CubeScene, m: Mat3, dpr: number): void {
+function drawScene(ctx: CanvasRenderingContext2D, scene: CubeScene, m: Mat3, dpr: number, frame?: PlaneFrame): void {
   const full = CUBE_SIZE + 2 * TURN_MARGIN
   const reach = Math.max(Math.abs(m[0]) + Math.abs(m[1]) + Math.abs(m[2]), Math.abs(m[3]) + Math.abs(m[4]) + Math.abs(m[5]))
   const scale = Math.pow(1 / Math.max(1, reach), SHRINK)
@@ -182,6 +201,27 @@ function drawScene(ctx: CanvasRenderingContext2D, scene: CubeScene, m: Mat3, dpr
     }
   }
   ctx.stroke()
+
+  if (frame && frame.strength > 0) {
+    const [i, j] = IN_PLANE[frame.plane]
+    const corner = (a: number, b: number): [number, number] => {
+      const q = [0, 0, 0]
+      q[i] = a; q[j] = b; q[frame.plane] = p[frame.plane]
+      return [sx(q), sy(q)]
+    }
+    ctx.globalAlpha = Math.min(1, frame.strength)
+    ctx.strokeStyle = frame.color
+    ctx.lineWidth = 2
+    ctx.lineJoin = 'round'
+    ctx.beginPath()
+    ctx.moveTo(...corner(-r, -r))
+    ctx.lineTo(...corner(r, -r))
+    ctx.lineTo(...corner(r, r))
+    ctx.lineTo(...corner(-r, r))
+    ctx.closePath()
+    ctx.stroke()
+    ctx.globalAlpha = 1
+  }
 
   // The marker, on the picked color, facing the viewer.
   const mx = sx(p), my = sy(p)
