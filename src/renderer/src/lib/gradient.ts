@@ -7,8 +7,11 @@
  * through OKLab/OKLCh math into a piecewise multi-stop gradient that any
  * canvas renders natively. sRGB mode passes the stops straight through.
  *
- * Conversions use Björn Ottosson's published OKLab reference constants.
+ * Conversions use Björn Ottosson's published OKLab reference constants,
+ * from src/shared/oklab.ts, which the theme ramps and the color picker use
+ * too.
  */
+import { srgbToLinear, linearToSrgb, linearToOklab, oklabToLinear } from '../../../shared/oklab'
 
 export interface GradientStop {
   /** #rrggbb or #rrggbbaa */
@@ -53,37 +56,20 @@ function parseHex(hex: string): Rgba {
   }
 }
 
-const srgbToLinear = (c: number): number => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4))
-const linearToSrgb = (c: number): number => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055)
 const clamp01 = (c: number): number => Math.min(1, Math.max(0, c))
 
 function rgbaToOklab({ r, g, b, a }: Rgba): Oklab {
-  const lr = srgbToLinear(r)
-  const lg = srgbToLinear(g)
-  const lb = srgbToLinear(b)
-  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb)
-  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb)
-  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb)
-  return {
-    L: 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
-    A: 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
-    B: 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
-    a,
-  }
+  const lab = [0, 0, 0]
+  linearToOklab(srgbToLinear(r), srgbToLinear(g), srgbToLinear(b), lab)
+  return { L: lab[0], A: lab[1], B: lab[2], a }
 }
 
 function oklabToRgba({ L, A, B, a }: Oklab): Rgba {
-  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3
-  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3
-  const s = (L - 0.0894841775 * A - 1.2914855480 * B) ** 3
+  const lin = [0, 0, 0]
+  oklabToLinear(L, A, B, lin)
   // Naive per-channel clamp for out-of-gamut results — at the sample
   // densities used here the error is visually negligible.
-  return {
-    r: clamp01(linearToSrgb(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s)),
-    g: clamp01(linearToSrgb(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s)),
-    b: clamp01(linearToSrgb(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)),
-    a,
-  }
+  return { r: clamp01(linearToSrgb(lin[0])), g: clamp01(linearToSrgb(lin[1])), b: clamp01(linearToSrgb(lin[2])), a }
 }
 
 function cssRgba({ r, g, b, a }: Rgba): string {

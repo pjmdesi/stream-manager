@@ -18,6 +18,8 @@
 // Pure TypeScript, no DOM: the picker component draws with it and `npm test`
 // pins its answers.
 
+import { srgbToLinear, linearToSrgb, linearToOklab, oklabToLinear } from './oklab'
+
 export type CubeSpaceId = 'hsl' | 'hsv' | 'rgb' | 'lab' | 'oklch'
 export type Vec3 = [number, number, number]
 
@@ -88,8 +90,10 @@ export const CUBE_SPACE_IDS: CubeSpaceId[] = ['hsl', 'hsv', 'rgb', 'lab', 'oklch
 
 // --- sRGB and its linear light ---------------------------------------------
 
-const decode = (c: number): number => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
-const encode = (v: number): number => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)
+// The curve itself and the OKLab math are in oklab.ts, shared with the
+// theme ramps and the thumbnail editor's gradients.
+const decode = srgbToLinear
+const encode = linearToSrgb
 
 // A color can be shown when each channel rounds to one of the 256 values
 // without being cut off: half a value of room at each end.
@@ -147,6 +151,7 @@ const labFInv = (f: number): number => (f ** 3 > LAB_E ? f ** 3 : (116 * f - 16)
 
 // Scratch for the per-pixel loops, so drawing a face allocates nothing.
 const lin: Vec3 = [0, 0, 0]
+const lab: Vec3 = [0, 0, 0]
 
 function labToLinear(L: number, a: number, b: number): void {
   const fy = (L + 16) / 116
@@ -156,16 +161,10 @@ function labToLinear(L: number, a: number, b: number): void {
   lin[2] = XYZ_TO_RGB[6] * x + XYZ_TO_RGB[7] * y + XYZ_TO_RGB[8] * z
 }
 
-// OKLab, with the numbers src/shared/themeRamp.ts uses for the theme ramps.
+// OKLCH is OKLab with its a and b written as a chroma and a hue.
 function oklchToLinear(L: number, C: number, hueDeg: number): void {
   const h = (hueDeg * Math.PI) / 180
-  const A = C * Math.cos(h), B = C * Math.sin(h)
-  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3
-  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3
-  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3
-  lin[0] = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s
-  lin[1] = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s
-  lin[2] = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
+  oklabToLinear(L, C * Math.cos(h), C * Math.sin(h), lin)
 }
 
 function hueToRgb(h: number, out: number[]): void {
@@ -249,12 +248,8 @@ export function cubeFromSrgb(space: CubeSpaceId, r: number, g: number, b: number
     const fz = labF((RGB_TO_XYZ[6] * lr + RGB_TO_XYZ[7] * lg + RGB_TO_XYZ[8] * lb) / WHITE[2])
     return fit([116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)])
   }
-  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb)
-  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb)
-  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb)
-  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s
-  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s
-  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+  linearToOklab(lr, lg, lb, lab)
+  const L = lab[0], A = lab[1], B = lab[2]
   const C = Math.hypot(A, B)
   const hue = C < 1e-4 ? (keep ? keep[2] : 0) : ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360
   return fit([L, C < 1e-4 ? 0 : C, hue])

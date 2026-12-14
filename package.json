@@ -11,7 +11,7 @@
         "preview": "electron-vite preview",
         "start": "electron .",
         "typecheck": "tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p tsconfig.node.json",
-        "test": "node --test \"src/shared/**/*.test.ts\"",
+        "test": "node --import ./src/shared/test-resolve.mjs --test \"src/shared/**/*.test.ts\"",
         "lint": "eslint .",
         "dist": "tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p tsconfig.node.json && electron-vite build && node scripts/dist.cjs",
         "launch:dist": "node scripts/launch-dist.cjs",

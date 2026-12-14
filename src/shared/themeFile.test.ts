@@ -1,23 +1,13 @@
 // A theme of the user's own: the check its file goes through and the rule it
-// becomes (APP-14). Run with `npm test` (Node's own runner). Excluded from the
-// tsconfigs, which is why the imports carry their extension for Node.
+// becomes (APP-14). Run with `npm test` (Node's own runner), which loads
+// test-resolve.mjs first: the modules under test import their neighbors
+// without an extension. Excluded from the tsconfigs, which is why the
+// imports here carry their extension for Node.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { registerHooks } from 'node:module'
-
-// The modules under test import their neighbors without an extension, as
-// the app's bundler wants it. Node needs one, so it is added here.
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    try { return nextResolve(specifier, context) } catch (err) {
-      if (specifier.startsWith('.') && !/\.[a-z]+$/.test(specifier)) return nextResolve(`${specifier}.ts`, context)
-      throw err
-    }
-  },
-})
-const { completeThemeFile, THEME_FILE_FORMAT } = await import('./themeFile.ts')
-const { themeVariables, themeRule } = await import('./themeVariables.ts')
+import { completeThemeFile, THEME_FILE_FORMAT } from './themeFile.ts'
+import { themeVariables, themeRule } from './themeVariables.ts'
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../renderer/src/themes/${name}.json`, import.meta.url), 'utf8'))
 const slate = read('slate')

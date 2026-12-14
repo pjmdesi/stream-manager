@@ -68,6 +68,7 @@ import { streamMetaKey } from '../../lib/videoMapKey'
 import { Modal } from '../ui/Modal'
 import type { ThumbnailLayer, ThumbnailShadow, ThumbnailTemplate, ThumbnailCanvasFile, ThumbnailRecentEntry, StreamMeta, StreamFolder, PaletteSwatch, GradientSwatchData } from '../../types'
 import { GradientSpine } from '../ui/GradientSpine'
+import { SegmentedRadio } from '../ui/SegmentedRadio'
 import { swatchGeometry, splitColorAlpha, joinColorAlpha, PaletteContext, COLOR_DRAG_MIME, type SwatchValue, swatchKey, swatchTileStyle, swatchDescription, paletteSwatchValue, CHECKER_IMAGE, RECENT_TILE_CLS, RECENT_FILL_CLS, SwatchPopoverBody, ColorAlphaField } from '../ui/ColorField'
 
 // ── Canvas dimensions ─────────────────────────────────────────────────────────
@@ -2734,43 +2735,33 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
               card's width at 10 px (Linear and Radial truncated with the
               swatch button at 24 px bordered and a 6 px gap, 2026-09-29). */}
           <div className="flex items-center gap-1 my-1">
-          <div className="flex-1 min-w-0 flex bg-field border border-line rounded-md overflow-hidden" role="radiogroup" aria-label={`${F.label} gradient kind`}>
-            {([
+          <SegmentedRadio
+            aria-label={`${F.label} gradient kind`}
+            size="compact"
+            className="flex-1 min-w-0"
+            value={geom.kind}
+            onChange={kind => { update(paintPatch({ kind })); recordGradient({ kind }) }}
+            options={([
               ['linear', 'Linear', 'Runs along a line at the angle below'],
               ['radial', 'Radial', 'Spreads from the center out to the radius'],
               ['conic', 'Conic', 'Sweeps around the center from the start angle'],
-            ] as const).map(([kind, label, tip]) => {
-              const on = geom.kind === kind
-              return (
-                <Tooltip key={kind} content={`${label}: ${tip.toLowerCase()}`} triggerClassName="flex-1 min-w-0 flex">
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    onClick={() => { if (on) return; update(paintPatch({ kind })); recordGradient({ kind }) }}
-                    // The swatch fills the segment's left side edge to edge
-                    // as a square (24 px, the color field's height, no
-                    // padding); the group's rounded corners clip the outer
-                    // ones. The label centers in the rest.
-                    className={`relative flex-1 min-w-0 h-6 pl-6 flex items-center justify-center text-[10px] transition-colors ${
-                      on ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'
-                    }`}
-                  >
-                    <span
-                      className="absolute inset-y-0 left-0 w-6"
-                      style={{
-                        backgroundImage: `${cssGradientOfKind(stops, space, gStyle, { ...geom, kind })}, ${CHECKER_IMAGE}`,
-                        backgroundSize: 'auto, 4px 4px',
-                        backgroundRepeat: 'no-repeat, repeat',
-                      }}
-                      aria-hidden
-                    />
-                    <span className="truncate px-0.5">{label}</span>
-                  </button>
-                </Tooltip>
-              )
-            })}
-          </div>
+            ] as const).map(([kind, label, tip]) => ({
+              value: kind,
+              label,
+              tooltip: `${label}: ${tip.toLowerCase()}`,
+              // The current stops drawn as this kind, over the checker.
+              lead: (
+                <span
+                  className="block w-full h-full"
+                  style={{
+                    backgroundImage: `${cssGradientOfKind(stops, space, gStyle, { ...geom, kind })}, ${CHECKER_IMAGE}`,
+                    backgroundSize: 'auto, 4px 4px',
+                    backgroundRepeat: 'no-repeat, repeat',
+                  }}
+                />
+              ),
+            }))}
+          />
           {headerless && (
             <Tooltip content="Apply a gradient swatch">
               {/* Same chrome as the stop rows' palette buttons: no border,
@@ -3009,18 +3000,18 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
               {/* div, not label — a label would forward caption clicks to
                   the first button. */}
               <span className="text-[10px] text-secondary">Blend</span>
-              <div className={`flex bg-field border border-line rounded-lg overflow-hidden ${gStyle === 'hard' ? 'opacity-40' : ''}`}>
-                {/* triggerClassName carries flex-1: the Tooltip wrapper is
-                    the actual flex item, so flex-1 on the buttons alone
-                    left the pair unevenly sized. Hard style disables the
-                    pair — bands don't blend, so the space does nothing. */}
-                <Tooltip content={gStyle === 'hard' ? 'No blending happens between hard bands' : 'oklch — keeps saturated blends vivid (recommended)'} triggerClassName="flex-1 min-w-0 flex">
-                  <button type="button" disabled={gStyle === 'hard'} onClick={() => { update(paintPatch({ space: 'oklch' })); recordGradient({ colorSpace: 'oklch' }) }} className={`flex-1 py-1 text-xs transition-colors disabled:cursor-not-allowed ${space === 'oklch' ? 'bg-accent-600/25 text-accent-200' : 'text-secondary enabled:hover:text-primary enabled:hover:bg-hover'}`}>oklch</button>
-                </Tooltip>
-                <Tooltip content={gStyle === 'hard' ? 'No blending happens between hard bands' : 'sRGB — classic CSS blending; use when brand colors expect it'} triggerClassName="flex-1 min-w-0 flex">
-                  <button type="button" disabled={gStyle === 'hard'} onClick={() => { update(paintPatch({ space: 'srgb' })); recordGradient({ colorSpace: 'srgb' }) }} className={`flex-1 py-1 text-xs transition-colors disabled:cursor-not-allowed ${space === 'srgb' ? 'bg-accent-600/25 text-accent-200' : 'text-secondary enabled:hover:text-primary enabled:hover:bg-hover'}`}>sRGB</button>
-                </Tooltip>
-              </div>
+              {/* Hard style switches the pair off: bands don't blend, so
+                  the space does nothing. */}
+              <SegmentedRadio
+                aria-label="Blend"
+                disabled={gStyle === 'hard'}
+                value={space}
+                onChange={next => { update(paintPatch({ space: next })); recordGradient({ colorSpace: next }) }}
+                options={[
+                  { value: 'oklch', label: 'oklch', tooltip: gStyle === 'hard' ? 'No blending happens between hard bands' : 'oklch — keeps saturated blends vivid (recommended)' },
+                  { value: 'srgb', label: 'sRGB', tooltip: gStyle === 'hard' ? 'No blending happens between hard bands' : 'sRGB — classic CSS blending; use when brand colors expect it' },
+                ]}
+              />
             </div>
           </div>
         </div>
@@ -4112,24 +4103,12 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
               clicks on the caption to the first button. */}
           <div className="flex flex-col gap-0.5">
             <span className={labelCls}>Case</span>
-            <div className="flex bg-field border border-line rounded-lg overflow-hidden">
-              {TEXT_TRANSFORM_OPTIONS.map(opt => {
-                const selected = (layer.textTransform ?? 'none') === opt.value
-                return (
-                  <Tooltip key={opt.value} content={opt.tip} triggerClassName="flex-1 flex min-w-0">
-                    <button
-                      type="button"
-                      onClick={() => update({ textTransform: opt.value })}
-                      className={`flex-1 py-1 text-xs transition-colors ${
-                        selected ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  </Tooltip>
-                )
-              })}
-            </div>
+            <SegmentedRadio
+              aria-label="Case"
+              value={layer.textTransform ?? 'none'}
+              onChange={textTransform => update({ textTransform })}
+              options={TEXT_TRANSFORM_OPTIONS.map(opt => ({ value: opt.value, label: opt.label, tooltip: opt.tip }))}
+            />
           </div>
         </PanelCard>
       )}
