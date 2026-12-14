@@ -256,9 +256,14 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
     // The first frame is drawn before the browser paints, so the turn
     // takes over from the face without a gap.
     frame(0)
+    // Time is read from performance.now() throughout, never from the time
+    // a frame callback is handed: in the portable build the two clocks are
+    // seconds apart (measured 2026-12-14: 4.3 s, constant), and a start
+    // taken from one with progress taken from the other ended every turn
+    // on its first frame.
     const started = performance.now()
-    let raf = requestAnimationFrame(function step(now) {
-      const t = Math.min(1, (now - started) / Math.max(1, turnMs))
+    let raf = requestAnimationFrame(function step() {
+      const t = Math.min(1, (performance.now() - started) / Math.max(1, turnMs))
       if (t >= 1) { setTurn(at => (at && at.id === turn.id ? null : at)); return }
       frame(t)
       raf = requestAnimationFrame(step)
@@ -337,7 +342,9 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
   const runTip = (): void => {
     if (tipRaf.current) return
     let last = performance.now()
-    const step = (now: number): void => {
+    // One clock only, as in the turn above.
+    const step = (): void => {
+      const now = performance.now()
       const reach = tipSpeed * Math.max(0, now - last)
       last = now
       const at = tip.current, goal = tipGoal.current
