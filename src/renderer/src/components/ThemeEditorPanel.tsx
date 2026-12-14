@@ -770,64 +770,71 @@ export function ThemeEditorPanel({ onOpenElements }: {
         onPointerDown={onHeaderDown}
         onPointerMove={onHeaderMove}
         onPointerUp={onHeaderUp}
-        className="flex items-center gap-2 pl-3 pr-1.5 py-1.5 border-b border-line cursor-move select-none"
+        className="flex flex-col gap-1.5 pl-3 pr-1.5 pt-1.5 pb-2.5 border-b border-line cursor-move select-none"
       >
-        <Palette size={14} className="text-strong shrink-0" />
-        {closeAsk ? (
-          <>
-            {/* Closing with unsaved changes: the row asks, with the answer
-                that closes where the close button was. */}
-            <TruncatedText text={closeQuestion} side="bottom" className="truncate text-sm font-semibold" triggerClassName="flex-1 min-w-0" />
-            <Tooltip content="Never mind, don't close" side="bottom">
-              <button
-                type="button"
-                onClick={() => setCloseAsk(null)}
-                aria-label="Never mind, don't close"
-                className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
-              >
-                <Undo2 size={14} />
-              </button>
-            </Tooltip>
-            <Tooltip content="Yes, close and clear the changes" side="bottom">
-              <button
-                type="button"
-                onClick={closeAndClear}
-                aria-label="Yes, close and clear the changes"
-                className="p-1.5 rounded text-danger-400 hover:text-danger-300 hover:bg-hover transition-colors"
-              >
-                <X size={14} />
-              </button>
-            </Tooltip>
-          </>
-        ) : (
-          <>
-            <span className="text-sm font-semibold">Theme editor</span>
-            <PanelSelect value={themeId} onChange={id => { void updateConfig({ theme: id }) }} options={[...THEMES, ...customThemes].map(th => ({ value: th.id, label: th.name }))} label="Theme to edit" className="ml-auto min-w-0" />
-            {/* The Elements page shows every piece of the UI at once, which is
-                where a theme is best judged. Until the button has been used once
-                it pulses three times each time the editor opens (index.css). */}
-            <Tooltip content="Go to the Elements page" side="bottom">
-              <button
-                type="button"
-                onClick={openElements}
-                aria-label="Go to the Elements page"
-                className={`p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors ${elementsSeen ? '' : 'elements-attention'}`}
-              >
-                <LayoutGrid size={14} />
-              </button>
-            </Tooltip>
-            <Tooltip content="Close" side="bottom">
-              <button
-                type="button"
-                onClick={requestClose}
-                aria-label="Close the theme editor"
-                className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
-              >
-                <X size={14} />
-              </button>
-            </Tooltip>
-          </>
-        )}
+        <div className="flex items-center gap-2">
+          <Palette size={14} className="text-strong shrink-0" />
+          {closeAsk ? (
+            <>
+              {/* Closing with unsaved changes: the row asks, with the answer
+                  that closes where the close button was. */}
+              <TruncatedText text={closeQuestion} side="bottom" className="truncate text-sm font-semibold" triggerClassName="flex-1 min-w-0" />
+              <Tooltip content="Never mind, don't close" side="bottom">
+                <button
+                  type="button"
+                  onClick={() => setCloseAsk(null)}
+                  aria-label="Never mind, don't close"
+                  className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+                >
+                  <Undo2 size={14} />
+                </button>
+              </Tooltip>
+              <Tooltip content="Yes, close and clear the changes" side="bottom">
+                <button
+                  type="button"
+                  onClick={closeAndClear}
+                  aria-label="Yes, close and clear the changes"
+                  className="p-1.5 rounded text-danger-400 hover:text-danger-300 hover:bg-hover transition-colors"
+                >
+                  <X size={14} />
+                </button>
+              </Tooltip>
+            </>
+          ) : (
+            <>
+              <span className="text-sm font-semibold mr-auto">Theme editor</span>
+              {/* The Elements page shows every piece of the UI at once, which is
+                  where a theme is best judged. Until the button has been used once
+                  it pulses three times each time the editor opens (index.css). */}
+              <Tooltip content="Go to the Elements page" side="bottom">
+                <button
+                  type="button"
+                  onClick={openElements}
+                  aria-label="Go to the Elements page"
+                  className={`p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors ${elementsSeen ? '' : 'elements-attention'}`}
+                >
+                  <LayoutGrid size={14} />
+                </button>
+              </Tooltip>
+              <Tooltip content="Close" side="bottom">
+                <button
+                  type="button"
+                  onClick={requestClose}
+                  aria-label="Close the theme editor"
+                  className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+                >
+                  <X size={14} />
+                </button>
+              </Tooltip>
+            </>
+          )}
+        </div>
+        {/* The theme the editor works on, in a row of its own: a theme of
+            the user's own can have a name as long as the panel is wide. The
+            row stays while the row above asks its question. Its right edge
+            lines up with the rows below (the header's own right padding is
+            the smaller one its icon buttons need). */}
+        <PanelSelect value={themeId} onChange={id => { void updateConfig({ theme: id }) }} options={[...THEMES, ...customThemes].map(th => ({ value: th.id, label: th.name }))} label="Theme to edit" className="mr-1.5 min-w-0 text-ellipsis" />
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2 flex flex-col gap-3">
