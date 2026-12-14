@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   CUBE_SPACES, CUBE_SPACE_IDS, CUBE_SIZE, cubeToSrgb, cubeFromSrgb, hexToSrgb, srgbToHex, turnView, viewKey,
-  sliceValues, slicePosition, renderSlice, nearestShown, resolvePick, viewMatrix, turnMatrix, dimPixel,
+  sliceValues, slicePosition, renderSlice, nearestShown, resolvePick, viewMatrix, turnMatrix, tipMatrix, dimPixel,
   type CubeSpaceId, type CubeView, type Vec3,
 } from './colorCube.ts'
 
@@ -173,6 +173,18 @@ test('a turn to the left moves the face to the left, and a tilt shows the top', 
   const tipped = turnMatrix(v, 'left', 0, 0.3)
   const y = (p: number[]): number => tipped[3] * p[0] + tipped[4] * p[1] + tipped[5] * p[2]
   assert.ok(y([0, 0, 1]) > y([0, 0, -1]))
+})
+
+test('a tipped view shows what lies deeper to the right and higher', () => {
+  const v = CUBE_SPACES.rgb.view // red across, green up, blue into the screen
+  tipMatrix(v, 0, 0).forEach((n, i) => near(n, viewMatrix(v)[i], 1e-12, `flat [${i}]`))
+  const m = tipMatrix(v, 0.2, 0.3)
+  const deep = [0, 0, 1]
+  const x = m[0] * deep[0] + m[1] * deep[1] + m[2] * deep[2], y = m[3] * deep[0] + m[4] * deep[1] + m[5] * deep[2]
+  assert.ok(x > 0, 'deeper is to the right')
+  assert.ok(y > 0, 'deeper is higher')
+  const other = tipMatrix(v, -0.2, -0.3)
+  assert.ok(other[2] < 0 && other[5] < 0, 'and the other way with negative angles')
 })
 
 test('a value sits on the pixel its face draws it at', () => {

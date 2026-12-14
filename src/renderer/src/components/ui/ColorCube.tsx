@@ -7,7 +7,10 @@ import {
   turnView, viewKey,
   type CubePick, type CubeSlice, type CubeSpaceId, type CubeTurn, type CubeView, type Vec3,
 } from '../../../../shared/colorCube'
-import { TURN_MARGIN, buildTurnScene, drawTurn, paintSlice, turnBacking, type TurnScene } from './colorCubeTurn'
+import {
+  TURN_MARGIN, buildScene, drawTipped, drawTurn, newPlaneSet, paintSlice, tippedBacking, turnBacking,
+  type CubeScene, type PlaneSet,
+} from './colorCubeTurn'
 import { useAnimationConfig } from '../../hooks/useAnimationConfig'
 import { SegmentedRadio } from './SegmentedRadio'
 import { ValueBar } from './ValueBar'
@@ -27,6 +30,11 @@ import { Tooltip } from './Tooltip'
  * dimension mirrored. The turn itself shows the three cuts through the
  * picked color turning as three crossing planes (colorCubeTurn.ts).
  *
+ * The same three planes show whenever the view is tipped out of the flat:
+ * while the depth is scrolled, so the cut is seen moving through the cube,
+ * and during a drag with the middle button, which tips the view a little
+ * the way the drag goes and lets it fall back on release.
+ *
  * In Lab and OKLCH the face is the outline of the colors a screen can show
  * at that depth. A position outside it gives the nearest color on it; the
  * position asked for is remembered while the view stays, so moving the
@@ -44,6 +52,17 @@ import { Tooltip } from './Tooltip'
 /** How much of the mouse's movement the marker follows during a drag. */
 const DRAG_SPEED = 0.75
 const TURN_MS = 420
+const DEG = Math.PI / 180
+/** While the depth is scrolled the view is tipped this far, both to the
+ *  side and from above, and stays so this long after the last notch. */
+const SCROLL_TIP = 11 * DEG
+const SCROLL_HOLD_MS = 700
+/** A drag with the middle button tips the view by this much per pixel, up
+ *  to this far either way. */
+const PEEK_PER_PX = 0.2 * DEG
+const PEEK_MAX = 20 * DEG
+/** How fast the view tips and falls back, per millisecond. */
+const TIP_SPEED = (15 * DEG) / 150
 
 // An arrow says where the viewer goes; the cube turns the other way.
 const ARROW_TURN: Record<CubeTurn, CubeTurn> = { left: 'right', right: 'left', up: 'down', down: 'up' }
@@ -172,7 +191,7 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
 
   // --- Turning ---------------------------------------------------------------
 
-  const [turn, setTurn] = useState<{ id: number; scene: TurnScene } | null>(null)
+  const [turn, setTurn] = useState<{ id: number; scene: CubeScene; view: CubeView; dir: CubeTurn } | null>(null)
   const turnSeq = useRef(0)
   const turnCanvasRef = useRef<HTMLCanvasElement>(null)
   const backingRef = useRef<HTMLDivElement>(null)
@@ -182,11 +201,12 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
     // The turn starts from the color that shows, so the new face always
     // holds it.
     if (!commit(space, { ...views, [space]: turnView(view, dir) }, pick.values)) return
+    stopTip()
     turnSeq.current += 1
     if (anim.noAnimation || !faceRef.current) { setTurn(null); return }
     // The cube's outline takes the color of the face's border.
     const line = getComputedStyle(faceRef.current).borderTopColor
-    setTurn({ id: turnSeq.current, scene: buildTurnScene(space, view, dir, pick.values, line) })
+    setTurn({ id: turnSeq.current, scene: buildScene(space, pick.values, line), view, dir })
   }
 
   useLayoutEffect(() => { paintSlice(canvasRef.current, slice) }, [slice])
@@ -202,7 +222,7 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
     canvas.width = Math.round(full * dpr)
     canvas.height = Math.round(full * dpr)
     const frame = (t: number): void => {
-      drawTurn(ctx, turn.scene, t, canvas.width / full)
+      drawTurn(ctx, turn.scene, turn.view, turn.dir, t, canvas.width / full)
       if (backing) backing.style.opacity = String(turnBacking(t))
     }
     // The first frame is drawn before the browser paints, so the turn
@@ -223,6 +243,89 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turnId])
 
+  // --- Tipping the view ------------------------------------------------------
+
+  const [tipped, setTipped] = useState(false)
+  const [peeking, setPeeking] = useState(false)
+  const tip = useRef({ yaw: 0, pitch: 0 })
+  const tipGoal = useRef({ yaw: 0, pitch: 0 })
+  const tipRaf = useRef(0)
+  const tipTimer = useRef(0)
+  const tipPlanes = useRef<PlaneSet | null>(null)
+  const tipLine = useRef('')
+  const peek = useRef<{ clientX: number; clientY: number; yaw: number; pitch: number } | null>(null)
+
+  const drawTip = (): void => {
+    const canvas = turnCanvasRef.current
+    const ctx = canvas?.getContext('2d')
+    if (!canvas || !ctx || turn) return
+    const full = CUBE_SIZE + 2 * TURN_MARGIN
+    const width = Math.round(full * (window.devicePixelRatio || 1))
+    if (canvas.width !== width) { canvas.width = width; canvas.height = width }
+    tipPlanes.current ??= newPlaneSet()
+    const scene = buildScene(space, pick.values, tipLine.current, tipPlanes.current)
+    drawTipped(ctx, scene, view, tip.current.yaw, tip.current.pitch, canvas.width / full)
+    if (backingRef.current) backingRef.current.style.opacity = String(tippedBacking(tip.current.yaw, tip.current.pitch))
+  }
+  // The loop below outlives the render it was started in, so it draws
+  // through this, which always holds the newest color and view. A tipped
+  // view is also drawn again after every render: that is how a scrolled
+  // depth shows.
+  const drawTipRef = useRef(drawTip)
+  useLayoutEffect(() => {
+    drawTipRef.current = drawTip
+    if (turn) return
+    if (tipped) drawTip()
+    else if (backingRef.current) backingRef.current.style.opacity = ''
+  })
+
+  /** Back to the flat face at once. */
+  const stopTip = (): void => {
+    cancelAnimationFrame(tipRaf.current)
+    tipRaf.current = 0
+    window.clearTimeout(tipTimer.current)
+    tip.current = { yaw: 0, pitch: 0 }
+    tipGoal.current = { yaw: 0, pitch: 0 }
+    setTipped(false)
+  }
+  const tipSpeed = TIP_SPEED / anim.animMult
+  const runTip = (): void => {
+    if (tipRaf.current) return
+    let last = performance.now()
+    const step = (now: number): void => {
+      const reach = tipSpeed * Math.max(0, now - last)
+      last = now
+      const at = tip.current, goal = tipGoal.current
+      const toward = (from: number, to: number): number => (Math.abs(to - from) <= reach ? to : from + Math.sign(to - from) * reach)
+      at.yaw = toward(at.yaw, goal.yaw)
+      at.pitch = toward(at.pitch, goal.pitch)
+      const there = at.yaw === goal.yaw && at.pitch === goal.pitch
+      if (there && goal.yaw === 0 && goal.pitch === 0) { tipRaf.current = 0; setTipped(false); return }
+      drawTipRef.current()
+      tipRaf.current = there ? 0 : requestAnimationFrame(step)
+    }
+    tipRaf.current = requestAnimationFrame(step)
+  }
+  /** Tip the view (see tipMatrix); 0 and 0 is the flat face. `atOnce` skips
+   *  the way there, for a drag, which is its own motion. */
+  const tipTo = (yaw: number, pitch: number, atOnce = false): void => {
+    const flat = yaw === 0 && pitch === 0
+    if (flat && (atOnce || anim.noAnimation)) { stopTip(); return }
+    // The cube's outline takes the color of the face's border.
+    if (!tipLine.current || !tipped) tipLine.current = faceRef.current ? getComputedStyle(faceRef.current).borderTopColor : ''
+    tipGoal.current = { yaw, pitch }
+    setTipped(true)
+    if (atOnce || anim.noAnimation) {
+      cancelAnimationFrame(tipRaf.current)
+      tipRaf.current = 0
+      tip.current = { yaw, pitch }
+      drawTipRef.current()
+      return
+    }
+    runTip()
+  }
+  useEffect(() => () => { cancelAnimationFrame(tipRaf.current); window.clearTimeout(tipTimer.current) }, [])
+
   // --- Pointing at the face --------------------------------------------------
 
   const [dragging, setDragging] = useState(false)
@@ -233,7 +336,15 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
     const px = Math.min(CUBE_SIZE - 1, Math.max(0, Math.round(x))), py = Math.min(CUBE_SIZE - 1, Math.max(0, Math.round(y)))
     commit(space, views, sliceValues(space, view, px, py, want[depthDim]))
   }
-  const endDrag = (): void => { drag.current = null; setDragging(false) }
+  const endDrag = (): void => {
+    drag.current = null
+    setDragging(false)
+    if (peek.current) {
+      peek.current = null
+      setPeeking(false)
+      tipTo(0, 0)
+    }
+  }
 
   // The wheel moves the cut and must not scroll the page under the picker,
   // which takes a listener that is not passive (React's own are).
@@ -256,6 +367,12 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
     // Away from the hand is into the screen.
     const into = -notches * (view.depth.rising ? 1 : -1)
     setDepth(Number((want[depthDim] + into * d.step * (e.shiftKey ? 10 : 1)).toFixed(6)))
+    // Tipped while the wheel turns, so the cut is seen moving through the
+    // cube. A setting that turns animations off keeps the face flat.
+    if (anim.noAnimation || peek.current) return
+    tipTo(SCROLL_TIP, SCROLL_TIP)
+    window.clearTimeout(tipTimer.current)
+    tipTimer.current = window.setTimeout(() => tipTo(0, 0), SCROLL_HOLD_MS * anim.animMult)
   }
   const wheelRest = useRef(0)
   const onWheelRef = useRef(onWheel)
@@ -317,11 +434,12 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
         {arrow('down', <ChevronDown size={16} />, 'col-start-2 row-start-3')}
 
         {/* The view. At rest it is the flat face alone, so its pixels are
-            exact. During a turn the face is hidden and a canvas over it,
-            reaching out over the arrows, draws the planes turning. */}
+            exact. During a turn, and while the view is tipped, the face is
+            hidden and a canvas over it, reaching out over the arrows, draws
+            the three planes. */}
         <div className={`col-start-2 row-start-2 relative ${turn ? 'pointer-events-none' : ''}`}>
           <div ref={backingRef} className="absolute inset-0 bg-well" />
-          {turn && (
+          {(turn || tipped) && (
             <canvas
               ref={turnCanvasRef}
               className="absolute z-10 pointer-events-none"
@@ -331,9 +449,23 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
           <div>
             <div
               ref={faceRef}
-              className={`absolute inset-0 border-0 border-line ring-1 ring-line touch-none ${turn ? 'invisible' : ''} ${dragging ? 'cursor-none' : 'cursor-crosshair'}`}
+              // Hidden by its opacity while the canvas draws the view, so it
+              // still takes the wheel and the pointer.
+              className={`absolute inset-0 border-0 border-line ring-1 ring-line touch-none ${turn || tipped ? 'opacity-0' : ''} ${dragging ? 'cursor-none' : peeking ? 'cursor-grabbing' : 'cursor-crosshair'}`}
+              // The middle button would start the browser's own scrolling.
+              onMouseDown={e => { if (e.button === 1) e.preventDefault() }}
               onPointerDown={e => {
-                if (e.button !== 0 || turn) return
+                if (turn) return
+                if (e.button === 1) {
+                  e.preventDefault()
+                  e.currentTarget.setPointerCapture(e.pointerId)
+                  window.clearTimeout(tipTimer.current)
+                  peek.current = { clientX: e.clientX, clientY: e.clientY, yaw: tip.current.yaw, pitch: tip.current.pitch }
+                  setPeeking(true)
+                  return
+                }
+                if (e.button !== 0) return
+                if (tipped) stopTip()
                 const r = e.currentTarget.getBoundingClientRect()
                 if (r.width <= 0) return
                 const scale = CUBE_SIZE / r.width
@@ -345,6 +477,14 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
                 pickAt(x, y)
               }}
               onPointerMove={e => {
+                const p = peek.current
+                if (p) {
+                  // As if the face were taken hold of: dragged to the right
+                  // it shows what is on its left, dragged down what is on top.
+                  const within = (a: number): number => Math.min(PEEK_MAX, Math.max(-PEEK_MAX, a))
+                  tipTo(within(p.yaw - (e.clientX - p.clientX) * PEEK_PER_PX), within(p.pitch + (e.clientY - p.clientY) * PEEK_PER_PX), true)
+                  return
+                }
                 const d = drag.current
                 if (!d) return
                 // Step by step and held at the edges, so the marker turns

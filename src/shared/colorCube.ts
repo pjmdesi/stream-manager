@@ -325,6 +325,17 @@ export function turnMatrix(v: CubeView, turn: CubeTurn, angle: number, tilt: num
   return mul(tip, mul(spin, viewMatrix(v)))
 }
 
+/**
+ * A view tipped out of the flat, as a matrix like viewMatrix's: by `yaw` as
+ * if seen from the right (what lies deeper moves to the right) and by
+ * `pitch` as if seen from above (what lies deeper moves up), in radians.
+ * Negative angles tip the other way.
+ */
+export function tipMatrix(v: CubeView, yaw: number, pitch: number): Mat3 {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch)
+  return mul([1, 0, 0, 0, cp, sp, 0, -sp, cp], mul([cy, 0, sy, 0, 1, 0, -sy, 0, cy], viewMatrix(v)))
+}
+
 export function viewKey(v: CubeView): string {
   const part = (a: CubeAxis): string => `${a.dim}${a.rising ? '+' : '-'}`
   return part(v.across) + part(v.up) + part(v.depth)

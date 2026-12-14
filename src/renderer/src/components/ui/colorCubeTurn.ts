@@ -1,9 +1,11 @@
 import {
-  CUBE_SIZE, dimPixel, renderSlice, turnMatrix,
-  type CubeSlice, type CubeSpaceId, type CubeTurn, type CubeView, type Vec3,
+  CUBE_SIZE, dimPixel, renderSlice, tipMatrix, turnMatrix,
+  type CubeSlice, type CubeSpaceId, type CubeTurn, type CubeView, type Mat3, type Vec3,
 } from '../../../../shared/colorCube'
 
-// How the cube color picker draws a turn (APP-70).
+// How the cube color picker draws itself out of the flat (APP-70): in a
+// turn, and when the view is tipped (while the depth is scrolled, or by a
+// drag with the middle button).
 //
 // The picker's face is a cut through the color space. There are three such
 // cuts through the picked color, one across each dimension, and they cross
@@ -19,6 +21,9 @@ import {
 // whole thing shrinks a little there, since a cube seen across its corner
 // is wider than its face.
 //
+// A tipped view shows the same three planes at an angle: scrolling the
+// depth then visibly moves the facing plane through the cube.
+//
 // Drawn on a 2D canvas: without perspective a turned plane is its picture
 // under an affine transform. The planes cut through each other, so each is
 // drawn in the pieces the others cut it into, from the back to the front.
@@ -32,15 +37,17 @@ const TILT = (15 * Math.PI) / 180
 const SHRINK = 0.55
 const HALF = CUBE_SIZE / 2
 
-export interface TurnScene {
-  /** The cut across each dimension, drawn with the other two rising to the
-   *  right and upward. */
-  planes: [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement]
+/** The cut across each dimension, drawn with the other two rising to the
+ *  right and upward, and what each canvas holds at the moment. */
+export interface PlaneSet {
+  canvases: [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement]
+  holds: [string, string, string]
+}
+
+export interface CubeScene {
+  planes: PlaneSet['canvases']
   /** The picked color along each dimension, in pixels of a face. */
   at: Vec3
-  /** The view the turn starts from. */
-  view: CubeView
-  turn: CubeTurn
   /** The color of the face's border, which the cube's outline takes. */
   line: string
 }
@@ -56,34 +63,53 @@ export function paintSlice(canvas: HTMLCanvasElement | null, slice: CubeSlice): 
 // The two dimensions that lie in the plane across dimension k.
 const IN_PLANE: [[1, 2], [0, 2], [0, 1]] = [[1, 2], [0, 2], [0, 1]]
 
-export function buildTurnScene(space: CubeSpaceId, view: CubeView, turn: CubeTurn, values: Vec3, line: string): TurnScene {
-  const plane = (k: 0 | 1 | 2): HTMLCanvasElement => {
+export function newPlaneSet(): PlaneSet {
+  const canvas = (): HTMLCanvasElement => {
+    const c = document.createElement('canvas')
+    c.width = CUBE_SIZE
+    c.height = CUBE_SIZE
+    return c
+  }
+  return { canvases: [canvas(), canvas(), canvas()], holds: ['', '', ''] }
+}
+
+/** The three planes through a position, ready to draw. A plane whose cut
+ *  has not moved since the set was last used is not painted again. */
+export function buildScene(space: CubeSpaceId, values: Vec3, line: string, set: PlaneSet = newPlaneSet()): CubeScene {
+  for (const k of [0, 1, 2] as const) {
+    const key = `${space}:${values[k]}`
+    if (set.holds[k] === key) continue
     const [i, j] = IN_PLANE[k]
-    const canvas = document.createElement('canvas')
-    canvas.width = CUBE_SIZE
-    canvas.height = CUBE_SIZE
-    paintSlice(canvas, renderSlice(space, {
+    paintSlice(set.canvases[k], renderSlice(space, {
       across: { dim: i, rising: true }, up: { dim: j, rising: true }, depth: { dim: k, rising: true },
     }, values[k]))
-    return canvas
+    set.holds[k] = key
   }
   return {
-    planes: [plane(0), plane(1), plane(2)],
+    planes: set.canvases,
     at: [dimPixel(space, 0, values[0]), dimPixel(space, 1, values[1]), dimPixel(space, 2, values[2])],
-    view,
-    turn,
     line,
   }
 }
 
+/** One frame of a turn, `t` from 0 (the view it starts from) to 1 (the
+ *  turned view). */
+export function drawTurn(ctx: CanvasRenderingContext2D, scene: CubeScene, view: CubeView, turn: CubeTurn, t: number, dpr: number): void {
+  drawScene(ctx, scene, turnMatrix(view, turn, (Math.PI / 2) * t, TILT * Math.sin(Math.PI * t)), dpr)
+}
+
+/** The view tipped by a yaw and a pitch (see tipMatrix). */
+export function drawTipped(ctx: CanvasRenderingContext2D, scene: CubeScene, view: CubeView, yaw: number, pitch: number, dpr: number): void {
+  drawScene(ctx, scene, tipMatrix(view, yaw, pitch), dpr)
+}
+
 /**
- * One frame of a turn, `t` from 0 (the view it starts from) to 1 (the
- * turned view). The canvas is the face plus TURN_MARGIN on every side, in
- * CSS pixels; `dpr` is how many canvas pixels one of those has.
+ * The three planes, the cube's outline and the marker under a view matrix
+ * (see viewMatrix). The canvas is the face plus TURN_MARGIN on every side,
+ * in CSS pixels; `dpr` is how many canvas pixels one of those has.
  */
-export function drawTurn(ctx: CanvasRenderingContext2D, scene: TurnScene, t: number, dpr: number): void {
+function drawScene(ctx: CanvasRenderingContext2D, scene: CubeScene, m: Mat3, dpr: number): void {
   const full = CUBE_SIZE + 2 * TURN_MARGIN
-  const m = turnMatrix(scene.view, scene.turn, (Math.PI / 2) * t, TILT * Math.sin(Math.PI * t))
   const reach = Math.max(Math.abs(m[0]) + Math.abs(m[1]) + Math.abs(m[2]), Math.abs(m[3]) + Math.abs(m[4]) + Math.abs(m[5]))
   const scale = Math.pow(1 / Math.max(1, reach), SHRINK)
   const center = full / 2
@@ -175,4 +201,9 @@ export function drawTurn(ctx: CanvasRenderingContext2D, scene: TurnScene, t: num
  *  turn begins and back in as it ends, so the planes turn in the open. */
 export function turnBacking(t: number): number {
   return Math.max(0, 1 - 5 * t, 1 - 5 * (1 - t))
+}
+
+/** The same for a tipped view: gone once the view is a few degrees out. */
+export function tippedBacking(yaw: number, pitch: number): number {
+  return Math.max(0, 1 - (Math.abs(yaw) + Math.abs(pitch)) / 0.09)
 }
