@@ -3,8 +3,9 @@ import { FolderOpen, Save, ChevronDown, AlertTriangle, Trash2, AlertCircle, Bot,
 import { Youtube, Twitch, Claude } from '../ui/BrandIcons'
 import { useStore } from '../../hooks/useStore'
 import { useIsDevBuild } from '../../hooks/useIsDevBuild'
-import { THEMES, applyTheme, resolveThemeId } from '../../themes'
-import { setThemeEditorOpen } from '../../themes/editor'
+import { THEMES, COMING_THEME_NAMES, applyTheme, resolveThemeId, isBuiltInTheme, useCustomThemes } from '../../themes'
+import { setThemeEditorOpen, useThemeEditorOpen } from '../../themes/editor'
+import { importTheme, exportCustomTheme, deleteCustomTheme, useUnreadableThemeFiles } from '../../themes/custom'
 import { formatBytes } from '../../lib/formatBytes'
 import { useOnlineStatus } from '../../hooks/useOnlineStatus'
 import { Button } from '../ui/Button'
@@ -12,6 +13,7 @@ import { Card, CardHeader } from '../ui/Card'
 import { Checkbox } from '../ui/Checkbox'
 import { Input, NumberInput, Select } from '../ui/Input'
 import { Modal } from '../ui/Modal'
+import { RecycleBinNote } from '../ui/RecycleBinNote'
 import { Tooltip } from '../ui/Tooltip'
 import { TruncatedText } from '../ui/TruncatedText'
 import { DumpConvertModal } from '../DumpRetirement'
@@ -87,9 +89,9 @@ function ForceQuotaToggle({
 //      0x80070187 sensitivity, OneDrive's API rate limit, attribute-flag
 //      heuristics — instead of a one-size-fits-all CFAPI path. Remove this
 //      note if we either ship the settings or decide they're not warranted.
-/** Themes that are planned and not built yet. The theme picker shows them
- *  switched off. */
-const COMING_THEMES = ['Light', 'Clown Vomit', 'Cyberstream 2070']
+/** Where the theme of the user's own that was chosen last is kept, so
+ *  that Custom goes back to it. */
+const LAST_CUSTOM_THEME_KEY = 'sm.theme.lastCustom'
 
 interface SettingsPageProps {
   /** Called after a save in which the streams root changed AND the new
@@ -311,10 +313,71 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
   // because the page unmounts before a reset draft could run the effect.
   const storedThemeRef = useRef(config.theme)
   storedThemeRef.current = config.theme
+  // The user's own themes are files that are read after the app starts and
+  // change with a save, an import or a delete; the preview follows them.
+  const customThemes = useCustomThemes()
+  const unreadableThemes = useUnreadableThemeFiles()
   useEffect(() => {
     applyTheme(local.theme)
     return () => applyTheme(storedThemeRef.current)
-  }, [local.theme])
+  }, [local.theme, customThemes])
+
+  // Themes of the user's own (APP-14). Custom in the picker stands for one
+  // of them, the list under the picker says which, and that list also is
+  // what Delete and Export act on.
+  const themeEditorOpen = useThemeEditorOpen()
+  const chosenThemeId = resolveThemeId(local.theme)
+  const onCustomTheme = !isBuiltInTheme(chosenThemeId)
+  const [lastCustomTheme, setLastCustomTheme] = useState(() => { try { return localStorage.getItem(LAST_CUSTOM_THEME_KEY) ?? '' } catch { return '' } })
+  // While a built-in theme is chosen the list shows the one Custom would
+  // go to: the one chosen last, or the first.
+  const listedCustomTheme = onCustomTheme ? chosenThemeId : customThemes.some(th => th.id === lastCustomTheme) ? lastCustomTheme : customThemes[0]?.id ?? ''
+  useEffect(() => {
+    if (!onCustomTheme) return
+    setLastCustomTheme(chosenThemeId)
+    try { localStorage.setItem(LAST_CUSTOM_THEME_KEY, chosenThemeId) } catch { /* Custom then goes to the first theme */ }
+  }, [onCustomTheme, chosenThemeId])
+  // A choice is a preview until Save. With the theme editor open it is
+  // kept at once, because the editor works on the app's theme: a preview
+  // would show one theme while the editor changed another.
+  const chooseTheme = (id: string): void => {
+    set('theme', id)
+    if (themeEditorOpen) void updateConfig({ theme: id })
+  }
+  const openThemeEditor = (): void => {
+    if (resolveThemeId(local.theme) !== resolveThemeId(config.theme)) void updateConfig({ theme: local.theme })
+    setThemeEditorOpen(true)
+  }
+  // What an import, an export or a delete has to say: a failure, or where
+  // an exported file went.
+  const [themeNote, setThemeNote] = useState<{ failed: boolean; text: string } | null>(null)
+  const [themeToDelete, setThemeToDelete] = useState<string | null>(null)
+  const importATheme = async (): Promise<void> => {
+    setThemeNote(null)
+    const result = await importTheme()
+    if ('canceled' in result) return
+    if (result.ok) chooseTheme(result.id)
+    else setThemeNote({ failed: true, text: result.error })
+  }
+  const exportTheTheme = async (): Promise<void> => {
+    setThemeNote(null)
+    const result = await exportCustomTheme(chosenThemeId)
+    if ('canceled' in result) return
+    setThemeNote(result.ok ? { failed: false, text: `Exported to ${result.path}` } : { failed: true, text: `The theme could not be exported: ${result.error}` })
+  }
+  const deleteTheTheme = async (id: string): Promise<void> => {
+    setThemeNote(null)
+    const next = themeAfterDelete(id)
+    const wasStored = resolveThemeId(config.theme) === id
+    const result = await deleteCustomTheme(id)
+    if (!result.ok) { setThemeNote({ failed: true, text: `The theme could not be deleted: ${result.error}` }); return }
+    set('theme', next)
+    if (wasStored) void updateConfig({ theme: next })
+  }
+  // The deleted theme is the one on screen, so another takes its place: the
+  // stored theme if the deleted one was only a preview, else the default.
+  const themeAfterDelete = (id: string): string => (resolveThemeId(config.theme) === id ? THEMES[0].id : resolveThemeId(config.theme))
+  const themeNameOf = (id: string): string => [...THEMES, ...customThemes].find(th => th.id === id)?.name ?? ''
 
   // Bubble the dirty state up so App can intercept nav clicks. Single
   // signal (boolean) — App doesn't need the local diff itself.
@@ -574,12 +637,12 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             </div>
             <div className="flex bg-field border border-line rounded-lg overflow-hidden w-fit">
               {THEMES.map(theme => {
-                const selected = resolveThemeId(local.theme) === theme.id
+                const selected = chosenThemeId === theme.id
                 return (
                   <button
                     key={theme.id}
                     type="button"
-                    onClick={() => set('theme', theme.id)}
+                    onClick={() => chooseTheme(theme.id)}
                     className={`px-3 py-1.5 text-sm whitespace-nowrap transition-colors ${
                       selected ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'
                     }`}
@@ -588,29 +651,87 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                   </button>
                 )
               })}
-              {/* The themes that are planned and the place for a theme of the
-                  user's own hold their spot, switched off, so the row does
-                  not change when one arrives. A switched-off button takes no
-                  pointer, so the tooltip's own box gets it. */}
-              {COMING_THEMES.map(name => (
+              {/* The themes that are planned hold their spot, switched off,
+                  so the row does not change when one arrives. A switched-off
+                  button takes no pointer, so the tooltip's own box gets it. */}
+              {COMING_THEME_NAMES.map(name => (
                 <Tooltip key={name} content="Not available yet" side="top">
                   <button type="button" disabled className="px-3 py-1.5 text-sm whitespace-nowrap text-secondary opacity-40 pointer-events-none">{name}</button>
                 </Tooltip>
               ))}
-              <Tooltip content="Available once you have a theme of your own" side="top">
-                <button type="button" disabled className="px-3 py-1.5 text-sm whitespace-nowrap text-secondary opacity-40 pointer-events-none">Custom</button>
-              </Tooltip>
+              {/* Custom stands for one of the user's own themes, whichever
+                  the list under the row shows. Without such a theme it is
+                  switched off. */}
+              {customThemes.length === 0 ? (
+                <Tooltip content="Available once you create or import a custom theme" side="top">
+                  <button type="button" disabled className="px-3 py-1.5 text-sm whitespace-nowrap text-secondary opacity-40 pointer-events-none">Custom</button>
+                </Tooltip>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => chooseTheme(listedCustomTheme)}
+                  className={`px-3 py-1.5 text-sm whitespace-nowrap transition-colors ${
+                    onCustomTheme ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'
+                  }`}
+                >
+                  Custom
+                </button>
+              )}
             </div>
-            {/* Which theme of the user's own Custom stands for, and the way
-                into the theme editor. The list is switched off until there is
-                such a theme and Custom is chosen. */}
+            {/* The user's own themes: which one Custom stands for, with
+                Delete and Export for that one, Import for a new one, and the
+                way into the theme editor. The list, Delete and Export are
+                switched off until Custom is chosen; every control keeps its
+                place either way. */}
             <div className="flex items-center gap-2">
-              <div className="w-64">
-                <Select aria-label="Custom theme" value="" onChange={() => {}} options={[{ value: '', label: 'No custom themes' }]} disabled className="disabled:opacity-50 disabled:cursor-not-allowed" />
+              <div className="flex-1 min-w-0">
+                <Select
+                  aria-label="Custom theme"
+                  value={listedCustomTheme}
+                  onChange={e => chooseTheme(e.target.value)}
+                  options={customThemes.length ? customThemes.map(th => ({ value: th.id, label: th.name })) : [{ value: '', label: 'No custom themes' }]}
+                  disabled={!onCustomTheme}
+                  className="disabled:opacity-50 disabled:cursor-not-allowed"
+                />
               </div>
-              <Button variant="secondary" size="sm" icon={<Palette size={13} />} onClick={() => setThemeEditorOpen(true)}>Create/Edit Theme</Button>
+              <Tooltip content={onCustomTheme ? 'Delete this theme' : 'Delete a custom theme. Choose Custom first.'} side="top">
+                <Button variant="secondary" size="icon-sm" icon={<Trash2 size={13} />} disabled={!onCustomTheme} onClick={() => setThemeToDelete(chosenThemeId)} aria-label="Delete this theme" className="disabled:pointer-events-none" />
+              </Tooltip>
+              <Tooltip content="Add a theme from a JSON file" side="top">
+                <Button variant="secondary" size="sm" onClick={() => { void importATheme() }}>Import</Button>
+              </Tooltip>
+              <Tooltip content={onCustomTheme ? 'Save a copy of this theme as a JSON file' : 'Save a copy of a custom theme as a JSON file. Choose Custom first.'} side="top" maxWidth="max-w-[260px]">
+                <Button variant="secondary" size="sm" disabled={!onCustomTheme} onClick={() => { void exportTheTheme() }} className="disabled:pointer-events-none">Export</Button>
+              </Tooltip>
+              <Button variant="secondary" size="sm" icon={<Palette size={13} />} onClick={openThemeEditor}>Create/Edit Theme</Button>
             </div>
+            {themeNote && <p role={themeNote.failed ? 'alert' : undefined} className={`text-xs break-words ${themeNote.failed ? 'text-danger-400' : 'text-secondary'}`}>{themeNote.text}</p>}
+            {unreadableThemes.length > 0 && (
+              <p className="text-xs text-caution-400 break-words">
+                {unreadableThemes.length === 1 ? 'A file in the themes folder could not be read as a theme and was left out: ' : `${unreadableThemes.length} files in the themes folder could not be read as themes and were left out: `}
+                {unreadableThemes.join(', ')}. To add a theme file, use Import.
+              </p>
+            )}
           </div>
+          {themeToDelete && (
+            <Modal
+              isOpen
+              onClose={() => setThemeToDelete(null)}
+              title="Move theme to Recycle Bin?"
+              width="sm"
+              footer={
+                <>
+                  <Button variant="ghost" size="sm" onClick={() => setThemeToDelete(null)}>Cancel</Button>
+                  <Button variant="primary" size="sm" onClick={() => { const id = themeToDelete; setThemeToDelete(null); void deleteTheTheme(id) }}>Move to Recycle Bin</Button>
+                </>
+              }
+            >
+              <p className="text-sm text-label mb-3">
+                The theme <span className="text-primary font-medium">{themeNameOf(themeToDelete)}</span> will be moved to the Recycle Bin. The app goes back to {themeNameOf(themeAfterDelete(themeToDelete))}.
+              </p>
+              <RecycleBinNote total={1} offloaded={0} />
+            </Modal>
+          )}
           <Checkbox
             checked={!!local.disableAnimations}
             onChange={v => set('disableAnimations', v)}

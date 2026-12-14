@@ -1,9 +1,10 @@
 /** @type {import('tailwindcss').Config} */
 const plugin = require('tailwindcss/plugin')
-const { generateRamp, isRampHandles, tagRamp } = require('./src/shared/themeRamp.ts')
-const { overlayOpacities, fillOpacities, OVERLAY_NAMES, FILL_STEP_NAMES, FILL_MAX } = require('./src/shared/themeOverlay.ts')
-const { buttonVariables, buttonKindRule, BUTTON_KINDS, BUTTON_SHADES } = require('./src/shared/themeButtons.ts')
-const { SURFACE_STEPS, STEPPED_SURFACES, SURFACE_MAX } = require('./src/shared/themeSurfaces.ts')
+const { tagRamp } = require('./src/shared/themeRamp.ts')
+const { OVERLAY_NAMES, FILL_STEP_NAMES } = require('./src/shared/themeOverlay.ts')
+const { buttonKindRule, BUTTON_KINDS } = require('./src/shared/themeButtons.ts')
+const { SURFACE_STEPS, STEPPED_SURFACES } = require('./src/shared/themeSurfaces.ts')
+const { themeVariables, familyShades } = require('./src/shared/themeVariables.ts')
 
 // Themed colors. Every color the app's classes use is written once, as a hex
 // value, in a theme file. Slate is the default theme: its values become CSS
@@ -32,170 +33,19 @@ const { SURFACE_STEPS, STEPPED_SURFACES, SURFACE_MAX } = require('./src/shared/t
 // Any other theme lists only the colors it changes. Its values are written
 // under :root[data-theme="<id>"], which the app sets on <html> (see
 // src/renderer/src/themes/files.ts, which lists the same files).
+//
+// How a theme file becomes variables (surfaces, the overlay, text, buttons,
+// the tag palette, the two ways a color family is written) is in
+// src/shared/themeVariables.ts. The app runs the same code on a theme of the
+// user's own, which is read while the app runs and never passes through here.
 const slate = require('./src/renderer/src/themes/slate.json')
 const otherThemes = [
   require('./src/renderer/src/themes/black.json'),
 ]
 
-const channels = (hex, where) => {
-  if (!/^#[0-9a-f]{6}$/i.test(hex)) throw new Error(`theme color ${where} must be a six-digit hex value, got ${hex}`)
-  const n = parseInt(hex.slice(1), 16)
-  return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`
-}
-
-// Surfaces: a second set of names, by what a surface is for (the theme file's
-// `surfaces`): page, sidebar, panel, card, field, well, tray, fill. Several of them
-// share a color in Slate, and a theme may set each one on its own, which is
-// how Pure Black makes its sidebars black and its inputs lighter than the
-// page. A surface takes its color from a ramp: one shade of it
-// (`{ "ramp": "surface", "shade": "900" }`), optionally with its own opacity
-// (`"alpha": 0.2`). Its variable points at the ramp's (`--c-page:
-// var(--c-surface-900)`), so a surface follows its ramp, and the opacity is a
-// second variable (`--c-tray-a`) that the class multiplies in. A color of its
-// own, as a hex value or `{ "color", "alpha" }`, still works; the strongest
-// text and the texture ink are written that way. The overlay names its color
-// the same way, as a shade of a ramp.
-//
-// A color family is written one of two ways, and Slate decides which:
-// - a list of shades (text and the accent),
-// - three colors, lightest, middle and darkest, from which the eleven shades
-//   are worked out (src/shared/themeRamp.ts). Every color ramp is this kind,
-//   and so is surface.
-// Another theme that changes a three-color ramp gives the colors it changes;
-// the rest come from Slate.
-// The tag palette has a section of its own in the theme file, `tags`: one
-// color per tag color. A tag's shades are worked out from that one color
-// (tagRamp), so changing a color ramp does not recolor every tag and a tag
-// can never be given a ramp that swings between colors. The classes read
-// `tag-<name>-<shade>`.
-const tagVariables = theme => {
-  const vars = {}
-  for (const [name, color] of Object.entries(theme.tags ?? {})) {
-    if (typeof color !== 'string') throw new Error(`theme ${theme.id}: tag color ${name} is one hex value`)
-    for (const [shade, hex] of Object.entries(tagRamp(color))) vars[`--c-tag-${name}-${shade}`] = channels(hex, `${theme.id} tags.${name}`)
-  }
-  return vars
-}
-
-// The overlay: the lines and the hover tint (the theme file's `overlay`).
-// Each is a shade of a ramp and an opacity (for the lines, that of the
-// standard border). The steps of the lines are worked out from it
-// (src/shared/themeOverlay.ts), and all are used as ordinary color classes
-// (border-line-soft, hover:bg-hover); the hover tint is also what the
-// `hover-layer` class draws (index.css). Another theme gives the values it
-// changes; the rest come from Slate.
-const overlayVariables = theme => {
-  const vars = {}
-  if (!theme.overlay) return vars
-  // A part that gives a color of its own wins over the ramp shade it would
-  // take from Slate.
-  const part = name => ({ ...slate.overlay[name], ...theme.overlay[name] })
-  const pick = name => (theme.overlay[name]?.color !== undefined ? { color: theme.overlay[name].color } : part(name))
-  const opacities = overlayOpacities({ line: part('line').opacity, hover: part('hover').opacity })
-  for (const [name, alpha] of Object.entries(opacities)) {
-    vars[`--c-${name}`] = colorOf(pick(name === 'hover' ? 'hover' : 'line'), `${theme.id} overlay ${name}`)
-    vars[`--c-${name}-a`] = String(alpha)
-  }
-  return vars
-}
-
-// Fill is a surface: a see-through color with its own opacity
-// (`surfaces.fill`). Its fainter and stronger steps, fill-soft and
-// fill-strong, follow that opacity on the curve the lines use.
-const fillVariables = theme => {
-  const vars = {}
-  if (theme.surfaces?.fill === undefined) return vars
-  const fill = surfaceOf(theme, 'fill')
-  const color = colorOf(fill, `${theme.id} surfaces.fill`)
-  for (const [name, alpha] of Object.entries(fillOpacities(fill.alpha))) {
-    vars[`--c-${name}`] = color
-    vars[`--c-${name}-a`] = String(alpha)
-  }
-  return vars
-}
-
-// A surface as a theme gives it, with what it leaves out. One written as a
-// shade of a ramp takes the parts it does not give from Slate's.
-const surfaceOf = (theme, name) => {
-  const value = theme.surfaces[name]
-  if (typeof value === 'string') return { color: value, alpha: 1 }
-  if (value.color !== undefined) return { alpha: 1, ...value }
-  const base = slate.surfaces[name]
-  return { alpha: 1, ...(base && typeof base === 'object' && base.ramp !== undefined ? base : {}), ...value }
-}
-
-// The color of a surface or of the overlay, as the value of its variable:
-// the variable of the ramp shade it names, or its own color's channels.
-const colorOf = (value, where) => {
-  if (value.ramp === undefined) return channels(value.color, where)
-  const family = slate.colors[value.ramp]
-  const shades = family && typeof family !== 'string' ? Object.keys(shadesOf(slate, value.ramp, family)) : []
-  if (!shades.includes(String(value.shade))) throw new Error(`${where}: ${value.ramp} ${value.shade} is not a shade of a ramp`)
-  return `var(--c-${value.ramp}-${value.shade})`
-}
-
-// Buttons: a theme says how each kind of button looks (the theme file's
-// `buttons`): Solid or Glass, one shade of one ramp as its color, and for
-// Glass the opacity of its fill. src/shared/themeButtons.ts turns that into
-// the variables of that kind (`--btn-primary-fill` and so on), which point at
-// the ramp's own variables. The class `btn-<kind>` hands them to a button and
-// `btn-look` (index.css) draws it. Another theme gives the values it changes;
-// the rest come from Slate.
-const buttonsVariables = theme => {
-  const vars = {}
-  for (const [kind, value] of Object.entries(theme.buttons ?? {})) {
-    if (!BUTTON_KINDS.includes(kind)) throw new Error(`theme ${theme.id}: ${kind} is not a kind of button`)
-    const setting = { ...slate.buttons[kind], ...value }
-    const family = slate.colors[setting.ramp]
-    const shades = family && typeof family !== 'string' ? Object.keys(shadesOf(slate, setting.ramp, family)) : []
-    if (!BUTTON_SHADES.every(shade => shades.includes(shade))) throw new Error(`theme ${theme.id}: the ${kind} button needs a ramp with all eleven shades, and ${setting.ramp} is not one`)
-    Object.assign(vars, buttonVariables(kind, setting))
-  }
-  return vars
-}
-
-const shadesOf = (theme, family, value) => {
-  const base = slate.colors[family]
-  if (!isRampHandles(base)) return value
-  for (const key of Object.keys(value)) {
-    if (!['from', 'mid', 'to'].includes(key)) throw new Error(`theme ${theme.id}: ${family} is built from three colors (from, mid, to); ${key} is not one of them`)
-  }
-  return generateRamp({ ...base, ...value })
-}
-
-// Text: the strengths of text have names (the theme file's `text`): strong,
-// primary, label, secondary, muted and faint. Each is one shade of a ramp,
-// as a surface is, and is used as an ordinary color class (`text-secondary`,
-// `hover:text-primary`, `placeholder-muted`). Another theme gives the ones
-// it changes.
-const textVariables = theme => {
-  const vars = {}
-  for (const [name, value] of Object.entries(theme.text ?? {})) {
-    if (!(name in slate.text)) throw new Error(`theme ${theme.id}: ${name} is not a name for text`)
-    vars[`--c-${name}`] = colorOf({ ...slate.text[name], ...value }, `${theme.id} text.${name}`)
-  }
-  return vars
-}
-
-// A theme file's colors as CSS variables.
-const variablesOf = theme => {
-  const vars = {}
-  for (const name of Object.keys(theme.surfaces ?? {})) {
-    const value = surfaceOf(theme, name)
-    // A surface with fainter steps may go past 1: past it the steps keep
-    // rising until the faintest is full too.
-    const max = name === 'fill' ? FILL_MAX : STEPPED_SURFACES.includes(name) ? SURFACE_MAX : 1
-    if (typeof value.alpha !== 'number' || value.alpha < 0 || value.alpha > max) throw new Error(`theme surface ${theme.id} ${name} needs an alpha from 0 to ${max}`)
-    vars[`--c-${name}`] = colorOf(value, `${theme.id} surfaces.${name}`)
-    vars[`--c-${name}-a`] = String(value.alpha)
-  }
-  for (const [family, value] of Object.entries(theme.colors ?? {})) {
-    if (family.startsWith('tag-')) throw new Error(`theme ${theme.id}: ${family} belongs in the tags section`)
-    if (typeof value === 'string') { vars[`--c-${family}`] = channels(value, `${theme.id} ${family}`); continue }
-    for (const [shade, hex] of Object.entries(shadesOf(theme, family, value))) vars[`--c-${family}-${shade}`] = channels(hex, `${theme.id} ${family}.${shade}`)
-  }
-  return { ...vars, ...textVariables(theme), ...tagVariables(theme), ...overlayVariables(theme), ...fillVariables(theme), ...buttonsVariables(theme) }
-}
+// A theme file's colors as CSS variables, and the shades of one family.
+const variablesOf = theme => themeVariables(slate, theme)
+const shadesOf = (theme, family, value) => familyShades(slate, theme.id, family, value)
 
 const rootVariables = variablesOf(slate)
 const themedColors = {}

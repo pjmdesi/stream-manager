@@ -1,0 +1,201 @@
+// A theme file, typed, and the check a theme of the user's own goes through
+// (APP-14).
+//
+// A built-in theme is a JSON file in src/renderer/src/themes that the build
+// reads. A theme of the user's own is a file of the same shape in the
+// `themes` folder beside the app's settings, read while the app runs. It can
+// come from anywhere (an import, an edit by hand), so nothing of it is
+// trusted: `completeThemeFile` takes it apart and puts together a file that
+// holds only names the default theme has, each with a value of the kind the
+// default theme has there. That file is whole (it gives every value), so a
+// later change to the default theme does not move a saved one.
+import { isRampHandles } from './themeRamp'
+import { LINE_MAX, FILL_MAX } from './themeOverlay'
+import { BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES } from './themeButtons'
+import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
+
+/** A color named as one shade of a ramp (`{ ramp: 'surface', shade: '900' }`). */
+export interface RampPick {
+  ramp: string
+  shade: string
+}
+
+/** A surface takes its color from a ramp, optionally with an opacity of its
+ *  own. A color of its own (a hex value, or one with an opacity) still
+ *  works: the texture ink is written that way. A built-in theme other than
+ *  Slate may give only the parts of a pick it changes. */
+export type SurfaceValue = string | { color: string; alpha: number } | (Partial<RampPick> & { alpha?: number })
+
+export const isRampPick = (value: unknown): value is Partial<RampPick> & { alpha?: number } =>
+  !!value && typeof value === 'object' && !('color' in value)
+
+export interface ThemeFile {
+  id: string
+  name: string
+  /** Written into a theme of the user's own: which form of the file it is,
+   *  so a later version of the app can tell an old file from a new one. */
+  format?: number
+  surfaces?: Record<string, SurfaceValue>
+  /** The strengths of text by name (strong, primary, label, secondary,
+   *  muted, faint), each one shade of a ramp. Used as color classes
+   *  (`text-secondary`). */
+  text?: Record<string, Partial<RampPick>>
+  /** A family is a list of shades, or three colors a ramp is built from. */
+  colors?: Record<string, string | Record<string, string>>
+  /** The lines and the hover tint: each a shade of a ramp (or a `color` of
+   *  its own) and an `opacity`: that of the standard border for the lines
+   *  (it may go past 1), and from 0 to 1 for the hover. See
+   *  src/shared/themeOverlay.ts. The faint fills are a surface, `fill`. */
+  overlay?: Partial<Record<'line' | 'hover', Partial<RampPick> & { color?: string; opacity?: number }>>
+  /** The tag palette: one color per tag color, apart from `colors` so that
+   *  changing a color ramp does not recolor every tag. A tag's shades are
+   *  worked out from its one color and used as `tag-<name>-<shade>`. */
+  tags?: Record<string, string>
+  /** How each kind of button looks (primary, secondary, danger, success):
+   *  `look` is solid or glass, `ramp` and `shade` name its color, and
+   *  `opacity` (0 to 1) is how much of that color a Glass button's fill has.
+   *  See src/shared/themeButtons.ts. */
+  buttons?: Record<string, { look?: string; ramp?: string; shade?: string; opacity?: number }>
+}
+
+/** The form of the file this version of the app writes. */
+export const THEME_FILE_FORMAT = 1
+
+/** The longest name a theme may have. */
+export const THEME_NAME_MAX = 60
+
+/** How far a surface's opacity can go: past 1 where it has fainter steps,
+ *  which then keep rising until they are full too. */
+export const surfaceAlphaMax = (name: string): number =>
+  name === 'fill' ? FILL_MAX : (STEPPED_SURFACES as readonly string[]).includes(name) ? SURFACE_MAX : 1
+
+export type ThemeFileResult = { ok: true; file: ThemeFile } | { ok: false; error: string }
+
+const HEX = /^#[0-9a-f]{6}$/i
+const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value)
+
+class Invalid extends Error {}
+const bad = (where: string, need: string): never => { throw new Invalid(`${where} must be ${need}`) }
+
+function hexAt(value: unknown, where: string): string {
+  if (typeof value !== 'string' || !HEX.test(value)) return bad(where, 'a six-digit hex color, such as #1c2434')
+  return value
+}
+
+function numberAt(value: unknown, where: string, max: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > max) return bad(where, `a number from 0 to ${max}`)
+  return value
+}
+
+function sectionAt(input: Record<string, unknown>, name: string): Record<string, unknown> | undefined {
+  const value = input[name]
+  if (value === undefined) return undefined
+  if (!isObject(value)) return bad(name, 'a list of named values')
+  return value
+}
+
+/** A theme of the user's own, checked and made whole against the default
+ *  theme: every name the default theme has, with the file's value where it
+ *  gives a valid one and the default theme's where it gives none. A value
+ *  that is not valid refuses the whole file, with a sentence that says
+ *  which one. Names the default theme does not have are left out. `id` is
+ *  left empty: the caller knows which file this is. */
+export function completeThemeFile(slate: ThemeFile, input: unknown): ThemeFileResult {
+  try {
+    if (!isObject(input)) return { ok: false, error: 'The file does not hold a theme.' }
+
+    // The ramps a color can be picked from: every family with all eleven
+    // shades, whether listed or built from three colors.
+    const ramps = new Set(Object.entries(slate.colors ?? {})
+      .filter(([, value]) => typeof value !== 'string' && (isRampHandles(value) || BUTTON_SHADES.every(shade => shade in value)))
+      .map(([family]) => family))
+    const pickAt = (value: Record<string, unknown>, where: string): RampPick => {
+      if (typeof value.ramp !== 'string' || !ramps.has(value.ramp)) return bad(`${where}.ramp`, `one of the ramps (${[...ramps].join(', ')})`)
+      const shade = typeof value.shade === 'number' ? String(value.shade) : value.shade
+      if (typeof shade !== 'string' || !(BUTTON_SHADES as readonly string[]).includes(shade)) return bad(`${where}.shade`, `one of the shades (${BUTTON_SHADES.join(', ')})`)
+      return { ramp: value.ramp, shade }
+    }
+
+    const surfaces: Record<string, SurfaceValue> = {}
+    const givenSurfaces = sectionAt(input, 'surfaces')
+    for (const [name, base] of Object.entries(slate.surfaces ?? {})) {
+      const where = `surfaces.${name}`
+      const own = givenSurfaces?.[name]
+      const max = surfaceAlphaMax(name)
+      // A surface has the form the default theme gives it: a shade of a
+      // ramp, or (the texture ink) a color of its own. The editor shows a
+      // surface as a shade of a ramp, so a color of its own could not be
+      // shown or changed there.
+      if (isRampPick(base)) {
+        if (own !== undefined && !isObject(own)) return bad(where, 'a ramp and a shade')
+        if (isObject(own) && own.color !== undefined) return bad(where, 'a ramp and a shade, not a color of its own')
+        const merged: Record<string, unknown> = { ...base, ...own }
+        surfaces[name] = { ...pickAt(merged, where), ...(merged.alpha !== undefined ? { alpha: numberAt(merged.alpha, `${where}.alpha`, max) } : {}) }
+        continue
+      }
+      const baseColor = typeof base === 'string' ? { color: base, alpha: 1 } : base
+      if (own === undefined) { surfaces[name] = { ...baseColor }; continue }
+      if (typeof own === 'string') { surfaces[name] = { color: hexAt(own, where), alpha: 1 }; continue }
+      if (!isObject(own)) return bad(where, 'a color')
+      surfaces[name] = {
+        color: own.color === undefined ? baseColor.color : hexAt(own.color, `${where}.color`),
+        alpha: own.alpha === undefined ? baseColor.alpha : numberAt(own.alpha, `${where}.alpha`, max),
+      }
+    }
+
+    const text: Record<string, RampPick> = {}
+    const givenText = sectionAt(input, 'text')
+    for (const [name, base] of Object.entries(slate.text ?? {})) {
+      const own = givenText?.[name]
+      if (own !== undefined && !isObject(own)) return bad(`text.${name}`, 'a ramp and a shade')
+      text[name] = pickAt({ ...base, ...own }, `text.${name}`)
+    }
+
+    const overlay: NonNullable<ThemeFile['overlay']> = {}
+    const givenOverlay = sectionAt(input, 'overlay')
+    for (const part of ['line', 'hover'] as const) {
+      const own = givenOverlay?.[part]
+      if (own !== undefined && !isObject(own)) return bad(`overlay.${part}`, 'a ramp, a shade and an opacity')
+      if (isObject(own) && own.color !== undefined) return bad(`overlay.${part}`, 'a ramp and a shade, not a color of its own')
+      const merged: Record<string, unknown> = { ...slate.overlay?.[part], ...own }
+      overlay[part] = { ...pickAt(merged, `overlay.${part}`), opacity: numberAt(merged.opacity, `overlay.${part}.opacity`, part === 'line' ? LINE_MAX : 1) }
+    }
+
+    const colors: Record<string, string | Record<string, string>> = {}
+    const givenColors = sectionAt(input, 'colors')
+    for (const [family, base] of Object.entries(slate.colors ?? {})) {
+      const where = `colors.${family}`
+      const own = givenColors?.[family]
+      if (typeof base === 'string') { colors[family] = own === undefined ? base : hexAt(own, where); continue }
+      if (own !== undefined && !isObject(own)) return bad(where, isRampHandles(base) ? 'three colors: from, mid and to' : 'a list of shades')
+      // Only the keys the default theme has there: the three colors of a
+      // ramp that is built from them, or the shades of a listed one.
+      const out: Record<string, string> = {}
+      for (const [key, value] of Object.entries(base)) out[key] = own?.[key] === undefined ? value : hexAt(own[key], `${where}.${key}`)
+      colors[family] = out
+    }
+
+    const buttons: NonNullable<ThemeFile['buttons']> = {}
+    const givenButtons = sectionAt(input, 'buttons')
+    for (const kind of BUTTON_KINDS) {
+      const base = slate.buttons?.[kind]
+      if (!base) continue
+      const where = `buttons.${kind}`
+      const own = givenButtons?.[kind]
+      if (own !== undefined && !isObject(own)) return bad(where, 'a look, a ramp, a shade and an opacity')
+      const merged: Record<string, unknown> = { ...base, ...own }
+      if (typeof merged.look !== 'string' || !(BUTTON_LOOKS as readonly string[]).includes(merged.look)) return bad(`${where}.look`, BUTTON_LOOKS.join(' or '))
+      buttons[kind] = { look: merged.look, ...pickAt(merged, where), opacity: numberAt(merged.opacity, `${where}.opacity`, 1) }
+    }
+
+    const tags: Record<string, string> = {}
+    const givenTags = sectionAt(input, 'tags')
+    for (const [name, base] of Object.entries(slate.tags ?? {})) tags[name] = givenTags?.[name] === undefined ? base : hexAt(givenTags[name], `tags.${name}`)
+
+    const name = typeof input.name === 'string' ? input.name.trim().slice(0, THEME_NAME_MAX) : ''
+    return { ok: true, file: { id: '', name, format: THEME_FILE_FORMAT, surfaces, text, overlay, colors, buttons, tags } }
+  } catch (err) {
+    if (err instanceof Invalid) return { ok: false, error: `${err.message}.` }
+    throw err
+  }
+}

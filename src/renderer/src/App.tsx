@@ -27,7 +27,8 @@ import { CloudOpsModal } from './components/CloudOpsModal'
 import { CloudOpsWidget } from './components/CloudOpsWidget'
 import { StreamRelayWidget } from './components/StreamRelayWidget'
 import { useStore } from './hooks/useStore'
-import { applyTheme } from './themes'
+import { applyTheme, useCustomThemes } from './themes'
+import { loadCustomThemes } from './themes/custom'
 import { useAnimationConfig } from './hooks/useAnimationConfig'
 import { OnboardingModal } from './components/OnboardingModal'
 import { DumpConvertModal } from './components/DumpRetirement'
@@ -887,7 +888,13 @@ function AppInner() {
   const { config, loading, updateConfig, refreshConfig } = useStore()
   // The stored theme, applied to the whole window (APP-14). Settings applies
   // its unsaved choice the same way while that choice is open as a preview.
-  useEffect(() => { applyTheme(config.theme) }, [config.theme])
+  // The user's own themes are files, read once the app shows. Until they
+  // are read, a setting that names one stands for the default theme, so the
+  // theme is applied again when the list arrives (and whenever it changes:
+  // a save, an import, a delete).
+  const customThemes = useCustomThemes()
+  useEffect(() => { loadCustomThemes().catch(err => console.error('The themes folder could not be read:', err)) }, [])
+  useEffect(() => { applyTheme(config.theme) }, [config.theme, customThemes])
   // UI zoom overlay state (APP-12): the strip positions flashed
   // center-screen on a zoom change. Holds ~1.2s, then fades out (fade
   // skipped when animations are disabled). Re-zooming mid-fade snaps back

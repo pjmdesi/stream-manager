@@ -1,55 +1,49 @@
 // The theme files, typed. Slate is the default and defines every color; any
-// other theme lists only what it changes. tailwind.config.js reads the same
-// files (and must list a new one too).
+// other built-in theme lists only what it changes. tailwind.config.js reads
+// the same files (and must list a new one too). The built-in themes are part
+// of the app: they are compiled into its stylesheet and cannot be changed
+// from inside it. A theme of the user's own is a file on their PC, read
+// while the app runs (custom.ts), and this file keeps the list of those too.
 import slate from './slate.json'
 import black from './black.json'
 import { generateRamp, isRampHandles } from '../../../shared/themeRamp'
+import { isRampPick, type RampPick, type SurfaceValue, type ThemeFile } from '../../../shared/themeFile'
 
-/** A color named as one shade of a ramp (`{ ramp: 'surface', shade: '900' }`). */
-export interface RampPick {
-  ramp: string
-  shade: string
-}
-
-/** A surface takes its color from a ramp, optionally with an opacity of its
- *  own. A color of its own (a hex value, or one with an opacity) still
- *  works: the strongest text and the texture ink are written that way. A
- *  theme other than Slate may give only the parts of a pick it changes. */
-export type SurfaceValue = string | { color: string; alpha: number } | (Partial<RampPick> & { alpha?: number })
-
-export const isRampPick = (value: unknown): value is Partial<RampPick> & { alpha?: number } =>
-  !!value && typeof value === 'object' && !('color' in value)
-
-export interface ThemeFile {
-  id: string
-  name: string
-  surfaces?: Record<string, SurfaceValue>
-  /** The strengths of text by name (strong, primary, label, secondary,
-   *  muted, faint), each one shade of a ramp. Used as color classes
-   *  (`text-secondary`). */
-  text?: Record<string, Partial<RampPick>>
-  /** A family is a list of shades, or three colors a ramp is built from. */
-  colors?: Record<string, string | Record<string, string>>
-  /** The lines and the hover tint: each a shade of a ramp (or a `color` of
-   *  its own) and an `opacity`: that of the standard border for the lines
-   *  (it may go past 1), and from 0 to 1 for the hover. See
-   *  src/shared/themeOverlay.ts. The faint fills are a surface, `fill`. */
-  overlay?: Partial<Record<'line' | 'hover', Partial<RampPick> & { color?: string; opacity?: number }>>
-  /** The tag palette: one color per tag color, apart from `colors` so that
-   *  changing a color ramp does not recolor every tag. A tag's shades are
-   *  worked out from its one color and used as `tag-<name>-<shade>`. */
-  tags?: Record<string, string>
-  /** How each kind of button looks (primary, secondary, danger, success):
-   *  `look` is solid or glass, `ramp` and `shade` name its color, and
-   *  `opacity` (0 to 1) is how much of that color a Glass button's fill has.
-   *  See src/shared/themeButtons.ts. */
-  buttons?: Record<string, { look?: string; ramp?: string; shade?: string; opacity?: number }>
-}
+// The shape of a theme file lives in src/shared/themeFile.ts, beside the
+// check a theme of the user's own goes through.
+export { isRampPick }
+export type { RampPick, SurfaceValue, ThemeFile }
 
 export const SLATE: ThemeFile = slate
 
-/** Every theme, in the order the picker shows them. The first is the default. */
+/** The built-in themes, in the order the picker shows them. The first is
+ *  the default. Each must pass the check a theme of the user's own goes
+ *  through, since saving a copy of one is how such a theme starts
+ *  (src/shared/themeFile.test.ts runs the check on every file listed here;
+ *  a new theme is added there too). */
 export const THEME_FILES: ThemeFile[] = [slate, black]
+
+/** Themes that are planned and not built yet. The picker shows them
+ *  switched off, and a theme of the user's own cannot take one's name. */
+export const COMING_THEME_NAMES = ['Light', 'Clown Vomit', 'Cyberstream 2070']
+
+// Themes of the user's own. custom.ts reads them from the themes folder and
+// sets the list; each is a whole file (it gives every value) with an id
+// that starts with `custom-`.
+let customFiles: ThemeFile[] = []
+const listeners = new Set<() => void>()
+
+/** The user's own themes, by name. The same list until it changes. */
+export const customThemeFiles = (): ThemeFile[] => customFiles
+export function setCustomThemeFiles(files: ThemeFile[]): void {
+  customFiles = files
+  for (const listener of listeners) listener()
+}
+export const subscribeThemeFiles = (listener: () => void): (() => void) => { listeners.add(listener); return () => { listeners.delete(listener) } }
+
+/** A theme's file by id, built-in or the user's own. */
+export const themeFileOf = (id: string): ThemeFile | undefined => THEME_FILES.find(t => t.id === id) ?? customFiles.find(t => t.id === id)
+export const isBuiltInTheme = (id: string): boolean => THEME_FILES.some(t => t.id === id)
 
 /** One shade of a family as the default theme's file gives it: worked out
  *  for a ramp built from three colors, read off for a listed one. */

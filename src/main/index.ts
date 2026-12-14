@@ -99,6 +99,7 @@ if (!app.isPackaged) {
 import { registerVideoIPC } from './ipc/video'
 import { registerFilesIPC } from './ipc/files'
 import { registerTemplatesIPC } from './ipc/templates'
+import { registerThemesIPC } from './ipc/themes'
 import { registerConverterIPC, getConverterStatus, getActiveConversionCounts, prepareConverterForQuit, discardKeptOutputsForQuit } from './ipc/converter'
 import { registerStoreIPC, getConfig, setConfigPartial, applyLoginItem, applyUiZoomToWindows, migrateConfigSecrets } from './ipc/store'
 import { getTokens as getYouTubeTokens } from './services/youtubeAuth'
@@ -432,6 +433,7 @@ app.whenReady().then(() => {
 
   // Register handlers needed immediately on startup
   registerStoreIPC()    // useStore calls getConfig on mount
+  registerThemesIPC()   // a theme of the user's own is read as soon as the app shows
   // Encrypt-at-rest migration for stored secrets (safeStorage needs app
   // ready, which is why this runs here): plaintext config secrets from
   // pre-encryption builds are re-written encrypted, and reading the two

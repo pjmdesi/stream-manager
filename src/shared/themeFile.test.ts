@@ -1,0 +1,120 @@
+// A theme of the user's own: the check its file goes through and the rule it
+// becomes (APP-14). Run with `npm test` (Node's own runner). Excluded from the
+// tsconfigs, which is why the imports carry their extension for Node.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { registerHooks } from 'node:module'
+
+// The modules under test import their neighbors without an extension, as
+// the app's bundler wants it. Node needs one, so it is added here.
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    try { return nextResolve(specifier, context) } catch (err) {
+      if (specifier.startsWith('.') && !/\.[a-z]+$/.test(specifier)) return nextResolve(`${specifier}.ts`, context)
+      throw err
+    }
+  },
+})
+const { completeThemeFile, THEME_FILE_FORMAT } = await import('./themeFile.ts')
+const { themeVariables, themeRule } = await import('./themeVariables.ts')
+
+const read = (name: string) => JSON.parse(readFileSync(new URL(`../renderer/src/themes/${name}.json`, import.meta.url), 'utf8'))
+const slate = read('slate')
+const black = read('black')
+
+const whole = (input: unknown) => {
+  const result = completeThemeFile(slate, input)
+  assert.ok(result.ok, result.ok ? '' : result.error)
+  return result.file
+}
+const refused = (input: unknown): string => {
+  const result = completeThemeFile(slate, input)
+  assert.ok(!result.ok, 'the file should have been refused')
+  return result.error
+}
+
+test('the default theme made whole draws exactly as the default theme', () => {
+  assert.deepEqual(themeVariables(slate, whole(slate)), themeVariables(slate, slate))
+})
+
+test('a theme that lists only its changes draws the same once it is whole', () => {
+  assert.deepEqual(themeVariables(slate, whole(black)), { ...themeVariables(slate, slate), ...themeVariables(slate, black) })
+})
+
+test('a whole file gives every variable, so it does not lean on the default theme', () => {
+  assert.deepEqual(Object.keys(themeVariables(slate, whole(black))).sort(), Object.keys(themeVariables(slate, slate)).sort())
+})
+
+test('making a whole file whole again changes nothing', () => {
+  const once = whole(black)
+  assert.deepEqual(whole(once), once)
+})
+
+test('a file with nothing in it is the default theme', () => {
+  const file = whole({})
+  assert.equal(file.format, THEME_FILE_FORMAT)
+  assert.deepEqual(themeVariables(slate, file), themeVariables(slate, slate))
+})
+
+test('the name is kept, trimmed, and the id is left to the caller', () => {
+  const file = whole({ id: 'whatever', name: '  Night  ' })
+  assert.equal(file.name, 'Night')
+  assert.equal(file.id, '')
+})
+
+test('names the default theme does not have are left out', () => {
+  const file = whole({ colors: { 'x;} body{display:none': '#ffffff', accent: { 500: '#112233', '500;}': '#ffffff' } }, surfaces: { nowhere: { ramp: 'surface', shade: '900' } }, tags: { nope: '#ffffff' } })
+  assert.deepEqual(Object.keys(file.colors ?? {}), Object.keys(slate.colors))
+  assert.deepEqual(Object.keys((file.colors ?? {}).accent), Object.keys(slate.colors.accent))
+  assert.equal(((file.colors ?? {}).accent as Record<string, string>)['500'], '#112233')
+  assert.deepEqual(Object.keys(file.surfaces ?? {}), Object.keys(slate.surfaces))
+  assert.deepEqual(Object.keys(file.tags ?? {}), Object.keys(slate.tags))
+})
+
+test('a value that is not valid refuses the file and says which one', () => {
+  assert.match(refused('a theme'), /does not hold a theme/)
+  assert.match(refused([]), /does not hold a theme/)
+  assert.match(refused({ colors: { accent: { 500: 'red' } } }), /colors\.accent\.500 must be a six-digit hex color/)
+  assert.match(refused({ colors: { danger: '#ff0000' } }), /colors\.danger must be three colors/)
+  assert.match(refused({ surfaces: { page: { ramp: 'nope', shade: '900' } } }), /surfaces\.page\.ramp must be one of the ramps/)
+  assert.match(refused({ surfaces: { page: { shade: '975' } } }), /surfaces\.page\.shade must be one of the shades/)
+  assert.match(refused({ surfaces: { card: { alpha: 3 } } }), /surfaces\.card\.alpha must be a number from 0 to 2\.86/)
+  assert.match(refused({ surfaces: { page: '#000000' } }), /surfaces\.page must be a ramp and a shade/)
+  assert.match(refused({ surfaces: { page: { color: '#000000', alpha: 1 } } }), /not a color of its own/)
+  assert.match(refused({ overlay: { line: { color: '#ffffff' } } }), /overlay\.line must be a ramp and a shade/)
+  assert.match(refused({ overlay: { hover: { opacity: 1.5 } } }), /overlay\.hover\.opacity must be a number from 0 to 1/)
+  assert.match(refused({ overlay: { line: { opacity: '0.1; }' } } }), /overlay\.line\.opacity must be a number/)
+  assert.match(refused({ text: { primary: { ramp: 'text', shade: 'x' } } }), /text\.primary\.shade/)
+  assert.match(refused({ buttons: { primary: { look: 'neon' } } }), /buttons\.primary\.look must be solid or glass/)
+  assert.match(refused({ buttons: { danger: { opacity: 2 } } }), /buttons\.danger\.opacity must be a number from 0 to 1/)
+  assert.match(refused({ tags: { [Object.keys(slate.tags)[0]]: '#fff' } }), /tags\.\w+ must be a six-digit hex color/)
+  assert.match(refused({ surfaces: 'dark' }), /surfaces must be a list of named values/)
+})
+
+test('a shade written as a number is read as the shade', () => {
+  const file = whole({ surfaces: { page: { ramp: 'surface', shade: 950 } } })
+  assert.deepEqual((file.surfaces ?? {}).page, { ramp: 'surface', shade: '950' })
+})
+
+test('the texture ink keeps a color of its own', () => {
+  assert.deepEqual((whole({ surfaces: { 'texture-ink': '#112233' } }).surfaces ?? {})['texture-ink'], { color: '#112233', alpha: 1 })
+  assert.deepEqual((whole({ surfaces: { 'texture-ink': { alpha: 0.25 } } }).surfaces ?? {})['texture-ink'], { color: '#000000', alpha: 0.25 })
+})
+
+test('a theme becomes one rule under its id, holding only variables the default theme has', () => {
+  const rule = themeRule(slate, 'custom-night', whole(black))
+  assert.ok(rule.startsWith(':root[data-theme="custom-night"]{'))
+  assert.ok(rule.endsWith('}'))
+  assert.equal(rule.split('{').length, 2, 'one rule and nothing after it')
+  const names = [...rule.matchAll(/(--[a-z0-9-]+):/g)].map(m => m[1])
+  assert.deepEqual(names.sort(), Object.keys(themeVariables(slate, slate)).sort())
+})
+
+test('a rule is refused for an id or a file that could put anything but colors on the page', () => {
+  assert.throws(() => themeRule(slate, 'night"] body{', whole(black)), /not a theme id/)
+  // A file that skipped the check: a family the default theme does not have.
+  assert.throws(() => themeRule(slate, 'custom-x', { id: 'x', name: 'x', colors: { evil: '#ffffff' } }), /does not define/)
+  // And a value that is no number, where the helpers take what they are given.
+  assert.throws(() => themeRule(slate, 'custom-x', { id: 'x', name: 'x', surfaces: { tray: { ramp: 'surface', shade: '950', alpha: '0.2;} body{display:none' as unknown as number } } }))
+})

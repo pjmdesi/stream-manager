@@ -131,6 +131,17 @@ declare global {
       deleteTemplate(id: string): Promise<void>
       applyTemplate(templateId: string, basePath: string, variables: Record<string, string>): Promise<void>
 
+      // ── Themes of the user's own (src/main/ipc/themes.ts) ────────────────────
+      /** Every theme file in the themes folder, as text. `unreadable` names
+       *  the files that could not be read. */
+      listThemes(): Promise<{ dir: string; themes: { id: string; text: string }[]; unreadable: string[] }>
+      /** `replace` says whether the theme is expected to exist already. */
+      writeTheme(id: string, text: string, replace: boolean): Promise<{ ok: true } | { ok: false; error: string }>
+      /** Moves the theme's file to the Recycle Bin. */
+      deleteTheme(id: string): Promise<{ ok: true } | { ok: false; error: string }>
+      pickThemeImport(): Promise<{ canceled: true } | { canceled: false; fileName: string; text: string } | { canceled: false; fileName: string; error: string }>
+      exportTheme(id: string, suggestedName: string): Promise<{ canceled: true } | { canceled: false; path: string } | { canceled: false; error: string }>
+
       // ── Converter ────────────────────────────────────────────────────────────
       getBuiltinPresets(): Promise<ConversionPreset[]>
       checkEncoderAvailable(name: string): Promise<boolean>

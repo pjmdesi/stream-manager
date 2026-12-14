@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import ReactDOM from 'react-dom'
-import { Palette, X, RotateCcw, Copy, Check, ChevronRight, LayoutGrid } from 'lucide-react'
+import { Palette, X, RotateCcw, Copy, Check, ChevronRight, LayoutGrid, Undo2 } from 'lucide-react'
 import { useStore } from '../hooks/useStore'
-import { THEMES, resolveThemeId } from '../themes'
+import { THEMES, resolveThemeId, isBuiltInTheme, useCustomThemes } from '../themes'
+import { saveTheme, saveThemeAs, RESERVED_THEME_NAMES } from '../themes/custom'
 import {
   EDITOR_TOKENS, TOKEN_USES, RAMP_USES, OVERLAY_USES, OVERLAY_KEYS, OVERLAY_PARTS, OVERLAY_MAX, surfaceMax, type OverlayPartName, overlayValue, setOverlay, resetOverlay, type ThemeToken, type Draft, tokenTitle, tokenValue, rampShades, setToken, resetToken, resetDraft, useDraft, draftSize,
-  exportThemeFile, setThemeEditorOpen, useThemeEditorOpen, shadeHex, PICK_RAMPS, namesDrawnFrom,
+  exportThemeFile, setThemeEditorOpen, useThemeEditorOpen, shadeHex, PICK_RAMPS, namesDrawnFrom, themesWithDrafts, clearAllDrafts,
   SURFACE_NAMES, TEXT_NAMES, SURFACE_KEYS, SEE_THROUGH, surfaceValue, setSurface, resetSurface,
   BUTTON_USES, BUTTON_KEYS, buttonValue, setButton, resetButton, buttonKindsUsing,
 } from '../themes/editor'
@@ -17,13 +18,19 @@ import { cssGradientPreview } from '../lib/gradient'
 import { RAMP_POSITIONS } from '../../../shared/themeRamp'
 import { BUTTON_KINDS, BUTTON_SHADES, type ButtonKind } from '../../../shared/themeButtons'
 import { STEPPED_SURFACES } from '../../../shared/themeSurfaces'
+import { THEME_NAME_MAX } from '../../../shared/themeFile'
 import { Tooltip } from './ui/Tooltip'
+import { TruncatedText } from './ui/TruncatedText'
+import { SaveNameRow } from './ui/SaveNameRow'
 
-// The theme editor (Settings, Appearance): a floating panel that changes the current
-// theme's colors while the app stays usable behind it. Every change lands in
-// the theme's draft (themes/editor.ts), which recolors the app at once and
-// survives a restart. The Copy button gives the text to paste over the
-// theme's file once a draft is worth keeping.
+// The theme editor (Settings, Appearance): a floating panel that changes the
+// current theme's colors while the app stays usable behind it. Every change
+// lands in the theme's draft (themes/editor.ts), which recolors the app at
+// once and is the theme's unsaved changes. Save keeps them: in the theme's
+// own file for a theme of the user's own, and as a new theme under a name
+// for a built-in one, which cannot be changed (themes/custom.ts). Closing
+// the editor clears what was not saved, after asking. The Copy button gives
+// the theme's JSON as it stands.
 
 const POS_KEY = 'sm.themeEditor.pos'
 const PANEL_W = 340
@@ -632,7 +639,12 @@ export function ThemeEditorPanel({ onOpenElements }: {
 }) {
   const open = useThemeEditorOpen()
   const { config, updateConfig } = useStore()
+  // The user's own themes are read here so the panel redraws when one is
+  // saved, and for the list of themes to edit.
+  const customThemes = useCustomThemes()
   const themeId = resolveThemeId(config.theme)
+  const builtIn = isBuiltInTheme(themeId)
+  const themeName = [...THEMES, ...customThemes].find(th => th.id === themeId)?.name ?? ''
   const draft = useDraft(themeId)
   const changes = draftSize(themeId, draft)
 
@@ -653,10 +665,22 @@ export function ThemeEditorPanel({ onOpenElements }: {
   }
   // Reset asks once more before it throws a draft away.
   const [confirmReset, setConfirmReset] = useState(false)
+  // Saving under a name: the footer row is the name field meanwhile.
+  const [naming, setNaming] = useState(false)
+  // Closing with unsaved changes asks first: the header row is the question
+  // meanwhile. Holds the ids of the themes that have unsaved changes.
+  const [closeAsk, setCloseAsk] = useState<string[] | null>(null)
+  const [saved, setSaved] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const drag = useRef<{ dx: number; dy: number } | null>(null)
 
   useEffect(() => { if (!confirmReset) return; const t = setTimeout(() => setConfirmReset(false), 3000); return () => clearTimeout(t) }, [confirmReset])
   useEffect(() => { if (!copied) return; const t = setTimeout(() => setCopied(false), 1500); return () => clearTimeout(t) }, [copied])
+  useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(false), 1500); return () => clearTimeout(t) }, [saved])
+  // A question or a name field left open does not wait for the next time
+  // the editor opens, or outlast the theme or the changes it was about.
+  useEffect(() => { setNaming(false); setCloseAsk(null); setSaveError(null) }, [open, themeId])
+  useEffect(() => { setCloseAsk(ask => (ask && themesWithDrafts().length === 0 ? null : ask)); setSaveError(null) }, [draft])
   useEffect(() => { if (!open) highlightUses(null) }, [open])
   useEffect(() => {
     if (!open) return
@@ -696,6 +720,45 @@ export function ThemeEditorPanel({ onOpenElements }: {
     try { await navigator.clipboard.writeText(exportThemeFile(themeId)); setCopied(true) } catch { /* nothing to show: the button stays as it is */ }
   }
 
+  // Closing clears every theme's unsaved changes, so it asks when there
+  // are any. A theme switched away from in the editor keeps its changes
+  // until then, which is why another theme than the one shown can have some.
+  const requestClose = (): void => {
+    const pending = themesWithDrafts()
+    if (pending.length === 0) setThemeEditorOpen(false)
+    else setCloseAsk(pending)
+  }
+  const closeAndClear = (): void => {
+    clearAllDrafts()
+    setCloseAsk(null)
+    setThemeEditorOpen(false)
+  }
+  const elsewhere = (closeAsk ?? []).filter(id => id !== themeId).map(id => [...THEMES, ...customThemes].find(th => th.id === id)?.name ?? id)
+  const closeQuestion = closeAsk && !closeAsk.includes(themeId) && elsewhere.length ? `Unsaved changes in ${elsewhere.join(', ')}` : 'Unsaved changes'
+
+  // Save writes a theme of the user's own into its file. A built-in theme
+  // cannot be changed, so there Save asks for a name and makes a new theme,
+  // which is also what Save as does for a theme of the user's own.
+  const saveHere = async (): Promise<void> => {
+    setSaveError(null)
+    const result = await saveTheme(themeId)
+    if (result.ok) setSaved(true)
+    else setSaveError(result.error)
+  }
+  const saveUnderName = async (name: string): Promise<string | void> => {
+    const result = await saveThemeAs(themeId, name)
+    if (!result.ok) return result.error
+    // The new theme is the app's theme from here on, which also moves the
+    // list above and the picker in Settings to it.
+    await updateConfig({ theme: result.id })
+  }
+  // The name a copy is offered: the theme's name and "Copy", with a number
+  // once that is taken, so the field never opens on a name that would
+  // save over another theme.
+  const taken = new Set([...RESERVED_THEME_NAMES, ...customThemes.map(th => th.name)].map(n => n.toLowerCase()))
+  let copyName = `${themeName} - Copy`
+  for (let n = 2; taken.has(copyName.toLowerCase()); n++) copyName = `${themeName} - Copy ${n}`
+
   return ReactDOM.createPortal(
     <div
       data-theme-editor
@@ -709,31 +772,61 @@ export function ThemeEditorPanel({ onOpenElements }: {
         className="flex items-center gap-2 pl-3 pr-1.5 py-1.5 border-b border-line cursor-move select-none"
       >
         <Palette size={14} className="text-strong shrink-0" />
-        <span className="text-sm font-semibold">Theme editor</span>
-        <PanelSelect value={themeId} onChange={id => { void updateConfig({ theme: id }) }} options={THEMES.map(th => ({ value: th.id, label: th.name }))} label="Theme to edit" className="ml-auto" />
-        {/* The Elements page shows every piece of the UI at once, which is
-            where a theme is best judged. Until the button has been used once
-            it pulses three times each time the editor opens (index.css). */}
-        <Tooltip content="Go to the Elements page" side="bottom">
-          <button
-            type="button"
-            onClick={openElements}
-            aria-label="Go to the Elements page"
-            className={`p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors ${elementsSeen ? '' : 'elements-attention'}`}
-          >
-            <LayoutGrid size={14} />
-          </button>
-        </Tooltip>
-        <Tooltip content="Close. The draft stays applied." side="bottom">
-          <button
-            type="button"
-            onClick={() => setThemeEditorOpen(false)}
-            aria-label="Close the theme editor"
-            className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
-          >
-            <X size={14} />
-          </button>
-        </Tooltip>
+        {closeAsk ? (
+          <>
+            {/* Closing with unsaved changes: the row asks, with the answer
+                that closes where the close button was. */}
+            <TruncatedText text={closeQuestion} side="bottom" className="truncate text-sm font-semibold" triggerClassName="flex-1 min-w-0" />
+            <Tooltip content="Never mind, don't close" side="bottom">
+              <button
+                type="button"
+                onClick={() => setCloseAsk(null)}
+                aria-label="Never mind, don't close"
+                className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+              >
+                <Undo2 size={14} />
+              </button>
+            </Tooltip>
+            <Tooltip content="Yes, close and clear the changes" side="bottom">
+              <button
+                type="button"
+                onClick={closeAndClear}
+                aria-label="Yes, close and clear the changes"
+                className="p-1.5 rounded text-danger-400 hover:text-danger-300 hover:bg-hover transition-colors"
+              >
+                <X size={14} />
+              </button>
+            </Tooltip>
+          </>
+        ) : (
+          <>
+            <span className="text-sm font-semibold">Theme editor</span>
+            <PanelSelect value={themeId} onChange={id => { void updateConfig({ theme: id }) }} options={[...THEMES, ...customThemes].map(th => ({ value: th.id, label: th.name }))} label="Theme to edit" className="ml-auto min-w-0" />
+            {/* The Elements page shows every piece of the UI at once, which is
+                where a theme is best judged. Until the button has been used once
+                it pulses three times each time the editor opens (index.css). */}
+            <Tooltip content="Go to the Elements page" side="bottom">
+              <button
+                type="button"
+                onClick={openElements}
+                aria-label="Go to the Elements page"
+                className={`p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors ${elementsSeen ? '' : 'elements-attention'}`}
+              >
+                <LayoutGrid size={14} />
+              </button>
+            </Tooltip>
+            <Tooltip content="Close" side="bottom">
+              <button
+                type="button"
+                onClick={requestClose}
+                aria-label="Close the theme editor"
+                className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+              >
+                <X size={14} />
+              </button>
+            </Tooltip>
+          </>
+        )}
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2 flex flex-col gap-3">
@@ -797,24 +890,49 @@ export function ThemeEditorPanel({ onOpenElements }: {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 px-3 py-2 border-t border-line">
-        <Tooltip content="Changes are kept as a draft on your PC, also after a restart, until they are reset" side="top" maxWidth="max-w-[240px]" triggerClassName="flex-1 min-w-0 flex">
-          <span className="truncate text-[11px] text-secondary">
-            {changes === 0 ? 'No changes' : `${changes} changed`}
-          </span>
-        </Tooltip>
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={changes === 0}
-          onClick={() => { if (confirmReset) { resetDraft(themeId); setConfirmReset(false) } else setConfirmReset(true) }}
-          className={confirmReset ? 'text-danger-400 hover:text-danger-300' : ''}
-        >
-          {confirmReset ? 'Discard them?' : 'Reset'}
-        </Button>
-        <Tooltip content="Copy the JSON for this theme to the clipboard" side="top" maxWidth="max-w-[260px]">
-          <Button variant="secondary" size="icon-sm" icon={copied ? <Check size={12} /> : <Copy size={12} />} onClick={() => { void copy() }} aria-label="Copy the JSON for this theme to the clipboard" />
-        </Tooltip>
+      <div className="flex items-center gap-2 px-3 py-2 min-h-[47px] border-t border-line">
+        {naming ? (
+          <SaveNameRow
+            fill
+            onSave={saveUnderName}
+            onClose={() => setNaming(false)}
+            suggestedName={copyName}
+            existingNames={customThemes.map(th => th.name)}
+            refusedNames={RESERVED_THEME_NAMES}
+            refusedTooltip="A built-in theme has this name"
+            overwriteTooltip="A theme with this name exists. Click to save over it."
+            placeholder="Theme name…"
+            maxLength={THEME_NAME_MAX}
+          />
+        ) : (
+          <>
+            <Tooltip content={saveError ?? 'Changes show right away. Save keeps them, and closing the editor clears them.'} side="top" maxWidth="max-w-[240px]" triggerClassName="flex-1 min-w-0 flex">
+              <span className={`truncate text-[11px] ${saveError ? 'text-danger-400' : 'text-secondary'}`}>
+                {saveError ? `Could not save: ${saveError}` : saved ? 'Saved' : changes === 0 ? 'No changes' : `${changes} changed`}
+              </span>
+            </Tooltip>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={changes === 0}
+              onClick={() => { if (confirmReset) { resetDraft(themeId); setConfirmReset(false) } else setConfirmReset(true) }}
+              className={confirmReset ? 'text-danger-400 hover:text-danger-300' : ''}
+            >
+              {confirmReset ? 'Discard them?' : 'Reset'}
+            </Button>
+            <Tooltip content="Copy the JSON for this theme to the clipboard" side="top" maxWidth="max-w-[260px]">
+              <Button variant="secondary" size="icon-sm" icon={copied ? <Check size={12} /> : <Copy size={12} />} onClick={() => { void copy() }} aria-label="Copy the JSON for this theme to the clipboard" />
+            </Tooltip>
+            {/* Save as and Save keep their places whatever the theme is;
+                the one that does not apply is switched off. */}
+            <Tooltip content={builtIn ? 'For a theme of your own. On a built-in theme, Save makes the new theme.' : 'Save as a new theme under another name'} side="top" maxWidth="max-w-[240px]">
+              <Button variant="secondary" size="sm" disabled={builtIn} onClick={() => setNaming(true)}>Save as</Button>
+            </Tooltip>
+            <Tooltip content={builtIn ? 'Save as a new theme. A built-in theme cannot be changed.' : changes === 0 ? 'No changes to save' : 'Save the changes to this theme'} side="top" maxWidth="max-w-[240px]">
+              <Button variant="primary" size="sm" disabled={!builtIn && changes === 0} onClick={() => { if (builtIn) setNaming(true); else void saveHere() }}>Save</Button>
+            </Tooltip>
+          </>
+        )}
       </div>
     </div>,
     document.body,

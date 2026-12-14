@@ -232,6 +232,22 @@ contextBridge.exposeInMainWorld('api', {
   applyTemplate: (templateId: string, basePath: string, variables: Record<string, string>) =>
     ipcRenderer.invoke('templates:apply', templateId, basePath, variables),
 
+  // ── Themes of the user's own ──────────────────────────────────────────────
+  listThemes: () =>
+    ipcRenderer.invoke('themes:list'),
+
+  writeTheme: (id: string, text: string, replace: boolean) =>
+    ipcRenderer.invoke('themes:write', id, text, replace),
+
+  deleteTheme: (id: string) =>
+    ipcRenderer.invoke('themes:delete', id),
+
+  pickThemeImport: () =>
+    ipcRenderer.invoke('themes:pickImport'),
+
+  exportTheme: (id: string, suggestedName: string) =>
+    ipcRenderer.invoke('themes:export', id, suggestedName),
+
   // ── Converter ─────────────────────────────────────────────────────────────
   getBuiltinPresets: () =>
     ipcRenderer.invoke('converter:getBuiltinPresets'),

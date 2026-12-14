@@ -27,6 +27,7 @@ import { rowActionClass, type RowActionTone } from '../ui/rowAction'
 import { DisplayTagChip } from '../streams/DisplayTagChip'
 import { ClampedComment } from '../streams/ClampedComment'
 import { SaveAsTemplateButton } from '../streams/SaveAsTemplateButton'
+import { SaveNameRow } from '../ui/SaveNameRow'
 import { TAG_COLORS, TAG_TEXTURES, getTagTextureStyle, DEFAULT_TAG_COLOR } from '../../constants/tagColors'
 import { TagColorSwatches } from '../ui/TagColorSwatches'
 
@@ -130,6 +131,21 @@ function Spec({ label, children, className = '' }: { label: string; children: Re
     <div className={`flex flex-col gap-1.5 min-w-0 ${className}`}>
       <span className="text-[10px] uppercase tracking-wider text-muted">{label}</span>
       {children}
+    </div>
+  )
+}
+
+/** The name field in its row-wide form (ui/SaveNameRow), as the theme
+ *  editor's footer shows it: the button turns into the field, which takes
+ *  the row. "Existing theme" is a name that is taken and "Slate" one that
+ *  cannot be used. Opened by the button, since the field takes the focus. */
+function NameRowSpecimen() {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="w-80 min-h-[30px] flex items-center justify-end">
+      {open
+        ? <SaveNameRow fill onSave={() => {}} onClose={() => setOpen(false)} suggestedName="Slate - Copy" existingNames={['Existing theme']} refusedNames={['Slate']} refusedTooltip="A built-in theme has this name" overwriteTooltip="A theme with this name exists. Click to save over it." placeholder="Theme name…" />
+        : <Button variant="primary" size="sm" onClick={() => setOpen(true)}>Save</Button>}
     </div>
   )
 }
@@ -419,6 +435,9 @@ export function ElementsPage() {
             </Spec>
             <Spec label="Save as template">
               <SaveAsTemplateButton onSave={() => {}} suggestedName="Sample template" existingNames={['Existing template']} />
+            </Spec>
+            <Spec label="Save under a name, row-wide">
+              <NameRowSpecimen />
             </Spec>
             <Spec label="Icons">
               <div className="flex items-center gap-4 text-label">

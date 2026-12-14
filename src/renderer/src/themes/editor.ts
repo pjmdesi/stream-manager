@@ -1,17 +1,20 @@
 // The data side of the theme editor: the list of colors a theme
 // can set, and drafts.
 //
-// A draft is a set of changed colors for one theme. It is written on <html>
-// as CSS variables, on top of the theme's own values, so the app recolors at
-// once, and it is kept in localStorage per theme, so it survives a restart.
-// It ends when it is reset, or when its values are copied into the theme's
-// file (the editor's Copy button gives that file's text).
+// A draft is a theme's unsaved changes: a set of changed colors for one
+// theme. It is written on <html> as CSS variables, on top of the theme's own
+// values, so the app recolors at once. It ends when it is saved (into the
+// theme's file for a theme of the user's own, into a new theme for a
+// built-in one, which cannot be changed), when it is reset, or when the
+// editor closes, which asks first. It is kept in localStorage per theme
+// only so that a crash or closing the app does not lose it: the editor then
+// opens with it at the next start (applyTheme in index.ts).
 import { useSyncExternalStore } from 'react'
 import { generateRamp, isRampHandles, tagRamp, type RampHandles } from '../../../shared/themeRamp'
 import { overlayOpacities, fillOpacities, LINE_MAX, FILL_MAX } from '../../../shared/themeOverlay'
 import { STEPPED_SURFACES, SURFACE_MAX } from '../../../shared/themeSurfaces'
 import { buttonVariables, buttonShades, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
-import { SLATE, THEME_FILES, isRampPick, type RampPick, type SurfaceValue, type ThemeFile } from './files'
+import { SLATE, themeFileOf, isRampPick, type RampPick, type SurfaceValue, type ThemeFile } from './files'
 
 export interface ThemeToken {
   /** CSS variable that holds the color as channels ("10 15 26"). For one
@@ -127,7 +130,7 @@ export const EDITOR_TOKENS: ThemeToken[] = TOKENS.filter(t => !NOT_IN_EDITOR.has
 /** The draft name of each ramp color, to the family it belongs to. */
 const RAMP_OF = new Map(TOKENS.filter(t => t.ramp).map(t => [t.varName, t.ramp as string]))
 
-const themeFile = (themeId: string): ThemeFile => THEME_FILES.find(t => t.id === themeId) ?? SLATE
+const themeFile = (themeId: string): ThemeFile => themeFileOf(themeId) ?? SLATE
 
 function fileValue(file: ThemeFile, token: ThemeToken): TokenValue | undefined {
   const [section, a, b] = token.path
@@ -640,6 +643,31 @@ export function resetDraft(themeId: string): void {
   changeDraft(themeId, draft => { for (const k of Object.keys(draft)) delete draft[k] })
 }
 
+/** The id of every theme a draft is kept for, read or not yet. */
+function draftIds(): Set<string> {
+  const ids = new Set<string>(drafts.keys())
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i)
+      if (key?.startsWith(STORAGE_PREFIX)) ids.add(key.slice(STORAGE_PREFIX.length))
+    }
+  } catch { /* the drafts read so far are then all there is */ }
+  return ids
+}
+
+/** The themes that have unsaved changes right now. A draft left behind by
+ *  a theme that no longer exists is not counted. */
+export function themesWithDrafts(): string[] {
+  return [...draftIds()].filter(id => themeFileOf(id) !== undefined && Object.keys(getDraft(id)).length > 0)
+}
+
+/** Throws away every theme's unsaved changes: what closing the editor does. */
+export function clearAllDrafts(): void {
+  for (const id of draftIds()) storeDraft(id, {})
+  if (appliedTheme !== null) applyDraft(appliedTheme)
+  emit()
+}
+
 export function useDraft(themeId: string): Draft {
   return useSyncExternalStore(subscribe, () => getDraft(themeId))
 }
@@ -652,8 +680,8 @@ export function draftSize(themeId: string, draft: Draft = getDraft(themeId)): nu
   return TOKENS.filter(t => tokenValue(themeId, t, draft).changed).length + overlay + buttons + surfaces
 }
 
-/** The theme's file with its draft written in, as the text to paste over
- *  the file in src/renderer/src/themes. */
+/** The theme's file with its draft written in, as JSON text: what the Copy
+ *  button gives, and what a save starts from (custom.ts makes it whole). */
 export function exportThemeFile(themeId: string): string {
   const file = themeFile(themeId)
   const out: ThemeFile = JSON.parse(JSON.stringify(file))
