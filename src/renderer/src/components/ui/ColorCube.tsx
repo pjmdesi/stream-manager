@@ -9,7 +9,7 @@ import {
 } from '../../../../shared/colorCube'
 import {
   TURN_MARGIN, buildScene, drawTipped, drawTurn, newPlaneSet, paintSlice, tippedBacking, turnBacking,
-  type CubeScene, type PlaneSet,
+  type CubeScene, type PlaneSet, type SceneLook,
 } from './colorCubeTurn'
 import { useAnimationConfig } from '../../hooks/useAnimationConfig'
 import { SegmentedRadio } from './SegmentedRadio'
@@ -36,7 +36,10 @@ import { Tooltip } from './Tooltip'
  * the drag goes. A frame marks the plane the picker works on. Dragged past
  * half of a quarter turn, the frame moves to the plane that is coming to
  * the front, and a release there finishes the turn; a release before it
- * lets the view fall back.
+ * lets the view fall back. The wheel does nothing during such a drag, so a
+ * slip of the finger on the wheel does not move the cut.
+ *
+ * Out of the flat, the three dimensions are named beside the cube.
  *
  * In Lab and OKLCH the face is the outline of the colors a screen can show
  * at that depth. A position outside it gives the nearest color on it; the
@@ -212,6 +215,18 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
   const backingRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
+  /** What the canvas draws with, from the theme as it is now: the outline
+   *  takes the color of the face's border, the frame around a plane the
+   *  face's own text color (an accent), the names the backing's. */
+  const readLook = (): { look: SceneLook; ink: string } => {
+    const face = faceRef.current ? getComputedStyle(faceRef.current) : null
+    const backing = backingRef.current ? getComputedStyle(backingRef.current) : null
+    return {
+      look: { line: face?.borderTopColor ?? '', text: backing?.color ?? '', font: `500 10px ${face?.fontFamily ?? 'sans-serif'}` },
+      ink: face?.color ?? '',
+    }
+  }
+
   const doTurn = (dir: CubeTurn): void => {
     // The turn starts from the color that shows, so the new face always
     // holds it.
@@ -219,9 +234,7 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
     stopTip()
     turnSeq.current += 1
     if (anim.noAnimation || !faceRef.current) { setTurn(null); return }
-    // The cube's outline takes the color of the face's border.
-    const line = getComputedStyle(faceRef.current).borderTopColor
-    setTurn({ id: turnSeq.current, scene: buildScene(space, pick.values, line), view, dir })
+    setTurn({ id: turnSeq.current, scene: buildScene(space, pick.values, readLook().look), view, dir })
   }
 
   useLayoutEffect(() => { paintSlice(canvasRef.current, slice) }, [slice])
@@ -267,8 +280,7 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
   const tipRaf = useRef(0)
   const tipTimer = useRef(0)
   const tipPlanes = useRef<PlaneSet | null>(null)
-  const tipLine = useRef('')
-  const tipInk = useRef('')
+  const tipLook = useRef<{ look: SceneLook; ink: string } | null>(null)
   /** The turn a released drag is finishing. */
   const landing = useRef<CubeTurn | null>(null)
   const peek = useRef<{ clientX: number; clientY: number; yaw: number; pitch: number } | null>(null)
@@ -281,14 +293,15 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
     const width = Math.round(full * (window.devicePixelRatio || 1))
     if (canvas.width !== width) { canvas.width = width; canvas.height = width }
     tipPlanes.current ??= newPlaneSet()
-    const scene = buildScene(space, pick.values, tipLine.current, tipPlanes.current)
+    tipLook.current ??= readLook()
+    const scene = buildScene(space, pick.values, tipLook.current.look, tipPlanes.current)
     const { yaw, pitch } = tip.current
     // The frame: around the plane that faces the viewer, or around the one
     // a release would bring to the front.
     const to = landing.current ?? peekTurn(yaw, pitch)
     const plane = !to ? depthDim : to === 'left' || to === 'right' ? view.across.dim : view.up.dim
     const backing = tippedBacking(yaw, pitch)
-    drawTipped(ctx, scene, view, yaw, pitch, canvas.width / full, { plane, color: tipInk.current, strength: 1 - backing })
+    drawTipped(ctx, scene, view, yaw, pitch, canvas.width / full, { plane, color: tipLook.current.ink, strength: 1 - backing })
     if (backingRef.current) backingRef.current.style.opacity = String(backing)
   }
   // The loop below outlives the render it was started in, so it draws
@@ -344,13 +357,9 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
   const tipTo = (yaw: number, pitch: number, atOnce = false): void => {
     const flat = yaw === 0 && pitch === 0
     if (flat && (atOnce || anim.noAnimation)) { stopTip(); return }
-    // The cube's outline takes the color of the face's border.
-    // The frame around a plane takes the face's text color, an accent.
-    if (!tipLine.current || !tipped) {
-      const style = faceRef.current ? getComputedStyle(faceRef.current) : null
-      tipLine.current = style ? style.borderTopColor : ''
-      tipInk.current = style ? style.color : ''
-    }
+    // Read again each time the view leaves the flat, so a theme changed
+    // in between shows.
+    if (!tipped) tipLook.current = readLook()
     tipGoal.current = { yaw, pitch }
     setTipped(true)
     if (atOnce || anim.noAnimation) {
@@ -394,7 +403,9 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
   // which takes a listener that is not passive (React's own are).
   const onWheel = (e: WheelEvent): void => {
     e.preventDefault()
-    if (turn || landing.current) return
+    // Not during a drag with the middle button either: the wheel sits under
+    // that button, and a slip on it must not move the cut.
+    if (turn || landing.current || peek.current) return
     // With Shift held the browser reports the wheel as a sideways scroll.
     const delta = e.deltaY || e.deltaX
     if (!delta) return
@@ -413,7 +424,7 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
     setDepth(Number((want[depthDim] + into * d.step * (e.shiftKey ? 10 : 1)).toFixed(6)))
     // Tipped while the wheel turns, so the cut is seen moving through the
     // cube. A setting that turns animations off keeps the face flat.
-    if (anim.noAnimation || peek.current) return
+    if (anim.noAnimation) return
     tipTo(SCROLL_TIP, SCROLL_TIP)
     window.clearTimeout(tipTimer.current)
     tipTimer.current = window.setTimeout(() => tipTo(0, 0), SCROLL_HOLD_MS * anim.animMult)
@@ -482,7 +493,7 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
             hidden and a canvas over it, reaching out over the arrows, draws
             the three planes. */}
         <div className={`col-start-2 row-start-2 relative ${turn ? 'pointer-events-none' : ''}`}>
-          <div ref={backingRef} className="absolute inset-0 bg-well" />
+          <div ref={backingRef} className="absolute inset-0 bg-well text-secondary" />
           {(turn || tipped) && (
             <canvas
               ref={turnCanvasRef}
