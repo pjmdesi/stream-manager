@@ -3,12 +3,12 @@
 //
 // A draft is a theme's unsaved changes: a set of changed colors for one
 // theme. It is written on <html> as CSS variables, on top of the theme's own
-// values, so the app recolors at once. It ends when it is saved (into the
-// theme's file for a theme of the user's own, into a new theme for a
-// built-in one, which cannot be changed), when it is reset, or when the
-// editor closes, which asks first. It is kept in localStorage per theme
-// only so that a crash or closing the app does not lose it: the editor then
-// opens with it at the next start (applyTheme in index.ts).
+// values, so the app recolors at once. It ends when it is saved (Save
+// writes it into the file of a theme of the user's own; Save as makes a new
+// theme of it, the only way to keep changes to a built-in theme, which
+// cannot be changed), when it is reset, or when the editor closes, which
+// asks first. It also ends with the app: it is kept for the app's run only
+// (sessionStorage, per theme), so that reloading the page does not lose it.
 import { useSyncExternalStore } from 'react'
 import { generateRamp, isRampHandles, tagRamp, type RampHandles } from '../../../shared/themeRamp'
 import { overlayOpacities, fillOpacities, LINE_MAX, FILL_MAX } from '../../../shared/themeOverlay'
@@ -401,6 +401,19 @@ const toHex = (channels: string): string =>
 export type Draft = Record<string, string>
 
 const STORAGE_PREFIX = 'sm.themeDraft.'
+
+// Until 2026-12-14 a draft was kept across restarts, in localStorage, and
+// stayed applied with the editor closed. One left from then is not applied
+// any more. It is set aside once, whole, under another name, in case it is
+// wanted back.
+const SET_ASIDE_PREFIX = 'sm.themeDraftSetAside.'
+try {
+  for (const key of Object.keys(localStorage).filter(k => k.startsWith(STORAGE_PREFIX))) {
+    const raw = localStorage.getItem(key)
+    if (raw && raw !== '{}') localStorage.setItem(SET_ASIDE_PREFIX + key.slice(STORAGE_PREFIX.length), raw)
+    localStorage.removeItem(key)
+  }
+} catch { /* nothing is kept then, and nothing to set aside */ }
 const EMPTY: Draft = {}
 const drafts = new Map<string, Draft>()
 const listeners = new Set<() => void>()
@@ -412,14 +425,14 @@ export function getDraft(themeId: string): Draft {
   if (!d) {
     d = EMPTY
     try {
-      const raw = localStorage.getItem(STORAGE_PREFIX + themeId)
+      const raw = sessionStorage.getItem(STORAGE_PREFIX + themeId)
       const parsed: unknown = raw ? JSON.parse(raw) : null
       if (parsed && typeof parsed === 'object') d = parsed as Draft
     } catch { /* an unreadable draft counts as none */ }
     const read = d
     d = withoutSettled(themeId, withTodaysNames(read))
     // A draft whose names were only brought up to date is kept that way.
-    if (d !== read) { try { if (Object.keys(d).length) localStorage.setItem(STORAGE_PREFIX + themeId, JSON.stringify(d)); else localStorage.removeItem(STORAGE_PREFIX + themeId) } catch { /* it still applies for this run */ } }
+    if (d !== read) { try { if (Object.keys(d).length) sessionStorage.setItem(STORAGE_PREFIX + themeId, JSON.stringify(d)); else sessionStorage.removeItem(STORAGE_PREFIX + themeId) } catch { /* it still applies for this run */ } }
     drafts.set(themeId, d)
   }
   return d
@@ -494,8 +507,8 @@ function withoutSettled(themeId: string, draft: Draft): Draft {
   }
   if (out !== draft) {
     try {
-      if (Object.keys(out).length) localStorage.setItem(STORAGE_PREFIX + themeId, JSON.stringify(out))
-      else localStorage.removeItem(STORAGE_PREFIX + themeId)
+      if (Object.keys(out).length) sessionStorage.setItem(STORAGE_PREFIX + themeId, JSON.stringify(out))
+      else sessionStorage.removeItem(STORAGE_PREFIX + themeId)
     } catch { /* the cleaned draft still applies for this run */ }
   }
   return out
@@ -504,8 +517,8 @@ function withoutSettled(themeId: string, draft: Draft): Draft {
 function storeDraft(themeId: string, draft: Draft): void {
   drafts.set(themeId, draft)
   try {
-    if (Object.keys(draft).length) localStorage.setItem(STORAGE_PREFIX + themeId, JSON.stringify(draft))
-    else localStorage.removeItem(STORAGE_PREFIX + themeId)
+    if (Object.keys(draft).length) sessionStorage.setItem(STORAGE_PREFIX + themeId, JSON.stringify(draft))
+    else sessionStorage.removeItem(STORAGE_PREFIX + themeId)
   } catch { /* the draft still applies for this run */ }
 }
 
@@ -647,8 +660,8 @@ export function resetDraft(themeId: string): void {
 function draftIds(): Set<string> {
   const ids = new Set<string>(drafts.keys())
   try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i)
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const key = sessionStorage.key(i)
       if (key?.startsWith(STORAGE_PREFIX)) ids.add(key.slice(STORAGE_PREFIX.length))
     }
   } catch { /* the drafts read so far are then all there is */ }

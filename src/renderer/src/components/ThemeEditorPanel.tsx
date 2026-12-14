@@ -26,11 +26,12 @@ import { SaveNameRow } from './ui/SaveNameRow'
 // The theme editor (Settings, Appearance): a floating panel that changes the
 // current theme's colors while the app stays usable behind it. Every change
 // lands in the theme's draft (themes/editor.ts), which recolors the app at
-// once and is the theme's unsaved changes. Save keeps them: in the theme's
-// own file for a theme of the user's own, and as a new theme under a name
-// for a built-in one, which cannot be changed (themes/custom.ts). Closing
-// the editor clears what was not saved, after asking. The Copy button gives
-// the theme's JSON as it stands.
+// once and is the theme's unsaved changes. Save writes them into the file of
+// a theme of the user's own, and Save as keeps them as a new theme under a
+// name, which is the only way to keep changes to a built-in theme: those
+// cannot be changed (themes/custom.ts). Closing the editor clears what was
+// not saved, after asking, and so does closing the app, without asking.
+// The Copy button gives the theme's JSON as it stands.
 
 const POS_KEY = 'sm.themeEditor.pos'
 const PANEL_W = 340
@@ -663,7 +664,8 @@ export function ThemeEditorPanel({ onOpenElements }: {
     setTab(id)
     try { localStorage.setItem(TAB_KEY, id) } catch { /* the choice then lasts for this session only */ }
   }
-  // Reset asks once more before it throws a draft away.
+  // Reset asks first, the way Close does: the footer row is the question
+  // meanwhile.
   const [confirmReset, setConfirmReset] = useState(false)
   // Saving under a name: the footer row is the name field meanwhile.
   const [naming, setNaming] = useState(false)
@@ -674,12 +676,11 @@ export function ThemeEditorPanel({ onOpenElements }: {
   const [saveError, setSaveError] = useState<string | null>(null)
   const drag = useRef<{ dx: number; dy: number } | null>(null)
 
-  useEffect(() => { if (!confirmReset) return; const t = setTimeout(() => setConfirmReset(false), 3000); return () => clearTimeout(t) }, [confirmReset])
   useEffect(() => { if (!copied) return; const t = setTimeout(() => setCopied(false), 1500); return () => clearTimeout(t) }, [copied])
   useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(false), 1500); return () => clearTimeout(t) }, [saved])
   // A question or a name field left open does not wait for the next time
   // the editor opens, or outlast the theme or the changes it was about.
-  useEffect(() => { setNaming(false); setCloseAsk(null); setSaveError(null) }, [open, themeId])
+  useEffect(() => { setNaming(false); setCloseAsk(null); setConfirmReset(false); setSaveError(null) }, [open, themeId])
   useEffect(() => { setCloseAsk(ask => (ask && themesWithDrafts().length === 0 ? null : ask)); setSaveError(null) }, [draft])
   useEffect(() => { if (!open) highlightUses(null) }, [open])
   useEffect(() => {
@@ -736,9 +737,9 @@ export function ThemeEditorPanel({ onOpenElements }: {
   const elsewhere = (closeAsk ?? []).filter(id => id !== themeId).map(id => [...THEMES, ...customThemes].find(th => th.id === id)?.name ?? id)
   const closeQuestion = closeAsk && !closeAsk.includes(themeId) && elsewhere.length ? `Unsaved changes in ${elsewhere.join(', ')}` : 'Unsaved changes'
 
-  // Save writes a theme of the user's own into its file. A built-in theme
-  // cannot be changed, so there Save asks for a name and makes a new theme,
-  // which is also what Save as does for a theme of the user's own.
+  // Save writes a theme of the user's own into its file. Save as asks for a
+  // name and makes a new theme, and is the only one of the two that works
+  // on a built-in theme, which cannot be changed.
   const saveHere = async (): Promise<void> => {
     setSaveError(null)
     const result = await saveTheme(themeId)
@@ -904,32 +905,51 @@ export function ThemeEditorPanel({ onOpenElements }: {
             placeholder="Theme name…"
             maxLength={THEME_NAME_MAX}
           />
+        ) : confirmReset && changes > 0 ? (
+          <>
+            {/* Reset with the question Close asks with: the row is the
+                question, and the answer that resets is at its end. */}
+            <span className="flex-1 min-w-0 truncate text-xs font-semibold">{changes === 1 ? 'Reset 1 change?' : `Reset ${changes} changes?`}</span>
+            <Tooltip content="Never mind, don't reset" side="top">
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                aria-label="Never mind, don't reset"
+                className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+              >
+                <Undo2 size={14} />
+              </button>
+            </Tooltip>
+            <Tooltip content="Yes, reset the changes" side="top">
+              <button
+                type="button"
+                onClick={() => { resetDraft(themeId); setConfirmReset(false) }}
+                aria-label="Yes, reset the changes"
+                className="p-1.5 rounded text-danger-400 hover:text-danger-300 hover:bg-hover transition-colors"
+              >
+                <RotateCcw size={14} />
+              </button>
+            </Tooltip>
+          </>
         ) : (
           <>
-            <Tooltip content={saveError ?? 'Changes show right away. Save keeps them, and closing the editor clears them.'} side="top" maxWidth="max-w-[240px]" triggerClassName="flex-1 min-w-0 flex">
+            <Tooltip content={saveError ?? 'Changes show right away. Saving keeps them, and closing the editor clears them.'} side="top" maxWidth="max-w-[240px]" triggerClassName="flex-1 min-w-0 flex">
               <span className={`truncate text-[11px] ${saveError ? 'text-danger-400' : 'text-secondary'}`}>
                 {saveError ? `Could not save: ${saveError}` : saved ? 'Saved' : changes === 0 ? 'No changes' : `${changes} changed`}
               </span>
             </Tooltip>
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={changes === 0}
-              onClick={() => { if (confirmReset) { resetDraft(themeId); setConfirmReset(false) } else setConfirmReset(true) }}
-              className={confirmReset ? 'text-danger-400 hover:text-danger-300' : ''}
-            >
-              {confirmReset ? 'Discard them?' : 'Reset'}
-            </Button>
+            <Button variant="ghost" size="sm" disabled={changes === 0} onClick={() => setConfirmReset(true)}>Reset</Button>
             <Tooltip content="Copy the JSON for this theme to the clipboard" side="top" maxWidth="max-w-[260px]">
               <Button variant="secondary" size="icon-sm" icon={copied ? <Check size={12} /> : <Copy size={12} />} onClick={() => { void copy() }} aria-label="Copy the JSON for this theme to the clipboard" />
             </Tooltip>
-            {/* Save as and Save keep their places whatever the theme is;
-                the one that does not apply is switched off. */}
-            <Tooltip content={builtIn ? 'For a theme of your own. On a built-in theme, Save makes the new theme.' : 'Save as a new theme under another name'} side="top" maxWidth="max-w-[240px]">
-              <Button variant="secondary" size="sm" disabled={builtIn} onClick={() => setNaming(true)}>Save as</Button>
+            {/* Save as and Save keep their places whatever the theme is.
+                A built-in theme cannot be changed, so Save is switched off
+                there and Save as is the way to keep changes. */}
+            <Tooltip content={builtIn ? 'Save as a new theme. A built-in theme cannot be changed.' : 'Save as a new theme under another name'} side="top" maxWidth="max-w-[240px]">
+              <Button variant="secondary" size="sm" onClick={() => setNaming(true)}>Save as</Button>
             </Tooltip>
-            <Tooltip content={builtIn ? 'Save as a new theme. A built-in theme cannot be changed.' : changes === 0 ? 'No changes to save' : 'Save the changes to this theme'} side="top" maxWidth="max-w-[240px]">
-              <Button variant="primary" size="sm" disabled={!builtIn && changes === 0} onClick={() => { if (builtIn) setNaming(true); else void saveHere() }}>Save</Button>
+            <Tooltip content={builtIn ? 'A built-in theme cannot be changed. Save as keeps your changes as a new theme.' : changes === 0 ? 'No changes to save' : 'Save the changes to this theme'} side="top" maxWidth="max-w-[240px]">
+              <Button variant="primary" size="sm" disabled={builtIn || changes === 0} onClick={() => { void saveHere() }} className="disabled:pointer-events-none">Save</Button>
             </Tooltip>
           </>
         )}

@@ -41,8 +41,8 @@ export function resolveThemeId(value: unknown): string {
 /** Switches the whole window to a theme, with that theme's unsaved changes
  *  on top if the theme editor has any. Unsaved changes are only ever shown
  *  with the editor open, so that a theme never looks changed without a
- *  sign of why: if the theme has some (the app was closed with the editor
- *  open), the editor opens with them. */
+ *  sign of why: if the theme has some (the page was reloaded with the
+ *  editor open; closing the app drops them), the editor opens with them. */
 export function applyTheme(value: unknown): void {
   const id = resolveThemeId(value)
   document.documentElement.dataset.theme = id
