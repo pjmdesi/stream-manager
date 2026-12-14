@@ -31,7 +31,8 @@ import { Tooltip } from './Tooltip'
  * picked color turning as three crossing planes (colorCubeTurn.ts).
  *
  * The same three planes show whenever the view is tipped out of the flat:
- * while the depth is scrolled, so the cut is seen moving through the cube,
+ * while the depth is scrolled or a value bar is dragged, so the cut that
+ * moves is seen moving through the cube,
  * and during a drag with the middle button, which turns the view the way
  * the drag goes. A frame marks the plane the picker works on. Dragged past
  * half of a quarter turn, the frame moves to the plane that is coming to
@@ -59,7 +60,7 @@ import { Tooltip } from './Tooltip'
 const DRAG_SPEED = 0.75
 const TURN_MS = 420
 const DEG = Math.PI / 180
-/** While the depth is scrolled the view is tipped this far, both to the
+/** While the depth is scrolled or a value bar is dragged the view is tipped this far, both to the
  *  side and from above (it shows as about 11 degrees each, since each angle
  *  lifts the other, see drawTipped), and stays so this long after the last
  *  notch. */
@@ -364,6 +365,8 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
   const tipTo = (yaw: number, pitch: number, atOnce = false): void => {
     const flat = yaw === 0 && pitch === 0
     if (flat && (atOnce || anim.noAnimation)) { stopTip(); return }
+    // Flat already and asked to be flat: nothing to draw.
+    if (flat && tip.current.yaw === 0 && tip.current.pitch === 0 && !tipRaf.current) return
     // Read again each time the view leaves the flat, so a theme changed
     // in between shows.
     if (!tipped) tipLook.current = readLook()
@@ -379,6 +382,30 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
     runTip()
   }
   useEffect(() => () => { cancelAnimationFrame(tipRaf.current); window.clearTimeout(tipTimer.current) }, [])
+
+  /** Tip the view the way the wheel and the value bars do, so the plane
+   *  that moves is seen moving through the cube, and keep it so until
+   *  letGoTip. A setting that turns animations off keeps the face flat. */
+  const holdTip = (): void => {
+    if (anim.noAnimation || turn || landing.current || peek.current) return
+    window.clearTimeout(tipTimer.current)
+    tipTo(SCROLL_TIP, SCROLL_TIP)
+  }
+  /** Let the view fall back a moment from now, unless it is held again. */
+  const letGoTip = (): void => {
+    if (anim.noAnimation) return
+    window.clearTimeout(tipTimer.current)
+    tipTimer.current = window.setTimeout(() => tipTo(0, 0), SCROLL_HOLD_MS * anim.animMult)
+  }
+  // A value bar under the pointer: tipped from the press to the release.
+  // The number field beside the bar is typed into, and leaves the face flat.
+  const barHeld = useRef(false)
+  const onBar = (target: EventTarget): boolean => target instanceof Element && target.closest('[role="slider"]') !== null
+  const endBarHold = (): void => {
+    if (!barHeld.current) return
+    barHeld.current = false
+    letGoTip()
+  }
 
   // --- Pointing at the face --------------------------------------------------
 
@@ -430,11 +457,9 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
     const into = -notches * (view.depth.rising ? 1 : -1)
     setDepth(Number((want[depthDim] + into * d.step * (e.shiftKey ? 10 : 1)).toFixed(6)))
     // Tipped while the wheel turns, so the cut is seen moving through the
-    // cube. A setting that turns animations off keeps the face flat.
-    if (anim.noAnimation) return
-    tipTo(SCROLL_TIP, SCROLL_TIP)
-    window.clearTimeout(tipTimer.current)
-    tipTimer.current = window.setTimeout(() => tipTo(0, 0), SCROLL_HOLD_MS * anim.animMult)
+    // cube.
+    holdTip()
+    letGoTip()
   }
   const wheelRest = useRef(0)
   const onWheelRef = useRef(onWheel)
@@ -574,7 +599,24 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
 
       <div className="flex flex-col gap-1.5">
         {spec.dims.map((d, i) => (
-          <div key={`${space}-${i}`} className="flex items-center gap-1.5">
+          <div
+            key={`${space}-${i}`}
+            className="flex items-center gap-1.5"
+            onPointerDownCapture={e => {
+              if (e.button !== 0 || !onBar(e.target)) return
+              barHeld.current = true
+              holdTip()
+            }}
+            onPointerUp={endBarHold}
+            onPointerCancel={endBarHold}
+            onLostPointerCapture={endBarHold}
+            // The bar's arrow keys step the value: tipped for a moment, like a wheel notch.
+            onKeyDownCapture={e => {
+              if (!e.key.startsWith('Arrow') || !onBar(e.target)) return
+              holdTip()
+              letGoTip()
+            }}
+          >
             <span className="w-4 shrink-0 flex justify-center">{mark(i)}</span>
             <div className="flex-1 min-w-0">
               <ValueBar label={d.label} min={d.min} max={d.max} step={d.step} value={shown(i)} onChange={v => setValue(i as 0 | 1 | 2, v)} />
