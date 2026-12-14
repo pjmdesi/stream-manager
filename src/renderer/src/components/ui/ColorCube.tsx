@@ -19,9 +19,11 @@ import { Tooltip } from './Tooltip'
  * pointing at the face and the third by moving the cut: with the scroll
  * wheel over the face, or with that dimension's value bar.
  *
- * The arrows around the face turn the cube by a quarter, which brings
- * another pair of dimensions to the front. They are the turns of a real
- * cube, so the far side shows a dimension mirrored.
+ * The arrows around the face move the viewer around the cube by a quarter,
+ * like a camera in orbit: the right arrow shows the cube's right side, so
+ * the cube itself turns to the left. That brings another pair of dimensions
+ * to the front. They are the turns of a real cube, so the far side shows a
+ * dimension mirrored.
  *
  * In Lab and OKLCH the face is the outline of the colors a screen can show
  * at that depth. A position outside it gives the nearest color on it; the
@@ -54,6 +56,10 @@ const ARRIVING_FACE: Record<CubeTurn, string> = {
   up: `rotateX(-90deg) translateZ(${HALF}px)`,
   down: `rotateX(90deg) translateZ(${HALF}px)`,
 }
+
+// An arrow says where the viewer goes; the cube turns the other way.
+const ARROW_TURN: Record<CubeTurn, CubeTurn> = { left: 'right', right: 'left', up: 'down', down: 'up' }
+const ARROW_VIEW: Record<CubeTurn, string> = { left: 'from the left', right: 'from the right', up: 'from above', down: 'from below' }
 
 const SPACE_OPTIONS: { value: CubeSpaceId; label: string; tooltip: string }[] = [
   { value: 'hsl', label: 'HSL', tooltip: 'HSL: hue, saturation, lightness' },
@@ -264,19 +270,19 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
 
   // --- What the arrows and the marks say -------------------------------------
 
-  const turnTip = (dir: CubeTurn): string => {
-    const to = turnView(view, dir)
-    const side = dir === 'left' || dir === 'right'
-    const axis = side ? to.across : to.up
-    const where = side ? (axis.rising ? 'to the right' : 'to the left') : (axis.rising ? 'toward the top' : 'toward the bottom')
-    return `Turn ${dir}: ${spec.dims[axis.dim].label} rises ${where}`
+  const arrowTip = (side: CubeTurn): string => {
+    const to = turnView(view, ARROW_TURN[side])
+    const sideways = side === 'left' || side === 'right'
+    const axis = sideways ? to.across : to.up
+    const where = sideways ? (axis.rising ? 'to the right' : 'to the left') : (axis.rising ? 'toward the top' : 'toward the bottom')
+    return `View ${ARROW_VIEW[side]}: ${spec.dims[axis.dim].label} rises ${where}`
   }
-  const arrow = (dir: CubeTurn, icon: React.ReactNode, cell: string): React.ReactNode => (
-    <Tooltip content={turnTip(dir)} side={dir === 'up' ? 'top' : dir === 'down' ? 'bottom' : dir} triggerClassName={`flex ${cell}`}>
+  const arrow = (side: CubeTurn, icon: React.ReactNode, cell: string): React.ReactNode => (
+    <Tooltip content={arrowTip(side)} side={side === 'up' ? 'top' : side === 'down' ? 'bottom' : side} triggerClassName={`flex ${cell}`}>
       <button
         type="button"
-        aria-label={`Turn the cube ${dir}`}
-        onClick={() => doTurn(dir)}
+        aria-label={`View the cube ${ARROW_VIEW[side]}`}
+        onClick={() => doTurn(ARROW_TURN[side])}
         className="flex-1 flex items-center justify-center rounded-md text-secondary hover:text-primary hover:bg-hover transition-colors"
       >
         {icon}
