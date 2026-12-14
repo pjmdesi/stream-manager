@@ -66,6 +66,19 @@ const clampPos = (p: { x: number; y: number }): { x: number; y: number } => ({
   y: Math.min(Math.max(44, p.y), window.innerHeight - 60),
 })
 
+// Where the panel opens: all of its width inside the window, and its header
+// with room under it. The spot it was left at is kept across restarts, and
+// the window can be smaller by the time it opens again (resized with the
+// editor closed, or started at another size). Opening at that spot as it
+// was put the whole panel outside the window, where the button that opens
+// it seemed to do nothing (found 2026-12-14). A spot that is fine is
+// handed back as it is.
+const fitPos = (p: { x: number; y: number }): { x: number; y: number } => {
+  const x = Math.max(8, Math.min(p.x, window.innerWidth - PANEL_W - 8))
+  const y = Math.max(44, Math.min(p.y, window.innerHeight - 240))
+  return x === p.x && y === p.y ? p : { x, y }
+}
+
 const HIGHLIGHT = 'data-theme-highlight'
 /** Set beside the mark on an element too thin to hold an outline inside it. */
 const THIN = 'data-theme-highlight-thin'
@@ -685,6 +698,8 @@ export function ThemeEditorPanel({ onOpenElements }: {
   useEffect(() => { if (!open) highlightUses(null) }, [open])
   useEffect(() => {
     if (!open) return
+    // Brought into the window each time it opens: see fitPos.
+    setPos(p => fitPos(p))
     const onResize = (): void => setPos(p => clampPos(p))
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
