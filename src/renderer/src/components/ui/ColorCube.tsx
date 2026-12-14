@@ -1,0 +1,386 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  ChevronLeft, ChevronRight, ChevronUp, ChevronDown, MoveRight, MoveLeft, MoveUp, MoveDown, MoveUpRight, MoveDownLeft,
+} from 'lucide-react'
+import {
+  CUBE_SPACES, CUBE_SPACE_IDS, CUBE_SIZE, cubeFromSrgb, cubeToSrgb, hexToSrgb, renderSlice, resolvePick, sliceValues,
+  turnView, viewKey,
+  type CubePick, type CubeSlice, type CubeSpaceId, type CubeTurn, type CubeView, type Vec3,
+} from '../../../../shared/colorCube'
+import { useAnimationConfig } from '../../hooks/useAnimationConfig'
+import { SegmentedRadio } from './SegmentedRadio'
+import { ValueBar } from './ValueBar'
+import { Tooltip } from './Tooltip'
+
+/**
+ * The cube color picker (APP-70). A color space is a cube; one face shows at
+ * a time, and it is a cut through the cube at the value of the dimension
+ * that runs into the screen (the depth). So two dimensions are set by
+ * pointing at the face and the third by moving the cut: with the scroll
+ * wheel over the face, or with that dimension's value bar.
+ *
+ * The arrows around the face turn the cube by a quarter, which brings
+ * another pair of dimensions to the front. They are the turns of a real
+ * cube, so the far side shows a dimension mirrored.
+ *
+ * In Lab and OKLCH the face is the outline of the colors a screen can show
+ * at that depth. A position outside it gives the nearest color on it; the
+ * position asked for is remembered while the view stays, so moving the
+ * depth slides the marker along the outline and lets it return.
+ *
+ * The face is 256 by 256 pixels and each pixel is one position, drawn with
+ * the color a pick on it gives. Over the face the pointer is a crosshair.
+ * While a button is held the pointer hides and the marker moves at three
+ * quarters of the mouse's speed, one whole pixel at a time.
+ *
+ * The color is `#rrggbb`. An opacity is separate (`alpha` with
+ * `onAlphaChange`) and does not change the face.
+ */
+
+const HALF = CUBE_SIZE / 2
+/** How much of the mouse's movement the marker follows during a drag. */
+const DRAG_SPEED = 0.75
+const TURN_MS = 320
+const PERSPECTIVE = 700
+
+// The cube's rotation at the end of a turn, and where the arriving face sits
+// on the cube before it.
+const TURN_ROTATION: Record<CubeTurn, string> = {
+  left: 'rotateY(-90deg)', right: 'rotateY(90deg)', up: 'rotateX(90deg)', down: 'rotateX(-90deg)',
+}
+const ARRIVING_FACE: Record<CubeTurn, string> = {
+  left: `rotateY(90deg) translateZ(${HALF}px)`,
+  right: `rotateY(-90deg) translateZ(${HALF}px)`,
+  up: `rotateX(-90deg) translateZ(${HALF}px)`,
+  down: `rotateX(90deg) translateZ(${HALF}px)`,
+}
+
+const SPACE_OPTIONS: { value: CubeSpaceId; label: string; tooltip: string }[] = [
+  { value: 'hsl', label: 'HSL', tooltip: 'HSL: hue, saturation, lightness' },
+  { value: 'hsv', label: 'HSV', tooltip: 'HSV: hue, saturation, value (brightness)' },
+  { value: 'rgb', label: 'RGB', tooltip: 'RGB: red, green, blue, 0 to 255 each' },
+  { value: 'lab', label: 'Lab', tooltip: 'Lab: lightness, green to red, blue to yellow. The face shows only what a screen can show' },
+  { value: 'oklch', label: 'OKLCH', tooltip: 'OKLCH: lightness, chroma, hue, in steps that look even. The face shows only what a screen can show' },
+]
+
+const DEFAULT_VIEWS = Object.fromEntries(CUBE_SPACE_IDS.map(id => [id, CUBE_SPACES[id].view])) as Record<CubeSpaceId, CubeView>
+
+// The last few faces drawn, so the handler that changes the depth and the
+// render that follows it draw the face once between them.
+const sliceCache = new Map<string, CubeSlice>()
+function sliceAt(space: CubeSpaceId, view: CubeView, depth: number): CubeSlice {
+  const key = `${space}:${viewKey(view)}:${depth}`
+  const hit = sliceCache.get(key)
+  if (hit) return hit
+  const slice = renderSlice(space, view, depth)
+  sliceCache.set(key, slice)
+  if (sliceCache.size > 6) sliceCache.delete(sliceCache.keys().next().value as string)
+  return slice
+}
+
+const normalizeHex = (value: string): string => (hexToSrgb(value) ? value.toLowerCase() : '#000000')
+
+function positionOf(space: CubeSpaceId, hex: string, keep?: Vec3): Vec3 {
+  const rgb = hexToSrgb(hex) ?? [0, 0, 0]
+  return cubeFromSrgb(space, rgb[0], rgb[1], rgb[2], keep)
+}
+
+interface CubeState {
+  space: CubeSpaceId
+  /** Each space keeps the view it was left in. */
+  views: Record<CubeSpaceId, CubeView>
+  /** The position asked for, in the space's own numbers. */
+  want: Vec3
+  /** The color that position gives. */
+  hex: string
+}
+
+/** The circle with a dot in its middle. Its middle pixel is the pixel the
+ *  color is taken from. White with a dark edge, so it shows on any color. */
+function Marker({ px, py }: { px: number; py: number }) {
+  const edge = '0 0 0 1px rgb(0 0 0 / 0.6)'
+  return (
+    <div className="absolute pointer-events-none" style={{ left: px - 6, top: py - 6, width: 13, height: 13 }} aria-hidden>
+      <div className="absolute inset-0 rounded-full border border-white" style={{ boxShadow: `${edge}, inset ${edge}` }} />
+      <div className="absolute bg-white" style={{ left: 6, top: 6, width: 1, height: 1, boxShadow: edge }} />
+    </div>
+  )
+}
+
+function paint(canvas: HTMLCanvasElement | null, slice: CubeSlice): void {
+  const ctx = canvas?.getContext('2d')
+  if (!ctx) return
+  const image = ctx.createImageData(slice.size, slice.size)
+  image.data.set(slice.pixels)
+  ctx.putImageData(image, 0, 0)
+}
+
+export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
+  /** `#rrggbb`. */
+  value: string
+  onChange: (hex: string) => void
+  /** 0 to 1. Give it with `onAlphaChange` for a color that has an opacity. */
+  alpha?: number
+  onAlphaChange?: (alpha: number) => void
+}) {
+  const anim = useAnimationConfig()
+  const [state, setState] = useState<CubeState>(() => {
+    const hex = normalizeHex(value)
+    return { space: 'hsl', views: DEFAULT_VIEWS, want: positionOf('hsl', hex), hex }
+  })
+  // A color that arrives from outside (typed into the field, a swatch) moves
+  // the picker to it. The picker's own color coming back changes nothing, so
+  // the position it was asked for survives the rounding of a hex value.
+  const incoming = normalizeHex(value)
+  if (incoming !== state.hex) setState({ ...state, want: positionOf(state.space, incoming, state.want), hex: incoming })
+
+  const { space, views, want } = state
+  const spec = CUBE_SPACES[space]
+  const view = views[space]
+  const depthDim = view.depth.dim
+  const slice = sliceAt(space, view, want[depthDim])
+  const pick: CubePick = resolvePick(space, view, want, slice)
+    ?? { values: want, hex: state.hex, px: 0, py: 0 }
+
+  /** Take a new position. False when nothing of its face can be shown. */
+  const commit = (nextSpace: CubeSpaceId, nextViews: Record<CubeSpaceId, CubeView>, nextWant: Vec3): boolean => {
+    const nextView = nextViews[nextSpace]
+    const next = resolvePick(nextSpace, nextView, nextWant, sliceAt(nextSpace, nextView, nextWant[nextView.depth.dim]))
+    if (!next) return false
+    setState({ space: nextSpace, views: nextViews, want: nextWant, hex: next.hex })
+    if (next.hex !== state.hex) onChange(next.hex)
+    return true
+  }
+
+  /** Move the cut. The other two numbers stay as asked for, so a marker
+   *  pushed along the outline returns when the shape grows back. Where the
+   *  cube holds nothing at all near its wall, the cut stops at the last
+   *  face that has a color. */
+  const setDepth = (target: number): void => {
+    const d = spec.dims[depthDim]
+    const to = Math.min(d.max, Math.max(d.min, target))
+    const at = (depth: number): Vec3 => { const w: Vec3 = [want[0], want[1], want[2]]; w[depthDim] = depth; return w }
+    if (commit(space, views, at(to))) return
+    let good = want[depthDim], bad = to
+    for (let i = 0; i < 8; i++) {
+      const mid = (good + bad) / 2
+      if (sliceAt(space, view, mid).count > 0) good = mid; else bad = mid
+    }
+    if (good !== want[depthDim]) commit(space, views, at(good))
+  }
+
+  const setValue = (dimIndex: 0 | 1 | 2, v: number): void => {
+    if (dimIndex === depthDim) { setDepth(v); return }
+    const next: Vec3 = [pick.values[0], pick.values[1], pick.values[2]]
+    next[dimIndex] = v
+    commit(space, views, next)
+  }
+
+  const setSpace = (next: CubeSpaceId): void => {
+    // Through the exact color, not its hex value, so nothing is rounded.
+    const rgb = [0, 0, 0]
+    cubeToSrgb(space, pick.values[0], pick.values[1], pick.values[2], rgb)
+    setTurn(null)
+    commit(next, views, cubeFromSrgb(next, rgb[0], rgb[1], rgb[2], positionOf(next, state.hex)))
+  }
+
+  // --- Turning ---------------------------------------------------------------
+
+  const [turn, setTurn] = useState<{ id: number; dir: CubeTurn; from: CubeSlice; px: number; py: number } | null>(null)
+  const turnSeq = useRef(0)
+  const cubeRef = useRef<HTMLDivElement>(null)
+  const leavingRef = useRef<HTMLCanvasElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  const doTurn = (dir: CubeTurn): void => {
+    // The turn starts from the color that shows, so the new face always
+    // holds it.
+    if (!commit(space, { ...views, [space]: turnView(view, dir) }, pick.values)) return
+    turnSeq.current += 1
+    setTurn(anim.noAnimation ? null : { id: turnSeq.current, dir, from: slice, px: pick.px, py: pick.py })
+  }
+
+  useLayoutEffect(() => { paint(canvasRef.current, slice) }, [slice])
+
+  const turnId = turn?.id
+  const turnMs = anim.duration(TURN_MS)
+  useLayoutEffect(() => {
+    if (!turn || !cubeRef.current) return
+    paint(leavingRef.current, turn.from)
+    const run = cubeRef.current.animate(
+      [{ transform: `translateZ(${-HALF}px) rotateY(0deg)` }, { transform: `translateZ(${-HALF}px) ${TURN_ROTATION[turn.dir]}` }],
+      { duration: turnMs, easing: 'linear', fill: 'forwards' },
+    )
+    run.onfinish = () => setTurn(t => (t && t.id === turn.id ? null : t))
+    return () => run.cancel()
+    // One run per turn: `turn` only changes together with its id.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [turnId])
+
+  // --- Pointing at the face --------------------------------------------------
+
+  const [dragging, setDragging] = useState(false)
+  const drag = useRef<{ clientX: number; clientY: number; x: number; y: number; scale: number } | null>(null)
+  const faceRef = useRef<HTMLDivElement>(null)
+
+  const pickAt = (x: number, y: number): void => {
+    const px = Math.min(CUBE_SIZE - 1, Math.max(0, Math.round(x))), py = Math.min(CUBE_SIZE - 1, Math.max(0, Math.round(y)))
+    commit(space, views, sliceValues(space, view, px, py, want[depthDim]))
+  }
+  const endDrag = (): void => { drag.current = null; setDragging(false) }
+
+  // The wheel moves the cut and must not scroll the page under the picker,
+  // which takes a listener that is not passive (React's own are).
+  const onWheel = (e: WheelEvent): void => {
+    e.preventDefault()
+    if (turn) return
+    // With Shift held the browser reports the wheel as a sideways scroll.
+    const delta = e.deltaY || e.deltaX
+    if (!delta) return
+    // A wheel notch is one step; the small deltas of a touchpad add up to one.
+    let notches = 0
+    if (e.deltaMode !== 0 || Math.abs(delta) >= 50) notches = Math.sign(delta)
+    else {
+      wheelRest.current += delta
+      notches = Math.trunc(wheelRest.current / 100)
+      wheelRest.current -= notches * 100
+    }
+    if (!notches) return
+    const d = spec.dims[depthDim]
+    // Away from the hand is into the screen.
+    const into = -notches * (view.depth.rising ? 1 : -1)
+    setDepth(Number((want[depthDim] + into * d.step * (e.shiftKey ? 10 : 1)).toFixed(6)))
+  }
+  const wheelRest = useRef(0)
+  const onWheelRef = useRef(onWheel)
+  useEffect(() => { onWheelRef.current = onWheel })
+  useEffect(() => {
+    const el = faceRef.current
+    if (!el) return
+    const handler = (e: WheelEvent): void => onWheelRef.current(e)
+    el.addEventListener('wheel', handler, { passive: false })
+    return () => el.removeEventListener('wheel', handler)
+  }, [])
+
+  // --- What the arrows and the marks say -------------------------------------
+
+  const turnTip = (dir: CubeTurn): string => {
+    const to = turnView(view, dir)
+    const side = dir === 'left' || dir === 'right'
+    const axis = side ? to.across : to.up
+    const where = side ? (axis.rising ? 'to the right' : 'to the left') : (axis.rising ? 'toward the top' : 'toward the bottom')
+    return `Turn ${dir}: ${spec.dims[axis.dim].label} rises ${where}`
+  }
+  const arrow = (dir: CubeTurn, icon: React.ReactNode, cell: string): React.ReactNode => (
+    <Tooltip content={turnTip(dir)} side={dir === 'up' ? 'top' : dir === 'down' ? 'bottom' : dir} triggerClassName={`flex ${cell}`}>
+      <button
+        type="button"
+        aria-label={`Turn the cube ${dir}`}
+        onClick={() => doTurn(dir)}
+        className="flex-1 flex items-center justify-center rounded-md text-secondary hover:text-primary hover:bg-hover transition-colors"
+      >
+        {icon}
+      </button>
+    </Tooltip>
+  )
+  const mark = (dimIndex: number): React.ReactNode => {
+    const name = spec.dims[dimIndex].label
+    if (dimIndex === view.across.dim) {
+      const Icon = view.across.rising ? MoveRight : MoveLeft
+      return <Tooltip content={`${name} runs across the face and rises to the ${view.across.rising ? 'right' : 'left'}`} side="left"><Icon size={14} className="text-accent-400" /></Tooltip>
+    }
+    if (dimIndex === view.up.dim) {
+      const Icon = view.up.rising ? MoveUp : MoveDown
+      return <Tooltip content={`${name} runs up the face and rises toward the ${view.up.rising ? 'top' : 'bottom'}`} side="left"><Icon size={14} className="text-accent-400" /></Tooltip>
+    }
+    const Icon = view.depth.rising ? MoveUpRight : MoveDownLeft
+    return <Tooltip content={`${name} is the depth and rises ${view.depth.rising ? 'into the screen' : 'toward you'}. Scroll over the face to move through it`} side="left"><Icon size={14} className="text-muted" /></Tooltip>
+  }
+
+  const shown = (dimIndex: number): number => Number(pick.values[dimIndex].toFixed(spec.dims[dimIndex].decimals))
+  const hasAlpha = alpha !== undefined && onAlphaChange !== undefined
+
+  return (
+    <div className="flex flex-col gap-2" style={{ width: CUBE_SIZE + 48 }}>
+      <SegmentedRadio aria-label="Color space" options={SPACE_OPTIONS} value={space} onChange={setSpace} />
+
+      <div className="grid" style={{ gridTemplateColumns: `24px ${CUBE_SIZE}px 24px`, gridTemplateRows: `24px ${CUBE_SIZE}px 24px` }}>
+        {arrow('up', <ChevronUp size={16} />, 'col-start-2 row-start-1')}
+        {arrow('left', <ChevronLeft size={16} />, 'col-start-1 row-start-2')}
+        {arrow('right', <ChevronRight size={16} />, 'col-start-3 row-start-2')}
+        {arrow('down', <ChevronDown size={16} />, 'col-start-2 row-start-3')}
+
+        {/* The view. At rest it is the flat face alone, so its pixels are
+            exact; only a turn makes it a cube, with the face that leaves in
+            front and the one that arrives on the side it comes from. */}
+        <div className={`col-start-2 row-start-2 relative ${turn ? 'z-10 pointer-events-none' : ''}`} style={{ perspective: PERSPECTIVE }}>
+          <div
+            ref={cubeRef}
+            className="absolute inset-0"
+            style={turn ? { transformStyle: 'preserve-3d', transform: `translateZ(${-HALF}px)` } : undefined}
+          >
+            {turn && (
+              <div className="absolute inset-0 bg-well ring-1 ring-line" style={{ transform: `translateZ(${HALF}px)`, backfaceVisibility: 'hidden' }}>
+                <canvas ref={leavingRef} width={CUBE_SIZE} height={CUBE_SIZE} className="block" />
+                <Marker px={turn.px} py={turn.py} />
+              </div>
+            )}
+            <div
+              ref={faceRef}
+              className={`absolute inset-0 bg-well ring-1 ring-line touch-none ${dragging ? 'cursor-none' : 'cursor-crosshair'}`}
+              style={turn ? { transform: ARRIVING_FACE[turn.dir], backfaceVisibility: 'hidden' } : undefined}
+              onPointerDown={e => {
+                if (e.button !== 0 || turn) return
+                const r = e.currentTarget.getBoundingClientRect()
+                if (r.width <= 0) return
+                const scale = CUBE_SIZE / r.width
+                // The pixel under the pointer: its middle is half a pixel in.
+                const x = (e.clientX - r.left) * scale - 0.5, y = (e.clientY - r.top) * scale - 0.5
+                e.currentTarget.setPointerCapture(e.pointerId)
+                drag.current = { clientX: e.clientX, clientY: e.clientY, x, y, scale }
+                setDragging(true)
+                pickAt(x, y)
+              }}
+              onPointerMove={e => {
+                const d = drag.current
+                if (!d) return
+                // Step by step and held at the edges, so the marker turns
+                // around the moment the mouse does.
+                d.x = Math.min(CUBE_SIZE - 1, Math.max(0, d.x + (e.clientX - d.clientX) * d.scale * DRAG_SPEED))
+                d.y = Math.min(CUBE_SIZE - 1, Math.max(0, d.y + (e.clientY - d.clientY) * d.scale * DRAG_SPEED))
+                d.clientX = e.clientX
+                d.clientY = e.clientY
+                pickAt(d.x, d.y)
+              }}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+              onLostPointerCapture={endDrag}
+            >
+              <canvas ref={canvasRef} width={CUBE_SIZE} height={CUBE_SIZE} className="block" />
+              <Marker px={pick.px} py={pick.py} />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        {spec.dims.map((d, i) => (
+          <div key={`${space}-${i}`} className="flex items-center gap-1.5">
+            <span className="w-4 shrink-0 flex justify-center">{mark(i)}</span>
+            <div className="flex-1 min-w-0">
+              <ValueBar label={d.label} min={d.min} max={d.max} step={d.step} value={shown(i)} onChange={v => setValue(i as 0 | 1 | 2, v)} />
+            </div>
+          </div>
+        ))}
+        {hasAlpha && (
+          <div className="flex items-center gap-1.5">
+            <span className="w-4 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <ValueBar label="Opacity %" min={0} max={100} step={1} value={Math.round(alpha * 100)} onChange={v => onAlphaChange(v / 100)} defaultValue={100} />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
