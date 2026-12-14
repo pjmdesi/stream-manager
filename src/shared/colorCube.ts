@@ -96,7 +96,7 @@ const encode = (v: number): number => (v <= 0.0031308 ? 12.92 * v : 1.055 * v **
 const LOW = -(0.5 / 255) / 12.92
 const HIGH = decode(255.5 / 255)
 
-type Mat3 = [number, number, number, number, number, number, number, number, number]
+export type Mat3 = [number, number, number, number, number, number, number, number, number]
 
 const mul = (a: Mat3, b: Mat3): Mat3 => [
   a[0] * b[0] + a[1] * b[3] + a[2] * b[6], a[0] * b[1] + a[1] * b[4] + a[2] * b[7], a[0] * b[2] + a[1] * b[5] + a[2] * b[8],
@@ -296,6 +296,35 @@ export function turnView(v: CubeView, turn: CubeTurn): CubeView {
   }
 }
 
+/**
+ * A view as a matrix. Its three rows say how far a step along each
+ * dimension moves a point to the right, upward and into the screen.
+ */
+export function viewMatrix(v: CubeView): Mat3 {
+  const m: Mat3 = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+  m[v.across.dim] = v.across.rising ? 1 : -1
+  m[3 + v.up.dim] = v.up.rising ? 1 : -1
+  m[6 + v.depth.dim] = v.depth.rising ? 1 : -1
+  return m
+}
+
+/**
+ * The view part of the way through a turn, as a matrix like viewMatrix's.
+ * `angle` runs from 0 to a quarter turn (in radians), where the matrix is
+ * that of the turned view. `tilt` tips the whole thing toward the viewer
+ * across the turn's own axis (seen a little from above in a turn to the
+ * side, a little from the right in a turn up or down), so a turn drawn
+ * without perspective still reads as a solid turning.
+ */
+export function turnMatrix(v: CubeView, turn: CubeTurn, angle: number, tilt: number): Mat3 {
+  const sideways = turn === 'left' || turn === 'right'
+  const a = turn === 'left' || turn === 'up' ? angle : -angle
+  const c = Math.cos(a), s = Math.sin(a), tc = Math.cos(tilt), ts = Math.sin(tilt)
+  const spin: Mat3 = sideways ? [c, 0, s, 0, 1, 0, -s, 0, c] : [1, 0, 0, 0, c, -s, 0, s, c]
+  const tip: Mat3 = sideways ? [1, 0, 0, 0, tc, ts, 0, -ts, tc] : [tc, 0, ts, 0, 1, 0, -ts, 0, tc]
+  return mul(tip, mul(spin, viewMatrix(v)))
+}
+
 export function viewKey(v: CubeView): string {
   const part = (a: CubeAxis): string => `${a.dim}${a.rising ? '+' : '-'}`
   return part(v.across) + part(v.up) + part(v.depth)
@@ -307,6 +336,12 @@ const along = (d: CubeDim, rising: boolean, i: number, last: number): number => 
 const share = (d: CubeDim, rising: boolean, value: number): number => {
   const t = (value - d.min) / (d.max - d.min)
   return rising ? t : 1 - t
+}
+
+/** Where a value sits along its dimension, in pixels of a face: 0 at the
+ *  dimension's lowest value, the last pixel at its highest. */
+export function dimPixel(space: CubeSpaceId, dimIndex: 0 | 1 | 2, value: number, size = CUBE_SIZE): number {
+  return share(CUBE_SPACES[space].dims[dimIndex], true, value) * (size - 1)
 }
 
 /** The position a pixel of the face stands for, at a depth. Pixel 0, 0 is

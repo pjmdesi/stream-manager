@@ -1,0 +1,178 @@
+import {
+  CUBE_SIZE, dimPixel, renderSlice, turnMatrix,
+  type CubeSlice, type CubeSpaceId, type CubeTurn, type CubeView, type Vec3,
+} from '../../../../shared/colorCube'
+
+// How the cube color picker draws a turn (APP-70).
+//
+// The picker's face is a cut through the color space. There are three such
+// cuts through the picked color, one across each dimension, and they cross
+// at that color. At rest one of them faces the viewer and the other two are
+// seen from their edge, where they show nothing. A turn rotates the three
+// around the middle of the cube, drawn without perspective: the plane that
+// faced the viewer folds down to a line and another one unfolds, each where
+// the color's own values put it. A faint outline of the cube turns with
+// them; at rest it is the face's own border.
+//
+// Without perspective a turn around one axis reads as a squeeze, so the
+// view tips a little toward the viewer in the middle of the turn, and the
+// whole thing shrinks a little there, since a cube seen across its corner
+// is wider than its face.
+//
+// Drawn on a 2D canvas: without perspective a turned plane is its picture
+// under an affine transform. The planes cut through each other, so each is
+// drawn in the pieces the others cut it into, from the back to the front.
+
+/** Space around the face that the turning cube may reach into, in pixels. */
+export const TURN_MARGIN = 24
+/** How far the view tips in the middle of a turn. */
+const TILT = (15 * Math.PI) / 180
+/** How much of the cube's growing width the shrink takes back (1 would hold
+ *  the width of the face, 0 would not shrink at all). */
+const SHRINK = 0.55
+const HALF = CUBE_SIZE / 2
+
+export interface TurnScene {
+  /** The cut across each dimension, drawn with the other two rising to the
+   *  right and upward. */
+  planes: [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement]
+  /** The picked color along each dimension, in pixels of a face. */
+  at: Vec3
+  /** The view the turn starts from. */
+  view: CubeView
+  turn: CubeTurn
+  /** The color of the face's border, which the cube's outline takes. */
+  line: string
+}
+
+export function paintSlice(canvas: HTMLCanvasElement | null, slice: CubeSlice): void {
+  const ctx = canvas?.getContext('2d')
+  if (!ctx) return
+  const image = ctx.createImageData(slice.size, slice.size)
+  image.data.set(slice.pixels)
+  ctx.putImageData(image, 0, 0)
+}
+
+// The two dimensions that lie in the plane across dimension k.
+const IN_PLANE: [[1, 2], [0, 2], [0, 1]] = [[1, 2], [0, 2], [0, 1]]
+
+export function buildTurnScene(space: CubeSpaceId, view: CubeView, turn: CubeTurn, values: Vec3, line: string): TurnScene {
+  const plane = (k: 0 | 1 | 2): HTMLCanvasElement => {
+    const [i, j] = IN_PLANE[k]
+    const canvas = document.createElement('canvas')
+    canvas.width = CUBE_SIZE
+    canvas.height = CUBE_SIZE
+    paintSlice(canvas, renderSlice(space, {
+      across: { dim: i, rising: true }, up: { dim: j, rising: true }, depth: { dim: k, rising: true },
+    }, values[k]))
+    return canvas
+  }
+  return {
+    planes: [plane(0), plane(1), plane(2)],
+    at: [dimPixel(space, 0, values[0]), dimPixel(space, 1, values[1]), dimPixel(space, 2, values[2])],
+    view,
+    turn,
+    line,
+  }
+}
+
+/**
+ * One frame of a turn, `t` from 0 (the view it starts from) to 1 (the
+ * turned view). The canvas is the face plus TURN_MARGIN on every side, in
+ * CSS pixels; `dpr` is how many canvas pixels one of those has.
+ */
+export function drawTurn(ctx: CanvasRenderingContext2D, scene: TurnScene, t: number, dpr: number): void {
+  const full = CUBE_SIZE + 2 * TURN_MARGIN
+  const m = turnMatrix(scene.view, scene.turn, (Math.PI / 2) * t, TILT * Math.sin(Math.PI * t))
+  const reach = Math.max(Math.abs(m[0]) + Math.abs(m[1]) + Math.abs(m[2]), Math.abs(m[3]) + Math.abs(m[4]) + Math.abs(m[5]))
+  const scale = Math.pow(1 / Math.max(1, reach), SHRINK)
+  const center = full / 2
+  // A point of the cube (measured from its middle, along the dimensions)
+  // on the canvas.
+  const sx = (q: number[]): number => center + scale * (m[0] * q[0] + m[1] * q[1] + m[2] * q[2])
+  const sy = (q: number[]): number => center - scale * (m[3] * q[0] + m[4] * q[1] + m[5] * q[2])
+  // The picked color, as such a point: a pixel's middle is half a pixel in.
+  const p = [scene.at[0] - (HALF - 0.5), scene.at[1] - (HALF - 0.5), scene.at[2] - (HALF - 0.5)]
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, full, full)
+
+  // A piece of the plane across dimension k: all of it, or only what lies
+  // on one side (+1 above, -1 below) of the planes across the other two.
+  const piece = (k: 0 | 1 | 2, sides: [number, number, number]): void => {
+    const [i, j] = IN_PLANE[k]
+    // The picture runs right along i and down against j.
+    const cutU = p[i] + HALF, cutV = HALF - p[j]
+    // Half a pixel past each cut, so no seam shows between two pieces.
+    const u0 = sides[i] > 0 ? cutU - 0.5 : 0, u1 = sides[i] < 0 ? cutU + 0.5 : CUBE_SIZE
+    const v0 = sides[j] < 0 ? cutV - 0.5 : 0, v1 = sides[j] > 0 ? cutV + 0.5 : CUBE_SIZE
+    const a = Math.max(0, u0), b = Math.max(0, v0), w = Math.min(CUBE_SIZE, u1) - a, h = Math.min(CUBE_SIZE, v1) - b
+    if (w <= 0 || h <= 0) return
+    const origin = [0, 0, 0]
+    origin[i] = -HALF; origin[j] = HALF; origin[k] = p[k]
+    ctx.setTransform(
+      dpr * scale * m[i], -dpr * scale * m[3 + i],
+      -dpr * scale * m[j], dpr * scale * m[3 + j],
+      dpr * sx(origin), dpr * sy(origin),
+    )
+    ctx.drawImage(scene.planes[k], a, b, w, h, a, b, w, h)
+  }
+
+  // Back to front. The plane that faces the viewer most is drawn whole, with
+  // what lies behind it before and what lies in front of it after; each of
+  // those halves is ordered the same way around the second plane.
+  const order = ([0, 1, 2] as const).slice().sort((x, y) => Math.abs(m[6 + y]) - Math.abs(m[6 + x]))
+  const [first, second, third] = order
+  // The side of a plane that is farther from the viewer.
+  const far = (k: number): number => (m[6 + k] > 0 ? 1 : -1)
+  const side = (pairs: [number, number][]): [number, number, number] => {
+    const out: [number, number, number] = [0, 0, 0]
+    for (const [k, s] of pairs) out[k] = s
+    return out
+  }
+  for (const s1 of [far(first), -far(first)]) {
+    piece(third, side([[first, s1], [second, far(second)]]))
+    piece(second, side([[first, s1]]))
+    piece(third, side([[first, s1], [second, -far(second)]]))
+    if (s1 === far(first)) piece(first, [0, 0, 0])
+  }
+
+  // The cube's outline: where the face's border is at rest.
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.strokeStyle = scene.line
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  const r = HALF + 0.5
+  for (let axis = 0; axis < 3; axis++) {
+    for (const s1 of [-r, r]) {
+      for (const s2 of [-r, r]) {
+        const from = [0, 0, 0], to = [0, 0, 0]
+        from[axis] = -r; to[axis] = r
+        from[(axis + 1) % 3] = to[(axis + 1) % 3] = s1
+        from[(axis + 2) % 3] = to[(axis + 2) % 3] = s2
+        ctx.moveTo(sx(from), sy(from))
+        ctx.lineTo(sx(to), sy(to))
+      }
+    }
+  }
+  ctx.stroke()
+
+  // The marker, on the picked color, facing the viewer.
+  const mx = sx(p), my = sy(p)
+  ctx.lineWidth = 3
+  ctx.strokeStyle = 'rgb(0 0 0 / 0.6)'
+  ctx.beginPath(); ctx.arc(mx, my, 6, 0, Math.PI * 2); ctx.stroke()
+  ctx.fillStyle = 'rgb(0 0 0 / 0.6)'
+  ctx.fillRect(mx - 1.5, my - 1.5, 3, 3)
+  ctx.lineWidth = 1
+  ctx.strokeStyle = '#ffffff'
+  ctx.beginPath(); ctx.arc(mx, my, 6, 0, Math.PI * 2); ctx.stroke()
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(mx - 0.5, my - 0.5, 1, 1)
+}
+
+/** How much of the face's backing shows during a turn: it fades out as the
+ *  turn begins and back in as it ends, so the planes turn in the open. */
+export function turnBacking(t: number): number {
+  return Math.max(0, 1 - 5 * t, 1 - 5 * (1 - t))
+}

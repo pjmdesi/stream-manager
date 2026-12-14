@@ -7,6 +7,7 @@ import {
   turnView, viewKey,
   type CubePick, type CubeSlice, type CubeSpaceId, type CubeTurn, type CubeView, type Vec3,
 } from '../../../../shared/colorCube'
+import { TURN_MARGIN, buildTurnScene, drawTurn, paintSlice, turnBacking, type TurnScene } from './colorCubeTurn'
 import { useAnimationConfig } from '../../hooks/useAnimationConfig'
 import { SegmentedRadio } from './SegmentedRadio'
 import { ValueBar } from './ValueBar'
@@ -23,7 +24,8 @@ import { Tooltip } from './Tooltip'
  * like a camera in orbit: the right arrow shows the cube's right side, so
  * the cube itself turns to the left. That brings another pair of dimensions
  * to the front. They are the turns of a real cube, so the far side shows a
- * dimension mirrored.
+ * dimension mirrored. The turn itself shows the three cuts through the
+ * picked color turning as three crossing planes (colorCubeTurn.ts).
  *
  * In Lab and OKLCH the face is the outline of the colors a screen can show
  * at that depth. A position outside it gives the nearest color on it; the
@@ -39,23 +41,9 @@ import { Tooltip } from './Tooltip'
  * `onAlphaChange`) and does not change the face.
  */
 
-const HALF = CUBE_SIZE / 2
 /** How much of the mouse's movement the marker follows during a drag. */
 const DRAG_SPEED = 0.75
-const TURN_MS = 320
-const PERSPECTIVE = 700
-
-// The cube's rotation at the end of a turn, and where the arriving face sits
-// on the cube before it.
-const TURN_ROTATION: Record<CubeTurn, string> = {
-  left: 'rotateY(-90deg)', right: 'rotateY(90deg)', up: 'rotateX(90deg)', down: 'rotateX(-90deg)',
-}
-const ARRIVING_FACE: Record<CubeTurn, string> = {
-  left: `rotateY(90deg) translateZ(${HALF}px)`,
-  right: `rotateY(-90deg) translateZ(${HALF}px)`,
-  up: `rotateX(-90deg) translateZ(${HALF}px)`,
-  down: `rotateX(90deg) translateZ(${HALF}px)`,
-}
+const TURN_MS = 420
 
 // An arrow says where the viewer goes; the cube turns the other way.
 const ARROW_TURN: Record<CubeTurn, CubeTurn> = { left: 'right', right: 'left', up: 'down', down: 'up' }
@@ -111,14 +99,6 @@ function Marker({ px, py }: { px: number; py: number }) {
       <div className="absolute bg-white" style={{ left: 6, top: 6, width: 1, height: 1, boxShadow: edge }} />
     </div>
   )
-}
-
-function paint(canvas: HTMLCanvasElement | null, slice: CubeSlice): void {
-  const ctx = canvas?.getContext('2d')
-  if (!ctx) return
-  const image = ctx.createImageData(slice.size, slice.size)
-  image.data.set(slice.pixels)
-  ctx.putImageData(image, 0, 0)
 }
 
 export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
@@ -192,10 +172,10 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
 
   // --- Turning ---------------------------------------------------------------
 
-  const [turn, setTurn] = useState<{ id: number; dir: CubeTurn; from: CubeSlice; px: number; py: number } | null>(null)
+  const [turn, setTurn] = useState<{ id: number; scene: TurnScene } | null>(null)
   const turnSeq = useRef(0)
-  const cubeRef = useRef<HTMLDivElement>(null)
-  const leavingRef = useRef<HTMLCanvasElement>(null)
+  const turnCanvasRef = useRef<HTMLCanvasElement>(null)
+  const backingRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   const doTurn = (dir: CubeTurn): void => {
@@ -203,22 +183,42 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
     // holds it.
     if (!commit(space, { ...views, [space]: turnView(view, dir) }, pick.values)) return
     turnSeq.current += 1
-    setTurn(anim.noAnimation ? null : { id: turnSeq.current, dir, from: slice, px: pick.px, py: pick.py })
+    if (anim.noAnimation || !faceRef.current) { setTurn(null); return }
+    // The cube's outline takes the color of the face's border.
+    const line = getComputedStyle(faceRef.current).borderTopColor
+    setTurn({ id: turnSeq.current, scene: buildTurnScene(space, view, dir, pick.values, line) })
   }
 
-  useLayoutEffect(() => { paint(canvasRef.current, slice) }, [slice])
+  useLayoutEffect(() => { paintSlice(canvasRef.current, slice) }, [slice])
 
   const turnId = turn?.id
   const turnMs = anim.duration(TURN_MS)
   useLayoutEffect(() => {
-    if (!turn || !cubeRef.current) return
-    paint(leavingRef.current, turn.from)
-    const run = cubeRef.current.animate(
-      [{ transform: `translateZ(${-HALF}px) rotateY(0deg)` }, { transform: `translateZ(${-HALF}px) ${TURN_ROTATION[turn.dir]}` }],
-      { duration: turnMs, easing: 'linear', fill: 'forwards' },
-    )
-    run.onfinish = () => setTurn(t => (t && t.id === turn.id ? null : t))
-    return () => run.cancel()
+    const canvas = turnCanvasRef.current, backing = backingRef.current
+    const ctx = canvas?.getContext('2d')
+    if (!turn || !canvas || !ctx) return
+    const dpr = window.devicePixelRatio || 1
+    const full = CUBE_SIZE + 2 * TURN_MARGIN
+    canvas.width = Math.round(full * dpr)
+    canvas.height = Math.round(full * dpr)
+    const frame = (t: number): void => {
+      drawTurn(ctx, turn.scene, t, canvas.width / full)
+      if (backing) backing.style.opacity = String(turnBacking(t))
+    }
+    // The first frame is drawn before the browser paints, so the turn
+    // takes over from the face without a gap.
+    frame(0)
+    const started = performance.now()
+    let raf = requestAnimationFrame(function step(now) {
+      const t = Math.min(1, (now - started) / Math.max(1, turnMs))
+      if (t >= 1) { setTurn(at => (at && at.id === turn.id ? null : at)); return }
+      frame(t)
+      raf = requestAnimationFrame(step)
+    })
+    return () => {
+      cancelAnimationFrame(raf)
+      if (backing) backing.style.opacity = ''
+    }
     // One run per turn: `turn` only changes together with its id.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turnId])
@@ -317,24 +317,21 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
         {arrow('down', <ChevronDown size={16} />, 'col-start-2 row-start-3')}
 
         {/* The view. At rest it is the flat face alone, so its pixels are
-            exact; only a turn makes it a cube, with the face that leaves in
-            front and the one that arrives on the side it comes from. */}
-        <div className={`col-start-2 row-start-2 relative ${turn ? 'z-10 pointer-events-none' : ''}`} style={{ perspective: PERSPECTIVE }}>
-          <div
-            ref={cubeRef}
-            className="absolute inset-0"
-            style={turn ? { transformStyle: 'preserve-3d', transform: `translateZ(${-HALF}px)` } : undefined}
-          >
-            {turn && (
-              <div className="absolute inset-0 bg-well ring-1 ring-line" style={{ transform: `translateZ(${HALF}px)`, backfaceVisibility: 'hidden' }}>
-                <canvas ref={leavingRef} width={CUBE_SIZE} height={CUBE_SIZE} className="block" />
-                <Marker px={turn.px} py={turn.py} />
-              </div>
-            )}
+            exact. During a turn the face is hidden and a canvas over it,
+            reaching out over the arrows, draws the planes turning. */}
+        <div className={`col-start-2 row-start-2 relative ${turn ? 'pointer-events-none' : ''}`}>
+          <div ref={backingRef} className="absolute inset-0 bg-well" />
+          {turn && (
+            <canvas
+              ref={turnCanvasRef}
+              className="absolute z-10 pointer-events-none"
+              style={{ left: -TURN_MARGIN, top: -TURN_MARGIN, width: CUBE_SIZE + 2 * TURN_MARGIN, height: CUBE_SIZE + 2 * TURN_MARGIN }}
+            />
+          )}
+          <div>
             <div
               ref={faceRef}
-              className={`absolute inset-0 bg-well ring-1 ring-line touch-none ${dragging ? 'cursor-none' : 'cursor-crosshair'}`}
-              style={turn ? { transform: ARRIVING_FACE[turn.dir], backfaceVisibility: 'hidden' } : undefined}
+              className={`absolute inset-0 border-0 border-line ring-1 ring-line touch-none ${turn ? 'invisible' : ''} ${dragging ? 'cursor-none' : 'cursor-crosshair'}`}
               onPointerDown={e => {
                 if (e.button !== 0 || turn) return
                 const r = e.currentTarget.getBoundingClientRect()

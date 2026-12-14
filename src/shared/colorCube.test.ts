@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   CUBE_SPACES, CUBE_SPACE_IDS, CUBE_SIZE, cubeToSrgb, cubeFromSrgb, hexToSrgb, srgbToHex, turnView, viewKey,
-  sliceValues, slicePosition, renderSlice, nearestShown, resolvePick,
+  sliceValues, slicePosition, renderSlice, nearestShown, resolvePick, viewMatrix, turnMatrix, dimPixel,
   type CubeSpaceId, type CubeView, type Vec3,
 } from './colorCube.ts'
 
@@ -136,6 +136,50 @@ test('turns are the turns of a real cube', () => {
     edge = next
   }
   assert.equal(seen.size, 24)
+})
+
+test('a turn drawn to its end is the turned view, from every side of the cube', () => {
+  // All 24 views, each turned all four ways.
+  const seen = new Map([[viewKey(CUBE_SPACES.hsl.view), CUBE_SPACES.hsl.view]])
+  let edge = [CUBE_SPACES.hsl.view]
+  while (edge.length) {
+    const next: CubeView[] = []
+    for (const v of edge) {
+      for (const t of ['left', 'right', 'up', 'down'] as const) {
+        const to = turnView(v, t)
+        if (!seen.has(viewKey(to))) { seen.set(viewKey(to), to); next.push(to) }
+      }
+    }
+    edge = next
+  }
+  for (const v of seen.values()) {
+    for (const t of ['left', 'right', 'up', 'down'] as const) {
+      const end = turnMatrix(v, t, Math.PI / 2, 0), want = viewMatrix(turnView(v, t))
+      end.forEach((n, i) => near(n, want[i], 1e-12, `${viewKey(v)} ${t} [${i}]`))
+      const start = turnMatrix(v, t, 0, 0), from = viewMatrix(v)
+      start.forEach((n, i) => near(n, from[i], 1e-12, `${viewKey(v)} ${t} start [${i}]`))
+    }
+  }
+})
+
+test('a turn to the left moves the face to the left, and a tilt shows the top', () => {
+  const v = CUBE_SPACES.rgb.view // red across, green up, blue into the screen
+  // A point at the near right: far along red, at the front in blue.
+  const m = turnMatrix(v, 'left', Math.PI / 4, 0)
+  const x = (p: number[]): number => m[0] * p[0] + m[1] * p[1] + m[2] * p[2]
+  assert.ok(x([1, 0, -1]) < x([1, 0, 1]), 'the near right corner is left of the far right corner')
+  near(x([1, 0, -1]), 0, 1e-12, 'the near right corner has reached the middle')
+  // Tilted, a point farther in sits higher on the screen: the top shows.
+  const tipped = turnMatrix(v, 'left', 0, 0.3)
+  const y = (p: number[]): number => tipped[3] * p[0] + tipped[4] * p[1] + tipped[5] * p[2]
+  assert.ok(y([0, 0, 1]) > y([0, 0, -1]))
+})
+
+test('a value sits on the pixel its face draws it at', () => {
+  assert.equal(dimPixel('rgb', 0, 0), 0)
+  assert.equal(dimPixel('rgb', 0, 200), 200)
+  assert.equal(dimPixel('hsl', 0, 360), CUBE_SIZE - 1)
+  near(dimPixel('lab', 1, CUBE_SPACES.lab.dims[1].min), 0, 1e-12, 'a at its lowest')
 })
 
 test('a pixel of the face and its position agree, in every view', () => {
