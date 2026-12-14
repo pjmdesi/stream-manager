@@ -763,6 +763,9 @@ export function ThemeEditorPanel({ onOpenElements }: {
   return ReactDOM.createPortal(
     <div
       data-theme-editor
+      // A color field's picker opens beside this panel, not on it: a
+      // ramp's other colors are the next thing to pick (ui/ColorField).
+      data-popup-avoid
       style={{ position: 'fixed', left: pos.x, top: pos.y, width: PANEL_W, zIndex: 9000 }}
       className="max-h-[80vh] flex flex-col bg-panel border border-line-strong rounded-xl shadow-2xl shadow-black/50 text-primary"
     >

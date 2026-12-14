@@ -490,12 +490,12 @@ function ColorCubeSpec() {
   const { rgb, alpha } = splitColorAlpha(color, '#3b82f6')
   return (
     <div className="flex flex-wrap items-start gap-6">
-      <Spec label="Cube color picker (not yet the color field's popup)">
+      <Spec label="Cube color picker, as the color field's popup shows it">
         <div className="bg-panel border border-line rounded-lg p-3 w-fit">
           <ColorCube value={rgb} onChange={hex => setColor(joinColorAlpha(hex, alpha))} alpha={alpha} onAlphaChange={a => setColor(joinColorAlpha(rgb, a))} />
         </div>
       </Spec>
-      <Spec label="A color field with the same color" className="w-56">
+      <Spec label="A color field with the same color (its swatch opens the picker)" className="w-56">
         <ColorAlphaField value={color} fallback="#3b82f6" onChange={setColor} showHex />
       </Spec>
     </div>

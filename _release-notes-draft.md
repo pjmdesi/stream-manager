@@ -14,6 +14,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 
 - Colors mean one thing each now. A cloud download is the same color everywhere, every star is the same gold, a live stream is red, and a Short or a Clip has the same color in the Player as in a stream's files. Some warnings that were yellow are amber.
 - Hovering is consistent: buttons, rows and menu items get the same tint under the pointer, drawn on top of their own color. A filled button gets lighter, and an outlined one, such as Delete, gets more of its color.
+- A new color picker replaces the Windows color dialog, in the thumbnail editor and the theme editor. It shows a color space two dimensions at a time and can be turned to show another pair. It works in HSL, HSV, RGB, Lab or OKLCH, sets the opacity too, and slows the cursor while you drag, for fine picks.
 
 ## Streams
 

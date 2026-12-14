@@ -1,8 +1,10 @@
-import React, { useState, useEffect, useRef, useContext, createContext } from 'react'
+import React, { useState, useEffect, useLayoutEffect, useRef, useContext, createContext } from 'react'
 import { createPortal } from 'react-dom'
 import { Palette } from 'lucide-react'
 import { Tooltip } from './Tooltip'
 import { NumberInput } from './Input'
+import { ColorCube } from './ColorCube'
+import { placeBeside } from '../../../../shared/popupPlacement'
 import { cssGradientOfKind } from '../../lib/gradient'
 import type { GradientGeometry } from '../../lib/gradient'
 import type { PaletteSwatch, GradientSwatchData } from '../../types'
@@ -19,9 +21,9 @@ export function swatchGeometry(g: GradientSwatchData): GradientGeometry {
   }
 }
 
-/** Split #rrggbb / #rrggbbaa into the 6-digit part (all the native color
- *  input can hold) and a 0–1 alpha. Malformed input reads as the fallback
- *  at full alpha. */
+/** Split #rrggbb / #rrggbbaa into the 6-digit part (what the color picker
+ *  takes) and a 0–1 alpha. Malformed input reads as the fallback at full
+ *  alpha. */
 /** Parse any hex form a user might type or paste — `#rgb`, `#rgba`,
  *  `#rrggbb`, `#rrggbbaa`, with or without the leading `#` — into the
  *  canonical 6-digit rgb plus an alpha. `alpha: null` means the entry
@@ -73,8 +75,10 @@ export function joinColorAlpha(rgb: string, alpha: number): string {
 
 /** Color swatch + optional hex text + opacity % + clear-to-transparent.
  *  Values are #rrggbb or #rrggbbaa strings — canvas, Konva, and the outline
- *  filter all accept both. The native color input is RGB-only, so alpha
- *  rides in the % field beside it; Clear sets alpha to 0. */
+ *  filter all accept both. The swatch opens the color picker (ColorCube) as
+ *  a popup beside the field; until 2026-12-14 it was the system's color
+ *  dialog. Alpha rides in the % field beside the hex and in the picker's
+ *  Opacity bar; Esc in the % field sets it to 0. */
 /** Palette + recent colors, provided by the editor around PropertiesPanel.
  *  Context (not props): ColorAlphaField has a dozen call sites deep inside
  *  the panel, and every one of them gets drag-apply, the palette popover,
@@ -241,6 +245,71 @@ export function SwatchPopoverBody({ onApplySolid, onApplyGradient }: {
   )
 }
 
+/** The color picker as the field's popup. It sits beside the field and never
+ *  on it (src/shared/popupPlacement.ts): the field's swatch is where the
+ *  picked color and its opacity show. A field inside an element marked
+ *  `data-popup-avoid` (the theme editor's panel) gets its popup beside that
+ *  whole element, so the rows around the field stay in reach. The field can
+ *  move under it (a panel
+ *  that scrolls or is dragged, a window that is resized), so the popup
+ *  looks where the field is on every frame and follows; if the field is no
+ *  longer in sight, it closes. It is drawn above everything but tooltips,
+ *  since the theme editor's own panel floats high. */
+function PickerPopup({ anchorRef, popRef, rgb, alpha, onRgb, onAlpha, onClose }: {
+  anchorRef: React.RefObject<HTMLDivElement>
+  popRef: React.RefObject<HTMLDivElement>
+  rgb: string
+  /** Left out for a color that has no opacity of its own. */
+  alpha?: number
+  onRgb: (hex: string) => void
+  onAlpha?: (alpha: number) => void
+  onClose: () => void
+}) {
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+  useLayoutEffect(() => {
+    let frame = 0
+    let last = ''
+    const follow = (): void => {
+      frame = requestAnimationFrame(follow)
+      const anchor = anchorRef.current, pop = popRef.current
+      if (!anchor || !pop) return
+      const a = anchor.getBoundingClientRect()
+      const place = placeBeside(a, pop.offsetWidth, pop.offsetHeight, window.innerWidth, window.innerHeight, anchor.closest('[data-popup-avoid]')?.getBoundingClientRect())
+      // Scrolled out of its panel or out of the window, or covered by
+      // something that opened: whatever is at the field's middle is then
+      // no part of the field, or nothing is. (The popup itself only ever
+      // reaches there in a window too small for it, where it must not
+      // close itself.)
+      const cx = a.left + a.width / 2, cy = a.top + a.height / 2
+      const hit = document.elementFromPoint(cx, cy)
+      if (!hit || (!anchor.contains(hit) && !pop.contains(hit))) { closeRef.current(); return }
+      const key = `${place.left},${place.top}`
+      if (key !== last) { last = key; setPos({ left: place.left, top: place.top }) }
+    }
+    follow()
+    return () => cancelAnimationFrame(frame)
+  }, [anchorRef, popRef])
+  return createPortal(
+    <div
+      ref={popRef}
+      role="dialog"
+      aria-label="Color picker"
+      data-color-picker
+      className="fixed z-[10000] bg-panel border border-line-strong rounded-xl shadow-2xl shadow-black/50 p-3"
+      // Out of sight until it has been measured and placed.
+      style={pos ? { left: pos.left, top: pos.top } : { left: 0, top: 0, visibility: 'hidden' }}
+      // The popup is drawn elsewhere in the page but is a child of the
+      // field for React, whose click handler below is not meant for it.
+      onClick={e => e.stopPropagation()}
+    >
+      <ColorCube value={rgb} onChange={onRgb} alpha={alpha} onAlphaChange={onAlpha} />
+    </div>,
+    document.body,
+  )
+}
+
 export function ColorAlphaField({ value, fallback, onChange, showHex = false, showAlpha = true, stopPos, onStopPosChange, recentKey, onCommitColor, onApplyGradient }: {
   value: string | undefined
   fallback: string
@@ -280,19 +349,33 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
 
   // A COMMIT — picker close, hex entry, opacity change, Esc-zero, swatch
   // apply/drop — records the FULL field snapshot (color incl. alpha).
-  // Ref-routed so the once-mounted native `change` listener always sees
-  // the current handler and alpha.
   const commitRecent = (fullColor: string) => {
     if (onCommitColor) onCommitColor(fullColor)
     else recordRecent({ color: fullColor }, recentKey)
   }
-  const commitRecentRef = useRef(commitRecent)
-  commitRecentRef.current = commitRecent
-  const alphaRef = useRef(alpha)
-  alphaRef.current = alpha
   const wrapRef = useRef<HTMLDivElement>(null)
-  const colorInputRef = useRef<HTMLInputElement>(null)
+  const swatchRef = useRef<HTMLButtonElement>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  // The color picker's popup. While it is open every move in it changes the
+  // color at once; the color it is closed on is the one worth remembering,
+  // so that one is recorded, if it is another than the one it opened on.
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const pickerRef = useRef<HTMLDivElement>(null)
+  const current = joinColorAlpha(rgb, alpha)
+  const currentRef = useRef(current)
+  currentRef.current = current
+  const openedOn = useRef(current)
+  const openPicker = (): void => {
+    openedOn.current = current
+    setPaletteOpen(false)
+    setPickerOpen(true)
+  }
+  const closePicker = (): void => {
+    setPickerOpen(false)
+    if (currentRef.current !== openedOn.current) commitRecent(currentRef.current)
+  }
+  const closePickerRef = useRef(closePicker)
+  closePickerRef.current = closePicker
   const [dragHover, setDragHover] = useState(false)
   // In-progress hex text. While non-null it OWNS what the field shows, so
   // the two alpha digits of an 8-digit entry stay on screen and editable
@@ -328,6 +411,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
   // bottom of the window.
   const [popPos, setPopPos] = useState<{ top?: number; bottom?: number; right: number } | null>(null)
   const openPopover = () => {
+    if (pickerOpen) closePicker()
     const r = wrapRef.current?.getBoundingClientRect()
     if (!r) return
     const estimatedHeight = 220
@@ -337,18 +421,31 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
     setPaletteOpen(true)
   }
 
-  // Recents feed from the native picker: React's onChange is the `input`
-  // event (fires per tick while dragging inside the dialog); the native
-  // `change` event fires once when the dialog closes — THAT color is the
-  // one worth remembering. Full snapshot: the picker's rgb joined with
-  // the field's current alpha.
+  // A click outside the field and the picker closes the picker, and so
+  // does Escape, wherever the focus is. Escape is taken before anything
+  // else hears it (innermost overlay wins): it must not also close a
+  // dialog the field sits in, or zero the field's own inputs.
   useEffect(() => {
-    const el = colorInputRef.current
-    if (!el) return
-    const onCommit = () => commitRecentRef.current(joinColorAlpha(el.value, alphaRef.current))
-    el.addEventListener('change', onCommit)
-    return () => el.removeEventListener('change', onCommit)
-  }, [])
+    if (!pickerOpen) return
+    const onDown = (e: MouseEvent): void => {
+      const t = e.target as Node
+      if (wrapRef.current?.contains(t) || pickerRef.current?.contains(t)) return
+      closePickerRef.current()
+    }
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopPropagation()
+      closePickerRef.current()
+      swatchRef.current?.focus()
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey, true)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey, true)
+    }
+  }, [pickerOpen])
 
   // Outside-click closes the palette popover. The popover is portaled, so
   // both the field and the popover count as "inside".
@@ -386,11 +483,11 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
       ref={wrapRef}
       className={`relative flex items-center min-w-0 rounded-lg ${dragHover ? 'ring-1 ring-accent-300/60' : ''}`}
       // The whole field sits inside a <label>: clicks on our custom controls
-      // would otherwise FORWARD to the label's first control — the native
-      // color input — and pop its dialog (the phantom picker seen after
-      // closing the palette popover). Only a direct click on the input
-      // itself may activate it.
-      onClick={e => { if (e.target !== colorInputRef.current) e.preventDefault() }}
+      // would otherwise FORWARD to the label's first control, the swatch,
+      // and open its picker (the phantom picker seen after closing the
+      // palette popover, when the swatch still was the system's color
+      // input). Only a direct click on the swatch itself may activate it.
+      onClick={e => { if (e.target !== swatchRef.current) e.preventDefault() }}
       onDragOver={e => {
         if (!e.dataTransfer.types.includes(COLOR_DRAG_MIME)) return
         e.preventDefault()
@@ -415,22 +512,23 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
           single control instead of three boxes. */}
       <div className="flex items-stretch flex-1 min-w-0 h-6 bg-field border border-line rounded-lg overflow-visible focus-within:border-accent-500/50 transition-colors">
         {/* Checker sits BEHIND the swatch (opaque wrapper + alpha-faded
-            input on top), so a transparent color reveals the pattern
-            rather than the panel background. */}
+            swatch on top), so a transparent color reveals the pattern
+            rather than the panel background. The swatch opens the color
+            picker and closes it again. */}
         <div
           className="h-6 w-6 -my-[1px] -mx-[1px] shrink-0 rounded-s-md overflow-hidden z-1"
           style={{ backgroundImage: CHECKER_IMAGE, backgroundSize: '8px 8px' }}
         >
-          <input
-            ref={colorInputRef}
-            type="color"
-            value={rgb}
-            onChange={e => onChange(joinColorAlpha(e.target.value, alpha))}
-            // The webkit pseudo-element rules make the color chip fill the
-            // segment with its own rounding instead of the tiny native chip.
-            className="block h-full w-full bg-transparent cursor-pointer [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-s-md [&::-webkit-color-swatch]:border-white/50"
+          <button
+            ref={swatchRef}
+            type="button"
+            aria-label="Pick a color"
+            aria-haspopup="dialog"
+            aria-expanded={pickerOpen}
+            onClick={() => { if (pickerOpen) closePicker(); else openPicker() }}
+            className="block h-full w-full rounded-s-md border border-white/50 cursor-pointer focus:outline-none"
             // Fade the swatch with the alpha so transparency is visible at a glance.
-            style={{ opacity: 0.35 + 0.65 * alpha }}
+            style={{ backgroundColor: rgb, opacity: 0.35 + 0.65 * alpha }}
           />
         </div>
         {stopPos !== undefined && onStopPosChange && (
@@ -483,6 +581,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
               e.preventDefault()
               e.stopPropagation()
               if (paletteOpen) { setPaletteOpen(false); return }
+              // (An open color picker takes Escape before it gets here.)
               // Drop the draft too, or the zeroed color would stay hidden
               // behind whatever text was mid-edit.
               setHexDraft(null)
@@ -535,6 +634,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
         <button
           type="button"
           onClick={() => { if (paletteOpen) setPaletteOpen(false); else openPopover() }}
+          aria-label="Apply a palette color"
           className={`p-1 rounded shrink-0 transition-colors ${paletteOpen ? 'text-primary bg-fill' : 'text-secondary hover:text-primary hover:bg-hover'}`}
         >
           <Palette size={12} />
@@ -548,6 +648,17 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
           click / Esc / the toggle closes it). PORTALED to the body: inline
           it was clipped by the sidebar's overflow-hidden. Esc stays local
           (stopPropagation) so it can't bubble into editor shortcuts. */}
+      {pickerOpen && (
+        <PickerPopup
+          anchorRef={wrapRef}
+          popRef={pickerRef}
+          rgb={rgb}
+          alpha={showAlpha ? alpha : undefined}
+          onRgb={hex => onChange(joinColorAlpha(hex, alpha))}
+          onAlpha={showAlpha ? a => onChange(joinColorAlpha(rgb, a)) : undefined}
+          onClose={closePicker}
+        />
+      )}
       {paletteOpen && popPos && createPortal(
         <div
           ref={popRef}
