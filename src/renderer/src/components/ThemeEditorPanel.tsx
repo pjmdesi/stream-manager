@@ -541,8 +541,9 @@ function CornerControls({ themeId, name, corner, value, what }: { themeId: strin
   )
 }
 
-/** Shape, an item of the Buttons tab: the corners of every button. One set
- *  of controls for all four corners, and under "Separate corners" a set for
+/** The shape of one thing, an item of the Shapes half of the editor (the
+ *  first is Buttons: the corners of every button). One set of controls for
+ *  all four corners, and under "Separate corners" a set for
  *  each, in the order CSS lists corners (top left, top right, bottom right,
  *  bottom left), the icons turned to the corner they set. The link sits
  *  under the last set and puts the corners back together. Every set has a
@@ -767,6 +768,14 @@ const TABS = [
 ] as const
 type TabId = (typeof TABS)[number]['id']
 const TAB_KEY = 'sm.themeEditor.tab'
+/** The two halves of the editor: everything that is a color, and everything
+ *  else a theme sets, which begins with the shape of corners. */
+type SectionId = 'colors' | 'shapes'
+const SECTION_KEY = 'sm.themeEditor.section'
+function loadSection(): SectionId {
+  try { if (localStorage.getItem(SECTION_KEY) === 'shapes') return 'shapes' } catch { /* the colors then */ }
+  return 'colors'
+}
 /** Set once the button to the Elements page has been used: it then stops
  *  drawing attention to itself. */
 const ELEMENTS_SEEN_KEY = 'sm.themeEditor.elementsSeen'
@@ -794,6 +803,11 @@ export function ThemeEditorPanel({ onOpenElements }: {
   const [pos, setPos] = useState(loadPos)
   const [copied, setCopied] = useState(false)
   const [tab, setTab] = useState(loadTab)
+  const [section, setSection] = useState(loadSection)
+  const showSection = (id: SectionId): void => {
+    setSection(id)
+    try { localStorage.setItem(SECTION_KEY, id) } catch { /* the choice then lasts for this session only */ }
+  }
   const [elementsSeen, setElementsSeen] = useState(() => { try { return localStorage.getItem(ELEMENTS_SEEN_KEY) === '1' } catch { return true } })
   const openElements = (): void => {
     if (!elementsSeen) {
@@ -842,9 +856,14 @@ export function ThemeEditorPanel({ onOpenElements }: {
     surfaces: SURFACE_NAMES.some(pickChanged),
     overlays: OVERLAY_PARTS.some(part => { const changed = overlayValue(themeId, part, draft).changed; return OVERLAY_KEYS.some(key => changed[key]) }),
     text: TEXT_NAMES.some(pickChanged),
-    buttons: cornersValue(themeId, 'button', draft).changed || BUTTON_KINDS.some(kind => { const changed = buttonValue(themeId, kind, draft).changed; return BUTTON_KEYS.some(key => changed[key]) }),
+    buttons: BUTTON_KINDS.some(kind => { const changed = buttonValue(themeId, kind, draft).changed; return BUTTON_KEYS.some(key => changed[key]) }),
     tags: TAGS.some(token => tokenValue(themeId, token, draft).changed),
   }
+
+  // Which half holds a change of the draft, for the mark on its segment. A
+  // shape's values are kept under names of their own (`--h-`, editor.ts).
+  const shapesChanged = Object.keys(draft).some(key => key.startsWith('--h-'))
+  const colorsChanged = Object.keys(draft).some(key => !key.startsWith('--h-'))
 
   const onHeaderDown = (e: React.PointerEvent<HTMLDivElement>): void => {
     if ((e.target as HTMLElement).closest('button, select')) return
@@ -984,71 +1003,88 @@ export function ThemeEditorPanel({ onOpenElements }: {
         <PanelSelect value={themeId} onChange={id => { void updateConfig({ theme: id }) }} options={[...THEMES, ...customThemes].map(th => ({ value: th.id, label: th.name }))} label="Theme to edit" className="mr-1.5 min-w-0 text-ellipsis" />
       </div>
 
+      {/* The editor has two halves: what is a color, and everything else a
+          theme sets. The switch stays put above the list while it scrolls;
+          a half with a change in the draft carries the mark. */}
+      <div className="px-3 pt-2">
+        <SegmentedRadio
+          aria-label="What to edit"
+          value={section}
+          onChange={showSection}
+          options={[
+            { value: 'colors', label: 'Colors', tooltip: 'The theme\'s colors: the ramps, and what draws with them', mark: colorsChanged },
+            { value: 'shapes', label: 'Shapes', tooltip: 'The shape of things, starting with the corners of buttons', mark: shapesChanged },
+          ]}
+        />
+      </div>
+
       <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2 flex flex-col gap-3">
-        {/* The ramps first: they are the theme's colors, and what is most
-            likely to be changed. Everything under them picks from them. The
-            families most of the app is drawn in lead (the neutrals of the
-            surfaces, the text shades, the accent), then the color ramps,
-            which are named by what they are for. */}
-        <Section id="ramps" title="Color ramps" defaultOpen>
-          {FAMILIES.filter(f => BASE_FAMILIES.includes(f.name)).sort((a, b) => BASE_FAMILIES.indexOf(a.name) - BASE_FAMILIES.indexOf(b.name)).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
-          <div className="border-t border-line my-1.5" />
-          {FAMILIES.filter(f => !BASE_FAMILIES.includes(f.name)).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
-        </Section>
-        {/* What draws with the ramps, one kind per tab, so the ramps stay in
-            reach above while a kind is being set. The tabs stay at the top
-            of the list while it scrolls. A tab with a change in the draft
-            carries the mark a changed row has. */}
-        <div className="flex flex-col border-t border-line">
-          <div role="tablist" aria-label="What draws with the ramps" className="sticky top-0 z-10 -mx-3 px-3 py-2 bg-panel">
-            <div className="flex bg-field border border-line rounded-lg overflow-hidden">
-              {TABS.map(({ id, title, tooltip }) => {
-                const button = (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === id}
-                    onClick={() => showTab(id)}
-                    className={`flex-1 min-w-0 px-1 py-1 text-[11px] whitespace-nowrap transition-colors ${tab === id ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'}`}
-                  >
-                    {title}
-                    {tabChanged[id] && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1 align-middle" />}
-                  </button>
-                )
-                // Every tab sits in the same kind of box, with a tooltip or without,
-                // so that all five come out equally wide.
-                return tooltip
-                  ? <Tooltip key={id} content={tooltip} side="top" maxWidth="max-w-[240px]" triggerClassName="flex flex-1 min-w-0">{button}</Tooltip>
-                  : <span key={id} className="flex flex-1 min-w-0">{button}</span>
-              })}
+        {section === 'shapes' && (
+          // One item per thing that has a shape. Buttons are the first.
+          <PickList>
+            <ShapeRows themeId={themeId} name="button" title="Buttons" uses="The corners of every button: what kind they are and how large." draft={draft} />
+          </PickList>
+        )}
+        {section === 'colors' && <>
+          {/* The ramps first: they are the theme's colors, and what is most
+              likely to be changed. Everything under them picks from them. The
+              families most of the app is drawn in lead (the neutrals of the
+              surfaces, the text shades, the accent), then the color ramps,
+              which are named by what they are for. */}
+          <Section id="ramps" title="Color ramps" defaultOpen>
+            {FAMILIES.filter(f => BASE_FAMILIES.includes(f.name)).sort((a, b) => BASE_FAMILIES.indexOf(a.name) - BASE_FAMILIES.indexOf(b.name)).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
+            <div className="border-t border-line my-1.5" />
+            {FAMILIES.filter(f => !BASE_FAMILIES.includes(f.name)).map(f => <Family key={f.name} themeId={themeId} name={f.name} tokens={f.tokens} draft={draft} />)}
+          </Section>
+          {/* What draws with the ramps, one kind per tab, so the ramps stay in
+              reach above while a kind is being set. The tabs stay at the top
+              of the list while it scrolls. A tab with a change in the draft
+              carries the mark a changed row has. */}
+          <div className="flex flex-col border-t border-line">
+            <div role="tablist" aria-label="What draws with the ramps" className="sticky top-0 z-10 -mx-3 px-3 py-2 bg-panel">
+              <div className="flex bg-field border border-line rounded-lg overflow-hidden">
+                {TABS.map(({ id, title, tooltip }) => {
+                  const button = (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={tab === id}
+                      onClick={() => showTab(id)}
+                      className={`flex-1 min-w-0 px-1 py-1 text-[11px] whitespace-nowrap transition-colors ${tab === id ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'}`}
+                    >
+                      {title}
+                      {tabChanged[id] && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1 align-middle" />}
+                    </button>
+                  )
+                  // Every tab sits in the same kind of box, with a tooltip or without,
+                  // so that all five come out equally wide.
+                  return tooltip
+                    ? <Tooltip key={id} content={tooltip} side="top" maxWidth="max-w-[240px]" triggerClassName="flex flex-1 min-w-0">{button}</Tooltip>
+                    : <span key={id} className="flex flex-1 min-w-0">{button}</span>
+                })}
+              </div>
             </div>
+            {tab === 'surfaces' && <PickList>{SURFACE_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}</PickList>}
+            {/* The lines and the hover tint, each a shade of a ramp and an
+                opacity (themeOverlay.ts). */}
+            {tab === 'overlays' && (
+              <PickList>
+                <OverlayRows themeId={themeId} part="line" draft={draft} />
+                <OverlayRows themeId={themeId} part="hover" draft={draft} />
+              </PickList>
+            )}
+            {tab === 'text' && <PickList>{TEXT_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}</PickList>}
+            {/* A kind of button takes one shade of a ramp as its color; the text,
+                the outline and the hover follow from that (themeButtons.ts). */}
+            {tab === 'buttons' && <PickList>{BUTTON_KINDS.map(kind => <ButtonRows key={kind} themeId={themeId} kind={kind} draft={draft} />)}</PickList>}
+            {/* The tag palette stands apart from the theme's other colors (its
+                own section of the theme file). A tag color is one color: its
+                lighter and darker shades are worked out from it, so a tag
+                never gets a ramp of mixed colors. */}
+            {tab === 'tags' && <div className="flex flex-col">{TAGS.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}</div>}
           </div>
-          {tab === 'surfaces' && <PickList>{SURFACE_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}</PickList>}
-          {/* The lines and the hover tint, each a shade of a ramp and an
-              opacity (themeOverlay.ts). */}
-          {tab === 'overlays' && (
-            <PickList>
-              <OverlayRows themeId={themeId} part="line" draft={draft} />
-              <OverlayRows themeId={themeId} part="hover" draft={draft} />
-            </PickList>
-          )}
-          {tab === 'text' && <PickList>{TEXT_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}</PickList>}
-          {/* A kind of button takes one shade of a ramp as its color; the text,
-              the outline and the hover follow from that (themeButtons.ts). */}
-          {tab === 'buttons' && (
-            <PickList>
-              {/* What all buttons share comes first: the shape of their corners. */}
-              <ShapeRows themeId={themeId} name="button" title="Shape" uses="The corners of every button: what kind they are and how large. Fields, cards and panels keep their own corners." draft={draft} />
-              {BUTTON_KINDS.map(kind => <ButtonRows key={kind} themeId={themeId} kind={kind} draft={draft} />)}
-            </PickList>
-          )}
-          {/* The tag palette stands apart from the theme's other colors (its
-              own section of the theme file). A tag color is one color: its
-              lighter and darker shades are worked out from it, so a tag
-              never gets a ramp of mixed colors. */}
-          {tab === 'tags' && <div className="flex flex-col">{TAGS.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}</div>}
-        </div>
+        </>}
       </div>
 
       <div className="flex items-center gap-2 px-3 py-2 min-h-[47px] border-t border-line">

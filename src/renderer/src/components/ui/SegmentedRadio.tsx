@@ -12,11 +12,12 @@ import { Tooltip } from './Tooltip'
  * show at its left edge, edge to edge (the gradient kinds show the current
  * stops drawn as each kind); the label centers in the rest. A segment's
  * `icon` shows in place of its label, which then is its name for a screen
- * reader (the theme editor's corner shapes).
+ * reader (the theme editor's corner shapes). A segment's `mark` puts the
+ * dot of something changed after its label (the theme editor's sections).
  */
 export function SegmentedRadio<T extends string>({ 'aria-label': ariaLabel, options, value, onChange, disabled = false, size = 'default', className = '' }: {
   'aria-label': string
-  options: { value: T; label: string; tooltip: string; lead?: React.ReactNode; icon?: React.ReactNode }[]
+  options: { value: T; label: string; tooltip: string; lead?: React.ReactNode; icon?: React.ReactNode; mark?: boolean }[]
   value: T
   onChange: (value: T) => void
   disabled?: boolean
@@ -54,6 +55,7 @@ export function SegmentedRadio<T extends string>({ 'aria-label': ariaLabel, opti
                   {o.icon ?? <span className="truncate px-0.5">{o.label}</span>}
                 </>
               ) : (o.icon ?? o.label)}
+              {o.mark && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1 align-middle" />}
             </button>
           </Tooltip>
         )
