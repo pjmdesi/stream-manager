@@ -304,7 +304,9 @@ export function TagComboBox({
     !allOptions.some(o => o.toLowerCase() === input.trim().toLowerCase()) &&
     !values.includes(input.trim())
 
-  const chipSize = compact ? 'text-[11px] px-1.5 py-0' : 'text-xs px-2 py-0.5'
+  // A tag's shape, border and padding come from the theme (`tag-chip`,
+  // index.css); the compact form has its own padding.
+  const chipSize = compact ? 'text-[11px] tag-chip-compact' : 'text-xs'
 
   return (
     <div
@@ -318,7 +320,7 @@ export function TagComboBox({
           <ComboTagChip
             key={v}
             text={v}
-            chipClassName={`inline-flex items-center gap-1 border rounded-full shrink-0 max-w-full ${color.chip} ${chipSize}`}
+            chipClassName={`inline-flex items-center gap-1 tag-chip shrink-0 max-w-full ${color.chip} ${chipSize}`}
             textureStyle={getTagTextureStyle(tagTextures?.[v], tagColors?.[v])}
             onRemove={() => remove(v)}
             isSelected={selectedValue !== undefined && selectedValue === v}
@@ -376,7 +378,7 @@ export function TagComboBox({
                   type="button"
                   onMouseDown={e => { e.preventDefault(); add(o) }}
                   onMouseEnter={() => setHighlightedIndex(i)}
-                  className={`inline-flex items-center border rounded-full text-xs px-2 py-0.5 transition-all ${color.chip} ${color.text} ${
+                  className={`inline-flex items-center tag-chip text-xs transition ${color.chip} ${color.text} ${
                     highlighted ? `ring-2 ${color.ring} ring-offset-1 ring-offset-panel` : 'opacity-70 hover:opacity-100'
                   }`}
                 >

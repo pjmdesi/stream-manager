@@ -191,6 +191,11 @@
       "shape": "round",
       "radius": 8,
       "border": 1
+    },
+    "tag": {
+      "shape": "round",
+      "radius": 12,
+      "border": 1
     }
   },
   "tags": {

@@ -14,7 +14,7 @@ import { generateRamp, isRampHandles, tagRamp, type RampHandles } from '../../..
 import { overlayOpacities, fillOpacities, LINE_MAX, FILL_MAX } from '../../../shared/themeOverlay'
 import { STEPPED_SURFACES, SURFACE_MAX } from '../../../shared/themeSurfaces'
 import { buttonVariables, buttonShades, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
-import { CORNERS, CORNER_SHAPES, SHAPED, RADIUS_MAX, resolveCorners, shapeVariables, shapeValueOf, cornersAlike, SIDES, BORDER_MAX, resolveBorder, borderVariables, borderValueOf, sidesAlike, type Corners, type CornerKey, type CornerShape, type ShapedName, type Sides, type SideKey } from '../../../shared/themeShapes'
+import { CORNERS, CORNER_SHAPES, SHAPED, RADIUS_MAX, resolveCorners, shapeVariables, shapeValueOf, cornersAlike, SIDES, borderMax, resolveBorder, borderVariables, borderValueOf, sidesAlike, type Corners, type CornerKey, type CornerShape, type ShapedName, type Sides, type SideKey } from '../../../shared/themeShapes'
 import { SLATE, themeFileOf, isRampPick, type RampPick, type SurfaceValue, type ThemeFile } from './files'
 
 export interface ThemeToken {
@@ -467,7 +467,7 @@ export function borderValue(themeId: string, name: ShapedName, draft: Draft = ge
   const sides = fileBorder(themeId, name).map((own, i) => {
     const raw = draft[borderDraft(name, SIDES[i])], n = Number(raw)
     changedSides[i] = raw !== undefined
-    return raw !== undefined && Number.isFinite(n) ? Math.min(BORDER_MAX, Math.max(0, n)) : own
+    return raw !== undefined && Number.isFinite(n) ? Math.min(borderMax(name), Math.max(0, n)) : own
   }) as Sides
   return { sides, changed: changedSides.some(Boolean), changedSides, alike: sidesAlike(sides) }
 }

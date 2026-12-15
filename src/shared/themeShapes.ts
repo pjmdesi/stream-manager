@@ -1,6 +1,6 @@
 // The shape of an element's corners (APP-14).
 //
-// A theme says, for each thing that has a shape (buttons, for now), what
+// A theme says, for each thing that has a shape (buttons and tags), what
 // its corners are: the kind of corner and its size in pixels. The kind is
 // one of the corner shapes CSS has (`corner-shape`): round, squircle, bevel,
 // scoop or notch. The size is what CSS calls the radius; for a bevel or a
@@ -34,7 +34,7 @@ export type CornerKey = (typeof CORNERS)[number]
 export const CORNER_TITLES: Record<CornerKey, string> = { tl: 'Top left', tr: 'Top right', br: 'Bottom right', bl: 'Bottom left' }
 
 /** What a theme can give a shape to. */
-export const SHAPED = ['button'] as const
+export const SHAPED = ['button', 'tag'] as const
 export type ShapedName = (typeof SHAPED)[number]
 
 /** The largest corner, in pixels. Past half an element's height the browser
@@ -61,6 +61,13 @@ export const SIDE_TITLES: Record<SideKey, string> = { t: 'Top', r: 'Right', b: '
  *  border; past 6 it would start to grow. (It was 4 for a few hours on
  *  2026-12-14, to keep some air; 6 is the most at which every size holds.) */
 export const BORDER_MAX = 6
+
+/** The thickest border of each shaped thing. A tag is smaller than a
+ *  button: it has 2 px of padding above and below its text, which with the
+ *  one pixel of border it has always had makes 3. (The compact tags of a
+ *  tag field have no such padding and grow past 1.) */
+const BORDER_LIMIT: Record<ShapedName, number> = { button: BORDER_MAX, tag: 3 }
+export const borderMax = (name: ShapedName): number => BORDER_LIMIT[name]
 
 /** Top, right, bottom, left, in pixels. */
 export type Sides = [number, number, number, number]
@@ -127,9 +134,9 @@ export function resolveBorder(value: ShapeValue | undefined, base?: Sides): Side
 
 /** What is wrong with a set of border thicknesses, as the end of a
  *  sentence, or null when nothing is. */
-export function checkBorder(sides: Sides): string | null {
+export function checkBorder(sides: Sides, max: number = BORDER_MAX): string | null {
   for (const side of sides) {
-    if (typeof side !== 'number' || !Number.isFinite(side) || side < 0 || side > BORDER_MAX) return `needs a border thickness from 0 to ${BORDER_MAX}`
+    if (typeof side !== 'number' || !Number.isFinite(side) || side < 0 || side > max) return `needs a border thickness from 0 to ${max}`
   }
   return null
 }
@@ -143,7 +150,7 @@ export function borderValueOf(sides: Sides): number | number[] {
 
 /** The border of one shaped thing as CSS variables, name to value. */
 export function borderVariables(name: ShapedName, sides: Sides): Record<string, string> {
-  const problem = checkBorder(sides)
+  const problem = checkBorder(sides, borderMax(name))
   if (problem) throw new Error(`the shape of ${name} ${problem}`)
   const vars: Record<string, string> = {}
   SIDES.forEach((key, i) => { vars[`--shape-${name}-border-${key}`] = `${Math.round(sides[i] * 100) / 100}px` })

@@ -20,7 +20,7 @@ import { cssGradientPreview } from '../lib/gradient'
 import { RAMP_POSITIONS } from '../../../shared/themeRamp'
 import { BUTTON_KINDS, BUTTON_SHADES, type ButtonKind } from '../../../shared/themeButtons'
 import { STEPPED_SURFACES } from '../../../shared/themeSurfaces'
-import { CORNERS, CORNER_SHAPES, CORNER_TITLES, RADIUS_MAX, SIDES, SIDE_TITLES, BORDER_MAX, type Corner, type CornerShape, type ShapedName, type SideKey } from '../../../shared/themeShapes'
+import { CORNERS, CORNER_SHAPES, CORNER_TITLES, RADIUS_MAX, SIDES, SIDE_TITLES, borderMax, type Corner, type CornerShape, type ShapedName, type SideKey } from '../../../shared/themeShapes'
 import { SegmentedRadio } from './ui/SegmentedRadio'
 import { THEME_NAME_MAX } from '../../../shared/themeFile'
 import { Tooltip } from './ui/Tooltip'
@@ -183,11 +183,14 @@ function highlightButtons(kind: ButtonKind | null): void {
   if (kind) setMarks(buttonsOf(kind).map(el => ({ el })), true)
 }
 
-/** Marks everything that takes the shape of buttons, while Shape's name is
- *  hovered here: every button, of any kind. */
-function highlightShaped(on: boolean): void {
+/** The class everything of one shaped kind carries (index.css). */
+const SHAPED_CLASS: Record<ShapedName, string> = { button: 'btn-shape', tag: 'tag-chip' }
+
+/** Marks everything that takes one shape, while a row of that shape's
+ *  group is hovered here: every button of any kind, or every tag. */
+function highlightShaped(name: ShapedName | null): void {
   clearMarks()
-  if (on) setMarks([...document.querySelectorAll('.btn-shape')].filter(el => !el.closest('[data-theme-editor]')).map(el => ({ el })), true)
+  if (name) setMarks([...document.querySelectorAll(`.${SHAPED_CLASS[name]}`)].filter(el => !el.closest('[data-theme-editor]')).map(el => ({ el })), true)
 }
 
 /** The color names each control of the overlay stands behind. */
@@ -561,7 +564,7 @@ function ShapeRows({ themeId, name, title, uses, draft }: { themeId: string; nam
   const [opened, setOpened] = useState(false)
   const separate = opened || !v.alike
   const label = (
-    <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => highlightShaped(true)} onMouseLeave={() => highlightShaped(false)}>
+    <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => highlightShaped(name)} onMouseLeave={() => highlightShaped(null)}>
       {title}
       {v.changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
     </span>
@@ -632,7 +635,7 @@ function BorderRows({ themeId, name, title, uses, draft }: { themeId: string; na
   const [opened, setOpened] = useState(false)
   const separate = opened || !v.alike
   const label = (
-    <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => highlightShaped(true)} onMouseLeave={() => highlightShaped(false)}>
+    <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => highlightShaped(name)} onMouseLeave={() => highlightShaped(null)}>
       {title}
       {v.changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
     </span>
@@ -652,7 +655,7 @@ function BorderRows({ themeId, name, title, uses, draft }: { themeId: string; na
             </Tooltip>
           )}
           <div className="flex-1 min-w-0">
-            <ValueBar label="Thickness px" min={0} max={BORDER_MAX} step={1} value={v.sides[i]} onChange={n => setBorder(themeId, name, key, Math.round(n))} tooltip="How thick the outline is, in pixels. 0 is no outline." />
+            <ValueBar label="Thickness px" min={0} max={borderMax(name)} step={1} value={v.sides[i]} onChange={n => setBorder(themeId, name, key, Math.round(n))} tooltip="How thick the outline is, in pixels. 0 is no outline." />
           </div>
         </div>
         <div className="flex items-center h-6 shrink-0">
@@ -1108,6 +1111,15 @@ export function ThemeEditorPanel({ onOpenElements }: {
             <PickList>
               <ShapeRows themeId={themeId} name="button" title="Shape" uses="The corners of every button: what kind they are and how large." draft={draft} />
               <BorderRows themeId={themeId} name="button" title="Border" uses="The outline of Glass buttons: how thick it is. A Solid button has no outline. A button keeps its size: a thicker border takes its room from the padding." draft={draft} />
+            </PickList>
+          </Section>
+        )}
+        {section === 'style' && (
+          // Tags: the colored ones of a stream, wherever they show.
+          <Section id="style-tags" title="Tags" defaultOpen divided>
+            <PickList>
+              <ShapeRows themeId={themeId} name="tag" title="Shape" uses="The corners of every tag: what kind they are and how large. At 12 px and more a tag is a pill." draft={draft} />
+              <BorderRows themeId={themeId} name="tag" title="Border" uses="The outline of a tag: how thick it is. A tag keeps its size: a thicker border takes its room from the padding." draft={draft} />
             </PickList>
           </Section>
         )}

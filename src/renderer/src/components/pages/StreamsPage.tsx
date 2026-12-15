@@ -5944,7 +5944,7 @@ const StreamListItem = memo(function StreamListItem({
                     <DisplayTagChip
                       key={t}
                       text={t}
-                      className={`inline-block text-xs leading-tight px-2 py-0.5 rounded-full border truncate max-w-full ${color.chip}`}
+                      className={`inline-block text-xs leading-tight tag-chip truncate max-w-full ${color.chip}`}
                       style={getTagTextureStyle(tagTextures[t], tagColors[t])}
                       onClick={selectMode ? (e) => onTagSelect('type', t, !(e.ctrlKey || e.metaKey)) : undefined}
                       actionTooltip={selectMode ? `Select all "${t}" · Ctrl-click to deselect` : undefined}

@@ -364,7 +364,7 @@ export function ElementsPage() {
                 <DisplayTagChip
                   key={`${c.key}-${t.key}`}
                   text={`${c.label} ${t.label}`}
-                  className={`inline-block text-xs leading-tight px-2 py-0.5 rounded-full border truncate max-w-full ${c.chip}`}
+                  className={`inline-block text-xs leading-tight tag-chip truncate max-w-full ${c.chip}`}
                   style={getTagTextureStyle(t.key, c.key)}
                 />
               )))}

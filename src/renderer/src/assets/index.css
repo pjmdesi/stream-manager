@@ -196,6 +196,33 @@
   }
 }
 
+/* A tag: its corners, its border and its padding, from the theme
+   (`shapes.tag`, src/shared/themeShapes.ts). At the default it is the pill
+   it always was: a radius of 12 px is more than half of a tag's height, and
+   a browser then rounds the ends fully. The border takes its room from the
+   padding, as a button's does, so a tag keeps its size; `tag-chip-compact`
+   is the small form of a tag field, which has no padding above and below.
+   The border's color is the tag's own (constants/tagColors.ts). */
+@layer components {
+  .tag-chip {
+    --tag-px: 0.5rem;
+    --tag-py: 0.125rem;
+    border-radius: var(--shape-tag-radius-tl) var(--shape-tag-radius-tr) var(--shape-tag-radius-br) var(--shape-tag-radius-bl);
+    corner-shape: var(--shape-tag-corner-tl) var(--shape-tag-corner-tr) var(--shape-tag-corner-br) var(--shape-tag-corner-bl);
+    border-style: solid;
+    border-width: var(--shape-tag-border-t) var(--shape-tag-border-r) var(--shape-tag-border-b) var(--shape-tag-border-l);
+    padding:
+      max(0px, calc(var(--tag-py) + 1px - var(--shape-tag-border-t)))
+      max(0px, calc(var(--tag-px) + 1px - var(--shape-tag-border-r)))
+      max(0px, calc(var(--tag-py) + 1px - var(--shape-tag-border-b)))
+      max(0px, calc(var(--tag-px) + 1px - var(--shape-tag-border-l)));
+  }
+  .tag-chip-compact {
+    --tag-px: 0.375rem;
+    --tag-py: 0px;
+  }
+}
+
 @layer components {
   .select-themed {
     appearance: none;
