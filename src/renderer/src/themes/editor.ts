@@ -399,20 +399,20 @@ function fileCorners(themeId: string, name: ShapedName): Corners {
   return resolveCorners(themeFile(themeId).shapes?.[name], resolveCorners(SLATE.shapes?.[name]))
 }
 
-/** The four corners right now, draft included; whether the draft changed
- *  any of them, and whether the four are alike. */
-export function cornersValue(themeId: string, name: ShapedName, draft: Draft = getDraft(themeId)): { corners: Corners; changed: boolean; alike: boolean } {
-  let changed = false
+/** The four corners right now, draft included; which of them the draft
+ *  changed, whether it changed any, and whether the four are alike. */
+export function cornersValue(themeId: string, name: ShapedName, draft: Draft = getDraft(themeId)): { corners: Corners; changed: boolean; changedCorners: boolean[]; alike: boolean } {
+  const changedCorners = [false, false, false, false]
   const corners = fileCorners(themeId, name).map((corner, i) => {
     const shape = draft[shapeDraft(name, CORNERS[i], 'shape')], rawRadius = draft[shapeDraft(name, CORNERS[i], 'radius')]
     const radius = Number(rawRadius)
-    if (shape !== undefined || rawRadius !== undefined) changed = true
+    changedCorners[i] = shape !== undefined || rawRadius !== undefined
     return {
       shape: shape !== undefined && (CORNER_SHAPES as readonly string[]).includes(shape) ? shape as CornerShape : corner.shape,
       radius: rawRadius !== undefined && Number.isFinite(radius) ? Math.min(RADIUS_MAX, Math.max(0, radius)) : corner.radius,
     }
   }) as Corners
-  return { corners, changed, alike: cornersAlike(corners) }
+  return { corners, changed: changedCorners.some(Boolean), changedCorners, alike: cornersAlike(corners) }
 }
 
 /** Changes one value of one corner, or of all four. A value equal to the
@@ -440,6 +440,11 @@ export function joinCorners(themeId: string, name: ShapedName): void {
       }
     })
   })
+}
+
+/** Puts one corner back to what the theme's file has. */
+export function resetCorner(themeId: string, name: ShapedName, corner: CornerKey): void {
+  changeDraft(themeId, draft => { for (const prop of CORNER_PROPS) delete draft[shapeDraft(name, corner, prop)] })
 }
 
 export function resetShape(themeId: string, name: ShapedName): void {

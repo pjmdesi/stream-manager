@@ -9,7 +9,7 @@ import {
   exportThemeFile, setThemeEditorOpen, useThemeEditorOpen, shadeHex, PICK_RAMPS, namesDrawnFrom, themesWithDrafts, clearAllDrafts,
   SURFACE_NAMES, TEXT_NAMES, SURFACE_KEYS, SEE_THROUGH, surfaceValue, setSurface, resetSurface,
   BUTTON_USES, BUTTON_KEYS, buttonValue, setButton, resetButton, buttonKindsUsing,
-  cornersValue, setCorner, joinCorners, resetShape,
+  cornersValue, setCorner, joinCorners, resetShape, resetCorner,
 } from '../themes/editor'
 import { Button } from './ui/Button'
 import { ColorAlphaField, joinColorAlpha, splitColorAlpha } from './ui/ColorField'
@@ -544,8 +544,11 @@ function CornerControls({ themeId, name, corner, value, what }: { themeId: strin
 /** Shape, an item of the Buttons tab: the corners of every button. One set
  *  of controls for all four corners, and under "Separate corners" a set for
  *  each, in the order CSS lists corners (top left, top right, bottom right,
- *  bottom left), the icons turned to the corner they set. The link keeps
- *  its place and puts the corners back together. */
+ *  bottom left), the icons turned to the corner they set. The link sits
+ *  under the last set and puts the corners back together. Every set has a
+ *  reset of its own: for the whole shape while the corners are one, for its
+ *  corner while they are separate. A reset changes values only: separate
+ *  corners stay separate. */
 function ShapeRows({ themeId, name, title, uses, draft }: { themeId: string; name: ShapedName; title: string; uses: string; draft: Draft }) {
   const v = cornersValue(themeId, name, draft)
   // Open by choice, or because the theme's corners differ already.
@@ -557,13 +560,42 @@ function ShapeRows({ themeId, name, title, uses, draft }: { themeId: string; nam
       {v.changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
     </span>
   )
+  // One set with its reset at its right, where every row of the editor has
+  // its reset.
+  const set = (corner: number | 'all') => {
+    const i = corner === 'all' ? 0 : corner
+    const what = corner === 'all' ? title : `${title}, ${CORNER_TITLES[CORNERS[i]].toLowerCase()} corner`
+    const changed = corner === 'all' ? v.changed : v.changedCorners[i]
+    return (
+      // Keyed by its place, so the first set is the same one whether it
+      // stands for all four corners or for the top left one.
+      <div key={i} className="flex gap-2">
+        <div className="flex-1 min-w-0">
+          <CornerControls themeId={themeId} name={name} corner={corner} value={v.corners[i]} what={what} />
+        </div>
+        <div className="flex items-center h-6 shrink-0">
+          <Tooltip content={RESET_TIP} side="left">
+            <button
+              type="button"
+              disabled={!changed}
+              onClick={() => { if (corner === 'all') resetShape(themeId, name); else resetCorner(themeId, name, CORNERS[i]) }}
+              aria-label={`Reset ${what}`}
+              className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+            >
+              <RotateCcw size={11} />
+            </button>
+          </Tooltip>
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="flex gap-2 py-1">
       <div className="flex items-center h-6 shrink-0">
         <Tooltip content={uses} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{label}</Tooltip>
       </div>
       <div className="flex-1 min-w-0 flex flex-col gap-1">
-        <CornerControls themeId={themeId} name={name} corner={separate ? 0 : 'all'} value={v.corners[0]} what={separate ? `${title}, ${CORNER_TITLES.tl.toLowerCase()} corner` : title} />
+        {separate ? [0, 1, 2, 3].map(set) : set('all')}
         <div className="flex items-center h-5">
           <button
             type="button"
@@ -574,22 +606,6 @@ function ShapeRows({ themeId, name, title, uses, draft }: { themeId: string; nam
             {separate ? 'Join corners' : 'Separate corners'}
           </button>
         </div>
-        {separate && [1, 2, 3].map(i => (
-          <CornerControls key={i} themeId={themeId} name={name} corner={i} value={v.corners[i]} what={`${title}, ${CORNER_TITLES[CORNERS[i]].toLowerCase()} corner`} />
-        ))}
-      </div>
-      <div className="flex items-center h-6 shrink-0">
-        <Tooltip content={RESET_TIP} side="left">
-          <button
-            type="button"
-            disabled={!v.changed}
-            onClick={() => { resetShape(themeId, name); setOpened(false) }}
-            aria-label={`Reset ${title}`}
-            className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
-          >
-            <RotateCcw size={11} />
-          </button>
-        </Tooltip>
       </div>
     </div>
   )
