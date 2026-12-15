@@ -83,15 +83,29 @@ test('a value that is not valid refuses the file and says which one', () => {
 })
 
 test('the shape of buttons is kept, in the short form or corner by corner, and Slate\'s where a file gives none', () => {
-  assert.deepEqual(whole(black).shapes, { button: { shape: 'round', radius: 8 } })
-  assert.deepEqual(whole({ shapes: { button: { shape: 'bevel' } } }).shapes, { button: { shape: 'bevel', radius: 8 } })
+  assert.deepEqual(whole(black).shapes, { button: { shape: 'round', radius: 8, border: 1 } })
+  assert.deepEqual(whole({ shapes: { button: { shape: 'bevel' } } }).shapes, { button: { shape: 'bevel', radius: 8, border: 1 } })
   const corners = [{ shape: 'round', radius: 0 }, { shape: 'notch', radius: 10 }, { shape: 'round', radius: 8 }, { shape: 'scoop', radius: 8 }]
   const file = whole({ shapes: { button: { corners }, lamp: { shape: 'round', radius: 1 } } })
-  assert.deepEqual(file.shapes, { button: { corners } })
+  assert.deepEqual(file.shapes, { button: { corners, border: 1 } })
   const vars = themeVariables(slate, file)
   assert.equal(vars['--shape-button-corner-tr'], 'notch')
   assert.equal(vars['--shape-button-radius-tr'], '10px')
   assert.ok(themeRule(slate, 'custom-shapes', file).includes('--shape-button-corner-bl:scoop;'))
+})
+
+test('the border of buttons is kept, as one thickness or side by side', () => {
+  assert.deepEqual(whole({ shapes: { button: { border: 3 } } }).shapes, { button: { shape: 'round', radius: 8, border: 3 } })
+  const file = whole({ shapes: { button: { border: [0, 1, 2, 3] } } })
+  assert.deepEqual(file.shapes, { button: { shape: 'round', radius: 8, border: [0, 1, 2, 3] } })
+  const vars = themeVariables(slate, file)
+  assert.equal(vars['--shape-button-border-t'], '0px')
+  assert.equal(vars['--shape-button-border-b'], '2px')
+  assert.ok(themeRule(slate, 'custom-border', file).includes('--shape-button-border-l:3px;'))
+  assert.match(refused({ shapes: { button: { border: 9 } } }), /shapes\.button needs a border thickness from 0 to 4/)
+  assert.match(refused({ shapes: { button: { border: [1, 2] } } }), /shapes\.button\.border must be one thickness, or four/)
+  assert.match(refused({ shapes: { button: { border: '2px' } } }), /shapes\.button\.border must be one thickness, or four/)
+  assert.match(refused({ shapes: { button: { border: [1, 1, '1px; }', 1] } } }), /shapes\.button needs a border thickness/)
 })
 
 test('a shape that is not valid refuses the file', () => {

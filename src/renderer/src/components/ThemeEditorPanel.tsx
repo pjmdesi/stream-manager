@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import ReactDOM from 'react-dom'
-import { Palette, X, RotateCcw, Copy, Check, ChevronRight, LayoutGrid, Undo2 } from 'lucide-react'
+import { Palette, X, RotateCcw, Copy, Check, ChevronRight, LayoutGrid, Undo2, ArrowUpToLine, ArrowRightToLine, ArrowDownToLine, ArrowLeftToLine } from 'lucide-react'
 import { useStore } from '../hooks/useStore'
 import { THEMES, resolveThemeId, isBuiltInTheme, useCustomThemes } from '../themes'
 import { saveTheme, saveThemeAs, RESERVED_THEME_NAMES } from '../themes/custom'
@@ -10,6 +10,7 @@ import {
   SURFACE_NAMES, TEXT_NAMES, SURFACE_KEYS, SEE_THROUGH, surfaceValue, setSurface, resetSurface,
   BUTTON_USES, BUTTON_KEYS, buttonValue, setButton, resetButton, buttonKindsUsing,
   cornersValue, setCorner, joinCorners, resetShape, resetCorner,
+  borderValue, setBorder, joinSides, resetBorder,
 } from '../themes/editor'
 import { Button } from './ui/Button'
 import { ColorAlphaField, joinColorAlpha, splitColorAlpha } from './ui/ColorField'
@@ -19,7 +20,7 @@ import { cssGradientPreview } from '../lib/gradient'
 import { RAMP_POSITIONS } from '../../../shared/themeRamp'
 import { BUTTON_KINDS, BUTTON_SHADES, type ButtonKind } from '../../../shared/themeButtons'
 import { STEPPED_SURFACES } from '../../../shared/themeSurfaces'
-import { CORNERS, CORNER_SHAPES, CORNER_TITLES, RADIUS_MAX, type Corner, type CornerShape, type ShapedName } from '../../../shared/themeShapes'
+import { CORNERS, CORNER_SHAPES, CORNER_TITLES, RADIUS_MAX, SIDES, SIDE_TITLES, BORDER_MAX, type Corner, type CornerShape, type ShapedName, type SideKey } from '../../../shared/themeShapes'
 import { SegmentedRadio } from './ui/SegmentedRadio'
 import { THEME_NAME_MAX } from '../../../shared/themeFile'
 import { Tooltip } from './ui/Tooltip'
@@ -541,9 +542,9 @@ function CornerControls({ themeId, name, corner, value, what }: { themeId: strin
   )
 }
 
-/** The shape of one thing, an item of the Shapes half of the editor (the
- *  first is Buttons: the corners of every button). One set of controls for
- *  all four corners, and under "Separate corners" a set for
+/** The shape of one thing, an item of its group in the Style half of the
+ *  editor (the first group is Buttons: the corners of every button). One
+ *  set of controls for all four corners, and under "Separate corners" a set for
  *  each, in the order CSS lists corners (top left, top right, bottom right,
  *  bottom left), the icons turned to the corner they set. The link sits
  *  under the last set and puts the corners back together. Every set has a
@@ -605,6 +606,82 @@ function ShapeRows({ themeId, name, title, uses, draft }: { themeId: string; nam
             className="text-xs text-secondary hover:text-primary transition-colors"
           >
             {separate ? 'Join corners' : 'Separate corners'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** A side as a line with an arrow pointing at it. */
+const SIDE_ICONS: Record<SideKey, typeof ArrowUpToLine> = { t: ArrowUpToLine, r: ArrowRightToLine, b: ArrowDownToLine, l: ArrowLeftToLine }
+
+/** The border of one thing, an item beside its shape: how thick it is. One
+ *  bar for all four sides, and under "Separate sides" a bar for each, in
+ *  the order CSS lists sides (top, right, bottom, left), each with the icon
+ *  of its side. It works the way the corners do: the link sits under the
+ *  last bar and puts the sides back together, every bar has a reset of its
+ *  own, and a reset changes values only. */
+function BorderRows({ themeId, name, title, uses, draft }: { themeId: string; name: ShapedName; title: string; uses: string; draft: Draft }) {
+  const v = borderValue(themeId, name, draft)
+  // Open by choice, or because the theme's sides differ already.
+  const [opened, setOpened] = useState(false)
+  const separate = opened || !v.alike
+  const label = (
+    <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => highlightShaped(true)} onMouseLeave={() => highlightShaped(false)}>
+      {title}
+      {v.changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
+    </span>
+  )
+  const bar = (side: number | 'all') => {
+    const i = side === 'all' ? 0 : side
+    const key = side === 'all' ? 'all' : SIDES[i]
+    const what = side === 'all' ? title : `${title}, ${SIDE_TITLES[SIDES[i]].toLowerCase()} side`
+    const changed = side === 'all' ? v.changed : v.changedSides[i]
+    const Icon = SIDE_ICONS[SIDES[i]]
+    return (
+      <div key={i} className="flex gap-2">
+        <div className="flex-1 min-w-0 flex items-center gap-1.5">
+          {side !== 'all' && (
+            <Tooltip content={SIDE_TITLES[SIDES[i]]} side="left" triggerClassName="flex shrink-0">
+              <span className="w-4 flex justify-center text-secondary"><Icon size={13} /></span>
+            </Tooltip>
+          )}
+          <div className="flex-1 min-w-0">
+            <ValueBar label="Thickness px" min={0} max={BORDER_MAX} step={1} value={v.sides[i]} onChange={n => setBorder(themeId, name, key, Math.round(n))} tooltip="How thick the outline is, in pixels. 0 is no outline." />
+          </div>
+        </div>
+        <div className="flex items-center h-6 shrink-0">
+          <Tooltip content={RESET_TIP} side="left">
+            <button
+              type="button"
+              disabled={!changed}
+              onClick={() => resetBorder(themeId, name, key)}
+              aria-label={`Reset ${what}`}
+              className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+            >
+              <RotateCcw size={11} />
+            </button>
+          </Tooltip>
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div className="flex gap-2 py-1">
+      <div className="flex items-center h-6 shrink-0">
+        <Tooltip content={uses} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{label}</Tooltip>
+      </div>
+      <div className="flex-1 min-w-0 flex flex-col gap-1">
+        {separate ? [0, 1, 2, 3].map(bar) : bar('all')}
+        <div className="flex items-center h-5">
+          <button
+            type="button"
+            aria-expanded={separate}
+            onClick={() => { if (separate) { joinSides(themeId, name); setOpened(false) } else setOpened(true) }}
+            className="text-xs text-secondary hover:text-primary transition-colors"
+          >
+            {separate ? 'Join sides' : 'Separate sides'}
           </button>
         </div>
       </div>
@@ -769,12 +846,13 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id']
 const TAB_KEY = 'sm.themeEditor.tab'
 /** The two halves of the editor: everything that is a color, and everything
- *  else a theme sets, which begins with the shape of corners. */
-type SectionId = 'colors' | 'shapes'
+ *  else a theme sets, which begins with the shape and the border of buttons. */
+type SectionId = 'color' | 'style'
 const SECTION_KEY = 'sm.themeEditor.section'
 function loadSection(): SectionId {
-  try { if (localStorage.getItem(SECTION_KEY) === 'shapes') return 'shapes' } catch { /* the colors then */ }
-  return 'colors'
+  // 'shapes' is what the second half was kept as for a few hours of 2026-12-14.
+  try { const kept = localStorage.getItem(SECTION_KEY); if (kept === 'style' || kept === 'shapes') return 'style' } catch { /* the colors then */ }
+  return 'color'
 }
 /** Set once the button to the Elements page has been used: it then stops
  *  drawing attention to itself. */
@@ -862,7 +940,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
 
   // Which half holds a change of the draft, for the mark on its segment. A
   // shape's values are kept under names of their own (`--h-`, editor.ts).
-  const shapesChanged = Object.keys(draft).some(key => key.startsWith('--h-'))
+  const styleChanged = Object.keys(draft).some(key => key.startsWith('--h-'))
   const colorsChanged = Object.keys(draft).some(key => !key.startsWith('--h-'))
 
   const onHeaderDown = (e: React.PointerEvent<HTMLDivElement>): void => {
@@ -1012,20 +1090,24 @@ export function ThemeEditorPanel({ onOpenElements }: {
           value={section}
           onChange={showSection}
           options={[
-            { value: 'colors', label: 'Colors', tooltip: 'The theme\'s colors: the ramps, and what draws with them', mark: colorsChanged },
-            { value: 'shapes', label: 'Shapes', tooltip: 'The shape of things, starting with the corners of buttons', mark: shapesChanged },
+            { value: 'color', label: 'Color', tooltip: 'The theme\'s colors: the ramps, and what draws with them', mark: colorsChanged },
+            { value: 'style', label: 'Style', tooltip: 'Everything else a theme sets, starting with the shape and the border of buttons', mark: styleChanged },
           ]}
         />
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2 flex flex-col gap-3">
-        {section === 'shapes' && (
-          // One item per thing that has a shape. Buttons are the first.
-          <PickList>
-            <ShapeRows themeId={themeId} name="button" title="Buttons" uses="The corners of every button: what kind they are and how large." draft={draft} />
-          </PickList>
+        {section === 'style' && (
+          // One group per thing a theme styles. Buttons are the first: the
+          // shape of their corners, and the border of the Glass ones.
+          <Section id="style-buttons" title="Buttons" defaultOpen>
+            <PickList>
+              <ShapeRows themeId={themeId} name="button" title="Shape" uses="The corners of every button: what kind they are and how large." draft={draft} />
+              <BorderRows themeId={themeId} name="button" title="Border" uses="The outline of Glass buttons: how thick it is. A Solid button has no outline. A button keeps its size: a thicker border takes its room from the padding." draft={draft} />
+            </PickList>
+          </Section>
         )}
-        {section === 'colors' && <>
+        {section === 'color' && <>
           {/* The ramps first: they are the theme's colors, and what is most
               likely to be changed. Everything under them picks from them. The
               families most of the app is drawn in lead (the neutrals of the

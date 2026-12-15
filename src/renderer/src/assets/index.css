@@ -150,6 +150,40 @@
   }
 }
 
+/* A button's border and its padding.
+   The border's thickness comes from the theme (`shapes.button.border`), per
+   side. It is the outline of a Glass button; a Solid button has the same
+   border with nothing to see (its color has no opacity, `btn-look`).
+   A button keeps its size whatever the border: the border takes its room
+   from the padding. A size class gives the padding as two variables
+   (`btn-size-*`), and `btn-pad` takes each side's border off it. `--btn-edge`
+   is the border a kind of button has always had in its size: one pixel for
+   Secondary, Danger and Success, none for Primary, which is why Primary is
+   two pixels smaller than the others, as it always was. Ghost has no
+   border and the padding as it is.
+   In the components layer, so a padding class on one button still wins. */
+@layer components {
+  .btn-size-icon-sm { --btn-px: 0.5rem; --btn-py: 0.5rem; }
+  .btn-size-sm { --btn-px: 0.625rem; --btn-py: 0.375rem; }
+  .btn-size-md { --btn-px: 1rem; --btn-py: 0.5rem; }
+  .btn-size-lg { --btn-px: 1.25rem; --btn-py: 0.625rem; }
+  .btn-pad {
+    padding:
+      max(0px, calc(var(--btn-py) + var(--btn-edge, 0px) - var(--btn-bw-t, 0px)))
+      max(0px, calc(var(--btn-px) + var(--btn-edge, 0px) - var(--btn-bw-r, 0px)))
+      max(0px, calc(var(--btn-py) + var(--btn-edge, 0px) - var(--btn-bw-b, 0px)))
+      max(0px, calc(var(--btn-px) + var(--btn-edge, 0px) - var(--btn-bw-l, 0px)));
+  }
+  .btn-border {
+    --btn-bw-t: var(--shape-button-border-t);
+    --btn-bw-r: var(--shape-button-border-r);
+    --btn-bw-b: var(--shape-button-border-b);
+    --btn-bw-l: var(--shape-button-border-l);
+    border-style: solid;
+    border-width: var(--btn-bw-t) var(--btn-bw-r) var(--btn-bw-b) var(--btn-bw-l);
+  }
+}
+
 @layer components {
   .select-themed {
     appearance: none;

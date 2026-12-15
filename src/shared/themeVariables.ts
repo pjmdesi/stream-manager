@@ -32,7 +32,7 @@ import { generateRamp, isRampHandles, tagRamp, type RampHandles } from './themeR
 import { overlayOpacities, fillOpacities, FILL_MAX } from './themeOverlay'
 import { buttonVariables, BUTTON_KINDS, BUTTON_SHADES, type ButtonKind, type ButtonSetting } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
-import { SHAPED, resolveCorners, shapeVariables, type ShapedName } from './themeShapes'
+import { SHAPED, resolveCorners, shapeVariables, resolveBorder, borderVariables, type ShapedName } from './themeShapes'
 import type { ThemeFile } from './themeFile'
 
 type Variables = Record<string, string>
@@ -155,16 +155,18 @@ function buttonsVariables(slate: ThemeFile, theme: ThemeFile): Variables {
   return vars
 }
 
-// Shapes: the corners of what has a shape (the theme file's `shapes`;
-// buttons, for now): the kind of corner and its size, for all four corners
-// or each on its own. themeShapes.ts turns that into the variables the
-// class `btn-shape` reads (index.css).
+// Shapes: what has a shape (the theme file's `shapes`; buttons, for now):
+// the kind of corner and its size, for all four corners or each on its own,
+// and how thick the border is, for all four sides or each on its own.
+// themeShapes.ts turns that into the variables the classes `btn-shape` and
+// `btn-border` read (index.css).
 function shapesVariables(slate: ThemeFile, theme: ThemeFile): Variables {
   const vars: Variables = {}
   for (const [name, value] of Object.entries(theme.shapes ?? {})) {
     if (!(SHAPED as readonly string[]).includes(name)) throw new Error(`theme ${theme.id}: ${name} is not something a theme gives a shape`)
     const base = slate.shapes?.[name]
     Object.assign(vars, shapeVariables(name as ShapedName, resolveCorners(value, base ? resolveCorners(base) : undefined)))
+    Object.assign(vars, borderVariables(name as ShapedName, resolveBorder(value, base ? resolveBorder(base) : undefined)))
   }
   return vars
 }

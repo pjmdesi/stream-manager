@@ -3,7 +3,7 @@
 // their extension for Node.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { resolveCorners, checkCorners, shapeValueOf, shapeVariables, cornersAlike, CORNERS, CORNER_SHAPES, RADIUS_MAX, type Corners } from './themeShapes.ts'
+import { resolveCorners, checkCorners, shapeValueOf, shapeVariables, cornersAlike, CORNERS, CORNER_SHAPES, RADIUS_MAX, resolveBorder, checkBorder, borderValueOf, borderVariables, SIDES, BORDER_MAX, type Corners, type Sides } from './themeShapes.ts'
 
 const all = (shape: string, radius: number): Corners => [0, 1, 2, 3].map(() => ({ shape, radius })) as Corners
 const slate = resolveCorners({ shape: 'round', radius: 8 })
@@ -54,4 +54,35 @@ test('a shape becomes a radius and a kind of corner per corner', () => {
     '--shape-button-radius-bl': '24px', '--shape-button-corner-bl': 'scoop',
   })
   assert.throws(() => shapeVariables('button', all('star', 8)), /the shape of button needs a corner shape/)
+})
+
+test('one border thickness stands for all four sides, and four are read top, right, bottom, left', () => {
+  assert.deepEqual(resolveBorder({ border: 1 }), [1, 1, 1, 1])
+  assert.deepEqual(resolveBorder({ border: [0, 1, 2, 3] }), [0, 1, 2, 3])
+  assert.deepEqual(SIDES, ['t', 'r', 'b', 'l'])
+  // A theme that says nothing about the border keeps what it starts from.
+  const base: Sides = [2, 2, 2, 2]
+  assert.deepEqual(resolveBorder({ shape: 'bevel' }, base), base)
+  assert.deepEqual(resolveBorder(undefined, base), base)
+  assert.notEqual(resolveBorder(undefined, base), base, 'a copy')
+})
+
+test('a border is written as one number when its sides are alike', () => {
+  assert.equal(borderValueOf([2, 2, 2, 2]), 2)
+  assert.deepEqual(borderValueOf([2, 2, 0, 2]), [2, 2, 0, 2])
+  assert.deepEqual(resolveBorder({ border: borderValueOf([2, 2, 0, 2]) }), [2, 2, 0, 2])
+})
+
+test('a border thickness that is not valid is named', () => {
+  assert.equal(checkBorder([0, 1, BORDER_MAX, 2]), null)
+  assert.match(checkBorder([1, 1, BORDER_MAX + 1, 1]) ?? '', /needs a border thickness from 0 to/)
+  assert.match(checkBorder([-1, 1, 1, 1]) ?? '', /needs a border thickness/)
+  assert.match(checkBorder([1, '1px; }' as unknown as number, 1, 1]) ?? '', /needs a border thickness/)
+})
+
+test('a border becomes a thickness per side', () => {
+  assert.deepEqual(borderVariables('button', [0, 1, 2.5, 4]), {
+    '--shape-button-border-t': '0px', '--shape-button-border-r': '1px', '--shape-button-border-b': '2.5px', '--shape-button-border-l': '4px',
+  })
+  assert.throws(() => borderVariables('button', [1, 1, 9, 1]), /the shape of button needs a border thickness/)
 })

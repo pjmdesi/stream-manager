@@ -12,9 +12,15 @@
 // CSS lists corners: top left, top right, bottom right, bottom left.
 // Another built-in theme gives only what it changes; the rest is Slate's.
 //
+// A shape also has a border: how thick the outline is, in pixels, on all
+// four sides (`"border": 1`) or on each (`"border": [1, 1, 2, 1]`, in the
+// order CSS lists sides: top, right, bottom, left). On buttons it is the
+// outline of the Glass look; a Solid button has none to see.
+//
 // What this file gives is the CSS variables of one shaped thing
 // (`--shape-button-radius-tl` and `--shape-button-corner-tl`, and so on for
-// the other three corners). The class `btn-shape` (index.css) reads them.
+// the other three corners, and `--shape-button-border-t` and so on for the
+// sides). The classes `btn-shape` and `btn-border` (index.css) read them.
 // tailwind.config.js uses this at build time, through themeVariables.ts,
 // and the theme editor uses it while a value is being changed.
 
@@ -42,11 +48,27 @@ export interface Corner {
 /** Top left, top right, bottom right, bottom left. */
 export type Corners = [Corner, Corner, Corner, Corner]
 
-/** A shape as a theme file writes it: one corner for all four, or four. */
+/** The four sides, in the order CSS lists them, by the short name their
+ *  variables carry. */
+export const SIDES = ['t', 'r', 'b', 'l'] as const
+export type SideKey = (typeof SIDES)[number]
+export const SIDE_TITLES: Record<SideKey, string> = { t: 'Top', r: 'Right', b: 'Bottom', l: 'Left' }
+
+/** The thickest border, in pixels. A button keeps its size whatever its
+ *  border (index.css), so the border takes its room from the padding, and
+ *  the smallest button has little of that. */
+export const BORDER_MAX = 4
+
+/** Top, right, bottom, left, in pixels. */
+export type Sides = [number, number, number, number]
+
+/** A shape as a theme file writes it: one corner for all four, or four;
+ *  and one border thickness for all four sides, or four. */
 export interface ShapeValue {
   shape?: string
   radius?: number
   corners?: { shape?: string; radius?: number }[]
+  border?: number | number[]
 }
 
 const FALLBACK: Corner = { shape: 'round', radius: 0 }
@@ -87,6 +109,42 @@ export function shapeValueOf(corners: Corners): ShapeValue {
   return cornersAlike(corners)
     ? { shape: corners[0].shape, radius: corners[0].radius }
     : { corners: corners.map(corner => ({ shape: corner.shape, radius: corner.radius })) }
+}
+
+/** The four border thicknesses a file's value stands for, on top of the
+ *  four it starts from (Slate's, or none). Taken as they are:
+ *  `checkBorder` says whether they are valid. */
+export function resolveBorder(value: ShapeValue | undefined, base?: Sides): Sides {
+  const start: Sides = base ? [...base] : [0, 0, 0, 0]
+  const border = value?.border
+  if (border === undefined) return start
+  if (!Array.isArray(border)) return [border, border, border, border]
+  return start.map((own, i) => (border[i] === undefined ? own : border[i])) as Sides
+}
+
+/** What is wrong with a set of border thicknesses, as the end of a
+ *  sentence, or null when nothing is. */
+export function checkBorder(sides: Sides): string | null {
+  for (const side of sides) {
+    if (typeof side !== 'number' || !Number.isFinite(side) || side < 0 || side > BORDER_MAX) return `needs a border thickness from 0 to ${BORDER_MAX}`
+  }
+  return null
+}
+
+export const sidesAlike = (sides: Sides): boolean => sides.every(side => side === sides[0])
+
+/** Four thicknesses as a theme file writes them: one number when they are alike. */
+export function borderValueOf(sides: Sides): number | number[] {
+  return sidesAlike(sides) ? sides[0] : [...sides]
+}
+
+/** The border of one shaped thing as CSS variables, name to value. */
+export function borderVariables(name: ShapedName, sides: Sides): Record<string, string> {
+  const problem = checkBorder(sides)
+  if (problem) throw new Error(`the shape of ${name} ${problem}`)
+  const vars: Record<string, string> = {}
+  SIDES.forEach((key, i) => { vars[`--shape-${name}-border-${key}`] = `${Math.round(sides[i] * 100) / 100}px` })
+  return vars
 }
 
 /** One shaped thing as CSS variables, name to value. */

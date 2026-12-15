@@ -14,7 +14,7 @@ import { generateRamp, isRampHandles, tagRamp, type RampHandles } from '../../..
 import { overlayOpacities, fillOpacities, LINE_MAX, FILL_MAX } from '../../../shared/themeOverlay'
 import { STEPPED_SURFACES, SURFACE_MAX } from '../../../shared/themeSurfaces'
 import { buttonVariables, buttonShades, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
-import { CORNERS, CORNER_SHAPES, SHAPED, RADIUS_MAX, resolveCorners, shapeVariables, shapeValueOf, cornersAlike, type Corners, type CornerKey, type CornerShape, type ShapedName } from '../../../shared/themeShapes'
+import { CORNERS, CORNER_SHAPES, SHAPED, RADIUS_MAX, resolveCorners, shapeVariables, shapeValueOf, cornersAlike, SIDES, BORDER_MAX, resolveBorder, borderVariables, borderValueOf, sidesAlike, type Corners, type CornerKey, type CornerShape, type ShapedName, type Sides, type SideKey } from '../../../shared/themeShapes'
 import { SLATE, themeFileOf, isRampPick, type RampPick, type SurfaceValue, type ThemeFile } from './files'
 
 export interface ThemeToken {
@@ -451,6 +451,50 @@ export function resetShape(themeId: string, name: ShapedName): void {
   changeDraft(themeId, draft => { for (const key of CORNERS) for (const prop of CORNER_PROPS) delete draft[shapeDraft(name, key, prop)] })
 }
 
+/** The name a draft keeps the border thickness of one side under. */
+const borderDraft = (name: ShapedName, side: SideKey): string => `--h-${name}-border-${side}`
+
+/** The border thickness of the four sides as a theme's file has them; what
+ *  it leaves out is Slate's. */
+function fileBorder(themeId: string, name: ShapedName): Sides {
+  return resolveBorder(themeFile(themeId).shapes?.[name], resolveBorder(SLATE.shapes?.[name]))
+}
+
+/** The four border thicknesses right now, draft included; which sides the
+ *  draft changed, whether it changed any, and whether the four are alike. */
+export function borderValue(themeId: string, name: ShapedName, draft: Draft = getDraft(themeId)): { sides: Sides; changed: boolean; changedSides: boolean[]; alike: boolean } {
+  const changedSides = [false, false, false, false]
+  const sides = fileBorder(themeId, name).map((own, i) => {
+    const raw = draft[borderDraft(name, SIDES[i])], n = Number(raw)
+    changedSides[i] = raw !== undefined
+    return raw !== undefined && Number.isFinite(n) ? Math.min(BORDER_MAX, Math.max(0, n)) : own
+  }) as Sides
+  return { sides, changed: changedSides.some(Boolean), changedSides, alike: sidesAlike(sides) }
+}
+
+/** Changes the border thickness of one side, or of all four. A value equal
+ *  to the theme file's takes the change back out of the draft. */
+export function setBorder(themeId: string, name: ShapedName, side: SideKey | 'all', value: number): void {
+  const base = fileBorder(themeId, name)
+  changeDraft(themeId, draft => {
+    SIDES.forEach((key, i) => {
+      if (side !== 'all' && side !== key) return
+      if (value === base[i]) delete draft[borderDraft(name, key)]
+      else draft[borderDraft(name, key)] = String(value)
+    })
+  })
+}
+
+/** Makes all four sides as thick as the top one. */
+export function joinSides(themeId: string, name: ShapedName): void {
+  setBorder(themeId, name, 'all', borderValue(themeId, name).sides[0])
+}
+
+/** Puts one side's border, or all four, back to what the theme's file has. */
+export function resetBorder(themeId: string, name: ShapedName, side: SideKey | 'all' = 'all'): void {
+  changeDraft(themeId, draft => { for (const key of SIDES) if (side === 'all' || side === key) delete draft[borderDraft(name, key)] })
+}
+
 // ── hex and channels ────────────────────────────────────────────────────────
 
 export const isHex = (s: string): boolean => /^#[0-9a-f]{6}$/i.test(s)
@@ -516,6 +560,7 @@ const DRAFT_NAMES = new Set<string>([
   ...TEXT_NAMES.flatMap(name => [surfaceDraft(name, 'ramp'), surfaceDraft(name, 'shade')]),
   ...BUTTON_KINDS.flatMap(kind => BUTTON_KEYS.map(key => buttonDraft(kind, key))),
   ...SHAPED.flatMap(name => CORNERS.flatMap(corner => CORNER_PROPS.map(prop => shapeDraft(name, corner, prop)))),
+  ...SHAPED.flatMap(name => SIDES.map(side => borderDraft(name, side))),
 ])
 
 /** Where a draft is kept once, whole, before values it holds are dropped
@@ -584,6 +629,13 @@ function withoutSettled(themeId: string, draft: Draft): Draft {
         delete out[shapeDraft(name, corner, prop)]
       }
     })
+    const border = fileBorder(themeId, name)
+    SIDES.forEach((side, i) => {
+      const raw = out[borderDraft(name, side)]
+      if (raw === undefined || raw !== String(border[i])) return
+      if (out === draft) out = { ...draft }
+      delete out[borderDraft(name, side)]
+    })
   }
   if (out !== draft) {
     try {
@@ -632,7 +684,7 @@ export function applyDraft(themeId: string): void {
   for (const kind of buttons) Object.assign(vars, buttonVariables(kind, buttonValue(themeId, kind, draft)))
   // A changed corner changes the variables of that shape, all four corners
   // of it, which are what the element reads.
-  for (const name of shapes) Object.assign(vars, shapeVariables(name, cornersValue(themeId, name, draft).corners))
+  for (const name of shapes) Object.assign(vars, shapeVariables(name, cornersValue(themeId, name, draft).corners), borderVariables(name, borderValue(themeId, name, draft).sides))
   // A color picked from a ramp is written as that ramp shade's variable,
   // so it keeps following the ramp.
   const shadeVar = (pick: RampPick): string => `var(--c-${pick.ramp}-${pick.shade})`
@@ -775,12 +827,14 @@ export function draftSize(themeId: string, draft: Draft = getDraft(themeId)): nu
   const overlay = OVERLAY_PARTS.reduce((n, part) => { const changed = overlayValue(themeId, part, draft).changed; return n + OVERLAY_KEYS.filter(k => changed[k]).length }, 0)
   const buttons = BUTTON_KINDS.reduce((n, kind) => { const changed = buttonValue(themeId, kind, draft).changed; return n + BUTTON_KEYS.filter(k => changed[k]).length }, 0)
   const surfaces = NAMED.reduce((n, name) => { const changed = surfaceValue(themeId, name, draft).changed; return n + SURFACE_KEYS.filter(k => changed[k]).length }, 0)
-  // A value set for all four corners at once is one change, not four.
-  const shapes = SHAPED.reduce((n, name) => n + CORNER_PROPS.reduce((m, prop) => {
-    const set = CORNERS.map(corner => draft[shapeDraft(name, corner, prop)])
+  // A value set for all four corners or sides at once is one change, not four.
+  const asOne = (set: (string | undefined)[]): number => {
     const given = set.filter(value => value !== undefined)
-    return m + (given.length === 4 && given.every(value => value === given[0]) ? 1 : given.length)
-  }, 0), 0)
+    return given.length === 4 && given.every(value => value === given[0]) ? 1 : given.length
+  }
+  const shapes = SHAPED.reduce((n, name) => n
+    + CORNER_PROPS.reduce((m, prop) => m + asOne(CORNERS.map(corner => draft[shapeDraft(name, corner, prop)])), 0)
+    + asOne(SIDES.map(side => draft[borderDraft(name, side)])), 0)
   return TOKENS.filter(t => tokenValue(themeId, t, draft).changed).length + overlay + buttons + surfaces + shapes
 }
 
@@ -825,8 +879,8 @@ export function exportThemeFile(themeId: string): string {
     }
   }
   for (const name of SHAPED) {
-    const shape = cornersValue(themeId, name, draft)
-    if (shape.changed) out.shapes = { ...out.shapes, [name]: shapeValueOf(shape.corners) }
+    const shape = cornersValue(themeId, name, draft), border = borderValue(themeId, name, draft)
+    if (shape.changed || border.changed) out.shapes = { ...out.shapes, [name]: { ...shapeValueOf(shape.corners), border: borderValueOf(border.sides) } }
   }
   return JSON.stringify(out, null, 2) + '\n'
 }

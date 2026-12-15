@@ -60,28 +60,33 @@ export const Button: React.FC<ButtonProps> = ({
 }) => {
   // `hover-layer` (index.css): under the pointer every variant gets a tint
   // on top of its own color, at the theme's hover strength. `btn-shape`
-  // gives every variant the corners the theme sets for buttons.
-  const baseClasses = 'inline-flex items-center gap-2 font-medium btn-shape transition-all duration-200 hover-layer focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-surface-800 disabled:opacity-50 disabled:cursor-not-allowed'
+  // gives every variant the corners the theme sets for buttons, and
+  // `btn-pad` the padding of its size (index.css).
+  const baseClasses = 'inline-flex items-center gap-2 font-medium btn-shape btn-pad transition-all duration-200 hover-layer focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-surface-800 disabled:opacity-50 disabled:cursor-not-allowed'
 
   // The four kinds a theme styles take their colors from it: `btn-look`
   // draws the button (Solid or Glass, index.css) from the variables that
-  // `btn-<kind>` hands it, so a variant holds no color of its own. Primary
-  // has no border, as it never had; were a theme to make it Glass, its
-  // outline is drawn inside its edge (--btn-ring), so its size stays. Ghost
-  // is a third kind, with nothing at rest, and no theme setting.
+  // `btn-<kind>` hands it, so a variant holds no color of its own.
+  // `btn-border` gives them the border the theme sets for buttons, which
+  // shows on a Glass button; the border takes its room from the padding, so
+  // a button keeps its size. `--btn-edge` is the one pixel of border that
+  // Secondary, Danger and Success have always had in their size; Primary
+  // never had one, and stays two pixels smaller. Ghost is a third kind,
+  // with nothing at rest, no border, and no theme setting.
   const variantClasses = {
-    primary: 'btn-look btn-primary [--btn-ring:1px] focus:ring-accent-500',
-    secondary: 'btn-look btn-secondary border focus:ring-accent-500/50',
+    primary: 'btn-look btn-primary btn-border focus:ring-accent-500',
+    secondary: 'btn-look btn-secondary btn-border [--btn-edge:1px] focus:ring-accent-500/50',
     ghost: 'text-secondary enabled:hover:text-primary focus:ring-accent-500/50',
-    danger: 'btn-look btn-danger border focus:ring-danger-500/50',
-    success: 'btn-look btn-success border focus:ring-success-500/50'
+    danger: 'btn-look btn-danger btn-border [--btn-edge:1px] focus:ring-danger-500/50',
+    success: 'btn-look btn-success btn-border [--btn-edge:1px] focus:ring-success-500/50'
   }
 
+  // The padding of each size, as variables `btn-pad` reads (index.css).
   const sizeClasses = {
-    'icon-sm': 'p-2 text-xs',
-    sm: 'px-2.5 py-1.5 text-xs',
-    md: 'px-4 py-2 text-sm',
-    lg: 'px-5 py-2.5 text-base'
+    'icon-sm': 'btn-size-icon-sm text-xs',
+    sm: 'btn-size-sm text-xs',
+    md: 'btn-size-md text-sm',
+    lg: 'btn-size-lg text-base'
   }
 
   return (

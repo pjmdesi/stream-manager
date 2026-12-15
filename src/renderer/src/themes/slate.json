@@ -189,7 +189,8 @@
   "shapes": {
     "button": {
       "shape": "round",
-      "radius": 8
+      "radius": 8,
+      "border": 1
     }
   },
   "tags": {
