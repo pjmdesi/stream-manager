@@ -102,7 +102,7 @@ test('the border of buttons is kept, as one thickness or side by side', () => {
   assert.equal(vars['--shape-button-border-t'], '0px')
   assert.equal(vars['--shape-button-border-b'], '2px')
   assert.ok(themeRule(slate, 'custom-border', file).includes('--shape-button-border-l:3px;'))
-  assert.match(refused({ shapes: { button: { border: 9 } } }), /shapes\.button needs a border thickness from 0 to 4/)
+  assert.match(refused({ shapes: { button: { border: 9 } } }), /shapes\.button needs a border thickness from 0 to 6/)
   assert.match(refused({ shapes: { button: { border: [1, 2] } } }), /shapes\.button\.border must be one thickness, or four/)
   assert.match(refused({ shapes: { button: { border: '2px' } } }), /shapes\.button\.border must be one thickness, or four/)
   assert.match(refused({ shapes: { button: { border: [1, 1, '1px; }', 1] } } }), /shapes\.button needs a border thickness/)

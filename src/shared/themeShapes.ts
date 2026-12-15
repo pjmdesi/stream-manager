@@ -56,8 +56,11 @@ export const SIDE_TITLES: Record<SideKey, string> = { t: 'Top', r: 'Right', b: '
 
 /** The thickest border, in pixels. A button keeps its size whatever its
  *  border (index.css), so the border takes its room from the padding, and
- *  the smallest button has little of that. */
-export const BORDER_MAX = 4
+ *  the small button has 6 px of that above and below its label. At 6 a
+ *  small filled button has no padding left there and its label meets the
+ *  border; past 6 it would start to grow. (It was 4 for a few hours on
+ *  2026-12-14, to keep some air; 6 is the most at which every size holds.) */
+export const BORDER_MAX = 6
 
 /** Top, right, bottom, left, in pixels. */
 export type Sides = [number, number, number, number]
