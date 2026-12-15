@@ -174,6 +174,18 @@
       max(0px, calc(var(--btn-py) + var(--btn-edge, 0px) - var(--btn-bw-b, 0px)))
       max(0px, calc(var(--btn-px) + var(--btn-edge, 0px) - var(--btn-bw-l, 0px)));
   }
+  /* A button's changes take a fifth of a second, all but its border and its
+     padding: those two change at once. When a theme's border changes, the
+     two move against each other so the button keeps its size, and a
+     browser moves a border in whole pixels and padding in fractions, so
+     halfway the two did not add up and the button jittered (seen
+     2026-12-14). A later entry in the list wins for the properties it
+     names, which is how two are taken out of "all". */
+  .btn-transition {
+    transition-property: all, --hover-layer, border-width, padding;
+    transition-duration: 200ms, 200ms, 0s, 0s;
+    transition-timing-function: linear;
+  }
   .btn-border {
     --btn-bw-t: var(--shape-button-border-t);
     --btn-bw-r: var(--shape-button-border-r);

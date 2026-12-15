@@ -686,7 +686,11 @@ function LauncherNavAction({ collapsed, active, onNavigate }: { collapsed: boole
             variant="primary"
             size="sm"
             icon={statusIcon(12)}
-            className="justify-center border border-transparent"
+            // As tall and wide as a bordered button: `--btn-edge` (Button.tsx)
+            // gives a Primary the one pixel of border the others have in their
+            // size. A border class of its own would pin the border where the
+            // theme sets it.
+            className="justify-center [--btn-edge:1px]"
             disabled={launching || appCount === 0}
             onClick={e => { e.stopPropagation(); launch() }}
           />
@@ -704,7 +708,7 @@ function LauncherNavAction({ collapsed, active, onNavigate }: { collapsed: boole
         variant="primary"
         size="sm"
         icon={statusIcon(14)}
-        className="justify-center border border-transparent"
+        className="justify-center [--btn-edge:1px]"
         disabled={launching || appCount === 0}
         onClick={launch}
         aria-label={`Launch ${group.name}`}

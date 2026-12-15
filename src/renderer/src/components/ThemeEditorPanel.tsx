@@ -528,14 +528,18 @@ function CornerIcon({ shape, turns }: { shape: CornerShape; turns: number }) {
 function CornerControls({ themeId, name, corner, value, what }: { themeId: string; name: ShapedName; corner: number | 'all'; value: Corner; what: string }) {
   const key = corner === 'all' ? 'all' : CORNERS[corner]
   const turns = corner === 'all' ? 0 : corner
+  // A corner of no size is square whatever its kind, so there is nothing
+  // to choose until it has a radius.
+  const square = value.radius === 0
   return (
     <div className="flex flex-col gap-0.5">
       <SegmentedRadio
         aria-label={`${what}, kind of corner`}
         size="compact"
+        disabled={square}
         value={value.shape}
         onChange={shape => setCorner(themeId, name, key, 'shape', shape)}
-        options={CORNER_SHAPES.map(shape => ({ value: shape, label: SHAPE_TITLES[shape], tooltip: SHAPE_TIPS[shape], icon: <CornerIcon shape={shape} turns={turns} /> }))}
+        options={CORNER_SHAPES.map(shape => ({ value: shape, label: SHAPE_TITLES[shape], tooltip: square ? 'A corner of 0 px is square. Give it a radius to choose its kind.' : SHAPE_TIPS[shape], icon: <CornerIcon shape={shape} turns={turns} /> }))}
       />
       <ValueBar label="Radius px" min={0} max={RADIUS_MAX} step={1} value={value.radius} onChange={radius => setCorner(themeId, name, key, 'radius', Math.round(radius))} tooltip="How large the corner is, in pixels. 0 is a square corner." />
     </div>
