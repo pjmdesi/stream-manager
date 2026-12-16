@@ -6,11 +6,13 @@ import { Tooltip } from './Tooltip'
  *  OVERRIDE switches that own an adjacent input (Twitch custom
  *  title/category; the Series toggle is the same look hand-rolled in
  *  its segment group), and the link modal's list filter (STR-39). Off by
- *  default; turning it ON wears the primary-button chrome (same
- *  bg-accent-800 as "New stream") so the enabled state is unmistakable.
+ *  default; turning it ON wears the primary-button chrome, as the theme has
+ *  it (`btn-look btn-primary`, the same as "New stream"), so the enabled
+ *  state is unmistakable.
  *  `segment` embeds the pill as the left anchor of a bordered lockup; the
- *  standalone form is its own bordered box. A plain yes/no setting stays
- *  Checkbox. Lived in StreamsPage.tsx until 2026-10-24. */
+ *  standalone form is its own box, with the corners and the border the theme
+ *  gives buttons. A plain yes/no setting stays Checkbox. Lived in
+ *  StreamsPage.tsx until 2026-10-24. */
 export function TogglePill({ checked, onChange, tooltip, label, segment }: {
   checked: boolean
   onChange: (v: boolean) => void
@@ -26,7 +28,7 @@ export function TogglePill({ checked, onChange, tooltip, label, segment }: {
   segment?: boolean
 }) {
   const stateCls = checked
-    ? 'bg-accent-800 hover-layer text-white'
+    ? 'btn-look btn-primary shadow-none hover-layer'
     : `text-muted hover-layer hover:text-label${segment ? '' : ' bg-field-soft'}`
   return (
     <Tooltip content={tooltip} side="top" triggerClassName={segment ? 'self-stretch flex' : undefined}>
@@ -40,7 +42,7 @@ export function TogglePill({ checked, onChange, tooltip, label, segment }: {
         // accent-tinted until blur — reading as a broken/mismatched state.
         className={segment
           ? `flex items-center gap-2 px-2.5 border-r border-line transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500/40 text-left ${stateCls}`
-          : `flex items-center gap-2 max-w-full px-2.5 py-1.5 rounded-lg border border-line transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/40 text-left ${stateCls}`}
+          : `flex items-center gap-2 max-w-full btn-shape btn-border btn-size-sm [--btn-edge:1px] btn-pad btn-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/40 text-left ${checked ? '' : 'border-line'} ${stateCls}`}
       >
         <Check size={12} strokeWidth={3} className={`shrink-0 ${checked ? '' : 'opacity-30'}`} />
         {label != null && <span className="min-w-0">{label}</span>}

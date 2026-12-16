@@ -288,7 +288,7 @@ export function RulesPage() {
           {rules.map(rule => (
             <div
               key={rule.id}
-              className={`bg-card border rounded-lg p-4 flex items-center gap-3 ${rule.enabled ? 'border-line-soft' : 'border-line-soft opacity-50'}`}
+              className={`bg-card card-shape p-4 flex items-center gap-3 ${rule.enabled ? 'border-line-soft' : 'border-line-soft opacity-50'}`}
             >
               <Checkbox checked={rule.enabled} onChange={() => toggleRule(rule.id)} />
               <div className="flex-1 min-w-0">

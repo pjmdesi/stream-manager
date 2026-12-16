@@ -21,7 +21,7 @@ interface TwitchCategoryRenamePromptProps {
 // and the visual must match exactly so the comparison reads as
 // "this tag → that name" rather than as some new chip variant.
 const TOPIC_CHIP =
-  'inline-block text-[10px] leading-tight px-1.5 py-0.5 rounded-full bg-accent-900/20 text-accent-300 border border-accent-300/30'
+  'inline-block text-[10px] leading-tight tag-chip [--tag-px:0.375rem] bg-accent-900/20 text-accent-300 border-accent-300/30'
 
 export const TwitchCategoryRenamePrompt: React.FC<TwitchCategoryRenamePromptProps> = ({
   isOpen,

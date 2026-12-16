@@ -1192,7 +1192,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
       </div>
 
         <div className="flex-1 overflow-hidden pr-2"><div ref={pageScrollRef} className="h-full overflow-y-auto p-4 flex flex-col gap-4">
-          <div className="bg-card border border-line-soft rounded-lg overflow-hidden shrink-0">
+          <div className="bg-card border-line-soft card-shape overflow-hidden shrink-0">
               <div className="flex items-center flex-wrap gap-x-3 gap-y-2 px-4 py-2 border-b border-line-soft">
                 <span className="text-xs font-medium text-secondary">{queuedFiles.length} file(s) ready</span>
                 {/* Set all: left-aligned after the count so its dropdowns line
@@ -1394,7 +1394,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
           </div>
 
           {convertingJobs.length > 0 && (
-            <div className="bg-card border border-line-soft rounded-lg overflow-hidden shrink-0">
+            <div className="bg-card border-line-soft card-shape overflow-hidden shrink-0">
               <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-line-soft">
                 <span className="text-xs font-medium text-secondary">Converting ({convertingJobs.length})</span>
                 <div className="flex items-center gap-1">
@@ -1451,7 +1451,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
           )}
 
           {finishedJobs.length > 0 && (
-            <div className="bg-card border border-line-soft rounded-lg overflow-hidden shrink-0">
+            <div className="bg-card border-line-soft card-shape overflow-hidden shrink-0">
               <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-line-soft">
                 <span className="text-xs font-medium text-secondary">
                   Finished ({finishedJobs.length})

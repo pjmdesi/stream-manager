@@ -1,34 +1,62 @@
 import React from 'react'
 import { Check } from 'lucide-react'
 
+/** Which button a checked box is colored like. */
+type CheckVariant = 'primary' | 'danger' | 'success'
+
+// Written out, since Tailwind only keeps classes it finds as literal text.
+const CHECKED_LOOK: Record<CheckVariant, string> = {
+  primary: 'btn-look btn-primary shadow-none',
+  danger: 'btn-look btn-danger shadow-none',
+  success: 'btn-look btn-success shadow-none',
+}
+
+/** The box of a checkbox on its own: for a row that is the control itself,
+ *  with the box as its mark (a selectable stream, a track to export). The
+ *  one place that draws it, so every checkbox follows the theme: its corners
+ *  and border are the theme's for checkboxes (`checkbox-shape`), and a
+ *  checked box is colored like a button of its kind (`btn-look`, without the
+ *  button's shadow). `className` is for its place and, where it sits on a
+ *  picture, a background. */
+export function CheckMark({ checked, variant = 'primary', size = 'md', className = '' }: {
+  checked: boolean
+  variant?: CheckVariant
+  size?: 'sm' | 'md'
+  className?: string
+}) {
+  return (
+    <span className={`checkbox-shape ${size === 'sm' ? 'w-3.5 h-3.5' : 'w-4 h-4'} flex items-center justify-center transition-colors shrink-0 ${
+      checked ? CHECKED_LOOK[variant] : 'border-line-strong hover:border-text-500'
+    } ${className}`}>
+      {checked && <Check size={size === 'sm' ? 10 : 11} strokeWidth={3} className="shrink-0" />}
+    </span>
+  )
+}
+
 interface CheckboxProps {
   checked: boolean
   onChange: (checked: boolean) => void
   label?: React.ReactNode
-  color?: 'accent' | 'red' | 'green' | 'blue'
+  /** The button whose color a checked box takes: Primary, or Danger for a
+   *  choice that deletes something, or Success for one that marks work done. */
+  variant?: CheckVariant
   size?: 'sm' | 'md'
+  /** `start` puts the box beside the first line of a label of several lines. */
+  align?: 'center' | 'start'
   disabled?: boolean
   className?: string
-}
-
-const COLOR_MAP = {
-  accent: 'bg-accent-700 border-accent-700',
-  red:    'bg-danger-500 border-danger-500',
-  green:  'bg-success-600 border-success-600',
-  blue:   'bg-info-500 border-info-500',
 }
 
 export function Checkbox({
   checked,
   onChange,
   label,
-  color = 'accent',
+  variant = 'primary',
   size = 'md',
+  align = 'center',
   disabled = false,
   className = '',
 }: CheckboxProps) {
-  const boxSize = size === 'sm' ? 'w-3.5 h-3.5' : 'w-4 h-4'
-  const iconSize = size === 'sm' ? 10 : 11
   const textSize = size === 'sm' ? 'text-xs' : 'text-sm'
 
   return (
@@ -38,13 +66,9 @@ export function Checkbox({
       aria-checked={checked}
       onClick={() => !disabled && onChange(!checked)}
       disabled={disabled}
-      className={`flex items-center gap-2 select-none text-left ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} ${className}`}
+      className={`flex ${align === 'start' ? 'items-start' : 'items-center'} gap-2 select-none text-left ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} ${className}`}
     >
-      <div className={`${boxSize} rounded border-2 flex items-center justify-center transition-colors shrink-0 ${
-        checked ? COLOR_MAP[color] : 'border-text-700 hover:border-text-500'
-      }`}>
-        {checked && <Check size={iconSize} className="text-white" strokeWidth={3} />}
-      </div>
+      <CheckMark checked={checked} variant={variant} size={size} className={align === 'start' ? 'mt-px' : ''} />
       {label && <span className={`${textSize} text-label`}>{label}</span>}
     </button>
   )

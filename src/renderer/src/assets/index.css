@@ -201,7 +201,9 @@
    it always was: a radius of 12 px is more than half of a tag's height, and
    a browser then rounds the ends fully. The border takes its room from the
    padding, as a button's does, so a tag keeps its size; `tag-chip-compact`
-   is the small form of a tag field, which has no padding above and below.
+   is the small form of a tag field, which has no padding above and below,
+   and the topic chips of the streams list set --tag-px for their narrower
+   sides.
    The border's color is the tag's own (constants/tagColors.ts). */
 @layer components {
   .tag-chip {

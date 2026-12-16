@@ -211,7 +211,7 @@ function SuggestionsPortal({
   return ReactDOM.createPortal(
     <div
       style={{ position: 'fixed', top: rect.bottom + 4, left: rect.left, width: rect.width, zIndex: 9999 }}
-      className="bg-panel border border-line rounded-lg shadow-xl overflow-hidden max-h-44 overflow-y-auto"
+      className="bg-panel border-line menu-shape shadow-xl overflow-hidden max-h-44 overflow-y-auto"
     >
       {children}
     </div>,

@@ -56,7 +56,7 @@ export function PathList({ folder, folderTo, items, empty, maxHeight = 'max-h-64
   children?: React.ReactNode
 }) {
   return (
-    <div className={`bg-well border border-line-soft rounded-lg px-3 py-2.5 font-mono text-sm text-primary ${maxHeight} overflow-y-auto ${className}`}>
+    <div className={`bg-well border-line-soft card-shape px-3 py-2.5 font-mono text-sm text-primary ${maxHeight} overflow-y-auto ${className}`}>
       {folder && (
         <div className="flex items-center gap-1.5 text-label mb-1 min-w-0">
           <Folder size={13} className="shrink-0 text-secondary" />

@@ -419,7 +419,7 @@ export function IntegrationsPage({ initialStatus }: {
         {/* Offline notice — everything on this page needs internet
             (OAuth flows, API calls, the relay's push to YouTube). */}
         {!online && (
-          <div className="flex items-start gap-2 text-[11px] bg-caution-500/10 border border-caution-500/30 text-caution-200 rounded-md px-3 py-2">
+          <div className="flex items-start gap-2 text-[11px] bg-caution-500/10 border-caution-500/30 text-caution-200 note-shape px-3 py-2">
             <WifiOff size={13} className="shrink-0 mt-0.5" />
             <div className="flex-1">
               <div className="font-medium">No internet connection</div>
@@ -454,7 +454,7 @@ export function IntegrationsPage({ initialStatus }: {
               token, and the Reconnect flow can't help (or even run)
               without internet. */}
           {online && ytConnected && !ytTokenValid && ytTokenIssue === 'auth' && (
-            <div className="flex items-start gap-3 px-4 py-3 rounded-lg bg-caution-500/10 border border-caution-500/30">
+            <div className="flex items-start gap-3 px-4 py-3 note-shape bg-caution-500/10 border-caution-500/30">
               <AlertCircle size={15} className="text-caution-400 shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-caution-300">YouTube token expired</p>
@@ -501,7 +501,7 @@ export function IntegrationsPage({ initialStatus }: {
           {/* Import from YouTube — requires folder-per-stream mode (dump mode has
               no per-stream folders to organize recordings into). */}
           {ytConnected && ytTokenValid && (
-            <div className="bg-card border border-line-soft rounded-lg px-4 py-3 flex items-center gap-3">
+            <div className="bg-card border-line-soft card-shape px-4 py-3 flex items-center gap-3">
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium text-label">Import from YouTube</p>
                 <p className="text-[11px] text-secondary mt-0.5">
@@ -703,7 +703,7 @@ export function IntegrationsPage({ initialStatus }: {
 
               {/* Disconnected gate */}
               {!ytConnected && (
-                <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-caution-500/10 border border-caution-500/30 text-xs text-caution-300">
+                <div className="flex items-start gap-2 px-3 py-2 note-shape bg-caution-500/10 border-caution-500/30 text-xs text-caution-300">
                   <AlertCircle size={12} className="shrink-0 mt-0.5" />
                   <span>Connect YouTube above to set up Stream Relay.</span>
                 </div>
@@ -749,7 +749,7 @@ export function IntegrationsPage({ initialStatus }: {
 
               {/* Streaming-lock notice */}
               {srIsStreaming && (
-                <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-info-500/10 border border-info-500/30 text-xs text-info-300">
+                <div className="flex items-start gap-2 px-3 py-2 note-shape bg-info-500/10 border-info-500/30 text-xs text-info-300">
                   <AlertCircle size={12} className="shrink-0 mt-0.5" />
                   <span>A stream is currently flowing through the relay — config fields are locked. Stop streaming to make changes.</span>
                 </div>
@@ -856,7 +856,7 @@ export function IntegrationsPage({ initialStatus }: {
 
               {/* Live error from manager */}
               {srStatus.state === 'error' && srStatus.error && (
-                <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-danger-500/10 border border-danger-500/30 text-xs text-danger-300">
+                <div className="flex items-start gap-2 px-3 py-2 note-shape bg-danger-500/10 border-danger-500/30 text-xs text-danger-300">
                   <AlertCircle size={12} className="shrink-0 mt-0.5" />
                   <span>{srStatus.error}</span>
                 </div>

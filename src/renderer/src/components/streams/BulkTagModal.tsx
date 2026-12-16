@@ -97,7 +97,7 @@ export function BulkTagModal({
     >
       <div className="flex flex-col gap-5">
         {applyError && (
-          <p className="text-xs text-danger-400 bg-danger-500/10 border border-danger-500/30 rounded-md px-3 py-2">{applyError}</p>
+          <p className="text-xs text-danger-400 bg-danger-500/10 border-danger-500/30 note-shape px-3 py-2">{applyError}</p>
         )}
         {/* Mode toggle */}
         {!progress && (

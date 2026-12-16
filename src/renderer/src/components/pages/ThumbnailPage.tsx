@@ -27,6 +27,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Button } from '../ui/Button'
+import { Checkbox, CheckMark } from '../ui/Checkbox'
 import { Tooltip } from '../ui/Tooltip'
 import { RecentRow, SmoothThumb } from '../ui/RecentRow'
 import { ValueBar } from '../ui/ValueBar'
@@ -2193,7 +2194,7 @@ function Overview({ streamsDir, templates, recents, onNewBlank, onOpenTemplate, 
             {templates.map(t => (
               <div
                 key={t.id}
-                className="group relative bg-card border border-line rounded-lg overflow-hidden cursor-pointer hover:border-accent-500/50 transition-colors"
+                className="group relative bg-card border-line card-shape overflow-hidden cursor-pointer hover:border-accent-500/50 transition-colors"
                 onClick={() => onOpenTemplate(t)}
               >
                 <TemplatePreview streamsDir={streamsDir} templateId={t.id} name={t.name} cacheKey={t.updatedAt} />
@@ -2706,7 +2707,7 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
       {gradPopOpen && gradPopPos && createPortal(
         <div
           ref={gradPopRef}
-          className="fixed z-50 w-[246px] bg-surface-800 border border-line rounded-lg shadow-xl p-2 flex flex-col gap-2"
+          className="fixed z-50 w-[246px] bg-surface-800 border-line menu-shape shadow-xl p-2 flex flex-col gap-2"
           style={{ top: gradPopPos.top, bottom: gradPopPos.bottom, right: gradPopPos.right }}
         >
           {/* Gradients only: this popover applies whole fills, and in
@@ -3135,13 +3136,7 @@ function FilterToggle({ label, checked, onChange }: {
   label: string; checked: boolean; onChange: (v: boolean) => void
 }) {
   return (
-    <label className="flex items-center gap-1.5 text-[10px] text-label cursor-pointer">
-      <input
-        type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)}
-        className="accent-accent-600"
-      />
-      {label}
-    </label>
+    <Checkbox size="sm" checked={checked} onChange={onChange} label={<span className="text-[10px]">{label}</span>} />
   )
 }
 
@@ -3215,7 +3210,7 @@ function PanelCard({ id, title, control, summary, mutedReason, headerTooltip, op
   // A filled slab: the border-only variant was tried during the THU-33
   // review and the fill kept.
   return (
-    <section data-card={id} className={`rounded-lg border border-line bg-well-faint ${mutedReason ? 'opacity-60' : ''}`}>
+    <section data-card={id} className={`card-shape border-line bg-well-faint ${mutedReason ? 'opacity-60' : ''}`}>
       <div className="flex items-center gap-1 pl-1.5 pr-2 h-7">
         <button
           type="button"
@@ -3431,15 +3426,7 @@ function OutlineCard({ layer, update, muted, state }: {
       summary={on ? `${width} px` : 'Off'}
       mutedReason={muted}
       control={(
-        <label className="flex items-center gap-1 text-[10px] text-secondary cursor-pointer">
-          <input
-            type="checkbox"
-            checked={on}
-            onChange={e => update({ outlineEnabled: e.target.checked })}
-            className="accent-accent-600"
-          />
-          Enable
-        </label>
+        <Checkbox size="sm" checked={on} onChange={v => update({ outlineEnabled: v })} label={<span className="text-[10px] text-secondary">Enable</span>} />
       )}
       {...state}
     >
@@ -3502,15 +3489,7 @@ function FiltersCard({ layer, update, state }: {
       title="Filters"
       summary={summary}
       control={(
-        <label className="flex items-center gap-1 text-[10px] text-secondary cursor-pointer">
-          <input
-            type="checkbox"
-            checked={on}
-            onChange={e => update({ filtersEnabled: e.target.checked })}
-            className="accent-accent-600"
-          />
-          Enable
-        </label>
+        <Checkbox size="sm" checked={on} onChange={v => update({ filtersEnabled: v })} label={<span className="text-[10px] text-secondary">Enable</span>} />
       )}
       {...state}
     >
@@ -7759,7 +7738,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                     </button>
                   </Tooltip>
                   {variantPickerOpen && (
-                    <div className="absolute top-full left-0 mt-1.5 z-30 min-w-[200px] bg-panel border border-line rounded-lg shadow-xl py-1">
+                    <div className="absolute top-full left-0 mt-1.5 z-30 min-w-[200px] bg-panel border-line menu-shape shadow-xl overflow-hidden py-1">
                       {variants.map((ord, i) => {
                         const isCurrent = ord === currentVariant
                         const suffix = ord <= 1 ? '' : `-${ord}`
@@ -8688,7 +8667,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               return createPortal(
                 <>
                   <div className="fixed inset-0 z-[60]" onClick={close} />
-                  <div style={style} className="w-60 bg-panel border border-line rounded-lg shadow-xl py-1">
+                  <div style={style} className="w-60 bg-panel border-line menu-shape shadow-xl overflow-hidden py-1">
                     {shapes.length > 0 && (
                       <>
                         <div className="px-3 pt-1 pb-0.5 text-[10px] uppercase tracking-wider text-secondary">Use a shape in this group</div>
@@ -9611,7 +9590,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                     </button>
                     </Tooltip>
                     {assetOptionsOpen && (
-                      <div ref={assetOptionsMenuRef} className={`absolute right-0 z-30 w-56 bg-surface-900 border border-line rounded-lg shadow-xl p-1 ${assetOptionsPlacement === 'above' ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
+                      <div ref={assetOptionsMenuRef} className={`absolute right-0 z-30 w-56 bg-surface-900 border-line menu-shape shadow-xl p-1 ${assetOptionsPlacement === 'above' ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
                         {(() => {
                           // Topic/Game implies season — when it's on, the
                           // season row is forced-checked + disabled.
@@ -9624,9 +9603,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                               onClick={onToggle}
                               className={`w-full flex items-center gap-2 px-2 py-1.5 rounded text-left text-[11px] transition-colors ${disabled ? 'cursor-default opacity-60' : 'hover:bg-hover'}`}
                             >
-                              <span className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 ${checked ? 'bg-accent-600/40 border-accent-500/60 text-accent-100' : 'border-line-strong'}`}>
-                                {checked && <Check size={10} strokeWidth={3} />}
-                              </span>
+                              <CheckMark size="sm" checked={checked} />
                               <span className="text-primary">{label}</span>
                             </button>
                           )
@@ -9825,7 +9802,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               && (currentStream.meta?.preferredThumbnail ?? '') === targetBasename
             return (
             <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-              <div className="bg-surface-800 border border-line rounded-xl shadow-2xl w-[420px] flex flex-col overflow-hidden">
+              <div className="bg-surface-800 border-line dialog-shape shadow-2xl w-[420px] flex flex-col overflow-hidden">
                 <div className="flex items-start gap-3 px-5 pt-5 pb-4">
                   <div className="shrink-0 mt-0.5 p-2 rounded-lg bg-danger-500/15">
                     <AlertTriangle size={18} className="text-danger-400" />
@@ -9839,7 +9816,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                       {targetBasename}
                     </p>
                     {isPreferredThumb && (
-                      <div className="mt-3 flex items-start gap-1.5 px-3 py-2 rounded-lg bg-caution-500/10 border border-caution-500/30 text-xs text-caution-200 leading-relaxed">
+                      <div className="mt-3 flex items-start gap-1.5 px-3 py-2 note-shape bg-caution-500/10 border-caution-500/30 text-xs text-caution-200 leading-relaxed">
                         <AlertTriangle size={12} className="shrink-0 mt-0.5" />
                         <span>
                           This image is currently set as the stream item's thumbnail.
@@ -9898,7 +9875,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
           {/* Delete thumbnail confirmation modal */}
           {deleteThumbOpen && currentStream && (
             <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-              <div className="bg-surface-800 border border-line rounded-xl shadow-2xl w-[420px] flex flex-col overflow-hidden">
+              <div className="bg-surface-800 border-line dialog-shape shadow-2xl w-[420px] flex flex-col overflow-hidden">
                 <div className="flex items-start gap-3 px-5 pt-5 pb-4">
                   <div className="shrink-0 mt-0.5 p-2 rounded-lg bg-danger-500/15">
                     <AlertTriangle size={18} className="text-danger-400" />
@@ -10006,7 +9983,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
           same `confirmPickTemplate`. */}
       {templatePickerStream && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="bg-surface-800 border border-line rounded-xl shadow-2xl w-[640px] max-h-[80vh] flex flex-col overflow-hidden">
+          <div className="bg-surface-800 border-line dialog-shape shadow-2xl w-[640px] max-h-[80vh] flex flex-col overflow-hidden">
             <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-line shrink-0">
               {/* min-w-0 + flex-1 on the title wrapper so the truncate
                   rule has a real width constraint that follows the
@@ -10045,7 +10022,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   && currentStream
                   && layers.length > 0 && (
                   <div
-                    className={`group bg-well border rounded-lg overflow-hidden cursor-pointer transition-colors ${
+                    className={`group bg-well card-shape overflow-hidden cursor-pointer transition-colors ${
                       pickerChoice === 'duplicate' ? 'border-accent-400 ring-1 ring-accent-400/60' : 'border-accent-500/50 hover:border-accent-400'
                     }`}
                     onClick={() => setPickerChoice('duplicate')}
@@ -10069,7 +10046,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                 {templates.map(t => (
                   <div
                     key={t.id}
-                    className={`group bg-well border rounded-lg overflow-hidden cursor-pointer transition-colors ${
+                    className={`group bg-well card-shape overflow-hidden cursor-pointer transition-colors ${
                       pickerChoice === t.id ? 'border-accent-400 ring-1 ring-accent-400/60' : 'border-line hover:border-accent-500/60'
                     }`}
                     onClick={() => setPickerChoice(t.id)}
@@ -10084,7 +10061,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                     the editor canvas's checkerboard (colors/tile match
                     makeCheckerPattern) so it reads as "empty canvas". */}
                 <div
-                  className={`group bg-well border rounded-lg overflow-hidden cursor-pointer transition-colors ${
+                  className={`group bg-well card-shape overflow-hidden cursor-pointer transition-colors ${
                     pickerChoice === 'blank' ? 'border-accent-400 ring-1 ring-accent-400/60' : 'border-line hover:border-accent-500/60'
                   }`}
                   onClick={() => setPickerChoice('blank')}

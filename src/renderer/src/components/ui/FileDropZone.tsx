@@ -126,13 +126,13 @@ export const FileDropZone: React.FC<FileDropZoneProps> = ({
         onClickCapture={() => { if (notice) setNotice(null) }}
       >
         {isDragging && (
-          <div className="absolute inset-0 bg-accent-600/20 border-2 border-dashed border-accent-500 rounded-xl z-10 flex items-center justify-center pointer-events-none">
+          <div className="absolute inset-0 bg-accent-600/20 border-2 border-dashed border-accent-500 card-shape z-10 flex items-center justify-center pointer-events-none">
             <div className="text-accent-300 font-medium text-center px-4">{overlayLabel}</div>
           </div>
         )}
         {notice && !isDragging && (
           <div className="absolute inset-x-0 top-3 z-10 flex justify-center pointer-events-none">
-            <div className="bg-card border border-caution-500/40 text-caution-300 text-xs rounded-lg px-3 py-1.5">{notice}</div>
+            <div className="bg-card border-caution-500/40 text-caution-300 text-xs note-shape px-3 py-1.5">{notice}</div>
           </div>
         )}
         {children}
@@ -145,7 +145,7 @@ export const FileDropZone: React.FC<FileDropZoneProps> = ({
       <div
         className={`
           relative flex items-center justify-center gap-2 px-4 py-3
-          border-2 border-dashed rounded-lg cursor-pointer transition-all duration-200
+          border-2 border-dashed card-shape cursor-pointer transition-all duration-200
           ${isDragging
             ? 'border-accent-500 bg-accent-600/10'
             : 'border-line hover:border-accent-500/50 hover-layer hover-tone-accent'
@@ -169,7 +169,7 @@ export const FileDropZone: React.FC<FileDropZoneProps> = ({
     <div
       className={`
         relative flex flex-col items-center justify-center gap-4 p-8
-        border-2 border-dashed rounded-xl cursor-pointer transition-all duration-200
+        border-2 border-dashed card-shape cursor-pointer transition-all duration-200
         ${isDragging
           ? 'border-accent-500 bg-accent-600/10'
           : 'border-line hover:border-accent-500/50 hover-layer hover-tone-accent'

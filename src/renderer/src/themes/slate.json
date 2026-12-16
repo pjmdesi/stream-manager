@@ -176,9 +176,34 @@
       "radius": 8,
       "border": 1
     },
+    "checkbox": {
+      "shape": "round",
+      "radius": 4,
+      "border": 2
+    },
     "tag": {
       "shape": "round",
       "radius": 12,
+      "border": 1
+    },
+    "card": {
+      "shape": "round",
+      "radius": 8,
+      "border": 1
+    },
+    "note": {
+      "shape": "round",
+      "radius": 8,
+      "border": 1
+    },
+    "dialog": {
+      "shape": "round",
+      "radius": 12,
+      "border": 1
+    },
+    "menu": {
+      "shape": "round",
+      "radius": 8,
       "border": 1
     }
   },

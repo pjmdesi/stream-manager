@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { Button } from '../ui/Button'
+import { Checkbox } from '../ui/Checkbox'
 import { Slider } from '../ui/Slider'
 import { useAutoGrowTextarea } from '../ui/Input'
 import type { ConversionPreset, CustomPresetForm } from '../../types'
@@ -192,7 +193,7 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-4 px-4 py-4 bg-fill-soft rounded-lg border border-accent-500/20">
+    <div className="flex flex-col gap-4 px-4 py-4 bg-fill-soft card-shape border-accent-500/20">
       {/* ── General ───────────────────────────────────────────────── */}
       <Section title="General">
         <div className="grid grid-cols-2 gap-3">
@@ -337,22 +338,22 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
         )}
 
         {form.audio.codec !== 'none' && (
-          <label className={`flex items-start gap-2 text-xs cursor-pointer ${advancedMode ? 'opacity-50 cursor-not-allowed' : ''}`}>
-            <input
-              type="checkbox"
-              checked={!!form.audio.keepAllTracks}
-              disabled={advancedMode}
-              onChange={e => setForm(f => ({ ...f, audio: { ...f.audio, keepAllTracks: e.target.checked } }))}
-              className="accent-accent-500 mt-0.5"
-            />
-            <span className="flex flex-col gap-0.5">
-              <span className="text-label">Keep all audio tracks</span>
-              <span className="text-[11px] text-secondary leading-relaxed">
-                Preserve every audio track in the input (game / mic / music etc.) instead of just the first.
-                Useful for OBS multi-track recordings.
+          <Checkbox
+            size="sm"
+            align="start"
+            checked={!!form.audio.keepAllTracks}
+            disabled={advancedMode}
+            onChange={v => setForm(f => ({ ...f, audio: { ...f.audio, keepAllTracks: v } }))}
+            label={
+              <span className="flex flex-col gap-0.5">
+                <span>Keep all audio tracks</span>
+                <span className="text-[11px] text-secondary leading-relaxed">
+                  Preserve every audio track in the input (game / mic / music etc.) instead of just the first.
+                  Useful for OBS multi-track recordings.
+                </span>
               </span>
-            </span>
-          </label>
+            }
+          />
         )}
       </Section>
 
@@ -385,15 +386,7 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
                   : 'bg-field-soft border-line-soft text-secondary cursor-default'
               }`}
             />
-            <label className="flex items-center gap-2 text-xs text-secondary cursor-pointer">
-              <input
-                type="checkbox"
-                checked={advancedMode}
-                onChange={e => setAdvancedMode(e.target.checked)}
-                className="accent-accent-500"
-              />
-              Edit raw args (disables form)
-            </label>
+            <Checkbox size="sm" checked={advancedMode} onChange={setAdvancedMode} label={<span className="text-secondary">Edit raw args (disables form)</span>} className="self-start" />
           </div>
         )}
       </div>

@@ -182,7 +182,7 @@ function AppDropZone({ onClick, onFileDrop, compact = false }: {
       <div
         ref={zoneRef}
         onClick={onClick}
-        className={`flex items-center justify-center gap-3 border border-dashed rounded-lg px-4 py-3 cursor-pointer transition-all
+        className={`flex items-center justify-center gap-3 border-dashed card-shape px-4 py-3 cursor-pointer transition-all
           ${isDragging
             ? 'border-accent-500 bg-accent-600/10'
             : 'border-line hover:border-accent-500/40'
@@ -203,7 +203,7 @@ function AppDropZone({ onClick, onFileDrop, compact = false }: {
     <div
       ref={zoneRef}
       onClick={onClick}
-      className={`flex flex-col items-center justify-center gap-3 p-8 border-2 border-dashed rounded-xl cursor-pointer transition-all duration-200
+      className={`flex flex-col items-center justify-center gap-3 p-8 border-2 border-dashed card-shape cursor-pointer transition-all duration-200
         ${isDragging
           ? 'border-accent-500 bg-accent-600/10'
           : 'border-line hover:border-accent-500/50 hover-layer hover-tone-accent'
@@ -364,7 +364,7 @@ function AddAppModal({
                   width: anchorRef.current.getBoundingClientRect().width,
                   zIndex: 9999,
                 }}
-                className="bg-panel border border-line rounded-lg shadow-xl overflow-hidden"
+                className="bg-panel border-line menu-shape shadow-xl overflow-hidden"
                 onMouseDown={e => e.preventDefault()}
               >
                 {selectedExistingId && (

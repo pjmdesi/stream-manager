@@ -143,7 +143,7 @@ export function VideoCountTooltip({ videos, videoMap, folderPath, cloudSyncActiv
             maxWidth: pos.maxWidth,
             overflowY: pos.maxHeight ? 'auto' : undefined,
           }}
-          className="bg-panel border border-line rounded-lg shadow-xl p-1.5 min-w-[320px] max-w-[460px] flex flex-col gap-0.5"
+          className="bg-panel border-line menu-shape shadow-xl p-1.5 min-w-[320px] max-w-[460px] flex flex-col gap-0.5"
           onMouseEnter={cancelClose}
           onMouseLeave={scheduleClose}
           // Portals bubble through the REACT tree, not the DOM — without this

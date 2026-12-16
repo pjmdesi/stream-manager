@@ -195,7 +195,7 @@ export function StreamNavButtons({
       return (
         <>
           <div className="fixed inset-0 z-[60]" onClick={() => setPickerOpen(false)} />
-          <div ref={panelRef} style={positionStyle} className="bg-panel border border-line rounded-lg shadow-xl min-w-[240px] max-w-[320px] overflow-y-auto py-1">
+          <div ref={panelRef} style={positionStyle} className="bg-panel border-line menu-shape shadow-xl min-w-[240px] max-w-[320px] overflow-y-auto py-1">
             {/* Newest episode at the top, even though siblings is sorted
                 ascending for the prev/next semantics; slice() so the
                 reverse cannot mutate the caller's list. */}

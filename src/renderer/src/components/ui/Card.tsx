@@ -11,7 +11,7 @@
  *  padding, because some cards hold full-width rows. */
 export function Card({ className = '', children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div {...rest} className={`bg-card border border-line-soft rounded-lg overflow-hidden ${className}`.trimEnd()}>
+    <div {...rest} className={`bg-card border-line-soft card-shape overflow-hidden ${className}`.trimEnd()}>
       {children}
     </div>
   )

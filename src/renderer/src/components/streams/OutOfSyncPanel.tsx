@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { RefreshCw, Upload, Download, Check, Loader2, ChevronRight, ListChecks, X, Eye, EyeOff, RotateCcw, ArrowUpDown, ImageOff, WifiOff, AlertTriangle } from 'lucide-react'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
+import { CheckMark } from '../ui/Checkbox'
 import { Tooltip } from '../ui/Tooltip'
 import { ThumbImage } from './ThumbImage'
 import { renderStreamTitle } from '../../lib/streamTitle'
@@ -99,9 +100,7 @@ function Row({
         onClick={e => onSelectClick(e.shiftKey)}
         className={`flex items-center gap-2 px-2 py-1.5 rounded-lg transition-colors cursor-pointer select-none ${selected ? 'bg-accent-600/20' : 'hover:bg-hover'}`}
       >
-        <span className={`w-4 h-4 rounded border-2 shrink-0 flex items-center justify-center transition-colors ${selected ? 'bg-accent-700 border-accent-700' : 'border-text-700 hover:border-text-500'}`}>
-          {selected && <Check size={10} className="text-white" strokeWidth={3} />}
-        </span>
+        <CheckMark checked={selected} />
         {inner}
       </div>
     )
@@ -516,13 +515,13 @@ export function OutOfSyncPanel({
               ))}
             </div>
             {confirm.pushItems.length > 0 && (
-              <div className="flex flex-col gap-1.5 text-[11px] text-label bg-well-soft border border-line rounded-md px-3 py-2 leading-snug">
+              <div className="flex flex-col gap-1.5 text-[11px] text-label bg-well-soft border-line card-shape px-3 py-2 leading-snug">
                 <p>Pushing overwrites each video's YouTube title, description, tags, category{confirm.pushItems.some(i => i.folder.meta?.ytPrivacyStatus) ? ', privacy' : ''}{confirm.pushItems.some(i => i.mismatch.has('thumbnail')) ? ', and thumbnail' : ''} with your local values.</p>
                 <p>Estimated API quota: <strong className="text-strong">~{estUnits.toLocaleString()} units</strong> of the {DAILY_QUOTA.toLocaleString()}/day default. Exceeding the daily limit blocks YouTube push/pull until it resets (~midnight Pacific). YouTube doesn't report remaining quota, so this is an estimate.</p>
               </div>
             )}
             {confirm.pullItems.length > 0 && (
-              <p className="text-[11px] text-label bg-well-soft border border-line rounded-md px-3 py-2 leading-snug">
+              <p className="text-[11px] text-label bg-well-soft border-line card-shape px-3 py-2 leading-snug">
                 Pulling overwrites local title, description, game, tags, category, and privacy for {confirm.pullItems.length} stream{confirm.pullItems.length === 1 ? '' : 's'} with YouTube's current values. No API quota — local change.
               </p>
             )}

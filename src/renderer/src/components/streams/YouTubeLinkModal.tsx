@@ -201,7 +201,7 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
             Linked {okCount} stream{okCount === 1 ? '' : 's'}
             {failCount > 0 && <span className="text-caution-300 font-normal"> · {failCount} failed</span>}
           </p>
-          <div className="w-full max-w-md max-h-[220px] overflow-y-auto rounded-lg border border-line-soft divide-y divide-line-soft text-left">
+          <div className="w-full max-w-md max-h-[220px] overflow-y-auto card-shape border-line-soft divide-y divide-line-soft text-left">
             {summary.map((r, i) => (
               <div key={i} className="flex items-center gap-2 px-3 py-1.5">
                 {r.ok ? <Check size={12} className="text-success-400 shrink-0" /> : <X size={12} className="text-danger-400 shrink-0" />}
@@ -233,7 +233,7 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
           </div>
         </div>
 
-        <div className="flex-1 min-h-[300px] max-h-[46vh] overflow-y-auto rounded-lg border border-line-soft divide-y divide-line-soft">
+        <div className="flex-1 min-h-[300px] max-h-[46vh] overflow-y-auto card-shape border-line-soft divide-y divide-line-soft">
           {loading && (
             <div className="h-[300px] flex items-center justify-center text-secondary text-sm gap-2">
               <Loader2 size={16} className="animate-spin" /> Loading streams &amp; videos…

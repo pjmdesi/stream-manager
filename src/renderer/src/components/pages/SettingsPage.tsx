@@ -633,7 +633,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
           <div className="flex flex-col gap-1.5">
             <div>
               <div className="text-sm font-medium text-primary">Theme {dirtyDot('theme')}</div>
-              <div className="text-xs text-secondary">The colors of the whole app. A choice shows right away as a preview; Save keeps it.</div>
+              <div className="text-xs text-secondary">The look of the whole app. A choice shows right away as a preview; Save keeps it.</div>
             </div>
             <div className="flex bg-field border border-line rounded-lg overflow-hidden w-fit">
               {THEMES.map(theme => {

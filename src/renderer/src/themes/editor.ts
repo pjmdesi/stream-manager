@@ -14,7 +14,7 @@ import { generateRamp, tagRamp, type RampHandles } from '../../../shared/themeRa
 import { overlayOpacities, fillOpacities, LINE_MAX, FILL_MAX } from '../../../shared/themeOverlay'
 import { STEPPED_SURFACES, SURFACE_MAX } from '../../../shared/themeSurfaces'
 import { buttonVariables, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
-import { CORNERS, CORNER_SHAPES, SHAPED, RADIUS_MAX, resolveCorners, shapeVariables, shapeValueOf, cornersAlike, SIDES, borderMax, resolveBorder, borderVariables, borderValueOf, sidesAlike, type Corners, type CornerKey, type CornerShape, type ShapedName, type Sides, type SideKey } from '../../../shared/themeShapes'
+import { CORNERS, CORNER_SHAPES, SHAPED, radiusMax, resolveCorners, shapeVariables, shapeValueOf, cornersAlike, SIDES, borderMax, resolveBorder, borderVariables, borderValueOf, sidesAlike, type Corners, type CornerKey, type CornerShape, type ShapedName, type Sides, type SideKey } from '../../../shared/themeShapes'
 import { SLATE, themeFileOf, isRampPick, type RampPick, type SurfaceValue, type ThemeFile } from './files'
 
 export interface ThemeToken {
@@ -318,10 +318,10 @@ export const BUTTON_KEYS: ButtonKey[] = ['look', 'ramp', 'shade', 'opacity']
 
 /** What each kind of button is for, shown as a tooltip on its row. */
 export const BUTTON_USES: Record<ButtonKind, string> = {
-  primary: 'The main action of a place, such as Save, New stream and Connect.',
+  primary: 'The main action of a place, such as Save, New stream and Connect. A checked box and a toggle that is on take this color too.',
   secondary: 'Every ordinary button, such as Browse, Copy and the button beside a main action.',
   danger: 'Actions that delete something or cannot be undone, such as Delete and Disconnect.',
-  success: 'A button that says something went through, such as Saved.',
+  success: 'A button that says something went through, such as Saved, and the Archived checkbox of a stream.',
 }
 
 /** The name a draft keeps one value of a button under. Like the overlay's,
@@ -391,7 +391,7 @@ export function cornersValue(themeId: string, name: ShapedName, draft: Draft = g
     changedCorners[i] = shape !== undefined || rawRadius !== undefined
     return {
       shape: shape !== undefined && (CORNER_SHAPES as readonly string[]).includes(shape) ? shape as CornerShape : corner.shape,
-      radius: rawRadius !== undefined && Number.isFinite(radius) ? Math.min(RADIUS_MAX, Math.max(0, radius)) : corner.radius,
+      radius: rawRadius !== undefined && Number.isFinite(radius) ? Math.min(radiusMax(name), Math.max(0, radius)) : corner.radius,
     }
   }) as Corners
   return { corners, changed: changedCorners.some(Boolean), changedCorners, alike: cornersAlike(corners) }

@@ -297,7 +297,7 @@ function PickerPopup({ anchorRef, popRef, rgb, alpha, onRgb, onAlpha, onClose }:
       role="dialog"
       aria-label="Color picker"
       data-color-picker
-      className="fixed z-[10000] bg-panel border border-line-strong rounded-xl shadow-2xl shadow-black/50 p-3"
+      className="fixed z-[10000] bg-panel border-line-strong menu-shape shadow-2xl shadow-black/50 p-3"
       // Out of sight until it has been measured and placed.
       style={pos ? { left: pos.left, top: pos.top } : { left: 0, top: 0, visibility: 'hidden' }}
       // The popup is drawn elsewhere in the page but is a child of the
@@ -662,7 +662,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
       {paletteOpen && popPos && createPortal(
         <div
           ref={popRef}
-          className="fixed z-50 w-[246px] bg-surface-800 border border-line rounded-lg shadow-xl p-2 flex flex-col gap-2"
+          className="fixed z-50 w-[246px] bg-surface-800 border-line menu-shape shadow-xl p-2 flex flex-col gap-2"
           style={{ top: popPos.top, bottom: popPos.bottom, right: popPos.right }}
           onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); setPaletteOpen(false) } }}
         >

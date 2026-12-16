@@ -164,7 +164,7 @@ export function StreamRelayWidget({
         <div className="fixed inset-0 z-[60]" onClick={() => setPickerOpen(false)} />
         <div
           style={positionStyle}
-          className="bg-panel border border-line rounded-lg shadow-xl w-72 overflow-y-auto"
+          className="bg-panel border-line menu-shape shadow-xl w-72 overflow-y-auto"
         >
           <div className="sticky top-0 z-10 bg-panel px-3 py-2 border-b border-line-soft flex items-center gap-2">
             <span className="text-[10px] uppercase tracking-wider text-secondary font-semibold">Pick a broadcast</span>

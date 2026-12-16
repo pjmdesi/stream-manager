@@ -1,5 +1,5 @@
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
-import { Zap, Play, Trash2, Bookmark, FileImage, Image as ImageIcon, Film, Scissors, Cloud, CloudCheck, CloudDownload, FolderOpen, Loader2, Maximize2, Archive, Check, CheckCheck, Square, ListChecks, X, Combine, ChevronDown, ChevronRight, Upload, AlertTriangle } from 'lucide-react'
+import { Zap, Play, Trash2, Bookmark, FileImage, Image as ImageIcon, Film, Scissors, Cloud, CloudCheck, CloudDownload, FolderOpen, Loader2, Maximize2, Archive, CheckCheck, Square, ListChecks, X, Combine, ChevronDown, ChevronRight, Upload, AlertTriangle } from 'lucide-react'
 import { VideoThumb, CHECKER, releaseThumbDecodes } from '../ui/VideoThumb'
 import { CollapsibleLabel } from '../ui/CollapsibleLabel'
 import { ThumbImage } from './ThumbImage'
@@ -9,6 +9,7 @@ import { FileDropZone } from '../ui/FileDropZone'
 import { rowActionClass } from '../ui/rowAction'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
+import { CheckMark } from '../ui/Checkbox'
 import { PathList } from '../ui/PathList'
 import { RecycleBinNote } from '../ui/RecycleBinNote'
 import { useCloudOps } from '../../context/CloudOpsContext'
@@ -33,7 +34,7 @@ export function parseSmThumbnailOrdinal(path: string): number | null {
   return m[1] ? parseInt(m[1], 10) : 1
 }
 
-const CARD = 'group/file relative flex gap-3 p-2 rounded-lg bg-fill-soft border border-line-soft hover-layer transition-colors'
+const CARD = 'group/file relative flex gap-3 p-2 card-shape bg-fill-soft border-line-soft hover-layer transition-colors'
 const ACTION_ROW = 'mt-auto flex items-center justify-end gap-0.5 opacity-0 group-hover/file:opacity-100 transition-opacity'
 const TYPE_ICON = 'shrink-0 relative -top-0.5'
 const META_LINE = 'text-[11px] text-secondary mt-0.5 flex items-center gap-1 min-w-0'
@@ -192,11 +193,9 @@ function SelectBox({ checked, onToggle }: { checked: boolean; onToggle: (shiftKe
       type="button"
       onMouseDown={e => e.stopPropagation()}
       onClick={e => { e.stopPropagation(); onToggle(e.shiftKey) }}
-      className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-colors ${
-        checked ? 'bg-accent-700 border-accent-700' : 'bg-field-soft border-text-600 hover:border-text-300'
-      }`}
+      className="flex"
     >
-      {checked && <Check size={10} className="text-white" strokeWidth={3} />}
+      <CheckMark checked={checked} className={checked ? '' : 'bg-field-soft'} />
     </button>
     </Tooltip>
   )
@@ -1170,7 +1169,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
   // bar of chevron + summary + stream ops.
   if (collapsed) {
     return (
-      <div className="bg-well border border-line rounded-[20px] px-3 py-1.5 flex items-center gap-1.5 flex-wrap">
+      <div className="bg-well border-line card-shape-around px-3 py-1.5 flex items-center gap-1.5 flex-wrap">
         <Tooltip content="Expand the files grid" side="top">
           <button onClick={() => setCollapsedPersist(false)} className={COLLAPSE_BTN}>
             <ChevronRight size={14} />{ZWSP}
@@ -1183,7 +1182,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
   }
 
   const gridBody = (
-    <div className="bg-well border border-line rounded-[20px] p-2">
+    <div className="bg-well border-line card-shape-around p-2">
       <div className="flex items-center gap-1.5 flex-wrap px-1 pb-1.5 border-b border-line-soft">
         <Tooltip content="Collapse the files grid" side="top">
           <button
@@ -1293,7 +1292,8 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
         </div>
       </div>
       {/* The container chrome notes: fields' bg/border with concentric
-          corners — item rounded-lg (8px) + 12px inset = rounded-[20px];
+          corners: `card-shape-around` is a card's corner plus the 12px
+          inset (themeShapes.ts), 20px in Slate;
           the inset is the container's p-2 plus this grid's p-1 ring
           breathing room, matching the inputs' px-3. The scroll lives on
           the GRID, not the container, so the scrollbar sits inset from
@@ -1343,7 +1343,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
           <button
             type="button"
             onClick={() => onEditThumbnail()}
-            className="flex flex-col items-center justify-center gap-1 p-2 min-h-[74px] rounded-lg border-2 border-dashed border-line text-secondary text-center transition-colors hover:border-accent-500/50 hover-layer hover-tone-accent hover:text-label"
+            className="flex flex-col items-center justify-center gap-1 p-2 min-h-[74px] card-shape border-2 border-dashed border-line text-secondary text-center transition-colors hover:border-accent-500/50 hover-layer hover-tone-accent hover:text-label"
           >
             <FileImage size={16} />
             <span className="text-[11px]">Create thumbnail</span>
@@ -1400,7 +1400,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
             type="button"
             onClick={() => void openImportDialog()}
             disabled={importBusy}
-            className={`flex flex-col items-center justify-center gap-1 p-2 min-h-[74px] rounded-lg border-2 border-dashed text-center transition-colors ${
+            className={`flex flex-col items-center justify-center gap-1 p-2 min-h-[74px] card-shape border-2 border-dashed text-center transition-colors ${
               importBusy
                 ? 'border-line text-muted cursor-default'
                 : 'border-line text-secondary hover:border-accent-500/50 hover-layer hover-tone-accent hover:text-label'

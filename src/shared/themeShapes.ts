@@ -1,9 +1,9 @@
 // The shape of an element's corners (APP-14).
 //
-// A theme says, for each thing that has a shape (buttons and tags), what
-// its corners are: the kind of corner and its size in pixels. The kind is
-// one of the corner shapes CSS has (`corner-shape`): round, squircle, bevel,
-// scoop or notch. The size is what CSS calls the radius; for a bevel or a
+// A theme says, for each thing that has a shape (SHAPED below: buttons,
+// checkboxes, tags, cards, notes, dialogs and menus), what its corners are:
+// the kind of corner and its size in pixels. The kind is one of the corner
+// shapes CSS has (`corner-shape`): round, squircle, bevel, scoop or notch. The size is what CSS calls the radius; for a bevel or a
 // notch it is how far the cut reaches along each edge.
 //
 // The four corners can be alike or each its own. A theme file writes
@@ -20,7 +20,9 @@
 // What this file gives is the CSS variables of one shaped thing
 // (`--shape-button-radius-tl` and `--shape-button-corner-tl`, and so on for
 // the other three corners, and `--shape-button-border-t` and so on for the
-// sides). The classes `btn-shape` and `btn-border` (index.css) read them.
+// sides). The classes that read them: `btn-shape` and `btn-border` for
+// buttons and `tag-chip` for tags (index.css), which keep their size
+// whatever the border, and `<name>-shape` for the plain boxes (shapeRule).
 // tailwind.config.js uses this at build time, through themeVariables.ts,
 // and the theme editor uses it while a value is being changed.
 
@@ -33,13 +35,32 @@ export const CORNERS = ['tl', 'tr', 'br', 'bl'] as const
 export type CornerKey = (typeof CORNERS)[number]
 export const CORNER_TITLES: Record<CornerKey, string> = { tl: 'Top left', tr: 'Top right', br: 'Bottom right', bl: 'Bottom left' }
 
-/** What a theme can give a shape to. */
-export const SHAPED = ['button', 'tag'] as const
+/** What a theme can give a shape to, in the order the editor lists them.
+ *  - button: buttons, and toggles, which are drawn as buttons.
+ *  - checkbox: the box of a checkbox.
+ *  - tag: the colored tags of a stream.
+ *  - card: every box that sits on a page or in a dialog and holds something:
+ *    a Settings section, a job, a recent item, a file, a list, a drop zone.
+ *  - note: a status note (a warning, an error, a tip).
+ *  - dialog: a window over the app.
+ *  - menu: what opens beside the thing it belongs to: menus, dropdown
+ *    lists, popovers and tooltips. */
+export const SHAPED = ['button', 'checkbox', 'tag', 'card', 'note', 'dialog', 'menu'] as const
 export type ShapedName = (typeof SHAPED)[number]
+
+/** The ones that are plain boxes: their class sets the corners and the
+ *  border and nothing else (shapeRule). */
+export const BOXES = ['checkbox', 'card', 'note', 'dialog', 'menu'] as const satisfies readonly ShapedName[]
+export type BoxName = (typeof BOXES)[number]
 
 /** The largest corner, in pixels. Past half an element's height the browser
  *  stops anyway: the corners then meet. */
 export const RADIUS_MAX = 24
+
+/** The largest corner of each shaped thing: a checkbox is 16 px wide, so at
+ *  8 it is a circle and nothing changes past that. */
+const RADIUS_LIMIT: Partial<Record<ShapedName, number>> = { checkbox: 8 }
+export const radiusMax = (name: ShapedName): number => RADIUS_LIMIT[name] ?? RADIUS_MAX
 
 export interface Corner {
   shape: CornerShape
@@ -65,9 +86,10 @@ export const BORDER_MAX = 6
 /** The thickest border of each shaped thing. A tag is smaller than a
  *  button: it has 2 px of padding above and below its text, which with the
  *  one pixel of border it has always had makes 3. (The compact tags of a
- *  tag field have no such padding and grow past 1.) */
-const BORDER_LIMIT: Record<ShapedName, number> = { button: BORDER_MAX, tag: 3 }
-export const borderMax = (name: ShapedName): number => BORDER_LIMIT[name]
+ *  tag field have no such padding and grow past 1.) A checkbox has a fixed
+ *  size, and past 3 the border leaves its check mark no room. */
+const BORDER_LIMIT: Partial<Record<ShapedName, number>> = { tag: 3, checkbox: 3 }
+export const borderMax = (name: ShapedName): number => BORDER_LIMIT[name] ?? BORDER_MAX
 
 /** Top, right, bottom, left, in pixels. */
 export type Sides = [number, number, number, number]
@@ -101,11 +123,11 @@ export function resolveCorners(value: ShapeValue | undefined, base?: Corners): C
 
 /** What is wrong with a set of corners, as the end of a sentence that
  *  begins with where they are, or null when nothing is. */
-export function checkCorners(corners: Corners): string | null {
+export function checkCorners(corners: Corners, max: number = RADIUS_MAX): string | null {
   for (let i = 0; i < 4; i++) {
     const { shape, radius } = corners[i]
     if (typeof shape !== 'string' || !(CORNER_SHAPES as readonly string[]).includes(shape)) return `needs a corner shape (${CORNER_SHAPES.join(', ')})`
-    if (typeof radius !== 'number' || !Number.isFinite(radius) || radius < 0 || radius > RADIUS_MAX) return `needs a radius from 0 to ${RADIUS_MAX}`
+    if (typeof radius !== 'number' || !Number.isFinite(radius) || radius < 0 || radius > max) return `needs a radius from 0 to ${max}`
   }
   return null
 }
@@ -159,7 +181,7 @@ export function borderVariables(name: ShapedName, sides: Sides): Record<string, 
 
 /** One shaped thing as CSS variables, name to value. */
 export function shapeVariables(name: ShapedName, corners: Corners): Record<string, string> {
-  const problem = checkCorners(corners)
+  const problem = checkCorners(corners, radiusMax(name))
   if (problem) throw new Error(`the shape of ${name} ${problem}`)
   const vars: Record<string, string> = {}
   CORNERS.forEach((key, i) => {
@@ -168,4 +190,33 @@ export function shapeVariables(name: ShapedName, corners: Corners): Record<strin
     vars[`--shape-${name}-corner-${key}`] = corners[i].shape
   })
   return vars
+}
+
+/** The class of a plain box, `card-shape` and so on: its corners and its
+ *  border, from the variables. The border adds to the size of a box, which
+ *  has room to grow; only a checkbox has a size of its own.
+ *  tailwind.config.js puts it in the components layer, so a class on one
+ *  box still wins (`border-dashed`, `border-2` on a drop zone). */
+export function shapeRule(name: BoxName): Record<string, string> {
+  return {
+    'border-radius': CORNERS.map(key => `var(--shape-${name}-radius-${key})`).join(' '),
+    'corner-shape': CORNERS.map(key => `var(--shape-${name}-corner-${key})`).join(' '),
+    'border-style': 'solid',
+    'border-width': SIDES.map(key => `var(--shape-${name}-border-${key})`).join(' '),
+  }
+}
+
+/** How far the corner of a box around cards reaches past a card's own, in
+ *  pixels: the room between the two edges. */
+const AROUND = 12
+
+/** The class `card-shape-around`, for a box that holds cards 12 px inside
+ *  its edge (a stream's files): a card's corners, enlarged by that room so
+ *  that the two edges run side by side. A small corner grows by less, so a
+ *  square card gets a square box. */
+export function aroundRule(): Record<string, string> {
+  return {
+    ...shapeRule('card'),
+    'border-radius': CORNERS.map(key => { const own = `var(--shape-card-radius-${key})`; return `calc(${own} + min(${AROUND}px, ${own} * 1.5))` }).join(' '),
+  }
 }

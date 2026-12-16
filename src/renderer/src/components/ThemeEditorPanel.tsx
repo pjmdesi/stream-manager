@@ -20,7 +20,7 @@ import { cssGradientPreview } from '../lib/gradient'
 import { RAMP_POSITIONS } from '../../../shared/themeRamp'
 import { BUTTON_KINDS, BUTTON_SHADES, type ButtonKind } from '../../../shared/themeButtons'
 import { STEPPED_SURFACES } from '../../../shared/themeSurfaces'
-import { CORNERS, CORNER_SHAPES, CORNER_TITLES, RADIUS_MAX, SIDES, SIDE_TITLES, borderMax, type Corner, type CornerShape, type ShapedName, type SideKey } from '../../../shared/themeShapes'
+import { CORNERS, CORNER_SHAPES, CORNER_TITLES, SHAPED, radiusMax, SIDES, SIDE_TITLES, borderMax, type Corner, type CornerShape, type ShapedName, type SideKey } from '../../../shared/themeShapes'
 import { SegmentedRadio } from './ui/SegmentedRadio'
 import { THEME_NAME_MAX } from '../../../shared/themeFile'
 import { Tooltip } from './ui/Tooltip'
@@ -181,11 +181,15 @@ function highlightButtons(kind: ButtonKind | null): void {
   if (kind) setMarks(buttonsOf(kind).map(el => ({ el })), true)
 }
 
-/** The class everything of one shaped kind carries (index.css). */
-const SHAPED_CLASS: Record<ShapedName, string> = { button: 'btn-shape', tag: 'tag-chip' }
+/** The class everything of one shaped kind carries (index.css, and for the
+ *  plain boxes tailwind.config.js). */
+const SHAPED_CLASS: Record<ShapedName, string> = {
+  button: 'btn-shape', checkbox: 'checkbox-shape', tag: 'tag-chip', card: 'card-shape', note: 'note-shape', dialog: 'dialog-shape', menu: 'menu-shape',
+}
 
 /** Marks everything that takes one shape, while a row of that shape's
- *  group is hovered here: every button of any kind, or every tag. */
+ *  group is hovered here: every button of any kind, or every tag, card and
+ *  so on. */
 function highlightShaped(name: ShapedName | null): void {
   clearMarks()
   if (name) setMarks([...document.querySelectorAll(`.${SHAPED_CLASS[name]}`)].filter(el => !el.closest('[data-theme-editor]')).map(el => ({ el })), true)
@@ -492,9 +496,7 @@ function OverlayRows({ themeId, part, draft }: { themeId: string; part: OverlayP
   )
 }
 
-/** One kind of button: Solid or Glass, then its color, and for Glass the
- *  opacity of its fill. */
-// ── Shape: the corners of buttons ───────────────────────────────────────────
+// ── Shape: corners and borders ──────────────────────────────────────────────
 
 /** Each kind of corner as a line: the top left corner of a box, from its
  *  left edge up and around to its top edge. Turned by quarters, the same
@@ -542,13 +544,32 @@ function CornerControls({ themeId, name, corner, value, what }: { themeId: strin
         onChange={shape => setCorner(themeId, name, key, 'shape', shape)}
         options={CORNER_SHAPES.map(shape => ({ value: shape, label: SHAPE_TITLES[shape], tooltip: square ? 'A corner of 0 px is square. Give it a radius to choose its kind.' : SHAPE_TIPS[shape], icon: <CornerIcon shape={shape} turns={turns} /> }))}
       />
-      <ValueBar label="Radius px" min={0} max={RADIUS_MAX} step={1} value={value.radius} onChange={radius => setCorner(themeId, name, key, 'radius', Math.round(radius))} tooltip="How large the corner is, in pixels. 0 is a square corner." />
+      <ValueBar label="Radius px" min={0} max={radiusMax(name)} step={1} value={value.radius} onChange={radius => setCorner(themeId, name, key, 'radius', Math.round(radius))} tooltip="How large the corner is, in pixels. 0 is a square corner." />
     </div>
   )
 }
 
+/** What is set corner by corner or side by side right now, by the theme and
+ *  the item. Kept outside the rows, since folding a group or switching to
+ *  Color takes them off the page. Emptied when the editor closes. */
+const separated = new Set<string>()
+
+/** Whether an item shows its four parts on their own: by choice, or because
+ *  they differ. Once they have differed they stay separate until they are
+ *  joined with the link, also when the four are set to the same value. */
+function useSeparate(id: string, alike: boolean): [boolean, (on: boolean) => void] {
+  const [, redraw] = useState(0)
+  useEffect(() => { if (!alike) separated.add(id) }, [id, alike])
+  const set = (on: boolean): void => {
+    if (on) separated.add(id)
+    else separated.delete(id)
+    redraw(n => n + 1)
+  }
+  return [!alike || separated.has(id), set]
+}
+
 /** The shape of one thing, an item of its group in the Style half of the
- *  editor (the first group is Buttons: the corners of every button). One
+ *  editor (STYLE_GROUPS). One
  *  set of controls for all four corners, and under "Separate corners" a set for
  *  each, in the order CSS lists corners (top left, top right, bottom right,
  *  bottom left), the icons turned to the corner they set. The link sits
@@ -558,9 +579,7 @@ function CornerControls({ themeId, name, corner, value, what }: { themeId: strin
  *  corners stay separate. */
 function ShapeRows({ themeId, name, title, uses, draft }: { themeId: string; name: ShapedName; title: string; uses: string; draft: Draft }) {
   const v = cornersValue(themeId, name, draft)
-  // Open by choice, or because the theme's corners differ already.
-  const [opened, setOpened] = useState(false)
-  const separate = opened || !v.alike
+  const [separate, setSeparate] = useSeparate(`${themeId} ${name} corners`, v.alike)
   const label = (
     <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => highlightShaped(name)} onMouseLeave={() => highlightShaped(null)}>
       {title}
@@ -607,7 +626,7 @@ function ShapeRows({ themeId, name, title, uses, draft }: { themeId: string; nam
           <button
             type="button"
             aria-expanded={separate}
-            onClick={() => { if (separate) { joinCorners(themeId, name); setOpened(false) } else setOpened(true) }}
+            onClick={() => { if (separate) joinCorners(themeId, name); setSeparate(!separate) }}
             className="text-xs text-secondary hover:text-primary transition-colors"
           >
             {separate ? 'Join corners' : 'Separate corners'}
@@ -629,9 +648,7 @@ const SIDE_ICONS: Record<SideKey, typeof ArrowUpToLine> = { t: ArrowUpToLine, r:
  *  own, and a reset changes values only. */
 function BorderRows({ themeId, name, title, uses, draft }: { themeId: string; name: ShapedName; title: string; uses: string; draft: Draft }) {
   const v = borderValue(themeId, name, draft)
-  // Open by choice, or because the theme's sides differ already.
-  const [opened, setOpened] = useState(false)
-  const separate = opened || !v.alike
+  const [separate, setSeparate] = useSeparate(`${themeId} ${name} sides`, v.alike)
   const label = (
     <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => highlightShaped(name)} onMouseLeave={() => highlightShaped(null)}>
       {title}
@@ -683,7 +700,7 @@ function BorderRows({ themeId, name, title, uses, draft }: { themeId: string; na
           <button
             type="button"
             aria-expanded={separate}
-            onClick={() => { if (separate) { joinSides(themeId, name); setOpened(false) } else setOpened(true) }}
+            onClick={() => { if (separate) joinSides(themeId, name); setSeparate(!separate) }}
             className="text-xs text-secondary hover:text-primary transition-colors"
           >
             {separate ? 'Join sides' : 'Separate sides'}
@@ -694,6 +711,8 @@ function BorderRows({ themeId, name, title, uses, draft }: { themeId: string; na
   )
 }
 
+/** One kind of button: Solid or Glass, then its color, and for Glass the
+ *  opacity of its fill. */
 function ButtonRows({ themeId, kind, draft }: { themeId: string; kind: ButtonKind; draft: Draft }) {
   const v = buttonValue(themeId, kind, draft)
   const title = tokenTitle(kind)
@@ -718,6 +737,46 @@ function ButtonRows({ themeId, kind, draft }: { themeId: string; kind: ButtonKin
   )
 }
 
+/** The groups of the Style half, one per thing a theme gives a shape, in
+ *  the order of SHAPED: its name, and what its Shape and its Border reach. */
+const STYLE_GROUPS: Record<ShapedName, { title: string; shape: string; border: string }> = {
+  button: {
+    title: 'Buttons',
+    shape: 'The corners of every button and toggle: what kind they are and how large.',
+    border: 'The outline of Glass buttons, and of a toggle that is off: how thick it is. A Solid button has no outline. A button keeps its size: a thicker border takes its room from the padding.',
+  },
+  checkbox: {
+    title: 'Checkboxes',
+    shape: 'The corners of every checkbox: what kind they are and how large. At 8 px a checkbox is a circle. A checked box is colored like the Primary button.',
+    border: 'The outline of a checkbox: how thick it is. A checkbox keeps its size. At 0 px an empty one has nothing to see.',
+  },
+  tag: {
+    title: 'Tags',
+    shape: 'The corners of every tag: what kind they are and how large. At 12 px and more a tag is a pill.',
+    border: 'The outline of a tag: how thick it is. A tag keeps its size: a thicker border takes its room from the padding.',
+  },
+  card: {
+    title: 'Cards',
+    shape: "The corners of the boxes that hold things, such as the Settings sections, Converter jobs, recent items, lists, drop zones and a stream's files.",
+    border: 'The outline of a card: how thick it is. A thicker border makes a card a little larger. Drop zones keep their dashed one.',
+  },
+  note: {
+    title: 'Status notes',
+    shape: 'The corners of every status note, such as a warning, an error or a tip.',
+    border: 'The outline of a status note: how thick it is. A thicker border makes a note a little larger.',
+  },
+  dialog: {
+    title: 'Dialogs',
+    shape: 'The corners of every dialog, and of this editor.',
+    border: 'The outline of a dialog: how thick it is.',
+  },
+  menu: {
+    title: 'Menus and tooltips',
+    shape: 'The corners of what opens beside the thing it belongs to, such as menus, dropdown lists, popovers and tooltips.',
+    border: 'The outline of menus, dropdown lists, popovers and tooltips: how thick it is.',
+  },
+}
+
 /** What a ramp's three colors are called in the editor. */
 const RAMP_LABELS: Record<string, string> = { from: 'lightest', mid: 'middle', to: 'darkest' }
 
@@ -739,10 +798,13 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
   )
   return (
     <div className="flex flex-col">
-      {/* The whole row opens the family. The swatches sit beside the toggle
-          button, since each carries a tooltip of its own. */}
+      {/* The whole row opens the family, and outlines what is drawn with any
+          shade of it while the pointer is on it. The swatches sit beside the
+          toggle button, since each carries a tooltip of its own. */}
       <div
         onClick={() => setOpen(o => !o)}
+        onMouseEnter={() => highlightUses(tokens[0], themeId)}
+        onMouseLeave={() => highlightUses(null)}
         className="flex items-center gap-2 h-6 rounded hover:bg-hover transition-colors cursor-pointer"
       >
         {RAMP_USES[name]
@@ -791,12 +853,14 @@ function loadOpen(): Record<string, boolean> {
 /** One section of the editor: a title that opens and closes what is under
  *  it. `aside` sits at the right of the title row (the tag palette's
  *  swatches). `divided` draws a line above a section that holds another
- *  kind of thing than the one before it. */
-function Section({ id, title, defaultOpen, divided, tooltip, aside, children }: {
+ *  kind of thing than the one before it. `mark` puts the dot of something
+ *  changed after the title, which is how a closed section shows it. */
+function Section({ id, title, defaultOpen, divided, mark, tooltip, aside, children }: {
   id: string
   title: string
   defaultOpen: boolean
   divided?: boolean
+  mark?: boolean
   tooltip?: string
   aside?: ReactNode
   children: ReactNode
@@ -811,6 +875,7 @@ function Section({ id, title, defaultOpen, divided, tooltip, aside, children }: 
     <button type="button" aria-expanded={open} className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-secondary group-hover/section:text-primary transition-colors">
       <ChevronRight size={11} className={`shrink-0 transition-transform ${open ? 'rotate-90' : ''}`} />
       {title}
+      {mark && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-0.5" />}
     </button>
   )
   return (
@@ -840,7 +905,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id']
 const TAB_KEY = 'sm.themeEditor.tab'
 /** The two halves of the editor: everything that is a color, and everything
- *  else a theme sets, which begins with the shape and the border of buttons. */
+ *  else a theme sets: the corners and the border of buttons, cards and so on. */
 type SectionId = 'color' | 'style'
 const SECTION_KEY = 'sm.themeEditor.section'
 function loadSection(): SectionId {
@@ -910,7 +975,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
   // the editor opens, or outlast the theme or the changes it was about.
   useEffect(() => { setNaming(false); setCloseAsk(null); setConfirmReset(false); setSaveError(null) }, [open, themeId])
   useEffect(() => { setCloseAsk(ask => (ask && themesWithDrafts().length === 0 ? null : ask)); setSaveError(null) }, [draft])
-  useEffect(() => { if (!open) highlightUses(null) }, [open])
+  useEffect(() => { if (!open) { highlightUses(null); separated.clear() } }, [open])
   useEffect(() => {
     if (!open) return
     // Brought into the window each time it opens: see fitPos.
@@ -1002,7 +1067,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
       // ramp's other colors are the next thing to pick (ui/ColorField).
       data-popup-avoid
       style={{ position: 'fixed', left: pos.x, top: pos.y, width: PANEL_W, zIndex: 9000 }}
-      className="max-h-[80vh] flex flex-col bg-panel border border-line-strong rounded-xl shadow-2xl shadow-black/50 text-primary"
+      className="max-h-[80vh] flex flex-col bg-panel border-line-strong dialog-shape shadow-2xl shadow-black/50 text-primary"
     >
       <div
         onPointerDown={onHeaderDown}
@@ -1085,31 +1150,25 @@ export function ThemeEditorPanel({ onOpenElements }: {
           onChange={showSection}
           options={[
             { value: 'color', label: 'Color', tooltip: 'The theme\'s colors: the ramps, and what draws with them', mark: colorsChanged },
-            { value: 'style', label: 'Style', tooltip: 'Everything else a theme sets, starting with the shape and the border of buttons', mark: styleChanged },
+            { value: 'style', label: 'Style', tooltip: 'Everything else a theme sets: the corners and the border of buttons, cards, dialogs and more', mark: styleChanged },
           ]}
         />
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2 flex flex-col gap-3">
-        {section === 'style' && (
-          // One group per thing a theme styles. Buttons are the first: the
-          // shape of their corners, and the border of the Glass ones.
-          <Section id="style-buttons" title="Buttons" defaultOpen>
-            <PickList>
-              <ShapeRows themeId={themeId} name="button" title="Shape" uses="The corners of every button: what kind they are and how large." draft={draft} />
-              <BorderRows themeId={themeId} name="button" title="Border" uses="The outline of Glass buttons: how thick it is. A Solid button has no outline. A button keeps its size: a thicker border takes its room from the padding." draft={draft} />
-            </PickList>
-          </Section>
-        )}
-        {section === 'style' && (
-          // Tags: the colored ones of a stream, wherever they show.
-          <Section id="style-tags" title="Tags" defaultOpen divided>
-            <PickList>
-              <ShapeRows themeId={themeId} name="tag" title="Shape" uses="The corners of every tag: what kind they are and how large. At 12 px and more a tag is a pill." draft={draft} />
-              <BorderRows themeId={themeId} name="tag" title="Border" uses="The outline of a tag: how thick it is. A tag keeps its size: a thicker border takes its room from the padding." draft={draft} />
-            </PickList>
-          </Section>
-        )}
+        {/* One group per thing a theme gives a shape: its corners, and its
+            border. The first is open, the rest show as a list of names. */}
+        {section === 'style' && SHAPED.map((name, i) => {
+          const { title, shape, border } = STYLE_GROUPS[name]
+          return (
+            <Section key={name} id={`style-${name}s`} title={title} defaultOpen={i === 0} divided={i > 0} mark={cornersValue(themeId, name, draft).changed || borderValue(themeId, name, draft).changed}>
+              <PickList>
+                <ShapeRows themeId={themeId} name={name} title="Shape" uses={shape} draft={draft} />
+                <BorderRows themeId={themeId} name={name} title="Border" uses={border} draft={draft} />
+              </PickList>
+            </Section>
+          )
+        })}
         {section === 'color' && <>
           {/* The ramps first: they are the theme's colors, and what is most
               likely to be changed. Everything under them picks from them. The

@@ -187,7 +187,7 @@ function CloudOpsSection({ direction, items, active, hasPending, cancelling, onC
   const doneCount = totals.done + totals.alreadyDone
 
   return (
-    <div className="rounded-lg border border-line bg-card-faint overflow-hidden">
+    <div className="card-shape border-line bg-card-faint overflow-hidden">
       <div className="flex items-center justify-between gap-3 px-3 py-2 border-b border-line">
         <div className="flex items-center gap-2 text-sm text-primary">
           <Icon size={14} className={isOffload ? 'text-misc-300' : 'text-cloud-300'} />
@@ -244,7 +244,7 @@ function CloudOpsSection({ direction, items, active, hasPending, cancelling, onC
             tone={totals.failed > 0 ? 'error' : 'muted'}
           />
         </div>
-        <div className="border border-line rounded-lg overflow-hidden">
+        <div className="border-line card-shape overflow-hidden">
           <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 px-3 py-1.5 text-[10px] uppercase tracking-wide text-secondary border-b border-line bg-well-soft">
             <span>File</span>
             <span className="text-right">Size</span>
@@ -291,7 +291,7 @@ function CloudOpsSection({ direction, items, active, hasPending, cancelling, onC
 function SummaryStat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: 'error' | 'muted' }) {
   const valueClass = tone === 'error' ? 'text-danger-300' : 'text-primary'
   return (
-    <div className="bg-well border border-line-soft rounded-lg px-3 py-2">
+    <div className="bg-well border-line-soft card-shape px-3 py-2">
       <div className="text-[10px] uppercase tracking-wide text-secondary">{label}</div>
       <div className={`text-sm tabular-nums ${valueClass}`}>
         {value}

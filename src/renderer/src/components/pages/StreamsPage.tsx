@@ -5,14 +5,14 @@ import { useAnimationConfig } from '../../hooks/useAnimationConfig'
 import {
   Radio, ChevronRight, ChevronLeft, ChevronUp, ChevronDown, X,
   Film, Zap, CopyPlus, Cloud, CloudDownload, FolderOpen, Archive, Trash2, PencilLine, Plus,
-  Image as ImageIcon, AlertTriangle, Loader2, ImageOff, Unlink2, ListFilter, GripHorizontal, Clapperboard, Square, CheckCheck, Check, ListChecks, Scissors, Tags, SquareDashedText, RefreshCw, Settings as SettingsIcon, ListRestart, Eye, WifiOff, CloudOff, ThumbsUp, ThumbsDown,
+  Image as ImageIcon, AlertTriangle, Loader2, ImageOff, Unlink2, ListFilter, GripHorizontal, Clapperboard, Square, CheckCheck, ListChecks, Scissors, Tags, SquareDashedText, RefreshCw, Settings as SettingsIcon, ListRestart, Eye, WifiOff, CloudOff, ThumbsUp, ThumbsDown,
 } from 'lucide-react'
 import { Youtube as LucideYoutube, Twitch as LucideTwitch } from '../ui/BrandIcons'
 import { Tooltip } from '../ui/Tooltip'
 import { TruncatedText } from '../ui/TruncatedText'
 import { Button } from '../ui/Button'
 import { CollapsibleLabel } from '../ui/CollapsibleLabel'
-import { Checkbox } from '../ui/Checkbox'
+import { Checkbox, CheckMark } from '../ui/Checkbox'
 import { TagComboBox } from '../ui/TagComboBox'
 import { TopicSelect } from '../ui/TopicSelect'
 import { Modal } from '../ui/Modal'
@@ -3830,7 +3830,7 @@ export function StreamsPage({
             const timeStr = resetDate.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
             const dayStr = sameDay ? 'today' : 'tomorrow'
             return (
-              <div className="flex items-start gap-2 text-[11px] bg-caution-500/10 border border-caution-500/30 text-caution-200 rounded-md px-3 py-2">
+              <div className="flex items-start gap-2 text-[11px] bg-caution-500/10 border-caution-500/30 text-caution-200 note-shape px-3 py-2">
                 <AlertTriangle size={13} className="shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <div className="font-medium">YouTube API quota exceeded</div>
@@ -3842,7 +3842,7 @@ export function StreamsPage({
             )
           })()}
           {netProblem && (
-            <div className="flex items-start gap-2 text-[11px] bg-caution-500/10 border border-caution-500/30 text-caution-200 rounded-md px-3 py-2">
+            <div className="flex items-start gap-2 text-[11px] bg-caution-500/10 border-caution-500/30 text-caution-200 note-shape px-3 py-2">
               {netProblem === 'offline'
                 ? <WifiOff size={13} className="shrink-0 mt-0.5" />
                 : <CloudOff size={13} className="shrink-0 mt-0.5" />}
@@ -3857,7 +3857,7 @@ export function StreamsPage({
             </div>
           )}
           {!metaHealth.ok && (
-            <div className="flex items-start gap-2 text-[11px] bg-danger-500/10 border border-danger-500/30 text-danger-300 rounded-md px-3 py-2">
+            <div className="flex items-start gap-2 text-[11px] bg-danger-500/10 border-danger-500/30 text-danger-300 note-shape px-3 py-2">
               <AlertTriangle size={13} className="shrink-0 mt-0.5" />
               <div className="flex-1">
                 <div className="font-medium">
@@ -3872,7 +3872,7 @@ export function StreamsPage({
             </div>
           )}
           {metaHealth.ok && metaHealth.note && (
-            <div className="flex items-start gap-2 text-[11px] bg-caution-500/10 border border-caution-500/30 text-caution-200 rounded-md px-3 py-2">
+            <div className="flex items-start gap-2 text-[11px] bg-caution-500/10 border-caution-500/30 text-caution-200 note-shape px-3 py-2">
               <AlertTriangle size={13} className="shrink-0 mt-0.5" />
               <div className="flex-1">
                 <div className="font-medium">Metadata restored from a backup</div>
@@ -4252,7 +4252,7 @@ export function StreamsPage({
                           {openFilter === 'type' && (
                             <>
                               <div className="fixed inset-0 z-20" onClick={() => setOpenFilter(null)} />
-                              <div className="absolute top-full left-0 mt-1 z-30 bg-panel border border-line rounded-lg shadow-xl overflow-hidden min-w-[160px] overflow-y-auto" style={{ maxHeight: typeFilterMaxHeight }}>
+                              <div className="absolute top-full left-0 mt-1 z-30 bg-panel border-line menu-shape shadow-xl overflow-hidden min-w-[160px] overflow-y-auto" style={{ maxHeight: typeFilterMaxHeight }}>
                                 {allStreamTypes.length === 0 ? (
                                   <p className="px-3 py-2 text-xs text-secondary">No types tagged yet</p>
                                 ) : (
@@ -4281,7 +4281,7 @@ export function StreamsPage({
                                           }`}
                                         >
                                           <span
-                                            className={`w-3.5 h-3.5 rounded border shrink-0 flex items-center justify-center ${filterTypes.has(t) ? `${color.highlight} border-transparent` : 'border-line-strong'}`}
+                                            className={`checkbox-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center ${filterTypes.has(t) ? `${color.highlight} border-transparent` : 'border-line-strong'}`}
                                             style={filterTypes.has(t) ? getTagTextureStyle(tagTextures[t], tagColors[t]) : undefined}
                                           >
                                             {filterTypes.has(t) && <span className={`text-[9px] leading-none ${color.text}`}>✓</span>}
@@ -4311,7 +4311,7 @@ export function StreamsPage({
                           {openFilter === 'games' && (
                             <>
                               <div className="fixed inset-0 z-20" onClick={() => setOpenFilter(null)} />
-                              <div className="absolute top-full left-0 mt-1 z-30 bg-panel border border-line rounded-lg shadow-xl overflow-hidden min-w-[160px] overflow-y-auto" style={{ maxHeight: gameFilterMaxHeight }}>
+                              <div className="absolute top-full left-0 mt-1 z-30 bg-panel border-line menu-shape shadow-xl overflow-hidden min-w-[160px] overflow-y-auto" style={{ maxHeight: gameFilterMaxHeight }}>
                                 {allGames.length === 0 ? (
                                   <p className="px-3 py-2 text-xs text-secondary">No games tagged yet</p>
                                 ) : (
@@ -4348,7 +4348,7 @@ export function StreamsPage({
                                                 : 'text-label hover:bg-hover'
                                           }`}
                                         >
-                                          <span className={`w-3.5 h-3.5 rounded border shrink-0 flex items-center justify-center ${filterGames.has(g) ? 'bg-info-500 border-info-500' : 'border-line-strong'}`}>
+                                          <span className={`checkbox-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center ${filterGames.has(g) ? 'bg-info-500 border-info-500' : 'border-line-strong'}`}>
                                             {filterGames.has(g) && <span className="text-white text-[9px] leading-none">✓</span>}
                                           </span>
                                           {g}
@@ -5250,7 +5250,7 @@ export function StreamsPage({
               {pendingArchiveDecision.taggedFiles.length === 1 ? 's' : 've'}
               {' '}an "Archived Stream" tag in their container metadata, meaning they were encoded by a previous archive run. Re-encoding will lose quality without benefit.
             </p>
-            <div className="border border-line rounded-lg overflow-hidden bg-well-faint">
+            <div className="border-line card-shape overflow-hidden bg-well-faint">
               <div className="px-3 py-2 border-b border-line text-[10px] uppercase tracking-wide text-secondary">
                 Already archived
               </div>
@@ -5654,11 +5654,7 @@ const StreamListItem = memo(function StreamListItem({
           className="pl-3 align-middle w-[36px]"
           onClick={e => { e.stopPropagation(); onToggleMultiSelect(index, e.shiftKey) }}
         >
-          <div className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-colors ${
-            multiSelected ? 'bg-accent-700 border-accent-700' : 'border-text-700 hover:border-text-500'
-          }`}>
-            {multiSelected && <Check size={10} className="text-white" strokeWidth={3} />}
-          </div>
+          <CheckMark checked={multiSelected} />
         </td>
       )}
       {/* Thumbnail — also hosts the right-edge drag handle that resizes
@@ -5964,7 +5960,7 @@ const StreamListItem = memo(function StreamListItem({
                   <DisplayTagChip
                     key={g}
                     text={g}
-                    className="inline-block text-[10px] leading-tight px-1.5 py-0.5 rounded-full bg-accent-900/20 text-accent-300 border border-accent-300/30 truncate max-w-full"
+                    className="inline-block text-[10px] leading-tight tag-chip [--tag-px:0.375rem] bg-accent-900/20 text-accent-300 border-accent-300/30 truncate max-w-full"
                     onClick={selectMode ? (e) => onTagSelect('game', g, !(e.ctrlKey || e.metaKey)) : undefined}
                     actionTooltip={selectMode ? `Select all "${g}" · Ctrl-click to deselect` : undefined}
                   />
@@ -6240,7 +6236,7 @@ function SidebarMonthCalendar({
         {pickerOpen && (
           <div
             ref={pickerRef}
-            className="absolute top-full left-1/2 -translate-x-1/2 mt-1 z-30 bg-surface-900 border border-line rounded-lg shadow-lg p-2 w-56"
+            className="absolute top-full left-1/2 -translate-x-1/2 mt-1 z-30 bg-surface-900 border-line menu-shape shadow-lg p-2 w-56"
           >
             {/* Year nav */}
             <div className="flex items-center justify-between mb-2">
@@ -6489,7 +6485,7 @@ function SidebarMonthCalendar({
           // the calendar widget's px-3 inset, same as the day grid),
           // so the popover's width naturally matches the calendar
           // content width regardless of the sidebar's overall width.
-          <div className="absolute top-full left-0 right-0 mt-1.5 z-20 bg-surface-900 border border-line rounded-lg shadow-lg p-2.5 flex flex-col gap-2.5">
+          <div className="absolute top-full left-0 right-0 mt-1.5 z-20 bg-surface-900 border-line menu-shape shadow-lg p-2.5 flex flex-col gap-2.5">
             {/* First day of week — two-button segmented control */}
             <div className="flex flex-col gap-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-secondary">First day of week</span>
@@ -8002,7 +7998,7 @@ function SidebarDetail({
             checked={meta?.archived ?? false}
             onChange={(v) => onUpdateMeta({ archived: v })}
             label="Archived"
-            color="green"
+            variant="success"
             size="sm"
             className="shrink-0"
           />
@@ -8762,7 +8758,7 @@ function SidebarDetail({
           (Delete, Archive) are last in the visual flow — and the
           broadcast-picker → push-pills publishing path reads
           top-to-bottom uninterrupted. */}
-      <div className="shrink-0 border-t border-line-soft bg-surface-700 px-3 py-2 flex flex-col gap-2">
+      <div className="shrink-0 border-t border-line-soft bg-panel px-3 py-2 flex flex-col gap-2">
         {/* Banner stack — multiple entries can coexist (e.g. a YouTube
             success and a Twitch success from the same Push-to-all),
             each rendering as its own row. Each banner is a flex row
@@ -8777,7 +8773,7 @@ function SidebarDetail({
               <Tooltip key={banner.id} content="Dismiss" triggerClassName="block">
               <div
                 onClick={() => onDismissBanner(banner.id)}
-                className={`flex items-center gap-2 text-left text-[11px] rounded-md px-2.5 py-1.5 border transition-colors cursor-pointer ${
+                className={`flex items-center gap-2 text-left text-[11px] note-shape px-2.5 py-1.5 transition-colors cursor-pointer ${
                   banner.type === 'success'
                     ? 'bg-success-500/10 border-success-500/30 text-success-300 hover-layer'
                     : 'bg-danger-500/10 border-danger-500/30 text-danger-300 hover-layer'
@@ -8811,7 +8807,7 @@ function SidebarDetail({
           if (!fragment) return null
           if (Date.now() - rem.pushedAt < STUDIO_REMINDER_DELAY_MS) return null
           return (
-            <div className="flex items-center gap-2 text-left text-[11px] rounded-md px-2.5 py-1.5 border bg-caution-500/10 border-caution-500/30 text-caution-300">
+            <div className="flex items-center gap-2 text-left text-[11px] note-shape px-2.5 py-1.5 bg-caution-500/10 border-caution-500/30 text-caution-300">
               <span className="flex-1">Reminder: set {fragment} for this video in Studio.</span>
               <Tooltip content="Open this video's edit page in YouTube Studio" side="top">
                 <button
@@ -8920,7 +8916,7 @@ function SidebarDetail({
               </div>
             </div>
             {linkedVideoMissing && (
-              <div className="flex items-start gap-2 mb-1.5 rounded-lg border border-caution-400/40 bg-caution-900/20 px-2.5 py-1.5 text-[11px] text-caution-400">
+              <div className="flex items-start gap-2 mb-1.5 note-shape border-caution-400/40 bg-caution-900/20 px-2.5 py-1.5 text-[11px] text-caution-400">
                 <AlertTriangle size={12} className="shrink-0 mt-0.5" />
                 <span>The linked YouTube video is no longer available. It may have been deleted on YouTube. Unlink to clear it.</span>
               </div>
@@ -8933,7 +8929,7 @@ function SidebarDetail({
                 local meta so the link does not read as missing;
                 selectedBroadcast, which drives the mismatch dots, stays
                 null so nothing pretends to be in sync. */}
-            <div className={`bg-well border border-line rounded-lg overflow-hidden ${quotaExceeded ? 'opacity-70' : ''}`}>
+            <div className={`bg-well border-line card-shape overflow-hidden ${quotaExceeded ? 'opacity-70' : ''}`}>
               {/* The same row the link modal draws (VideoRow), so the
                   footer shows the thumbnail, date and privacy to confirm
                   the link against. */}
@@ -10111,7 +10107,7 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
         <div
           ref={dropdownRef}
           style={{ position: 'fixed', top: rect.bottom + 4, right: window.innerWidth - rect.right, zIndex: 9999, minWidth: 160, width: 'max-content', maxWidth: 320 }}
-          className="bg-panel border border-line rounded-lg shadow-xl overflow-hidden max-h-72 overflow-y-auto"
+          className="bg-panel border-line menu-shape shadow-xl overflow-hidden max-h-72 overflow-y-auto"
           onMouseDown={e => e.preventDefault()}
         >
           {value && !labelOverride && (
@@ -10432,7 +10428,7 @@ function BroadcastTimePrivacyRow({
         {renderDot('Privacy', privacyMismatch)}
       </span>
       <div className={`flex items-stretch max-w-full h-[30px] bg-field-soft overflow-hidden ${
-        flush ? 'border-t border-line' : 'border border-line rounded-lg'
+        flush ? 'border-t border-line' : 'border-line card-shape'
       }`}>
         {/* The labels need more room beside the date and time than on
             their own, so the lockup with those gives them up sooner. */}
@@ -10824,7 +10820,7 @@ function RescheduleModal({
               the values are dictated by YouTube — the user is just
               confirming that they want to apply the rename. */}
           {pullMode && (
-            <div className="flex items-start gap-2 text-[11px] bg-changed-500/10 border border-changed-500/30 text-changed-200 rounded-md px-2.5 py-1.5">
+            <div className="flex items-start gap-2 text-[11px] bg-changed-500/10 border-changed-500/30 text-changed-200 note-shape px-2.5 py-1.5">
               <AlertTriangle size={12} className="shrink-0 mt-0.5" />
               <span>
                 YouTube has a different scheduled date than this stream item. Pulling renames the local folder + files to match — no push to YouTube needed.
@@ -10835,7 +10831,7 @@ function RescheduleModal({
               The prefilled value is YouTube's, but the input is
               editable so the user can override + push back. */}
           {conflictMode && (
-            <div className="flex items-start gap-2 text-[11px] bg-caution-500/10 border border-caution-500/30 text-caution-200 rounded-md px-2.5 py-1.5">
+            <div className="flex items-start gap-2 text-[11px] bg-caution-500/10 border-caution-500/30 text-caution-200 note-shape px-2.5 py-1.5">
               <AlertTriangle size={12} className="shrink-0 mt-0.5" />
               <span>
                 Both this stream item and YouTube have been rescheduled since the last sync. The date below is YouTube's value — keep it to pull, or edit + push to override YouTube with your local date.
@@ -10914,7 +10910,7 @@ function RescheduleModal({
           )}
 
           {error && (
-            <div className="flex items-start gap-2 text-xs text-danger-300 bg-danger-500/10 border border-danger-500/30 rounded-lg px-3 py-2 leading-relaxed">
+            <div className="flex items-start gap-2 text-xs text-danger-300 bg-danger-500/10 border-danger-500/30 note-shape px-3 py-2 leading-relaxed">
               <AlertTriangle size={12} className="shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -10927,7 +10923,7 @@ function RescheduleModal({
           </p>
 
           {canShowYouTube && linkedBroadcast && (
-            <div className="flex flex-col gap-2 p-3 rounded-lg border border-line bg-well-soft">
+            <div className="flex flex-col gap-2 p-3 card-shape border-line bg-well-soft">
               <Checkbox
                 checked={pushYoutube}
                 onChange={setPushYoutube}
@@ -10962,7 +10958,7 @@ function RescheduleModal({
           )}
 
           {canShowTwitch && (
-            <div className="flex flex-col gap-2 p-3 rounded-lg border border-line bg-well-soft">
+            <div className="flex flex-col gap-2 p-3 card-shape border-line bg-well-soft">
               <Checkbox
                 checked={pushTwitch}
                 onChange={setPushTwitch}
@@ -10975,7 +10971,7 @@ function RescheduleModal({
           )}
 
           {pushError && (
-            <div className="flex items-start gap-2 text-xs text-danger-300 bg-danger-500/10 border border-danger-500/30 rounded-lg px-3 py-2 leading-relaxed">
+            <div className="flex items-start gap-2 text-xs text-danger-300 bg-danger-500/10 border-danger-500/30 note-shape px-3 py-2 leading-relaxed">
               <AlertTriangle size={12} className="shrink-0 mt-0.5" />
               <span>{pushError}</span>
             </div>
@@ -11219,7 +11215,7 @@ function DeleteModal({
       }
     >
       {blockReason && (
-        <div className="mb-3 rounded-lg border border-caution-300/40 bg-caution-500/10 px-3 py-2 text-xs text-caution-300">
+        <div className="mb-3 note-shape border-caution-300/40 bg-caution-500/10 px-3 py-2 text-xs text-caution-300">
           Some of these files are currently in use. Close them (or cancel any conversion) before deleting.
         </div>
       )}
@@ -11292,7 +11288,7 @@ function DeleteModal({
             </p>
           )}
           {alsoDeleteYt && (
-            <div className="flex items-start gap-1.5 px-3 py-2 rounded-lg bg-danger-500/10 border border-danger-500/30 text-xs text-danger-300 leading-relaxed">
+            <div className="flex items-start gap-1.5 px-3 py-2 note-shape bg-danger-500/10 border-danger-500/30 text-xs text-danger-300 leading-relaxed">
               <AlertTriangle size={12} className="shrink-0 mt-0.5" />
               <span>YouTube does not have a Recycle Bin — deleting the video here is <strong>permanent</strong> and cannot be undone, even from YouTube Studio.</span>
             </div>
@@ -11301,7 +11297,7 @@ function DeleteModal({
       )}
 
       {error && (
-        <div className="mt-3 flex items-start gap-1.5 px-3 py-2 rounded-lg bg-danger-500/10 border border-danger-500/30 text-xs text-danger-300 leading-relaxed">
+        <div className="mt-3 flex items-start gap-1.5 px-3 py-2 note-shape bg-danger-500/10 border-danger-500/30 text-xs text-danger-300 leading-relaxed">
           <AlertTriangle size={12} className="shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
@@ -11588,7 +11584,7 @@ function NewStreamModal({
           </p>
         )}
         {error && (
-          <div className="flex items-start gap-1.5 px-3 py-2 rounded-lg bg-danger-500/10 border border-danger-500/30 text-xs text-danger-300 leading-relaxed">
+          <div className="flex items-start gap-1.5 px-3 py-2 note-shape bg-danger-500/10 border-danger-500/30 text-xs text-danger-300 leading-relaxed">
             <AlertTriangle size={12} className="shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>

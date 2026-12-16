@@ -13,7 +13,7 @@ import type { RampHandles } from './themeRamp'
 import { LINE_MAX, FILL_MAX } from './themeOverlay'
 import { BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
-import { SHAPED, resolveCorners, checkCorners, shapeValueOf, resolveBorder, checkBorder, borderValueOf, borderMax, type ShapeValue } from './themeShapes'
+import { SHAPED, resolveCorners, checkCorners, radiusMax, shapeValueOf, resolveBorder, checkBorder, borderValueOf, borderMax, type ShapeValue } from './themeShapes'
 
 /** A color named as one shade of a ramp (`{ ramp: 'surface', shade: '900' }`). */
 export interface RampPick {
@@ -60,8 +60,8 @@ export interface ThemeFile {
    *  `opacity` (0 to 1) is how much of that color a Glass button's fill has.
    *  See src/shared/themeButtons.ts. */
   buttons?: Record<string, { look?: string; ramp?: string; shade?: string; opacity?: number }>
-  /** The shape of what has one (buttons and tags): the kind of corner and
-   *  its size in pixels, for all four corners or each on its own, and how
+  /** The shape of what has one (buttons, checkboxes, tags, cards, notes,
+   *  dialogs and menus): the kind of corner and its size in pixels, for all four corners or each on its own, and how
    *  thick the border is, for all four sides or each on its own. See
    *  src/shared/themeShapes.ts. */
   shapes?: Record<string, ShapeValue>
@@ -204,7 +204,7 @@ export function completeThemeFile(slate: ThemeFile, input: unknown): ThemeFileRe
       if (isObject(own) && own.border !== undefined && typeof own.border !== 'number' && !(Array.isArray(own.border) && own.border.length === 4)) return bad(`${where}.border`, 'one thickness, or four: top, right, bottom, left')
       const corners = resolveCorners(own as ShapeValue | undefined, resolveCorners(base))
       const sides = resolveBorder(own as ShapeValue | undefined, resolveBorder(base))
-      const problem = checkCorners(corners) ?? checkBorder(sides, borderMax(name))
+      const problem = checkCorners(corners, radiusMax(name)) ?? checkBorder(sides, borderMax(name))
       if (problem) throw new Invalid(`${where} ${problem}`)
       shapes[name] = { ...shapeValueOf(corners), border: borderValueOf(sides) }
     }

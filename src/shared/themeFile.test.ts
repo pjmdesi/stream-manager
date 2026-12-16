@@ -8,6 +8,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { completeThemeFile, THEME_FILE_FORMAT } from './themeFile.ts'
 import { themeVariables, themeRule } from './themeVariables.ts'
+import { SHAPED } from './themeShapes.ts'
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../renderer/src/themes/${name}.json`, import.meta.url), 'utf8'))
 const slate = read('slate')
@@ -87,7 +88,7 @@ test('a value that is not valid refuses the file and says which one', () => {
 })
 
 test('the shape of buttons is kept, in the short form or corner by corner, and Slate\'s where a file gives none', () => {
-  assert.deepEqual(whole(black).shapes, { button: { shape: 'round', radius: 8, border: 1 }, tag: { shape: 'round', radius: 12, border: 1 } })
+  assert.deepEqual(whole(black).shapes, slate.shapes)
   assert.deepEqual(whole({ shapes: { button: { shape: 'bevel' } } }).shapes?.button, { shape: 'bevel', radius: 8, border: 1 })
   const corners = [{ shape: 'round', radius: 0 }, { shape: 'notch', radius: 10 }, { shape: 'round', radius: 8 }, { shape: 'scoop', radius: 8 }]
   const file = whole({ shapes: { button: { corners }, lamp: { shape: 'round', radius: 1 } } })
@@ -110,6 +111,25 @@ test('the border of buttons is kept, as one thickness or side by side', () => {
   assert.match(refused({ shapes: { button: { border: [1, 2] } } }), /shapes\.button\.border must be one thickness, or four/)
   assert.match(refused({ shapes: { button: { border: '2px' } } }), /shapes\.button\.border must be one thickness, or four/)
   assert.match(refused({ shapes: { button: { border: [1, 1, '1px; }', 1] } } }), /shapes\.button needs a border thickness/)
+})
+
+test('the default theme gives everything that has a shape one, with its border', () => {
+  assert.deepEqual(Object.keys(slate.shapes ?? {}), [...SHAPED])
+  const vars = themeVariables(slate, slate)
+  for (const name of SHAPED) for (const part of ['radius-tl', 'corner-br', 'border-l']) assert.ok(`--shape-${name}-${part}` in vars, `${name} ${part}`)
+})
+
+test('a theme file from before cards and the rest had a shape gets the default ones', () => {
+  const file = whole({ shapes: { button: { shape: 'bevel', radius: 10 }, tag: { radius: 0 } } })
+  assert.deepEqual(file.shapes?.button, { shape: 'bevel', radius: 10, border: 1 })
+  for (const name of ['checkbox', 'card', 'note', 'dialog', 'menu']) assert.deepEqual(file.shapes?.[name], slate.shapes?.[name])
+})
+
+test('a checkbox has lower limits for its corners and its border', () => {
+  assert.deepEqual(whole({ shapes: { checkbox: { radius: 8, border: 3 } } }).shapes?.checkbox, { shape: 'round', radius: 8, border: 3 })
+  assert.match(refused({ shapes: { checkbox: { radius: 9 } } }), /shapes\.checkbox needs a radius from 0 to 8/)
+  assert.match(refused({ shapes: { checkbox: { border: 4 } } }), /shapes\.checkbox needs a border thickness from 0 to 3/)
+  assert.ok(whole({ shapes: { card: { radius: 24, border: 6 } } }))
 })
 
 test('tags have a shape and a border of their own, and a lower limit for the border', () => {

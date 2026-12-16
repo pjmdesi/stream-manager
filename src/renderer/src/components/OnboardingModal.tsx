@@ -81,7 +81,7 @@ function DetectionBanner({ detection }: { detection: DetectedStructure }) {
                       'border-line bg-fill-soft text-primary'
   const Icon = tone === 'ok' ? CheckCircle : tone === 'warn' ? AlertTriangle : Info
   return (
-    <div className={`flex items-start gap-2.5 rounded-lg border px-4 py-3 ${colorClasses}`}>
+    <div className={`flex items-start gap-2.5 note-shape px-4 py-3 ${colorClasses}`}>
       <Icon size={16} className="shrink-0 mt-0.5" />
       <div className="flex flex-col gap-1">
         <p className="text-sm font-semibold">{headline}</p>
@@ -96,7 +96,7 @@ function SamplesList({ samples, total }: { samples: DetectedStructure['samples']
   if (samples.length === 0) return null
   const overflow = total - samples.length
   return (
-    <div className="flex flex-col divide-y divide-line-soft rounded-xl border border-line overflow-hidden">
+    <div className="flex flex-col divide-y divide-line-soft card-shape border-line overflow-hidden">
       {samples.map(s => (
         <div key={s.relativePath} className="flex items-center justify-between gap-4 px-4 py-2.5">
           <span className="text-sm text-label font-medium tabular-nums shrink-0">{s.date}</span>
@@ -145,7 +145,7 @@ function StepSetup({ streamsDir, detection, scanning, onPickDir }: StepSetupProp
           <DetectionBanner detection={detection} />
 
           {detection.layoutKind === 'nested' && (
-            <p className="rounded-lg border border-accent-400/30 bg-accent-500/10 px-4 py-3 text-sm text-accent-100 leading-relaxed">
+            <p className="note-shape border-accent-400/30 bg-accent-500/10 px-4 py-3 text-sm text-accent-100 leading-relaxed">
               New streams created in the app will land as flat <span className="font-mono text-strong">YYYY-MM-DD</span> folders at the root of your streams directory, regardless of how existing streams are grouped.
             </p>
           )}
@@ -217,7 +217,7 @@ function StepConvert({ dir, result, onResult, onConverted }: StepConvertProps) {
   return (
     <div className="flex flex-col gap-5">
       {/* The setup banner's last line again, the warn tone's look. */}
-      <div className="flex items-start gap-2.5 rounded-lg border px-4 py-3 border-caution-500/20 bg-caution-500/5 text-caution-200">
+      <div className="flex items-start gap-2.5 note-shape px-4 py-3 border-caution-500/20 bg-caution-500/5 text-caution-200">
         <AlertTriangle size={16} className="shrink-0 mt-0.5" />
         <p className="text-xs leading-relaxed">{DUMP_RETIREMENT_NOTE} You can convert your structure now (which can also be undone).</p>
       </div>
@@ -253,7 +253,7 @@ function StepConvert({ dir, result, onResult, onConverted }: StepConvertProps) {
       </div>
 
       {status === 'done' && result && (
-        <div className="flex items-start gap-2 text-sm text-success-400 bg-success-400/10 border border-success-400/20 rounded-lg px-4 py-3">
+        <div className="flex items-start gap-2 text-sm text-success-400 bg-success-400/10 border-success-400/20 note-shape px-4 py-3">
           <CheckCircle size={16} className="shrink-0 mt-0.5" />
           <span>
             Done — {result.manifest.createdFolders.length} folder{result.manifest.createdFolders.length !== 1 ? 's' : ''} created, {result.moved} file{result.moved !== 1 ? 's' : ''} organized.
@@ -263,14 +263,14 @@ function StepConvert({ dir, result, onResult, onConverted }: StepConvertProps) {
       )}
 
       {status === 'undone' && (
-        <div className="flex items-start gap-2 text-sm text-secondary bg-fill-soft border border-line rounded-lg px-4 py-3">
+        <div className="flex items-start gap-2 text-sm text-secondary bg-fill-soft border-line note-shape px-4 py-3">
           <CheckCircle size={16} className="shrink-0 mt-0.5" />
           <span>Undone — files have been moved back to their original locations.</span>
         </div>
       )}
 
       {status === 'error' && error && (
-        <div className="flex items-start gap-2 text-sm text-danger-400 bg-danger-400/10 border border-danger-400/20 rounded-lg px-4 py-3">
+        <div className="flex items-start gap-2 text-sm text-danger-400 bg-danger-400/10 border-danger-400/20 note-shape px-4 py-3">
           <AlertTriangle size={16} className="shrink-0 mt-0.5" />
           <span>{error} Files already moved stay where they are — resolve the issue (folder access, files in use) and try again.</span>
         </div>
@@ -384,7 +384,7 @@ function StepDone({ mode, streamsDir, convertResult, autoRule }: StepDoneProps) 
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-secondary">Summary</h3>
-        <div className="flex flex-col divide-y divide-line-soft rounded-xl border border-line overflow-hidden">
+        <div className="flex flex-col divide-y divide-line-soft card-shape border-line overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3">
             <span className="text-sm text-secondary">Mode</span>
             <span className="text-sm text-primary font-medium">
@@ -414,7 +414,7 @@ function StepDone({ mode, streamsDir, convertResult, autoRule }: StepDoneProps) 
 
       <div className="flex flex-col gap-2">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-secondary">Suggested next steps</h3>
-        <div className="flex flex-col divide-y divide-line-soft rounded-xl border border-line overflow-hidden">
+        <div className="flex flex-col divide-y divide-line-soft card-shape border-line overflow-hidden">
           <div className="flex items-start gap-3 px-4 py-3">
             <span className="shrink-0 w-5 h-5 rounded-full bg-accent-600/30 text-accent-200 text-xs font-semibold flex items-center justify-center mt-0.5">1</span>
             <p className="text-sm text-label leading-relaxed">

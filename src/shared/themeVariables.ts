@@ -147,11 +147,11 @@ function buttonsVariables(slate: ThemeFile, theme: ThemeFile): Variables {
   return vars
 }
 
-// Shapes: what has a shape (the theme file's `shapes`; buttons, for now):
-// the kind of corner and its size, for all four corners or each on its own,
-// and how thick the border is, for all four sides or each on its own.
-// themeShapes.ts turns that into the variables the classes `btn-shape` and
-// `btn-border` read (index.css).
+// Shapes: what has a shape (the theme file's `shapes`: buttons, checkboxes,
+// tags, cards, notes, dialogs and menus): the kind of corner and its size,
+// for all four corners or each on its own, and how thick the border is, for
+// all four sides or each on its own. themeShapes.ts turns that into the
+// variables the shape classes read (`btn-shape`, `card-shape` and so on).
 function shapesVariables(slate: ThemeFile, theme: ThemeFile): Variables {
   const vars: Variables = {}
   for (const [name, value] of Object.entries(theme.shapes ?? {})) {

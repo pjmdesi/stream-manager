@@ -3,6 +3,7 @@ import { Search, Radio, Film, Check, Loader2, AlertCircle, AlertTriangle, Globe,
 import type { YouTubeImportVideo } from '../../types'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
+import { Checkbox, CheckMark } from '../ui/Checkbox'
 import { Tooltip } from '../ui/Tooltip'
 import { TruncatedText } from '../ui/TruncatedText'
 import { useStore } from '../../hooks/useStore'
@@ -197,7 +198,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
             {failCount > 0 && <span className="text-caution-300 font-normal"> · {failCount} failed</span>}
             {alongsideCount > 0 && <span className="text-caution-300 font-normal"> · {alongsideCount} on a day that already had a stream</span>}
           </p>
-          <div className="w-full max-w-md max-h-[220px] overflow-y-auto rounded-lg border border-line-soft divide-y divide-line-soft text-left">
+          <div className="w-full max-w-md max-h-[220px] overflow-y-auto card-shape border-line-soft divide-y divide-line-soft text-left">
             {summary.map((r, i) => (
               <div key={i} className="flex flex-col gap-1 px-3 py-1.5">
                 <div className="flex items-center gap-2 min-w-0">
@@ -252,10 +253,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
             <option value="private">Private</option>
           </select>
           {importedCount > 0 && (
-            <label className="flex items-center gap-1.5 text-[11px] text-secondary cursor-pointer">
-              <input type="checkbox" checked={hideImported} onChange={e => setHideImported(e.target.checked)} className="accent-accent-600" />
-              Hide imported
-            </label>
+            <Checkbox size="sm" checked={hideImported} onChange={setHideImported} label={<span className="text-[11px] text-secondary">Hide imported</span>} />
           )}
         </div>
 
@@ -273,7 +271,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
         </div>
 
         {/* List */}
-        <div className="flex-1 min-h-[300px] max-h-[46vh] overflow-y-auto rounded-lg border border-line-soft divide-y divide-line-soft">
+        <div className="flex-1 min-h-[300px] max-h-[46vh] overflow-y-auto card-shape border-line-soft divide-y divide-line-soft">
           {videos === null && !loadError && (
             <div className="h-[300px] flex items-center justify-center text-secondary text-sm gap-2">
               <Loader2 size={16} className="animate-spin" /> Loading your videos…
@@ -300,11 +298,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
                   imported ? 'opacity-50' : `cursor-pointer ${isSelected ? 'bg-accent-500/10' : 'hover:bg-hover'}`
                 }`}
               >
-                <div className={`w-4 h-4 shrink-0 rounded border-2 flex items-center justify-center transition-colors ${
-                  imported ? 'border-line' : isSelected ? 'bg-accent-700 border-accent-700' : 'border-text-600'
-                }`}>
-                  {isSelected && !imported && <Check size={10} className="text-white" strokeWidth={3} />}
-                </div>
+                <CheckMark checked={isSelected && !imported} />
                 <div className="w-[88px] aspect-video shrink-0 rounded overflow-hidden bg-well">
                   {v.thumbnailUrl && (
                     <img src={v.thumbnailUrl} loading="lazy" className="w-full h-full object-cover" />

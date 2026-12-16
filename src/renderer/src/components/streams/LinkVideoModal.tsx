@@ -278,7 +278,7 @@ export function LinkVideoModal({ isOpen, onClose, kind, stream, nav, items, curr
               />
             )}
           </div>
-          <div className="rounded-lg border border-line bg-well overflow-hidden">
+          <div className="card-shape border-line bg-well overflow-hidden">
             <div className="flex items-stretch h-16">
               <div className="self-stretch aspect-video shrink-0 overflow-hidden bg-surface-700 flex items-center justify-center text-secondary">
                 {stream.thumbPath
@@ -301,7 +301,7 @@ export function LinkVideoModal({ isOpen, onClose, kind, stream, nav, items, curr
             <LucideYoutube size={11} className="text-youtube-400/70" />
             {kind === 'video' ? 'Linked YouTube video' : 'Linked YouTube broadcast'}
           </div>
-          <div className="rounded-lg border border-line bg-well overflow-hidden">
+          <div className="card-shape border-line bg-well overflow-hidden">
             {current
               ? renderRow(current, true)
               : <VideoRow kind={kind} broadcast={null} placeholderTitle={currentId ? 'Loading the linked video' : 'No linked video or broadcast'} />}
@@ -348,7 +348,7 @@ export function LinkVideoModal({ isOpen, onClose, kind, stream, nav, items, curr
           </div>
           {/* Fixed-height list: the modal keeps its size while pages land.
               The best match leads it, whatever the search says. */}
-          <div className="h-[50vh] overflow-y-auto rounded-lg border border-line bg-well">
+          <div className="h-[50vh] overflow-y-auto card-shape border-line bg-well">
             {bestVideo && renderRow(bestVideo, false)}
             {visible.map(b => renderRow(b, false))}
             {emptyLine && (

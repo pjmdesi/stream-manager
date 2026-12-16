@@ -856,7 +856,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
           const isEmpty = g.files.length === 0 && !g.completed
 
           return (
-            <div key={g.id} className="bg-card border border-line-soft rounded-lg overflow-hidden shrink-0">
+            <div key={g.id} className="bg-card border-line-soft card-shape overflow-hidden shrink-0">
               {/* Job header: identity + count + per-job actions. */}
               <div className="flex items-center gap-2 px-4 py-2 border-b border-line-soft">
                 {g.stream ? (
@@ -986,7 +986,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                         // Completed jobs keep their rows as a read-only
                         // record (links/tooltips still live); a file the
                         // run trashed is grayed with a struck name.
-                        className={`relative flex items-center gap-3 px-3 py-2 rounded-lg border border-line-soft bg-fill-soft hover-layer transition-all select-none ${
+                        className={`relative flex items-center gap-3 px-3 py-2 card-shape border-line-soft bg-fill-soft hover-layer transition-all select-none ${
                           isRunning ? 'opacity-50 pointer-events-none' : g.completed ? '' : 'cursor-grab active:cursor-grabbing'
                         } ${f.deleted ? 'opacity-50' : ''}`}
                       >
@@ -1325,7 +1325,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                         would be a broken file), amber warns but allows (VFR
                         output plays fine). */}
                     {compat.mismatchedProps.length > 0 && (
-                      <div className="flex items-start gap-2 text-xs text-danger-300 bg-danger-500/10 border border-danger-500/30 rounded-lg px-3 py-2">
+                      <div className="flex items-start gap-2 text-xs text-danger-300 bg-danger-500/10 border-danger-500/30 note-shape px-3 py-2">
                         <AlertCircle size={13} className="shrink-0 mt-0.5" />
                         <div className="flex flex-col gap-1.5 min-w-0 flex-1">
                           <span className="font-medium">These files can't be combined without re-encoding: combining copies the streams as-is, and these differences would produce a broken output.</span>
@@ -1362,7 +1362,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                       </div>
                     )}
                     {compat.mismatchedProps.length === 0 && compat.fpsMismatch && (
-                      <div className="flex items-start gap-2 text-xs text-caution-200 bg-caution-500/10 border border-caution-500/30 rounded-lg px-3 py-2">
+                      <div className="flex items-start gap-2 text-xs text-caution-200 bg-caution-500/10 border-caution-500/30 note-shape px-3 py-2">
                         <AlertTriangle size={13} className="shrink-0 mt-0.5" />
                         <span>
                           The files have different frame rates ({[...new Set(compat.probed.map(fpsVal))].join(', ')}). The combined file will simply switch frame rate at the joins (variable frame rate); most players handle this fine, but some editors dislike VFR input. Convert to a matching frame rate first if that matters.
@@ -1374,7 +1374,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                         compatibility can't be checked until they download
                         (probing a placeholder would hydrate it). */}
                     {cloudCount > 0 && !isRunning && (
-                      <div className="flex items-start gap-2 text-xs text-info-300 bg-info-500/10 border border-info-500/30 rounded-lg px-3 py-2">
+                      <div className="flex items-start gap-2 text-xs text-info-300 bg-info-500/10 border-info-500/30 note-shape px-3 py-2">
                         <Cloud size={13} className="shrink-0 mt-0.5" />
                         <span>
                           {cloudCount === 1 ? 'One file is' : `${cloudCount} files are`} in the cloud. Starting the combine downloads {cloudCount === 1 ? 'it' : 'them'} first, and compatibility is checked once {cloudCount === 1 ? 'it is' : 'they are'} local.
@@ -1385,7 +1385,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                     {/* Spec rule: stream group with no files from its own
                         stream left — warn, and Combine below disables. */}
                     {orphaned && (
-                      <div className="flex items-start gap-2 text-xs text-caution-200 bg-caution-500/10 border border-caution-500/30 rounded-lg px-3 py-2">
+                      <div className="flex items-start gap-2 text-xs text-caution-200 bg-caution-500/10 border-caution-500/30 note-shape px-3 py-2">
                         <AlertTriangle size={13} className="shrink-0 mt-0.5" />
                         <span>
                           No files in this combine job belong to its stream item ({g.stream!.label}). Move one of its files back in, or remove the job and start a new one for these files.
@@ -1412,7 +1412,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                       <Checkbox
                         checked={g.deleteAfter}
                         onChange={v => patchGroup(g.id, gg => ({ ...gg, deleteAfter: v }))}
-                        color="red"
+                        variant="danger"
                         size="sm"
                         label={<span className={g.deleteAfter ? 'text-danger-400' : 'text-secondary'}>Delete source files after combining</span>}
                       />

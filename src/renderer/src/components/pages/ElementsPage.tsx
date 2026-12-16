@@ -184,16 +184,16 @@ export function ElementsPage() {
         <Group title="Surfaces">
           <div className="grid grid-cols-2 wide:grid-cols-4 gap-3">
             {SURFACES.map(s => (
-              <div key={s.name} className={`${s.cls} border border-line rounded-lg px-3 py-3 flex flex-col gap-0.5`}>
+              <div key={s.name} className={`${s.cls} border-line card-shape px-3 py-3 flex flex-col gap-0.5`}>
                 <span className="text-sm font-medium text-primary">{s.name}</span>
                 <span className="text-xs text-secondary">{s.note}</span>
               </div>
             ))}
           </div>
           <Spec label="Card, Field and Well with their soft and faint steps, on a panel">
-            <div className="bg-panel border border-line rounded-lg p-3 grid grid-cols-3 gap-2 max-w-xl">
+            <div className="bg-panel border-line card-shape p-3 grid grid-cols-3 gap-2 max-w-xl">
               {SURFACE_STEP_SAMPLES.map(s => (
-                <div key={s.cls} className={`${s.cls} border border-line rounded-lg px-3 py-2 text-xs text-secondary`}>{s.label}</div>
+                <div key={s.cls} className={`${s.cls} border-line card-shape px-3 py-2 text-xs text-secondary`}>{s.label}</div>
               ))}
             </div>
           </Spec>
@@ -204,7 +204,7 @@ export function ElementsPage() {
                 <span className="text-xs font-medium text-secondary">A card title</span>
               </CardHeader>
               <div className="px-4 py-4 flex flex-col gap-4">
-                <div className="bg-well border border-line-soft rounded-lg px-3 py-2 text-xs text-secondary">A well inside the card</div>
+                <div className="bg-well border-line-soft card-shape px-3 py-2 text-xs text-secondary">A well inside the card</div>
                 <Input value={text} onChange={e => setText(e.target.value)} placeholder="A field inside the card" />
               </div>
             </Card>
@@ -234,7 +234,7 @@ export function ElementsPage() {
         <Group title="Borders">
           <div className="grid grid-cols-2 wide:grid-cols-4 gap-3">
             {BORDERS.map(b => (
-              <div key={b.cls} className={`border ${b.cls} rounded-lg px-3 py-3 text-xs text-secondary`}>{b.label}</div>
+              <div key={b.cls} className={`${b.cls} card-shape px-3 py-3 text-xs text-secondary`}>{b.label}</div>
             ))}
           </div>
         </Group>
@@ -325,9 +325,9 @@ export function ElementsPage() {
               <Checkbox checked={checks.b} onChange={v => setChecks(c => ({ ...c, b: v }))} label="Unchecked" />
               <Checkbox checked onChange={() => {}} label="Disabled" disabled />
               <div className="flex items-center gap-4">
-                <Checkbox checked onChange={() => {}} color="red" label="red" size="sm" />
-                <Checkbox checked onChange={() => {}} color="green" label="green" size="sm" />
-                <Checkbox checked onChange={() => {}} color="blue" label="blue" size="sm" />
+                <Checkbox checked onChange={() => {}} label="primary" size="sm" />
+                <Checkbox checked onChange={() => {}} variant="danger" label="danger" size="sm" />
+                <Checkbox checked onChange={() => {}} variant="success" label="success" size="sm" />
               </div>
             </Spec>
             <Spec label="Toggle pill">
@@ -375,7 +375,7 @@ export function ElementsPage() {
         <Group title="Status notes">
           <div className="grid grid-cols-1 wide:grid-cols-2 gap-3">
             {NOTES.map(n => (
-              <div key={n.text} className={`flex items-start gap-2 text-xs border rounded-lg px-3 py-2 leading-relaxed ${n.cls}`}>
+              <div key={n.text} className={`flex items-start gap-2 text-xs note-shape px-3 py-2 leading-relaxed ${n.cls}`}>
                 {n.icon}
                 <span>{n.text}</span>
               </div>
@@ -398,7 +398,7 @@ export function ElementsPage() {
               </div>
             </Spec>
             <Spec label="Menu (a panel with rows)">
-              <div className="bg-panel border border-line rounded-lg shadow-xl py-1 w-56">
+              <div className="bg-panel border-line menu-shape shadow-xl overflow-hidden py-1 w-56">
                 <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-primary hover:bg-hover transition-colors">A menu row</button>
                 <button type="button" className="w-full text-left px-3 py-1.5 text-xs bg-accent-600/25 text-accent-200">The selected row</button>
                 <button type="button" className="w-full text-left px-3 py-1.5 text-xs text-primary hover:bg-hover transition-colors">Another row</button>
@@ -473,7 +473,7 @@ export function ElementsPage() {
         <div className="flex flex-col gap-3">
           <p className="text-sm text-label">The body of a modal, with a field and a note, the way most dialogs are built.</p>
           <Input label="A field in a modal" value={text} onChange={e => setText(e.target.value)} />
-          <div className="flex items-start gap-2 text-xs border rounded-lg px-3 py-2 leading-relaxed text-caution-300 bg-caution-500/10 border-caution-500/30">
+          <div className="flex items-start gap-2 text-xs note-shape px-3 py-2 leading-relaxed text-caution-300 bg-caution-500/10 border-caution-500/30">
             <AlertTriangle size={14} className="shrink-0 mt-0.5" />
             <span>A warning inside a modal.</span>
           </div>
@@ -491,7 +491,7 @@ function ColorCubeSpec() {
   return (
     <div className="flex flex-wrap items-start gap-6">
       <Spec label="Cube color picker, as the color field's popup shows it">
-        <div className="bg-panel border border-line rounded-lg p-3 w-fit">
+        <div className="bg-panel border-line menu-shape p-3 w-fit">
           <ColorCube value={rgb} onChange={hex => setColor(joinColorAlpha(hex, alpha))} alpha={alpha} onAlphaChange={a => setColor(joinColorAlpha(rgb, a))} />
         </div>
       </Spec>

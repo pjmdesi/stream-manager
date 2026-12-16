@@ -3,6 +3,7 @@ const plugin = require('tailwindcss/plugin')
 const { tagRamp } = require('./src/shared/themeRamp.ts')
 const { OVERLAY_NAMES, FILL_STEP_NAMES } = require('./src/shared/themeOverlay.ts')
 const { buttonKindRule, BUTTON_KINDS } = require('./src/shared/themeButtons.ts')
+const { shapeRule, aroundRule, BOXES } = require('./src/shared/themeShapes.ts')
 const { SURFACE_STEPS, STEPPED_SURFACES } = require('./src/shared/themeSurfaces.ts')
 const { themeVariables, familyShades } = require('./src/shared/themeVariables.ts')
 
@@ -176,11 +177,14 @@ module.exports = {
   },
   plugins: [
     require('@tailwindcss/container-queries'),
-    // The themes' values, as variables every color class reads, and the
-    // class of each kind of button, which hands that kind's variables on.
+    // The themes' values, as variables every color class reads, the class
+    // of each kind of button, which hands that kind's variables on, and the
+    // class of each kind of plain box, which sets its corners and border.
     plugin(({ addBase, addComponents }) => {
       addBase(themeRules)
       addComponents(Object.fromEntries(BUTTON_KINDS.map(kind => [`.btn-${kind}`, buttonKindRule(kind)])))
+      addComponents(Object.fromEntries(BOXES.map(name => [`.${name}-shape`, shapeRule(name)])))
+      addComponents({ '.card-shape-around': aroundRule() })
     }),
   ]
 }

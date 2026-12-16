@@ -106,7 +106,7 @@ function ApplyModal({
             />
           ))}
 
-          <div className="border border-line rounded-lg p-3 bg-well">
+          <div className="border-line card-shape p-3 bg-well">
             <div className="text-xs text-secondary mb-2">Preview structure:</div>
             <FolderTree nodes={template.structure} />
           </div>
@@ -234,13 +234,13 @@ export function TemplatesPage() {
         ) : (
           <div className="grid grid-cols-2 gap-4">
             {templates.map(t => (
-              <div key={t.id} className="bg-card border border-line-soft rounded-xl p-4 flex flex-col gap-3">
+              <div key={t.id} className="bg-card border-line-soft card-shape p-4 flex flex-col gap-3">
                 <div>
                   <div className="font-medium text-primary">{t.name}</div>
                   {t.description && <div className="text-xs text-secondary mt-0.5">{t.description}</div>}
                 </div>
 
-                <div className="border border-line-soft rounded-lg p-2 bg-well flex-1">
+                <div className="border-line-soft card-shape p-2 bg-well flex-1">
                   <FolderTree nodes={t.structure} />
                 </div>
 

@@ -181,7 +181,7 @@ export function BroadcastPicker({
                     ? { bottom: window.innerHeight - rect.top + 4, maxHeight: Math.max(160, rect.top - 16) }
                     : { top: rect.bottom + 4, maxHeight: Math.max(160, window.innerHeight - rect.bottom - 16) }),
                 }}
-                className="bg-panel border border-line rounded-lg shadow-xl overflow-y-auto"
+                className="bg-panel border-line menu-shape shadow-xl overflow-y-auto"
               >
                 {broadcasts.length === 0 ? (
                   <p className="px-3 py-3 text-xs text-secondary italic">

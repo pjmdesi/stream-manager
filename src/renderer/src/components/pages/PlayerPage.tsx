@@ -1,6 +1,6 @@
 import React, { useRef, useCallback, useEffect, useLayoutEffect, useState, useMemo } from 'react'
 import ReactDOM from 'react-dom'
-import { Play, Pause, FolderOpen, Info, Layers, Check, RotateCcw, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ChevronUp, ChevronDown, Camera, X, Loader2, Scissors, Crop, AudioWaveform, AudioLines, VolumeX, Upload, Tv2, Lock, Unlock, Repeat, PlusSquare, PencilLine, Trash2, GitMerge, Film, Cloud, SkipBack, SkipForward, Bookmark, TriangleAlert, GripVertical, CircleHelp } from 'lucide-react'
+import { Play, Pause, FolderOpen, Info, Layers, RotateCcw, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ChevronUp, ChevronDown, Camera, X, Loader2, Scissors, Crop, AudioWaveform, AudioLines, VolumeX, Upload, Tv2, Lock, Unlock, Repeat, PlusSquare, PencilLine, Trash2, GitMerge, Film, Cloud, SkipBack, SkipForward, Bookmark, TriangleAlert, GripVertical, CircleHelp } from 'lucide-react'
 import { TAG_COLOR_MAP, DEFAULT_TRACK_COLORS, getWaveformFillClass, getMarkerFillClass, DEFAULT_MARKER_COLOR } from '../../constants/tagColors'
 import { v4 as uuidv4 } from 'uuid'
 import { useConversionJobs } from '../../context/ConversionContext'
@@ -25,7 +25,7 @@ import { Modal } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
 import { TagColorSwatches, TAG_SWATCHES_WIDTH } from '../ui/TagColorSwatches'
 import { TruncatedText } from '../ui/TruncatedText'
-import { Checkbox } from '../ui/Checkbox'
+import { Checkbox, CheckMark } from '../ui/Checkbox'
 import { VideoRow } from '../ui/VideoRow'
 import { isClipExportCompatible } from '../../lib/clipExport'
 import { renderStreamTitle } from '../../lib/streamTitle'
@@ -414,7 +414,7 @@ function TrackColorPicker({
       // The popup is the grid plus its own padding and border; near the
       // window's right edge it moves left to stay inside.
       style={{ position: 'fixed', top: rect.bottom + 6, left: Math.max(8, Math.min(rect.left, window.innerWidth - (TAG_SWATCHES_WIDTH + 18) - 8)), zIndex: 10000 }}
-      className="bg-panel border border-line rounded-xl shadow-2xl p-2"
+      className="bg-panel border-line menu-shape shadow-2xl p-2"
     >
       <TagColorSwatches currentKey={currentKey} onPick={onPick} />
     </div>,
@@ -667,7 +667,7 @@ function MarkerEditPopup({
       onClick={e => e.stopPropagation()}
       onDoubleClick={e => e.stopPropagation()}
     >
-      <div className="bg-panel border border-line rounded-lg shadow-2xl p-2 w-[232px] flex flex-col gap-2">
+      <div className="bg-panel border-line menu-shape shadow-2xl p-2 w-[232px] flex flex-col gap-2">
         <TagColorSwatches currentKey={marker.color ?? DEFAULT_MARKER_COLOR} onPick={color => onApply({ color })} />
         <input
           value={nameInput}
@@ -888,15 +888,7 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
         {/* Save location */}
         <div className="flex flex-col gap-2">
           <label className="text-sm font-medium text-label">Save Location</label>
-          <label className="flex items-center gap-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={saveNextToSource}
-              onChange={e => setSaveNextToSource(e.target.checked)}
-              className="w-4 h-4 rounded accent-accent-500"
-            />
-            <span className="text-sm text-label">Save next to source</span>
-          </label>
+          <Checkbox checked={saveNextToSource} onChange={setSaveNextToSource} label="Save next to source" className="self-start" />
           {!saveNextToSource && (
             <>
               <div className="flex gap-2">
@@ -910,7 +902,7 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
                   Browse
                 </Button>
               </div>
-              <div className="flex items-start gap-2 bg-caution-950/40 border border-caution-600/30 rounded-lg px-3 py-2">
+              <div className="flex items-start gap-2 bg-caution-950/40 border-caution-600/30 note-shape px-3 py-2">
                 <span className="text-caution-400 text-xs mt-0.5">⚠</span>
                 <p className="text-xs text-caution-300/80">
                   Saving outside the source folder means the app won't detect the export as a session video. The draft will stay in the Session Videos panel as a draft instead of being replaced by the exported clip.
@@ -949,18 +941,14 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
                     key={i}
                     type="button"
                     onClick={() => toggleTrack(i)}
-                    className={`w-full text-left px-3 py-1.5 rounded-lg border transition-colors ${
+                    className={`w-full text-left px-3 py-1.5 card-shape transition-colors ${
                       checked
                         ? 'bg-accent-600/20 border-accent-600/40'
                         : 'bg-fill-soft border-line-soft hover-layer'
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <div className={`w-3.5 h-3.5 rounded border-2 flex items-center justify-center transition-colors shrink-0 ${
-                        checked ? 'bg-accent-700 border-accent-700' : 'border-text-700'
-                      }`}>
-                        {checked && <Check size={10} className="text-white" strokeWidth={3} />}
-                      </div>
+                      <CheckMark size="sm" checked={checked} />
                       <div className="flex flex-col min-w-0 flex-1">
                         <span className={`text-xs font-medium leading-tight ${checked ? 'text-accent-200' : 'text-label'}`}>
                           {label}
@@ -1002,7 +990,7 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
 
         {/* Warning: bleeps outside all clip regions */}
         {hasBleepsOutsideRegions && (
-          <div className="flex items-start gap-2 bg-caution-950/40 border border-caution-600/30 rounded-lg px-3 py-2">
+          <div className="flex items-start gap-2 bg-caution-950/40 border-caution-600/30 note-shape px-3 py-2">
             <span className="text-caution-400 text-xs mt-0.5">⚠</span>
             <p className="text-xs text-caution-300/80">Some bleep markers are outside all clip segments and will be ignored during export.</p>
           </div>
@@ -1325,7 +1313,7 @@ function CropAspectSelector({ value, onChange, videoW, videoH }: {
         </Tooltip>
       )}
       {open && (
-        <div ref={dropdownRef} className="absolute bottom-full mb-1 left-0 z-50 bg-surface-800 border border-line rounded-lg shadow-xl overflow-hidden min-w-[150px]">
+        <div ref={dropdownRef} className="absolute bottom-full mb-1 left-0 z-50 bg-surface-800 border-line menu-shape shadow-xl overflow-hidden min-w-[150px]">
           {options.map(o => (
             <button
               key={o.value}
@@ -7023,7 +7011,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                       width: 256,
                                       zIndex: 50,
                                     }}
-                                    className="bg-panel border border-line rounded-lg shadow-2xl overflow-y-auto"
+                                    className="bg-panel border-line menu-shape shadow-2xl overflow-y-auto"
                                   >
                                     {renderSessionVideos()}
                                   </div>

@@ -48,7 +48,7 @@ function SwatchPicker({
       // The popup is the grid plus its own padding and border; near the
       // window's right edge it moves left to stay inside.
       style={{ position: 'fixed', top: rect.bottom + 6, left: Math.max(8, Math.min(rect.left, window.innerWidth - (TAG_SWATCHES_WIDTH + 18) - 8)), zIndex: 10000 }}
-      className="bg-panel border border-line rounded-xl shadow-2xl p-2"
+      className="bg-panel border-line menu-shape shadow-2xl p-2"
     >
       <TagColorSwatches currentKey={currentKey} onPick={onPick} />
     </div>,
@@ -91,7 +91,7 @@ function TexturePicker({
     <div
       ref={pickerRef}
       style={{ position: 'fixed', top: rect.bottom + 6, left: rect.left, zIndex: 10000 }}
-      className="bg-panel border border-line rounded-xl shadow-2xl p-2"
+      className="bg-panel border-line menu-shape shadow-2xl p-2"
     >
       <div className="grid grid-cols-3 gap-1.5">
         {TAG_TEXTURES.map((t, i) => (
@@ -164,7 +164,7 @@ function TagTemplateLinkPicker({
     <div
       ref={pickerRef}
       style={{ position: 'fixed', top: rect.bottom + 6, left, width, zIndex: 10000 }}
-      className="bg-panel border border-line rounded-xl shadow-2xl p-2 max-h-72 overflow-y-auto"
+      className="bg-panel border-line menu-shape shadow-2xl p-2 max-h-72 overflow-y-auto"
     >
       <p className="text-[11px] text-secondary px-2 py-1">Link YT tags template</p>
       {templates.length === 0 ? (
@@ -455,7 +455,7 @@ function TagListPanel({
             <div
               key={item}
               className={`
-                flex items-center gap-3 px-3 py-2.5 rounded-lg border transition-colors
+                flex items-center gap-3 px-3 py-2.5 card-shape transition-colors
                 ${isPendingDelete
                   ? 'bg-danger-900/20 border-danger-800/40'
                   : isRenaming
@@ -480,7 +480,7 @@ function TagListPanel({
                     else onDyingClick(item)
                   }}
                   className={`
-                    w-5 h-5 rounded flex items-center justify-center border shrink-0 transition-colors
+                    checkbox-shape w-5 h-5 flex items-center justify-center shrink-0 transition-colors
                     ${isSurvivor
                       ? 'bg-caution-500/20 border-caution-500/60 text-caution-300'
                       : isDying
@@ -694,7 +694,7 @@ function TagListPanel({
 
       {/* ── New tag row — mirrors existing list item layout ──────────────── */}
       {newTag && (
-        <div className="flex items-center gap-3 mt-1 px-3 py-2.5 rounded-lg border bg-card-soft border-line">
+        <div className="flex items-center gap-3 mt-1 px-3 py-2.5 card-shape bg-card-soft border-line">
           {/* Chip with inline input */}
           <span
             className={`inline-flex items-center text-xs tag-chip font-medium ${newTagError ? 'bg-danger-900/30 text-danger-300 border-danger-700/50' : getTagColor(newTag.colorKey).chip}`}
@@ -806,7 +806,7 @@ function TagListPanel({
 
       {/* Combine summary */}
       {combineMode && (
-        <div className="mt-3 px-3 py-2.5 rounded-lg bg-surface-700/60 border border-line text-xs text-secondary flex items-center gap-2">
+        <div className="mt-3 px-3 py-2.5 note-shape bg-surface-700/60 border-line text-xs text-secondary flex items-center gap-2">
           <GitMerge size={13} className="text-secondary shrink-0" />
           {selected.length === 0 && (
             <span>Select items to combine. The first item you pick becomes the survivor.</span>

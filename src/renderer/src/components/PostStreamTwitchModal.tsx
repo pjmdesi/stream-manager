@@ -117,7 +117,7 @@ export function PostStreamTwitchModal() {
           title, game, and tags to your Twitch channel?
         </p>
 
-        <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-twitch-400/10 border border-twitch-400/30">
+        <div className="flex items-start gap-2 px-3 py-2 note-shape bg-twitch-400/10 border-twitch-400/30">
           <LucideTwitch size={14} className="text-twitch-400 shrink-0 mt-0.5" />
           <div className="min-w-0 flex-1">
             <div className="text-[10px] uppercase tracking-wider text-twitch-300/80">Next stream</div>
@@ -147,7 +147,7 @@ export function PostStreamTwitchModal() {
         </p>
 
         {error && (
-          <div className="flex items-start gap-1.5 px-3 py-2 rounded-lg bg-danger-500/10 border border-danger-500/30 text-xs text-danger-300">
+          <div className="flex items-start gap-1.5 px-3 py-2 note-shape bg-danger-500/10 border-danger-500/30 text-xs text-danger-300">
             <AlertCircle size={12} className="shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
