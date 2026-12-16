@@ -41,7 +41,7 @@ export function Checkbox({
       className={`flex items-center gap-2 select-none text-left ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} ${className}`}
     >
       <div className={`${boxSize} rounded border-2 flex items-center justify-center transition-colors shrink-0 ${
-        checked ? COLOR_MAP[color] : 'border-text-600 hover:border-text-400'
+        checked ? COLOR_MAP[color] : 'border-text-700 hover:border-text-500'
       }`}>
         {checked && <Check size={iconSize} className="text-white" strokeWidth={3} />}
       </div>

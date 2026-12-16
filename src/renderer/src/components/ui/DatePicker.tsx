@@ -248,7 +248,7 @@ export function DatePicker({
               const isSelected = c.iso === value
               const isFuture = c.iso > today
               const belowMin = !!min && c.iso < min
-              const dotColor = isFuture ? 'bg-upcoming-400' : 'bg-text-400'
+              const dotColor = isFuture ? 'bg-upcoming-400' : 'bg-text-500'
               const dayNumberClass = isSelected
                 ? 'text-accent-100 font-semibold'
                 : isToday

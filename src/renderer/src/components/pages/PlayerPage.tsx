@@ -957,7 +957,7 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
                   >
                     <div className="flex items-center gap-2">
                       <div className={`w-3.5 h-3.5 rounded border-2 flex items-center justify-center transition-colors shrink-0 ${
-                        checked ? 'bg-accent-700 border-accent-700' : 'border-text-600'
+                        checked ? 'bg-accent-700 border-accent-700' : 'border-text-700'
                       }`}>
                         {checked && <Check size={10} className="text-white" strokeWidth={3} />}
                       </div>
@@ -1205,7 +1205,7 @@ function DraftSessionItem({
                 tooltip, so truncation loses nothing. */}
             <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
               {/* Neutral gray while exporting (blue read as "actionable"). */}
-              <span className={`shrink-0 inline-block text-[9px] font-mono border rounded px-1 leading-tight ${isExporting ? 'text-label border-text-400/50' : 'text-caution-400 border-caution-400/50'}`}>
+              <span className={`shrink-0 inline-block text-[9px] font-mono border rounded px-1 leading-tight ${isExporting ? 'text-label border-text-500/50' : 'text-caution-400 border-caution-400/50'}`}>
                 {isExporting ? 'exporting' : 'draft'}
               </span>
               <span className="text-[10px] text-secondary tabular-nums whitespace-nowrap truncate min-w-0">

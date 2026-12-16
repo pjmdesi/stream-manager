@@ -301,7 +301,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
                 }`}
               >
                 <div className={`w-4 h-4 shrink-0 rounded border-2 flex items-center justify-center transition-colors ${
-                  imported ? 'border-line' : isSelected ? 'bg-accent-700 border-accent-700' : 'border-text-500'
+                  imported ? 'border-line' : isSelected ? 'bg-accent-700 border-accent-700' : 'border-text-600'
                 }`}>
                   {isSelected && !imported && <Check size={10} className="text-white" strokeWidth={3} />}
                 </div>

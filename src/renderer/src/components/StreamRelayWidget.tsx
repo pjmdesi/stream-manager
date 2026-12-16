@@ -428,7 +428,7 @@ export function StreamRelayWidget({
               status.state === 'listening' ? 'bg-text-200' :
               status.state === 'starting' || status.state === 'restarting' ? 'bg-caution-400' :
               isError ? 'bg-danger-400' :
-              'bg-text-600'
+              'bg-text-700'
             }`} />
           </div>
         </SlideOpen>

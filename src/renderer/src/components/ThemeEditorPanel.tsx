@@ -154,12 +154,10 @@ function highlightUses(token: ThemeToken | null, themeId?: string): void {
   const parts = [token.ramp ? `${token.ramp}-\\d{2,3}` : token.varName.slice('--c-'.length)]
   const hints = [token.ramp ?? token.varName.slice('--c-'.length)]
   const buttons: Element[] = []
-  const [section, family, shade] = token.path
+  const [section, family] = token.path
   if (themeId && section === 'colors') {
-    // A listed shade stands for itself only.
-    const only = token.ramp ? undefined : shade
-    for (const name of namesDrawnFrom(themeId, family, only)) { parts.push(classPart(name)); hints.push(name) }
-    for (const kind of buttonKindsUsing(themeId, family, only)) buttons.push(...buttonsOf(kind))
+    for (const name of namesDrawnFrom(themeId, family)) { parts.push(classPart(name)); hints.push(name) }
+    for (const kind of buttonKindsUsing(themeId, family)) buttons.push(...buttonsOf(kind))
   }
   const found = findUses(parts, hints)
   for (const el of buttons) if (!found.includes(el)) found.push(el)
@@ -723,25 +721,19 @@ function ButtonRows({ themeId, kind, draft }: { themeId: string; kind: ButtonKin
 /** What a ramp's three colors are called in the editor. */
 const RAMP_LABELS: Record<string, string> = { from: 'lightest', mid: 'middle', to: 'darkest' }
 
-/** A color family: a strip of its shades that unfolds into its colors. A
- *  ramp built from three colors shows those three; a listed ramp shows one
- *  row per shade. */
+/** A color ramp: a strip of its eleven shades that unfolds into the three
+ *  colors they are worked out from. */
 function Family({ themeId, name, tokens, draft }: { themeId: string; name: string; tokens: ThemeToken[]; draft: Draft }) {
   const [open, setOpen] = useState(false)
-  const values = tokens.map(t => tokenValue(themeId, t, draft))
-  const changed = values.filter(v => v.changed).length
-  // A ramp built from three colors shows the shades those three produce.
-  const generated = !!tokens[0]?.ramp
+  const changed = tokens.some(t => tokenValue(themeId, t, draft).changed)
   // The strip: every shade with its name, for the preview and its tooltips.
-  const strip: { shade: string; hex: string }[] = generated
-    ? Object.entries(rampShades(themeId, name, draft)).map(([shade, hex]) => ({ shade, hex }))
-    : values.map((v, i) => ({ shade: tokens.length > 1 ? tokens[i].label : '', hex: v.hex }))
+  const strip = Object.entries(rampShades(themeId, name, draft)).map(([shade, hex]) => ({ shade, hex }))
   const toggle = (
     <button type="button" aria-expanded={open} className="flex items-center gap-2 text-left">
       <ChevronRight size={11} className={`shrink-0 text-secondary transition-transform ${open ? 'rotate-90' : ''}`} />
       <span className="w-[70px] shrink-0 truncate text-[11px] text-label">
         {tokenTitle(name)}
-        {changed > 0 && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
+        {changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
       </span>
     </button>
   )
@@ -757,19 +749,14 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
           ? <Tooltip content={RAMP_USES[name]} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{toggle}</Tooltip>
           : toggle}
         <span className="flex items-center gap-[3px]">
-          {strip.map(({ shade, hex }, i) => (
-            <Tooltip key={i} side="top" content={<span>{tokenTitle(name)}{shade ? ` ${shade}` : ''} <span className="font-mono">{hex}</span></span>}>
+          {strip.map(({ shade, hex }) => (
+            <Tooltip key={shade} side="top" content={<span>{tokenTitle(name)} {shade} <span className="font-mono">{hex}</span></span>}>
               <span className="block w-[14px] h-[14px] rounded-sm border border-line-strong" style={{ backgroundColor: hex }} />
             </Tooltip>
           ))}
         </span>
       </div>
-      {open && !generated && (
-        <div className="pl-[19px] pb-1 flex flex-col">
-          {tokens.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={tokens.length > 1 ? t.label : name} draft={draft} />)}
-        </div>
-      )}
-      {open && generated && (
+      {open && (
         // The ramp as a gradient, lightest at the top: an arrow for each of
         // the three colors, pointing at its row, and a tick for every shade
         // the three produce. The bar runs through those shades exactly.

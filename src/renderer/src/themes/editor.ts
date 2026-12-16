@@ -10,10 +10,10 @@
 // asks first. It also ends with the app: it is kept for the app's run only
 // (sessionStorage, per theme), so that reloading the page does not lose it.
 import { useSyncExternalStore } from 'react'
-import { generateRamp, isRampHandles, tagRamp, type RampHandles } from '../../../shared/themeRamp'
+import { generateRamp, tagRamp, type RampHandles } from '../../../shared/themeRamp'
 import { overlayOpacities, fillOpacities, LINE_MAX, FILL_MAX } from '../../../shared/themeOverlay'
 import { STEPPED_SURFACES, SURFACE_MAX } from '../../../shared/themeSurfaces'
-import { buttonVariables, buttonShades, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
+import { buttonVariables, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
 import { CORNERS, CORNER_SHAPES, SHAPED, RADIUS_MAX, resolveCorners, shapeVariables, shapeValueOf, cornersAlike, SIDES, borderMax, resolveBorder, borderVariables, borderValueOf, sidesAlike, type Corners, type CornerKey, type CornerShape, type ShapedName, type Sides, type SideKey } from '../../../shared/themeShapes'
 import { SLATE, themeFileOf, isRampPick, type RampPick, type SurfaceValue, type ThemeFile } from './files'
 
@@ -35,7 +35,7 @@ export interface ThemeToken {
   group: string
   label: string
   /** Where the value sits in a theme file. */
-  path: ['surfaces', string] | ['colors', string] | ['colors', string, string] | ['tags', string]
+  path: ['surfaces', string] | ['colors', string, keyof RampHandles] | ['tags', string]
 }
 
 export interface TokenValue {
@@ -52,12 +52,9 @@ export const TOKENS: ThemeToken[] = (() => {
     if (isRampPick(value)) continue
     out.push({ varName: `--c-${name}`, alphaVar: `--c-${name}-a`, group: 'surfaces', label: name, path: ['surfaces', name] })
   }
-  for (const [family, value] of Object.entries(SLATE.colors ?? {})) {
-    if (typeof value === 'string') { out.push({ varName: `--c-${family}`, group: family, label: family, path: ['colors', family] }); continue }
-    // A ramp built from three colors is edited through those three; a
-    // listed ramp shade by shade.
-    const ramp = isRampHandles(value) ? family : undefined
-    for (const key of Object.keys(value)) out.push({ varName: `--c-${family}-${key}`, group: family, label: key, path: ['colors', family, key], ...(ramp ? { ramp } : {}) })
+  // A ramp is edited through the three colors it is built from.
+  for (const family of Object.keys(SLATE.colors ?? {})) {
+    for (const key of ['from', 'mid', 'to'] as const) out.push({ varName: `--c-${family}-${key}`, group: family, label: key, path: ['colors', family, key], ramp: family })
   }
   // The tag palette is a section of its own in the theme file: one color
   // per tag color, from which the shades of `tag-<name>` are worked out.
@@ -141,10 +138,7 @@ function fileValue(file: ThemeFile, token: ThemeToken): TokenValue | undefined {
     return typeof v === 'string' ? { hex: v, alpha: 1 } : { hex: v.color, alpha: v.alpha }
   }
   if (section === 'tags') { const hex = file.tags?.[a]; return hex ? { hex, alpha: 1 } : undefined }
-  const family = file.colors?.[a]
-  if (family === undefined) return undefined
-  if (typeof family === 'string') return b === undefined ? { hex: family, alpha: 1 } : undefined
-  const hex = b === undefined ? undefined : family[b]
+  const hex = file.colors?.[a]?.[b]
   return hex ? { hex, alpha: 1 } : undefined
 }
 
@@ -156,11 +150,8 @@ export function themeValue(themeId: string, token: ThemeToken): TokenValue {
 
 // ── picks: a color named as one shade of a ramp ───────────────────────────
 
-/** The families a color can be picked from: those with all eleven shades,
- *  in the theme file's order. */
-export const PICK_RAMPS: string[] = Object.entries(SLATE.colors ?? {})
-  .filter(([, value]) => typeof value !== 'string' && (isRampHandles(value) || BUTTON_SHADES.every(shade => shade in value)))
-  .map(([family]) => family)
+/** The families a color can be picked from, in the theme file's order. */
+export const PICK_RAMPS: string[] = Object.keys(SLATE.colors ?? {})
 
 const isShade = (shade: string): boolean => (BUTTON_SHADES as readonly string[]).includes(shade)
 
@@ -312,10 +303,9 @@ export function resetSurface(themeId: string, name: string): void {
 
 /** The named colors that draw with a ramp right now, as the names their
  *  classes carry (`page`, `secondary`, `line`, `hover`): every surface
- *  and strength of text on the family, and the overlay's lines and hover,
- *  or with `shade` only those on that shade. */
-export function namesDrawnFrom(themeId: string, family: string, shade?: string): string[] {
-  const on = (pick: RampPick): boolean => pick.ramp === family && (shade === undefined || pick.shade === shade)
+ *  and strength of text on the family, and the overlay's lines and hover. */
+export function namesDrawnFrom(themeId: string, family: string): string[] {
+  const on = (pick: RampPick): boolean => pick.ramp === family
   const names = NAMED.filter(name => on(surfaceValue(themeId, name)))
   for (const part of OVERLAY_PARTS) if (on(overlayValue(themeId, part))) names.push(part)
   return names
@@ -371,17 +361,9 @@ export function resetButton(themeId: string, kind: ButtonKind): void {
   changeDraft(themeId, draft => { for (const key of BUTTON_KEYS) delete draft[buttonDraft(kind, key)] })
 }
 
-/** The kinds of button that draw with a color right now: every kind on the
- *  family, or with `shade` only those that use that shade of it. */
-export function buttonKindsUsing(themeId: string, family: string, shade?: string): ButtonKind[] {
-  return BUTTON_KINDS.filter(kind => {
-    const setting = buttonValue(themeId, kind)
-    if (setting.ramp !== family) return false
-    if (shade === undefined) return true
-    const shades = buttonShades(setting)
-    const used = setting.look === 'solid' ? [shades.fill, shades.shadow] : [shades.fill, shades.line, shades.inkLight, shades.inkDark]
-    return used.includes(shade)
-  })
+/** The kinds of button that draw with a ramp right now. */
+export function buttonKindsUsing(themeId: string, family: string): ButtonKind[] {
+  return BUTTON_KINDS.filter(kind => buttonValue(themeId, kind).ramp === family)
 }
 
 // ── shapes ──────────────────────────────────────────────────────────────────
@@ -774,12 +756,9 @@ export function rampShades(themeId: string, family: string, draft: Draft = getDr
   return generateRamp(rampHandles(themeId, family, draft))
 }
 
-/** One shade of a family right now, draft included: a shade of a ramp built
- *  from three colors, or a listed shade. */
+/** One shade of a family right now, draft included. */
 export function shadeHex(themeId: string, family: string, shade: string, draft: Draft = getDraft(themeId)): string | undefined {
-  if (TOKENS.some(t => t.ramp === family)) return rampShades(themeId, family, draft)[shade]
-  const token = TOKENS.find(t => t.varName === `--c-${family}-${shade}`)
-  return token ? tokenValue(themeId, token, draft).hex : undefined
+  return TOKENS.some(t => t.ramp === family) ? rampShades(themeId, family, draft)[shade] : undefined
 }
 
 export function resetToken(themeId: string, token: ThemeToken): void {
@@ -850,12 +829,7 @@ export function exportThemeFile(themeId: string): string {
     const [section, a, b] = token.path
     if (section === 'surfaces') (out.surfaces ??= {})[a] = v.alpha === 1 ? v.hex : { color: v.hex, alpha: v.alpha }
     else if (section === 'tags') (out.tags ??= {})[a] = v.hex
-    else if (b === undefined) (out.colors ??= {})[a] = v.hex
-    else {
-      const colors = (out.colors ??= {})
-      const family = colors[a]
-      colors[a] = { ...(typeof family === 'object' ? family : {}), [b]: v.hex }
-    }
+    else out.colors = { ...out.colors, [a]: { ...out.colors?.[a], [b]: v.hex } }
   }
   for (const part of OVERLAY_PARTS) {
     const overlay = overlayValue(themeId, part, draft)

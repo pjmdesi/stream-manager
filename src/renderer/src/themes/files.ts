@@ -6,7 +6,7 @@
 // while the app runs (custom.ts), and this file keeps the list of those too.
 import slate from './slate.json'
 import black from './black.json'
-import { generateRamp, isRampHandles } from '../../../shared/themeRamp'
+import { familyShades } from '../../../shared/themeVariables'
 import { isRampPick, type RampPick, type SurfaceValue, type ThemeFile } from '../../../shared/themeFile'
 
 // The shape of a theme file lives in src/shared/themeFile.ts, beside the
@@ -45,12 +45,9 @@ export const subscribeThemeFiles = (listener: () => void): (() => void) => { lis
 export const themeFileOf = (id: string): ThemeFile | undefined => THEME_FILES.find(t => t.id === id) ?? customFiles.find(t => t.id === id)
 export const isBuiltInTheme = (id: string): boolean => THEME_FILES.some(t => t.id === id)
 
-/** One shade of a family as the default theme's file gives it: worked out
- *  for a ramp built from three colors, read off for a listed one. */
+/** One shade of a ramp in the default theme. */
 export function slateShade(family: string, shade: string): string | undefined {
-  const value = SLATE.colors?.[family]
-  if (value === undefined || typeof value === 'string') return undefined
-  return isRampHandles(value) ? generateRamp(value)[shade] : value[shade]
+  return SLATE.colors?.[family] ? familyShades(SLATE, SLATE.id, family, {})[shade] : undefined
 }
 
 /** A strength of text in the default theme, as a hex value. */

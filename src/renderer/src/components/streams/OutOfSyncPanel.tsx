@@ -99,7 +99,7 @@ function Row({
         onClick={e => onSelectClick(e.shiftKey)}
         className={`flex items-center gap-2 px-2 py-1.5 rounded-lg transition-colors cursor-pointer select-none ${selected ? 'bg-accent-600/20' : 'hover:bg-hover'}`}
       >
-        <span className={`w-4 h-4 rounded border-2 shrink-0 flex items-center justify-center transition-colors ${selected ? 'bg-accent-700 border-accent-700' : 'border-text-600 hover:border-text-400'}`}>
+        <span className={`w-4 h-4 rounded border-2 shrink-0 flex items-center justify-center transition-colors ${selected ? 'bg-accent-700 border-accent-700' : 'border-text-700 hover:border-text-500'}`}>
           {selected && <Check size={10} className="text-white" strokeWidth={3} />}
         </span>
         {inner}

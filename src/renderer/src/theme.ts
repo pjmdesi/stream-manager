@@ -2,10 +2,8 @@
 // (canvas and Konva fills). The values come from the default theme file, the
 // same source tailwind.config.js turns into the --c-* CSS variables, so they
 // are not written twice.
-import slate from './themes/slate.json'
-import { slateSurface, slateText } from './themes/files'
+import { slateShade, slateSurface, slateText } from './themes/files'
 
-const colors = slate.colors
 // The backgrounds are the named surfaces. Each names a shade of a ramp, so
 // its color is worked out here the way tailwind.config.js works it out.
 const surfaces = { page: slateSurface('page'), sidebar: slateSurface('sidebar'), panel: slateSurface('panel') }
@@ -15,8 +13,8 @@ export const theme = {
   bgElevated: surfaces.sidebar,
   panel: surfaces.panel,
   text: slateText('primary'),
-  accent: colors.accent['500'],
-  accentLight: colors.accent['300'],
+  accent: slateShade('accent', '500') as string,
+  accentLight: slateShade('accent', '300') as string,
 } as const
 
 const withAlpha = (hex: string) => {

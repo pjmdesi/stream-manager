@@ -21,16 +21,14 @@
 // that way. The overlay and the strengths of text name their colors the
 // same way, as a shade of a ramp.
 //
-// A color family is written one of two ways, and Slate decides which:
-// - a list of shades (text and the accent),
-// - three colors, lightest, middle and darkest, from which the eleven shades
-//   are worked out (themeRamp.ts). Every color ramp is this kind, and so is
-//   surface.
-// Another theme that changes a three-color ramp gives the colors it changes;
-// the rest come from Slate.
-import { generateRamp, isRampHandles, tagRamp, type RampHandles } from './themeRamp'
+// A color family is a ramp, written as three colors: its lightest, middle
+// and darkest shade, from which the eleven shades are worked out
+// (themeRamp.ts). Another theme that changes a ramp gives the colors it
+// changes; the rest come from Slate. (Text and the accent were lists of
+// shades until 2026-12-16.)
+import { generateRamp, isRampHandles, tagRamp, RAMP_STOPS, type RampHandles } from './themeRamp'
 import { overlayOpacities, fillOpacities, FILL_MAX } from './themeOverlay'
-import { buttonVariables, BUTTON_KINDS, BUTTON_SHADES, type ButtonKind, type ButtonSetting } from './themeButtons'
+import { buttonVariables, BUTTON_KINDS, type ButtonKind, type ButtonSetting } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
 import { SHAPED, resolveCorners, shapeVariables, resolveBorder, borderVariables, type ShapedName } from './themeShapes'
 import type { ThemeFile } from './themeFile'
@@ -52,17 +50,15 @@ const channels = (hex: unknown, where: string): string => {
   return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`
 }
 
-/** The shades of a family as a theme gives it: read off for a listed
- *  family, worked out for one built from three colors (with Slate's for the
- *  ones the theme leaves out). */
-export function familyShades(slate: ThemeFile, themeId: string, family: string, value: Record<string, string>): Record<string, string> {
+/** The eleven shades of a family, worked out from the three colors a theme
+ *  gives it, with Slate's for the ones the theme leaves out. */
+export function familyShades(slate: ThemeFile, themeId: string, family: string, value: Partial<RampHandles>): Record<string, string> {
   const base = slate.colors?.[family]
-  if (!isRampHandles(base)) return value
+  if (!isRampHandles(base)) throw new Error(`theme ${themeId}: it sets the ramp ${family}, which the default theme does not define`)
   for (const key of Object.keys(value)) {
     if (!['from', 'mid', 'to'].includes(key)) throw new Error(`theme ${themeId}: ${family} is built from three colors (from, mid, to); ${key} is not one of them`)
   }
-  const handles: RampHandles = base
-  return generateRamp({ ...handles, ...value })
+  return generateRamp({ ...base, ...value })
 }
 
 // The tag palette has a section of its own in the theme file, `tags`: one
@@ -93,9 +89,7 @@ function surfaceOf(slate: ThemeFile, theme: ThemeFile, name: string): Resolved {
 // the variable of the ramp shade it names, or its own color's channels.
 function colorOf(slate: ThemeFile, value: Resolved, where: string): string {
   if (value.ramp === undefined) return channels(value.color, where)
-  const family = slate.colors?.[value.ramp]
-  const shades = family && typeof family !== 'string' ? Object.keys(familyShades(slate, slate.id, value.ramp, family)) : []
-  if (!shades.includes(String(value.shade))) throw new Error(`${where}: ${value.ramp} ${value.shade} is not a shade of a ramp`)
+  if (!slate.colors?.[value.ramp] || !(RAMP_STOPS as readonly string[]).includes(String(value.shade))) throw new Error(`${where}: ${value.ramp} ${value.shade} is not a shade of a ramp`)
   return `var(--c-${value.ramp}-${value.shade})`
 }
 
@@ -147,9 +141,7 @@ function buttonsVariables(slate: ThemeFile, theme: ThemeFile): Variables {
   for (const [kind, value] of Object.entries(theme.buttons ?? {})) {
     if (!(BUTTON_KINDS as readonly string[]).includes(kind)) throw new Error(`theme ${theme.id}: ${kind} is not a kind of button`)
     const setting = { ...slate.buttons?.[kind], ...value } as ButtonSetting
-    const family = slate.colors?.[setting.ramp]
-    const shades = family && typeof family !== 'string' ? Object.keys(familyShades(slate, slate.id, setting.ramp, family)) : []
-    if (!BUTTON_SHADES.every(shade => shades.includes(shade))) throw new Error(`theme ${theme.id}: the ${kind} button needs a ramp with all eleven shades, and ${setting.ramp} is not one`)
+    if (!slate.colors?.[setting.ramp]) throw new Error(`theme ${theme.id}: the ${kind} button needs a ramp, and ${setting.ramp} is not one`)
     Object.assign(vars, buttonVariables(kind as ButtonKind, setting))
   }
   return vars
@@ -199,7 +191,6 @@ export function themeVariables(slate: ThemeFile, theme: ThemeFile): Variables {
   }
   for (const [family, value] of Object.entries(theme.colors ?? {})) {
     if (family.startsWith('tag-')) throw new Error(`theme ${theme.id}: ${family} belongs in the tags section`)
-    if (typeof value === 'string') { vars[`--c-${family}`] = channels(value, `${theme.id} ${family}`); continue }
     for (const [shade, hex] of Object.entries(familyShades(slate, theme.id, family, value))) vars[`--c-${family}-${shade}`] = channels(hex, `${theme.id} ${family}.${shade}`)
   }
   return { ...vars, ...textVariables(slate, theme), ...tagVariables(theme), ...overlayVariables(slate, theme), ...fillVariables(slate, theme), ...buttonsVariables(slate, theme), ...shapesVariables(slate, theme) }

@@ -450,11 +450,11 @@ input[type='time']::-webkit-calendar-picker-indicator:hover {
    we want to show the placeholder for. */
 .template-body-editor:empty::before {
   content: attr(data-placeholder);
-  color: rgb(var(--c-text-500));
+  color: rgb(var(--c-text-600));
   pointer-events: none;
 }
 
-/* Merge-field chips inside a text selection. Chips have opaque backgrounds,
+/* Merge-field chips inside a text selection. Chips have backgrounds of their own,
    so the native ::selection tint doesn't read on them even though they're
    part of the range; the editor mirrors the selection onto data-selected
    (TemplateBodyEditor's selectionchange listener) so inclusion is visible.

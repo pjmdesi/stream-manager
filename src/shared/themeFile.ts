@@ -9,7 +9,7 @@
 // holds only names the default theme has, each with a value of the kind the
 // default theme has there. That file is whole (it gives every value), so a
 // later change to the default theme does not move a saved one.
-import { isRampHandles } from './themeRamp'
+import type { RampHandles } from './themeRamp'
 import { LINE_MAX, FILL_MAX } from './themeOverlay'
 import { BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
@@ -41,8 +41,11 @@ export interface ThemeFile {
    *  muted, faint), each one shade of a ramp. Used as color classes
    *  (`text-secondary`). */
   text?: Record<string, Partial<RampPick>>
-  /** A family is a list of shades, or three colors a ramp is built from. */
-  colors?: Record<string, string | Record<string, string>>
+  /** The color ramps: each is three colors, its lightest, its middle and
+   *  its darkest shade, from which all eleven shades are worked out
+   *  (themeRamp.ts). A built-in theme other than Slate may give only the
+   *  ones it changes. */
+  colors?: Record<string, Partial<RampHandles>>
   /** The lines and the hover tint: each a shade of a ramp (or a `color` of
    *  its own) and an `opacity`: that of the standard border for the lines
    *  (it may go past 1), and from 0 to 1 for the hover. See
@@ -110,11 +113,8 @@ export function completeThemeFile(slate: ThemeFile, input: unknown): ThemeFileRe
   try {
     if (!isObject(input)) return { ok: false, error: 'The file does not hold a theme.' }
 
-    // The ramps a color can be picked from: every family with all eleven
-    // shades, whether listed or built from three colors.
-    const ramps = new Set(Object.entries(slate.colors ?? {})
-      .filter(([, value]) => typeof value !== 'string' && (isRampHandles(value) || BUTTON_SHADES.every(shade => shade in value)))
-      .map(([family]) => family))
+    // The ramps a color can be picked from.
+    const ramps = new Set(Object.keys(slate.colors ?? {}))
     const pickAt = (value: Record<string, unknown>, where: string): RampPick => {
       if (typeof value.ramp !== 'string' || !ramps.has(value.ramp)) return bad(`${where}.ramp`, `one of the ramps (${[...ramps].join(', ')})`)
       const shade = typeof value.shade === 'number' ? String(value.shade) : value.shade
@@ -167,15 +167,13 @@ export function completeThemeFile(slate: ThemeFile, input: unknown): ThemeFileRe
       overlay[part] = { ...pickAt(merged, `overlay.${part}`), opacity: numberAt(merged.opacity, `overlay.${part}.opacity`, part === 'line' ? LINE_MAX : 1) }
     }
 
-    const colors: Record<string, string | Record<string, string>> = {}
+    const colors: NonNullable<ThemeFile['colors']> = {}
     const givenColors = sectionAt(input, 'colors')
     for (const [family, base] of Object.entries(slate.colors ?? {})) {
       const where = `colors.${family}`
       const own = givenColors?.[family]
-      if (typeof base === 'string') { colors[family] = own === undefined ? base : hexAt(own, where); continue }
-      if (own !== undefined && !isObject(own)) return bad(where, isRampHandles(base) ? 'three colors: from, mid and to' : 'a list of shades')
-      // Only the keys the default theme has there: the three colors of a
-      // ramp that is built from them, or the shades of a listed one.
+      if (own !== undefined && !isObject(own)) return bad(where, 'three colors: from, mid and to')
+      // Only the keys the default theme has there: the ramp's three colors.
       const out: Record<string, string> = {}
       for (const [key, value] of Object.entries(base)) out[key] = own?.[key] === undefined ? value : hexAt(own[key], `${where}.${key}`)
       colors[family] = out

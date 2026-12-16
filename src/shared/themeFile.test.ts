@@ -28,6 +28,10 @@ test('the default theme made whole draws exactly as the default theme', () => {
   assert.deepEqual(themeVariables(slate, whole(slate)), themeVariables(slate, slate))
 })
 
+test('every ramp of the default theme is three colors, so recoloring one never takes eleven', () => {
+  for (const [family, value] of Object.entries(slate.colors)) assert.deepEqual(Object.keys(value as object), ['from', 'mid', 'to'], family)
+})
+
 test('a theme that lists only its changes draws the same once it is whole', () => {
   assert.deepEqual(themeVariables(slate, whole(black)), { ...themeVariables(slate, slate), ...themeVariables(slate, black) })
 })
@@ -54,10 +58,10 @@ test('the name is kept, trimmed, and the id is left to the caller', () => {
 })
 
 test('names the default theme does not have are left out', () => {
-  const file = whole({ colors: { 'x;} body{display:none': '#ffffff', accent: { 500: '#112233', '500;}': '#ffffff' } }, surfaces: { nowhere: { ramp: 'surface', shade: '900' } }, tags: { nope: '#ffffff' } })
+  const file = whole({ colors: { 'x;} body{display:none': '#ffffff', accent: { mid: '#112233', 'mid;}': '#ffffff' } }, surfaces: { nowhere: { ramp: 'surface', shade: '900' } }, tags: { nope: '#ffffff' } })
   assert.deepEqual(Object.keys(file.colors ?? {}), Object.keys(slate.colors))
   assert.deepEqual(Object.keys((file.colors ?? {}).accent), Object.keys(slate.colors.accent))
-  assert.equal(((file.colors ?? {}).accent as Record<string, string>)['500'], '#112233')
+  assert.equal(file.colors?.accent.mid, '#112233')
   assert.deepEqual(Object.keys(file.surfaces ?? {}), Object.keys(slate.surfaces))
   assert.deepEqual(Object.keys(file.tags ?? {}), Object.keys(slate.tags))
 })
@@ -65,7 +69,7 @@ test('names the default theme does not have are left out', () => {
 test('a value that is not valid refuses the file and says which one', () => {
   assert.match(refused('a theme'), /does not hold a theme/)
   assert.match(refused([]), /does not hold a theme/)
-  assert.match(refused({ colors: { accent: { 500: 'red' } } }), /colors\.accent\.500 must be a six-digit hex color/)
+  assert.match(refused({ colors: { accent: { mid: 'red' } } }), /colors\.accent\.mid must be a six-digit hex color/)
   assert.match(refused({ colors: { danger: '#ff0000' } }), /colors\.danger must be three colors/)
   assert.match(refused({ surfaces: { page: { ramp: 'nope', shade: '900' } } }), /surfaces\.page\.ramp must be one of the ramps/)
   assert.match(refused({ surfaces: { page: { shade: '975' } } }), /surfaces\.page\.shade must be one of the shades/)

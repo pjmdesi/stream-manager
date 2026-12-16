@@ -5655,7 +5655,7 @@ const StreamListItem = memo(function StreamListItem({
           onClick={e => { e.stopPropagation(); onToggleMultiSelect(index, e.shiftKey) }}
         >
           <div className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-colors ${
-            multiSelected ? 'bg-accent-700 border-accent-700' : 'border-text-600 hover:border-text-400'
+            multiSelected ? 'bg-accent-700 border-accent-700' : 'border-text-700 hover:border-text-500'
           }`}>
             {multiSelected && <Check size={10} className="text-white" strokeWidth={3} />}
           </div>
@@ -5853,7 +5853,7 @@ const StreamListItem = memo(function StreamListItem({
             })()}
             {!meta?.ytVideoId && (
               <Tooltip content={isPending ? 'Not linked to a YouTube broadcast' : 'Not linked to a YouTube video'}>
-                <span className="inline-flex items-center p-0.5 rounded bg-text-700/30 text-secondary border border-text-400/30 shrink-0">
+                <span className="inline-flex items-center p-0.5 rounded bg-text-800/30 text-secondary border border-text-500/30 shrink-0">
                   <Unlink2 size={12} />
                 </span>
               </Tooltip>
@@ -6277,7 +6277,7 @@ function SidebarMonthCalendar({
                     className={[
                       'py-1.5 rounded text-xs transition-colors',
                       disabled
-                        ? 'text-text-700 cursor-not-allowed'
+                        ? 'text-text-800 cursor-not-allowed'
                         : isSelected
                           ? 'bg-accent-600/30 text-accent-200 border border-accent-500/40'
                           : 'text-label hover:bg-hover',
@@ -6364,7 +6364,7 @@ function SidebarMonthCalendar({
           // Match the upcoming-stream badge color from the list rows
           // (bg-upcoming-900/30 + text-upcoming-400) so the two surfaces read as
           // the same status at a glance.
-          const dotColor = isFuture ? 'bg-upcoming-400' : 'bg-text-400'
+          const dotColor = isFuture ? 'bg-upcoming-400' : 'bg-text-500'
           const dayNumberClass = c.isToday
             ? 'text-accent-300 font-semibold'
             : !c.inMonth
@@ -7945,11 +7945,11 @@ function SidebarDetail({
                 const cls = dir === 'local' ? 'bg-info-400'
                   : dir === 'remote' ? 'bg-changed-400'
                   : dir === 'both' ? 'bg-gradient-to-br from-info-400 to-changed-400'
-                  : 'bg-text-400'
+                  : 'bg-text-500'
                 const pulseColor = dir === 'local' ? 'rgb(var(--c-info-400) / 0.7)'
                   : dir === 'remote' ? 'rgb(var(--c-changed-400) / 0.7)'
                   : dir === 'both' ? 'rgb(var(--c-misc-500) / 0.7)'
-                  : 'rgb(var(--c-text-400) / 0.7)'
+                  : 'rgb(var(--c-text-500) / 0.7)'
                 return (
                   <span
                     className={`inline-block w-1.5 h-1.5 rounded-full mismatch-dot-pulse ${cls} ml-0.5`}
@@ -9642,7 +9642,7 @@ function SidebarDetail({
  *  as MERGE_FIELD_CHIP_CLASS (so toggling highlight never reflows the
  *  label row), colors dimmed until the bound template actually uses
  *  the key. */
-const MERGE_FIELD_CHIP_GHOST = 'inline-flex items-center box-border leading-none text-[10px] text-accent-300/40 bg-accent-950/30 border border-accent-800/40 rounded px-1.5 py-0.5'
+const MERGE_FIELD_CHIP_GHOST = 'inline-flex items-center box-border leading-none text-[10px] text-accent-300/40 bg-accent-900/15 border border-accent-800/40 rounded px-1.5 py-0.5'
 
 function MetaRow({ label, mergeHint, right, attachRight, highlighted, mismatched, children }: { label?: string; mergeHint?: string; right?: React.ReactNode; attachRight?: boolean; highlighted?: boolean; mismatched?: 'local' | 'remote' | 'both' | 'unknown' | undefined; children: React.ReactNode }) {
   // Merge hint renders as label → chip: a muted arrow plus the editors'
@@ -9674,7 +9674,7 @@ function MetaRow({ label, mergeHint, right, attachRight, highlighted, mismatched
     local:   { cls: 'bg-info-400',     pulseColor: 'rgb(var(--c-info-400) / 0.7)',  tip: 'You changed this in SM since last sync — push to update YouTube.' },
     remote:  { cls: 'bg-changed-400',   pulseColor: 'rgb(var(--c-changed-400) / 0.7)',  tip: 'YouTube has a newer value than what SM last sync’d — pull to update SM, or push to overwrite YouTube with your local value.' },
     both:    { cls: 'bg-gradient-to-br from-info-400 to-changed-400', pulseColor: 'rgb(var(--c-misc-500) / 0.7)', tip: 'Both SM and YouTube have changed since the last sync — pulling will overwrite your local edits; pushing will overwrite YouTube’s.' },
-    unknown: { cls: 'bg-text-400',     pulseColor: 'rgb(var(--c-text-400) / 0.7)', tip: 'Doesn’t match YouTube. Direction unknown — this stream hasn’t been sync’d since the per-field tracker was added.' },
+    unknown: { cls: 'bg-text-500',     pulseColor: 'rgb(var(--c-text-500) / 0.7)', tip: 'Doesn’t match YouTube. Direction unknown — this stream hasn’t been sync’d since the per-field tracker was added.' },
   }
   const mismatchDot = mismatched ? (
     <Tooltip content={dotConfig[mismatched].tip} side="top">
@@ -10402,7 +10402,7 @@ function BroadcastTimePrivacyRow({
     local:   { cls: 'bg-info-400',     pulseColor: 'rgb(var(--c-info-400) / 0.7)',  tip: 'You changed this in SM since last sync — push to update YouTube.' },
     remote:  { cls: 'bg-changed-400',   pulseColor: 'rgb(var(--c-changed-400) / 0.7)',  tip: 'YouTube has a newer value than what SM last sync’d — pull to update SM, or push to overwrite YouTube with the SM value.' },
     both:    { cls: 'bg-gradient-to-br from-info-400 to-changed-400', pulseColor: 'rgb(var(--c-misc-500) / 0.7)', tip: 'Both SM and YouTube have changed since the last sync — pulling will overwrite your local edits, pushing will overwrite YouTube’s.' },
-    unknown: { cls: 'bg-text-400',     pulseColor: 'rgb(var(--c-text-400) / 0.7)', tip: 'Doesn’t match YouTube. Direction unknown — this stream hasn’t been sync’d since the per-field tracking was added.' },
+    unknown: { cls: 'bg-text-500',     pulseColor: 'rgb(var(--c-text-500) / 0.7)', tip: 'Doesn’t match YouTube. Direction unknown — this stream hasn’t been sync’d since the per-field tracking was added.' },
   }
   // The dots sit by the label, one per field that differs, each tooltip
   // naming its field; beside the fields they crowded the lockup.

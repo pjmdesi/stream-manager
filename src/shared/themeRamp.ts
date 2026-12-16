@@ -20,8 +20,11 @@
 // its middle shade. Its lightest and darkest shade are worked out from that
 // one, so a tag can never be given a ramp that swings between colors.
 //
-// The gray ramp is not built this way. It is the text ramp, its steps are
-// uneven on purpose, and a theme lists its shades one by one.
+// Every family of a theme is built this way. Text and the accent were lists
+// of eleven shades until 2026-12-16, which meant eleven decisions each to
+// recolor them. The three colors Slate has for them were fitted to those
+// lists: close, not exact (see _color-catalog.md). Text's darkest color is a
+// neutral one, so the dark end takes the hue of its middle color.
 import { srgbToLinear, linearToSrgb, linearToOklab, oklabToLinear } from './oklab'
 
 export const RAMP_STOPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] as const

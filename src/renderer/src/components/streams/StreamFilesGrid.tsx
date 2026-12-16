@@ -193,7 +193,7 @@ function SelectBox({ checked, onToggle }: { checked: boolean; onToggle: (shiftKe
       onMouseDown={e => e.stopPropagation()}
       onClick={e => { e.stopPropagation(); onToggle(e.shiftKey) }}
       className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-colors ${
-        checked ? 'bg-accent-700 border-accent-700' : 'bg-field-soft border-text-500 hover:border-text-300'
+        checked ? 'bg-accent-700 border-accent-700' : 'bg-field-soft border-text-600 hover:border-text-300'
       }`}
     >
       {checked && <Check size={10} className="text-white" strokeWidth={3} />}

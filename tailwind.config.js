@@ -13,8 +13,9 @@ const { themeVariables, familyShades } = require('./src/shared/themeVariables.ts
 // a theme recolors the app by redefining variables and no class changes.
 //
 // The families in the file:
-// - surface: the neutrals of backgrounds, a ramp built from three colors like
-//   the color ramps (a list of five dark shades until 2026-12-13, and two
+// Each is a ramp written as three colors, from which its eleven shades are
+// worked out (src/shared/themeRamp.ts).
+// - surface: the neutrals of backgrounds (a list of five dark shades until 2026-12-13, and two
 //   families, navy and surface, until 2026-12-12). Its dark half is what a
 //   few backgrounds still use directly; most use the surface names below.
 //   Its 500 is a dark shade, where a color ramp's 500 is its main color.
@@ -22,10 +23,9 @@ const { themeVariables, familyShades } = require('./src/shared/themeVariables.ts
 //   over Tailwind's slate scale. Until APP-16 (2026-09) these values were
 //   remapped over the purple-* family; purple-* is Tailwind's real purple
 //   again and accent-* is the only name for the app's accent.
-// - text: the text shades, a list (it carried the name gray until 2026-12-13).
-//   Text takes its color by name, from the theme file's `text`: see below.
-// - the color ramps, named by what they are for and each written as three
-//   colors: danger, caution, success, info (shown as Tools/Info), cloud,
+// - text: the text shades (it carried the name gray until 2026-12-13). Text
+//   takes its color by name, from the theme file's `text`: see below.
+// - the color ramps, named by what they are for: danger, caution, success, info (shown as Tools/Info), cloud,
 //   upcoming, changed, defaults (the stars) and misc. Until 2026-12-12 they
 //   carried Tailwind's color names (red, amber, blue, ...).
 // `white`, `black`, `transparent` and the brand colors below are not themed.
@@ -35,7 +35,7 @@ const { themeVariables, familyShades } = require('./src/shared/themeVariables.ts
 // src/renderer/src/themes/files.ts, which lists the same files).
 //
 // How a theme file becomes variables (surfaces, the overlay, text, buttons,
-// the tag palette, the two ways a color family is written) is in
+// the tag palette, the ramps) is in
 // src/shared/themeVariables.ts. The app runs the same code on a theme of the
 // user's own, which is read while the app runs and never passes through here.
 const slate = require('./src/renderer/src/themes/slate.json')
@@ -50,10 +50,6 @@ const shadesOf = (theme, family, value) => familyShades(slate, theme.id, family,
 const rootVariables = variablesOf(slate)
 const themedColors = {}
 for (const [family, value] of Object.entries(slate.colors)) {
-  if (typeof value === 'string') {
-    themedColors[family] = `rgb(var(--c-${family}) / <alpha-value>)`
-    continue
-  }
   themedColors[family] = {}
   for (const shade of Object.keys(shadesOf(slate, family, value))) themedColors[family][shade] = `rgb(var(--c-${family}-${shade}) / <alpha-value>)`
 }

@@ -28,7 +28,7 @@ function probeOnce(path: string): Promise<VideoInfo | null> {
 
 const CAT_LABEL: Record<string, string> = { full: 'VID', short: 'SHORT', clip: 'CLIP' }
 const CAT_STYLE: Record<string, string> = {
-  full: 'text-label border-text-500/40',
+  full: 'text-label border-text-600/40',
   short: 'text-tag-purple-300 border-tag-purple-400/40',
   clip: 'text-tag-pink-300 border-tag-pink-400/40',
 }

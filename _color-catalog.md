@@ -25,9 +25,9 @@ Counts leave out the tag palette (`constants/tagColors.ts`), which is user conte
 
 | Family | Uses | Files | Mostly used as |
 |---|---|---|---|
-| `gray` | 1,655 | 64 | text (the whole neutral text ramp). Since 2026-12-13 the ramp is `text`, and text draws with the names of its strengths (`text-strong`, `text-primary`, `text-label`, `text-secondary`, `text-muted`, `text-faint`), so every `text-gray-N` below reads as one of those in the code |
+| `gray` | 1,655 | 64 | text (the whole neutral text ramp). Since 2026-12-13 the ramp is `text`, and text draws with the names of its strengths (`text-strong`, `text-primary`, `text-label`, `text-secondary`, `text-muted`, `text-faint`), so every `text-gray-N` below reads as one of those in the code. Since 2026-12-16 the ramp is built from three colors; its `400` to `700` became `500` to `800` in the few places that use a shade directly |
 | `white` | 797 | 57 | borders (416) and translucent fills (321), with alpha |
-| `accent` (own token) | 516 | 50 | text, fills, borders, focus rings |
+| `accent` (own token) | 516 | 50 | text, fills, borders, focus rings. Since 2026-12-16 the ramp is built from three colors: 500 as it was, 800 (the primary button) within 3 of 255 per channel, the rest within 14 except 950, which no class uses any more |
 | `red` | 289 | 39 | danger |
 | `navy` (own token) | 262 | 51 | backgrounds |
 | `amber` | 203 | 24 | warnings |
