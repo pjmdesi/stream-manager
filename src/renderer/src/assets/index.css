@@ -114,10 +114,13 @@
    gets its outline drawn inside its edge, so no look changes a button's
    size. The shadows go through Tailwind's shadow variable, so a focus ring
    still shows.
+   The plain tags (`chip-look`) are drawn the same way, as Glass, from the
+   one color the theme gives them.
    This sits in the components layer, so a color class on one button
    (`bg-danger-600`) still wins over the look. */
 @layer components {
-  .btn-look {
+  .btn-look,
+  .chip-look {
     --btn-seen: color-mix(in srgb, rgb(var(--btn-fill)) calc(var(--btn-a) * 100%), rgb(var(--c-page)));
     --btn-mark: oklch(from var(--btn-seen) clamp(0, (0.7 - l) * 1000, 1) 0 0);
     --btn-glass-text: rgb(from color-mix(in srgb, rgb(from var(--btn-mark) var(--btn-ink-light) / calc(r / 255)), rgb(from var(--btn-mark) var(--btn-ink-dark) / calc(1 - r / 255))) r g b / 1);
@@ -265,6 +268,31 @@
     --tag-px: 0.375rem;
     --tag-py: 0px;
   }
+}
+
+/* The other small tags (ui/chip.ts puts the classes together): the plain
+   tags of YouTube and Twitch, merge fields, the marks of the streams list
+   and the badges of videos. Their corners and their border come from the
+   theme (`shapes.chip`), and the border takes its room from the padding, as
+   a tag's does. `chip-mark` is the square one around an icon, `chip-badge`
+   the flat one in a line of small text. The plain tags have their color
+   from the theme (`chip-look`, above); the rest have classes of their own. */
+@layer components {
+  .chip-shape {
+    --chip-px: 0.375rem;
+    --chip-py: 0.125rem;
+    border-radius: var(--shape-chip-radius-tl) var(--shape-chip-radius-tr) var(--shape-chip-radius-br) var(--shape-chip-radius-bl);
+    corner-shape: var(--shape-chip-corner-tl) var(--shape-chip-corner-tr) var(--shape-chip-corner-br) var(--shape-chip-corner-bl);
+    border-style: solid;
+    border-width: var(--shape-chip-border-t) var(--shape-chip-border-r) var(--shape-chip-border-b) var(--shape-chip-border-l);
+    padding:
+      max(0px, calc(var(--chip-py) + 1px - var(--shape-chip-border-t)))
+      max(0px, calc(var(--chip-px) + 1px - var(--shape-chip-border-r)))
+      max(0px, calc(var(--chip-py) + 1px - var(--shape-chip-border-b)))
+      max(0px, calc(var(--chip-px) + 1px - var(--shape-chip-border-l)));
+  }
+  .chip-mark { --chip-px: 0.125rem; }
+  .chip-badge { --chip-px: 0.25rem; --chip-py: 0px; }
 }
 
 /* The sizes of an input (ui/field.ts puts the classes together).

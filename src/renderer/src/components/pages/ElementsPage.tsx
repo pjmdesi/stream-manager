@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  Plus, Trash2, Save, Pencil, Info, AlertTriangle, CheckCircle2, XCircle, ImageOff, Film, FolderOpen, Download, Radio, Globe, Lock, Link as LinkIcon,
+  Plus, Trash2, Save, Pencil, Info, AlertTriangle, CheckCircle2, XCircle, ImageOff, Film, FolderOpen, Download, Radio, Globe, Lock, Link as LinkIcon, Archive, Unlink2,
 } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
@@ -27,6 +27,11 @@ import { PathList } from '../ui/PathList'
 import { RecentRow } from '../ui/RecentRow'
 import { RecycleBinNote } from '../ui/RecycleBinNote'
 import { TagComboBox } from '../ui/TagComboBox'
+import { TagChipEditor } from '../ui/TagChipEditor'
+import { TemplateBodyEditor, MergeFieldPicker } from '../ui/TemplateBodyEditor'
+import { CategoryBadge } from '../ui/VideoRow'
+import { StreamMark } from '../streams/StreamMark'
+import { RowChip } from '../streams/VideoRow'
 import { GroupIcon } from '../ui/GroupIcon'
 import { Youtube, Twitch, Claude } from '../ui/BrandIcons'
 import { rowActionClass, type RowActionTone } from '../ui/rowAction'
@@ -116,6 +121,10 @@ const NOTES: { cls: string; icon: React.ReactNode; text: string }[] = [
 const ROW_TONES: RowActionTone[] = ['gray', 'accent', 'blue', 'green', 'yellow', 'red', 'pink', 'cyan']
 const BUTTON_VARIANTS = ['primary', 'secondary', 'ghost', 'danger', 'success'] as const
 const BUTTON_SIZES = ['sm', 'md', 'lg'] as const
+
+// The fields a sample template knows; the last does not apply to the sample.
+const SAMPLE_KEYS: ReadonlySet<string> = new Set(['topic', 'tagline', 'season', 'episode'])
+const SAMPLE_INAPPLICABLE: ReadonlySet<string> = new Set(['episode'])
 
 const FIELD_SIZES: { size: FieldSize; label: string }[] = [
   { size: 'lg', label: 'Large, as high as a normal button: forms, dialogs, Settings' },
@@ -389,6 +398,10 @@ export function ElementsPage() {
           </div>
         </Group>
 
+        <Group title="Other tags">
+          <OtherTagsSpecs />
+        </Group>
+
         <Group title="Status notes">
           <div className="grid grid-cols-1 wide:grid-cols-2 gap-3">
             {NOTES.map(n => (
@@ -547,6 +560,45 @@ function SwitchesSpec() {
           </div>
         </Spec>
       ))}
+    </div>
+  )
+}
+
+/** The small tags that are not the user's own: in their fields as the
+ *  stream sidebar shows them, the marks of the streams list, and badges. */
+function OtherTagsSpecs() {
+  const [plain, setPlain] = useState(['lets play', 'rimworld', 'colony sim'])
+  const [title, setTitle] = useState('{tagline} | {topic}')
+  return (
+    <div className="grid grid-cols-1 wide:grid-cols-2 gap-x-6 gap-y-4">
+      <Spec label="YouTube and Twitch tags, in their field">
+        <TagChipEditor value={plain} onChange={setPlain} placeholder="Add tag…" />
+      </Spec>
+      <Spec label="The fields of a template, in a title">
+        <TemplateBodyEditor value={title} onSave={setTitle} knownKeys={SAMPLE_KEYS} inapplicableKeys={SAMPLE_INAPPLICABLE} placeholder="Title" />
+        <MergeFieldPicker keys={[...SAMPLE_KEYS]} onInsert={key => setTitle(t => `${t} {${key}}`)} />
+      </Spec>
+      <Spec label="The marks of the streams list">
+        <div className="flex flex-wrap items-center gap-1">
+          <StreamMark tone="youtube"><Radio size={12} /><Globe size={12} /></StreamMark>
+          <StreamMark tone="twitch"><Twitch size={12} /></StreamMark>
+          <StreamMark tone="archived"><Archive size={12} /></StreamMark>
+          <StreamMark tone="upcoming"><Radio size={12} /><LinkIcon size={12} /></StreamMark>
+          <StreamMark tone="live"><Radio size={12} /></StreamMark>
+          <StreamMark tone="missing"><AlertTriangle size={12} /></StreamMark>
+          <StreamMark tone="none"><Unlink2 size={12} /></StreamMark>
+        </div>
+      </Spec>
+      <Spec label="The badges of videos">
+        <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+          <CategoryBadge category="full" />
+          <CategoryBadge category="short" />
+          <CategoryBadge category="clip" />
+          <RowChip tone="accent">Linked</RowChip>
+          <RowChip tone="amber">Draft</RowChip>
+          <RowChip tone="gray">Public</RowChip>
+        </div>
+      </Spec>
     </div>
   )
 }

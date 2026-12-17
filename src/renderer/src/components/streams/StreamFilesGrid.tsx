@@ -361,7 +361,7 @@ function VideoCard({ path, entry, probed, isLocal, cloudSyncActive, busy, archiv
             >
               <button
                 onClick={() => onSendToPlayer(path)}
-                className="shrink-0 inline-flex items-center gap-0.5 px-1 py-px rounded text-[10px] text-tag-pink-300 border border-tag-pink-300/40 hover-layer hover-tone-tag-pink transition-colors"
+                className="shrink-0 inline-flex items-center gap-0.5 chip-shape chip-badge [--chip-py:1px] text-[10px] text-tag-pink-300 border-tag-pink-300/40 hover-layer hover-tone-tag-pink transition-colors"
               >
                 <Scissors size={9} /> {drafts.length}
               </button>

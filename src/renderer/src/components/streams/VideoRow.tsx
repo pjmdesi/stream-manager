@@ -189,7 +189,7 @@ export function RowChip({ tone, icon, children, className = '' }: {
       ? 'text-caution-300 border-caution-300/40'
       : 'text-label border-text-300/40'
   return (
-    <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border min-w-0 leading-none ${toneCls} ${className}`}>
+    <span className={`inline-flex items-center gap-1 chip-shape min-w-0 leading-none ${toneCls} ${className}`}>
       {icon && <span className="shrink-0 flex">{icon}</span>}
       <span className="truncate">{children}</span>
     </span>

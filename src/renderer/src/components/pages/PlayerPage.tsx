@@ -30,6 +30,7 @@ import { TagColorSwatches, TAG_SWATCHES_WIDTH } from '../ui/TagColorSwatches'
 import { TruncatedText } from '../ui/TruncatedText'
 import { Checkbox, CheckMark } from '../ui/Checkbox'
 import { VideoRow } from '../ui/VideoRow'
+import { BADGE } from '../ui/chip'
 import { isClipExportCompatible } from '../../lib/clipExport'
 import { renderStreamTitle } from '../../lib/streamTitle'
 import { formatTimecode } from '../../lib/formatTimecode'
@@ -1155,7 +1156,7 @@ function DraftSessionItem({
                 tooltip, so truncation loses nothing. */}
             <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
               {/* Neutral gray while exporting (blue read as "actionable"). */}
-              <span className={`shrink-0 inline-block text-[9px] font-mono border rounded px-1 leading-tight ${isExporting ? 'text-label border-text-500/50' : 'text-caution-400 border-caution-400/50'}`}>
+              <span className={`${BADGE} ${isExporting ? 'text-label border-text-500/50' : 'text-caution-400 border-caution-400/50'}`}>
                 {isExporting ? 'exporting' : 'draft'}
               </span>
               <span className="text-[10px] text-secondary tabular-nums whitespace-nowrap truncate min-w-0">

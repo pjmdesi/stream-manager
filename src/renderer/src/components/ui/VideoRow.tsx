@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { CloudCheck, Cloud, Loader2 } from 'lucide-react'
 import { VideoThumb } from './VideoThumb'
 import { Tooltip } from './Tooltip'
+import { BADGE } from './chip'
 import type { VideoEntry, VideoInfo } from '../../types'
 import { formatBytes } from '../../lib/formatBytes'
 import { formatTimecode } from '../../lib/formatTimecode'
@@ -31,6 +32,11 @@ const CAT_STYLE: Record<string, string> = {
   full: 'text-label border-text-600/40',
   short: 'text-tag-purple-300 border-tag-purple-400/40',
   clip: 'text-tag-pink-300 border-tag-pink-400/40',
+}
+
+/** The kind of a video as a small badge: VID, SHORT, CLIP. */
+export function CategoryBadge({ category }: { category: string }) {
+  return <span className={`${BADGE} ${CAT_STYLE[category] ?? ''}`}>{CAT_LABEL[category] ?? category}</span>
 }
 
 export interface VideoRowProps {
@@ -123,11 +129,7 @@ export function VideoRow({
           <div className="min-w-0 flex-1">
             <div className={`text-[11px] font-medium truncate leading-tight ${active ? 'text-accent-200' : 'text-primary'}`}>{name}</div>
             <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
-              {category && (
-                <span className={`shrink-0 inline-block text-[9px] font-mono border rounded px-1 leading-tight ${CAT_STYLE[category] ?? ''}`}>
-                  {CAT_LABEL[category] ?? category}
-                </span>
-              )}
+              {category && <CategoryBadge category={category} />}
               <span className="text-[10px] text-secondary tabular-nums truncate">{metaLine}</span>
             </div>
           </div>

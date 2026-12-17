@@ -1,13 +1,10 @@
 import React from 'react'
 import { RefreshCw, Loader2 } from 'lucide-react'
 import { Tooltip } from '../ui/Tooltip'
+import { PLAIN_TAG } from '../ui/chip'
 import { Twitch as LucideTwitch } from '../ui/BrandIcons'
 import { renderStreamTitle } from '../../lib/streamTitle'
 import type { StreamFolder } from '../../types'
-
-/** Same chip the stream-detail sidebar's tag editors use (TagChipEditor),
- *  so the tags read as the same objects here. */
-const TAG_CHIP_CLASS = 'inline-flex items-center gap-1 text-[10px] text-accent-300/80 bg-accent-500/10 border border-accent-500/25 rounded px-1.5 py-0.5 max-w-full'
 
 /**
  * Sidebar empty-state panel (STR-18): what the Twitch channel currently
@@ -87,12 +84,12 @@ export function TwitchChannelPanel({
                       maxWidth="max-w-sm"
                       content={
                         <div className="flex flex-wrap gap-1">
-                          {channel.tags.map(t => <span key={t} className={TAG_CHIP_CLASS}>{t}</span>)}
+                          {channel.tags.map(t => <span key={t} className={PLAIN_TAG}>{t}</span>)}
                         </div>
                       }
                       triggerClassName="inline-flex shrink-0"
                     >
-                      <span className={`${TAG_CHIP_CLASS} cursor-default tabular-nums`}>{tagCount} tag{tagCount === 1 ? '' : 's'}</span>
+                      <span className={`${PLAIN_TAG} cursor-default tabular-nums`}>{tagCount} tag{tagCount === 1 ? '' : 's'}</span>
                     </Tooltip>
                   )}
                 </div>

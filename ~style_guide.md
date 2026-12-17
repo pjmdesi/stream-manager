@@ -46,7 +46,7 @@ When adding UI: reach for a primitive → if it doesn't fit, extend the primitiv
   - `checkbox-shape` (4 px, 2; at most 8 and 3): the box of a checkbox.
   - `input-shape` (8 px, 1; at most 24 and 4): everything typed into or picked from. Never written by hand: `fieldClass` gives it together with a size (see Inputs).
 
-  **Such a box takes no `rounded-*` and no plain `border` class**; its color classes stay (`bg-card border-line-soft card-shape`). A utility still wins where a box needs it (`border-2 border-dashed` on a drop zone). A thicker border makes a box a little larger; only a checkbox and an input keep their size. What sits against a box's edge is clipped by the box (`overflow-hidden`) and repeats no radius, since the theme may cut any corner. A box that holds cards 12 px inside its edge (a stream's files) takes `card-shape-around`, whose corner is a card's plus that room. Still with corners of their own: small chips and badges, icon buttons and the buttons built by hand.
+  **Such a box takes no `rounded-*` and no plain `border` class**; its color classes stay (`bg-card border-line-soft card-shape`). A utility still wins where a box needs it (`border-2 border-dashed` on a drop zone). A thicker border makes a box a little larger; only a checkbox and an input keep their size. What sits against a box's edge is clipped by the box (`overflow-hidden`) and repeats no radius, since the theme may cut any corner. A box that holds cards 12 px inside its edge (a stream's files) takes `card-shape-around`, whose corner is a card's plus that room. The small tags that are not the user's own have a class of their own, `chip-shape` (see Chips). Still with corners of their own: icon buttons and the buttons built by hand.
 - **Themes of the user's own (2026-12-13).** The built-in themes are part of the app and cannot be changed in it. A theme of the user's own is a JSON file of the same shape in the `themes` folder beside the app's settings file, made in the theme editor with Save as, or with Import in Settings; Save writes changes into such a theme's file and is switched off on a built-in theme. It is read while the app runs: `src/shared/themeFile.ts` checks the file and makes it whole (every value written out, so a later change to Slate does not move it), and `src/shared/themeVariables.ts`, the same code the build runs on the built-in themes, turns it into variables under `:root[data-theme="custom-<file name>"]` (`src/renderer/src/themes/custom.ts`). A new kind of value in a theme file therefore goes into those two shared files, where both the build and a saved theme get it.
 - Any other theme is a file in the same folder that lists only the colors it changes (`black.json` is Pure Black). Its values land under `:root[data-theme="<id>"]`, and the app sets `data-theme` on `<html>` from the `theme` setting. A new built-in theme is a new file plus one line each in `src/renderer/src/themes/files.ts` and `tailwind.config.js`, and its name in `src/shared/themeFile.test.ts`, which checks that it can be saved as a copy; a color Slate does not define stops the build.
 - Dev Tools has an Elements page (`components/pages/ElementsPage.tsx`): every reusable piece of the UI with sample content, built from the real shared components. A new shared component gets a specimen there. The same Dev Tools button opens it and the theme editor.
@@ -99,7 +99,7 @@ When adding UI: reach for a primitive → if it doesn't fit, extend the primitiv
 | `surface-800` `#131825` | elevated background |
 | `surface-700` `#1c2333` | panels, **modal body** |
 | `surface-600` `#283447` / `surface-500` `#34425a` | raised surfaces, borders-as-fills; `surface-600` is the secondary button fill |
-| `accent-900` `#2c3e59` | chip fills (merge-field chips, at part opacity), deep accent backgrounds |
+| `accent-900` `#2c3e59` | deep accent backgrounds |
 | `accent-800` `#47576f` | **primary button** bg (under the pointer it takes the hover layer, like every button) |
 | `accent-600` `#9aa6b4` | accent fill |
 | `accent-500` `#c9d5e3` | hover / slider thumb (`--color-accent`) |
@@ -151,7 +151,7 @@ CSS vars in `index.css` (`--color-bg`, `--color-bg-elevated`, `--color-panel`, `
 
 ### Spacing, radius, sizing
 
-- Radius: from the theme for buttons, inputs, tags, checkboxes, cards, status notes, dialogs and menus (the shape classes above). Written out elsewhere: `rounded-lg` (icon buttons) · `rounded` (small chips and badges).
+- Radius: from the theme for buttons, inputs, tags, other tags, checkboxes, cards, status notes, dialogs and menus (the shape classes above). Written out elsewhere: `rounded-lg` (icon buttons) · `rounded` (the small buttons of the Player's toolbar).
 - Standard control padding: buttons `px-4 py-2` (md) / `px-2.5 py-1.5` (sm) / `p-2` (icon-sm). Inputs take theirs from their size (see Inputs).
 - Canonical spacing scale: still an open decision (see the last section).
 
@@ -213,6 +213,7 @@ CSS vars in `index.css` (`--color-bg`, `--color-bg-elevated`, `--color-panel`, `
   - An option can have a `tooltip` (every one whose word does not say it all), an `icon` in front of its label, a `lead` (something square at the left edge: the gradient kinds show the current stops), a `mark` (the dot of something changed, in the corner, so no word moves) and `disabled` (it keeps its place, and its tooltip says why).
   - `iconOnly` shows the icons alone, with the labels as their names for a screen reader. `collapsibleLabel` slides the labels away where there is no room, as on `Button`. `tabs` is for a switch between views. `value={null}` while the choice is loading.
   - Every switch of the app uses it (2026-12-17). A toggle, one thing that is on or off, is `TogglePill`.
+  - Where it sits in a header, the header gives it room: at least 4 px above and below (the cards of the thumbnail panel are 32 px for that). The switch does not get smaller than the fields around it.
 - **OKLab (`src/shared/oklab.ts`, 2026-12-14)**: the OKLab math and the sRGB transfer curve, once. The theme ramps (`themeRamp.ts`), the color picker (`colorCube.ts`) and the thumbnail editor's gradients (`lib/gradient.ts`) each had a copy; anything new that needs OKLab takes it from here. The functions write into an array the caller hands in, because the picker converts a whole face at a time.
 - **Tests of shared modules**: `npm test` loads `src/shared/test-resolve.mjs` before every test file, so a module in `src/shared` may import its neighbors without an extension (as the bundler wants) and still be tested by Node directly.
 - **`Textarea`**: auto-grows to content by default (`useAutoGrowTextarea`); custom bottom drag-handle strip (double-click resets to auto). Prefer this over bare `<textarea>`.
@@ -287,7 +288,10 @@ Any floating popup anchored to a point in the UI (marker edit popup, track color
 ### Chips / badges (rule)
 
 - **Chip border color matches its text color** (e.g. `text-accent-300` → `border-accent-300/40`). Don't pair a colored text with a neutral border.
-- Tag chips: `text-[10px] px-1.5 py-0.5 rounded`. Merge-field chips: see `TemplateBodyEditor` exports (`MERGE_FIELD_CHIP_CLASS`).
+- **Chips (2026-12-17).** Two kinds of small tag, each with its own group in the theme editor. The user's own colored tags are `tag-chip`. Every other one is `chip-shape` (the theme file's `shapes.chip`, Slate 4 px and 1 px; "Other tags" in the editor), which sets the corners, the border and the padding, and keeps its size at any border up to 3 px. No `rounded`, plain `border` or padding class beside it.
+  - The plain ones, a tag of YouTube or Twitch and a field of a template, take one color from the theme (`surfaces.chip`, a shade of a ramp and an opacity) through `chip-look`, which draws them like a Glass button: the outline and the text follow from the color. Use `PLAIN_TAG` or `PLAIN_CHIP` (`ui/chip.ts`), or `MERGE_FIELD_CHIP_CLASS` (`TemplateBodyEditor`).
+  - The marks of the streams list are `StreamMark` (`streams/StreamMark.tsx`), one tone each. YouTube and Twitch wear their brand's color, which no theme changes; archived, live, upcoming and missing follow the ramp for what they say.
+  - Badges in a line of small text (VID, SHORT, CLIP, draft) are `BADGE` with a text and a border color beside it, or `CategoryBadge` (`ui/VideoRow.tsx`) and `RowChip` (`streams/VideoRow.tsx`).
 - **File-class colors** (files grid `TaggedThumb`, and the Short and Clip badges in the Player and in video rows): they come from the tag palette, since a file class is a category like a tag. The video classes are the warm ones (`tag-red` Recording · `tag-pink` Clip · `tag-purple` Short · `tag-orange` Combined); images are cool (`tag-teal` selected thumbnail · gray alternates). `tag-blue` is held back for a later marker. SM-made files always show their tag statically; hover-only tags are for affordances on non-SM files (e.g. set-as-thumbnail).
 
 ---

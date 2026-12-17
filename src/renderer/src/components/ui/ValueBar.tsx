@@ -28,7 +28,7 @@ import { Tooltip } from './Tooltip'
  */
 export function ValueBar({
   label, min, max, step, value, onChange, defaultValue, spinnerStep, wrap, fieldUnbounded = false,
-  softMax = false, snapToStep = false, inlineNote, disabled = false, overdriveMax, tooltip,
+  softMax = false, snapToStep = false, inlineNote, disabled = false, overdriveMax, tooltip, name = label,
 }: {
   label: string; min: number; max: number; step: number; value: number; onChange: (v: number) => void
   /** Value a double-click on the bar resets to; also drawn as a dotted
@@ -52,6 +52,9 @@ export function ValueBar({
   disabled?: boolean
   /** The end of the overdrive, above `max` (see above). */
   overdriveMax?: number
+  /** What it is called in its tooltip and to a screen reader, where the
+   *  label has room for a letter only. */
+  name?: string
   /** What the bar's tooltip says, in place of "drag to set". */
   tooltip?: string
 }) {
@@ -109,12 +112,12 @@ export function ValueBar({
   }
   return (
     <div className={`${fieldClass({ size: 'dense', form: 'frame' })} ${disabled ? 'opacity-50 pointer-events-none' : ''}`}>
-      <Tooltip content={tooltip ?? (defaultValue !== undefined ? `${label}: drag to set, double-click to reset` : `${label}: drag to set`)} triggerClassName="flex-1 min-w-0 flex">
+      <Tooltip content={tooltip ?? (defaultValue !== undefined ? `${name}: drag to set, double-click to reset` : `${name}: drag to set`)} triggerClassName="flex-1 min-w-0 flex">
         <div
           ref={barRef}
           role="slider"
           tabIndex={disabled ? -1 : 0}
-          aria-label={label}
+          aria-label={name}
           aria-valuemin={min}
           aria-valuemax={top}
           aria-valuenow={shown}
@@ -175,7 +178,7 @@ export function ValueBar({
           className="w-full"
           frameless
           merged
-          aria-label={`${label} value`}
+          aria-label={`${name} value`}
         />
       </div>
     </div>

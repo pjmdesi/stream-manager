@@ -7,7 +7,7 @@ import { saveTheme, saveThemeAs, RESERVED_THEME_NAMES } from '../themes/custom'
 import {
   EDITOR_TOKENS, TOKEN_USES, RAMP_USES, OVERLAY_USES, OVERLAY_KEYS, OVERLAY_PARTS, OVERLAY_MAX, surfaceMax, type OverlayPartName, overlayValue, setOverlay, resetOverlay, type ThemeToken, type Draft, tokenTitle, tokenValue, rampShades, setToken, resetToken, resetDraft, useDraft, draftSize,
   exportThemeFile, setThemeEditorOpen, useThemeEditorOpen, shadeHex, PICK_RAMPS, namesDrawnFrom, themesWithDrafts, clearAllDrafts,
-  SURFACE_NAMES, TEXT_NAMES, SURFACE_KEYS, SEE_THROUGH, surfaceValue, setSurface, resetSurface,
+  SURFACE_TAB_NAMES, CHIP, TEXT_NAMES, SURFACE_KEYS, SEE_THROUGH, surfaceValue, setSurface, resetSurface,
   BUTTON_USES, BUTTON_KEYS, buttonValue, setButton, resetButton, buttonKindsUsing,
   cornersValue, setCorner, joinCorners, resetShape, resetCorner,
   borderValue, setBorder, joinSides, resetBorder,
@@ -165,7 +165,10 @@ function highlightUses(token: ThemeToken | null, themeId?: string): void {
   const buttons: Element[] = []
   const [section, family] = token.path
   if (themeId && section === 'colors') {
-    for (const name of namesDrawnFrom(themeId, family)) { parts.push(classPart(name)); hints.push(name) }
+    for (const name of namesDrawnFrom(themeId, family)) {
+      if (name === CHIP) { buttons.push(...plainTags()); continue }
+      parts.push(classPart(name)); hints.push(name)
+    }
     for (const kind of buttonKindsUsing(themeId, family)) buttons.push(...buttonsOf(kind))
   }
   const found = findUses(parts, hints)
@@ -176,7 +179,13 @@ function highlightUses(token: ThemeToken | null, themeId?: string): void {
 /** Marks every element drawn in one surface, while its name is hovered here. */
 function highlightSurface(name: string | null): void {
   clearMarks()
-  if (name) setMarks(findUses([classPart(name)], [name]).map(el => ({ el })), true)
+  if (name) setMarks((name === CHIP ? plainTags() : findUses([classPart(name)], [name])).map(el => ({ el })), true)
+}
+
+/** Every plain tag on screen. Their color is worked out from the one the
+ *  theme picks, so no class of theirs carries its name. */
+function plainTags(): Element[] {
+  return [...document.querySelectorAll('.chip-look')]
 }
 
 /** Every button of one kind on screen, the editor's own left out. */
@@ -193,7 +202,7 @@ function highlightButtons(kind: ButtonKind | null): void {
 /** The class everything of one shaped kind carries (index.css, and for the
  *  plain boxes tailwind.config.js). */
 const SHAPED_CLASS: Record<ShapedName, string> = {
-  button: 'btn-shape', input: 'input-shape', checkbox: 'checkbox-shape', tag: 'tag-chip', card: 'card-shape', note: 'note-shape', dialog: 'dialog-shape', menu: 'menu-shape',
+  button: 'btn-shape', input: 'input-shape', checkbox: 'checkbox-shape', tag: 'tag-chip', chip: 'chip-shape', card: 'card-shape', note: 'note-shape', dialog: 'dialog-shape', menu: 'menu-shape',
 }
 
 /** Marks everything that takes one shape, while a row of that shape's
@@ -742,8 +751,13 @@ const STYLE_GROUPS: Record<ShapedName, { title: string; shape: string; border: s
   },
   tag: {
     title: 'Tags',
-    shape: 'The corners of every tag: what kind they are and how large. At 12 px and more a tag is a pill.',
+    shape: 'The corners of your own tags, the colored ones: what kind they are and how large. At 12 px and more a tag is a pill.',
     border: 'The outline of a tag: how thick it is. A tag keeps its size: a thicker border takes its room from the padding.',
+  },
+  chip: {
+    title: 'Other tags',
+    shape: 'The corners of every small tag that is not one of your own: YouTube and Twitch tags, the fields of a template, the marks in the streams list, and badges such as Short and Clip.',
+    border: 'The outline of these tags: how thick it is. A tag keeps its size: a thicker border takes its room from the padding.',
   },
   card: {
     title: 'Cards',
@@ -839,6 +853,47 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
 function loadOpen(): Record<string, boolean> {
   try { return JSON.parse(localStorage.getItem(OPEN_KEY) ?? '{}') ?? {} } catch { return {} }
 }
+/** Whether one of them is open, and the click that turns it over. */
+function useOpen(id: string, defaultOpen: boolean): [boolean, () => void] {
+  const [open, setOpen] = useState(() => loadOpen()[id] ?? defaultOpen)
+  const toggle = (): void => {
+    const next = !open
+    setOpen(next)
+    try { localStorage.setItem(OPEN_KEY, JSON.stringify({ ...loadOpen(), [id]: next })) } catch { /* the choice then lasts for this session only */ }
+  }
+  return [open, toggle]
+}
+
+/** The tag palette as one item of its tab: a row with all its colors that
+ *  unfolds into a field for each. The row reads like a color ramp's. The
+ *  palette stands apart from the theme's other colors (its own section of
+ *  the theme file). A tag color is one color: its lighter and darker shades
+ *  are worked out from it, so a tag never gets a ramp of mixed colors. */
+function TagColors({ themeId, draft }: { themeId: string; draft: Draft }) {
+  const [open, toggle] = useOpen('tag-colors', false)
+  const colors = TAGS.map(token => ({ token, ...tokenValue(themeId, token, draft) }))
+  return (
+    <div className="flex flex-col py-1">
+      <div onClick={toggle} className="flex items-center justify-between gap-2 h-6 rounded hover:bg-hover transition-colors cursor-pointer">
+        <Tooltip content="The colors your own tags can have, and the Player's markers and audio tracks with them." side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">
+          <button type="button" aria-expanded={open} className="flex items-center gap-1.5 text-left text-xs text-primary whitespace-nowrap">
+            <ChevronRight size={11} className={`shrink-0 text-secondary transition-transform ${open ? 'rotate-90' : ''}`} />
+            Tags/Markers
+            {colors.some(color => color.changed) && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400" />}
+          </button>
+        </Tooltip>
+        <span className="flex items-center gap-[3px]">
+          {colors.map(({ token, hex }) => (
+            <Tooltip key={token.varName} side="top" content={<span>{tokenTitle(token.label)} <span className="font-mono">{hex}</span></span>}>
+              <span className="block w-[9px] h-[14px] rounded-sm border border-line-strong" style={{ backgroundColor: hex }} />
+            </Tooltip>
+          ))}
+        </span>
+      </div>
+      {open && colors.map(({ token }) => <TokenRow key={token.varName} themeId={themeId} token={token} label={token.label} draft={draft} />)}
+    </div>
+  )
+}
 
 /** One section of the editor: a title that opens and closes what is under
  *  it. `aside` sits at the right of the title row (the tag palette's
@@ -855,12 +910,7 @@ function Section({ id, title, defaultOpen, divided, mark, tooltip, aside, childr
   aside?: ReactNode
   children: ReactNode
 }) {
-  const [open, setOpen] = useState(() => loadOpen()[id] ?? defaultOpen)
-  const toggle = (): void => {
-    const next = !open
-    setOpen(next)
-    try { localStorage.setItem(OPEN_KEY, JSON.stringify({ ...loadOpen(), [id]: next })) } catch { /* the choice then lasts for this session only */ }
-  }
+  const [open, toggle] = useOpen(id, defaultOpen)
   const heading = (
     <button type="button" aria-expanded={open} className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-secondary group-hover/section:text-primary transition-colors">
       <ChevronRight size={11} className={`shrink-0 transition-transform ${open ? 'rotate-90' : ''}`} />
@@ -982,11 +1032,11 @@ export function ThemeEditorPanel({ onOpenElements }: {
   // Which tabs hold a change of the draft, for the mark on the tab.
   const pickChanged = (name: string): boolean => { const changed = surfaceValue(themeId, name, draft).changed; return SURFACE_KEYS.some(key => changed[key]) }
   const tabChanged: Record<TabId, boolean> = {
-    surfaces: SURFACE_NAMES.some(pickChanged),
+    surfaces: SURFACE_TAB_NAMES.some(pickChanged),
     overlays: OVERLAY_PARTS.some(part => { const changed = overlayValue(themeId, part, draft).changed; return OVERLAY_KEYS.some(key => changed[key]) }),
     text: TEXT_NAMES.some(pickChanged),
     buttons: BUTTON_KINDS.some(kind => { const changed = buttonValue(themeId, kind, draft).changed; return BUTTON_KEYS.some(key => changed[key]) }),
-    tags: TAGS.some(token => tokenValue(themeId, token, draft).changed),
+    tags: pickChanged(CHIP) || TAGS.some(token => tokenValue(themeId, token, draft).changed),
   }
 
   // Which half holds a change of the draft, for the mark on its segment. A
@@ -1186,7 +1236,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
                 options={TABS.map(({ id, title, tooltip }) => ({ value: id, label: title, tooltip, mark: tabChanged[id] }))}
               />
             </div>
-            {tab === 'surfaces' && <PickList>{SURFACE_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}</PickList>}
+            {tab === 'surfaces' && <PickList>{SURFACE_TAB_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}</PickList>}
             {/* The lines and the hover tint, each a shade of a ramp and an
                 opacity (themeOverlay.ts). */}
             {tab === 'overlays' && (
@@ -1199,11 +1249,9 @@ export function ThemeEditorPanel({ onOpenElements }: {
             {/* A kind of button takes one shade of a ramp as its color; the text,
                 the outline and the hover follow from that (themeButtons.ts). */}
             {tab === 'buttons' && <PickList>{BUTTON_KINDS.map(kind => <ButtonRows key={kind} themeId={themeId} kind={kind} draft={draft} />)}</PickList>}
-            {/* The tag palette stands apart from the theme's other colors (its
-                own section of the theme file). A tag color is one color: its
-                lighter and darker shades are worked out from it, so a tag
-                never gets a ramp of mixed colors. */}
-            {tab === 'tags' && <div className="flex flex-col">{TAGS.map(t => <TokenRow key={t.varName} themeId={themeId} token={t} label={t.label} draft={draft} />)}</div>}
+            {/* The user's own tags take any color of the palette; the other
+                small tags share one, set like a surface. */}
+            {tab === 'tags' && <PickList><TagColors themeId={themeId} draft={draft} /><NamedRows themeId={themeId} name={CHIP} draft={draft} /></PickList>}
           </div>
         </>}
       </div>

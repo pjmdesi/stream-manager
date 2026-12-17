@@ -39,6 +39,11 @@
       "shade": "50",
       "alpha": 0.1
     },
+    "chip": {
+      "ramp": "accent",
+      "shade": "800",
+      "alpha": 0.3
+    },
     "texture-ink": {
       "color": "#000000",
       "alpha": 0.5
@@ -189,6 +194,11 @@
     "tag": {
       "shape": "round",
       "radius": 12,
+      "border": 1
+    },
+    "chip": {
+      "shape": "round",
+      "radius": 4,
       "border": 1
     },
     "card": {

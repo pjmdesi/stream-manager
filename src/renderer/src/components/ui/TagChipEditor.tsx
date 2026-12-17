@@ -2,14 +2,14 @@ import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { X, Loader2, Trash2, Copy, Check, AlertTriangle } from 'lucide-react'
 import { Tooltip } from './Tooltip'
 import { fieldClass } from './field'
+import { PLAIN_TAG } from './chip'
 import { TruncatedText } from './TruncatedText'
 import { useFieldSuggestion } from '../../hooks/useFieldSuggestion'
 
 function EditorTagChip({
-  tag, chipCls, onRemove,
+  tag, onRemove,
 }: {
   tag: string
-  chipCls: string
   onRemove: () => void
 }) {
   const [truncated, setTruncated] = useState(false)
@@ -34,7 +34,7 @@ function EditorTagChip({
   useEffect(() => () => { obsCleanupRef.current?.() }, [])
 
   const chip = (
-    <span className={chipCls}>
+    <span className={PLAIN_TAG}>
       <span ref={setTextRef} className="truncate min-w-0">{tag}</span>
       <button
         type="button"
@@ -177,7 +177,6 @@ export function TagChipEditor({
     if (next !== value) onChange(next)
   }
 
-  const chipCls = 'inline-flex items-center gap-1 text-[10px] text-accent-300/80 bg-accent-500/10 border border-accent-500/25 rounded px-1.5 py-0.5 max-w-full'
 
   return (
     <div className="flex flex-col">
@@ -186,7 +185,6 @@ export function TagChipEditor({
           <EditorTagChip
             key={`${tag}-${i}`}
             tag={tag}
-            chipCls={chipCls}
             onRemove={() => removeAt(i)}
           />
         ))}

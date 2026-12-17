@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from
 import { GripHorizontal, Loader2, AlertTriangle } from 'lucide-react'
 import { Tooltip } from './Tooltip'
 import { fieldClass, type FieldSize } from './field'
+import { PLAIN_CHIP } from './chip'
 import { TruncatedText } from './TruncatedText'
 import { cleanIpcError } from '../../lib/ipcError'
 
@@ -9,24 +10,24 @@ import { cleanIpcError } from '../../lib/ipcError'
 
 /** Shared chip class — applied both to in-editor token chips and to
  *  the picker buttons below the field so the two render identically.
- *  Uses palette colors (no arbitrary hex values) so Tailwind's JIT
- *  scanner picks them up regardless of whether the class is set in
- *  JSX or imperatively on a DOM element. `box-border` + `leading-none`
+ *  Its color is the theme's, with the YouTube and Twitch tags (ui/chip.ts).
+ *  `box-border` + `leading-none`
  *  pin the chip's box to its content so neither line-height nor
  *  border-box mode causes drift between the two contexts. */
-export const MERGE_FIELD_CHIP_CLASS = 'inline-flex items-center box-border leading-none text-[10px] text-accent-300 bg-accent-900/50 border border-accent-800 rounded px-1.5 py-0.5'
+const CHIP_BOX = 'inline-flex items-center box-border leading-none text-[10px]'
+export const MERGE_FIELD_CHIP_CLASS = `${CHIP_BOX} ${PLAIN_CHIP}`
 /** Red variant — applied to tokens that exist in the body but don't
  *  apply to the current target (e.g. {episode} on a standalone stream).
  *  Caller decides which keys are inapplicable; the chip still serializes
  *  back as its original `{key}` so flipping the set returns it to the
  *  normal style without losing the token. */
-export const MERGE_FIELD_CHIP_CLASS_INAPPLICABLE = 'inline-flex items-center box-border leading-none text-[10px] text-danger-300 bg-danger-950 border border-danger-800 rounded px-1.5 py-0.5'
+export const MERGE_FIELD_CHIP_CLASS_INAPPLICABLE = `${CHIP_BOX} chip-shape text-danger-300 bg-danger-950 border-danger-800`
 /** Value-rendering chip — stacks a tiny merge-field name label over the
  *  field's resolved value (which may span multiple lines). Used when the
  *  editor is given a `resolvedValues` map so the user sees what each token
  *  actually renders to, inline. `align-bottom` keeps it sitting on the text
  *  baseline; the column grows to whatever the value needs. */
-export const MERGE_FIELD_VALUE_CHIP_CLASS = 'inline-flex flex-col align-bottom box-border mx-px my-0.5 rounded border border-accent-800 bg-accent-900/30 px-1.5 py-0.5'
+export const MERGE_FIELD_VALUE_CHIP_CLASS = `inline-flex flex-col align-bottom box-border mx-px my-0.5 ${PLAIN_CHIP}`
 
 /** Read-only chip-ified rendering of a template body: `{key}` tokens
  *  render as the editor's merge chips, everything else as plain text.
@@ -115,15 +116,15 @@ function render(
       if (!inapplicable && resolvedValues?.has(key)) {
         chip.className = MERGE_FIELD_VALUE_CHIP_CLASS
         const nameEl = document.createElement('span')
-        nameEl.className = 'block text-[8px] uppercase tracking-wider text-accent-400 leading-none mb-0.5'
+        nameEl.className = 'block text-[8px] uppercase tracking-wider opacity-70 leading-none mb-0.5'
         nameEl.textContent = key
         const valEl = document.createElement('span')
         const value = resolvedValues.get(key) ?? ''
         if (value) {
-          valEl.className = 'block text-xs text-accent-100 leading-snug whitespace-pre-wrap'
+          valEl.className = 'block text-xs text-primary leading-snug whitespace-pre-wrap'
           valEl.textContent = value
         } else {
-          valEl.className = 'block text-xs italic text-accent-300/60 leading-snug'
+          valEl.className = 'block text-xs italic opacity-60 leading-snug'
           valEl.textContent = '(empty)'
         }
         chip.appendChild(nameEl)
@@ -1003,7 +1004,7 @@ export function MergeFieldPicker({
           // onMouseDown over onClick + preventDefault so the editor
           // doesn't lose focus before we insert.
           onMouseDown={e => { e.preventDefault(); onInsert(k) }}
-          className={`${MERGE_FIELD_CHIP_CLASS} hover-layer hover:border-accent-700 transition-colors`}
+          className={`${MERGE_FIELD_CHIP_CLASS} hover-layer transition-colors`}
         >
           {k}
         </button>

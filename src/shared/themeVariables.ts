@@ -11,7 +11,7 @@
 // function here takes Slate beside the theme.
 //
 // Surfaces: a set of names by what a surface is for (the theme file's
-// `surfaces`): page, sidebar, panel, card, field, well, tray, fill. A surface
+// `surfaces`): page, sidebar, panel, card, field, well, tray, fill, chip. A surface
 // takes its color from a ramp: one shade of it (`{ "ramp": "surface",
 // "shade": "900" }`), optionally with its own opacity (`"alpha": 0.2`). Its
 // variable points at the ramp's (`--c-page: var(--c-surface-900)`), so a
@@ -28,7 +28,7 @@
 // shades until 2026-12-16.)
 import { generateRamp, isRampHandles, tagRamp, RAMP_STOPS, type RampHandles } from './themeRamp'
 import { overlayOpacities, fillOpacities, FILL_MAX } from './themeOverlay'
-import { buttonVariables, BUTTON_KINDS, type ButtonKind, type ButtonSetting } from './themeButtons'
+import { buttonVariables, chipVariables, BUTTON_KINDS, type ButtonKind, type ButtonSetting } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
 import { SHAPED, resolveCorners, shapeVariables, resolveBorder, borderVariables, type ShapedName } from './themeShapes'
 import type { ThemeFile } from './themeFile'
@@ -130,6 +130,16 @@ function fillVariables(slate: ThemeFile, theme: ThemeFile): Variables {
   return vars
 }
 
+// The plain tags are a surface too (`surfaces.chip`): one shade of a ramp
+// and the opacity of their fill. Their outline and their text are worked
+// out from it, as a Glass button's are (themeButtons.ts).
+function plainTagVariables(slate: ThemeFile, theme: ThemeFile): Variables {
+  if (theme.surfaces?.chip === undefined) return {}
+  const { ramp, shade, alpha } = surfaceOf(slate, theme, 'chip')
+  if (ramp === undefined) throw new Error(`theme ${theme.id}: the plain tags need a shade of a ramp`)
+  return chipVariables({ ramp, shade: String(shade), alpha: alpha ?? 1 })
+}
+
 // Buttons: a theme says how each kind of button looks (the theme file's
 // `buttons`): Solid or Glass, one shade of one ramp as its color, and for
 // Glass the opacity of its fill. themeButtons.ts turns that into the
@@ -148,7 +158,7 @@ function buttonsVariables(slate: ThemeFile, theme: ThemeFile): Variables {
 }
 
 // Shapes: what has a shape (the theme file's `shapes`: buttons, checkboxes,
-// tags, cards, notes, dialogs and menus): the kind of corner and its size,
+// tags, other tags, cards, notes, dialogs and menus): the kind of corner and its size,
 // for all four corners or each on its own, and how thick the border is, for
 // all four sides or each on its own. themeShapes.ts turns that into the
 // variables the shape classes read (`btn-shape`, `card-shape` and so on).
@@ -193,7 +203,7 @@ export function themeVariables(slate: ThemeFile, theme: ThemeFile): Variables {
     if (family.startsWith('tag-')) throw new Error(`theme ${theme.id}: ${family} belongs in the tags section`)
     for (const [shade, hex] of Object.entries(familyShades(slate, theme.id, family, value))) vars[`--c-${family}-${shade}`] = channels(hex, `${theme.id} ${family}.${shade}`)
   }
-  return { ...vars, ...textVariables(slate, theme), ...tagVariables(theme), ...overlayVariables(slate, theme), ...fillVariables(slate, theme), ...buttonsVariables(slate, theme), ...shapesVariables(slate, theme) }
+  return { ...vars, ...textVariables(slate, theme), ...tagVariables(theme), ...overlayVariables(slate, theme), ...fillVariables(slate, theme), ...plainTagVariables(slate, theme), ...buttonsVariables(slate, theme), ...shapesVariables(slate, theme) }
 }
 
 // What a variable's value may look like: a color's three channels, a

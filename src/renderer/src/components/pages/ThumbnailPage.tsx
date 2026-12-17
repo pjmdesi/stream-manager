@@ -2891,56 +2891,66 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill' }: {
               </label>
             </div>
           )}
-          <div className="grid grid-cols-[3.1rem_minmax(0,1fr)_auto] gap-1">
-            {geom.kind === 'radial' ? (
-              <label className="flex flex-col gap-0.5">
-                <span className="text-[10px] text-secondary">Radius %</span>
-                <Tooltip content="100% reaches the farthest corner of the layer box from the center." triggerClassName="flex">
+          {/* The angle (or the radius) and the style are one field, as a color
+              and its opacity are: what is between them is one line, and Blend
+              has the room that saves. */}
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-1.5">
+            <div className="flex flex-col gap-0.5">
+              <span className="flex text-[10px] text-secondary">
+                <span className="w-[46px] shrink-0 whitespace-nowrap">{geom.kind === 'radial' ? 'Radius %' : geom.kind === 'conic' ? 'Start °' : 'Angle °'}</span>
+                <span>Style</span>
+              </span>
+              <div className={fieldClass({ size: 'dense', form: 'frame' })}>
+                {geom.kind === 'radial' ? (
+                  <Tooltip content="100% reaches the farthest corner of the layer box from the center." triggerClassName="flex w-[45px] shrink-0">
+                    <NumberInput
+                      frameless
+                      merged
+                      min={1}
+                      max={400}
+                      value={Math.round(geom.radius * 100)}
+                      onChange={v => { const radius = v / 100; update(paintPatch({ radius })); recordGradient({ radius }) }}
+                      className="w-full"
+                      aria-label="Radius %"
+                    />
+                  </Tooltip>
+                ) : (
                   <NumberInput
-                    min={1}
-                    max={400}
-                    value={Math.round(geom.radius * 100)}
-                    onChange={v => { const radius = v / 100; update(paintPatch({ radius })); recordGradient({ radius }) }}
-                    className="w-full"
+                    frameless
+                    merged
+                    value={Math.round(angle)}
+                    // No min/max: the spinners never stop. `wrap` folds the
+                    // value into 0..360 when the user is done typing or on a
+                    // step (style guide, "Angle fields").
+                    // Angle is part of the swatch (brand gradients carry their
+                    // direction), so angle edits create/update the tied entry
+                    // like any other gradient edit.
+                    wrap={normalizeAngle}
+                    onChange={nextAngle => {
+                      update(paintPatch({ angle: nextAngle }))
+                      recordGradient({ angle: nextAngle })
+                    }}
+                    className="w-[45px] shrink-0"
+                    aria-label={geom.kind === 'conic' ? 'Start °' : 'Angle °'}
+                  />
+                )}
+                <Tooltip content="Smooth blends between stops. Hard renders each stop as a solid band with edges halfway to its neighbors." triggerClassName="flex-1 min-w-0 flex border-l border-line">
+                  <Select
+                    ghost
+                    size="dense"
+                    value={gStyle}
+                    onChange={e => {
+                      const nextStyle = e.target.value as 'smooth' | 'hard'
+                      update(paintPatch({ style: nextStyle }))
+                      recordGradient({ style: nextStyle })
+                    }}
+                    options={[{ value: 'smooth', label: 'Smooth' }, { value: 'hard', label: 'Hard' }]}
+                    aria-label="Style"
+                    wrapperClassName="flex-1 min-w-0 justify-center"
                   />
                 </Tooltip>
-              </label>
-            ) : (
-              <label className="flex flex-col gap-0.5">
-                <span className="text-[10px] text-secondary">{geom.kind === 'conic' ? 'Start °' : 'Angle °'}</span>
-                <NumberInput
-                  value={Math.round(angle)}
-                  // No min/max: the spinners never stop. `wrap` folds the
-                  // value into 0..360 when the user is done typing or on a
-                  // step (style guide, "Angle fields").
-                  // Angle is part of the swatch (brand gradients carry their
-                  // direction), so angle edits create/update the tied entry
-                  // like any other gradient edit.
-                  wrap={normalizeAngle}
-                  onChange={nextAngle => {
-                    update(paintPatch({ angle: nextAngle }))
-                    recordGradient({ angle: nextAngle })
-                  }}
-                  className="w-full"
-                />
-              </label>
-            )}
-            <label className="flex flex-col gap-0.5">
-              <span className="text-[10px] text-secondary">Style</span>
-              <Tooltip content="Smooth blends between stops. Hard renders each stop as a solid band with edges halfway to its neighbors." triggerClassName="flex">
-                <Select
-                  size="dense"
-                  value={gStyle}
-                  onChange={e => {
-                    const nextStyle = e.target.value as 'smooth' | 'hard'
-                    update(paintPatch({ style: nextStyle }))
-                    recordGradient({ style: nextStyle })
-                  }}
-                  options={[{ value: 'smooth', label: 'Smooth' }, { value: 'hard', label: 'Hard' }]}
-                  wrapperClassName="flex-1 min-w-0"
-                />
-              </Tooltip>
-            </label>
+              </div>
+            </div>
             <div className="flex flex-col gap-0.5">
               {/* div, not label — a label would forward caption clicks to
                   the first button. */}
@@ -2950,8 +2960,9 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill' }: {
               <SegmentedRadio
                 aria-label="Blend"
                 fit
-                // Narrow, so that Style beside it has room for its words.
-                className="[--switch-px:0.125rem]"
+                // A little narrower, so that Style beside it has room for its
+                // words.
+                className="[--switch-px:0.25rem]"
                 disabled={gStyle === 'hard'}
                 value={space}
                 onChange={next => { update(paintPatch({ space: next })); recordGradient({ colorSpace: next }) }}
@@ -3157,7 +3168,9 @@ function PanelCard({ id, title, control, summary, mutedReason, headerTooltip, op
   // review and the fill kept.
   return (
     <section data-card={id} className={`card-shape border-line bg-well-faint ${mutedReason ? 'opacity-60' : ''}`}>
-      <div className="flex items-center gap-1 pl-1.5 pr-2 h-7">
+      {/* As high as the headers of Layers and Palette, so that a switch, which
+          is as high as a field, has room around it. */}
+      <div className="flex items-center gap-1 pl-1.5 pr-2 h-8">
         <button
           type="button"
           onClick={onToggle}
@@ -3329,10 +3342,14 @@ function ShadowsCard({ layer, update, muted, state }: {
               recentKey={`${layer.id}:shadow${idx}`}
             />
           </label>
-          {/* The bars span the offsets a shadow usually has, with a mark at
-              0; the fields take any. */}
-          <ValueBar label="Offset X" min={-100} max={100} step={1} value={s.offsetX} onChange={offsetX => updateAt(idx, { offsetX })} fieldUnbounded defaultValue={0} />
-          <ValueBar label="Offset Y" min={-100} max={100} step={1} value={s.offsetY} onChange={offsetY => updateAt(idx, { offsetY })} fieldUnbounded defaultValue={0} />
+          {/* Under a shadow's own divider, X and Y can only mean its offset.
+              The bars span the offsets a shadow usually has, with a mark at
+              0, and no more: at half the width a pixel of drag is already
+              two of offset. The fields take any. */}
+          <div className="grid grid-cols-2 gap-1.5">
+            <ValueBar label="X" name="Offset X" min={-50} max={50} step={1} value={s.offsetX} onChange={offsetX => updateAt(idx, { offsetX })} fieldUnbounded defaultValue={0} />
+            <ValueBar label="Y" name="Offset Y" min={-50} max={50} step={1} value={s.offsetY} onChange={offsetY => updateAt(idx, { offsetY })} fieldUnbounded defaultValue={0} />
+          </div>
           <ValueBar label="Blur" min={0} max={100} step={1} value={s.blur} onChange={blur => updateAt(idx, { blur })} softMax defaultValue={0} />
         </div>
       ))}

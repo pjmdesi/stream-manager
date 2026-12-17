@@ -76,8 +76,9 @@ export function buttonShades(setting: ButtonSetting): { fill: string; line: stri
   }
 }
 
-/** One kind of button as CSS variables, name to value. */
-export function buttonVariables(kind: ButtonKind, setting: ButtonSetting): Record<string, string> {
+/** One kind of button as CSS variables, name to value. The plain tags are
+ *  worked out the same way (chipVariables). */
+export function buttonVariables(kind: ButtonKind | 'chip', setting: ButtonSetting): Record<string, string> {
   if (!BUTTON_LOOKS.includes(setting.look)) throw new Error(`a button's look must be solid or glass, got ${String(setting.look)}`)
   if (typeof setting.opacity !== 'number' || setting.opacity < 0 || setting.opacity > 1) throw new Error(`a button's opacity must be a number from 0 to 1, got ${String(setting.opacity)}`)
   const shades = buttonShades(setting)
@@ -99,8 +100,15 @@ export function buttonVariables(kind: ButtonKind, setting: ButtonSetting): Recor
   }
 }
 
+/** The plain tags (the theme file's `surfaces.chip`): YouTube and Twitch
+ *  tags and the merge fields of a template. They are drawn like a Glass
+ *  button, so from the one color a theme picks come a see-through fill, an
+ *  outline in the next shade and a text that reads on it. */
+export const chipVariables = ({ ramp, shade, alpha }: { ramp: string; shade: string; alpha: number }): Record<string, string> =>
+  buttonVariables('chip', { look: 'glass', ramp, shade, opacity: alpha })
+
 /** The class of one kind of button: it hands the kind's variables to the
  *  button under the names `btn-look` reads (index.css). */
-export function buttonKindRule(kind: ButtonKind): Record<string, string> {
+export function buttonKindRule(kind: ButtonKind | 'chip'): Record<string, string> {
   return Object.fromEntries(BUTTON_PARTS.map(part => [`--btn-${part}`, `var(--btn-${kind}-${part})`]))
 }

@@ -305,12 +305,12 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
                     <span className="tabular-nums">{v.date || '—'}</span>
                     {v.durationSeconds ? <><span className="text-faint">·</span><span className="tabular-nums">{formatTimecode(v.durationSeconds)}</span></> : null}
                     {p
-                      ? <span className={`px-1.5 rounded border inline-flex items-center gap-1 ${p.cls}`}><p.Icon size={9} /> {p.label}</span>
-                      : <span className="px-1.5 rounded border border-line-strong text-secondary">{v.privacyStatus}</span>}
-                    {imported && <span className="px-1.5 rounded border border-info-400/40 text-info-300">Imported</span>}
+                      ? <span className={`chip-shape [--chip-py:0px] inline-flex items-center gap-1 ${p.cls}`}><p.Icon size={9} /> {p.label}</span>
+                      : <span className="chip-shape [--chip-py:0px] border-line-strong text-secondary">{v.privacyStatus}</span>}
+                    {imported && <span className="chip-shape [--chip-py:0px] border-info-400/40 text-info-300">Imported</span>}
                     {v.isUpcoming
-                      ? <span className="px-1.5 rounded border border-upcoming-400/40 text-upcoming-300">Upcoming</span>
-                      : isDraft && <span className="px-1.5 rounded border border-caution-400/40 text-caution-300">Draft</span>}
+                      ? <span className="chip-shape [--chip-py:0px] border-upcoming-400/40 text-upcoming-300">Upcoming</span>
+                      : isDraft && <span className="chip-shape [--chip-py:0px] border-caution-400/40 text-caution-300">Draft</span>}
                   </div>
                 </div>
                 <Tooltip content="Open in YouTube Studio" triggerClassName="shrink-0">

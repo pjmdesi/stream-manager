@@ -183,6 +183,7 @@ module.exports = {
     plugin(({ addBase, addComponents }) => {
       addBase(themeRules)
       addComponents(Object.fromEntries(BUTTON_KINDS.map(kind => [`.btn-${kind}`, buttonKindRule(kind)])))
+      addComponents({ '.chip-look': buttonKindRule('chip') })
       addComponents(Object.fromEntries(BOXES.map(name => [`.${name}-shape`, shapeRule(name)])))
       addComponents({ '.card-shape-around': aroundRule() })
     }),

@@ -1,7 +1,7 @@
 // The shape of an element's corners (APP-14).
 //
 // A theme says, for each thing that has a shape (SHAPED below: buttons,
-// inputs, checkboxes, tags, cards, notes, dialogs and menus), what its corners are:
+// inputs, checkboxes, tags, other tags, cards, notes, dialogs and menus), what its corners are:
 // the kind of corner and its size in pixels. The kind is one of the corner
 // shapes CSS has (`corner-shape`): round, squircle, bevel, scoop or notch. The size is what CSS calls the radius; for a bevel or a
 // notch it is how far the cut reaches along each edge.
@@ -21,8 +21,8 @@
 // (`--shape-button-radius-tl` and `--shape-button-corner-tl`, and so on for
 // the other three corners, and `--shape-button-border-t` and so on for the
 // sides). The classes that read them: `btn-shape` and `btn-border` for
-// buttons and `tag-chip` for tags (index.css), which keep their size
-// whatever the border, and `<name>-shape` for the plain boxes (shapeRule).
+// buttons, `tag-chip` for tags and `chip-shape` for the other tags
+// (index.css), which keep their size whatever the border, and `<name>-shape` for the plain boxes (shapeRule).
 // An input has that class and one for its size (`input-lg` and so on,
 // index.css), which keeps its size too.
 // tailwind.config.js uses this at build time, through themeVariables.ts,
@@ -44,13 +44,16 @@ export const CORNER_TITLES: Record<CornerKey, string> = { tl: 'Top left', tr: 'T
  *    colors, value bars and tag fields (`ui/field.ts`).
  *  - checkbox: the box of a checkbox.
  *  - tag: the colored tags of a stream.
+ *  - chip: every other small tag: YouTube and Twitch tags, the merge fields
+ *    of a template, the marks of the streams list (YouTube, Twitch,
+ *    archived), and the badges of videos (Short, Clip, draft).
  *  - card: every box that sits on a page or in a dialog and holds something:
  *    a Settings section, a job, a recent item, a file, a list, a drop zone.
  *  - note: a status note (a warning, an error, a tip).
  *  - dialog: a window over the app.
  *  - menu: what opens beside the thing it belongs to: menus, dropdown
  *    lists, popovers and tooltips. */
-export const SHAPED = ['button', 'input', 'checkbox', 'tag', 'card', 'note', 'dialog', 'menu'] as const
+export const SHAPED = ['button', 'input', 'checkbox', 'tag', 'chip', 'card', 'note', 'dialog', 'menu'] as const
 export type ShapedName = (typeof SHAPED)[number]
 
 /** The ones that are plain boxes: their class sets the corners and the
@@ -90,11 +93,12 @@ export const BORDER_MAX = 6
 
 /** The thickest border of each shaped thing. A tag is smaller than a
  *  button: it has 2 px of padding above and below its text, which with the
- *  one pixel of border it has always had makes 3. (The compact tags of a
- *  tag field have no such padding and grow past 1.) A checkbox has a fixed
+ *  one pixel of border it has always had makes 3, and so do the other tags.
+ *  (The compact tags of a tag field and the badges of videos have no such
+ *  padding and grow past 1.) A checkbox has a fixed
  *  size, and past 3 the border leaves its check mark no room. The lowest
  *  input is 24 px high with a line of text of 16, so at 4 the two meet. */
-const BORDER_LIMIT: Partial<Record<ShapedName, number>> = { input: 4, tag: 3, checkbox: 3 }
+const BORDER_LIMIT: Partial<Record<ShapedName, number>> = { input: 4, tag: 3, chip: 3, checkbox: 3 }
 export const borderMax = (name: ShapedName): number => BORDER_LIMIT[name] ?? BORDER_MAX
 
 /** Top, right, bottom, left, in pixels. */

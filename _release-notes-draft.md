@@ -9,7 +9,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - Settings has a theme picker at the top of Appearance. The first new theme is Pure Black, for OLED screens. (In progress: its colors are a first draft and more themes follow; at startup the splash still shows the default colors.)
 - You can make your own themes. The Create/Edit Theme button under the theme picker opens the theme editor, a floating panel that changes the app's colors while you look at them. Save as keeps the result as a theme of your own, which then shows under Custom in the picker. The built-in themes stay as they are.
 - Your themes can be exported as a JSON file and imported on another PC, and deleted from Settings.
-- A theme can also set the shape of buttons and of the switches made of them: round, squircle, bevel, scoop or notch corners, how large they are, and each corner on its own if you like. The outline of outlined buttons can be made thicker or thinner, per side too. Tags have the same settings: any corner in place of the pill, and a thicker outline. So do checkboxes, cards, status notes, dialogs, and menus and tooltips.
+- A theme can also set the shape of buttons and of the switches made of them: round, squircle, bevel, scoop or notch corners, how large they are, and each corner on its own if you like. The outline of outlined buttons can be made thicker or thinner, per side too. Tags have the same settings: any corner in place of the pill, and a thicker outline. The small YouTube and Twitch tags and the template fields have their own corners, outline and color. So do checkboxes, cards, status notes, dialogs, and menus and tooltips.
 
 - Fields have the same settings: text, lists, numbers, colors and tag fields can take any corner and a thicker or thinner outline.
 
@@ -20,7 +20,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - A folder that can only be picked looks different from one you can type, and a click on it opens the folder dialog.
 - Renaming works the same everywhere: Enter or clicking away saves, Escape keeps the old name. This includes the Launcher, clip drafts, audio tracks, layers and tags.
 - Every switch between a few choices looks and works the same now: joined buttons, with the chosen one filled. This includes the theme and the first day of the week in Settings, the privacy of a broadcast, and the switches of the thumbnail editor.
-- The thumbnail editor sets a shadow's X and Y offset with a bar, like its blur.
+- The thumbnail editor sets a shadow's X and Y offset with a bar, like its blur, and a gradient's angle and style in one field.
 - Fixed: the lists in Import from YouTube and in Link existing streams to YouTube had no arrow.
 - Fixed: typing the minutes of a broadcast's time in the stream sidebar could lose the first digit.
 - Fixed: in the Launcher's Add to Group, switching from App to Website put the app's path and name in the website's fields.

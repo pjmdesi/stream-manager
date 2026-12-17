@@ -122,7 +122,7 @@ test('the default theme gives everything that has a shape one, with its border',
 test('a theme file from before cards and the rest had a shape gets the default ones', () => {
   const file = whole({ shapes: { button: { shape: 'bevel', radius: 10 }, tag: { radius: 0 } } })
   assert.deepEqual(file.shapes?.button, { shape: 'bevel', radius: 10, border: 1 })
-  for (const name of ['input', 'checkbox', 'card', 'note', 'dialog', 'menu']) assert.deepEqual(file.shapes?.[name], slate.shapes?.[name])
+  for (const name of ['input', 'checkbox', 'chip', 'card', 'note', 'dialog', 'menu']) assert.deepEqual(file.shapes?.[name], slate.shapes?.[name])
 })
 
 test('a checkbox has lower limits for its corners and its border', () => {
@@ -183,4 +183,17 @@ test('a rule is refused for an id or a file that could put anything but colors o
   assert.throws(() => themeRule(slate, 'custom-x', { id: 'x', name: 'x', colors: { evil: '#ffffff' } }), /does not define/)
   // And a value that is no number, where the helpers take what they are given.
   assert.throws(() => themeRule(slate, 'custom-x', { id: 'x', name: 'x', surfaces: { tray: { ramp: 'surface', shade: '950', alpha: '0.2;} body{display:none' as unknown as number } } }))
+})
+
+test('the plain tags take one shade of a ramp, and their outline and text follow it', () => {
+  // A theme saved before they had a color gets the default one, on its own ramp.
+  assert.deepEqual((whole({ colors: { accent: { mid: '#ff0000' } } }).surfaces ?? {}).chip, slate.surfaces?.chip)
+  const file = whole({ surfaces: { chip: { ramp: 'cloud', shade: '900', alpha: 0.5 } } })
+  const vars = themeVariables(slate, file)
+  assert.equal(vars['--btn-chip-fill'], 'var(--c-cloud-900)')
+  assert.equal(vars['--btn-chip-a'], '0.5')
+  assert.equal(vars['--btn-chip-line'], 'var(--c-cloud-800)')
+  assert.equal(vars['--btn-chip-ink-light'], 'var(--c-cloud-400)')
+  assert.ok(themeRule(slate, 'custom-chips', file).includes('--btn-chip-line-a:0.7;'))
+  assert.match(refused({ surfaces: { chip: { alpha: 1.5 } } }), /surfaces\.chip\.alpha must be a number from 0 to 1/)
 })

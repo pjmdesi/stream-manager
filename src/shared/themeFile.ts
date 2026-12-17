@@ -60,7 +60,7 @@ export interface ThemeFile {
    *  `opacity` (0 to 1) is how much of that color a Glass button's fill has.
    *  See src/shared/themeButtons.ts. */
   buttons?: Record<string, { look?: string; ramp?: string; shade?: string; opacity?: number }>
-  /** The shape of what has one (buttons, inputs, checkboxes, tags, cards, notes,
+  /** The shape of what has one (buttons, inputs, checkboxes, tags, other tags, cards, notes,
    *  dialogs and menus): the kind of corner and its size in pixels, for all four corners or each on its own, and how
    *  thick the border is, for all four sides or each on its own. See
    *  src/shared/themeShapes.ts. */

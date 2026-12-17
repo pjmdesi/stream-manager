@@ -56,6 +56,7 @@ import { BroadcastLinkRef } from '../ui/BroadcastPicker'
 import { LinkVideoModal, type VodListState } from '../streams/LinkVideoModal'
 import { mergeStreamList, sameStreamFolder, thumbnailOverwritten } from '../../lib/streamListMerge'
 import { VideoRow, bustThumbUrl } from '../streams/VideoRow'
+import { StreamMark } from '../streams/StreamMark'
 import { TogglePill } from '../ui/TogglePill'
 import { Globe, Lock, Link as LinkIcon, Link2, Unlink } from 'lucide-react'
 import { useFieldSuggestion } from '../../hooks/useFieldSuggestion'
@@ -5769,16 +5770,12 @@ const StreamListItem = memo(function StreamListItem({
                 anatomy as the YouTube badges beside it. */}
             {isTwitchSource && (
               <Tooltip content="Your Twitch channel currently shows this stream’s title, category, and tags">
-                <span className="inline-flex items-center p-0.5 rounded bg-twitch-400/10 text-twitch-400 border border-twitch-400/40 shrink-0">
-                  <LucideTwitch size={12} />
-                </span>
+                <StreamMark tone="twitch"><LucideTwitch size={12} /></StreamMark>
               </Tooltip>
             )}
             {meta?.archived && (
               <Tooltip content="Archived">
-                <span className="inline-flex items-center p-0.5 rounded bg-success-900/30 text-success-400 border border-success-400/40 shrink-0">
-                  <Archive size={12} />
-                </span>
+                <StreamMark tone="archived"><Archive size={12} /></StreamMark>
               </Tooltip>
             )}
             {/* Linked, but the YouTube video no longer exists (deleted on
@@ -5786,9 +5783,7 @@ const StreamListItem = memo(function StreamListItem({
                 for pending and past alike. */}
             {meta?.ytVideoId && linkMissing && (
               <Tooltip content="Linked YouTube video is no longer available.">
-                <span className="inline-flex items-center p-0.5 rounded bg-caution-900/30 text-caution-400 border border-caution-400/40 shrink-0">
-                  <AlertTriangle size={12} />
-                </span>
+                <StreamMark tone="missing"><AlertTriangle size={12} /></StreamMark>
               </Tooltip>
             )}
             {/* Pending stream — Live broadcasts go green; scheduled stay teal. */}
@@ -5800,18 +5795,10 @@ const StreamListItem = memo(function StreamListItem({
                 const PrivacyIcon = privacyStatus === 'unlisted' ? LinkIcon : privacyStatus === 'private' ? Lock : privacyStatus === 'public' ? Globe : null
                 return (
                   <Tooltip content={tooltipText}>
-                    <button
-                      type="button"
-                      onClick={e => { e.stopPropagation(); window.api.openUrl(`https://studio.youtube.com/video/${meta.ytVideoId}/livestreaming`) }}
-                      className={`inline-flex items-center gap-0.5 p-0.5 rounded border transition-colors shrink-0 ${
-                        isLive
-                          ? 'bg-success-900/30 text-success-400 border-success-400/40 hover-layer hover:text-success-300'
-                          : 'bg-upcoming-900/30 text-upcoming-400 border-upcoming-400/40 hover-layer hover:text-upcoming-300'
-                      }`}
-                    >
+                    <StreamMark tone={isLive ? 'live' : 'upcoming'} onClick={() => window.api.openUrl(`https://studio.youtube.com/video/${meta.ytVideoId}/livestreaming`)}>
                       {isProcessing ? <Loader2 size={12} className="animate-spin" /> : <Radio size={12} />}
                       {PrivacyIcon && <PrivacyIcon size={12} />}
-                    </button>
+                    </StreamMark>
                   </Tooltip>
                 )
               })()
@@ -5827,22 +5814,16 @@ const StreamListItem = memo(function StreamListItem({
               const tooltipText = privacyLabel ? `${editLabel} · ${kindLabel} · ${privacyLabel}` : `${editLabel} · ${kindLabel}`
               return (
                 <Tooltip content={tooltipText}>
-                  <button
-                    type="button"
-                    onClick={e => { e.stopPropagation(); window.api.openUrl(`https://studio.youtube.com/video/${meta.ytVideoId}`) }}
-                    className="inline-flex items-center gap-0.5 p-0.5 rounded bg-youtube-900/30 text-youtube-400 border border-youtube-400/40 hover-layer hover:text-youtube-300 transition-colors shrink-0"
-                  >
+                  <StreamMark tone="youtube" onClick={() => window.api.openUrl(`https://studio.youtube.com/video/${meta.ytVideoId}`)}>
                     {isProcessing ? <Loader2 size={12} className="animate-spin" /> : <KindIcon size={12} />}
                     {PrivacyIcon && <PrivacyIcon size={12} />}
-                  </button>
+                  </StreamMark>
                 </Tooltip>
               )
             })()}
             {!meta?.ytVideoId && (
               <Tooltip content={isPending ? 'Not linked to a YouTube broadcast' : 'Not linked to a YouTube video'}>
-                <span className="inline-flex items-center p-0.5 rounded bg-text-800/30 text-secondary border border-text-500/30 shrink-0">
-                  <Unlink2 size={12} />
-                </span>
+                <StreamMark tone="none"><Unlink2 size={12} /></StreamMark>
               </Tooltip>
             )}
           </div>
@@ -9610,7 +9591,7 @@ function SidebarDetail({
  *  as MERGE_FIELD_CHIP_CLASS (so toggling highlight never reflows the
  *  label row), colors dimmed until the bound template actually uses
  *  the key. */
-const MERGE_FIELD_CHIP_GHOST = 'inline-flex items-center box-border leading-none text-[10px] text-accent-300/40 bg-accent-900/15 border border-accent-800/40 rounded px-1.5 py-0.5'
+const MERGE_FIELD_CHIP_GHOST = `${MERGE_FIELD_CHIP_CLASS} opacity-40`
 
 function MetaRow({ label, mergeHint, right, attachRight, highlighted, mismatched, children }: { label?: string; mergeHint?: string; right?: React.ReactNode; attachRight?: boolean; highlighted?: boolean; mismatched?: 'local' | 'remote' | 'both' | 'unknown' | undefined; children: React.ReactNode }) {
   // Merge hint renders as label → chip: a muted arrow plus the editors'

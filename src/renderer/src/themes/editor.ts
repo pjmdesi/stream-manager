@@ -13,7 +13,7 @@ import { useSyncExternalStore } from 'react'
 import { generateRamp, tagRamp, type RampHandles } from '../../../shared/themeRamp'
 import { overlayOpacities, fillOpacities, LINE_MAX, FILL_MAX } from '../../../shared/themeOverlay'
 import { STEPPED_SURFACES, SURFACE_MAX } from '../../../shared/themeSurfaces'
-import { buttonVariables, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
+import { buttonVariables, chipVariables, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
 import { CORNERS, CORNER_SHAPES, SHAPED, radiusMax, resolveCorners, shapeVariables, shapeValueOf, cornersAlike, SIDES, borderMax, resolveBorder, borderVariables, borderValueOf, sidesAlike, type Corners, type CornerKey, type CornerShape, type ShapedName, type Sides, type SideKey } from '../../../shared/themeShapes'
 import { SLATE, themeFileOf, isRampPick, type RampPick, type SurfaceValue, type ThemeFile } from './files'
 
@@ -69,7 +69,7 @@ export const tokenTitle = (label: string): string =>
   TITLES[label] ?? label.split('-').map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ')
 
 /** Names that read better than the token's own. */
-const TITLES: Record<string, string> = { info: 'Tools/Info', surface: 'Surfaces' }
+const TITLES: Record<string, string> = { info: 'Tools/Info', surface: 'Surfaces', chip: 'Other tags' }
 
 /** Where a named color is used, for the editor's tooltips. Examples, not a
  *  full list. Keyed by the token's label. */
@@ -82,6 +82,7 @@ export const TOKEN_USES: Record<string, string> = {
   well: 'Inset areas, such as file lists, previews, thumbnail placeholders and the Stream Relay strip in the navigation.',
   tray: 'The backing behind a group of small buttons, such as the arrows that step through streams.',
   fill: 'A see-through fill that sits on top of another surface, such as a chip, a quiet button, a slider\'s track, a button that is switched on and a file in a stream\'s files. The fainter and the stronger fills follow its opacity.',
+  chip: 'YouTube tags, Twitch tags, and the fields of a template, such as topic and tagline. Their outline and text follow from this color. The marks in the streams list keep their own colors, which say what they are.',
   strong: 'The strongest text, such as dialog titles and a label under the pointer.',
   primary: 'Primary text, such as names, titles and what you type into a field.',
   label: 'The labels of fields.',
@@ -235,6 +236,12 @@ function withTodaysNames(draft: Draft): Draft {
 
 /** The surfaces that take their color from a ramp, in the theme file's order. */
 export const SURFACE_NAMES: string[] = Object.entries(SLATE.surfaces ?? {}).filter(([, value]) => isRampPick(value)).map(([name]) => name)
+
+/** The plain tags are kept as a surface, since they are set like one, and
+ *  shown with the other tags. */
+export const CHIP = 'chip'
+/** What the Surfaces tab lists. */
+export const SURFACE_TAB_NAMES: string[] = SURFACE_NAMES.filter(name => name !== CHIP)
 
 /** The strengths of text, strongest first. Each takes its color from a ramp. */
 export const TEXT_NAMES: string[] = Object.keys(SLATE.text ?? {})
@@ -692,6 +699,8 @@ export function applyDraft(themeId: string): void {
       vars[`--c-${name}-a`] = String(alpha)
     }
   }
+  // A changed color of the plain tags changes their outline and text too.
+  if (surfaces.has(CHIP) || draft[`--c-${CHIP}-a`] !== undefined) Object.assign(vars, chipVariables(surfaceValue(themeId, CHIP, draft)))
   // A changed ramp color changes the ramp's shades, which are the variables
   // the app reads.
   for (const family of ramps) {
