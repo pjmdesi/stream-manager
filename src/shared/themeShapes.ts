@@ -41,7 +41,8 @@ export const CORNER_TITLES: Record<CornerKey, string> = { tl: 'Top left', tr: 'T
  *  - button: buttons, and toggles and switches, which are drawn as buttons
  *    (a switch has the corners and the side borders at its ends only).
  *  - input: everything typed into or picked from: text, lists, numbers,
- *    colors, value bars and tag fields (`ui/field.ts`).
+ *    colors, value bars and tag fields (`ui/field.ts`), and the box around
+ *    the arrows that step through streams.
  *  - checkbox: the box of a checkbox.
  *  - tag: the colored tags of a stream.
  *  - chip: every other small tag: YouTube and Twitch tags, the merge fields

@@ -2832,8 +2832,10 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill' }: {
               the ramp doesn't change. Sits between the stops and the
               angle/blend row — it acts on the stops list above it. */}
           <Tooltip content="Add a stop halfway between the last edited stop and its neighbor above. Its color samples the gradient there, so the look doesn't change. Drop a color swatch here to add it as a stop instead." triggerClassName="flex">
-            <button
+            <Button
               type="button"
+              size="dense"
+              icon={<Plus size={11} />}
               onClick={() => addStopSmart()}
               onDragEnter={e => { if (e.dataTransfer.types.includes(COLOR_DRAG_MIME)) e.preventDefault() }}
               onDragOver={e => {
@@ -2854,13 +2856,11 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill' }: {
                 e.preventDefault()
                 addStopSmart(color)
               }}
-              className={`flex-1 flex items-center justify-center gap-1 py-1 rounded-md bg-field border text-[10px] transition-colors ${
-                addStopDragHover ? 'border-accent-300/60 text-primary bg-fill-soft' : 'border-line text-secondary hover:text-primary hover:bg-hover'
-              }`}
+              // A color held over it: the outline says it can be dropped here.
+              className={`flex-1 justify-center ${addStopDragHover ? 'ring-1 ring-accent-300/60' : ''}`}
             >
-              <Plus size={11} />
               Add stop
-            </button>
+            </Button>
           </Tooltip>
           {/* Angle only ever holds 1-3 digits — fixed narrow column so the
               Style select and the Blend pair get the room they need
@@ -3168,9 +3168,7 @@ function PanelCard({ id, title, control, summary, mutedReason, headerTooltip, op
   // review and the fill kept.
   return (
     <section data-card={id} className={`card-shape border-line bg-well-faint ${mutedReason ? 'opacity-60' : ''}`}>
-      {/* As high as the headers of Layers and Palette, so that a switch, which
-          is as high as a field, has room around it. */}
-      <div className="flex items-center gap-1 pl-1.5 pr-2 h-8">
+      <div className="flex items-center gap-1 pl-1.5 pr-2 h-7">
         <button
           type="button"
           onClick={onToggle}
@@ -3223,6 +3221,7 @@ function PaintModeToggle({ layer, update, paint, fallback }: {
   return (
     <SegmentedRadio
       aria-label={`${F.label}, solid or gradient`}
+      size="micro"
       fit
       value={isGradient ? 'gradient' : 'solid'}
       onChange={kind => {
@@ -3342,14 +3341,11 @@ function ShadowsCard({ layer, update, muted, state }: {
               recentKey={`${layer.id}:shadow${idx}`}
             />
           </label>
-          {/* Under a shadow's own divider, X and Y can only mean its offset.
-              The bars span the offsets a shadow usually has, with a mark at
-              0, and no more: at half the width a pixel of drag is already
-              two of offset. The fields take any. */}
-          <div className="grid grid-cols-2 gap-1.5">
-            <ValueBar label="X" name="Offset X" min={-50} max={50} step={1} value={s.offsetX} onChange={offsetX => updateAt(idx, { offsetX })} fieldUnbounded defaultValue={0} />
-            <ValueBar label="Y" name="Offset Y" min={-50} max={50} step={1} value={s.offsetY} onChange={offsetY => updateAt(idx, { offsetY })} fieldUnbounded defaultValue={0} />
-          </div>
+          {/* A row each: side by side the bars were too short to aim with
+              (tried 2026-12-17). They span the offsets a shadow usually has,
+              with a mark at 0; the fields take any. */}
+          <ValueBar label="Offset X" min={-100} max={100} step={1} value={s.offsetX} onChange={offsetX => updateAt(idx, { offsetX })} fieldUnbounded defaultValue={0} />
+          <ValueBar label="Offset Y" min={-100} max={100} step={1} value={s.offsetY} onChange={offsetY => updateAt(idx, { offsetY })} fieldUnbounded defaultValue={0} />
           <ValueBar label="Blur" min={0} max={100} step={1} value={s.blur} onChange={blur => updateAt(idx, { blur })} softMax defaultValue={0} />
         </div>
       ))}
@@ -8637,6 +8633,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                         watching the mockups update. */}
                     <SegmentedRadio
                       aria-label="Edit or preview"
+                      size="micro"
                       fit
                       value={previewMode ? 'preview' : 'edit'}
                       onChange={mode => setPreviewMode(mode === 'preview')}

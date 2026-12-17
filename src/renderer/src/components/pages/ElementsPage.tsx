@@ -71,7 +71,6 @@ const SURFACES: { name: string; cls: string; note: string }[] = [
   { name: 'card', cls: 'bg-card', note: 'boxes on a page' },
   { name: 'field', cls: 'bg-field', note: 'inputs and controls like them' },
   { name: 'well', cls: 'bg-well', note: 'inset boxes' },
-  { name: 'tray', cls: 'bg-tray', note: 'around a group of small buttons' },
   { name: 'fill', cls: 'bg-fill', note: 'see-through, on top of another surface' },
 ]
 
@@ -120,7 +119,7 @@ const NOTES: { cls: string; icon: React.ReactNode; text: string }[] = [
 
 const ROW_TONES: RowActionTone[] = ['gray', 'accent', 'blue', 'green', 'yellow', 'red', 'pink', 'cyan']
 const BUTTON_VARIANTS = ['primary', 'secondary', 'ghost', 'danger', 'success'] as const
-const BUTTON_SIZES = ['sm', 'md', 'lg'] as const
+const BUTTON_SIZES = ['dense', 'sm', 'md', 'lg'] as const
 
 // The fields a sample template knows; the last does not apply to the sample.
 const SAMPLE_KEYS: ReadonlySet<string> = new Set(['topic', 'tagline', 'season', 'episode'])
@@ -560,6 +559,9 @@ function SwitchesSpec() {
           </div>
         </Spec>
       ))}
+      <Spec label="Micro, for the header of a panel or a card">
+        <SegmentedRadio aria-label="Sample switch, for a header" size="micro" fit value={day} onChange={setDay} options={[{ value: 'sunday', label: 'Solid' }, { value: 'monday', label: 'Gradient' }]} />
+      </Spec>
     </div>
   )
 }

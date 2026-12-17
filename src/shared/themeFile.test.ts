@@ -182,7 +182,7 @@ test('a rule is refused for an id or a file that could put anything but colors o
   // A file that skipped the check: a family the default theme does not have.
   assert.throws(() => themeRule(slate, 'custom-x', { id: 'x', name: 'x', colors: { evil: '#ffffff' } }), /does not define/)
   // And a value that is no number, where the helpers take what they are given.
-  assert.throws(() => themeRule(slate, 'custom-x', { id: 'x', name: 'x', surfaces: { tray: { ramp: 'surface', shade: '950', alpha: '0.2;} body{display:none' as unknown as number } } }))
+  assert.throws(() => themeRule(slate, 'custom-x', { id: 'x', name: 'x', surfaces: { fill: { ramp: 'surface', shade: '950', alpha: '0.2;} body{display:none' as unknown as number } } }))
 })
 
 test('the plain tags take one shade of a ramp, and their outline and text follow it', () => {

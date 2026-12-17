@@ -78,9 +78,8 @@ export const TOKEN_USES: Record<string, string> = {
   sidebar: 'Bars and side panels, such as the navigation, the title bar, the stream details sidebar and toolbars.',
   panel: 'Things that float over the app, such as dialogs, menus, dropdown lists and popovers.',
   card: 'Boxes that sit on a page, such as the Settings and Integrations sections, Converter jobs and auto-rules.',
-  field: 'Inputs and controls drawn like them, such as text fields, dropdowns, number fields and segmented controls.',
+  field: 'Inputs and controls drawn like them, such as text fields, dropdowns, number fields, value bars and the arrows that step through streams.',
   well: 'Inset areas, such as file lists, previews, thumbnail placeholders and the Stream Relay strip in the navigation.',
-  tray: 'The backing behind a group of small buttons, such as the arrows that step through streams.',
   fill: 'A see-through fill that sits on top of another surface, such as a chip, a quiet button, a slider\'s track, a button that is switched on and a file in a stream\'s files. The fainter and the stronger fills follow its opacity.',
   chip: 'YouTube tags, Twitch tags, and the fields of a template, such as topic and tagline. Their outline and text follow from this color. The marks in the streams list keep their own colors, which say what they are.',
   strong: 'The strongest text, such as dialog titles and a label under the pointer.',
@@ -111,7 +110,7 @@ export const RAMP_USES: Record<string, string> = {
   accent: 'The app\'s accent, such as the primary button, the selected page in the navigation and focus rings.',
   text: 'The shades text is drawn in. The strengths of text take their colors from this ramp.',
   danger: 'Errors and destructive actions, such as a failed step, a Delete button, a muted audio track and a live broadcast.',
-  caution: 'Warnings and things that need attention, such as a limit reached, a paused job, an expired sign-in, an update waiting and Dev Tools sections.',
+  caution: 'Warnings and things that need attention, such as a limit reached, a paused job, an expired sign-in, an update waiting and Dev Tools sections. Also the second fill of a slider that is past its usual range.',
   success: 'Things that went well or are healthy, such as a finished job, a connected service, a running relay and an archived recording.',
   info: 'Tools and notes: clip mode in the Player (its regions, handles and buttons), values that are ready to push, the mark on a filter that is on or a setting that changed, and info notes.',
   cloud: 'Cloud activity, such as a file downloading from the cloud and its progress.',
@@ -251,8 +250,8 @@ export const TEXT_NAMES: string[] = Object.keys(SLATE.text ?? {})
 const NAMED: string[] = [...SURFACE_NAMES, ...TEXT_NAMES]
 const sectionOf = (name: string): 'surfaces' | 'text' => (TEXT_NAMES.includes(name) ? 'text' : 'surfaces')
 
-/** The surfaces a theme gives an opacity of their own (in Slate the tray
- *  and the fill). The editor shows an opacity for these. */
+/** The surfaces a theme gives an opacity of their own (the fill,
+ *  the card, the field, the well and the plain tags). The editor shows an opacity for these. */
 export const SEE_THROUGH = new Set(Object.entries(SLATE.surfaces ?? {}).filter(([, value]) => isRampPick(value) && value.alpha !== undefined).map(([name]) => name))
 
 export type SurfaceKey = 'ramp' | 'shade' | 'alpha'

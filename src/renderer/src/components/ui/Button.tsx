@@ -3,7 +3,9 @@ import { CollapsibleLabel } from './CollapsibleLabel'
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'success'
-  size?: 'icon-sm' | 'sm' | 'md' | 'lg'
+  /** `dense` is as high as a dense input (24 px), for the panels of the
+   *  editors. */
+  size?: 'icon-sm' | 'dense' | 'sm' | 'md' | 'lg'
   icon?: React.ReactNode
   loading?: boolean
   /**
@@ -64,7 +66,7 @@ export const Button: React.FC<ButtonProps> = ({
   // `btn-pad` the padding of its size (index.css). `btn-transition` fades
   // what a button fades (its colors, its ring, the hover tint) and lets its
   // border and padding change at once.
-  const baseClasses = 'inline-flex items-center gap-2 font-medium btn-shape btn-pad btn-transition hover-layer focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-surface-800 disabled:opacity-50 disabled:cursor-not-allowed'
+  const baseClasses = 'inline-flex items-center font-medium btn-shape btn-pad btn-transition hover-layer focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-surface-800 disabled:opacity-50 disabled:cursor-not-allowed'
 
   // The four kinds a theme styles take their colors from it: `btn-look`
   // draws the button (Solid or Glass, index.css) from the variables that
@@ -85,10 +87,11 @@ export const Button: React.FC<ButtonProps> = ({
 
   // The padding of each size, as variables `btn-pad` reads (index.css).
   const sizeClasses = {
-    'icon-sm': 'btn-size-icon-sm text-xs',
-    sm: 'btn-size-sm text-xs',
-    md: 'btn-size-md text-sm',
-    lg: 'btn-size-lg text-base'
+    'icon-sm': 'btn-size-icon-sm gap-2 text-xs',
+    dense: 'btn-size-dense gap-1 text-[11px] leading-4',
+    sm: 'btn-size-sm gap-2 text-xs',
+    md: 'btn-size-md gap-2 text-sm',
+    lg: 'btn-size-lg gap-2 text-base'
   }
 
   return (

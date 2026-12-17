@@ -20,7 +20,7 @@ type Variant = 'sidebar' | 'player' | 'player-rail' | 'toolbar'
 
 // One size and look everywhere (2026-10-26): the streams page's detail
 // sidebar is the reference, and the group sits on a slightly darker
-// rounded field that ties the buttons together. The variant now only
+// field that ties the buttons together. The variant now only
 // decides the tooltip side and whether the rail's column layout is used.
 const VARIANT: Record<Variant, { side: 'bottom' | 'right' }> = {
   sidebar: { side: 'bottom' },
@@ -30,7 +30,10 @@ const VARIANT: Record<Variant, { side: 'bottom' | 'right' }> = {
 }
 const ICON = 13
 const BTN = 'p-1 hover:bg-hover'
-const GROUP = 'rounded-md bg-tray p-0.5'
+// The box is drawn as an input (APP-14): the theme's Field color in its
+// quieter step, as the fields of the stream sidebar have it, with the
+// corners and the border of inputs. In a row it is as high as a dense input.
+const GROUP = 'input-shape bg-field-soft border-line'
 
 const BTN_BASE = 'rounded text-secondary hover:text-primary transition-colors disabled:opacity-30 disabled:cursor-default disabled:hover:bg-transparent disabled:hover:text-secondary'
 
@@ -234,7 +237,7 @@ export function StreamNavButtons({
 
   if (column) {
     return (
-      <div className={`flex flex-col items-center gap-1 ${GROUP}`}>
+      <div className={`flex flex-col items-center gap-1 p-px ${GROUP}`}>
         {pickerBtn}
         {nextEpisodeBtn}
         {nextStreamBtn}
@@ -246,10 +249,10 @@ export function StreamNavButtons({
     )
   }
   return (
-    <div className={`flex items-center gap-0.5 ${GROUP}`}>
+    <div className={`input-dense input-frame gap-0.5 ${GROUP}`}>
       {prevStreamBtn}
       {nextStreamBtn}
-      {showEpisodes && <span className="w-px h-3.5 bg-line mx-0.5 shrink-0" aria-hidden />}
+      {showEpisodes && <span className="w-px h-3.5 bg-line mx-0.5 shrink-0 self-center" aria-hidden />}
       {pickerBtn}
       {prevEpisodeBtn}
       {nextEpisodeBtn}

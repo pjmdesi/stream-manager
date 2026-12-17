@@ -20,7 +20,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - A folder that can only be picked looks different from one you can type, and a click on it opens the folder dialog.
 - Renaming works the same everywhere: Enter or clicking away saves, Escape keeps the old name. This includes the Launcher, clip drafts, audio tracks, layers and tags.
 - Every switch between a few choices looks and works the same now: joined buttons, with the chosen one filled. This includes the theme and the first day of the week in Settings, the privacy of a broadcast, and the switches of the thumbnail editor.
-- The thumbnail editor sets a shadow's X and Y offset with a bar, like its blur, and a gradient's angle and style in one field.
+- The thumbnail editor sets a shadow's X and Y offset with a bar, like its blur, and a gradient's angle and style in one field. The Add stop button looks like the other buttons.
 - Fixed: the lists in Import from YouTube and in Link existing streams to YouTube had no arrow.
 - Fixed: typing the minutes of a broadcast's time in the stream sidebar could lose the first digit.
 - Fixed: in the Launcher's Add to Group, switching from App to Website put the app's path and name in the website's fields.

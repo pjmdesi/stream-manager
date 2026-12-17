@@ -11,12 +11,12 @@
 // function here takes Slate beside the theme.
 //
 // Surfaces: a set of names by what a surface is for (the theme file's
-// `surfaces`): page, sidebar, panel, card, field, well, tray, fill, chip. A surface
+// `surfaces`): page, sidebar, panel, card, field, well, fill, chip. A surface
 // takes its color from a ramp: one shade of it (`{ "ramp": "surface",
 // "shade": "900" }`), optionally with its own opacity (`"alpha": 0.2`). Its
 // variable points at the ramp's (`--c-page: var(--c-surface-900)`), so a
 // surface follows its ramp, and the opacity is a second variable
-// (`--c-tray-a`) that the class multiplies in. A color of its own, as a hex
+// (`--c-fill-a`) that the class multiplies in. A color of its own, as a hex
 // value or `{ "color", "alpha" }`, still works; the texture ink is written
 // that way. The overlay and the strengths of text name their colors the
 // same way, as a shade of a ramp.

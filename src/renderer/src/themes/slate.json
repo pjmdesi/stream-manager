@@ -29,11 +29,6 @@
       "shade": "900",
       "alpha": 1
     },
-    "tray": {
-      "ramp": "surface",
-      "shade": "950",
-      "alpha": 0.2
-    },
     "fill": {
       "ramp": "surface",
       "shade": "50",

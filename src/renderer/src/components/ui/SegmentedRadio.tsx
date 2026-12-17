@@ -22,7 +22,7 @@ export interface SegmentedOption<T extends string> {
 }
 
 // Written out whole, so that Tailwind finds every class.
-const SIZES: Record<FieldSize, string> = { lg: 'switch-lg', sm: 'switch-sm', dense: 'switch-dense' }
+const SIZES: Record<FieldSize | 'micro', string> = { lg: 'switch-lg', sm: 'switch-sm', dense: 'switch-dense', micro: 'switch-micro' }
 
 /**
  * A switch between a few choices (a radio): every choice is visible and one
@@ -36,6 +36,9 @@ const SIZES: Record<FieldSize, string> = { lg: 'switch-lg', sm: 'switch-sm', den
  *
  * The three sizes are the ones of inputs (ui/field.ts): `lg` in forms and
  * Settings, `sm` in toolbars and the stream sidebar, `dense` in the editors.
+ * A fourth, `micro` (20 px), is for the header of a panel or a card: a filled
+ * switch looks higher than a field of the same size, and a header has little
+ * room above and below it.
  * The parts are equally wide and fill the room they get, unless the switch
  * is `fit`: then each is as wide as its word.
  */
@@ -48,7 +51,7 @@ export function SegmentedRadio<T extends string>({
   value: T | null
   onChange: (value: T) => void
   disabled?: boolean
-  size?: FieldSize
+  size?: FieldSize | 'micro'
   /** Every part as wide as what is in it. */
   fit?: boolean
   /** Icons alone: the labels are their names for a screen reader. */

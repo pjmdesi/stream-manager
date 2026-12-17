@@ -741,7 +741,7 @@ const STYLE_GROUPS: Record<ShapedName, { title: string; shape: string; border: s
   },
   input: {
     title: 'Inputs',
-    shape: 'The corners of everything you type into or pick from: text, lists, numbers, colors, value bars and tag fields.',
+    shape: 'The corners of everything you type into or pick from: text, lists, numbers, colors, value bars, tag fields and the arrows that step through streams.',
     border: 'The outline of inputs: how thick it is. An input keeps its size: a thicker border takes its room from the padding.',
   },
   checkbox: {

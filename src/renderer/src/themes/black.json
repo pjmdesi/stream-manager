@@ -26,11 +26,6 @@
       "ramp": "surface",
       "shade": "800"
     },
-    "tray": {
-      "ramp": "surface",
-      "shade": "700",
-      "alpha": 1
-    },
     "texture-ink": {
       "color": "#ffffff",
       "alpha": 0.2
