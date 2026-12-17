@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { X, Loader2, Trash2, Copy, Check, AlertTriangle } from 'lucide-react'
 import { Tooltip } from './Tooltip'
+import { fieldClass } from './field'
 import { TruncatedText } from './TruncatedText'
 import { useFieldSuggestion } from '../../hooks/useFieldSuggestion'
 
@@ -65,6 +66,7 @@ export function TagChipEditor({
   onAiReject,
   footerRight,
   sortOnBlur,
+  quiet = true,
 }: {
   value: string[]
   onChange: (next: string[]) => Promise<void> | void
@@ -73,6 +75,8 @@ export function TagChipEditor({
    *  focus. Used for YouTube tags so SM's order matches YouTube, which
    *  re-sorts tags alphabetically on its end. Off by default. */
   sortOnBlur?: boolean
+  /** The quieter fill of the stream sidebar until it has the focus. */
+  quiet?: boolean
   /** Drops the top-right corner rounding so an InlineTemplateSelect tab
    *  can sit flush against it. */
   tabAttached?: boolean
@@ -177,7 +181,7 @@ export function TagChipEditor({
 
   return (
     <div className="flex flex-col">
-      <div className={`flex flex-wrap gap-1 items-center min-h-[1.75rem] bg-field-soft border ${tabActive ? 'border-line-strong' : 'border-line'} px-1.5 py-1 focus-within:border-accent-500/50 focus-within:bg-field transition-colors ${tabAttached ? 'rounded-lg rounded-tr-none' : 'rounded-lg'}`}>
+      <div className={`flex flex-wrap gap-1 items-center ${fieldClass({ size: 'sm', form: 'lines', within: true, quiet, strong: tabActive })} [--input-px:0.375rem] [--input-py:0.1875rem] ${tabAttached ? 'rounded-tr-none' : ''}`}>
         {value.map((tag, i) => (
           <EditorTagChip
             key={`${tag}-${i}`}

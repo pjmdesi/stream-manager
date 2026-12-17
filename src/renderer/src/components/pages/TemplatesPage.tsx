@@ -3,6 +3,7 @@ import { Plus, FolderOpen, Trash2, Play, ChevronRight } from 'lucide-react'
 import type { FolderTemplate, FolderNode, TemplateVariable } from '../../types'
 import { Button } from '../ui/Button'
 import { Input, Textarea } from '../ui/Input'
+import { PathField } from '../ui/PathField'
 import { Modal } from '../ui/Modal'
 
 function FolderTree({ nodes, depth = 0 }: { nodes: FolderNode[]; depth?: number }) {
@@ -81,20 +82,7 @@ function ApplyModal({
         <div className="text-success-400 text-sm py-4 text-center">Folders created successfully!</div>
       ) : (
         <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-label">Base Directory</label>
-            <div className="flex gap-2">
-              <input
-                className="flex-1 bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
-                value={basePath}
-                onChange={e => setBasePath(e.target.value)}
-                placeholder="Select or type a path…"
-              />
-              <Button variant="secondary" size="sm" icon={<FolderOpen size={14} />} onClick={pickDir}>
-                Browse
-              </Button>
-            </div>
-          </div>
+          <PathField label="Base Directory" value={basePath} onChange={setBasePath} onBrowse={() => { void pickDir() }} placeholder="Select or type a path…" />
 
           {template.variables.map(v => (
             <Input

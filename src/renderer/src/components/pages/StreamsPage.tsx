@@ -15,6 +15,9 @@ import { CollapsibleLabel } from '../ui/CollapsibleLabel'
 import { Checkbox, CheckMark } from '../ui/Checkbox'
 import { TagComboBox } from '../ui/TagComboBox'
 import { TopicSelect } from '../ui/TopicSelect'
+import { Input, Select } from '../ui/Input'
+import { SearchField } from '../ui/SearchField'
+import { fieldClass, GHOST_FIELD } from '../ui/field'
 import { Modal } from '../ui/Modal'
 import { DumpRetirementStrip } from '../DumpRetirement'
 import { PathList } from '../ui/PathList'
@@ -4131,38 +4134,24 @@ export function StreamsPage({
                 onMouseEnter={() => setSearchHovered(true)}
                 onMouseLeave={() => setSearchHovered(false)}
               >
-                <input
+                <SearchField
                   ref={searchInputRef}
-                  type="text"
                   value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
+                  onChange={setSearchQuery}
                   onFocus={() => setSearchFocused(true)}
                   onBlur={() => setSearchFocused(false)}
                   placeholder="Search title, topics, notes…  /"
-                  className="w-full bg-field border border-line text-primary text-xs rounded-lg pl-3 pr-8 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40"
                 />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-muted hover:text-label hover:bg-hover"
-                    aria-label="Clear search"
-                  >
-                    <X size={12} />
-                  </button>
-                )}
               </div>
             </Tooltip>
             <Tooltip content="Sort">
-            <select
+            <Select
+              size="sm"
               value={sortMode}
               onChange={e => setSortMode(e.target.value as typeof sortMode)}
-              className="select-themed bg-field border border-line text-primary text-xs rounded-lg pl-2 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40"
-            >
-              <option value="date-desc">Newest first</option>
-              <option value="date-asc">Oldest first</option>
-              <option value="title-asc">Title A–Z</option>
-            </select>
+              options={[{ value: 'date-desc', label: 'Newest first' }, { value: 'date-asc', label: 'Oldest first' }, { value: 'title-asc', label: 'Title A–Z' }]}
+              aria-label="Sort"
+            />
             </Tooltip>
           </div>
         </div>
@@ -4316,13 +4305,14 @@ export function StreamsPage({
                                   <p className="px-3 py-2 text-xs text-secondary">No games tagged yet</p>
                                 ) : (
                                   <>
-                                    <input
+                                    <SearchField
+                                      ghost
                                       autoFocus
                                       value={gameFilterSearch}
-                                      onChange={e => setGameFilterSearch(e.target.value)}
+                                      onChange={setGameFilterSearch}
                                       onKeyDown={e => { if (e.key === 'Escape') setOpenFilter(null) }}
                                       placeholder="Filter topics…"
-                                      className="w-full bg-field border-b border-line text-primary text-xs px-3 py-2 focus:outline-none placeholder-muted sticky top-0 font-normal"
+                                      wrapperClassName="sticky top-0 bg-panel border-b border-line font-normal"
                                     />
                                     <button
                                       onClick={() => { setFilterGames(new Set()); setOpenFilter(null) }}
@@ -8135,7 +8125,7 @@ function SidebarDetail({
                     <span className={`${activeTitleMergeKeys.has('season') ? MERGE_FIELD_CHIP_CLASS : MERGE_FIELD_CHIP_GHOST} normal-case tracking-normal`}>season</span>
                     <span className={`${activeTitleMergeKeys.has('episode') ? MERGE_FIELD_CHIP_CLASS : MERGE_FIELD_CHIP_GHOST} normal-case tracking-normal`}>episode</span>
                   </span>
-                  <div className="flex items-stretch w-fit bg-field-soft border border-line rounded-lg overflow-hidden">
+                  <div className={`${fieldClass({ size: 'sm', form: 'frame', quiet: true })} w-fit`}>
                     {/* Shared TogglePill (unified 2026-08-30 — the
                         hand-rolled twin and the Twitch pills could drift).
                         Also clears the auto-detect pending flag — a manual
@@ -8162,10 +8152,9 @@ function SidebarDetail({
                         onUpdateMeta(update)
                       }}
                     />
-                    <div className={`flex items-center ${isStandalone(meta) ? 'opacity-50' : ''}`}>
-                      <span className="pl-2 pr-0.5 text-[10px] font-medium text-muted select-none">S</span>
+                    <div className={`flex items-stretch ${isStandalone(meta) ? 'opacity-50' : ''}`}>
+                      <span className="flex items-center pl-2 pr-0.5 text-[10px] font-medium text-muted select-none">S</span>
                       <NumberStepperField
-                        frameless
                         disabled={isStandalone(meta)}
                         value={meta?.ytSeason ?? ''}
                         placeholder="1"
@@ -8173,10 +8162,9 @@ function SidebarDetail({
                         className="w-12"
                       />
                     </div>
-                    <div className={`flex items-center border-l border-line ${isStandalone(meta) ? 'opacity-50' : ''}`}>
-                      <span className="pl-2 pr-0.5 text-[10px] font-medium text-muted select-none">E</span>
+                    <div className={`flex items-stretch border-l border-line ${isStandalone(meta) ? 'opacity-50' : ''}`}>
+                      <span className="flex items-center pl-2 pr-0.5 text-[10px] font-medium text-muted select-none">E</span>
                       <NumberStepperField
-                        frameless
                         disabled={isStandalone(meta)}
                         value={meta?.ytEpisode ?? ''}
                         placeholder="—"
@@ -8343,7 +8331,7 @@ function SidebarDetail({
                 <div className="w-full flex flex-col">
                   <div
                     ref={descPreviewRef}
-                    className="relative z-10 w-full bg-field-soft border border-line rounded-lg rounded-tr-none px-2 py-1 text-xs text-primary leading-relaxed whitespace-pre-wrap overflow-y-auto"
+                    className={`relative z-10 w-full ${fieldClass({ size: 'sm', form: 'lines', quiet: true })} rounded-tr-none leading-relaxed whitespace-pre-wrap overflow-y-auto`}
                     style={{ minHeight: 96, height: descHeight ?? undefined }}
                   >
                     {(meta?.ytDescription ?? '') || <span className="italic text-muted">Description for YouTube upload…</span>}
@@ -8481,20 +8469,15 @@ function SidebarDetail({
                 just Gaming → "Game"), the push-success banner adds a
                 reminder. */}
             <MetaRow label="YouTube category" mismatched={broadcastMismatches.get('categoryId')}>
-              <div className="relative">
-                <select
-                  ref={ytCategorySelectRef}
-                  value={meta?.ytCategoryId ?? ''}
-                  onChange={e => onUpdateMeta({ ytCategoryId: e.target.value || undefined })}
-                  className="select-themed w-full bg-field border border-line text-primary text-xs rounded-lg pl-2 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/40 disabled:opacity-40 disabled:cursor-not-allowed"
-                  disabled={!ytConnected || ytCategories.length === 0}
-                >
-                  <option value="">— None —</option>
-                  {ytCategories.filter(c => c.assignable).map(c => (
-                    <option key={c.id} value={c.id}>{c.title}</option>
-                  ))}
-                </select>
-              </div>
+              <Select
+                ref={ytCategorySelectRef}
+                size="sm"
+                value={meta?.ytCategoryId ?? ''}
+                onChange={e => onUpdateMeta({ ytCategoryId: e.target.value || undefined })}
+                disabled={!ytConnected || ytCategories.length === 0}
+                options={[{ value: '', label: '— None —' }, ...ytCategories.filter(c => c.assignable).map(c => ({ value: c.id, label: c.title }))]}
+                aria-label="YouTube category"
+              />
             </MetaRow>
             </div>
             {/* — Twitch — */}
@@ -8569,7 +8552,7 @@ function SidebarDetail({
                              it left-aligns with the INSERT/PREVIEW lines
                              below, BELOW the box like the YouTube field. */
                           <div className="grid grid-cols-[auto_minmax(0,1fr)]">
-                            <div className={`flex bg-field-soft border border-r-0 rounded-l-lg overflow-hidden ${twitchTitleTplId ? 'border-line-strong' : 'border-line'}`}>
+                            <div className={`${fieldClass({ size: 'sm', form: 'frame', quiet: true, strong: !!twitchTitleTplId })} border-r-0 rounded-r-none`}>
                               {pill}
                             </div>
                             <div className="contents [&>p]:col-start-1 [&>p]:col-span-2">
@@ -8593,10 +8576,10 @@ function SidebarDetail({
                              a read-only view of the inherited YouTube title
                              (what the push actually sends). No hint sibling
                              here, so plain flex is safe. */
-                          <div className="flex items-stretch bg-field-soft border border-line rounded-lg overflow-hidden">
+                          <div className={fieldClass({ size: 'sm', form: 'frame', quiet: true })}>
                             {pill}
                             <div className="flex-1 min-w-0 flex items-center">
-                              <div className="w-full px-2 py-1 text-xs text-muted truncate cursor-not-allowed select-none">
+                              <div className="w-full px-2 text-xs text-muted truncate cursor-not-allowed select-none">
                                 {rendered || <span className="italic">(no YouTube title yet)</span>}
                               </div>
                             </div>
@@ -8638,7 +8621,7 @@ function SidebarDetail({
                             none, a read-only view of the resolved tag.
                             Override mode swaps in the free-text field,
                             frameless the same way. */}
-                        <div className="flex items-stretch bg-field-soft border border-line rounded-lg overflow-hidden">
+                        <div className={fieldClass({ size: 'sm', form: 'frame', quiet: true })}>
                           <TogglePill
                             segment
                             checked={override}
@@ -8649,13 +8632,13 @@ function SidebarDetail({
                               : { syncGame: true })}
                             tooltip={override ? 'Go back to picking the category from the topic/game tags' : 'Type a custom Twitch category instead of using the topic/game tags'}
                           />
-                          <div className="flex-1 min-w-0 flex items-center">
+                          <div className="flex-1 min-w-0 flex items-stretch [&>div]:self-center">
                             {override ? (
                               <EditableTextField
                                 value={meta?.twitchGameName ?? ''}
                                 placeholder="Twitch category override…"
                                 onSave={v => onUpdateMeta({ twitchGameName: v })}
-                                className="!bg-transparent !border-0 !rounded-none focus:!bg-hover"
+                                ghost
                               />
                             ) : (meta?.games?.length ?? 0) > 1 ? (
                               <TopicSelect
@@ -8663,10 +8646,11 @@ function SidebarDetail({
                                 value={resolveTwitchGame(meta)}
                                 onChange={v => onUpdateMeta({ twitchGameName: v })}
                                 aria-label="Twitch category topic"
-                                className="w-full !max-w-none !bg-transparent !border-0 !rounded-none mx-1"
+                                ghost
+                                className="w-full"
                               />
                             ) : (
-                              <div className="w-full px-2 py-1 text-xs text-muted truncate cursor-not-allowed select-none">
+                              <div className="w-full px-2 text-xs text-muted truncate cursor-not-allowed select-none">
                                 {resolveTwitchGame(meta) || <span className="italic">(no topic/game tag yet)</span>}
                               </div>
                             )}
@@ -9735,14 +9719,15 @@ function MetaRow({ label, mergeHint, right, attachRight, highlighted, mismatched
  *  - Empty string blur calls onSave(''); the parent decides whether '' →
  *    delete the field or store an empty literal. */
 function EditableTextField({
-  value, onSave, placeholder, multiline, rows = 3, className, autoGrow, tabAttached, tabActive, aiFetcher, onAiReject,
+  value, onSave, placeholder, multiline, rows = 3, ghost, autoGrow, tabAttached, tabActive, aiFetcher, onAiReject,
 }: {
   value: string
   onSave: (value: string) => Promise<void> | void
   placeholder?: string
   multiline?: boolean
   rows?: number
-  className?: string
+  /** Without a frame, inside a box that has one (ui/field.ts). */
+  ghost?: boolean
   /** When true with `multiline`, the textarea resizes itself to fit the
    *  content as the user types or as `value` changes from outside (e.g.
    *  template apply). Manually dragging the resize handle disables
@@ -9885,9 +9870,7 @@ function EditableTextField({
     finally { setSaving(false) }
   }
 
-  const borderCls = tabActive ? 'border-line-strong' : 'border-line'
-  const cornerCls = tabAttached ? 'rounded-lg rounded-tr-none' : 'rounded-lg'
-  const sharedCls = `w-full bg-field-soft border ${borderCls} ${cornerCls} px-2 py-1 text-xs text-primary placeholder-muted focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors ${saving ? 'opacity-60' : ''} ${className ?? ''}`
+  const sharedCls = `w-full ${ghost ? `h-full text-xs px-2 ${GHOST_FIELD} focus:bg-hover` : fieldClass({ size: 'sm', form: multiline ? 'lines' : 'line', quiet: true, strong: tabActive })} ${tabAttached ? 'rounded-tr-none' : ''} ${saving ? 'opacity-60' : ''}`
 
   // Type-cast aliases for the input vs textarea render branches. Both
   // resolve to the same `sg.ref` DOM node — useFieldSuggestion attaches
@@ -10148,9 +10131,12 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
  *
  * Empty input → first stepper click jumps to `min` (default 1), so the
  * arrows are always a useful no-state-needed entry point.
+ *
+ * It has no frame of its own: the Series group it sits in is the frame, with
+ * hairlines between its parts, and focus shows as a background tint.
  */
 function NumberStepperField({
-  value, onSave, placeholder, min = 1, max, className, frameless, disabled,
+  value, onSave, placeholder, min = 1, max, className, disabled,
 }: {
   value: string
   onSave: (value: string) => Promise<void> | void
@@ -10158,11 +10144,6 @@ function NumberStepperField({
   min?: number
   max?: number
   className?: string
-  /** Strip the field's own border/background/rounding for use inside a
-   *  bordered group (the Series segment control) — hairline dividers
-   *  between input and steppers replace the box, and focus shows as a
-   *  background tint like the other frameless inputs. */
-  frameless?: boolean
   /** Static disable (unlike the transient saving state, which must NOT
    *  disable the input — see the comment on the input below). */
   disabled?: boolean
@@ -10238,9 +10219,7 @@ function NumberStepperField({
         // makes during the in-flight save just update local state and
         // commit on the next blur, so concurrent edits aren't lost.
         disabled={disabled}
-        className={frameless
-          ? `w-full bg-transparent px-1.5 py-1 text-xs text-primary placeholder-muted text-center focus:outline-none focus:bg-hover transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`
-          : `w-full bg-field-soft border border-r-0 border-line rounded-l-lg px-2 py-1 text-xs text-primary placeholder-muted text-center focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`}
+        className={`w-full min-w-0 bg-transparent px-1.5 text-xs text-primary placeholder-muted text-center focus:outline-none focus:bg-hover transition-colors disabled:cursor-not-allowed ${saving ? 'opacity-60' : ''}`}
       />
       <div className="flex flex-col">
         <Tooltip content="Increment (Shift = ×10)" side="right" triggerClassName="flex-1 flex min-h-0">
@@ -10249,9 +10228,7 @@ function NumberStepperField({
           tabIndex={-1}
           disabled={disabled}
           onClick={e => step(e.shiftKey ? 10 : 1)}
-          className={frameless
-            ? 'flex-1 flex items-center justify-center w-4 border-l border-line text-secondary hover:text-primary hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary'
-            : 'flex-1 flex items-center justify-center w-4 bg-field-soft border border-l-0 border-b-0 border-line rounded-tr-lg text-secondary hover:text-primary hover-layer transition-colors disabled:cursor-not-allowed disabled:hover:text-secondary'}
+          className="flex-1 flex items-center justify-center w-4 border-l border-line text-secondary hover:text-primary hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
           aria-label="Increment"
         >
           <ChevronUp size={10} strokeWidth={2.5} />
@@ -10263,9 +10240,7 @@ function NumberStepperField({
           tabIndex={-1}
           disabled={disabled}
           onClick={e => step(e.shiftKey ? -10 : -1)}
-          className={frameless
-            ? 'flex-1 flex items-center justify-center w-4 border-l border-t border-line text-secondary hover:text-primary hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary'
-            : 'flex-1 flex items-center justify-center w-4 bg-field-soft border border-l-0 border-line rounded-br-lg text-secondary hover:text-primary hover-layer transition-colors disabled:cursor-not-allowed disabled:hover:text-secondary'}
+          className="flex-1 flex items-center justify-center w-4 border-l border-t border-line text-secondary hover:text-primary hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
           aria-label="Decrement"
         >
           <ChevronDown size={10} strokeWidth={2.5} />
@@ -10936,12 +10911,15 @@ function RescheduleModal({
                 <div className="flex items-center gap-3 pl-6 flex-wrap">
                   <div className="flex items-center gap-1.5">
                     <label className="text-[10px] text-secondary shrink-0">Time</label>
-                    <input
+                    <Input
+                      size="sm"
                       type="time"
                       value={pushTime}
                       onChange={e => setPushTime(e.target.value)}
                       disabled={pushing}
-                      className="bg-field border border-line text-primary text-xs rounded-lg px-2 pt-[5px] pb-1 focus:outline-none focus:ring-2 focus:ring-danger-500/40 disabled:opacity-50 [color-scheme:dark]"
+                      aria-label="Broadcast time"
+                      className="[color-scheme:dark]"
+                      wrapperClassName="w-fit"
                     />
                   </div>
                   <div className="flex items-center gap-1.5">

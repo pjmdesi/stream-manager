@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { FolderOpen, CheckCircle, MoveRight, HelpCircle, AlertTriangle, Info } from 'lucide-react'
+import { CheckCircle, MoveRight, HelpCircle, AlertTriangle, Info } from 'lucide-react'
 import { v4 as uuidv4 } from 'uuid'
 import { Modal } from './ui/Modal'
 import { Button } from './ui/Button'
+import { PathField } from './ui/PathField'
+import { Input } from './ui/Input'
 import { Tooltip } from './ui/Tooltip'
 import { DumpConvertExplainer } from './DumpConvertExplainer'
 import type { StreamMode, WatchRule, DetectedStructure } from '../types'
@@ -124,17 +126,7 @@ function StepSetup({ streamsDir, detection, scanning, onPickDir }: StepSetupProp
         Select the folder where your stream sessions live. Stream Manager will scan it and figure out how it's organized so you can confirm and continue.
       </p>
 
-      <div className="flex gap-2">
-        <input
-          className="flex-1 bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
-          value={streamsDir}
-          readOnly
-          placeholder="Select your streams folder…"
-        />
-        <Button variant="secondary" size="sm" icon={<FolderOpen size={14} />} onClick={onPickDir}>
-          Browse
-        </Button>
-      </div>
+      <PathField value={streamsDir} onBrowse={onPickDir} placeholder="Select your streams folder…" aria-label="Streams folder" />
 
       {scanning && (
         <p className="text-sm text-secondary animate-pulse">Scanning folder…</p>
@@ -305,17 +297,7 @@ function StepAutoRule({ streamsDir, recordingsDir, pattern, onRecordingsDirChang
         {/* Source */}
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-label">Recordings folder <span className="text-secondary font-normal">(where your streaming software saves files)</span></label>
-          <div className="flex gap-2">
-            <input
-              className="flex-1 bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
-              value={recordingsDir}
-              readOnly
-              placeholder="Select your recordings folder…"
-            />
-            <Button variant="secondary" size="sm" icon={<FolderOpen size={14} />} onClick={pick}>
-              Browse
-            </Button>
-          </div>
+          <PathField value={recordingsDir} onBrowse={() => { void pick() }} placeholder="Select your recordings folder…" aria-label="Recordings folder" />
         </div>
 
         {/* Arrow + destination */}
@@ -330,11 +312,7 @@ function StepAutoRule({ streamsDir, recordingsDir, pattern, onRecordingsDirChang
 
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-label">Destination <span className="text-secondary font-normal">(your streams folder)</span></label>
-          <input
-            className="flex-1 bg-field-soft border border-line text-secondary text-sm rounded-lg px-3 py-2 cursor-not-allowed"
-            value={streamsDir}
-            readOnly
-          />
+          <PathField value={streamsDir} aria-label="Destination" />
         </div>
 
         {/* Pattern */}
@@ -357,12 +335,12 @@ function StepAutoRule({ streamsDir, recordingsDir, pattern, onRecordingsDirChang
               <HelpCircle size={14} className="text-secondary hover:text-secondary cursor-default transition-colors" />
             </Tooltip>
           </div>
-          <input
-            className="w-48 bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+          <Input
             value={pattern}
             onChange={e => onPatternChange(e.target.value)}
             placeholder="e.g. *.mkv"
             spellCheck={false}
+            wrapperClassName="w-48"
           />
         </div>
       </div>

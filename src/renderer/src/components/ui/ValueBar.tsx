@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { NumberInput } from './Input'
+import { fieldClass } from './field'
 import { Tooltip } from './Tooltip'
 
 /**
@@ -107,7 +108,7 @@ export function ValueBar({
     if (next !== value) onChange(next)
   }
   return (
-    <div className={`flex items-stretch h-6 bg-field border border-line rounded-lg overflow-hidden focus-within:border-accent-500/50 transition-colors ${disabled ? 'opacity-50 pointer-events-none' : ''}`}>
+    <div className={`${fieldClass({ size: 'dense', form: 'frame' })} ${disabled ? 'opacity-50 pointer-events-none' : ''}`}>
       <Tooltip content={tooltip ?? (defaultValue !== undefined ? `${label}: drag to set, double-click to reset` : `${label}: drag to set`)} triggerClassName="flex-1 min-w-0 flex">
         <div
           ref={barRef}
@@ -117,7 +118,7 @@ export function ValueBar({
           aria-valuemin={min}
           aria-valuemax={top}
           aria-valuenow={shown}
-          className="relative flex-1 min-w-0 cursor-ew-resize select-none outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent-500/50"
+          className="relative flex-1 min-w-0 flex items-center cursor-ew-resize select-none outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent-500/50"
           onPointerDown={e => {
             if (e.button !== 0) return
             e.currentTarget.setPointerCapture(e.pointerId)
@@ -156,7 +157,7 @@ export function ValueBar({
               aria-hidden
             />
           )}
-          <span className="relative block px-2 text-[10px] leading-[22px] text-label truncate">{label}</span>
+          <span className="relative min-w-0 px-2 text-[10px] text-label truncate">{label}</span>
         </div>
       </Tooltip>
       <div className="flex w-14 shrink-0 border-l border-line">
@@ -170,7 +171,7 @@ export function ValueBar({
           snapToStep={snapToStep}
           inlineNote={inlineNote}
           disabled={disabled}
-          className="w-full h-6"
+          className="w-full"
           frameless
           merged
           aria-label={`${label} value`}

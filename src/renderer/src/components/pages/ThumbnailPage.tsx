@@ -31,7 +31,10 @@ import { Checkbox, CheckMark } from '../ui/Checkbox'
 import { Tooltip } from '../ui/Tooltip'
 import { RecentRow, SmoothThumb } from '../ui/RecentRow'
 import { ValueBar } from '../ui/ValueBar'
-import { NumberInput } from '../ui/Input'
+import { NumberInput, Select } from '../ui/Input'
+import { fieldClass } from '../ui/field'
+import { RenameField } from '../ui/RenameField'
+import { SaveNameRow } from '../ui/SaveNameRow'
 import { AnchoredPanel } from '../ui/AnchoredPanel'
 import { StreamNavButtons } from '../streams/StreamNavButtons'
 import { seriesNavFor, type SeriesNav } from '../../lib/seriesNav'
@@ -2983,18 +2986,17 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
             <label className="flex flex-col gap-0.5">
               <span className="text-[10px] text-secondary">Style</span>
               <Tooltip content="Smooth blends between stops. Hard renders each stop as a solid band with edges halfway to its neighbors." triggerClassName="flex">
-                <select
+                <Select
+                  size="dense"
                   value={gStyle}
                   onChange={e => {
                     const nextStyle = e.target.value as 'smooth' | 'hard'
                     update(paintPatch({ style: nextStyle }))
                     recordGradient({ style: nextStyle })
                   }}
-                  className="select-themed flex-1 min-w-0 bg-field border border-line rounded-lg pl-2 pr-7 py-1 text-xs text-primary"
-                >
-                  <option value="smooth">Smooth</option>
-                  <option value="hard">Hard</option>
-                </select>
+                  options={[{ value: 'smooth', label: 'Smooth' }, { value: 'hard', label: 'Hard' }]}
+                  wrapperClassName="flex-1 min-w-0"
+                />
               </Tooltip>
             </label>
             <div className="flex flex-col gap-0.5">
@@ -3092,7 +3094,7 @@ function LabeledField({ label, ariaLabel, value, onChange, step = 1, snapToStep 
     if (next !== value) onChange(next)
   }
   return (
-    <div ref={frameRef} className={`flex items-stretch h-6 min-w-0 bg-field border border-line rounded-lg overflow-hidden focus-within:border-accent-500/50 transition-colors ${disabled ? 'opacity-50 pointer-events-none' : ''}`}>
+    <div ref={frameRef} className={`min-w-0 ${fieldClass({ size: 'dense', form: 'frame' })} ${disabled ? 'opacity-50 pointer-events-none' : ''}`}>
       <span
         className="w-6 shrink-0 flex items-center justify-center text-[10px] text-label border-r border-line select-none cursor-ew-resize hover:bg-hover transition-colors"
         aria-hidden
@@ -3118,7 +3120,7 @@ function LabeledField({ label, ariaLabel, value, onChange, step = 1, snapToStep 
         step={step}
         snapToStep={snapToStep}
         disabled={disabled}
-        className="w-full h-6 min-w-0"
+        className="w-full min-w-0"
         frameless
         merged
         aria-label={ariaLabel}
@@ -3944,6 +3946,8 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
           {...cardState('text')}
         >
           <TemplateBodyEditor
+            size="dense"
+            quiet={false}
             value={layer.text ?? ''}
             onSave={v => update({ text: v })}
             placeholder="Text…"
@@ -3980,10 +3984,12 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
               <>
                 <label className="flex flex-col gap-0.5 mt-1">
                   <span className={labelCls}>Font</span>
-                  <select
+                  <Select
+                    size="dense"
+                    tone={famMissing ? 'caution' : undefined}
                     value={fam}
                     onChange={e => applyFontFamily(e.target.value)}
-                    className={`select-themed bg-field border rounded-lg pl-2 pr-7 py-1 text-xs w-full ${famMissing ? 'border-caution-500/60 text-caution-300' : 'border-line text-primary'}`}
+                    className={famMissing ? 'text-caution-300' : ''}
                     style={{ fontFamily: fam }}
                   >
                     {/* Keep the missing family selectable/displayed instead of
@@ -3995,7 +4001,7 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
                     {systemFonts.map(f => (
                       <option key={f} value={f} style={{ fontFamily: f, color: '#e5e7eb' }}>{f}</option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
                 {famMissing && (
                   <p className="text-[10px] text-caution-400 flex items-center gap-1">
@@ -4034,42 +4040,31 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
                   const cur = layer.fontStyle ?? 'normal'
                   const matched = variants.find(v => v.css === cur) ?? variants[0]
                   return (
-                    <select
-                      value={matched.css}
-                      onChange={e => update({ fontStyle: e.target.value })}
-                      className="select-themed bg-field border border-line rounded-lg pl-2 pr-7 py-1 text-xs text-primary"
-                    >
+                    <Select size="dense" value={matched.css} onChange={e => update({ fontStyle: e.target.value })}>
                       {variants.map(v => (
                         <option key={v.name} value={v.css}>{v.name}</option>
                       ))}
-                    </select>
+                    </Select>
                   )
                 }
                 return (
-                  <select
-                    value={layer.fontStyle ?? 'normal'}
-                    onChange={e => update({ fontStyle: e.target.value })}
-                    className="select-themed bg-field border border-line rounded-lg pl-2 pr-7 py-1 text-xs text-primary"
-                  >
+                  <Select size="dense" value={layer.fontStyle ?? 'normal'} onChange={e => update({ fontStyle: e.target.value })}>
                     <option value="normal">Normal</option>
                     <option value="bold">Bold</option>
                     <option value="italic">Italic</option>
                     <option value="bold italic">Bold Italic</option>
-                  </select>
+                  </Select>
                 )
               })()}
             </label>
             <label className="flex flex-col gap-0.5">
               <span className={labelCls}>Align</span>
-              <select
+              <Select
+                size="dense"
                 value={layer.align ?? 'left'}
                 onChange={e => update({ align: e.target.value as 'left' | 'center' | 'right' })}
-                className="select-themed bg-field border border-line rounded-lg pl-2 pr-7 py-1 text-xs text-primary"
-              >
-                <option value="left">Left</option>
-                <option value="center">Center</option>
-                <option value="right">Right</option>
-              </select>
+                options={[{ value: 'left', label: 'Left' }, { value: 'center', label: 'Center' }, { value: 'right', label: 'Right' }]}
+              />
             </label>
           </div>
           {/* Size and line height as bars (THU-33), one per row. Line
@@ -4759,8 +4754,6 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
 
   const [isDirty, setIsDirty] = useState(false)
   const [saveTemplateOpen, setSaveTemplateOpen] = useState(false)
-  const [saveTemplateName, setSaveTemplateName] = useState('')
-  const saveTemplateInputRef = useRef<HTMLInputElement>(null)
   const [deleteThumbOpen, setDeleteThumbOpen] = useState(false)
   // Clipboard persists across stream navigations (component stays mounted)
   const [clipboardLayers, setClipboardLayers] = useState<ThumbnailLayer[]>([])
@@ -7155,16 +7148,8 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
   }, [resetLayers])
 
   // ── Save as template ───────────────────────────────────────────────────────
-  const openSaveTemplate = useCallback(() => {
-    setSaveTemplateName('')
-    setSaveTemplateOpen(true)
-    setTimeout(() => saveTemplateInputRef.current?.focus(), 50)
-  }, [])
-
-  const commitSaveTemplate = useCallback(async () => {
-    const name = saveTemplateName.trim()
-    if (!name || !config.streamsDir) return
-    setSaveTemplateOpen(false)
+  const commitSaveTemplate = useCallback(async (name: string) => {
+    if (!config.streamsDir) return
     const template: ThumbnailTemplate = {
       id: newId(), name, createdAt: Date.now(), updatedAt: Date.now(), layers: layers.map(cloneLayer),
     }
@@ -7183,7 +7168,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
       setCurrentTemplateId(saved.id)
       setIsDirty(false)
     }
-  }, [saveTemplateName, layers, config.streamsDir, getCanvasDataUrl, waitForStageImages, currentStream])
+  }, [layers, config.streamsDir, getCanvasDataUrl, waitForStageImages, currentStream])
 
   const deleteTemplate = useCallback(async (id: string) => {
     if (!config.streamsDir) return
@@ -7829,37 +7814,11 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   panel on the canvas (THU-28), not here. */}
               <div className="w-px h-4 bg-line mx-1" />
               {saveTemplateOpen ? (
-                <div className="flex items-center gap-1">
-                  <input
-                    ref={saveTemplateInputRef}
-                    type="text"
-                    value={saveTemplateName}
-                    onChange={e => setSaveTemplateName(e.target.value)}
-                    onKeyDown={e => {
-                      if (e.key === 'Enter') commitSaveTemplate()
-                      if (e.key === 'Escape') setSaveTemplateOpen(false)
-                    }}
-                    placeholder="Template name…"
-                    className="h-6 px-2 rounded-lg bg-field border border-accent-500/50 text-xs text-primary placeholder-faint outline-none focus:border-accent-400 w-36"
-                  />
-                  <button
-                    onClick={commitSaveTemplate}
-                    disabled={!saveTemplateName.trim()}
-                    className="p-1 rounded bg-accent-600 hover-layer text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                  >
-                    <Check size={12} />
-                  </button>
-                  <button
-                    onClick={() => setSaveTemplateOpen(false)}
-                    className="p-1 rounded hover:bg-hover text-secondary hover:text-label transition-colors"
-                  >
-                    <X size={12} />
-                  </button>
-                </div>
+                <SaveNameRow onSave={commitSaveTemplate} onClose={() => setSaveTemplateOpen(false)} />
               ) : (
                 <Tooltip content="Save as template" side="bottom">
                   <button
-                    onClick={openSaveTemplate}
+                    onClick={() => setSaveTemplateOpen(true)}
                     disabled={!config.streamsDir}
                     className="p-1.5 rounded hover:bg-hover text-secondary hover:text-primary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                   >
@@ -8934,21 +8893,12 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                                   </Tooltip>
                                 )}
                                 {isRenaming ? (
-                              <input
-                                autoFocus
-                                defaultValue={layer.name}
-                                onClick={e => e.stopPropagation()}
-                                onFocus={e => e.currentTarget.select()}
-                                onBlur={e => {
-                                  const next = e.target.value.trim()
-                                  if (next && next !== layer.name) updateLayer({ ...layer, name: next })
-                                  setRenamingLayerId(null)
-                                }}
-                                onKeyDown={e => {
-                                  if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() }
-                                  else if (e.key === 'Escape') { e.preventDefault(); setRenamingLayerId(null) }
-                                }}
-                                className="flex-1 min-w-0 bg-field border border-accent-500/60 rounded px-1.5 py-0 text-xs text-primary focus:outline-none"
+                              <RenameField
+                                value={layer.name}
+                                onSave={name => updateLayer({ ...layer, name })}
+                                onClose={() => setRenamingLayerId(null)}
+                                inRow
+                                aria-label="Layer name"
                               />
                             ) : (
                               <span

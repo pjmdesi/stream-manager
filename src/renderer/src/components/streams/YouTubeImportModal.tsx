@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Search, Radio, Film, Check, Loader2, AlertCircle, AlertTriangle, Globe, Link as LinkIcon, Lock, ExternalLink, CheckCircle, X } from 'lucide-react'
+import { Radio, Film, Check, Loader2, AlertCircle, AlertTriangle, Globe, Link as LinkIcon, Lock, ExternalLink, CheckCircle, X } from 'lucide-react'
 import type { YouTubeImportVideo } from '../../types'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
 import { Checkbox, CheckMark } from '../ui/Checkbox'
+import { Select } from '../ui/Input'
+import { SearchField } from '../ui/SearchField'
 import { Tooltip } from '../ui/Tooltip'
 import { TruncatedText } from '../ui/TruncatedText'
 import { useStore } from '../../hooks/useStore'
@@ -25,9 +27,6 @@ const PRIVACY: Record<string, { label: string; cls: string; Icon: typeof Globe }
   unlisted: { label: 'Unlisted', cls: 'text-caution-300 border-caution-400/40', Icon: LinkIcon },
   private: { label: 'Private', cls: 'text-secondary border-line-strong', Icon: Lock },
 }
-
-const SELECT_CLS =
-  'appearance-none bg-field border border-line text-primary text-xs rounded-lg pl-2 pr-6 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50'
 
 /**
  * Phase 1 of "Import from YouTube": a read-only picker listing the connected
@@ -228,30 +227,22 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
       <div className="flex flex-col gap-3 min-h-[420px]">
         {/* Controls */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="relative flex-1 min-w-[180px]">
-            <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search titles…"
-              className="w-full bg-field border border-line text-primary text-xs rounded-lg pl-8 pr-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
-            />
-          </div>
-          <select value={sortDir} onChange={e => setSortDir(e.target.value as any)} className={SELECT_CLS}>
+          <SearchField value={search} onChange={setSearch} placeholder="Search titles…" wrapperClassName="flex-1 min-w-[180px]" />
+          <Select value={sortDir} onChange={e => setSortDir(e.target.value as any)} size="sm">
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
-          </select>
-          <select value={filterType} onChange={e => setFilterType(e.target.value as any)} className={SELECT_CLS}>
+          </Select>
+          <Select value={filterType} onChange={e => setFilterType(e.target.value as any)} size="sm">
             <option value="all">All types</option>
             <option value="live">Livestreams</option>
             <option value="video">Videos</option>
-          </select>
-          <select value={filterPrivacy} onChange={e => setFilterPrivacy(e.target.value as any)} className={SELECT_CLS}>
+          </Select>
+          <Select value={filterPrivacy} onChange={e => setFilterPrivacy(e.target.value as any)} size="sm">
             <option value="all">All privacy</option>
             <option value="public">Public</option>
             <option value="unlisted">Unlisted</option>
             <option value="private">Private</option>
-          </select>
+          </Select>
           {importedCount > 0 && (
             <Checkbox size="sm" checked={hideImported} onChange={setHideImported} label={<span className="text-[11px] text-secondary">Hide imported</span>} />
           )}

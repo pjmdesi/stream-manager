@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { X, Check } from 'lucide-react'
 import { Tooltip } from './Tooltip'
+import { fieldClass } from './field'
 
 /** A name field with a confirm and a cancel button, for saving something
  *  under a name: a template, a theme. It shows in place of whatever opened
@@ -92,7 +93,7 @@ export function SaveNameRow({
         // name, so a long one is not cut off, with a floor that matches
         // the placeholder's width.
         size={fill ? undefined : Math.max(14, name.length + 1)}
-        className={`text-xs bg-field border ${isDuplicate ? 'border-caution-500/40' : isRefused ? 'border-danger-500/40' : 'border-line'} text-primary rounded-lg ${fill ? 'flex-1 min-w-0 px-2 py-1' : 'px-1.5 py-0.5'} focus:outline-none focus:ring-1 ${isDuplicate ? 'focus:ring-caution-500/40' : isRefused ? 'focus:ring-danger-500/40' : 'focus:ring-accent-500/40'}`}
+        className={`${fieldClass({ size: 'dense', tone: isDuplicate ? 'caution' : isRefused ? 'danger' : undefined })} ${fill ? 'flex-1 min-w-0' : ''}`}
       />
       <Tooltip content={isRefused ? (refusedTooltip ?? 'This name cannot be used') : isDuplicate ? (confirmOverwrite ? 'Click to confirm overwrite' : (overwriteTooltip ?? 'A template with this name exists — click to overwrite')) : 'Save'}>
       <button

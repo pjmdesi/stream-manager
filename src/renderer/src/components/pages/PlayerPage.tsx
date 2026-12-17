@@ -20,6 +20,9 @@ import { useThumbnailStrip } from '../../hooks/useThumbnailStrip'
 import { useWaveform } from '../../hooks/useWaveform'
 import { FileDropZone } from '../ui/FileDropZone'
 import { Button } from '../ui/Button'
+import { Input, Select } from '../ui/Input'
+import { PathField } from '../ui/PathField'
+import { RenameField } from '../ui/RenameField'
 import { CollapsibleLabel } from '../ui/CollapsibleLabel'
 import { Modal } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
@@ -430,9 +433,10 @@ function TrackColorPicker({
 // ── Crop toolbar number field ────────────────────────────────────────────────
 
 /** Micro number field for the clip toolbar's crop x/y/w/h. Deliberately NOT
- *  the NumberInput primitive (a sanctioned consistency exception): the
- *  toolbar's density demands the original 16px-tall, 10px-text styling,
- *  which the primitive's chrome can't shrink to. It still follows the
+ *  the NumberInput primitive (a sanctioned consistency exception): two rows
+ *  of them share the toolbar's height, so they are 17px tall with 10px text
+ *  (`input-micro`, index.css). Their look is every input's: the theme's
+ *  fill, line and corners, as far as that size allows. It still follows the
  *  primitive's BEHAVIOR contract — +/- spinners, arrow keys, Shift = x10
  *  (APP-22), preventDefault against native stepping — just at micro scale.
  *  Clamping beyond `min` lives in the callers' setters. */
@@ -445,9 +449,9 @@ function CropNumberInput({ value, onChange, min, disabled, ariaLabel }: {
 }) {
   const clampMin = (n: number) => (min !== undefined ? Math.max(min, n) : n)
   const stepBy = (dir: 1 | -1, shift: boolean) => onChange(clampMin(value + dir * (shift ? 10 : 1)))
-  const spinCls = 'flex-1 flex items-center justify-center w-3 bg-surface-800 border border-l-0 border-line text-secondary hover:text-primary hover-layer transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-secondary'
+  const spinCls = 'flex-1 flex items-center justify-center w-3 text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-secondary'
   return (
-    <div className="flex items-stretch">
+    <div className="input-shape input-micro bg-field border-line text-primary focus-within:border-accent-500/50 transition-colors">
       <input
         // eslint-disable-next-line no-restricted-syntax -- sanctioned: CropNumberInput is the micro-scale primitive variant (see its header comment)
         type="number"
@@ -459,7 +463,7 @@ function CropNumberInput({ value, onChange, min, disabled, ariaLabel }: {
           if (e.key === 'ArrowUp') { e.preventDefault(); stepBy(1, e.shiftKey) }
           else if (e.key === 'ArrowDown') { e.preventDefault(); stepBy(-1, e.shiftKey) }
         }}
-        className="w-10 px-0.5 py-0 text-[10px] tabular-nums text-right bg-surface-800 border border-r-0 border-line rounded-l text-primary focus:outline-none focus:border-info-400/40 disabled:opacity-40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="w-10 px-0.5 py-0 tabular-nums text-right bg-transparent text-primary focus:outline-none disabled:opacity-40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
       <div className="flex flex-col shrink-0">
         {/* Spinner tooltips are dropped entirely while disabled — a hint on
@@ -473,7 +477,7 @@ function CropNumberInput({ value, onChange, min, disabled, ariaLabel }: {
               tabIndex={-1}
               disabled={disabled}
               onClick={e => stepBy(dir, e.shiftKey)}
-              className={`${spinCls} ${dir === 1 ? 'border-b-0 rounded-tr' : 'rounded-br'}`}
+              className={spinCls}
               aria-label={dir === 1 ? 'Increment' : 'Decrement'}
             >
               {dir === 1 ? <ChevronUp size={7} strokeWidth={3} /> : <ChevronDown size={7} strokeWidth={3} />}
@@ -669,16 +673,18 @@ function MarkerEditPopup({
     >
       <div className="bg-panel border-line menu-shape shadow-2xl p-2 w-[232px] flex flex-col gap-2">
         <TagColorSwatches currentKey={marker.color ?? DEFAULT_MARKER_COLOR} onPick={color => onApply({ color })} />
-        <input
+        <Input
+          size="dense"
           value={nameInput}
           onChange={e => setNameInput(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') { commitName(); onClose() } }}
           onBlur={commitName}
           placeholder="Marker name"
-          className="w-full px-1.5 py-1 text-xs bg-surface-800 border border-line rounded text-primary placeholder-muted focus:outline-none focus:border-accent-500/50"
+          aria-label="Marker name"
         />
         <div className="flex items-center gap-1.5">
-          <input
+          <Input
+            size="dense"
             ref={timeInputRef}
             value={timeInput}
             onChange={e => setTimeInput(e.target.value)}
@@ -688,7 +694,9 @@ function MarkerEditPopup({
               if (e.key === 'Enter') { commitTime(); onClose() }
             }}
             onBlur={commitTime}
-            className="w-24 px-1.5 py-1 text-[11px] tabular-nums bg-surface-800 border border-line rounded text-primary focus:outline-none focus:border-accent-500/50"
+            aria-label="Marker time"
+            className="tabular-nums"
+            wrapperClassName="w-24"
           />
           <div className="flex-1" />
           {kind === 'chapter' ? (
@@ -867,19 +875,12 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
         {/* Preset */}
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-label">Encoding Preset</label>
-          <div className="relative">
-            <select
-              value={presetId}
-              onChange={e => setPresetId(e.target.value)}
-              className="w-full appearance-none bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
-            >
-              <option value="">— Default (H.264 CRF 18 + AAC 192k) —</option>
-              {presets.map(p => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
-            <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-          </div>
+          <Select value={presetId} onChange={e => setPresetId(e.target.value)} aria-label="Encoding Preset">
+            <option value="">— Default (H.264 CRF 18 + AAC 192k) —</option>
+            {presets.map(p => (
+              <option key={p.id} value={p.id}>{p.name}</option>
+            ))}
+          </Select>
           <p className="text-xs text-secondary leading-relaxed">
             Clip exports always re-encode (trim/crop/bleep filters require decoded frames), so stream-copy presets aren't shown.
           </p>
@@ -891,17 +892,7 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
           <Checkbox checked={saveNextToSource} onChange={setSaveNextToSource} label="Save next to source" className="self-start" />
           {!saveNextToSource && (
             <>
-              <div className="flex gap-2">
-                <input
-                  className="flex-1 bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
-                  value={outputDir}
-                  readOnly
-                  placeholder="Select output folder…"
-                />
-                <Button variant="secondary" size="sm" icon={<FolderOpen size={14} />} onClick={pickDir}>
-                  Browse
-                </Button>
-              </div>
+              <PathField value={outputDir} onBrowse={() => { void pickDir() }} placeholder="Select output folder…" aria-label="Output folder" />
               <div className="flex items-start gap-2 bg-caution-950/40 border-caution-600/30 note-shape px-3 py-2">
                 <span className="text-caution-400 text-xs mt-0.5">⚠</span>
                 <p className="text-xs text-caution-300/80">
@@ -978,8 +969,7 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
         {/* Suffix */}
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-label">Filename Suffix</label>
-          <input
-            className="w-full bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+          <Input
             value={suffix}
             onChange={e => setSuffix(e.target.value)}
             placeholder="_clip"
@@ -1094,25 +1084,9 @@ function DraftSessionItem({
   compact?: boolean
 }) {
   const [editing, setEditing] = useState(false)
-  const [draftName, setDraftName] = useState(displayName)
-  const [error, setError] = useState(false)
-  const inputRef = useRef<HTMLInputElement>(null)
-
-  useEffect(() => { if (editing) { inputRef.current?.focus(); inputRef.current?.select() } }, [editing])
-  useEffect(() => { if (!editing) setDraftName(displayName) }, [displayName, editing])
 
   const segmentCount = draft.state.clipRegions.length
   const totalDuration = draft.state.clipRegions.reduce((acc, r) => acc + (r.outPoint - r.inPoint), 0)
-
-  const commit = async () => {
-    const trimmed = draftName.trim()
-    if (!trimmed || trimmed === displayName) { setEditing(false); setError(false); setDraftName(displayName); return }
-    const ok = await onRename(trimmed)
-    if (!ok) { setError(true); return }
-    setError(false)
-    setEditing(false)
-  }
-  const cancel = () => { setDraftName(displayName); setError(false); setEditing(false) }
 
   // Full draft info for the hover tooltip (both modes) — the inline
   // seg/timecode line truncates in a narrow panel, so hover is the
@@ -1148,26 +1122,14 @@ function DraftSessionItem({
         <>
           <div className="min-w-0 flex-1" onClick={editing ? e => e.stopPropagation() : undefined}>
             {editing ? (
-              /* Stable Tooltip wrapper (visibility driven by `open`) so the
-                 input never remounts — and loses focus — when the error state
-                 toggles mid-typing. */
-              <Tooltip content="Name already in use by another clip draft" open={error ? undefined : false} triggerClassName="block w-full min-w-0">
-              <input
-                ref={inputRef}
-                value={draftName}
-                onChange={e => { setDraftName(e.target.value); if (error) setError(false) }}
-                onKeyDown={e => {
-                  if (e.key === 'Enter') { e.preventDefault(); commit() }
-                  else if (e.key === 'Escape') { e.preventDefault(); cancel() }
-                }}
-                onBlur={commit}
-                onClick={e => e.stopPropagation()}
-                className={`w-full text-[11px] font-medium bg-field border rounded-lg px-1.5 py-0.5 text-primary focus:outline-none focus:ring-1 ${
-                  error ? 'border-danger-500/60 focus:ring-danger-500/40' : 'border-line-strong focus:ring-accent-500/40'
-                }`}
-                spellCheck={false}
+              <RenameField
+                value={displayName}
+                onSave={async name => ((await onRename(name)) ? undefined : 'Name already in use by another clip draft')}
+                onClose={() => setEditing(false)}
+                // Its line is 14 px high, lower than the rows `inRow` is for.
+                className="flex-1 -my-[5px]"
+                aria-label="Draft name"
               />
-              </Tooltip>
             ) : (
               <div className="flex items-center gap-1 min-w-0">
                 <div className={`text-[11px] font-medium truncate leading-tight ${isActive ? 'text-accent-200' : 'text-label'}`}>

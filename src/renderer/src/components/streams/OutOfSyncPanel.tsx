@@ -3,6 +3,7 @@ import { RefreshCw, Upload, Download, Check, Loader2, ChevronRight, ListChecks, 
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
 import { CheckMark } from '../ui/Checkbox'
+import { Input } from '../ui/Input'
 import { Tooltip } from '../ui/Tooltip'
 import { ThumbImage } from './ThumbImage'
 import { renderStreamTitle } from '../../lib/streamTitle'
@@ -528,8 +529,7 @@ export function OutOfSyncPanel({
             {heavy && (
               <label className="flex flex-col gap-1 text-[11px] text-caution-300">
                 <span>This is a large push. Type <strong className="text-caution-200">confirm</strong> to proceed.</span>
-                <input value={confirmText} onChange={e => setConfirmText(e.target.value)} placeholder="confirm" autoFocus
-                  className="bg-field border border-line rounded-md px-2 py-1 text-xs text-primary placeholder-faint outline-none focus:border-caution-500/50 w-40" />
+                <Input size="sm" tone="caution" value={confirmText} onChange={e => setConfirmText(e.target.value)} placeholder="confirm" autoFocus wrapperClassName="w-40" />
               </label>
             )}
           </div>

@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom'
 import { X } from 'lucide-react'
 import { getTagColor, getTagTextureStyle } from '../../constants/tagColors'
 import { Tooltip } from './Tooltip'
+import { fieldClass } from './field'
 
 /**
  * Single chip with truncation-aware Tooltip. Detects overflow via
@@ -311,7 +312,7 @@ export function TagComboBox({
   return (
     <div
       ref={containerRef}
-      className="flex flex-wrap items-center gap-1.5 min-h-[38px] w-full bg-field border border-line rounded-lg px-2 py-1.5 cursor-text focus-within:ring-2 focus-within:ring-accent-500/50"
+      className={`flex flex-wrap items-center gap-1.5 w-full cursor-text ${fieldClass({ size: 'sm', form: 'lines', within: true })} [--input-py:0.1875rem]`}
       onClick={() => inputRef.current?.focus()}
     >
       {values.map((v, idx) => {
@@ -335,7 +336,7 @@ export function TagComboBox({
 
       <input
         ref={inputRef}
-        className="flex-1 min-w-[120px] bg-transparent text-primary text-sm outline-none placeholder:text-faint"
+        className="flex-1 min-w-[120px] bg-transparent text-primary outline-none placeholder-muted"
         value={input}
         onChange={e => { setInput(e.target.value); setOpen(true) }}
         onFocus={() => setOpen(true)}

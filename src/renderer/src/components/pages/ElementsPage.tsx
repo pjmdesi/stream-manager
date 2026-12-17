@@ -5,6 +5,10 @@ import {
 import { Button } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
 import { Input, Textarea, Select, NumberInput } from '../ui/Input'
+import type { FieldSize } from '../ui/field'
+import { PathField } from '../ui/PathField'
+import { RenameField } from '../ui/RenameField'
+import { SearchField } from '../ui/SearchField'
 import { Checkbox } from '../ui/Checkbox'
 import { TogglePill } from '../ui/TogglePill'
 import { Slider } from '../ui/Slider'
@@ -111,6 +115,12 @@ const NOTES: { cls: string; icon: React.ReactNode; text: string }[] = [
 const ROW_TONES: RowActionTone[] = ['gray', 'accent', 'blue', 'green', 'yellow', 'red', 'pink', 'cyan']
 const BUTTON_VARIANTS = ['primary', 'secondary', 'ghost', 'danger', 'success'] as const
 const BUTTON_SIZES = ['sm', 'md', 'lg'] as const
+
+const FIELD_SIZES: { size: FieldSize; label: string }[] = [
+  { size: 'lg', label: 'Large, as high as a normal button: forms, dialogs, Settings' },
+  { size: 'sm', label: 'Small, as high as a small button: toolbars, the stream sidebar' },
+  { size: 'dense', label: 'Dense, as high as a value bar: the editors, rows of files' },
+]
 
 const SAMPLE_TOPICS = ['Hollow Knight', 'Celeste', 'Factorio', 'Outer Wilds']
 const SAMPLE_TAG_COLORS: Record<string, string> = { 'Hollow Knight': 'blue', Celeste: 'pink', Factorio: 'orange', 'Outer Wilds': 'teal' }
@@ -267,6 +277,7 @@ export function ElementsPage() {
         </Group>
 
         <Group title="Fields">
+          <FieldSizesSpec />
           <div className="grid grid-cols-1 wide:grid-cols-3 gap-x-6 gap-y-4">
             <Input label="Input" value={text} onChange={e => setText(e.target.value)} hint="A hint under the field" />
             <Input label="Empty, with placeholder" value="" onChange={() => {}} placeholder="Placeholder text" />
@@ -274,12 +285,13 @@ export function ElementsPage() {
             <Input label="Disabled" value="Cannot be edited" onChange={() => {}} disabled />
             <Select label="Select" value={choice} onChange={e => setChoice(e.target.value)} options={[{ value: 'a', label: 'First option' }, { value: 'b', label: 'Second option' }, { value: 'c', label: 'Third option' }]} />
             <Spec label="Number input">
-              <NumberInput value={num} onChange={setNum} min={0} max={100} className="w-28" aria-label="Sample number" />
+              <NumberInput size="lg" value={num} onChange={setNum} min={0} max={100} className="w-28" aria-label="Sample number" />
             </Spec>
             <Textarea label="Text area" value={area} onChange={e => setArea(e.target.value)} rows={3} />
             <Spec label="Date picker (the calendar with its field, as dialogs show it)">
               <DatePicker inline value={date} onChange={setDate} />
             </Spec>
+            <PathAndNameSpecs />
             <Spec label="Topic select">
               <TopicSelect topics={SAMPLE_TOPICS} value={topic} onChange={setTopic} aria-label="Sample topic" />
             </Spec>
@@ -480,6 +492,58 @@ export function ElementsPage() {
         </div>
       </Modal>
     </div>
+  )
+}
+
+/** The three sizes of a field, one row each, and the quieter fill. */
+function FieldSizesSpec() {
+  const [text, setText] = useState('Typed text')
+  const [choice, setChoice] = useState('a')
+  const [num, setNum] = useState(25)
+  const [search, setSearch] = useState('')
+  const [bar, setBar] = useState(40)
+  return (
+    <div className="flex flex-col gap-3">
+      {FIELD_SIZES.map(({ size, label }) => (
+        <Spec key={size} label={label}>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input size={size} value={text} onChange={e => setText(e.target.value)} aria-label="Sample text" wrapperClassName="w-40" />
+            <Input size={size} quiet value={text} onChange={e => setText(e.target.value)} aria-label="Sample text, quieter" wrapperClassName="w-40" />
+            <Select size={size} value={choice} onChange={e => setChoice(e.target.value)} options={[{ value: 'a', label: 'First option' }, { value: 'b', label: 'Second option' }]} aria-label="Sample list" wrapperClassName="w-40" />
+            <NumberInput size={size} value={num} onChange={setNum} min={0} max={100} className="w-28" aria-label="Sample number" />
+            <SearchField size={size} value={search} onChange={setSearch} placeholder="Search" aria-label="Sample search" wrapperClassName="w-40" />
+            {size === 'lg' && <Button>Normal button</Button>}
+            {size === 'sm' && <Button size="sm">Small button</Button>}
+            {size === 'dense' && <div className="w-40"><ValueBar label="Value bar" min={0} max={100} step={1} value={bar} onChange={setBar} /></div>}
+          </div>
+        </Spec>
+      ))}
+    </div>
+  )
+}
+
+/** A path that can be typed, one that is picked only, and a name that is
+ *  changed in place (a click on it opens the field). */
+function PathAndNameSpecs() {
+  const [typed, setTyped] = useState('D:\\Streams')
+  const [name, setName] = useState('A name to change')
+  const [editing, setEditing] = useState(false)
+  return (
+    <>
+      <Spec label="Folder, typed or picked">
+        <PathField value={typed} onChange={setTyped} onBrowse={() => {}} aria-label="Sample folder" />
+      </Spec>
+      <Spec label="Folder, picked only">
+        <PathField value="D:\Clips" onBrowse={() => {}} aria-label="Sample folder, picked only" />
+      </Spec>
+      <Spec label="A name changed in place (click it; “taken” is refused)">
+        <div className="flex items-center h-6 w-56">
+          {editing
+            ? <RenameField value={name} onSave={setName} onClose={() => setEditing(false)} check={n => (n === 'taken' ? 'This name is taken' : null)} inRow aria-label="Sample name" />
+            : <button type="button" onClick={() => setEditing(true)} className="text-sm text-primary truncate hover:text-strong">{name}</button>}
+        </div>
+      </Spec>
+    </>
   )
 }
 

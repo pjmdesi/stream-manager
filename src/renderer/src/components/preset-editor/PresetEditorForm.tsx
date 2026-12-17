@@ -3,7 +3,8 @@ import { ChevronDown, ChevronRight } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { Checkbox } from '../ui/Checkbox'
 import { Slider } from '../ui/Slider'
-import { useAutoGrowTextarea } from '../ui/Input'
+import { Input, Select, useAutoGrowTextarea } from '../ui/Input'
+import { fieldClass } from '../ui/field'
 import type { ConversionPreset, CustomPresetForm } from '../../types'
 import { v4 as uuidv4 } from 'uuid'
 import { buildFfmpegArgs, resolveQuality, PROBE_ENCODERS, pickBestEncoder, computeQualityStops, snapQualityToStop } from './presetArgs'
@@ -198,13 +199,12 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
       <Section title="General">
         <div className="grid grid-cols-2 gap-3">
           <Field label="Name">
-            <input
+            <Input
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
               placeholder="e.g. YouTube 1080p"
               autoFocus
-              className="w-full bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
             />
           </Field>
           <Field label="Output container">
@@ -217,12 +217,11 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
           </Field>
         </div>
         <Field label="Description" optional>
-          <input
+          <Input
             type="text"
             value={description}
             onChange={e => setDescription(e.target.value)}
             placeholder="What is this preset for?"
-            className="w-full bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
           />
         </Field>
       </Section>
@@ -252,9 +251,7 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
                     options={encodersForCodec(form.video.codec).map(e => ({ value: e, label: ENCODER_LABELS[e] }))}
                   />
                 ) : (
-                  <div className="w-full bg-field-soft border border-line text-secondary text-sm rounded-lg px-3 py-2 italic">
-                    Detecting available encoders…
-                  </div>
+                  <Input quiet readOnly value="Detecting available encoders…" className="italic text-secondary cursor-default" />
                 )}
                 {encodersReady && encoderAutoPicked && encodersForCodec(form.video.codec).length > 1 && (
                   <p className="text-[11px] text-secondary italic">
@@ -380,11 +377,7 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
               readOnly={!advancedMode}
               onChange={e => setRawArgs(e.target.value)}
               rows={3}
-              className={`w-full font-mono text-xs rounded-lg px-3 py-2 border focus:outline-none focus:ring-2 focus:ring-accent-500/50 ${
-                advancedMode
-                  ? 'bg-field border-line text-primary'
-                  : 'bg-field-soft border-line-soft text-secondary cursor-default'
-              }`}
+              className={`w-full font-mono text-xs ${fieldClass({ form: 'lines', quiet: !advancedMode })} ${advancedMode ? '' : 'text-secondary cursor-default'}`}
             />
             <Checkbox size="sm" checked={advancedMode} onChange={setAdvancedMode} label={<span className="text-secondary">Edit raw args (disables form)</span>} className="self-start" />
           </div>
@@ -439,18 +432,6 @@ function SelectMenu({
   disabled?: boolean
 }) {
   return (
-    <div className="relative">
-      <select
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        disabled={disabled}
-        className="w-full appearance-none bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        {options.map(o => (
-          <option key={o.value} value={o.value}>{o.label}</option>
-        ))}
-      </select>
-      <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-    </div>
+    <Select value={value} onChange={e => onChange(e.target.value)} options={options} disabled={disabled} />
   )
 }

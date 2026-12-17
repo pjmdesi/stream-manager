@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
-import { ChevronDown, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import type { ConversionPreset } from '../../types'
 import { useStore } from '../../hooks/useStore'
 import { Button } from '../ui/Button'
 import { Modal } from '../ui/Modal'
 import { Checkbox } from '../ui/Checkbox'
+import { Select } from '../ui/Input'
 
 interface PresetPickerProps {
   onPick: (preset: ConversionPreset, setAsDefault: boolean) => void
@@ -123,18 +124,12 @@ export function PresetPickerModal({ onPick, onClose, isDumpMode, defaultPresetId
         ) : presets.length === 0 ? (
           <p className="text-sm text-caution-600">No presets found. Configure your presets directory in Settings first.</p>
         ) : (
-          <div className="relative">
-            <select
-              value={selected}
-              onChange={e => setSelected(e.target.value)}
-              className="w-full appearance-none bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
-            >
-              {presets.map(p => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
-            <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-          </div>
+          <Select
+            value={selected}
+            onChange={e => setSelected(e.target.value)}
+            options={presets.map(p => ({ value: p.id, label: p.name }))}
+            aria-label="Preset"
+          />
         )}
         {selected !== defaultPresetId && (
           <Checkbox checked={setAsDefault} onChange={setSetAsDefault} label="Save as default archive preset" />

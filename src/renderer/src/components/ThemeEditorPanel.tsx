@@ -26,6 +26,7 @@ import { THEME_NAME_MAX } from '../../../shared/themeFile'
 import { Tooltip } from './ui/Tooltip'
 import { TruncatedText } from './ui/TruncatedText'
 import { SaveNameRow } from './ui/SaveNameRow'
+import { Select } from './ui/Input'
 
 // The theme editor (Settings, Appearance): a floating panel that changes the
 // current theme's colors while the app stays usable behind it. Every change
@@ -184,7 +185,7 @@ function highlightButtons(kind: ButtonKind | null): void {
 /** The class everything of one shaped kind carries (index.css, and for the
  *  plain boxes tailwind.config.js). */
 const SHAPED_CLASS: Record<ShapedName, string> = {
-  button: 'btn-shape', checkbox: 'checkbox-shape', tag: 'tag-chip', card: 'card-shape', note: 'note-shape', dialog: 'dialog-shape', menu: 'menu-shape',
+  button: 'btn-shape', input: 'input-shape', checkbox: 'checkbox-shape', tag: 'tag-chip', card: 'card-shape', note: 'note-shape', dialog: 'dialog-shape', menu: 'menu-shape',
 }
 
 /** Marks everything that takes one shape, while a row of that shape's
@@ -296,30 +297,6 @@ function TokenRow({ themeId, token, label, draft }: { themeId: string; token: Th
   )
 }
 
-/** The panel's small dropdown: the theme picker in its header and the
- *  choices of a button. */
-function PanelSelect({ value, onChange, options, label, dense, className = '' }: {
-  value: string
-  onChange: (value: string) => void
-  options: { value: string; label: string }[]
-  /** What the dropdown chooses, for screen readers. */
-  label: string
-  /** The lower form, for the rows of the editor. */
-  dense?: boolean
-  className?: string
-}) {
-  return (
-    <select
-      value={value}
-      onChange={e => onChange(e.target.value)}
-      aria-label={label}
-      className={`select-themed bg-field border border-line text-primary text-xs rounded-lg pl-2 pr-7 ${dense ? 'py-0.5' : 'py-1'} focus:outline-none focus:ring-1 focus:ring-accent-500/50 ${className}`}
-    >
-      {options.map(o => <option key={o.value} value={o.value} className="bg-field-solid">{o.label}</option>)}
-    </select>
-  )
-}
-
 const LOOK_OPTIONS = [{ value: 'solid', label: 'Solid' }, { value: 'glass', label: 'Glass' }]
 const RAMP_OPTIONS = PICK_RAMPS.map(family => ({ value: family, label: tokenTitle(family) }))
 
@@ -377,7 +354,7 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
       <div className="flex-1 min-w-0 flex flex-col" {...controls}>
         <div className="flex items-center gap-2 h-6">
           {lead}
-          <PanelSelect dense value={ramp} onChange={onRamp} options={RAMP_OPTIONS} label={`${what}, color ramp`} className="flex-1 min-w-0" />
+          <Select size="dense" value={ramp} onChange={e => onRamp(e.target.value)} options={RAMP_OPTIONS} aria-label={`${what}, color ramp`} wrapperClassName="flex-1 min-w-0" />
         </div>
         {/* The shades of the chosen ramp, lightest first; the one in use is ringed. */}
         <div className="flex items-center justify-between h-5">
@@ -726,7 +703,7 @@ function ButtonRows({ themeId, kind, draft }: { themeId: string; kind: ButtonKin
       uses={BUTTON_USES[kind]}
       changed={BUTTON_KEYS.some(key => v.changed[key])}
       onName={over => highlightButtons(over ? kind : null)}
-      lead={<PanelSelect dense value={v.look} onChange={look => setButton(themeId, kind, 'look', look)} options={LOOK_OPTIONS} label={`${what}, style`} className="w-[74px] shrink-0" />}
+      lead={<Select size="dense" value={v.look} onChange={e => setButton(themeId, kind, 'look', e.target.value)} options={LOOK_OPTIONS} aria-label={`${what}, style`} wrapperClassName="w-[74px] shrink-0" />}
       ramp={v.ramp}
       shade={v.shade}
       onRamp={ramp => setButton(themeId, kind, 'ramp', ramp)}
@@ -744,6 +721,11 @@ const STYLE_GROUPS: Record<ShapedName, { title: string; shape: string; border: s
     title: 'Buttons',
     shape: 'The corners of every button and toggle: what kind they are and how large.',
     border: 'The outline of Glass buttons, and of a toggle that is off: how thick it is. A Solid button has no outline. A button keeps its size: a thicker border takes its room from the padding.',
+  },
+  input: {
+    title: 'Inputs',
+    shape: 'The corners of everything you type into or pick from: text, lists, numbers, colors, value bars and tag fields.',
+    border: 'The outline of inputs: how thick it is. An input keeps its size: a thicker border takes its room from the padding.',
   },
   checkbox: {
     title: 'Checkboxes',
@@ -1137,7 +1119,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
             row stays while the row above asks its question. Its right edge
             lines up with the rows below (the header's own right padding is
             the smaller one its icon buttons need). */}
-        <PanelSelect value={themeId} onChange={id => { void updateConfig({ theme: id }) }} options={[...THEMES, ...customThemes].map(th => ({ value: th.id, label: th.name }))} label="Theme to edit" className="mr-1.5 min-w-0 text-ellipsis" />
+        <Select size="dense" value={themeId} onChange={e => { void updateConfig({ theme: e.target.value }) }} options={[...THEMES, ...customThemes].map(th => ({ value: th.id, label: th.name }))} aria-label="Theme to edit" wrapperClassName="mr-1.5 min-w-0" />
       </div>
 
       {/* The editor has two halves: what is a color, and everything else a

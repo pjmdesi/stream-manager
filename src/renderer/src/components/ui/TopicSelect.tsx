@@ -1,3 +1,5 @@
+import { Select } from './Input'
+
 /**
  * Compact dropdown for picking one topic/game tag from a stream's list.
  *
@@ -12,21 +14,23 @@ interface TopicSelectProps {
   /** Currently selected topic (should be one of `topics`). */
   value: string
   onChange: (topic: string) => void
+  /** Without a frame, inside a box that has one (the sidebar's override row). */
+  ghost?: boolean
+  /** For its place in a row. */
   className?: string
   'aria-label'?: string
 }
 
-export function TopicSelect({ topics, value, onChange, className = '', ...rest }: TopicSelectProps) {
+export function TopicSelect({ topics, value, onChange, ghost, className = '', ...rest }: TopicSelectProps) {
   return (
-    <select
+    <Select
+      size="sm"
+      ghost={ghost}
       value={value}
       onChange={e => onChange(e.target.value)}
-      className={`select-themed bg-field border border-line text-primary text-[11px] rounded pl-2 pr-6 py-1 max-w-[180px] truncate focus:outline-none focus:ring-1 focus:ring-accent-500/50 focus:border-accent-500/50 transition-colors ${className}`}
+      options={topics.map(t => ({ value: t, label: t }))}
+      wrapperClassName={className}
       {...rest}
-    >
-      {topics.map(t => (
-        <option key={t} value={t} className="bg-field-solid">{t}</option>
-      ))}
-    </select>
+    />
   )
 }

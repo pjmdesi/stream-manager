@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react'
 import { GripHorizontal, Loader2, AlertTriangle } from 'lucide-react'
 import { Tooltip } from './Tooltip'
+import { fieldClass, type FieldSize } from './field'
 import { TruncatedText } from './TruncatedText'
 import { cleanIpcError } from '../../lib/ipcError'
 
@@ -411,7 +412,7 @@ function sameValueMap(a: ReadonlyMap<string, string> | undefined, b: ReadonlyMap
 }
 
 export function TemplateBodyEditor({
-  value, onSave, placeholder, knownKeys, inapplicableKeys, resolvedValues, tabAttached, tabActive, multiline, minHeight, insertRef, autoFocus, height, onHeightChange, aiFetcher, onAiReject, attachLeft,
+  value, onSave, size = 'sm', quiet = true, placeholder, knownKeys, inapplicableKeys, resolvedValues, tabAttached, tabActive, multiline, minHeight, insertRef, autoFocus, height, onHeightChange, aiFetcher, onAiReject, attachLeft,
 }: {
   value: string
   onSave: (v: string) => Promise<void> | void
@@ -429,6 +430,10 @@ export function TemplateBodyEditor({
   height?: number | null
   onHeightChange?: (h: number | null) => void
   tabAttached?: boolean
+  /** How high one line is (ui/field.ts). */
+  size?: FieldSize
+  /** The quieter fill of the stream sidebar until it has the focus. */
+  quiet?: boolean
   tabActive?: boolean
   /** When true, the editor accepts newlines (Enter inserts '\n', paste
    *  preserves line breaks, body wraps via white-space: pre-wrap).
@@ -882,8 +887,9 @@ export function TemplateBodyEditor({
     if (target?.dataset?.inapplicable) setHoveredInapplicable(null)
   }
 
-  const borderCls = tabActive ? 'border-line-strong' : 'border-line'
-  const cornerCls = `rounded-lg${tabAttached ? ' rounded-tr-none' : ''}${attachLeft ? ' rounded-l-none' : ''}`
+  // Joined to something at its left, the line between the two is one pixel
+  // whatever the theme's border is.
+  const cornerCls = `${tabAttached ? 'rounded-tr-none' : ''} ${attachLeft ? 'rounded-l-none border-l' : ''}`
   // overflow-y-auto lets content scroll once the user drags a height shorter
   // than the content; with no explicit height it just grows. The drag handle
   // below provides the resize (custom strip, larger hit target than the native
@@ -892,9 +898,11 @@ export function TemplateBodyEditor({
   // grow a horizontal scrollbar. Chromium still auto-scrolls the hidden
   // overflow to keep the caret visible while typing/arrowing through, so
   // long content behaves like a normal text input (clipped, revealed by
-  // cursor movement).
-  const wrapCls = multiline ? 'whitespace-pre-wrap leading-relaxed overflow-y-auto resize-none' : 'whitespace-nowrap overflow-x-hidden leading-snug'
-  const cls = `template-body-editor w-full bg-field-soft border ${borderCls} ${cornerCls} px-2 py-1 text-xs text-primary focus:outline-none focus:border-accent-500/50 focus:bg-field transition-colors ${saving ? 'opacity-60' : ''} ${wrapCls}`
+  // cursor movement). A chip is a little higher than a line of small text,
+  // so there the line takes some of the padding: the field would scroll by
+  // a pixel otherwise.
+  const wrapCls = multiline ? 'whitespace-pre-wrap leading-relaxed overflow-y-auto resize-none' : `whitespace-nowrap overflow-x-hidden ${size === 'sm' ? '[--input-py:0.25rem] leading-5' : ''}`
+  const cls = `template-body-editor w-full ${fieldClass({ size, form: multiline ? 'lines' : 'line', quiet, strong: tabActive })} ${cornerCls} ${saving ? 'opacity-60' : ''} ${wrapCls}`
 
   const editor = (
     <div

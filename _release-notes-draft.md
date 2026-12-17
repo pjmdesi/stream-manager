@@ -11,6 +11,16 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - Your themes can be exported as a JSON file and imported on another PC, and deleted from Settings.
 - A theme can also set the shape of buttons: round, squircle, bevel, scoop or notch corners, how large they are, and each corner on its own if you like. The outline of outlined buttons can be made thicker or thinner, per side too. Tags have the same settings: any corner in place of the pill, and a thicker outline. So do checkboxes, cards, status notes, dialogs, and menus and tooltips.
 
+- Fields have the same settings: text, lists, numbers, colors and tag fields can take any corner and a thicker or thinner outline.
+
+## Fields
+
+- Every field has one of three heights now, the same as the buttons next to it. Before, there were fifteen.
+- Every search has a magnifier and a button that clears it.
+- A folder that can only be picked looks different from one you can type, and a click on it opens the folder dialog.
+- Renaming works the same everywhere: Enter or clicking away saves, Escape keeps the old name. This includes the Launcher, clip drafts, audio tracks, layers and tags.
+- Fixed: the lists in Import from YouTube and in Link existing streams to YouTube had no arrow.
+
 ## Colors
 
 - Colors mean one thing each now. A cloud download is the same color everywhere, every star is the same gold, a live stream is red, and a Short or a Clip has the same color in the Player as in a stream's files. Some warnings that were yellow are amber.

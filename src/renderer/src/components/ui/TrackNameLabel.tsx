@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useState } from 'react'
 import { Tag, PencilLine, Settings2, CircleDashed } from 'lucide-react'
+import { RenameField } from './RenameField'
 import { Tooltip } from './Tooltip'
 import { TruncatedText } from './TruncatedText'
 import { TRACK_NAME_SOURCE_HINT, type ResolvedTrackName } from '../../lib/trackNames'
@@ -22,22 +23,6 @@ export function TrackNameLabel({ resolved, className = '', triggerClassName = ''
   onRename: (name: string | undefined) => void
 }) {
   const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState('')
-  const inputRef = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    if (editing) { inputRef.current?.focus(); inputRef.current?.select() }
-  }, [editing])
-
-  const begin = () => { setDraft(resolved.name); setEditing(true) }
-  const commit = () => {
-    const value = draft.trim()
-    setEditing(false)
-    if (!value) { onRename(undefined); return }
-    // Saving the name it already shows is not a rename: keep the embedded
-    // or default source rather than pinning a copy of it to the file.
-    if (value === resolved.name && resolved.source !== 'override') return
-    onRename(value)
-  }
 
   const Icon = resolved.source === 'override' ? PencilLine
     : resolved.source === 'embedded' ? Tag
@@ -46,23 +31,21 @@ export function TrackNameLabel({ resolved, className = '', triggerClassName = ''
   const iconTone = resolved.source === 'override' ? 'text-accent-300' : 'text-muted'
 
   return (
-    <span className={`inline-flex items-center gap-1 min-w-0 ${triggerClassName}`} onDoubleClick={e => { e.stopPropagation(); begin() }}>
+    <span className={`inline-flex items-center gap-1 min-w-0 ${triggerClassName}`} onDoubleClick={e => { e.stopPropagation(); setEditing(true) }}>
       <Tooltip content={TRACK_NAME_SOURCE_HINT[resolved.source]} maxWidth="max-w-xs" triggerClassName="flex shrink-0">
         <Icon size={10} className={iconTone} />
       </Tooltip>
       {editing ? (
-        <input
-          ref={inputRef}
-          value={draft}
-          onChange={e => setDraft(e.target.value)}
-          onKeyDown={e => {
-            e.stopPropagation()
-            if (e.key === 'Enter') commit()
-            else if (e.key === 'Escape') setEditing(false)
-          }}
-          onBlur={commit}
+        // Saving the name it already shows is not a rename (RenameField does
+        // not report one), so the embedded or default source stays what it
+        // is. An empty name clears the rename.
+        <RenameField
+          value={resolved.name}
+          onSave={name => onRename(name || undefined)}
+          onClose={() => setEditing(false)}
+          allowEmpty
+          inRow
           aria-label="Track name"
-          className="min-w-0 flex-1 bg-field border border-accent-500/50 rounded px-1 py-0 text-[11px] leading-4 text-primary focus:outline-none"
         />
       ) : (
         <TruncatedText text={resolved.name} className={className} triggerClassName="min-w-0 flex-1" />

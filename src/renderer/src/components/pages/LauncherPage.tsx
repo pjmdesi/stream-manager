@@ -7,6 +7,10 @@ import type { LauncherGroup, LauncherApp } from '../../types'
 import { Button } from '../ui/Button'
 import { Modal } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
+import { fieldClass } from '../ui/field'
+import { Input } from '../ui/Input'
+import { PathField } from '../ui/PathField'
+import { RenameField } from '../ui/RenameField'
 import { IconPickerModal } from '../ui/IconPickerModal'
 import { useStore } from '../../hooks/useStore'
 import { useAnimationConfig } from '../../hooks/useAnimationConfig'
@@ -32,40 +36,13 @@ function EditableLabel({
   className?: string
 }) {
   const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState(value)
-  const inputRef = useRef<HTMLInputElement>(null)
-
-  const start = () => { setDraft(value); setEditing(true) }
-  const commit = () => { const v = draft.trim(); onSave(v || value); setEditing(false) }
-  const cancel = () => setEditing(false)
-
-  useEffect(() => { if (editing) inputRef.current?.select() }, [editing])
 
   if (editing) {
-    return (
-      <div className="flex items-center gap-1 min-w-0">
-        <input
-          ref={inputRef}
-          value={draft}
-          onChange={e => setDraft(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') cancel() }}
-          onBlur={commit}
-          className="flex-1 min-w-0 bg-field border border-accent-500/50 rounded-lg px-2 py-0.5 text-sm text-primary outline-none focus:ring-1 focus:ring-accent-500/50"
-          placeholder={placeholder}
-          autoFocus
-        />
-        <button onMouseDown={e => { e.preventDefault(); commit() }} className="text-success-400 hover:text-success-300 transition-colors">
-          <Check size={13} />
-        </button>
-        <button onMouseDown={e => { e.preventDefault(); cancel() }} className="text-secondary hover:text-label transition-colors">
-          <X size={13} />
-        </button>
-      </div>
-    )
+    return <RenameField value={value} onSave={onSave} onClose={() => setEditing(false)} placeholder={placeholder} aria-label={placeholder} inRow />
   }
 
   return (
-    <button onClick={start} className={`group flex items-center gap-1.5 min-w-0 text-left ${className}`}>
+    <button onClick={() => setEditing(true)} className={`group flex items-center gap-1.5 min-w-0 text-left ${className}`}>
       <span className="truncate">{value || <span className="text-secondary italic">{placeholder}</span>}</span>
       <Pencil size={11} className="shrink-0 text-secondary opacity-0 group-hover:opacity-100 transition-opacity" />
     </button>
@@ -340,7 +317,7 @@ function AddAppModal({
               ref={anchorRef}
               type="button"
               onClick={() => setDropdownOpen(v => !v)}
-              className="w-full flex items-center gap-2 bg-field border border-line rounded-lg px-3 py-2 text-sm text-left hover:border-line-strong focus:outline-none focus:ring-2 focus:ring-accent-500/50 transition-colors"
+              className={`w-full flex items-center gap-2 text-left hover:border-line-strong ${fieldClass()}`}
             >
               {selectedExisting ? (
                 <>
@@ -421,27 +398,15 @@ function AddAppModal({
         {itemType === 'app' && (
         <div className={`flex flex-col gap-1.5 ${!newAppMode ? 'opacity-40 pointer-events-none select-none' : ''}`}>
           <label className="text-xs font-medium text-secondary uppercase tracking-wider">Application</label>
-          <div className="flex gap-2">
-            <div
-              className="flex-1 flex items-center gap-2 bg-field border border-line rounded-lg px-3 py-2 cursor-pointer hover:border-line-strong transition-colors"
-              onClick={newAppMode ? browse : undefined}
-            >
-              {path ? (
-                <>
-                  {iconUrl
-                    ? <img src={iconUrl} alt="" className="w-5 h-5 shrink-0 object-contain" />
-                    : <div className="w-5 h-5 rounded-sm bg-fill shrink-0" />
-                  }
-                  <span className="text-sm text-primary truncate">{path.replace(/.*[\\/]/, '')}</span>
-                </>
-              ) : (
-                <span className="text-sm text-secondary">No file selected…</span>
-              )}
-            </div>
-            <Button variant="secondary" size="sm" icon={<FolderOpen size={14} />} onClick={browse}>
-              Browse
-            </Button>
-          </div>
+          <PathField
+            value={path.replace(/.*[\\/]/, '')}
+            onBrowse={() => { void browse() }}
+            lead={path ? (iconUrl
+              ? <img src={iconUrl} alt="" className="w-4 h-4 object-contain" />
+              : <span className="block w-4 h-4 rounded-sm bg-fill" />) : undefined}
+            placeholder="No file selected…"
+            aria-label="Application"
+          />
           {path && (
             <p className="text-[11px] text-secondary font-mono truncate px-1">{path}</p>
           )}
@@ -452,13 +417,13 @@ function AddAppModal({
         {itemType === 'url' && (
         <div className={`flex flex-col gap-1.5 ${!newAppMode ? 'opacity-40 pointer-events-none select-none' : ''}`}>
           <label className="text-xs font-medium text-secondary uppercase tracking-wider">Website URL</label>
-          <input
+          <Input
             value={path}
             onChange={e => setPath(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') confirm() }}
             placeholder="https://example.com"
             autoFocus
-            className="bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+            className="font-mono"
           />
           <p className="text-[11px] text-secondary px-1">Opens in your default browser when the group launches.</p>
         </div>
@@ -473,13 +438,13 @@ function AddAppModal({
             ) : iconUrl ? (
               <img src={iconUrl} alt="" className="w-8 h-8 shrink-0 object-contain rounded" />
             ) : null}
-            <input
+            <Input
               value={name}
               onChange={e => setName(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') confirm() }}
               placeholder={itemType === 'url' ? 'Website name (optional)' : 'App name'}
               disabled={!newAppMode}
-              className="flex-1 bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:cursor-not-allowed"
+              wrapperClassName="flex-1 min-w-0"
             />
           </div>
         </div>

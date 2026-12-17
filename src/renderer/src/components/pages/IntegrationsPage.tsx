@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
-import { CheckCircle2, AlertCircle, Loader2, Eye, EyeOff, ChevronDown, TrendingUpDown, Copy, Check, WifiOff, ListChecks } from 'lucide-react'
+import { CheckCircle2, AlertCircle, Loader2, Eye, EyeOff, TrendingUpDown, Copy, Check, WifiOff, ListChecks } from 'lucide-react'
 import type { RelayStatus, RelayStats, OrchestratorEvent } from '../../types'
 import { Youtube, Twitch, Claude } from '../ui/BrandIcons'
 import { Button } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
 import { Checkbox } from '../ui/Checkbox'
-import { Textarea, NumberInput } from '../ui/Input'
+import { Input, Select, Textarea, NumberInput } from '../ui/Input'
 import { Modal } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
 import { useStore } from '../../hooks/useStore'
@@ -35,6 +35,23 @@ function srFormatDuration(s: number): string {
 // without this the quota line pops in after the async fetch and shifts the
 // YouTube card on every visit.
 let lastYtQuota: { exceeded: boolean; resetsAt: string | null; used: number; limit: number } | null = null
+
+/** A key or a secret: dots until the eye is clicked. The page decides when
+ *  it may show (`requestReveal`). */
+function SecretInput({ shown, onToggle, ...props }: { shown: boolean; onToggle: () => void } & Omit<React.ComponentProps<typeof Input>, 'type' | 'suffix'>) {
+  return (
+    <Input
+      type={shown ? 'text' : 'password'}
+      className="font-mono"
+      suffix={
+        <button type="button" onClick={onToggle} aria-label={shown ? 'Hide' : 'Show'} className="text-secondary hover:text-primary transition-colors">
+          {shown ? <EyeOff size={13} /> : <Eye size={13} />}
+        </button>
+      }
+      {...props}
+    />
+  )
+}
 
 export function IntegrationsPage({ initialStatus }: {
   /** Last-known per-service status from the nav indicator (App keeps it
@@ -546,27 +563,22 @@ export function IntegrationsPage({ initialStatus }: {
               <div className="flex flex-col gap-3">
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-medium text-secondary">Client ID</label>
-                  <input
+                  <Input
                     value={config.youtubeClientId ?? ''}
                     onChange={e => updateConfig({ youtubeClientId: e.target.value })}
                     placeholder="…apps.googleusercontent.com"
-                    className="w-full bg-field border border-line text-primary text-xs font-mono rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                    className="font-mono"
                   />
                 </div>
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-medium text-secondary">Client Secret</label>
-                  <div className="relative">
-                    <input
-                      type={revealed.has('yt-secret') ? 'text' : 'password'}
-                      value={config.youtubeClientSecret ?? ''}
-                      onChange={e => updateConfig({ youtubeClientSecret: e.target.value })}
-                      placeholder="GOCSPX-…"
-                      className="w-full bg-field border border-line text-primary text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
-                    />
-                    <button onClick={() => requestReveal('yt-secret')} className="absolute right-2 top-1/2 -translate-y-1/2 text-secondary hover:text-secondary transition-colors">
-                      {revealed.has('yt-secret') ? <EyeOff size={13} /> : <Eye size={13} />}
-                    </button>
-                  </div>
+                  <SecretInput
+                    shown={revealed.has('yt-secret')}
+                    onToggle={() => requestReveal('yt-secret')}
+                    value={config.youtubeClientSecret ?? ''}
+                    onChange={e => updateConfig({ youtubeClientSecret: e.target.value })}
+                    placeholder="GOCSPX-…"
+                  />
                 </div>
               </div>
               <div className="flex items-center gap-3">
@@ -781,7 +793,8 @@ export function IntegrationsPage({ initialStatus }: {
                       max={65535}
                       disabled={srFieldsLocked}
                       disableShiftStep
-                      className="w-24"
+                      size="lg"
+                      className="w-28"
                       aria-label="Relay RTMP port"
                     />
                     <p className="text-xs text-secondary">RTMP's default is 1935. Change only if it conflicts with something else on your machine.</p>
@@ -793,9 +806,9 @@ export function IntegrationsPage({ initialStatus }: {
               <div className="flex flex-col gap-1">
                 <label className="text-xs font-medium text-secondary">YouTube channel default stream key</label>
                 <div className="flex items-center gap-2">
-                  <div className="relative flex-1">
-                    <input
-                      type={revealed.has('sr-key') ? 'text' : 'password'}
+                    <SecretInput
+                      shown={revealed.has('sr-key')}
+                      onToggle={() => requestReveal('sr-key')}
                       value={srOutboundKey}
                       onChange={e => {
                         setSrOutboundKey(e.target.value)
@@ -818,15 +831,8 @@ export function IntegrationsPage({ initialStatus }: {
                       }}
                       placeholder="xxxx-xxxx-xxxx-xxxx"
                       disabled={srFieldsLocked}
-                      className="w-full bg-field border border-line text-primary text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                      wrapperClassName="flex-1 min-w-0"
                     />
-                    <button
-                      onClick={() => requestReveal('sr-key')}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-secondary hover:text-secondary transition-colors"
-                    >
-                      {revealed.has('sr-key') ? <EyeOff size={13} /> : <Eye size={13} />}
-                    </button>
-                  </div>
                   <Tooltip content="Fetch your channel's default ingestion key from YouTube and fill the field for you.">
                     <Button
                       variant="secondary"
@@ -898,27 +904,22 @@ export function IntegrationsPage({ initialStatus }: {
               <div className="flex flex-col gap-3">
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-medium text-secondary">Client ID</label>
-                  <input
+                  <Input
                     value={config.twitchClientId ?? ''}
                     onChange={e => updateConfig({ twitchClientId: e.target.value })}
                     placeholder="Twitch Client ID"
-                    className="w-full bg-field border border-line text-primary text-xs font-mono rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                    className="font-mono"
                   />
                 </div>
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-medium text-secondary">Client Secret</label>
-                  <div className="relative">
-                    <input
-                      type={revealed.has('tw-secret') ? 'text' : 'password'}
-                      value={config.twitchClientSecret ?? ''}
-                      onChange={e => updateConfig({ twitchClientSecret: e.target.value })}
-                      placeholder="Twitch Client Secret"
-                      className="w-full bg-field border border-line text-primary text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
-                    />
-                    <button onClick={() => requestReveal('tw-secret')} className="absolute right-2 top-1/2 -translate-y-1/2 text-secondary hover:text-secondary transition-colors">
-                      {revealed.has('tw-secret') ? <EyeOff size={13} /> : <Eye size={13} />}
-                    </button>
-                  </div>
+                  <SecretInput
+                    shown={revealed.has('tw-secret')}
+                    onToggle={() => requestReveal('tw-secret')}
+                    value={config.twitchClientSecret ?? ''}
+                    onChange={e => updateConfig({ twitchClientSecret: e.target.value })}
+                    placeholder="Twitch Client Secret"
+                  />
                 </div>
               </div>
               <div className="flex items-center gap-3">
@@ -1002,27 +1003,21 @@ export function IntegrationsPage({ initialStatus }: {
               </p>
               <div className="flex flex-col gap-1">
                 <label className="text-xs font-medium text-secondary">API Key</label>
-                <div className="relative">
-                  <input
-                    type={revealed.has('claude-key') ? 'text' : 'password'}
-                    value={config.claudeApiKey ?? ''}
-                    onChange={e => updateConfig({ claudeApiKey: e.target.value })}
-                    placeholder="sk-ant-…"
-                    className="w-full bg-field border border-line text-primary text-xs font-mono rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
-                  />
-                  <button onClick={() => requestReveal('claude-key')} className="absolute right-2 top-1/2 -translate-y-1/2 text-secondary hover:text-secondary transition-colors">
-                    {revealed.has('claude-key') ? <EyeOff size={13} /> : <Eye size={13} />}
-                  </button>
-                </div>
+                <SecretInput
+                  shown={revealed.has('claude-key')}
+                  onToggle={() => requestReveal('claude-key')}
+                  value={config.claudeApiKey ?? ''}
+                  onChange={e => updateConfig({ claudeApiKey: e.target.value })}
+                  placeholder="sk-ant-…"
+                />
               </div>
               {(config.claudeApiKey ?? '').trim() && (
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-medium text-secondary">Model</label>
-                  <div className="relative">
-                    <select
+                    <Select
                       value={config.claudeModel ?? ''}
                       onChange={e => updateConfig({ claudeModel: e.target.value })}
-                      className="w-full appearance-none bg-field border border-line text-primary text-xs rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                      aria-label="Model"
                     >
                       <option value="">Default (Claude Sonnet 4.6)</option>
                       {/* Stored model that isn't in the fetched list (not loaded
@@ -1034,9 +1029,7 @@ export function IntegrationsPage({ initialStatus }: {
                       {claudeModels.map(m => (
                         <option key={m.id} value={m.id}>{m.displayName}</option>
                       ))}
-                    </select>
-                    <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-                  </div>
+                    </Select>
                   <p className="text-xs text-secondary flex items-center gap-1.5">
                     {claudeModelsLoading
                       ? <><Loader2 size={11} className="animate-spin" /> Loading available models…</>
@@ -1061,7 +1054,6 @@ export function IntegrationsPage({ initialStatus }: {
                   }}
                   rows={4}
                   placeholder="e.g. I stream horror games. Keep titles under 60 characters. Always include the episode number. My channel tagline is …"
-                  className="text-xs"
                 />
                 <p className="text-xs text-secondary">Tell Claude about your channel, content style, or any preferences for how suggestions should be worded.</p>
               </div>

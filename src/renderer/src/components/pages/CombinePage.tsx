@@ -5,6 +5,7 @@ import {
   RefreshCw, Pause, Play, Ban, X, Cloud
 } from 'lucide-react'
 import { Button } from '../ui/Button'
+import { PathField } from '../ui/PathField'
 import { Checkbox } from '../ui/Checkbox'
 import { Tooltip } from '../ui/Tooltip'
 import { VideoThumb } from '../ui/VideoThumb'
@@ -1306,12 +1307,13 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                     {/* Output path */}
                     <div className="flex items-center gap-2">
                       <label className="text-xs text-secondary shrink-0">Output</label>
-                      <input
+                      <PathField
                         value={g.outputPath}
-                        onChange={e => patchGroup(g.id, gg => ({ ...gg, outputPath: e.target.value }))}
-                        className="flex-1 bg-field border border-line text-primary text-xs font-mono rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                        onChange={path => patchGroup(g.id, gg => ({ ...gg, outputPath: path }))}
+                        onBrowse={() => void browseOutput(g.id)}
+                        aria-label="Output file"
+                        className="flex-1 min-w-0"
                       />
-                      <Button variant="ghost" size="sm" icon={<FolderOpen size={13} />} onClick={() => void browseOutput(g.id)} />
                     </div>
 
                     {g.cancelledNotice && (

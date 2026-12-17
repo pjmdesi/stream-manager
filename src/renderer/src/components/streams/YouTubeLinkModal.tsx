@@ -4,12 +4,10 @@ import type { YouTubeImportVideo, StreamFolder } from '../../types'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
 import { Checkbox } from '../ui/Checkbox'
+import { Select } from '../ui/Input'
 import { TruncatedText } from '../ui/TruncatedText'
 import { ThumbImage } from './ThumbImage'
 import { useStore } from '../../hooks/useStore'
-
-const SELECT_CLS =
-  'appearance-none bg-field border border-line text-primary text-xs rounded-lg px-2 py-1.5 max-w-[260px] truncate focus:outline-none focus:ring-2 focus:ring-accent-500/50'
 
 // A stream crossing midnight gets a YouTube date one day off its folder date
 // (broadcast start vs. recording date), so pairing treats same-day OR
@@ -282,10 +280,11 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
                   {!isMatchable(f) ? (
                     <span className="text-[11px] text-secondary italic">No video on or next to this date</span>
                   ) : (
-                    <select
+                    <Select
                       value={matchedId ?? ''}
                       onChange={e => setMatch(f.folderPath, e.target.value || null)}
-                      className={`${SELECT_CLS} flex-1`}
+                      size="sm"
+                      wrapperClassName="flex-1 min-w-0 max-w-[260px]"
                     >
                       <option value="">Don't link</option>
                       {candidates.map(v => (
@@ -293,7 +292,7 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
                           {(v.title || '(untitled)') + (v.date !== f.date ? ` · ${v.date}` : '')}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   )}
                   {matched && (
                     matched.isLivestream

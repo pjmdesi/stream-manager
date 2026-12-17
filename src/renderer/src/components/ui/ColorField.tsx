@@ -2,6 +2,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef, useContext, create
 import { createPortal } from 'react-dom'
 import { Palette } from 'lucide-react'
 import { Tooltip } from './Tooltip'
+import { fieldClass } from './field'
 import { NumberInput } from './Input'
 import { ColorCube } from './ColorCube'
 import { placeBeside } from '../../../../shared/popupPlacement'
@@ -510,13 +511,13 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
       {/* Unified input: swatch | hex | opacity share ONE frame (single
           border/background, thin internal dividers) so the row reads as a
           single control instead of three boxes. */}
-      <div className="flex items-stretch flex-1 min-w-0 h-6 bg-field border border-line rounded-lg overflow-visible focus-within:border-accent-500/50 transition-colors">
+      <div className={`${fieldClass({ size: 'dense', form: 'frame' })} flex-1 min-w-0`}>
         {/* Checker sits BEHIND the swatch (opaque wrapper + alpha-faded
             swatch on top), so a transparent color reveals the pattern
             rather than the panel background. The swatch opens the color
             picker and closes it again. */}
         <div
-          className="h-6 w-6 -my-[1px] -mx-[1px] shrink-0 rounded-s-md overflow-hidden z-1"
+          className="w-6 shrink-0 input-start overflow-hidden"
           style={{ backgroundImage: CHECKER_IMAGE, backgroundSize: '8px 8px' }}
         >
           <button
@@ -526,7 +527,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
             aria-haspopup="dialog"
             aria-expanded={pickerOpen}
             onClick={() => { if (pickerOpen) closePicker(); else openPicker() }}
-            className="block h-full w-full rounded-s-md border border-white/50 cursor-pointer focus:outline-none"
+            className="block h-full w-full input-start border border-white/50 cursor-pointer focus:outline-none"
             // Fade the swatch with the alpha so transparency is visible at a glance.
             style={{ backgroundColor: rgb, opacity: 0.35 + 0.65 * alpha }}
           />
@@ -539,7 +540,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
               step={0.01}
               value={stopPos}
               onChange={onStopPosChange}
-              className="w-full h-6 min-w-12"
+              className="w-full min-w-12"
               frameless
               merged
             />
@@ -597,7 +598,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
             // instead, which shows the user what's wrong rather than
             // swallowing a keystroke.
             maxLength={9}
-            className={`flex-1 min-w-0 bg-transparent border-l border-line px-1 text-xs text-primary focus:outline-none h-6 font-mono ${
+            className={`flex-1 min-w-0 bg-transparent border-l border-line px-1 text-xs text-primary focus:outline-none font-mono ${
               hexInvalid ? 'ring-1 ring-inset ring-danger-500' : ''
             }`}
           />
@@ -615,7 +616,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
               onChange(next)
               commitRecent(next)
             }}
-            className="w-full h-6"
+            className="w-full"
             frameless
             merged
             // Replaces the old clear button: Esc here = fully transparent.

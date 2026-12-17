@@ -3,6 +3,7 @@ import { Plus, Trash2, Star, Copy } from 'lucide-react'
 import { v4 as uuid } from 'uuid'
 import { Modal } from './Modal'
 import { Button } from './Button'
+import { Input } from './Input'
 import { Tooltip } from './Tooltip'
 import { TagChipEditor } from './TagChipEditor'
 import { TemplateBodyEditor, MergeFieldPicker, TemplateBodyPreview, MERGE_FIELD_CHIP_CLASS } from './TemplateBodyEditor'
@@ -48,12 +49,13 @@ function TitleForm({ initial, onSave, onCancel }: {
     <div className="flex flex-col gap-3 px-4 py-3 bg-fill-soft card-shape border-accent-500/20">
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-secondary">Template name</label>
-        <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Gaming — Standard" autoFocus
-          className="w-full bg-field border border-line text-primary text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
+        <Input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Gaming — Standard" autoFocus />
       </div>
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-secondary">Title template</label>
         <TemplateBodyEditor
+          size="lg"
+          quiet={false}
           value={template}
           onSave={setTemplate}
           knownKeys={TITLE_KNOWN_SET}
@@ -88,8 +90,7 @@ function DescriptionForm({ initial, onSave, onCancel }: {
     <div className="flex flex-col gap-3 px-4 py-3 bg-fill-soft card-shape border-accent-500/20">
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-secondary">Template name</label>
-        <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Standard stream description" autoFocus
-          className="w-full bg-field border border-line text-primary text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
+        <Input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Standard stream description" autoFocus />
       </div>
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-secondary">Description</label>
@@ -98,6 +99,8 @@ function DescriptionForm({ initial, onSave, onCancel }: {
           to a list of previous-episode links, applied once when the template is selected.
         </p>
         <TemplateBodyEditor
+          size="lg"
+          quiet={false}
           value={description}
           onSave={setDescription}
           knownKeys={DESCRIPTION_KNOWN_SET}
@@ -137,12 +140,12 @@ function TagForm({ initial, onSave, onCancel }: {
     <div className="flex flex-col gap-3 px-4 py-3 bg-fill-soft card-shape border-accent-500/20">
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-secondary">Template name</label>
-        <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Elden Ring tags" autoFocus
-          className="w-full bg-field border border-line text-primary text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
+        <Input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Elden Ring tags" autoFocus />
       </div>
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-secondary">Tags</label>
         <TagChipEditor
+          quiet={false}
           value={tags}
           onChange={setTags}
           sortOnBlur
@@ -182,13 +185,13 @@ function TwitchTagForm({ initial, onSave, onCancel }: {
     <div className="flex flex-col gap-3 px-4 py-3 bg-fill-soft card-shape border-accent-500/20">
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-secondary">Template name</label>
-        <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. EldenRing tags" autoFocus
-          className="w-full bg-field border border-line text-primary text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent-500/50" />
+        <Input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. EldenRing tags" autoFocus />
       </div>
       <div className="flex flex-col gap-1">
         <label className="text-xs font-medium text-secondary">Tags</label>
         <p className="text-xs text-secondary">Twitch rules: alphanumeric only (no spaces or punctuation), max {TWITCH_TAG_MAX_COUNT} tags, max 25 chars each.</p>
         <TagChipEditor
+          quiet={false}
           value={tags}
           onChange={setTags}
           placeholder="add tag…"

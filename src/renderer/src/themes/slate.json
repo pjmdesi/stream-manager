@@ -176,6 +176,11 @@
       "radius": 8,
       "border": 1
     },
+    "input": {
+      "shape": "round",
+      "radius": 8,
+      "border": 1
+    },
     "checkbox": {
       "shape": "round",
       "radius": 4,

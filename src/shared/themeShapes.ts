@@ -1,7 +1,7 @@
 // The shape of an element's corners (APP-14).
 //
 // A theme says, for each thing that has a shape (SHAPED below: buttons,
-// checkboxes, tags, cards, notes, dialogs and menus), what its corners are:
+// inputs, checkboxes, tags, cards, notes, dialogs and menus), what its corners are:
 // the kind of corner and its size in pixels. The kind is one of the corner
 // shapes CSS has (`corner-shape`): round, squircle, bevel, scoop or notch. The size is what CSS calls the radius; for a bevel or a
 // notch it is how far the cut reaches along each edge.
@@ -23,6 +23,8 @@
 // sides). The classes that read them: `btn-shape` and `btn-border` for
 // buttons and `tag-chip` for tags (index.css), which keep their size
 // whatever the border, and `<name>-shape` for the plain boxes (shapeRule).
+// An input has that class and one for its size (`input-lg` and so on,
+// index.css), which keeps its size too.
 // tailwind.config.js uses this at build time, through themeVariables.ts,
 // and the theme editor uses it while a value is being changed.
 
@@ -37,6 +39,8 @@ export const CORNER_TITLES: Record<CornerKey, string> = { tl: 'Top left', tr: 'T
 
 /** What a theme can give a shape to, in the order the editor lists them.
  *  - button: buttons, and toggles, which are drawn as buttons.
+ *  - input: everything typed into or picked from: text, lists, numbers,
+ *    colors, value bars and tag fields (`ui/field.ts`).
  *  - checkbox: the box of a checkbox.
  *  - tag: the colored tags of a stream.
  *  - card: every box that sits on a page or in a dialog and holds something:
@@ -45,12 +49,12 @@ export const CORNER_TITLES: Record<CornerKey, string> = { tl: 'Top left', tr: 'T
  *  - dialog: a window over the app.
  *  - menu: what opens beside the thing it belongs to: menus, dropdown
  *    lists, popovers and tooltips. */
-export const SHAPED = ['button', 'checkbox', 'tag', 'card', 'note', 'dialog', 'menu'] as const
+export const SHAPED = ['button', 'input', 'checkbox', 'tag', 'card', 'note', 'dialog', 'menu'] as const
 export type ShapedName = (typeof SHAPED)[number]
 
 /** The ones that are plain boxes: their class sets the corners and the
  *  border and nothing else (shapeRule). */
-export const BOXES = ['checkbox', 'card', 'note', 'dialog', 'menu'] as const satisfies readonly ShapedName[]
+export const BOXES = ['input', 'checkbox', 'card', 'note', 'dialog', 'menu'] as const satisfies readonly ShapedName[]
 export type BoxName = (typeof BOXES)[number]
 
 /** The largest corner, in pixels. Past half an element's height the browser
@@ -87,8 +91,9 @@ export const BORDER_MAX = 6
  *  button: it has 2 px of padding above and below its text, which with the
  *  one pixel of border it has always had makes 3. (The compact tags of a
  *  tag field have no such padding and grow past 1.) A checkbox has a fixed
- *  size, and past 3 the border leaves its check mark no room. */
-const BORDER_LIMIT: Partial<Record<ShapedName, number>> = { tag: 3, checkbox: 3 }
+ *  size, and past 3 the border leaves its check mark no room. The lowest
+ *  input is 24 px high with a line of text of 16, so at 4 the two meet. */
+const BORDER_LIMIT: Partial<Record<ShapedName, number>> = { input: 4, tag: 3, checkbox: 3 }
 export const borderMax = (name: ShapedName): number => BORDER_LIMIT[name] ?? BORDER_MAX
 
 /** Top, right, bottom, left, in pixels. */
@@ -194,7 +199,7 @@ export function shapeVariables(name: ShapedName, corners: Corners): Record<strin
 
 /** The class of a plain box, `card-shape` and so on: its corners and its
  *  border, from the variables. The border adds to the size of a box, which
- *  has room to grow; only a checkbox has a size of its own.
+ *  has room to grow; only a checkbox and an input have a size of their own.
  *  tailwind.config.js puts it in the components layer, so a class on one
  *  box still wins (`border-dashed`, `border-2` on a drop zone). */
 export function shapeRule(name: BoxName): Record<string, string> {

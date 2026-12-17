@@ -122,7 +122,7 @@ test('the default theme gives everything that has a shape one, with its border',
 test('a theme file from before cards and the rest had a shape gets the default ones', () => {
   const file = whole({ shapes: { button: { shape: 'bevel', radius: 10 }, tag: { radius: 0 } } })
   assert.deepEqual(file.shapes?.button, { shape: 'bevel', radius: 10, border: 1 })
-  for (const name of ['checkbox', 'card', 'note', 'dialog', 'menu']) assert.deepEqual(file.shapes?.[name], slate.shapes?.[name])
+  for (const name of ['input', 'checkbox', 'card', 'note', 'dialog', 'menu']) assert.deepEqual(file.shapes?.[name], slate.shapes?.[name])
 })
 
 test('a checkbox has lower limits for its corners and its border', () => {
@@ -130,6 +130,11 @@ test('a checkbox has lower limits for its corners and its border', () => {
   assert.match(refused({ shapes: { checkbox: { radius: 9 } } }), /shapes\.checkbox needs a radius from 0 to 8/)
   assert.match(refused({ shapes: { checkbox: { border: 4 } } }), /shapes\.checkbox needs a border thickness from 0 to 3/)
   assert.ok(whole({ shapes: { card: { radius: 24, border: 6 } } }))
+})
+
+test('an input has a lower limit for its border than a button, since it keeps its size', () => {
+  assert.deepEqual(whole({ shapes: { input: { shape: 'bevel', radius: 24, border: 4 } } }).shapes?.input, { shape: 'bevel', radius: 24, border: 4 })
+  assert.match(refused({ shapes: { input: { border: 5 } } }), /shapes\.input needs a border thickness from 0 to 4/)
 })
 
 test('tags have a shape and a border of their own, and a lower limit for the border', () => {

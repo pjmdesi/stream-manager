@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react'
-import { FolderOpen, Save, ChevronDown, AlertTriangle, Trash2, AlertCircle, Bot, FolderTree, User, HardDrive, Radio, Film, Zap, Palette, MonitorCog, Shuffle, FlaskConical, ArrowRight } from 'lucide-react'
+import { FolderOpen, Save, AlertTriangle, Trash2, AlertCircle, Bot, FolderTree, User, HardDrive, Radio, Film, Zap, Palette, MonitorCog, Shuffle, FlaskConical, ArrowRight } from 'lucide-react'
 import { Youtube, Twitch, Claude } from '../ui/BrandIcons'
 import { useStore } from '../../hooks/useStore'
 import { useIsDevBuild } from '../../hooks/useIsDevBuild'
@@ -12,6 +12,7 @@ import { Button } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
 import { Checkbox } from '../ui/Checkbox'
 import { Input, NumberInput, Select } from '../ui/Input'
+import { PathField } from '../ui/PathField'
 import { Modal } from '../ui/Modal'
 import { RecycleBinNote } from '../ui/RecycleBinNote'
 import { Tooltip } from '../ui/Tooltip'
@@ -38,21 +39,7 @@ function DirInput({
   }
 
   return (
-    <div className="flex flex-col gap-1">
-      <label className="text-sm font-medium text-label">{label}</label>
-      <div className="flex gap-2">
-        <input
-          className="flex-1 bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
-          value={value}
-          onChange={e => onChange(e.target.value)}
-          placeholder="Select a folder…"
-        />
-        <Button variant="secondary" size="sm" icon={<FolderOpen size={14} />} onClick={pick}>
-          Browse
-        </Button>
-      </div>
-      {hint && <p className="text-xs text-secondary">{hint}</p>}
-    </div>
+    <PathField label={label} hint={hint} value={value} onChange={onChange} onBrowse={() => { void pick() }} placeholder="Select a folder…" />
   )
 }
 
@@ -768,6 +755,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               min={33}
               max={400}
               step={5}
+              size="lg"
               className="w-28"
               aria-label="UI zoom percent"
             />
@@ -803,19 +791,15 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               file into new streams is no longer something the app does. */}
           <div className="flex flex-col gap-1">
             <label className="text-sm font-medium text-label">Default Archive Preset {dirtyDot('archivePresetId')}</label>
-            <div className="relative">
-              <select
+              <Select
                 value={local.archivePresetId ?? ''}
                 onChange={e => set('archivePresetId', e.target.value)}
-                className="w-full appearance-none bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
               >
                 <option value="">— None selected —</option>
                 {allPresets.map(p => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
-              </select>
-              <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-            </div>
+              </Select>
             {local.archivePresetId && !allPresets.find(p => p.id === local.archivePresetId) && (
               <p className="flex items-center gap-1 text-xs text-caution-500">
                 <AlertTriangle size={11} />
@@ -833,31 +817,29 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
 
           <div className="flex flex-col gap-1">
             <label className="text-sm font-medium text-label">Default broadcast time {dirtyDot('defaultBroadcastTime')}</label>
-            <input
+            <Input
               type="time"
               value={local.defaultBroadcastTime || '19:00'}
               onChange={e => set('defaultBroadcastTime', e.target.value || '19:00')}
-              className="w-32 bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50 [color-scheme:dark]"
+              aria-label="Default broadcast time"
+              className="[color-scheme:dark]"
+              wrapperClassName="w-32"
             />
             <p className="text-xs text-secondary">Pre-fills the start time when scheduling a YouTube broadcast — both when creating one from a stream item and when rescheduling. You can still change it per-broadcast.</p>
           </div>
 
           <div className="flex flex-col gap-1">
             <label className="text-sm font-medium text-label">Default YouTube category {dirtyDot('defaultYouTubeCategoryId')}</label>
-            <div className="relative">
-              <select
+              <Select
                 value={local.defaultYouTubeCategoryId ?? ''}
                 onChange={e => set('defaultYouTubeCategoryId', e.target.value)}
                 disabled={!ytStatus?.connected || ytCategories.length === 0}
-                className="w-full appearance-none bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50 [color-scheme:dark] disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <option value="">— None —</option>
                 {ytCategories.filter(c => c.assignable).map(c => (
                   <option key={c.id} value={c.id}>{c.title}</option>
                 ))}
-              </select>
-              <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-            </div>
+              </Select>
             <p className="text-xs text-secondary">Pre-fills the YouTube category field on newly-created streams (both "New stream" and "New episode"). YouTube requires a category on every video — picking a default here means the Push to YouTube button won't soft-block on new streams. Existing streams need to have a category picked manually before they can push to YouTube. {!ytStatus?.connected && <span className="text-caution-400">Connect YouTube to populate this list.</span>}</p>
           </div>
 
@@ -872,19 +854,15 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
         <Section id="player" icon={<Film size={14} />} title="Video Player" registerRef={registerSection}>
           <div className="flex flex-col gap-1">
             <label className="text-sm font-medium text-label">Default Clip Export Preset {dirtyDot('clipPresetId')}</label>
-            <div className="relative">
-              <select
+              <Select
                 value={local.clipPresetId ?? ''}
                 onChange={e => set('clipPresetId', e.target.value)}
-                className="w-full appearance-none bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
               >
                 <option value="">— Default (H.264 CRF 18 + AAC 192k) —</option>
                 {allPresets.filter(p => isClipExportCompatible(p.ffmpegArgs)).map(p => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
-              </select>
-              <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-            </div>
+              </Select>
             {local.clipPresetId && !allPresets.find(p => p.id === local.clipPresetId) && (
               <p className="flex items-center gap-1 text-xs text-caution-500">
                 <AlertTriangle size={11} />
@@ -947,7 +925,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                       set('defaultAudioTrackNames', next)
                     }}
                     placeholder={`Track ${i + 1}`}
-                    className="text-xs"
+                    wrapperClassName="flex-1 min-w-0"
                   />
                 </div>
               ))}
@@ -969,6 +947,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               max={4}
               step={1}
               disableShiftStep
+              size="lg"
               className="w-28"
               aria-label="Max simultaneous conversions"
             />
@@ -1047,6 +1026,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                 min={512}
                 max={32768}
                 step={128}
+                size="lg"
                 className="w-28"
                 aria-label="Cache limit in megabytes"
               />

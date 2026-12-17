@@ -4,6 +4,7 @@ import { SwatchBook, Trash2, Star, X, GitMerge, Check, Plus, Layers, PencilLine,
 import { Modal } from './Modal'
 import { Button } from './Button'
 import { Tooltip } from './Tooltip'
+import { RenameField } from './RenameField'
 import { TagColorSwatches, TAG_SWATCHES_WIDTH } from './TagColorSwatches'
 import { getTagColor, pickColorForNewTag, TAG_TEXTURES, getTagTextureStyle, pickTextureForNewTag, DEFAULT_TAG_TEXTURE } from '../../constants/tagColors'
 import { normalizeStreamTypes } from '../../lib/streamTitle'
@@ -295,13 +296,9 @@ function TagListPanel({
   const swatchBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const textureBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const linkBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({})
-  // Rename mode: one row at a time. `renameDraft` holds the in-progress
-  // new name; `renameError` surfaces validation problems (empty / duplicate).
+  // Rename mode: one row at a time.
   // Cleared together on cancel + commit.
   const [renamingItem, setRenamingItem] = useState<string | null>(null)
-  const [renameDraft, setRenameDraft] = useState('')
-  const [renameError, setRenameError] = useState('')
-  const renameInputRef = useRef<HTMLInputElement>(null)
   // In-flight rename (from → to). While set, the old row renders with
   // the NEW label + a spinner, and the new name is suppressed from the
   // list — without this the modal showed a rogue 0-stream duplicate of
@@ -353,43 +350,20 @@ function TagListPanel({
 
   const startRename = (item: string) => {
     setRenamingItem(item)
-    setRenameDraft(item)
-    setRenameError('')
     // Close any open swatch / texture pickers — their anchor button
     // disappears in rename mode and they'd float orphaned otherwise.
     setOpenColorPicker(null)
     setOpenTexturePicker(null)
   }
 
-  const cancelRename = () => {
-    setRenamingItem(null)
-    setRenameDraft('')
-    setRenameError('')
-  }
+  const cancelRename = () => setRenamingItem(null)
 
-  const commitRename = async () => {
-    if (!renamingItem || !onRenameItem || renameBusy) return
-    const next = renameDraft.trim()
-    if (!next) { setRenameError('Name is required.'); return }
-    if (next === renamingItem) { cancelRename(); return }
-    // Duplicate check — case-sensitive to match the new-tag rule above,
-    // so case-only renames ("Black Flag" → "BLACK FLAG") are allowed.
-    if (items.includes(next)) { setRenameError('Already exists.'); return }
-    const from = renamingItem
-    cancelRename()
+  const renameItem = async (from: string, next: string) => {
+    if (!onRenameItem || renameBusy) return
     setRenameBusy({ from, to: next })
     try { await onRenameItem(from, next) }
     finally { setRenameBusy(null) }
   }
-
-  // Autofocus + select-all when rename mode opens so the user can either
-  // type over the existing name or position the caret instantly.
-  useEffect(() => {
-    if (renamingItem !== null) {
-      renameInputRef.current?.focus()
-      renameInputRef.current?.select()
-    }
-  }, [renamingItem])
 
   // Bail out of rename mode if combine mode takes over (the combine
   // checkbox would otherwise overlap the rename input).
@@ -497,22 +471,16 @@ function TagListPanel({
 
               {/* Chip / rename input */}
               {isRenaming ? (
-                <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-                  <input
-                    ref={renameInputRef}
-                    type="text"
-                    value={renameDraft}
-                    onChange={e => { setRenameDraft(e.target.value); if (renameError) setRenameError('') }}
-                    onKeyDown={e => {
-                      if (e.key === 'Enter') { e.preventDefault(); commitRename() }
-                      else if (e.key === 'Escape') { e.preventDefault(); cancelRename() }
-                    }}
-                    className="bg-field border border-line text-sm text-strong rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-accent-500/40 w-full min-w-0"
-                  />
-                  {renameError && (
-                    <span className="text-[11px] text-danger-400">{renameError}</span>
-                  )}
-                </div>
+                // Duplicate check: case-sensitive to match the new-tag rule
+                // above, so case-only renames ("Black Flag" → "BLACK FLAG")
+                // are allowed.
+                <RenameField
+                  value={item}
+                  check={name => (items.includes(name) ? 'Already exists.' : null)}
+                  onSave={name => { void renameItem(item, name) }}
+                  onClose={cancelRename}
+                  aria-label="Tag name"
+                />
               ) : (
                 <span
                   className={`inline-block text-xs tag-chip font-medium ${resolvedChip}`}
@@ -606,30 +574,6 @@ function TagListPanel({
                       className="p-1.5 rounded text-secondary hover:text-danger-400 hover-layer hover-tone-danger transition-colors"
                     >
                       <Trash2 size={14} />
-                    </button>
-                  </Tooltip>
-                </div>
-              )}
-
-              {/* Rename-mode action buttons */}
-              {isRenaming && (
-                <div className="flex items-center gap-1 shrink-0">
-                  <Tooltip content="Save (Enter)">
-                    <button
-                      type="button"
-                      onClick={commitRename}
-                      className="p-1.5 rounded text-secondary hover:text-success-400 hover-layer hover-tone-success transition-colors"
-                    >
-                      <Check size={14} />
-                    </button>
-                  </Tooltip>
-                  <Tooltip content="Cancel (Esc)">
-                    <button
-                      type="button"
-                      onClick={cancelRename}
-                      className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
-                    >
-                      <X size={14} />
                     </button>
                   </Tooltip>
                 </div>

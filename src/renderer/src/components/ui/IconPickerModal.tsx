@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
-import { Search, X } from 'lucide-react'
 import { Modal } from './Modal'
+import { SearchField } from './SearchField'
 import { Tooltip } from './Tooltip'
 import { lucideIcon, type LucideIconComponent } from '../../lib/lucideIcon'
 import tagsRaw from '../../assets/lucide-tags.json'
@@ -49,25 +49,13 @@ export function IconPickerModal({ isOpen, onClose, value, onChange }: IconPicker
       <div className="flex flex-col gap-3">
 
         {/* Search */}
-        <div className="relative">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-          <input
-            ref={inputRef}
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }}
-            placeholder="Search by name or keyword…"
-            className="w-full bg-field border border-line text-primary text-sm rounded-lg pl-8 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
-          />
-          {query && (
-            <button
-              onClick={() => setQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-secondary transition-colors"
-            >
-              <X size={13} />
-            </button>
-          )}
-        </div>
+        <SearchField
+          ref={inputRef}
+          value={query}
+          onChange={setQuery}
+          onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }}
+          placeholder="Search by name or keyword…"
+        />
 
         {/* Grid */}
         <div className="h-[520px] overflow-y-auto pr-1">

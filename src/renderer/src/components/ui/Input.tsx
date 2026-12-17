@@ -1,32 +1,53 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { GripHorizontal, ChevronUp, ChevronDown } from 'lucide-react'
 import { Tooltip } from './Tooltip'
+import { fieldClass, GHOST_FIELD, type FieldSize, type FieldTone } from './field'
 
-interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  label?: string
+interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
+  label?: React.ReactNode
   /** Rendered inline after the label text (e.g. a dirty-state dot). */
   labelSuffix?: React.ReactNode
   error?: string
-  hint?: string
+  hint?: React.ReactNode
+  /** At the right edge, inside the field (an eye, a clear button). */
   suffix?: React.ReactNode
+  /** At the left edge, inside the field (a magnifier, a program's icon). */
   inputPrefix?: React.ReactNode
+  /** How high it is (ui/field.ts). Large unless it says so. */
+  size?: FieldSize
+  /** The quieter fill: for a field that only shows its value. */
+  quiet?: boolean
+  /** Red or amber outline, for a value that is refused or needs care. */
+  tone?: FieldTone
+  /** For its place in a row (`flex-1 min-w-0`, `w-48`). */
+  wrapperClassName?: string
 }
 
-export const Input: React.FC<InputProps> = ({
+// Where what sits inside the field goes, and the padding that clears it.
+const PREFIX_AT: Record<FieldSize, string> = { lg: 'left-3', sm: 'left-2.5', dense: 'left-2' }
+const PREFIX_PAD: Record<FieldSize, string> = { lg: 'pl-9', sm: 'pl-8', dense: 'pl-6' }
+const SUFFIX_AT: Record<FieldSize, string> = { lg: 'right-3', sm: 'right-2', dense: 'right-1.5' }
+const SUFFIX_PAD: Record<FieldSize, string> = { lg: 'pr-9', sm: 'pr-7', dense: 'pr-6' }
+
+export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Input({
   label,
   labelSuffix,
   error,
   hint,
   suffix,
   inputPrefix: prefix,
+  size = 'lg',
+  quiet,
+  tone,
   className = '',
+  wrapperClassName = '',
   id,
   ...props
-}) => {
-  const inputId = id || label?.toLowerCase().replace(/\s+/g, '-')
+}, ref) {
+  const inputId = id || (typeof label === 'string' ? label.toLowerCase().replace(/\s+/g, '-') : undefined)
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className={`flex flex-col gap-1 ${wrapperClassName}`}>
       {label && (
         <label htmlFor={inputId} className="text-sm font-medium text-label">
           {label}{labelSuffix}
@@ -34,26 +55,18 @@ export const Input: React.FC<InputProps> = ({
       )}
       <div className="relative flex items-center">
         {prefix && (
-          <span className="absolute left-3 text-secondary pointer-events-none">
+          <span className={`absolute ${PREFIX_AT[size]} text-secondary pointer-events-none`}>
             {prefix}
           </span>
         )}
         <input
+          ref={ref}
           id={inputId}
-          className={`
-            w-full bg-field border text-primary text-sm rounded-lg
-            px-3 py-2 placeholder-faint
-            focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500/50
-            transition-colors duration-200
-            ${error ? 'border-danger-500/50' : 'border-line'}
-            ${prefix ? 'pl-9' : ''}
-            ${suffix ? 'pr-9' : ''}
-            ${className}
-          `}
+          className={`w-full text-ellipsis ${fieldClass({ size, quiet, tone: error ? 'danger' : tone })} disabled:opacity-50 disabled:cursor-not-allowed ${prefix ? PREFIX_PAD[size] : ''} ${suffix ? SUFFIX_PAD[size] : ''} ${className}`}
           {...props}
         />
         {suffix && (
-          <span className="absolute right-3 text-secondary">
+          <span className={`absolute ${SUFFIX_AT[size]} flex items-center text-secondary`}>
             {suffix}
           </span>
         )}
@@ -62,7 +75,7 @@ export const Input: React.FC<InputProps> = ({
       {hint && !error && <p className="text-xs text-secondary">{hint}</p>}
     </div>
   )
-}
+})
 
 /**
  * Auto-resize a textarea to fit its content. Pass the controlled value
@@ -115,6 +128,9 @@ interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement
   label?: string
   error?: string
   hint?: string
+  size?: FieldSize
+  /** The quieter fill: for a text that only shows. */
+  quiet?: boolean
   /** Auto-resize to fit content as the user types. Defaults to true —
    *  every textarea in the app should grow to fit unless there's a
    *  specific reason not to (in which case pass `autoGrow={false}` and
@@ -129,6 +145,8 @@ export const Textarea: React.FC<TextareaProps> = ({
   hint,
   className = '',
   id,
+  size = 'lg',
+  quiet,
   autoGrow = true,
   value,
   ...props
@@ -185,15 +203,7 @@ export const Textarea: React.FC<TextareaProps> = ({
           id={inputId}
           ref={ref}
           value={value}
-          className={`
-            relative z-10
-            w-full bg-field border text-primary text-sm rounded-lg
-            px-3 py-2 placeholder-faint resize-none
-            focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500/50
-            transition-colors duration-200
-            ${error ? 'border-danger-500/50' : 'border-line'}
-            ${className}
-          `}
+          className={`relative z-10 w-full resize-none ${fieldClass({ size, form: 'lines', quiet, tone: error ? 'danger' : undefined })} ${className}`}
           {...props}
         />
         {autoGrow && (
@@ -222,54 +232,67 @@ export const Textarea: React.FC<TextareaProps> = ({
   )
 }
 
-interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
-  label?: string
+interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
+  label?: React.ReactNode
   error?: string
-  options: { value: string; label: string }[]
+  hint?: React.ReactNode
+  /** The entries. A list with headings (`optgroup`), or one whose entries
+   *  need more than a value and a name, passes its own as children. */
+  options?: { value: string; label: string }[]
+  size?: FieldSize
+  tone?: FieldTone
+  /** Without a frame, inside a box that has one (ui/field.ts). */
+  ghost?: boolean
+  /** For its place in a row (`flex-1 min-w-0`, `max-w-[180px]`). */
+  wrapperClassName?: string
 }
 
-export const Select: React.FC<SelectProps> = ({
+// The right side leaves room for the arrow, which `select-themed`
+// (index.css) draws as a background, so no element is laid over the list.
+const SELECT_PAD: Record<FieldSize, string> = { lg: 'pr-9', sm: 'pr-7', dense: 'pr-6' }
+
+/** A list to pick from: the system's own list, drawn as a field. */
+export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(function Select({
   label,
   error,
+  hint,
   options,
+  children,
+  size = 'lg',
+  tone,
+  ghost = false,
   className = '',
+  wrapperClassName = '',
   id,
   ...props
-}) => {
-  const inputId = id || label?.toLowerCase().replace(/\s+/g, '-')
+}, ref) {
+  const inputId = id || (typeof label === 'string' ? label.toLowerCase().replace(/\s+/g, '-') : undefined)
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className={`flex flex-col gap-1 ${wrapperClassName}`}>
       {label && (
         <label htmlFor={inputId} className="text-sm font-medium text-label">
           {label}
         </label>
       )}
       <select
+        ref={ref}
         id={inputId}
-        // select-themed (index.css): appearance-none plus a chevron drawn
-        // as a background, so the text sits at the same inset as Input's
-        // and no wrapper is needed for the arrow (APP-29).
-        className={`
-          select-themed w-full bg-field border text-primary text-sm rounded-lg
-          pl-3 pr-9 py-2
-          focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500/50
-          transition-colors duration-200
-          ${error ? 'border-danger-500/50' : 'border-line'}
-          ${className}
-        `}
+        className={`select-themed w-full min-w-0 truncate ${ghost ? `${GHOST_FIELD} text-xs pl-2` : fieldClass({ size, tone: error ? 'danger' : tone })} disabled:opacity-50 disabled:cursor-not-allowed ${SELECT_PAD[size]} ${className}`}
         {...props}
       >
-        {options.map(opt => (
-          <option key={opt.value} value={opt.value} className="bg-field-solid">
+        {options?.map(opt => (
+          <option key={opt.value} value={opt.value}>
             {opt.label}
           </option>
         ))}
+        {children}
       </select>
       {error && <p className="text-xs text-danger-400">{error}</p>}
+      {hint && !error && <p className="text-xs text-secondary">{hint}</p>}
     </div>
   )
-}
+})
 
 interface NumberInputProps {
   value: number
@@ -289,6 +312,9 @@ interface NumberInputProps {
    *  the spinner buttons) — e.g. the effective value when the entered one
    *  is clamped by geometry. Display-only, non-interactive. */
   inlineNote?: string
+  /** How high it is (ui/field.ts): dense in the editors' panels, large in
+   *  a form beside other large fields. */
+  size?: FieldSize
   /** Strip the field's own chrome (background, borders, rounding) so it
    *  can sit inside a composite input that provides the frame — e.g.
    *  ColorAlphaField's unified swatch|hex|opacity control. */
@@ -333,7 +359,7 @@ interface NumberInputProps {
  */
 export const NumberInput: React.FC<NumberInputProps> = ({
   value, onChange, min, max, step = 1, placeholder, disabled, className = '', title,
-  inlineNote, frameless = false, merged = false, onEscape, disableShiftStep = false,
+  inlineNote, size = 'dense', frameless = false, merged = false, onEscape, disableShiftStep = false,
   snapToStep = false, wrap, 'aria-label': ariaLabel,
 }) => {
   const clamp = (n: number) => {
@@ -375,9 +401,11 @@ export const NumberInput: React.FC<NumberInputProps> = ({
   // again (wrapped, if a `wrap` is set).
   const [draft, setDraft] = useState<string | null>(null)
   const shown = draft !== null ? draft : (Number.isFinite(value) ? value : '')
+  const arrowSize = size === 'lg' ? 12 : 10
+  const arrowWidth = size === 'lg' ? 'w-6' : 'w-4'
 
   const field = (
-    <div className={`relative flex items-stretch ${className}`}>
+    <div className={`relative ${frameless ? 'flex items-stretch' : `${fieldClass({ size, form: 'frame' })} ${disabled ? 'opacity-50' : ''}`} ${className}`}>
       {inlineNote && (
         <span className="absolute right-5 top-1/2 -translate-y-1/2 text-[10px] text-muted tabular-nums pointer-events-none">
           ({inlineNote})
@@ -451,9 +479,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
         aria-label={ariaLabel}
         // The arbitrary selectors strip Chromium's native spin buttons
         // since we render our own vertical +/- buttons to the right.
-        className={`w-full font-mono font-[350] ${merged ? 'ps-1' : 'ps-2'} py-1 ${inlineNote ? 'pr-12' : ''} text-xs text-primary placeholder-muted focus:outline-none transition-colors disabled:opacity-50 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${
-          frameless ? 'bg-transparent' : 'bg-field border border-r-0 border-line rounded-l-lg focus:border-accent-500/50'
-        }`}
+        className={`w-full min-w-0 bg-transparent font-mono font-[350] ${merged ? 'ps-1' : size === 'lg' ? 'ps-3' : 'ps-2'} ${frameless ? 'text-xs' : ''} ${inlineNote ? 'pr-12' : ''} text-primary placeholder-muted focus:outline-none transition-colors ${frameless ? 'disabled:opacity-50' : 'disabled:cursor-not-allowed'} [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`}
       />
       <div className="flex flex-col shrink-0">
         {/* Tooltips name the actual step so a large increment (e.g. the
@@ -464,12 +490,10 @@ export const NumberInput: React.FC<NumberInputProps> = ({
           tabIndex={-1}
           onClick={e => stepBy(1, e.shiftKey)}
           disabled={disabled || atMax}
-          className={`flex-1 flex items-center justify-center w-4 text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary ${
-            frameless ? '' : 'bg-field border border-l-0 border-b-0 border-line rounded-tr-lg'
-          }`}
+          className={`flex-1 flex items-center justify-center ${arrowWidth} text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary`}
           aria-label="Increment"
         >
-          <ChevronUp size={10} strokeWidth={2.5} />
+          <ChevronUp size={arrowSize} strokeWidth={2.5} />
         </button>
         </Tooltip>
         <Tooltip content={`-${step}${shiftNote}`} side="right" triggerClassName="flex-1 flex min-h-0">
@@ -478,12 +502,10 @@ export const NumberInput: React.FC<NumberInputProps> = ({
           tabIndex={-1}
           onClick={e => stepBy(-1, e.shiftKey)}
           disabled={disabled || atMin}
-          className={`flex-1 flex items-center justify-center w-4 text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary ${
-            frameless ? '' : 'bg-field border border-l-0 border-line rounded-br-lg'
-          }`}
+          className={`flex-1 flex items-center justify-center ${arrowWidth} text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary`}
           aria-label="Decrement"
         >
-          <ChevronDown size={10} strokeWidth={2.5} />
+          <ChevronDown size={arrowSize} strokeWidth={2.5} />
         </button>
         </Tooltip>
       </div>

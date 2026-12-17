@@ -75,13 +75,6 @@
   .hover-layer-show {
     --hover-layer: 1;
   }
-  /* The field color as a solid, for the list of a dropdown. A theme may
-     make fields see-through, and the options of a native select cannot be:
-     they get the field at its opacity over the panel color, which is what
-     a floating list is drawn on. */
-  .bg-field-solid {
-    background-color: color-mix(in srgb, rgb(var(--c-field)) calc(min(1, var(--c-field-a)) * 100%), rgb(var(--c-panel)));
-  }
 }
 
 /* The tones a hover layer can take: each color ramp's main shade. Two
@@ -225,6 +218,63 @@
   }
 }
 
+/* The sizes of an input (ui/field.ts puts the classes together).
+   There are three: large is as high as a normal button (38 px), small as a
+   small button (30 px), dense as a value bar (24 px). A size sets the
+   height, the text and the padding. Its corners and its border come from
+   the theme (`input-shape`, src/shared/themeShapes.ts), and the border
+   takes its room from the padding, so an input keeps its size.
+   - `input-line`: one line of text, so the height is fixed.
+   - `input-lines`: text of several lines, or tags that wrap: at least that
+     height. The padding is what leaves exactly one line of text there.
+   - `input-frame`: a frame around several parts side by side (a swatch, a
+     hex field and an opacity), which have their own padding. They are as
+     high as the room inside the border and are clipped by it.
+   In the components layer, so a padding or a height class on one input
+   still wins. */
+@layer components {
+  .input-lg { --input-h: 2.375rem; --input-px: 0.75rem; --input-py: 0.5rem; font-size: 0.875rem; line-height: 1.25rem; }
+  .input-sm { --input-h: 1.875rem; --input-px: 0.5rem; --input-py: 0.375rem; font-size: 0.75rem; line-height: 1rem; }
+  .input-dense { --input-h: 1.5rem; --input-px: 0.5rem; --input-py: 0.1875rem; font-size: 0.75rem; line-height: 1rem; }
+  .input-line,
+  .input-lines {
+    padding:
+      max(0px, calc(var(--input-py) + 1px - var(--shape-input-border-t)))
+      max(0px, calc(var(--input-px) + 1px - var(--shape-input-border-r)))
+      max(0px, calc(var(--input-py) + 1px - var(--shape-input-border-b)))
+      max(0px, calc(var(--input-px) + 1px - var(--shape-input-border-l)));
+  }
+  .input-line { height: var(--input-h); }
+  .input-lines { min-height: var(--input-h); }
+  .input-frame {
+    display: flex;
+    align-items: stretch;
+    height: var(--input-h);
+    overflow: hidden;
+  }
+  /* The crop fields of the player, the one input with a size of its own:
+     two rows of them share the height of the toolbar, so one is 17 px high.
+     That leaves room for a border of one pixel and small corners. */
+  .input-shape.input-micro {
+    display: flex;
+    align-items: stretch;
+    height: 17px;
+    overflow: hidden;
+    font-size: 10px;
+    line-height: 15px;
+    border-width: min(1px, var(--shape-input-border-t)) min(1px, var(--shape-input-border-r)) min(1px, var(--shape-input-border-b)) min(1px, var(--shape-input-border-l));
+    border-radius: min(4px, var(--shape-input-radius-tl)) min(4px, var(--shape-input-radius-tr)) min(4px, var(--shape-input-radius-br)) min(4px, var(--shape-input-radius-bl));
+  }
+  /* The first part of a frame, when it has an outline of its own (the swatch
+     of a color field): its left corners run along the frame's, which are
+     smaller on the inside by the border between them. */
+  .input-start {
+    border-top-left-radius: max(0px, calc(var(--shape-input-radius-tl) - var(--shape-input-border-l)));
+    border-bottom-left-radius: max(0px, calc(var(--shape-input-radius-bl) - var(--shape-input-border-l)));
+    corner-shape: var(--shape-input-corner-tl) round round var(--shape-input-corner-bl);
+  }
+}
+
 @layer components {
   .select-themed {
     appearance: none;
@@ -233,6 +283,13 @@
     background-repeat: no-repeat;
     background-position: right 0.5rem center;
     background-size: 12px 12px;
+  }
+  /* The entries of the list. A theme may make fields see-through, and the
+     options of a native select cannot be: they get the field at its opacity
+     over the panel color, which is what a floating list is drawn on. */
+  .select-themed option,
+  .select-themed optgroup {
+    background-color: color-mix(in srgb, rgb(var(--c-field)) calc(min(1, var(--c-field-a)) * 100%), rgb(var(--c-panel)));
   }
 }
 
@@ -452,7 +509,7 @@ input[type='time']::-webkit-calendar-picker-indicator:hover {
    we want to show the placeholder for. */
 .template-body-editor:empty::before {
   content: attr(data-placeholder);
-  color: rgb(var(--c-text-600));
+  color: rgb(var(--c-muted));
   pointer-events: none;
 }
 

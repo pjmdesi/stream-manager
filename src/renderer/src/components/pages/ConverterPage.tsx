@@ -4,6 +4,7 @@ import { XCircle, Zap, CheckCircle, AlertCircle, AlertTriangle, Clock, RefreshCw
 import { v4 as uuidv4 } from 'uuid'
 import type { ConversionPreset, ConversionJob, AudioTrackInfo } from '../../types'
 import { Button } from '../ui/Button'
+import { Select } from '../ui/Input'
 import { FileDropZone } from '../ui/FileDropZone'
 import { Modal } from '../ui/Modal'
 import { PathList } from '../ui/PathList'
@@ -39,11 +40,7 @@ function shortenDir(dir: string): string {
 
 // The ready list's two per-file dropdowns, shared with the header's
 // "Set all" group so the header reads as the same controls applied to
-// every row. Raw themed selects rather than the Select primitive: the
-// preset list needs optgroups and both need the compact row size, which
-// the primitive does not offer yet (style guide, open decision 5).
-const ROW_SELECT = 'appearance-none bg-field border border-line text-primary text-xs rounded-lg pl-2 pr-6 py-1 focus:outline-none focus:ring-2 focus:ring-accent-500/50'
-
+// every row.
 function PresetSelect({ value, onChange, builtinPresets, importedPresets }: {
   value: string
   onChange: (presetId: string) => void
@@ -51,8 +48,7 @@ function PresetSelect({ value, onChange, builtinPresets, importedPresets }: {
   importedPresets: ConversionPreset[]
 }) {
   return (
-    <div className="relative shrink-0">
-      <select value={value} onChange={e => onChange(e.target.value)} className={`${ROW_SELECT} max-w-[180px]`}>
+    <Select size="dense" value={value} onChange={e => onChange(e.target.value)} aria-label="Preset" wrapperClassName="shrink-0 max-w-[180px]">
         <optgroup label="Built-in">
           {builtinPresets.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
         </optgroup>
@@ -61,9 +57,7 @@ function PresetSelect({ value, onChange, builtinPresets, importedPresets }: {
             {importedPresets.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </optgroup>
         )}
-      </select>
-      <ChevronDown size={12} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-    </div>
+    </Select>
   )
 }
 
@@ -79,8 +73,10 @@ function OutputDirSelect({ value, pickedDir, onChange }: {
   onChange: (dir: string, picked: boolean) => void
 }) {
   return (
-    <div className="relative shrink-0">
-      <select
+    <Select
+        size="dense"
+        aria-label="Output folder"
+        wrapperClassName="shrink-0 max-w-[220px]"
         value={value || ''}
         onChange={async e => {
           const v = e.target.value
@@ -92,14 +88,11 @@ function OutputDirSelect({ value, pickedDir, onChange }: {
             onChange(v, false)
           }
         }}
-        className={`${ROW_SELECT} max-w-[220px]`}
       >
         <option value="">Next to original</option>
         {pickedDir && <option value={pickedDir}>{shortenDir(pickedDir)}</option>}
         <option value="__choose__">Choose location…</option>
-      </select>
-      <ChevronDown size={12} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-    </div>
+    </Select>
   )
 }
 
@@ -1316,15 +1309,9 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
                             {/* Dropdown first — it sits exactly where the real
                                 track picker appears once the download lands. */}
                             <Tooltip content="The audio track list becomes available once the download finishes." side="top">
-                              <div className="relative shrink-0">
-                                <select
-                                  disabled
-                                  className="appearance-none max-w-[200px] bg-field border border-line text-secondary text-xs rounded-lg pl-2 pr-6 py-1 opacity-60 cursor-not-allowed"
-                                >
-                                  <option>Audio track…</option>
-                                </select>
-                                <ChevronDown size={12} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-                              </div>
+                              <Select size="dense" disabled aria-label="Audio track" wrapperClassName="shrink-0 max-w-[200px]">
+                                <option>Audio track…</option>
+                              </Select>
                             </Tooltip>
                             <span className="flex items-center gap-1.5 text-[11px] text-cloud-300 shrink-0">
                               <Loader2 size={12} className="animate-spin shrink-0" /> Downloading from cloud…
@@ -1334,18 +1321,14 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
                         {/* Audio-track picker — only for audio-extraction presets
                             on files with more than one audio track. */}
                         {isAudioPreset(preset) && (audioTracksByPath[path]?.length ?? 0) > 1 && (
-                          <div className="relative shrink-0">
-                            <select
-                              value={String(file.audioTrackIndex ?? 0)}
-                              onChange={e => setFileAudioTrack(path, Number(e.target.value))}
-                              className="appearance-none max-w-[200px] bg-field border border-line text-primary text-xs rounded-lg pl-2 pr-6 py-1 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
-                            >
-                              {audioTracksByPath[path].map(t => (
-                                <option key={t.index} value={String(t.index)}>{audioTrackLabel(t, config.defaultAudioTrackNames, trackOverrideFor(path, t.index))}</option>
-                              ))}
-                            </select>
-                            <ChevronDown size={12} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-                          </div>
+                          <Select
+                            size="dense"
+                            value={String(file.audioTrackIndex ?? 0)}
+                            onChange={e => setFileAudioTrack(path, Number(e.target.value))}
+                            options={audioTracksByPath[path].map(t => ({ value: String(t.index), label: audioTrackLabel(t, config.defaultAudioTrackNames, trackOverrideFor(path, t.index)) }))}
+                            aria-label="Audio track"
+                            wrapperClassName="shrink-0 max-w-[200px]"
+                          />
                         )}
                       </div>
                     </div>

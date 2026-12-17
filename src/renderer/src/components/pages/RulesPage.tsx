@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react'
-import { Plus, Trash2, FolderOpen, CheckCircle, AlertCircle, Clock, Ban, X } from 'lucide-react'
+import { Plus, Trash2, CheckCircle, AlertCircle, Clock, Ban, X } from 'lucide-react'
 import { v4 as uuidv4 } from 'uuid'
 import type { WatchRule, WatchEvent, ConversionPreset } from '../../types'
 import { Button } from '../ui/Button'
+import { PathField } from '../ui/PathField'
 import { Checkbox } from '../ui/Checkbox'
 import { Input, Select } from '../ui/Input'
 import { Modal } from '../ui/Modal'
@@ -86,20 +87,7 @@ function RuleModal({
           placeholder="e.g. Archive Barotrauma streams"
           hint="Helps tell similar rules apart in the list"
         />
-        <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium text-label">Watch Path</label>
-          <div className="flex gap-2">
-            <input
-              className="flex-1 bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
-              value={watchPath}
-              onChange={e => setWatchPath(e.target.value)}
-              placeholder="Folder to watch…"
-            />
-            <Button variant="secondary" size="sm" icon={<FolderOpen size={14} />} onClick={() => pickDir(watchPath, setWatchPath)}>
-              Browse
-            </Button>
-          </div>
-        </div>
+        <PathField label="Watch Path" value={watchPath} onChange={setWatchPath} onBrowse={() => pickDir(watchPath, setWatchPath)} placeholder="Folder to watch…" />
 
         <Input
           label="File Pattern"
@@ -164,17 +152,7 @@ function RuleModal({
             />
 
             {destinationMode === 'static' && (
-              <div className="flex gap-2">
-                <input
-                  className="flex-1 bg-field border border-line text-primary text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
-                  value={destination}
-                  onChange={e => setDestination(e.target.value)}
-                  placeholder="Destination folder…"
-                />
-                <Button variant="secondary" size="sm" icon={<FolderOpen size={14} />} onClick={() => pickDir(destination, setDestination)}>
-                  Browse
-                </Button>
-              </div>
+              <PathField value={destination} onChange={setDestination} onBrowse={() => pickDir(destination, setDestination)} placeholder="Destination folder…" aria-label="Destination folder" />
             )}
 
             {destinationMode === 'auto' && (

@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Search, Loader2, AlertTriangle, Link2, Radio, ImageOff, Sparkle } from 'lucide-react'
+import { Loader2, AlertTriangle, Link2, Radio, ImageOff, Sparkle } from 'lucide-react'
 import { Youtube as LucideYoutube } from '../ui/BrandIcons'
 import type { LiveBroadcast, StreamFolder } from '../../types'
 import { bestVideoMatch } from '../../lib/videoMatch'
 import { StreamNavButtons } from './StreamNavButtons'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
-import { Input } from '../ui/Input'
+import { SearchField } from '../ui/SearchField'
 import { TogglePill } from '../ui/TogglePill'
 import { TruncatedText } from '../ui/TruncatedText'
 import { ThumbImage } from './ThumbImage'
@@ -308,13 +308,7 @@ export function LinkVideoModal({ isOpen, onClose, kind, stream, nav, items, curr
           </div>
         </div>
         <div className="flex flex-col gap-2">
-          <Input
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            placeholder="Search by title"
-            inputPrefix={<Search size={13} />}
-            aria-label="Search by title"
-          />
+          <SearchField value={query} onChange={setQuery} placeholder="Search by title" aria-label="Search by title" />
           {/* Fixed-height status row: the line's text changes, its space
               does not; the filter pills on the right list the videos other
               streams already own and, for a past stream, the channel's
