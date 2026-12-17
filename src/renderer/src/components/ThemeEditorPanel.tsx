@@ -40,8 +40,8 @@ import { Select } from './ui/Input'
 
 const POS_KEY = 'sm.themeEditor.pos'
 const PANEL_W = 340
-/** The least the panel is high, and the room it leaves below itself. The
- *  height is what it had in the smallest window (700 px). */
+/** The least the panel is high, and the room it leaves below itself and at
+ *  its sides. The height is what it had in the smallest window (700 px). */
 const PANEL_MIN_H = 560
 const PANEL_EDGE = 8
 
@@ -82,24 +82,15 @@ const heightsAt = (y: number): { minHeight: number; maxHeight: number } => {
   return { minHeight: Math.min(PANEL_MIN_H, room), maxHeight: Math.min(Math.max(PANEL_MIN_H, window.innerHeight * 0.8), room) }
 }
 
-// Where the panel can be dragged: it may hang over the sides of the window
-// as long as its header can be reached.
-const clampPos = (p: { x: number; y: number }): { x: number; y: number } => ({
-  x: Math.min(Math.max(8 - PANEL_W + 80, p.x), window.innerWidth - 80),
+// The spot nearest to the one asked for where all of the panel is inside the
+// window, with the same room at the sides as below. It holds for a drag, for
+// a window that gets smaller, and for the spot kept from the last time: the
+// window can have another size by then, and a panel opened outside it made
+// the button that opens it seem to do nothing (found 2026-12-14).
+const fitPos = (p: { x: number; y: number }): { x: number; y: number } => ({
+  x: Math.max(PANEL_EDGE, Math.min(p.x, window.innerWidth - PANEL_W - PANEL_EDGE)),
   y: fitY(p.y),
 })
-
-// Where the panel opens: all of it inside the window. The spot it was left at is kept across restarts, and
-// the window can be smaller by the time it opens again (resized with the
-// editor closed, or started at another size). Opening at that spot as it
-// was put the whole panel outside the window, where the button that opens
-// it seemed to do nothing (found 2026-12-14). A spot that is fine is
-// handed back as it is.
-const fitPos = (p: { x: number; y: number }): { x: number; y: number } => {
-  const x = Math.max(8, Math.min(p.x, window.innerWidth - PANEL_W - 8))
-  const y = fitY(p.y)
-  return x === p.x && y === p.y ? p : { x, y }
-}
 
 const HIGHLIGHT = 'data-theme-highlight'
 /** Set beside the mark on an element too thin to hold an outline inside it. */
@@ -978,10 +969,12 @@ export function ThemeEditorPanel({ onOpenElements }: {
   useEffect(() => {
     if (!open) return
     // Brought into the window each time it opens: see fitPos.
-    setPos(p => fitPos(p))
-    const onResize = (): void => setPos(p => clampPos(p))
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
+    // A new size of the window also changes how high the panel can be, so
+    // it is placed anew each time.
+    const fit = (): void => setPos(p => fitPos(p))
+    fit()
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
   }, [open])
 
   if (!open) return null
@@ -1008,7 +1001,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
   }
   const onHeaderMove = (e: React.PointerEvent<HTMLDivElement>): void => {
     if (!drag.current) return
-    setPos(clampPos({ x: e.clientX - drag.current.dx, y: e.clientY - drag.current.dy }))
+    setPos(fitPos({ x: e.clientX - drag.current.dx, y: e.clientY - drag.current.dy }))
   }
   const onHeaderUp = (): void => {
     if (!drag.current) return

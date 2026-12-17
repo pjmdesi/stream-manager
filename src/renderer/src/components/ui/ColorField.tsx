@@ -161,7 +161,7 @@ export function swatchDescription(v: SwatchValue): React.ReactNode {
   return (
     <>
       <div className="tabular-nums">{stops.map(st => st.color.replace('#', '').toUpperCase()).join(' → ')}</div>
-      <div>{Math.round(g.angle)}° · {g.colorSpace === 'srgb' ? 'sRGB' : 'oklch'}</div>
+      <div>{Math.round(g.angle)}° · {g.colorSpace === 'srgb' ? 'sRGB' : 'OKLCH'}</div>
     </>
   )
 }

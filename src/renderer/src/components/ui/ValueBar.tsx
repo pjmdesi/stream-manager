@@ -10,8 +10,8 @@ import { Tooltip } from './Tooltip'
  * it in the same frame as the readout. Drag anywhere on the bar, arrow keys
  * step it, double-click resets to `defaultValue` when one is given. Used for
  * every field with an obvious range: opacity, rotation, sizes, widths,
- * blur, the filters. Position and offsets, which have no natural ends,
- * stay plain fields. It lived in the thumbnail editor until 2026-12-13; the
+ * blur, a shadow's offsets, the filters. Position, which has no natural
+ * ends, stays a plain field. It lived in the thumbnail editor until 2026-12-13; the
  * theme editor uses it too.
  *
  * Overdrive (`overdriveMax`, APP-14): the value may go on past `max`. The
@@ -136,9 +136,10 @@ export function ValueBar({
             e.preventDefault()
             const amount = step * (e.shiftKey ? 10 : 1)
             // Arrow keys respect the bar's range, except that a value already
-            // typed past a soft max keeps stepping from where it is.
+            // typed past a soft end keeps stepping from where it is.
             const stepped = value + dir * amount
             const next = wrap ? wrap(stepped)
+              : fieldUnbounded && (value > max || value < min) ? stepped
               : softMax && value > max ? Math.max(min, stepped)
               : Math.min(top, Math.max(min, stepped))
             onChange(Number(next.toFixed(decimals)))

@@ -2891,7 +2891,7 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill' }: {
               </label>
             </div>
           )}
-          <div className="grid grid-cols-[3.1rem_minmax(0,1fr)_auto] gap-1.5">
+          <div className="grid grid-cols-[3.1rem_minmax(0,1fr)_auto] gap-1">
             {geom.kind === 'radial' ? (
               <label className="flex flex-col gap-0.5">
                 <span className="text-[10px] text-secondary">Radius %</span>
@@ -2956,8 +2956,8 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill' }: {
                 value={space}
                 onChange={next => { update(paintPatch({ space: next })); recordGradient({ colorSpace: next }) }}
                 options={[
-                  { value: 'oklch', label: 'oklch', tooltip: gStyle === 'hard' ? 'No blending happens between hard bands' : 'oklch — keeps saturated blends vivid (recommended)' },
-                  { value: 'srgb', label: 'sRGB', tooltip: gStyle === 'hard' ? 'No blending happens between hard bands' : 'sRGB — classic CSS blending; use when brand colors expect it' },
+                  { value: 'oklch', label: 'OKLCH', tooltip: gStyle === 'hard' ? 'No blending happens between hard bands' : 'OKLCH: keeps saturated blends vivid (recommended)' },
+                  { value: 'srgb', label: 'sRGB', tooltip: gStyle === 'hard' ? 'No blending happens between hard bands' : 'sRGB: classic CSS blending, for when brand colors expect it' },
                 ]}
               />
             </div>
@@ -3005,8 +3005,7 @@ interface PropsPanelProps {
 const SELECTION_STROKE = 'rgb(0,161,255)'
 const SELECTION_STROKE_SOFT = 'rgba(0,161,255,0.55)'
 
-/** The bar frame for a value with no natural range (position, size,
- *  shadow offset): the same 24 px frame, corners, and focus border as a
+/** The bar frame for a value with no natural range (position, size): the same 24 px frame, corners, and focus border as a
  *  ValueBar, with a one-letter label cell where the bar would be, so a row
  *  of these and a bar below read as one family. Two fit side by side.
  *
@@ -3330,12 +3329,10 @@ function ShadowsCard({ layer, update, muted, state }: {
               recentKey={`${layer.id}:shadow${idx}`}
             />
           </label>
-          {/* Offsets: under a shadow's own divider, X and Y can only mean
-              its offset, so the letters carry the row. */}
-          <div className="grid grid-cols-2 gap-1.5">
-            <LabeledField label="X" ariaLabel="Shadow offset X" value={s.offsetX} onChange={offsetX => updateAt(idx, { offsetX })} />
-            <LabeledField label="Y" ariaLabel="Shadow offset Y" value={s.offsetY} onChange={offsetY => updateAt(idx, { offsetY })} />
-          </div>
+          {/* The bars span the offsets a shadow usually has, with a mark at
+              0; the fields take any. */}
+          <ValueBar label="Offset X" min={-100} max={100} step={1} value={s.offsetX} onChange={offsetX => updateAt(idx, { offsetX })} fieldUnbounded defaultValue={0} />
+          <ValueBar label="Offset Y" min={-100} max={100} step={1} value={s.offsetY} onChange={offsetY => updateAt(idx, { offsetY })} fieldUnbounded defaultValue={0} />
           <ValueBar label="Blur" min={0} max={100} step={1} value={s.blur} onChange={blur => updateAt(idx, { blur })} softMax defaultValue={0} />
         </div>
       ))}
