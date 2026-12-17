@@ -40,6 +40,10 @@ import { Select } from './ui/Input'
 
 const POS_KEY = 'sm.themeEditor.pos'
 const PANEL_W = 340
+/** The least the panel is high, and the room it leaves below itself. The
+ *  height is what it had in the smallest window (700 px). */
+const PANEL_MIN_H = 560
+const PANEL_EDGE = 8
 
 // Ramps in the theme file's order, one group per family.
 const FAMILIES: { name: string; tokens: ThemeToken[] }[] = []
@@ -65,14 +69,27 @@ function loadPos(): { x: number; y: number } {
   return { x: Math.max(8, window.innerWidth - PANEL_W - 24), y: 56 }
 }
 
-// Keeps the panel's header reachable when the window shrinks.
+// How far down the panel goes: where it still has its least height inside
+// the window.
+const fitY = (y: number): number => Math.max(44, Math.min(y, window.innerHeight - PANEL_MIN_H - PANEL_EDGE))
+
+// How high the panel can be where it is: four fifths of the window, and less
+// when it sits low, so that its end is always in the window and everything
+// in it can be scrolled to. Where the window has no room for the least
+// height (zoomed in far), the panel takes what there is.
+const heightsAt = (y: number): { minHeight: number; maxHeight: number } => {
+  const room = window.innerHeight - y - PANEL_EDGE
+  return { minHeight: Math.min(PANEL_MIN_H, room), maxHeight: Math.min(Math.max(PANEL_MIN_H, window.innerHeight * 0.8), room) }
+}
+
+// Where the panel can be dragged: it may hang over the sides of the window
+// as long as its header can be reached.
 const clampPos = (p: { x: number; y: number }): { x: number; y: number } => ({
   x: Math.min(Math.max(8 - PANEL_W + 80, p.x), window.innerWidth - 80),
-  y: Math.min(Math.max(44, p.y), window.innerHeight - 60),
+  y: fitY(p.y),
 })
 
-// Where the panel opens: all of its width inside the window, and its header
-// with room under it. The spot it was left at is kept across restarts, and
+// Where the panel opens: all of it inside the window. The spot it was left at is kept across restarts, and
 // the window can be smaller by the time it opens again (resized with the
 // editor closed, or started at another size). Opening at that spot as it
 // was put the whole panel outside the window, where the button that opens
@@ -80,7 +97,7 @@ const clampPos = (p: { x: number; y: number }): { x: number; y: number } => ({
 // handed back as it is.
 const fitPos = (p: { x: number; y: number }): { x: number; y: number } => {
   const x = Math.max(8, Math.min(p.x, window.innerWidth - PANEL_W - 8))
-  const y = Math.max(44, Math.min(p.y, window.innerHeight - 240))
+  const y = fitY(p.y)
   return x === p.x && y === p.y ? p : { x, y }
 }
 
@@ -515,7 +532,7 @@ function CornerControls({ themeId, name, corner, value, what }: { themeId: strin
     <div className="flex flex-col gap-0.5">
       <SegmentedRadio
         aria-label={`${what}, kind of corner`}
-        size="compact"
+        iconOnly
         disabled={square}
         value={value.shape}
         onChange={shape => setCorner(themeId, name, key, 'shape', shape)}
@@ -719,8 +736,8 @@ function ButtonRows({ themeId, kind, draft }: { themeId: string; kind: ButtonKin
 const STYLE_GROUPS: Record<ShapedName, { title: string; shape: string; border: string }> = {
   button: {
     title: 'Buttons',
-    shape: 'The corners of every button and toggle: what kind they are and how large.',
-    border: 'The outline of Glass buttons, and of a toggle that is off: how thick it is. A Solid button has no outline. A button keeps its size: a thicker border takes its room from the padding.',
+    shape: 'The corners of every button and toggle: what kind they are and how large. A switch between a few choices takes them at its ends.',
+    border: 'The outline of Glass buttons, and of a toggle that is off: how thick it is. A Solid button has no outline. A button keeps its size: a thicker border takes its room from the padding. The lines between the choices of a switch are as thick as the top.',
   },
   input: {
     title: 'Inputs',
@@ -1048,8 +1065,8 @@ export function ThemeEditorPanel({ onOpenElements }: {
       // A color field's picker opens beside this panel, not on it: a
       // ramp's other colors are the next thing to pick (ui/ColorField).
       data-popup-avoid
-      style={{ position: 'fixed', left: pos.x, top: pos.y, width: PANEL_W, zIndex: 9000 }}
-      className="max-h-[80vh] flex flex-col bg-panel border-line-strong dialog-shape shadow-2xl shadow-black/50 text-primary"
+      style={{ position: 'fixed', left: pos.x, top: pos.y, width: PANEL_W, ...heightsAt(pos.y), zIndex: 9000 }}
+      className="flex flex-col bg-panel border-line-strong dialog-shape shadow-2xl shadow-black/50 text-primary"
     >
       <div
         onPointerDown={onHeaderDown}
@@ -1167,29 +1184,14 @@ export function ThemeEditorPanel({ onOpenElements }: {
               of the list while it scrolls. A tab with a change in the draft
               carries the mark a changed row has. */}
           <div className="flex flex-col border-t border-line">
-            <div role="tablist" aria-label="What draws with the ramps" className="sticky top-0 z-10 -mx-3 px-3 py-2 bg-panel">
-              <div className="flex bg-field border border-line rounded-lg overflow-hidden">
-                {TABS.map(({ id, title, tooltip }) => {
-                  const button = (
-                    <button
-                      key={id}
-                      type="button"
-                      role="tab"
-                      aria-selected={tab === id}
-                      onClick={() => showTab(id)}
-                      className={`flex-1 min-w-0 px-1 py-1 text-[11px] whitespace-nowrap transition-colors ${tab === id ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'}`}
-                    >
-                      {title}
-                      {tabChanged[id] && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1 align-middle" />}
-                    </button>
-                  )
-                  // Every tab sits in the same kind of box, with a tooltip or without,
-                  // so that all five come out equally wide.
-                  return tooltip
-                    ? <Tooltip key={id} content={tooltip} side="top" maxWidth="max-w-[240px]" triggerClassName="flex flex-1 min-w-0">{button}</Tooltip>
-                    : <span key={id} className="flex flex-1 min-w-0">{button}</span>
-                })}
-              </div>
+            <div className="sticky top-0 z-10 -mx-3 px-3 py-2 bg-panel">
+              <SegmentedRadio
+                tabs
+                aria-label="What draws with the ramps"
+                value={tab}
+                onChange={showTab}
+                options={TABS.map(({ id, title, tooltip }) => ({ value: id, label: title, tooltip, mark: tabChanged[id] }))}
+              />
             </div>
             {tab === 'surfaces' && <PickList>{SURFACE_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}</PickList>}
             {/* The lines and the hover tint, each a shade of a ramp and an

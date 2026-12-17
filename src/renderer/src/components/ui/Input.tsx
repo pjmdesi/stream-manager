@@ -294,6 +294,50 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(function 
   )
 })
 
+/**
+ * A time of day: the number field's form for a time, with the same frame and
+ * the same digits. It has no arrows at its right: a time is typed, or
+ * stepped part by part with the arrow keys, which the browser does. The
+ * clock opens the browser's own list, until STR-9 replaces that.
+ *
+ * `lead` goes in front of the time, inside the frame: the date of a
+ * broadcast, which is a button. The value is `HH:MM`, or '' when empty.
+ */
+export function TimeInput({ value, onChange, size = 'sm', disabled, quiet, tone, lead, className = 'w-fit', 'aria-label': ariaLabel }: {
+  value: string
+  onChange: (next: string) => void
+  size?: FieldSize
+  disabled?: boolean
+  quiet?: boolean
+  tone?: FieldTone
+  lead?: React.ReactNode
+  /** Extra classes on the frame, for its width or its place in a row. */
+  className?: string
+  'aria-label': string
+}) {
+  // The time as typed, or null when not editing. Where a change is saved
+  // before it comes back as the value, the old value is set again between
+  // two digits, and the browser then starts the part over: 30 minutes
+  // became 00. With a draft the field shows what was typed until it is left.
+  const [draft, setDraft] = useState<string | null>(null)
+  return (
+    // What leads stays as it is while the time is off: it works on its own.
+    <div className={`${fieldClass({ size, form: 'frame', quiet, tone })} ${disabled && !lead ? 'opacity-50' : ''} ${className}`}>
+      {lead && <div className="flex shrink-0 border-r border-line font-mono font-[350] tabular-nums">{lead}</div>}
+      <input
+        type="time"
+        value={draft ?? value}
+        onChange={e => { setDraft(e.target.value); onChange(e.target.value) }}
+        onBlur={() => setDraft(null)}
+        disabled={disabled}
+        aria-label={ariaLabel}
+        // color-scheme keeps the clock and its list dark.
+        className={`w-full min-w-0 bg-transparent font-mono font-[350] ${size === 'lg' ? 'ps-3 pe-2' : 'ps-2 pe-1.5'} ${tone === 'danger' ? 'text-danger-400' : 'text-primary'} focus:outline-none disabled:cursor-not-allowed ${lead ? 'disabled:opacity-50' : ''} [color-scheme:dark]`}
+      />
+    </div>
+  )
+}
+
 interface NumberInputProps {
   value: number
   onChange: (next: number) => void

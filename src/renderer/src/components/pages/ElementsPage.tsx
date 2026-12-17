@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import {
-  Plus, Trash2, Save, Pencil, Info, AlertTriangle, CheckCircle2, XCircle, ImageOff, Film, FolderOpen, Download, Radio,
+  Plus, Trash2, Save, Pencil, Info, AlertTriangle, CheckCircle2, XCircle, ImageOff, Film, FolderOpen, Download, Radio, Globe, Lock, Link as LinkIcon,
 } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
-import { Input, Textarea, Select, NumberInput } from '../ui/Input'
+import { Input, Textarea, Select, NumberInput, TimeInput } from '../ui/Input'
 import type { FieldSize } from '../ui/field'
 import { PathField } from '../ui/PathField'
 import { RenameField } from '../ui/RenameField'
 import { SearchField } from '../ui/SearchField'
 import { Checkbox } from '../ui/Checkbox'
 import { TogglePill } from '../ui/TogglePill'
+import { SegmentedRadio } from '../ui/SegmentedRadio'
 import { Slider } from '../ui/Slider'
 import { ValueBar } from '../ui/ValueBar'
 import { DatePicker } from '../ui/DatePicker'
@@ -363,6 +364,10 @@ export function ElementsPage() {
           </div>
         </Group>
 
+        <Group title="Switches">
+          <SwitchesSpec />
+        </Group>
+
         <Group title="Tag palette">
           <Spec label="The colors a tag, an audio track or a marker can have, as the Player's marker editor lists them">
             <TagColorSwatches currentKey={tagColor} onPick={setTagColor} />
@@ -500,6 +505,7 @@ function FieldSizesSpec() {
   const [text, setText] = useState('Typed text')
   const [choice, setChoice] = useState('a')
   const [num, setNum] = useState(25)
+  const [time, setTime] = useState('19:00')
   const [search, setSearch] = useState('')
   const [bar, setBar] = useState(40)
   return (
@@ -511,10 +517,33 @@ function FieldSizesSpec() {
             <Input size={size} quiet value={text} onChange={e => setText(e.target.value)} aria-label="Sample text, quieter" wrapperClassName="w-40" />
             <Select size={size} value={choice} onChange={e => setChoice(e.target.value)} options={[{ value: 'a', label: 'First option' }, { value: 'b', label: 'Second option' }]} aria-label="Sample list" wrapperClassName="w-40" />
             <NumberInput size={size} value={num} onChange={setNum} min={0} max={100} className="w-28" aria-label="Sample number" />
+            <TimeInput size={size} value={time} onChange={setTime} aria-label="Sample time" />
             <SearchField size={size} value={search} onChange={setSearch} placeholder="Search" aria-label="Sample search" wrapperClassName="w-40" />
             {size === 'lg' && <Button>Normal button</Button>}
             {size === 'sm' && <Button size="sm">Small button</Button>}
             {size === 'dense' && <div className="w-40"><ValueBar label="Value bar" min={0} max={100} step={1} value={bar} onChange={setBar} /></div>}
+          </div>
+        </Spec>
+      ))}
+    </div>
+  )
+}
+
+/** A switch in its three sizes: parts as wide as their words, parts of one
+ *  width, icons beside the words, icons alone, and a choice that is off. */
+function SwitchesSpec() {
+  const [day, setDay] = useState('sunday')
+  const [who, setWho] = useState('public')
+  return (
+    <div className="flex flex-col gap-3">
+      {FIELD_SIZES.map(({ size, label }) => (
+        <Spec key={size} label={label}>
+          <div className="flex flex-wrap items-center gap-2">
+            <SegmentedRadio aria-label="Sample switch" size={size} fit value={who} onChange={setWho} options={[{ value: 'public', label: 'Public' }, { value: 'unlisted', label: 'Unlisted' }, { value: 'private', label: 'Private' }]} />
+            <SegmentedRadio aria-label="Sample switch, equal parts" size={size} className="w-48" value={day} onChange={setDay} options={[{ value: 'sunday', label: 'Sunday' }, { value: 'monday', label: 'Monday' }]} />
+            <SegmentedRadio aria-label="Sample switch, with icons" size={size} fit value={who} onChange={setWho} options={[{ value: 'public', label: 'Public', icon: <Globe size={11} /> }, { value: 'unlisted', label: 'Unlisted', icon: <LinkIcon size={11} /> }, { value: 'private', label: 'Private', icon: <Lock size={11} />, disabled: true, tooltip: 'This choice is off' }]} />
+            <SegmentedRadio aria-label="Sample switch, icons alone" size={size} fit iconOnly value={who} onChange={setWho} options={[{ value: 'public', label: 'Public', tooltip: 'Public', icon: <Globe size={11} /> }, { value: 'unlisted', label: 'Unlisted', tooltip: 'Unlisted', icon: <LinkIcon size={11} /> }, { value: 'private', label: 'Private', tooltip: 'Private', icon: <Lock size={11} /> }]} />
+            <SegmentedRadio aria-label="Sample switch, disabled" size={size} fit disabled value="b" onChange={() => {}} options={[{ value: 'a', label: 'Switched' }, { value: 'b', label: 'Off' }]} />
           </div>
         </Spec>
       ))}

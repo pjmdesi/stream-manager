@@ -15,7 +15,8 @@ import { CollapsibleLabel } from '../ui/CollapsibleLabel'
 import { Checkbox, CheckMark } from '../ui/Checkbox'
 import { TagComboBox } from '../ui/TagComboBox'
 import { TopicSelect } from '../ui/TopicSelect'
-import { Input, Select } from '../ui/Input'
+import { Input, Select, TimeInput } from '../ui/Input'
+import { SegmentedRadio } from '../ui/SegmentedRadio'
 import { SearchField } from '../ui/SearchField'
 import { fieldClass, GHOST_FIELD } from '../ui/field'
 import { Modal } from '../ui/Modal'
@@ -6476,26 +6477,15 @@ function SidebarMonthCalendar({
           // so the popover's width naturally matches the calendar
           // content width regardless of the sidebar's overall width.
           <div className="absolute top-full left-0 right-0 mt-1.5 z-20 bg-surface-900 border-line menu-shape shadow-lg p-2.5 flex flex-col gap-2.5">
-            {/* First day of week — two-button segmented control */}
+            {/* First day of week: a switch */}
             <div className="flex flex-col gap-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-secondary">First day of week</span>
-              <div className="flex bg-card border border-line-soft rounded overflow-hidden">
-                {(['sunday', 'monday'] as const).map(opt => {
-                  const selected = (config.calendarFirstDayOfWeek || 'sunday') === opt
-                  return (
-                    <button
-                      key={opt}
-                      type="button"
-                      onClick={() => updateConfig({ calendarFirstDayOfWeek: opt })}
-                      className={`flex-1 py-1 text-xs capitalize transition-colors ${
-                        selected ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'
-                      }`}
-                    >
-                      {opt}
-                    </button>
-                  )
-                })}
-              </div>
+              <SegmentedRadio
+                aria-label="First day of week"
+                value={config.calendarFirstDayOfWeek || 'sunday'}
+                onChange={day => updateConfig({ calendarFirstDayOfWeek: day })}
+                options={[{ value: 'sunday', label: 'Sunday' }, { value: 'monday', label: 'Monday' }]}
+              />
             </div>
             <Checkbox
               checked={showWeekNumbers}
@@ -8967,7 +8957,6 @@ function SidebarDetail({
                 // "Loading…" forever (the lookup can never resolve).
                 <div className="border-t border-line-soft">
                 <BroadcastTimePrivacyRow
-                  flush
                   showTime={isUpcomingBroadcast}
                   date={folder.date}
                   onDateClick={() => onReschedule(broadcastMismatches.get('date'))}
@@ -9010,7 +8999,6 @@ function SidebarDetail({
               {!linkedId && streamDateInFuture && (
                 <div className="border-t border-line-soft">
                   <BroadcastTimePrivacyRow
-                    flush
                     date={folder.date}
                     onDateClick={() => onReschedule(broadcastMismatches.get('date'))}
                     dateMismatch={broadcastMismatches.get('date')}
@@ -10335,9 +10323,8 @@ function BroadcastTimePrivacyRow({
   time, onTimeChange, timeMismatch, timeInvalid, showTime = true,
   privacy, onPrivacyChange, privacyMismatch,
   disabled, privacyLoading,
-  trailing, flush = false,
 }: {
-  /** Stream date as the lockup's FIRST segment — a button opening the
+  /** Stream date, in front of the time in its field: a button opening the
    *  same reschedule modal as the header's date button. Deliberately
    *  never disabled with the rest — the date is SM identity, editable
    *  regardless of push/link state, same as the header. Hidden with
@@ -10356,19 +10343,13 @@ function BroadcastTimePrivacyRow({
   onPrivacyChange: (v: PrivacyValue) => void
   privacyMismatch?: 'local' | 'remote' | 'both' | 'unknown'
   disabled?: boolean
-  /** True while the real privacy value is still resolving — the
-   *  segments wait, dimmed, instead of showing a possibly-wrong value. */
+  /** True while the real privacy value is still resolving: the switch
+   *  waits, dimmed, instead of showing a possibly-wrong value. */
   privacyLoading?: boolean
-  /** Controls in the lockup's last segment: Create broadcast for an
-   *  unlinked future stream. */
-  trailing?: React.ReactNode
-  /** Inside the linked item's box: no border or rounding of its own,
-   *  the lockup spans the box and the label sits inside its edge. */
-  flush?: boolean
 }) {
   // Same dot palette + tooltip copy as MetaRow. Kept inline here rather
   // than imported from MetaRow because MetaRow's render shape (label +
-  // single child below) doesn't fit a lockup of segments.
+  // single child below) doesn't fit several controls in a row.
   const dotConfig: Record<'local' | 'remote' | 'both' | 'unknown', { cls: string; pulseColor: string; tip: string }> = {
     local:   { cls: 'bg-info-400',     pulseColor: 'rgb(var(--c-info-400) / 0.7)',  tip: 'You changed this in SM since last sync — push to update YouTube.' },
     remote:  { cls: 'bg-changed-400',   pulseColor: 'rgb(var(--c-changed-400) / 0.7)',  tip: 'YouTube has a newer value than what SM last sync’d — pull to update SM, or push to overwrite YouTube with the SM value.' },
@@ -10376,7 +10357,7 @@ function BroadcastTimePrivacyRow({
     unknown: { cls: 'bg-text-500',     pulseColor: 'rgb(var(--c-text-500) / 0.7)', tip: 'Doesn’t match YouTube. Direction unknown — this stream hasn’t been sync’d since the per-field tracking was added.' },
   }
   // The dots sit by the label, one per field that differs, each tooltip
-  // naming its field; beside the fields they crowded the lockup.
+  // naming its field; beside the fields they crowded the row.
   const renderDot = (field: string, dir?: 'local' | 'remote' | 'both' | 'unknown') => dir
     ? (
       <Tooltip key={field} content={`${field}: ${dotConfig[dir].tip}`} side="top">
@@ -10387,71 +10368,62 @@ function BroadcastTimePrivacyRow({
       </Tooltip>
     )
     : null
-  // One lockup for the broadcast's own settings, the Series group's
-  // shape: the segments share one border and sit on one 30 px line
-  // (text-xs plus py-1.5 plus the border, the other inputs' height).
-  // Privacy comes first: a past stream shows it alone, so leading with
-  // it keeps it in the same place when the user steps from a past
-  // stream to an upcoming one, whose date and time follow it.
-  const segment = 'flex items-center gap-1 px-2 border-l border-line'
+  // The broadcast's own settings: the privacy switch, then one field with
+  // the date and the time. Privacy comes first: a past stream shows it
+  // alone, so leading with it keeps it in the same place when the user
+  // steps from a past stream to an upcoming one.
   return (
-    <div className={`flex flex-col gap-1 min-w-0 ${flush ? 'pt-1.5' : ''}`}>
-      <span className={`text-[10px] uppercase tracking-wide text-secondary flex items-center gap-1.5 ${flush ? 'px-2' : ''}`}>
+    <div className="flex flex-col gap-1 min-w-0 px-2 pt-1.5 pb-2">
+      <span className="text-[10px] uppercase tracking-wide text-secondary flex items-center gap-1.5">
         Broadcast options
         {renderDot('Date', dateMismatch)}
         {renderDot('Time', timeMismatch)}
         {renderDot('Privacy', privacyMismatch)}
       </span>
-      <div className={`flex items-stretch max-w-full h-[30px] bg-field-soft overflow-hidden ${
-        flush ? 'border-t border-line' : 'border-line card-shape'
-      }`}>
+      <div className="flex flex-wrap items-center gap-2">
         {/* The labels need more room beside the date and time than on
-            their own, so the lockup with those gives them up sooner. */}
-        <PrivacySegments
+            their own, so the row with those gives them up sooner. */}
+        <PrivacySwitch
           value={privacy}
           onChange={onPrivacyChange}
           disabled={disabled}
           loading={privacyLoading}
           expandClass={showTime ? '@[520px]:grid-cols-[1fr] @[520px]:ms-0' : '@[360px]:grid-cols-[1fr] @[360px]:ms-0'}
         />
-        {showTime && date && onDateClick && (
-          <Tooltip content={<div>Reschedule stream<DateTooltipCalendar streamDate={date} /></div>} side="top" triggerClassName="flex">
-            <button
-              type="button"
-              onClick={onDateClick}
-              className={`${segment} whitespace-nowrap text-primary font-mono tabular-nums text-xs hover:text-accent-300 transition-colors`}
-            >
-              {date}
-              <PencilLine size={9} />
-            </button>
-          </Tooltip>
-        )}
         {showTime && (
-          <div className={`${segment} ${timeInvalid ? 'text-danger-400' : 'text-primary'}`}>
-            <input
-              type="time"
-              value={time}
-              onChange={e => onTimeChange(e.target.value)}
-              disabled={disabled}
-              // color-scheme keeps the native clock icon and its picker
-              // dark, as the other time inputs do.
-              className="bg-transparent text-xs focus:outline-none disabled:opacity-50 [color-scheme:dark]"
-            />
-          </div>
+          <TimeInput
+            size="sm"
+            quiet
+            value={time}
+            onChange={onTimeChange}
+            disabled={disabled}
+            tone={timeInvalid ? 'danger' : undefined}
+            aria-label="Broadcast time"
+            lead={date && onDateClick && (
+              <Tooltip content={<div>Reschedule stream<DateTooltipCalendar streamDate={date} /></div>} side="top" triggerClassName="flex">
+                <button
+                  type="button"
+                  onClick={onDateClick}
+                  className="flex items-center gap-1 px-2 whitespace-nowrap hover:text-accent-300 transition-colors focus:outline-none focus-visible:text-accent-300"
+                >
+                  {date}
+                  <PencilLine size={9} />
+                </button>
+              </Tooltip>
+            )}
+          />
         )}
-        {trailing && <div className="flex items-center gap-0.5 px-1 border-l border-line">{trailing}</div>}
       </div>
     </div>
   )
 }
 
-/** Privacy as a three-way radio, the Settings page's first-day picker
- *  pattern: nothing drops down to clip against the box this sits in.
- *  The labels slide away to the icons alone where the sidebar is narrow
- *  (CollapsibleLabel, as the icon buttons do); the tooltips keep the
- *  names. While the value loads the segments only wait, dimmed: the
- *  item's thumbnail is the section's one loading sign. */
-function PrivacySegments({ value, onChange, disabled, loading, expandClass = '@[360px]:grid-cols-[1fr] @[360px]:ms-0' }: {
+/** Privacy as a switch: nothing drops down to clip against the box this
+ *  sits in. With `expandClass` the labels slide away to the icons alone
+ *  where the sidebar is narrow (CollapsibleLabel, as the icon buttons do);
+ *  the tooltips keep the names. While the value loads the switch only
+ *  waits, dimmed: the item's thumbnail is the section's one loading sign. */
+function PrivacySwitch({ value, onChange, disabled, loading, expandClass }: {
   value: PrivacyValue
   onChange: (next: PrivacyValue) => void
   disabled?: boolean
@@ -10460,30 +10432,16 @@ function PrivacySegments({ value, onChange, disabled, loading, expandClass = '@[
   expandClass?: string
 }) {
   return (
-    <div className={`flex items-stretch ${disabled || loading ? 'opacity-50' : ''}`} role="radiogroup" aria-label="Privacy">
-      {PRIVACY_OPTIONS.map((opt, i) => {
-        const selected = opt.value === value && !loading
-        const Icon = opt.Icon
-        return (
-          <Tooltip key={opt.value} content={opt.label} side="top" triggerClassName="flex">
-            <button
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              aria-label={opt.label}
-              disabled={disabled || loading}
-              onClick={() => onChange(opt.value)}
-              className={`flex items-center gap-1 px-2 text-xs transition-colors disabled:cursor-not-allowed ${
-                i < PRIVACY_OPTIONS.length - 1 ? 'border-r border-line' : ''
-              } ${selected ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'}`}
-            >
-              <Icon size={11} />
-              <CollapsibleLabel expandClass={expandClass} collapsedMarginStart="-ms-1">{opt.label}</CollapsibleLabel>
-            </button>
-          </Tooltip>
-        )
-      })}
-    </div>
+    <SegmentedRadio
+      aria-label="Privacy"
+      size="sm"
+      fit
+      value={loading ? null : value}
+      onChange={onChange}
+      disabled={disabled || loading}
+      collapsibleLabel={expandClass}
+      options={PRIVACY_OPTIONS.map(({ value: v, label, Icon }) => ({ value: v, label, tooltip: expandClass ? label : undefined, icon: <Icon size={11} /> }))}
+    />
   )
 }
 
@@ -10911,24 +10869,11 @@ function RescheduleModal({
                 <div className="flex items-center gap-3 pl-6 flex-wrap">
                   <div className="flex items-center gap-1.5">
                     <label className="text-[10px] text-secondary shrink-0">Time</label>
-                    <Input
-                      size="sm"
-                      type="time"
-                      value={pushTime}
-                      onChange={e => setPushTime(e.target.value)}
-                      disabled={pushing}
-                      aria-label="Broadcast time"
-                      className="[color-scheme:dark]"
-                      wrapperClassName="w-fit"
-                    />
+                    <TimeInput size="sm" value={pushTime} onChange={setPushTime} disabled={pushing} aria-label="Broadcast time" />
                   </div>
                   <div className="flex items-center gap-1.5">
                     <label className="text-[10px] text-secondary shrink-0">Privacy</label>
-                    {/* The same three-way radio the footer's Broadcast
-                        options use; @container so its labels show here. */}
-                    <div className="@container flex items-stretch h-[30px] bg-field-soft border border-line rounded-lg overflow-hidden">
-                      <PrivacySegments value={pushPrivacy} onChange={setPushPrivacy} disabled={pushing} />
-                    </div>
+                    <PrivacySwitch value={pushPrivacy} onChange={setPushPrivacy} disabled={pushing} />
                   </div>
                 </div>
               )}

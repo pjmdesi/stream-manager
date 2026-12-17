@@ -189,6 +189,55 @@
   }
 }
 
+/* A switch between a few choices: buttons joined into one
+   (ui/SegmentedRadio.tsx). Its parts are Primary and Secondary buttons
+   (`btn-look`, and `btn-shape` so that the theme editor finds them), and
+   these rules say how they join:
+   - The corners of buttons apply to the outer corners only.
+   - The outer sides have the border of those sides. Between two parts there
+     is one line, as thick as the top: each part draws it, and they lie on
+     one another. The chosen part is on top, so its outline is whole.
+   - The height is the size's whatever the border, and the sides take their
+     border from the padding.
+   The sizes are as high as the inputs' (`input-lg` and so on). */
+@layer components {
+  .switch-lg { --switch-h: 2.375rem; --switch-px: 0.75rem; font-size: 0.875rem; line-height: 1.25rem; }
+  .switch-sm { --switch-h: 1.875rem; --switch-px: 0.625rem; font-size: 0.75rem; line-height: 1rem; }
+  .switch-dense { --switch-h: 1.5rem; --switch-px: 0.375rem; font-size: 0.6875rem; line-height: 1rem; }
+  /* Parts of one width center their words, so they need no room at the
+     sides beyond a sliver. */
+  .switch-even { --switch-px: 0.125rem; }
+  .btn-shape.switch-part {
+    --switch-line: var(--shape-button-border-t);
+    --switch-l: var(--switch-line);
+    --switch-r: var(--switch-line);
+    --switch-pad: max(0px, calc(var(--switch-px) + 1px - var(--switch-l)));
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--switch-h);
+    margin-left: calc(-1 * var(--switch-line));
+    padding: 0 max(0px, calc(var(--switch-px) + 1px - var(--switch-r))) 0 var(--switch-pad);
+    border-style: solid;
+    border-width: var(--shape-button-border-t) var(--switch-r) var(--shape-button-border-b) var(--switch-l);
+    border-radius: 0;
+    corner-shape: round;
+    white-space: nowrap;
+  }
+  .btn-shape.switch-first {
+    --switch-l: var(--shape-button-border-l);
+    margin-left: 0;
+    border-radius: var(--shape-button-radius-tl) 0 0 var(--shape-button-radius-bl);
+    corner-shape: var(--shape-button-corner-tl) round round var(--shape-button-corner-bl);
+  }
+  .btn-shape.switch-last {
+    --switch-r: var(--shape-button-border-r);
+    border-radius: 0 var(--shape-button-radius-tr) var(--shape-button-radius-br) 0;
+    corner-shape: round var(--shape-button-corner-tr) var(--shape-button-corner-br) round;
+  }
+}
+
 /* A tag: its corners, its border and its padding, from the theme
    (`shapes.tag`, src/shared/themeShapes.ts). At the default it is the pill
    it always was: a radius of 12 px is more than half of a tag's height, and

@@ -73,6 +73,7 @@ import { Modal } from '../ui/Modal'
 import type { ThumbnailLayer, ThumbnailShadow, ThumbnailTemplate, ThumbnailCanvasFile, ThumbnailRecentEntry, StreamMeta, StreamFolder, PaletteSwatch, GradientSwatchData } from '../../types'
 import { GradientSpine } from '../ui/GradientSpine'
 import { SegmentedRadio } from '../ui/SegmentedRadio'
+import { TogglePill } from '../ui/TogglePill'
 import { swatchGeometry, splitColorAlpha, joinColorAlpha, PaletteContext, COLOR_DRAG_MIME, type SwatchValue, swatchKey, swatchTileStyle, swatchDescription, paletteSwatchValue, CHECKER_IMAGE, RECENT_TILE_CLS, RECENT_FILL_CLS, SwatchPopoverBody, ColorAlphaField } from '../ui/ColorField'
 
 // ── Canvas dimensions ─────────────────────────────────────────────────────────
@@ -1883,26 +1884,25 @@ function PreviewGallery({ snapshot, title, channelName, overlay, setOverlay, wat
   // Display-only — the stored title is untouched. (0x2060 = WORD JOINER,
   // built via fromCharCode so no invisible literal hides in this file.)
   const displayTitle = title.replace(/\|(?=\s)/g, '|' + String.fromCharCode(0x2060))
-  const segCls = (on: boolean) =>
-    `px-2 py-1 text-xs whitespace-nowrap transition-colors ${on ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'}`
-  const chipCls = (on: boolean) =>
-    `px-2 py-1 rounded-lg text-xs border transition-colors ${on ? 'bg-accent-600/25 text-accent-200 border-accent-300/40' : 'bg-field text-secondary border-line hover:text-primary hover-layer'}`
   return (
     <div className="absolute inset-0 z-20 flex flex-col">
       {/* Control bar — app chrome */}
       <div className="flex items-center gap-2 px-4 py-2 bg-sidebar border-b border-line-soft shrink-0">
-        <div className="flex bg-field border border-line rounded-lg overflow-hidden">
-          <Tooltip content="No corner badge"><button className={segCls(overlay === 'none')} onClick={() => setOverlay('none')}>—</button></Tooltip>
-          <Tooltip content="Duration badge — regular uploads"><button className={segCls(overlay === 'duration')} onClick={() => setOverlay('duration')}>12:34</button></Tooltip>
-          <Tooltip content="LIVE badge — active live streams"><button className={segCls(overlay === 'live')} onClick={() => setOverlay('live')}>LIVE</button></Tooltip>
-          <Tooltip content="Upcoming badge — scheduled broadcasts"><button className={segCls(overlay === 'upcoming')} onClick={() => setOverlay('upcoming')}>Upcoming</button></Tooltip>
-        </div>
-        <Tooltip content="Watched-progress bar along the bottom edge">
-          <button className={chipCls(watched)} onClick={() => setWatched(!watched)}>Watched</button>
-        </Tooltip>
-        <Tooltip content="Preview against YouTube’s light theme">
-          <button className={chipCls(lightBg)} onClick={() => setLightBg(!lightBg)}>Light</button>
-        </Tooltip>
+        <SegmentedRadio
+          aria-label="Corner badge"
+          size="sm"
+          fit
+          value={overlay}
+          onChange={setOverlay}
+          options={[
+            { value: 'none', label: '—', tooltip: 'No corner badge' },
+            { value: 'duration', label: '12:34', tooltip: 'Duration badge — regular uploads' },
+            { value: 'live', label: 'LIVE', tooltip: 'LIVE badge — active live streams' },
+            { value: 'upcoming', label: 'Upcoming', tooltip: 'Upcoming badge — scheduled broadcasts' },
+          ]}
+        />
+        <TogglePill checked={watched} onChange={setWatched} label="Watched" tooltip={watched ? 'Take the watched-progress bar away' : 'Show the watched-progress bar along the bottom edge'} />
+        <TogglePill checked={lightBg} onChange={setLightBg} label="Light" tooltip={lightBg ? 'Preview against YouTube’s dark theme' : 'Preview against YouTube’s light theme'} />
         {!snapshot && (
           <span className="flex items-center gap-1.5 text-[10px] text-secondary ml-auto">
             <Loader2 size={11} className="animate-spin" /> Rendering…
@@ -2380,15 +2380,14 @@ function paintState(layer: ThumbnailLayer, paint: PaintTarget, fallback: string)
 
 /** Solid-or-gradient paint control for one layer property: the fill (the
  *  original use) or, since THU-8, the stroke. Everything below reads and
- *  writes through `F` so the two never diverge. `headerless` (THU-33) drops
- *  the label row and the mode switch: the card that hosts the control owns
- *  those, and the swatch popover button moves beside the kind switch. */
-function GradientFillControl({ layer, update, fallback, paint = 'fill', headerless = false }: {
+ *  writes through `F` so the two never diverge. The card that hosts the
+ *  control has its name and the mode switch in its header (THU-33,
+ *  `PaintModeToggle`). */
+function GradientFillControl({ layer, update, fallback, paint = 'fill' }: {
   layer: ThumbnailLayer
   update: (patch: Partial<ThumbnailLayer>) => void
   fallback: string
   paint?: PaintTarget
-  headerless?: boolean
 }) {
   const { F, isGradient, paintColor, stops, space, angle, gStyle, geom, patch: paintPatch } = paintState(layer, paint, fallback)
 
@@ -2600,8 +2599,6 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
     update(paintPatch({ stops: next, ...(idx === 0 ? { color: next[0].color } : {}) }))
     recordGradient({ stops: next })
   }
-  const segCls = (on: boolean) =>
-    `px-1.5 py-0.5 text-[10px] transition-colors ${on ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'}`
   return (
     <div
       className={`flex flex-col gap-0.5 rounded-lg ${gradDragHover ? 'ring-1 ring-accent-300/60' : ''}`}
@@ -2656,57 +2653,6 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
           header row with the mode switch, or beside the kind switch when
           the card owns the header. Gradient mode only: in solid mode the
           color field's own popover carries gradients. */}
-      {!headerless && (
-      <div className="flex items-center justify-between">
-        <span className="text-[10px] text-secondary">{F.label}</span>
-        <div className="flex items-center gap-1">
-          {isGradient && (
-            <Tooltip content="Apply a gradient swatch">
-              <button
-                ref={gradPopBtnRef}
-                type="button"
-                onClick={() => { if (gradPopOpen) setGradPopOpen(false); else openGradPopover() }}
-                className={`p-1 rounded shrink-0 transition-colors ${gradPopOpen ? 'text-primary bg-fill' : 'text-secondary hover:text-primary hover:bg-hover'}`}
-              >
-                <Palette size={12} />
-              </button>
-            </Tooltip>
-          )}
-          <div className="flex bg-field border border-line rounded-md overflow-hidden">
-          <Tooltip content={`Flat color ${F.label.toLowerCase()}`}>
-            <button
-              type="button"
-              onClick={() => {
-                update(paintPatch({ type: 'solid' }))
-                // Leaving gradient mode ends that editing session — the
-                // captured swatch stays as-is; a later return to gradient
-                // mode records a fresh entry.
-                breakRecentTie(`${layer.id}:${F.tie}-gradient`)
-              }}
-              className={segCls(!isGradient)}
-            >
-              Solid
-            </button>
-          </Tooltip>
-          <Tooltip content={`Linear gradient ${F.label.toLowerCase()} (click the preview bar to add stops)`}>
-            <button
-              type="button"
-              onClick={() => update(paintPatch({
-                type: 'linear',
-                stops,
-                // 0° = top→bottom, matching the preview bar.
-                angle,
-                space,
-              }))}
-              className={segCls(isGradient)}
-            >
-              Gradient
-            </button>
-          </Tooltip>
-          </div>
-        </div>
-      </div>
-      )}
       {gradPopOpen && gradPopPos && createPortal(
         <div
           ref={gradPopRef}
@@ -2731,17 +2677,15 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
         />
       ) : (
         <div className="flex flex-col gap-1.5 mt-0.5">
-          {/* Gradient kind (THU-9): the same segmented switch as Solid /
-              Gradient, a little taller, each segment carrying a square
-              preview of the current stops rendered as that kind beside its
-              label. The spine bar below previews the colors only. */}
+          {/* Gradient kind (THU-9): the same switch as Solid / Gradient,
+              each part carrying a square preview of the current stops
+              rendered as that kind beside its label. The spine bar below previews the colors only. */}
           {/* Tight row: the switch's three labels need every pixel of the
-              card's width at 10 px (Linear and Radial truncated with the
-              swatch button at 24 px bordered and a 6 px gap, 2026-09-29). */}
+              card's width (Linear and Radial truncated with the swatch
+              button at 24 px bordered and a 6 px gap, 2026-09-29). */}
           <div className="flex items-center gap-1 my-1">
           <SegmentedRadio
             aria-label={`${F.label} gradient kind`}
-            size="compact"
             className="flex-1 min-w-0"
             value={geom.kind}
             onChange={kind => { update(paintPatch({ kind })); recordGradient({ kind }) }}
@@ -2766,20 +2710,18 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
               ),
             }))}
           />
-          {headerless && (
-            <Tooltip content="Apply a gradient swatch">
-              {/* Same chrome as the stop rows' palette buttons: no border,
-                  4 px padding, so the switch keeps the width its labels need. */}
-              <button
-                ref={gradPopBtnRef}
-                type="button"
-                onClick={() => { if (gradPopOpen) setGradPopOpen(false); else openGradPopover() }}
-                className={`p-1 rounded shrink-0 transition-colors ${gradPopOpen ? 'text-primary bg-fill' : 'text-secondary hover:text-primary hover:bg-hover'}`}
-              >
-                <Palette size={12} />
-              </button>
-            </Tooltip>
-          )}
+          <Tooltip content="Apply a gradient swatch">
+            {/* Same chrome as the stop rows' palette buttons: no border,
+                4 px padding, so the switch keeps the width its labels need. */}
+            <button
+              ref={gradPopBtnRef}
+              type="button"
+              onClick={() => { if (gradPopOpen) setGradPopOpen(false); else openGradPopover() }}
+              className={`p-1 rounded shrink-0 transition-colors ${gradPopOpen ? 'text-primary bg-fill' : 'text-secondary hover:text-primary hover:bg-hover'}`}
+            >
+              <Palette size={12} />
+            </button>
+          </Tooltip>
           </div>
           {/* Vertical preview bar is the gradient's spine (top = first
               stop); each stop row carries a ◄ pointer at its spot on the
@@ -2949,7 +2891,7 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
               </label>
             </div>
           )}
-          <div className="grid grid-cols-[3.1rem_minmax(0,1.3fr)_minmax(0,1.3fr)] gap-1.5">
+          <div className="grid grid-cols-[3.1rem_minmax(0,1fr)_auto] gap-1.5">
             {geom.kind === 'radial' ? (
               <label className="flex flex-col gap-0.5">
                 <span className="text-[10px] text-secondary">Radius %</span>
@@ -3007,6 +2949,9 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill', headerle
                   the space does nothing. */}
               <SegmentedRadio
                 aria-label="Blend"
+                fit
+                // Narrow, so that Style beside it has room for its words.
+                className="[--switch-px:0.125rem]"
                 disabled={gStyle === 'hard'}
                 value={space}
                 onChange={next => { update(paintPatch({ space: next })); recordGradient({ colorSpace: next }) }}
@@ -3263,32 +3208,21 @@ function PaintModeToggle({ layer, update, paint, fallback }: {
 }) {
   const { F, isGradient, stops, space, angle, patch } = paintState(layer, paint, fallback)
   const { breakRecentTie } = useContext(PaletteContext)
-  const segCls = (on: boolean) =>
-    `px-1.5 py-0.5 text-[10px] transition-colors ${on ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'}`
   return (
-    <div className="flex bg-field border border-line rounded-md overflow-hidden">
-      <Tooltip content={`Flat color ${F.label.toLowerCase()}`}>
-        <button
-          type="button"
-          onClick={() => {
-            update(patch({ type: 'solid' }))
-            breakRecentTie(`${layer.id}:${F.tie}-gradient`)
-          }}
-          className={segCls(!isGradient)}
-        >
-          Solid
-        </button>
-      </Tooltip>
-      <Tooltip content={`Gradient ${F.label.toLowerCase()} (linear, radial, or conic)`}>
-        <button
-          type="button"
-          onClick={() => update(patch({ type: 'linear', stops, angle, space }))}
-          className={segCls(isGradient)}
-        >
-          Gradient
-        </button>
-      </Tooltip>
-    </div>
+    <SegmentedRadio
+      aria-label={`${F.label}, solid or gradient`}
+      fit
+      value={isGradient ? 'gradient' : 'solid'}
+      onChange={kind => {
+        if (kind === 'gradient') { update(patch({ type: 'linear', stops, angle, space })); return }
+        update(patch({ type: 'solid' }))
+        breakRecentTie(`${layer.id}:${F.tie}-gradient`)
+      }}
+      options={[
+        { value: 'solid', label: 'Solid', tooltip: `Flat color ${F.label.toLowerCase()}` },
+        { value: 'gradient', label: 'Gradient', tooltip: `Gradient ${F.label.toLowerCase()} (linear, radial, or conic)` },
+      ]}
+    />
   )
 }
 
@@ -3868,19 +3802,12 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
               ]
               return (
                 <>
-                  <div className="flex bg-field border border-line rounded-md overflow-hidden">
-                    {heads.map(([value, label, tip]) => (
-                      <Tooltip key={value} content={tip} triggerClassName="flex flex-1">
-                        <button
-                          type="button"
-                          onClick={() => set({ head: value })}
-                          className={`flex-1 h-6 text-[10px] transition-colors ${arrow.head === value ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'}`}
-                        >
-                          {label}
-                        </button>
-                      </Tooltip>
-                    ))}
-                  </div>
+                  <SegmentedRadio
+                    aria-label="Head"
+                    value={arrow.head}
+                    onChange={head => set({ head })}
+                    options={heads.map(([value, label, tooltip]) => ({ value, label, tooltip }))}
+                  />
                   <ValueBar label="Head length %" min={ARROW_HEAD_LENGTH_MIN} max={ARROW_HEAD_LENGTH_MAX} step={1} value={arrow.headLength} onChange={headLength => set({ headLength })} defaultValue={ARROW_DEFAULTS.headLength} disabled={arrow.head === 'none'} />
                   <ValueBar label="Stem %" min={ARROW_STEM_MIN} max={ARROW_STEM_MAX} step={1} value={arrow.stem} onChange={stem => set({ stem })} defaultValue={ARROW_DEFAULTS.stem} />
                   <ValueBar label="Tail taper %" min={0} max={100} step={1} value={arrow.taper} onChange={taper => set({ taper })} defaultValue={ARROW_DEFAULTS.taper} />
@@ -4097,7 +4024,7 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
           control={<PaintModeToggle layer={layer} update={update} paint="fill" fallback={fillFallback} />}
           {...cardState('fill')}
         >
-          <GradientFillControl layer={layer} update={update} fallback={fillFallback} headerless />
+          <GradientFillControl layer={layer} update={update} fallback={fillFallback} />
         </PanelCard>
       )}
       {paintable && (
@@ -4109,7 +4036,7 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
           control={<PaintModeToggle layer={layer} update={update} paint="stroke" fallback="#000000" />}
           {...cardState('stroke')}
         >
-          <GradientFillControl layer={layer} update={update} fallback="#000000" paint="stroke" headerless />
+          <GradientFillControl layer={layer} update={update} fallback="#000000" paint="stroke" />
           <ValueBar label="Width" min={0} max={100} step={1} value={layer.strokeWidth ?? 0} onChange={strokeWidth => update({ strokeWidth })} defaultValue={0} softMax />
         </PanelCard>
       )}
@@ -8694,24 +8621,16 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                         canvas viewport for YouTube-surface mockups; the
                         sidebar stays live so properties can be tweaked while
                         watching the mockups update. */}
-                    <div className="flex bg-field border border-line rounded-md overflow-hidden">
-                      <Tooltip content="Edit the canvas">
-                        <button
-                          className={`px-1.5 py-0.5 text-[10px] transition-colors ${!previewMode ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'}`}
-                          onClick={() => setPreviewMode(false)}
-                        >
-                          Edit
-                        </button>
-                      </Tooltip>
-                      <Tooltip content="Preview how this thumbnail looks on YouTube — real sizes, badges, light/dark theme">
-                        <button
-                          className={`px-1.5 py-0.5 text-[10px] transition-colors ${previewMode ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'}`}
-                          onClick={() => setPreviewMode(true)}
-                        >
-                          Preview
-                        </button>
-                      </Tooltip>
-                    </div>
+                    <SegmentedRadio
+                      aria-label="Edit or preview"
+                      fit
+                      value={previewMode ? 'preview' : 'edit'}
+                      onChange={mode => setPreviewMode(mode === 'preview')}
+                      options={[
+                        { value: 'edit', label: 'Edit', tooltip: 'Edit the canvas' },
+                        { value: 'preview', label: 'Preview', tooltip: 'Preview how this thumbnail looks on YouTube — real sizes, badges, light/dark theme' },
+                      ]}
+                    />
                     {/* Group, ungroup, duplicate, and delete live in the
                         selection tab beside the selected rows (THU-30). */}
                     <span className="text-[10px] text-secondary">{layers.filter(l => !isGroup(l)).length}</span>

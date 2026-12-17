@@ -38,7 +38,8 @@ export type CornerKey = (typeof CORNERS)[number]
 export const CORNER_TITLES: Record<CornerKey, string> = { tl: 'Top left', tr: 'Top right', br: 'Bottom right', bl: 'Bottom left' }
 
 /** What a theme can give a shape to, in the order the editor lists them.
- *  - button: buttons, and toggles, which are drawn as buttons.
+ *  - button: buttons, and toggles and switches, which are drawn as buttons
+ *    (a switch has the corners and the side borders at its ends only).
  *  - input: everything typed into or picked from: text, lists, numbers,
  *    colors, value bars and tag fields (`ui/field.ts`).
  *  - checkbox: the box of a checkbox.

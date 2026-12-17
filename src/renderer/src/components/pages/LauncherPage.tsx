@@ -11,6 +11,7 @@ import { fieldClass } from '../ui/field'
 import { Input } from '../ui/Input'
 import { PathField } from '../ui/PathField'
 import { RenameField } from '../ui/RenameField'
+import { SegmentedRadio } from '../ui/SegmentedRadio'
 import { IconPickerModal } from '../ui/IconPickerModal'
 import { useStore } from '../../hooks/useStore'
 import { useAnimationConfig } from '../../hooks/useAnimationConfig'
@@ -52,6 +53,10 @@ function EditableLabel({
 // A launch target is a website/protocol URL (vs a file path) when it has a
 // `scheme://` prefix. Mirrors the main-process check in launcher.ts; a Windows
 // drive path ("C:\…") has no `//` after the colon so it never matches.
+type ItemType = 'app' | 'url'
+/** Nothing picked or typed yet, for either kind of item (Add to Group). */
+const NO_ENTRIES: Record<ItemType, { path: string; name: string }> = { app: { path: '', name: '' }, url: { path: '', name: '' } }
+
 export const isUrlPath = (p: string): boolean => /^[a-z][a-z\d+.-]*:\/\//i.test(p)
 
 // ── App icon (fetched from OS) ─────────────────────────────────────────────────
@@ -219,10 +224,13 @@ function AddAppModal({
 }) {
   const [selectedExistingId, setSelectedExistingId] = useState('')
   const [dropdownOpen, setDropdownOpen] = useState(false)
-  const [path, setPath] = useState('')
-  const [name, setName] = useState('')
   const [iconUrl, setIconUrl] = useState<string | null>(null)
-  const [itemType, setItemType] = useState<'app' | 'url'>('app')
+  const [itemType, setItemType] = useState<ItemType>('app')
+  // What was picked or typed, kept apart for an app and a website, so that
+  // the path and the name of one never show up in the fields of the other.
+  const [entries, setEntries] = useState(NO_ENTRIES)
+  const { path, name } = entries[itemType]
+  const changeEntry = (type: ItemType, patch: Partial<{ path: string; name: string }>): void => setEntries(all => ({ ...all, [type]: { ...all[type], ...patch } }))
   const anchorRef = useRef<HTMLButtonElement>(null)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
@@ -232,18 +240,16 @@ function AddAppModal({
     setSelectedExistingId('')
     setDropdownOpen(false)
     if (prefill?.path) {
-      setPath(prefill.path)
-      setName(prefill.name)
-      if (isUrlPath(prefill.path)) {
-        setItemType('url')
+      const type: ItemType = isUrlPath(prefill.path) ? 'url' : 'app'
+      setEntries({ ...NO_ENTRIES, [type]: { path: prefill.path, name: prefill.name } })
+      setItemType(type)
+      if (type === 'url') {
         setIconUrl(null)
       } else {
-        setItemType('app')
         window.api.getFileIcon(prefill.path).then(setIconUrl).catch(() => setIconUrl(null))
       }
     } else {
-      setPath('')
-      setName('')
+      setEntries(NO_ENTRIES)
       setIconUrl(null)
       setItemType('app')
     }
@@ -276,9 +282,8 @@ function AddAppModal({
     })
     if (!paths?.[0]) return
     const resolved = await window.api.resolveShortcut(paths[0])
-    setPath(resolved)
     const autoName = resolved.replace(/.*[\\/]/, '').replace(/\.[^.]+$/, '')
-    setName(prev => prev || autoName)
+    setEntries(all => ({ ...all, app: { path: resolved, name: all.app.name || autoName } }))
     window.api.getFileIcon(resolved).then(setIconUrl).catch(() => setIconUrl(null))
   }
 
@@ -378,20 +383,14 @@ function AddAppModal({
 
         {/* App vs. Website toggle — only when adding a new item */}
         {newAppMode && (
-          <div className="flex gap-1 p-0.5 bg-field border border-line rounded-lg w-fit">
-            {([['app', 'App'], ['url', 'Website']] as const).map(([t, lbl]) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setItemType(t)}
-                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
-                  itemType === t ? 'bg-accent-600/30 text-accent-200' : 'text-secondary hover:text-primary'
-                }`}
-              >
-                {lbl}
-              </button>
-            ))}
-          </div>
+          <SegmentedRadio
+            aria-label="What to add"
+            size="sm"
+            fit
+            value={itemType}
+            onChange={setItemType}
+            options={[{ value: 'app', label: 'App' }, { value: 'url', label: 'Website' }]}
+          />
         )}
 
         {/* Path picker (App) — hidden when an existing app is selected */}
@@ -419,7 +418,7 @@ function AddAppModal({
           <label className="text-xs font-medium text-secondary uppercase tracking-wider">Website URL</label>
           <Input
             value={path}
-            onChange={e => setPath(e.target.value)}
+            onChange={e => changeEntry('url', { path: e.target.value })}
             onKeyDown={e => { if (e.key === 'Enter') confirm() }}
             placeholder="https://example.com"
             autoFocus
@@ -440,7 +439,7 @@ function AddAppModal({
             ) : null}
             <Input
               value={name}
-              onChange={e => setName(e.target.value)}
+              onChange={e => changeEntry(itemType, { name: e.target.value })}
               onKeyDown={e => { if (e.key === 'Enter') confirm() }}
               placeholder={itemType === 'url' ? 'Website name (optional)' : 'App name'}
               disabled={!newAppMode}

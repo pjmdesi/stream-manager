@@ -11,7 +11,8 @@ import { useOnlineStatus } from '../../hooks/useOnlineStatus'
 import { Button } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
 import { Checkbox } from '../ui/Checkbox'
-import { Input, NumberInput, Select } from '../ui/Input'
+import { Input, NumberInput, Select, TimeInput } from '../ui/Input'
+import { SegmentedRadio } from '../ui/SegmentedRadio'
 import { PathField } from '../ui/PathField'
 import { Modal } from '../ui/Modal'
 import { RecycleBinNote } from '../ui/RecycleBinNote'
@@ -76,6 +77,8 @@ function ForceQuotaToggle({
 //      0x80070187 sensitivity, OneDrive's API rate limit, attribute-flag
 //      heuristics — instead of a one-size-fits-all CFAPI path. Remove this
 //      note if we either ship the settings or decide they're not warranted.
+/** What the theme switch calls the user's own theme, whichever it is. */
+const CUSTOM_CHOICE = 'custom-theme'
 /** Where the theme of the user's own that was chosen last is kept, so
  *  that Custom goes back to it. */
 const LAST_CUSTOM_THEME_KEY = 'sm.theme.lastCustom'
@@ -622,49 +625,22 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               <div className="text-sm font-medium text-primary">Theme {dirtyDot('theme')}</div>
               <div className="text-xs text-secondary">The look of the whole app. A choice shows right away as a preview; Save keeps it.</div>
             </div>
-            <div className="flex bg-field border border-line rounded-lg overflow-hidden w-fit">
-              {THEMES.map(theme => {
-                const selected = chosenThemeId === theme.id
-                return (
-                  <button
-                    key={theme.id}
-                    type="button"
-                    onClick={() => chooseTheme(theme.id)}
-                    className={`px-3 py-1.5 text-sm whitespace-nowrap transition-colors ${
-                      selected ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'
-                    }`}
-                  >
-                    {theme.name}
-                  </button>
-                )
-              })}
-              {/* The themes that are planned hold their spot, switched off,
-                  so the row does not change when one arrives. A switched-off
-                  button takes no pointer, so the tooltip's own box gets it. */}
-              {COMING_THEME_NAMES.map(name => (
-                <Tooltip key={name} content="Not available yet" side="top">
-                  <button type="button" disabled className="px-3 py-1.5 text-sm whitespace-nowrap text-secondary opacity-40 pointer-events-none">{name}</button>
-                </Tooltip>
-              ))}
-              {/* Custom stands for one of the user's own themes, whichever
-                  the list under the row shows. Without such a theme it is
-                  switched off. */}
-              {customThemes.length === 0 ? (
-                <Tooltip content="Available once you create or import a custom theme" side="top">
-                  <button type="button" disabled className="px-3 py-1.5 text-sm whitespace-nowrap text-secondary opacity-40 pointer-events-none">Custom</button>
-                </Tooltip>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => chooseTheme(listedCustomTheme)}
-                  className={`px-3 py-1.5 text-sm whitespace-nowrap transition-colors ${
-                    onCustomTheme ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'
-                  }`}
-                >
-                  Custom
-                </button>
-              )}
-            </div>
+            {/* The themes that are planned hold their spot, switched off, so
+                the row does not change when one arrives. Custom stands for
+                one of the user's own themes, whichever the list under the
+                row shows; without such a theme it is switched off. */}
+            <SegmentedRadio
+              aria-label="Theme"
+              size="lg"
+              fit
+              value={onCustomTheme ? CUSTOM_CHOICE : chosenThemeId}
+              onChange={id => chooseTheme(id === CUSTOM_CHOICE ? listedCustomTheme : id)}
+              options={[
+                ...THEMES.map(theme => ({ value: theme.id, label: theme.name })),
+                ...COMING_THEME_NAMES.map(name => ({ value: name, label: name, disabled: true, tooltip: 'Not available yet' })),
+                { value: CUSTOM_CHOICE, label: 'Custom', disabled: customThemes.length === 0, tooltip: customThemes.length === 0 ? 'Available once you create or import a custom theme' : undefined },
+              ]}
+            />
             {/* The user's own themes: which one Custom stands for, with
                 Delete and Export for that one, Import for a new one, and the
                 way into the theme editor. The list, Delete and Export are
@@ -729,23 +705,14 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               <div className="text-sm font-medium text-primary">First day of the week {dirtyDot('calendarFirstDayOfWeek')}</div>
               <div className="text-xs text-secondary">Sets the starting day for every calendar and date picker across the app, including the streams sidebar calendar. The sidebar calendar's own settings stay in sync with this.</div>
             </div>
-            <div className="flex bg-field border border-line rounded-lg overflow-hidden w-48">
-              {(['sunday', 'monday'] as const).map(opt => {
-                const selected = (local.calendarFirstDayOfWeek || 'sunday') === opt
-                return (
-                  <button
-                    key={opt}
-                    type="button"
-                    onClick={() => set('calendarFirstDayOfWeek', opt)}
-                    className={`flex-1 py-1.5 text-sm capitalize transition-colors ${
-                      selected ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover:bg-hover'
-                    }`}
-                  >
-                    {opt}
-                  </button>
-                )
-              })}
-            </div>
+            <SegmentedRadio
+              aria-label="First day of the week"
+              size="lg"
+              className="w-48"
+              value={local.calendarFirstDayOfWeek || 'sunday'}
+              onChange={day => set('calendarFirstDayOfWeek', day)}
+              options={[{ value: 'sunday', label: 'Sunday' }, { value: 'monday', label: 'Monday' }]}
+            />
           </div>
           <div className="flex flex-col gap-1">
             <label className="text-sm font-medium text-label">UI zoom (%) {dirtyDot('uiZoomPercent')}</label>
@@ -817,13 +784,12 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
 
           <div className="flex flex-col gap-1">
             <label className="text-sm font-medium text-label">Default broadcast time {dirtyDot('defaultBroadcastTime')}</label>
-            <Input
-              type="time"
+            <TimeInput
+              size="lg"
               value={local.defaultBroadcastTime || '19:00'}
-              onChange={e => set('defaultBroadcastTime', e.target.value || '19:00')}
+              onChange={time => set('defaultBroadcastTime', time || '19:00')}
               aria-label="Default broadcast time"
-              className="[color-scheme:dark]"
-              wrapperClassName="w-32"
+              className="w-fit"
             />
             <p className="text-xs text-secondary">Pre-fills the start time when scheduling a YouTube broadcast — both when creating one from a stream item and when rescheduling. You can still change it per-broadcast.</p>
           </div>

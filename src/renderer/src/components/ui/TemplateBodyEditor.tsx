@@ -134,7 +134,9 @@ function render(
         // editor's copy handler serializes selected chips back to their
         // `{key}` tokens — todo streams #11).
         const baseCls = inapplicable ? MERGE_FIELD_CHIP_CLASS_INAPPLICABLE : MERGE_FIELD_CHIP_CLASS
-        chip.className = baseCls + ' mx-px align-baseline'
+        // One pixel over the text's baseline: the chip's own text is smaller,
+        // so on the same baseline both it and its box sat a pixel low.
+        chip.className = baseCls + ' mx-px align-[1px]'
         chip.textContent = key
       }
       el.appendChild(chip)

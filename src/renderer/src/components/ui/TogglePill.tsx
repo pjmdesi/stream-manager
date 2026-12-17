@@ -42,7 +42,7 @@ export function TogglePill({ checked, onChange, tooltip, label, segment }: {
         // accent-tinted until blur — reading as a broken/mismatched state.
         className={segment
           ? `flex items-center gap-2 px-2.5 border-r border-line transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500/40 text-left ${stateCls}`
-          : `flex items-center gap-2 max-w-full btn-shape btn-border btn-size-sm [--btn-edge:1px] btn-pad btn-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/40 text-left ${checked ? '' : 'border-line'} ${stateCls}`}
+          : `flex items-center gap-2 max-w-full text-xs font-medium btn-shape btn-border btn-size-sm [--btn-edge:1px] btn-pad btn-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/40 text-left ${checked ? '' : 'border-line'} ${stateCls}`}
       >
         <Check size={12} strokeWidth={3} className={`shrink-0 ${checked ? '' : 'opacity-30'}`} />
         {label != null && <span className="min-w-0">{label}</span>}

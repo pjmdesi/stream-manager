@@ -1,64 +1,104 @@
+import type { ReactNode } from 'react'
 import { Tooltip } from './Tooltip'
+import { CollapsibleLabel } from './CollapsibleLabel'
+import type { FieldSize } from './field'
+
+export interface SegmentedOption<T extends string> {
+  value: T
+  label: string
+  /** What the choice is. A choice whose word says it all has none. */
+  tooltip?: ReactNode
+  /** In front of the label, or in its place (`iconOnly`). */
+  icon?: ReactNode
+  /** Something square at the part's left edge, edge to edge (the gradient
+   *  kinds show the current stops drawn as each kind); the label centers in
+   *  the rest. */
+  lead?: ReactNode
+  /** The dot of something changed, in the part's corner, where it takes no
+   *  room from the label (the theme editor). */
+  mark?: boolean
+  /** This choice is off, and keeps its place. */
+  disabled?: boolean
+}
+
+// Written out whole, so that Tailwind finds every class.
+const SIZES: Record<FieldSize, string> = { lg: 'switch-lg', sm: 'switch-sm', dense: 'switch-dense' }
 
 /**
- * A radio drawn as one framed row of segments: every choice is visible and
- * one click away, the chosen one is tinted. For a handful of short choices;
- * a longer list takes `Select`. Every segment has a tooltip saying what the
- * choice is. Used by the color picker for its color spaces and by the
- * thumbnail editor for a gradient's blend space and kind and a text's case.
+ * A switch between a few choices (a radio): every choice is visible and one
+ * click away. A longer list takes `Select`.
  *
- * `size="compact"` is the lower form for a tight row: 24 px segments, 10 px
- * text, a smaller corner radius. A segment's `lead` is something square to
- * show at its left edge, edge to edge (the gradient kinds show the current
- * stops drawn as each kind); the label centers in the rest. A segment's
- * `icon` shows in place of its label, which then is its name for a screen
- * reader (the theme editor's corner shapes). A segment's `mark` puts the
- * dot of something changed after its label (the theme editor's sections).
+ * It is drawn as buttons joined into one (APP-14): the chosen part is the
+ * theme's Primary button, the others are Secondary. Each part keeps its
+ * outline and neighbors share one line, with the chosen part on top, so its
+ * outline is whole. The corners and the side borders of buttons apply to
+ * the outer sides only (`switch-part` in index.css).
+ *
+ * The three sizes are the ones of inputs (ui/field.ts): `lg` in forms and
+ * Settings, `sm` in toolbars and the stream sidebar, `dense` in the editors.
+ * The parts are equally wide and fill the room they get, unless the switch
+ * is `fit`: then each is as wide as its word.
  */
-export function SegmentedRadio<T extends string>({ 'aria-label': ariaLabel, options, value, onChange, disabled = false, size = 'default', className = '' }: {
+export function SegmentedRadio<T extends string>({
+  'aria-label': ariaLabel, options, value, onChange, disabled = false, size = 'dense', fit = false, iconOnly = false, collapsibleLabel, tabs = false, className = '',
+}: {
   'aria-label': string
-  options: { value: T; label: string; tooltip: string; lead?: React.ReactNode; icon?: React.ReactNode; mark?: boolean }[]
-  value: T
+  options: readonly SegmentedOption<T>[]
+  /** null while the choice is still loading: no part is chosen then. */
+  value: T | null
   onChange: (value: T) => void
   disabled?: boolean
-  size?: 'default' | 'compact'
+  size?: FieldSize
+  /** Every part as wide as what is in it. */
+  fit?: boolean
+  /** Icons alone: the labels are their names for a screen reader. */
+  iconOnly?: boolean
+  /** The labels slide away to the icons where there is no room: the classes
+   *  that show them, as `Button` takes them (ui/CollapsibleLabel). */
+  collapsibleLabel?: string
+  /** The choices show one of several views: tabs, to a screen reader. */
+  tabs?: boolean
   /** Appended to the group's classes, for its place in a row (`flex-1 min-w-0`). */
   className?: string
 }) {
-  const compact = size === 'compact'
   return (
-    <div role="radiogroup" aria-label={ariaLabel} className={`flex bg-field border border-line ${compact ? 'rounded-md' : 'rounded-lg'} overflow-hidden ${disabled ? 'opacity-40' : ''} ${className}`}>
-      {options.map(o => {
+    <div role={tabs ? 'tablist' : 'radiogroup'} aria-label={ariaLabel} className={`isolate flex ${fit ? 'w-fit' : 'switch-even'} ${SIZES[size]} ${disabled ? 'opacity-50' : ''} ${className}`}>
+      {options.map((o, i) => {
         const on = o.value === value
-        return (
-          // The Tooltip wrapper is the flex item, so it carries flex-1.
-          <Tooltip key={o.value} content={o.tooltip} triggerClassName="flex-1 min-w-0 flex">
-            <button
-              type="button"
-              role="radio"
-              aria-checked={on}
-              aria-label={o.icon ? o.label : undefined}
-              disabled={disabled}
-              onClick={() => { if (!on) onChange(o.value) }}
-              className={`flex-1 min-w-0 transition-colors disabled:cursor-not-allowed ${
-                compact ? `relative h-6 ${o.lead ? 'pl-6' : ''} flex items-center justify-center text-[10px]` : 'py-1 text-xs truncate'
-              } ${
-                on ? 'bg-accent-600/25 text-accent-200' : 'text-secondary enabled:hover:text-primary enabled:hover:bg-hover'
-              }`}
-            >
-              {compact ? (
-                <>
-                  {/* The lead fills the segment's left side as a square, with
-                      no padding; the group's rounded corners clip the outer
-                      ones. */}
-                  {o.lead && <span className="absolute inset-y-0 left-0 w-6" aria-hidden>{o.lead}</span>}
-                  {o.icon ?? <span className="truncate px-0.5">{o.label}</span>}
-                </>
-              ) : (o.icon ?? o.label)}
-              {o.mark && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1 align-middle" />}
-            </button>
-          </Tooltip>
+        const off = disabled || !!o.disabled
+        const part = (
+          <button
+            type="button"
+            role={tabs ? 'tab' : 'radio'}
+            aria-checked={tabs ? undefined : on}
+            aria-selected={tabs ? on : undefined}
+            aria-label={iconOnly || collapsibleLabel ? o.label : undefined}
+            disabled={off}
+            onClick={() => { if (!on) onChange(o.value) }}
+            // A part that is off takes no pointer, so the tooltip's own box
+            // gets it and can say why.
+            className={`btn-look btn-shape switch-part ${i === 0 ? 'switch-first' : ''} ${i === options.length - 1 ? 'switch-last' : ''} ${
+              on ? 'btn-primary z-[1]' : 'btn-secondary hover-layer'
+            } ${o.lead ? 'overflow-hidden' : 'gap-1'} flex-1 min-w-0 font-medium shadow-none btn-transition focus:outline-none focus-visible:z-[2] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500/40 disabled:pointer-events-none ${
+              o.disabled && !disabled ? 'opacity-40' : ''
+            }`}
+          >
+            {/* As wide as the part is high, inside its outline; the part's
+                own corners clip it. */}
+            {o.lead && <span className="self-stretch aspect-square shrink-0 -ms-[var(--switch-pad)]" aria-hidden>{o.lead}</span>}
+            {o.icon && <span className="shrink-0 flex">{o.icon}</span>}
+            {iconOnly ? null : collapsibleLabel
+              ? <CollapsibleLabel expandClass={collapsibleLabel} collapsedMarginStart="-ms-1">{o.label}</CollapsibleLabel>
+              : <span className={`${o.lead ? 'flex-1 text-center' : ''} min-w-0 truncate`}>{o.label}</span>}
+            {o.mark && <span className="absolute top-0.5 right-0.5 w-[5px] h-[5px] rounded-full bg-info-400" />}
+          </button>
         )
+        // What holds a part is the flex item, with a tooltip or without, so
+        // that the parts come out equally wide.
+        const holder = `${fit ? '' : 'flex-1'} min-w-0 flex ${off ? 'cursor-not-allowed' : ''}`
+        return o.tooltip
+          ? <Tooltip key={o.value} content={o.tooltip} triggerClassName={holder}>{part}</Tooltip>
+          : <span key={o.value} className={holder}>{part}</span>
       })}
     </div>
   )
