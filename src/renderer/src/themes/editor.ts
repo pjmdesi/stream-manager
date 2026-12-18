@@ -10,7 +10,7 @@
 // asks first. It also ends with the app: it is kept for the app's run only
 // (sessionStorage, per theme), so that reloading the page does not lose it.
 import { useSyncExternalStore } from 'react'
-import { generateRamp, tagRamp, type RampHandles } from '../../../shared/themeRamp'
+import { generateRamp, runsDarkToLight, tagRamp, type RampHandles } from '../../../shared/themeRamp'
 import { overlayOpacities, fillOpacities, LINE_MAX, FILL_MAX } from '../../../shared/themeOverlay'
 import { STEPPED_SURFACES, SURFACE_MAX } from '../../../shared/themeSurfaces'
 import { buttonVariables, chipVariables, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
@@ -711,9 +711,19 @@ export function applyDraft(themeId: string): void {
     else if (name.startsWith('--h-')) { const shaped = SHAPED.find(s => name.startsWith(`--h-${s}-`)); if (shaped) shapes.add(shaped) }
     else vars[name] = value
   }
+  // A ramp whose colors changed may run the other way now (dark to light,
+  // as a light theme's do), and what counts steps along it follows: the
+  // buttons drawn in it and the plain tags, and with the surfaces the tag
+  // colors and what the browser draws itself.
+  const runs = (family: string): boolean => runsDarkToLight(rampHandles(themeId, family, draft))
+  for (const kind of BUTTON_KINDS) if (ramps.has(buttonValue(themeId, kind, draft).ramp)) buttons.add(kind)
+  if (ramps.has('surface')) {
+    for (const token of TOKENS) if (token.single && token.ramp) ramps.add(token.ramp)
+    vars['--color-scheme'] = runs('surface') ? 'light' : 'dark'
+  }
   // A changed value of a button changes that kind's variables, which are
   // what the button reads.
-  for (const kind of buttons) Object.assign(vars, buttonVariables(kind, buttonValue(themeId, kind, draft)))
+  for (const kind of buttons) { const value = buttonValue(themeId, kind, draft); Object.assign(vars, buttonVariables(kind, value, runs(value.ramp))) }
   // A changed corner changes the variables of that shape, all four corners
   // of it, which are what the element reads.
   for (const name of shapes) Object.assign(vars, shapeVariables(name, cornersValue(themeId, name, draft).corners), borderVariables(name, borderValue(themeId, name, draft).sides))
@@ -747,7 +757,8 @@ export function applyDraft(themeId: string): void {
     }
   }
   // A changed color of the plain tags changes their outline and text too.
-  if (surfaces.has(CHIP) || draft[`--c-${CHIP}-a`] !== undefined) Object.assign(vars, chipVariables(surfaceValue(themeId, CHIP, draft)))
+  const chip = surfaceValue(themeId, CHIP, draft)
+  if (surfaces.has(CHIP) || draft[`--c-${CHIP}-a`] !== undefined || ramps.has(chip.ramp)) Object.assign(vars, chipVariables(chip, runs(chip.ramp)))
   // A changed ramp color changes the ramp's shades, which are the variables
   // the app reads.
   for (const family of ramps) {
@@ -813,7 +824,8 @@ export function rampHandles(themeId: string, family: string, draft: Draft = getD
  *  colors, or for a tag color from its one. */
 export function rampShades(themeId: string, family: string, draft: Draft = getDraft(themeId)): Record<string, string> {
   const single = TOKENS.find(t => t.single && t.ramp === family)
-  if (single) return tagRamp(tokenValue(themeId, single, draft).hex)
+  // A tag's shades run the way the theme's surfaces do.
+  if (single) return tagRamp(tokenValue(themeId, single, draft).hex, runsDarkToLight(rampHandles(themeId, 'surface', draft)))
   return generateRamp(rampHandles(themeId, family, draft))
 }
 

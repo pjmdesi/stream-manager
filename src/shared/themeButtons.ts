@@ -67,24 +67,31 @@ const clampIndex = (i: number): number => Math.min(BUTTON_SHADES.length - 1, Mat
 /** The shades a button draws with, by what each is for. A Solid button
  *  uses its fill and its shadow; a Glass one its fill, outline and one of
  *  the two text shades. */
-export function buttonShades(setting: ButtonSetting): { fill: string; line: string; inkLight: string; inkDark: string; shadow: string } {
+export function buttonShades(setting: ButtonSetting, darkToLight = false): { fill: string; line: string; inkLight: string; inkDark: string; shadow: string } {
   const i = BUTTON_SHADES.indexOf(setting.shade as (typeof BUTTON_SHADES)[number])
   if (i < 0) throw new Error(`a button's shade must be one of ${BUTTON_SHADES.join(', ')}, got ${setting.shade}`)
+  // Steps are counted in lightness, 0 the lightest shade. In a ramp that
+  // runs from dark to light (a light theme, themeRamp.ts) that is the
+  // other end of the list, so "lighter" and "darker" keep their meaning.
+  const last = BUTTON_SHADES.length - 1
+  const at = (lightness: number): string => BUTTON_SHADES[darkToLight ? last - clampIndex(lightness) : clampIndex(lightness)]
+  const l = darkToLight ? last - i : i
   return {
     fill: BUTTON_SHADES[i],
-    line: BUTTON_SHADES[i < LIGHTEST ? i + 1 : i - 1],
-    inkLight: BUTTON_SHADES[clampIndex(i - TEXT_STEPS)],
-    inkDark: BUTTON_SHADES[clampIndex(i + TEXT_STEPS)],
-    shadow: BUTTON_SHADES[clampIndex(i + 1)],
+    line: at(l < LIGHTEST ? l + 1 : l - 1),
+    inkLight: at(l - TEXT_STEPS),
+    inkDark: at(l + TEXT_STEPS),
+    shadow: at(l + 1),
   }
 }
 
 /** One kind of button as CSS variables, name to value. The plain tags are
- *  worked out the same way (chipVariables). */
-export function buttonVariables(kind: ButtonKind | 'chip', setting: ButtonSetting): Record<string, string> {
+ *  worked out the same way (chipVariables). `darkToLight` is the direction
+ *  of the ramp the button is drawn in (runsDarkToLight, themeRamp.ts). */
+export function buttonVariables(kind: ButtonKind | 'chip', setting: ButtonSetting, darkToLight = false): Record<string, string> {
   if (!BUTTON_LOOKS.includes(setting.look)) throw new Error(`a button's look must be solid or glass, got ${String(setting.look)}`)
   if (typeof setting.opacity !== 'number' || setting.opacity < 0 || setting.opacity > 1) throw new Error(`a button's opacity must be a number from 0 to 1, got ${String(setting.opacity)}`)
-  const shades = buttonShades(setting)
+  const shades = buttonShades(setting, darkToLight)
   const color = (shade: string): string => `var(--c-${setting.ramp}-${shade})`
   const glass = setting.look === 'glass'
   // Rounded so that 0.3 + 0.2 reads 0.5.
@@ -113,8 +120,8 @@ export function buttonVariables(kind: ButtonKind | 'chip', setting: ButtonSettin
  *  tags and the merge fields of a template. They are drawn like a Glass
  *  button, so from the one color a theme picks come a see-through fill, an
  *  outline in the next shade and a text that reads on it. */
-export const chipVariables = ({ ramp, shade, alpha }: { ramp: string; shade: string; alpha: number }): Record<string, string> =>
-  buttonVariables('chip', { look: 'glass', ramp, shade, opacity: alpha })
+export const chipVariables = ({ ramp, shade, alpha }: { ramp: string; shade: string; alpha: number }, darkToLight = false): Record<string, string> =>
+  buttonVariables('chip', { look: 'glass', ramp, shade, opacity: alpha }, darkToLight)
 
 /** The class of one kind of button: it hands the kind's variables to the
  *  button under the names `btn-look` reads (index.css). */

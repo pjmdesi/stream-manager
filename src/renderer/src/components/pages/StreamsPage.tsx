@@ -9497,7 +9497,7 @@ function SidebarDetail({
                     type="button"
                     onClick={handlePushAll}
                     disabled={allDisabled}
-                    className="push-all-btn flex items-center justify-center px-3 py-1.5 rounded-bl-lg rounded-br-lg @[280px]:rounded-bl-none @[280px]:rounded-tr-lg text-xs font-medium bg-accent-800 hover-layer text-white shadow-lg shadow-accent-900/30 transition-colors focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-1 focus:ring-offset-sidebar disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                    className="push-all-btn flex items-center justify-center px-3 py-1.5 rounded-bl-lg rounded-br-lg @[280px]:rounded-bl-none @[280px]:rounded-tr-lg text-xs font-medium btn-look btn-primary hover-layer transition-colors focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-1 focus:ring-offset-sidebar disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
                   >
                     Push to all
                   </button>
@@ -10273,7 +10273,7 @@ function DateTooltipCalendar({ streamDate }: { streamDate: string }) {
             key={c.iso}
             className={`w-5 h-5 rounded text-[10px] tabular-nums flex items-center justify-center ${
               c.iso === streamDate
-                ? 'bg-accent-600/60 text-white font-semibold'
+                ? 'bg-accent-600/60 text-strong font-semibold'
                 : c.iso === today
                   ? 'border border-accent-400/60 text-accent-200'
                   : c.inMonth ? 'text-label' : 'text-faint'

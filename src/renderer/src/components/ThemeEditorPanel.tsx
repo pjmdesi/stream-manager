@@ -897,7 +897,7 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
         // the panel body's px-3. Update it if that padding changes.
         <div className="pb-1 flex">
           <GradientSpine
-            tooltip="The ramp from its lightest to its darkest shade. The ticks mark its eleven shades."
+            tooltip="The ramp from shade 50 to shade 950: lightest to darkest, or the other way in a light theme. The ticks mark its eleven shades."
             triggerClassName="w-2 -ms-3 shrink-0 self-stretch flex"
             barClassName="w-full border border-line-strong border-s-0"
             barStyle={{ backgroundImage: cssGradientPreview(strip.map(({ hex }, i) => ({ color: hex, pos: RAMP_POSITIONS[i] })), 'oklch', 180) }}

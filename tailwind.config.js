@@ -41,6 +41,7 @@ const { themeVariables, familyShades } = require('./src/shared/themeVariables.ts
 // user's own, which is read while the app runs and never passes through here.
 const slate = require('./src/renderer/src/themes/slate.json')
 const otherThemes = [
+  require('./src/renderer/src/themes/light.json'),
   require('./src/renderer/src/themes/black.json'),
 ]
 

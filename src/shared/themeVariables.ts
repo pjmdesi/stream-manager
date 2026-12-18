@@ -26,7 +26,7 @@
 // (themeRamp.ts). Another theme that changes a ramp gives the colors it
 // changes; the rest come from Slate. (Text and the accent were lists of
 // shades until 2026-12-16.)
-import { generateRamp, isRampHandles, tagRamp, RAMP_STOPS, type RampHandles } from './themeRamp'
+import { generateRamp, isRampHandles, runsDarkToLight, tagRamp, RAMP_STOPS, type RampHandles } from './themeRamp'
 import { overlayOpacities, fillOpacities, FILL_MAX } from './themeOverlay'
 import { buttonVariables, chipVariables, BUTTON_KINDS, type ButtonKind, type ButtonSetting } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
@@ -61,16 +61,27 @@ export function familyShades(slate: ThemeFile, themeId: string, family: string, 
   return generateRamp({ ...base, ...value })
 }
 
+/** Whether a family's ramp runs from dark to light in a theme (a light
+ *  theme writes its ramps that way: runsDarkToLight in themeRamp.ts), with
+ *  Slate's colors for the ones the theme leaves out. */
+function rampRuns(slate: ThemeFile, theme: ThemeFile, family: string): boolean {
+  const handles = { ...slate.colors?.[family], ...theme.colors?.[family] }
+  return isRampHandles(handles) && runsDarkToLight(handles)
+}
+
 // The tag palette has a section of its own in the theme file, `tags`: one
 // color per tag color. A tag's shades are worked out from that one color
 // (tagRamp), so changing a color ramp does not recolor every tag and a tag
 // can never be given a ramp that swings between colors. The classes read
 // `tag-<name>-<shade>`.
-function tagVariables(theme: ThemeFile): Variables {
+function tagVariables(slate: ThemeFile, theme: ThemeFile): Variables {
   const vars: Variables = {}
+  // A tag has one color and no ends of its own: its shades run the way the
+  // theme's surfaces do.
+  const darkToLight = rampRuns(slate, theme, 'surface')
   for (const [name, color] of Object.entries(theme.tags ?? {})) {
     if (typeof color !== 'string') throw new Error(`theme ${theme.id}: tag color ${name} is one hex value`)
-    for (const [shade, hex] of Object.entries(tagRamp(color))) vars[`--c-tag-${name}-${shade}`] = channels(hex, `${theme.id} tags.${name}`)
+    for (const [shade, hex] of Object.entries(tagRamp(color, darkToLight))) vars[`--c-tag-${name}-${shade}`] = channels(hex, `${theme.id} tags.${name}`)
   }
   return vars
 }
@@ -146,7 +157,7 @@ function plainTagVariables(slate: ThemeFile, theme: ThemeFile): Variables {
   if (theme.surfaces?.chip === undefined) return {}
   const { ramp, shade, alpha } = surfaceOf(slate, theme, 'chip')
   if (ramp === undefined) throw new Error(`theme ${theme.id}: the plain tags need a shade of a ramp`)
-  return chipVariables({ ramp, shade: String(shade), alpha: alpha ?? 1 })
+  return chipVariables({ ramp, shade: String(shade), alpha: alpha ?? 1 }, rampRuns(slate, theme, ramp))
 }
 
 // Buttons: a theme says how each kind of button looks (the theme file's
@@ -161,7 +172,7 @@ function buttonsVariables(slate: ThemeFile, theme: ThemeFile): Variables {
     if (!(BUTTON_KINDS as readonly string[]).includes(kind)) throw new Error(`theme ${theme.id}: ${kind} is not a kind of button`)
     const setting = { ...slate.buttons?.[kind], ...value } as ButtonSetting
     if (!slate.colors?.[setting.ramp]) throw new Error(`theme ${theme.id}: the ${kind} button needs a ramp, and ${setting.ramp} is not one`)
-    Object.assign(vars, buttonVariables(kind as ButtonKind, setting))
+    Object.assign(vars, buttonVariables(kind as ButtonKind, setting, rampRuns(slate, theme, setting.ramp)))
   }
   return vars
 }
@@ -213,13 +224,16 @@ export function themeVariables(slate: ThemeFile, theme: ThemeFile): Variables {
     if (family.startsWith('tag-')) throw new Error(`theme ${theme.id}: ${family} belongs in the tags section`)
     for (const [shade, hex] of Object.entries(familyShades(slate, theme.id, family, value))) vars[`--c-${family}-${shade}`] = channels(hex, `${theme.id} ${family}.${shade}`)
   }
-  return { ...vars, ...textVariables(slate, theme), ...tagVariables(theme), ...overlayVariables(slate, theme), ...fillVariables(slate, theme), ...plainTagVariables(slate, theme), ...buttonsVariables(slate, theme), ...shapesVariables(slate, theme) }
+  // What the browser draws itself (the list of a select box) is light in a
+  // theme whose surfaces run from dark to light, and dark otherwise.
+  if (theme.colors?.surface) vars['--color-scheme'] = rampRuns(slate, theme, 'surface') ? 'light' : 'dark'
+  return { ...vars, ...textVariables(slate, theme), ...tagVariables(slate, theme), ...overlayVariables(slate, theme), ...fillVariables(slate, theme), ...plainTagVariables(slate, theme), ...buttonsVariables(slate, theme), ...shapesVariables(slate, theme) }
 }
 
 // What a variable's value may look like: a color's three channels, a
 // pointer at another variable, a number, a length in pixels, a corner
-// shape, or `initial`.
-const SAFE_VALUE = /^(\d{1,3} \d{1,3} \d{1,3}|var\(--[a-z0-9-]+\)|\d+(\.\d+)?(e-?\d+)?|\d+(\.\d+)?px|round|squircle|bevel|scoop|notch|initial)$/
+// shape, `light` or `dark` (the color scheme), or `initial`.
+const SAFE_VALUE = /^(\d{1,3} \d{1,3} \d{1,3}|var\(--[a-z0-9-]+\)|\d+(\.\d+)?(e-?\d+)?|\d+(\.\d+)?px|round|squircle|bevel|scoop|notch|light|dark|initial)$/
 
 /** The CSS rule that gives a theme of the user's own its colors while the
  *  app runs: its variables under `:root[data-theme="<id>"]`, as a built-in

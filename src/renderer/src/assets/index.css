@@ -10,7 +10,8 @@
    wrapper element is needed for the arrow. Callers set the horizontal
    padding themselves (pl to match the neighboring inputs, pr wide enough
    for the chevron: pr-7 at text-xs, pr-9 at text-sm). The chevron is the
-   Text 400 color drawn at 12px; color-scheme keeps the option list dark. */
+   Text 400 color drawn at 12px; color-scheme keeps the option list dark,
+   or light in a light theme (`--color-scheme`, themeVariables.ts). */
 /* A page kept mounted but hidden while another is open resolves its
    container queries only once it is shown again, so a label that depends
    on one would transition from its hidden-state value every time the page
@@ -426,7 +427,7 @@
 @layer components {
   .select-themed {
     appearance: none;
-    color-scheme: dark;
+    color-scheme: var(--color-scheme, dark);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.5rem center;

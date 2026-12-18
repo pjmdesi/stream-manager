@@ -1,0 +1,208 @@
+{
+  "id": "light",
+  "name": "Light",
+  "surfaces": {
+    "page": {
+      "ramp": "surface",
+      "shade": "900"
+    },
+    "sidebar": {
+      "ramp": "surface",
+      "shade": "800"
+    },
+    "panel": {
+      "ramp": "surface",
+      "shade": "950"
+    },
+    "card": {
+      "ramp": "surface",
+      "shade": "950",
+      "alpha": 1
+    },
+    "field": {
+      "ramp": "surface",
+      "shade": "900",
+      "alpha": 1
+    },
+    "well": {
+      "ramp": "surface",
+      "shade": "900",
+      "alpha": 1
+    },
+    "fill": {
+      "ramp": "surface",
+      "shade": "50",
+      "alpha": 0.08
+    },
+    "chip": {
+      "ramp": "accent",
+      "shade": "700",
+      "alpha": 0.4
+    },
+    "texture-ink": {
+      "color": "#000000",
+      "alpha": 0.25
+    }
+  },
+  "text": {
+    "strong": {
+      "ramp": "text",
+      "shade": "50"
+    },
+    "primary": {
+      "ramp": "text",
+      "shade": "200"
+    },
+    "label": {
+      "ramp": "text",
+      "shade": "300"
+    },
+    "secondary": {
+      "ramp": "text",
+      "shade": "400"
+    },
+    "muted": {
+      "ramp": "text",
+      "shade": "500"
+    },
+    "faint": {
+      "ramp": "text",
+      "shade": "600"
+    }
+  },
+  "overlay": {
+    "line": {
+      "ramp": "surface",
+      "shade": "50",
+      "opacity": 0.13
+    },
+    "hover": {
+      "ramp": "surface",
+      "shade": "50",
+      "opacity": 0.07
+    },
+    "grid": {
+      "ramp": "surface",
+      "shade": "50",
+      "opacity": 0
+    }
+  },
+  "colors": {
+    "surface": {
+      "from": "#0b1220",
+      "mid": "#cdd5e0",
+      "to": "#ffffff"
+    },
+    "accent": {
+      "from": "#000b29",
+      "mid": "#5c7391",
+      "to": "#ffffff"
+    },
+    "text": {
+      "from": "#0f172a",
+      "mid": "#64748b",
+      "to": "#ffffff"
+    },
+    "danger": {
+      "from": "#450a0a",
+      "mid": "#dc2626",
+      "to": "#fef2f2"
+    },
+    "caution": {
+      "from": "#451a03",
+      "mid": "#d97706",
+      "to": "#fffbeb"
+    },
+    "success": {
+      "from": "#052e16",
+      "mid": "#16a34a",
+      "to": "#f0fdf4"
+    },
+    "info": {
+      "from": "#172554",
+      "mid": "#2563eb",
+      "to": "#eff6ff"
+    },
+    "cloud": {
+      "from": "#083344",
+      "mid": "#0891b2",
+      "to": "#ecfeff"
+    },
+    "upcoming": {
+      "from": "#042f2e",
+      "mid": "#0d9488",
+      "to": "#f0fdfa"
+    },
+    "changed": {
+      "from": "#431407",
+      "mid": "#ea580c",
+      "to": "#fff7ed"
+    },
+    "defaults": {
+      "from": "#422006",
+      "mid": "#ca8a04",
+      "to": "#fefce8"
+    },
+    "misc": {
+      "from": "#3b0764",
+      "mid": "#9333ea",
+      "to": "#faf5ff"
+    }
+  },
+  "buttons": {
+    "primary": {
+      "look": "solid",
+      "ramp": "accent",
+      "shade": "300",
+      "opacity": 0.3
+    },
+    "secondary": {
+      "look": "glass",
+      "ramp": "surface",
+      "shade": "600",
+      "opacity": 1
+    },
+    "danger": {
+      "look": "glass",
+      "ramp": "danger",
+      "shade": "700",
+      "opacity": 0.3
+    },
+    "success": {
+      "look": "glass",
+      "ramp": "success",
+      "shade": "700",
+      "opacity": 0.3
+    },
+    "tools": {
+      "look": "glass",
+      "ramp": "info",
+      "shade": "700",
+      "opacity": 0.3
+    },
+    "caution": {
+      "look": "glass",
+      "ramp": "caution",
+      "shade": "700",
+      "opacity": 0.3
+    }
+  },
+  "tags": {
+    "red": "#ef4444",
+    "orange": "#f97316",
+    "amber": "#f59e0b",
+    "yellow": "#f3c846",
+    "lime": "#84cc16",
+    "green": "#22c55e",
+    "teal": "#14b8a6",
+    "cyan": "#06b6d4",
+    "blue": "#3b82f6",
+    "purple": "#a855f7",
+    "pink": "#ec4899",
+    "brown": "#a16b47",
+    "white": "#f3f4f6",
+    "gray": "#8fa2bc",
+    "slate": "#6b7280",
+    "black": "#030712"
+  }
+}

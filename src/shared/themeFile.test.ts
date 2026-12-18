@@ -13,6 +13,7 @@ import { SHAPED } from './themeShapes.ts'
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../renderer/src/themes/${name}.json`, import.meta.url), 'utf8'))
 const slate = read('slate')
 const black = read('black')
+const light = read('light')
 
 const whole = (input: unknown) => {
   const result = completeThemeFile(slate, input)
@@ -220,4 +221,22 @@ test('the canvas grid is a third part of the overlay, and off unless a theme tur
   assert.equal(vars['--c-grid-a'], '0.04')
   assert.match(refused({ overlay: { grid: { opacity: 1.5 } } }), /overlay\.grid\.opacity must be a number from 0 to 1/)
   assert.match(refused({ overlay: { grid: { color: '#ff0000' } } }), /overlay\.grid must be a ramp and a shade/)
+})
+
+test('the light theme is a theme like any other, with ramps that run from dark to light', () => {
+  const file = whole(light)
+  assert.deepEqual(themeVariables(slate, file), { ...themeVariables(slate, slate), ...themeVariables(slate, light) })
+  const vars = themeVariables(slate, light)
+  assert.equal(vars['--color-scheme'], 'light')
+  assert.equal(themeVariables(slate, slate)['--color-scheme'], 'dark')
+  // Shade 50 of its surfaces is the dark end.
+  assert.equal(vars['--c-surface-50'], '11 18 32')
+  assert.equal(vars['--c-surface-950'], '255 255 255')
+  // A Glass button's text for a light fill is a darker shade of its ramp.
+  assert.equal(vars['--btn-danger-ink-dark'], 'var(--c-danger-200)')
+  // A tag's lightest shade is at the other end too.
+  assert.notEqual(vars['--c-tag-red-50'], themeVariables(slate, slate)['--c-tag-red-50'])
+  assert.equal(vars['--c-tag-red-950'], themeVariables(slate, slate)['--c-tag-red-50'])
+  // It can be the start of a theme of the user's own.
+  assert.ok(themeRule(slate, 'custom-day', file).includes('--color-scheme:light;'))
 })

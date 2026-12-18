@@ -87,3 +87,18 @@ test('the class of a kind hands every part to the button', () => {
   assert.equal(rule['--btn-fill'], 'var(--btn-secondary-fill)')
   assert.equal(rule['--btn-ink-light'], 'var(--btn-secondary-ink-light)')
 })
+
+test('in a ramp that runs from dark to light, lighter and darker keep their meaning', () => {
+  const setting: ButtonSetting = { look: 'glass', ramp: 'danger', shade: '700', opacity: 0.3 }
+  // Shade 700 is the fourth lightest there (950 is the lightest).
+  const shades = buttonShades(setting, true)
+  assert.equal(shades.fill, '700')
+  assert.equal(shades.line, '800')     // the next lighter shade
+  assert.equal(shades.shadow, '600')   // the next darker shade
+  assert.equal(shades.inkDark, '200')  // five shades darker: the text on a light fill
+  assert.equal(shades.inkLight, '950') // lighter, as far as the ramp goes
+  // The same shade the usual way round.
+  assert.equal(buttonShades(setting).inkDark, '950')
+  assert.equal(buttonShades(setting).inkLight, '200')
+  assert.equal(buttonVariables('danger', setting, true)['--btn-danger-ink-dark'], 'var(--c-danger-200)')
+})

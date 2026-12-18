@@ -3,7 +3,7 @@
 // its extension for Node.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { generateRamp, isRampHandles, tagRamp, RAMP_STOPS } from './themeRamp.ts'
+import { generateRamp, isRampHandles, runsDarkToLight, tagRamp, RAMP_STOPS } from './themeRamp.ts'
 
 const RED = { from: '#fef2f2', mid: '#ef4444', to: '#450a0a' }
 
@@ -90,4 +90,16 @@ test('white and black tag colors give whole ramps that never get lighter on the 
 
 test('a tag color that is not a hex value is refused', () => {
   assert.throws(() => tagRamp('red'))
+})
+
+test('a ramp can run from dark to light, which is how a light theme writes its ramps', () => {
+  assert.equal(runsDarkToLight(RED), false)
+  assert.equal(runsDarkToLight({ from: RED.to, mid: RED.mid, to: RED.from }), true)
+})
+
+test('a tag color turns around with the theme, and keeps its middle shade', () => {
+  const dark = tagRamp('#ef4444'), light = tagRamp('#ef4444', true)
+  assert.equal(light['500'], dark['500'])
+  assert.equal(light['50'], dark['950'])
+  assert.equal(light['950'], dark['50'])
 })

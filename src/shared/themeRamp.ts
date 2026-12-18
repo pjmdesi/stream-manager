@@ -129,6 +129,16 @@ export function generateRamp(handles: RampHandles): Record<string, string> {
   return out
 }
 
+/** Whether a ramp runs from dark to light: its shade 50 is darker than its
+ *  shade 950. That is how a light theme writes its ramps (APP-14,
+ *  2026-12-17): every shade then keeps its job, since what was a light text
+ *  on a dark page is a dark text on a light one, and the hundreds of color
+ *  classes with a shade in their name need no second set. Whatever works a
+ *  shade out by counting steps toward "lighter" or "darker" asks this. */
+export function runsDarkToLight(handles: RampHandles): boolean {
+  return toLch(handles.from)[0] < toLch(handles.to)[0]
+}
+
 // Where a tag color's two ends sit: the lightness of each, and how much of
 // the middle color's colorfulness each keeps. Both ends keep its hue. Fitted
 // 2026-12-12 to the eleven hue ramps the tag palette used until then: the
@@ -141,13 +151,13 @@ const TAG_DARKEST = { lightness: 0.28, chroma: 0.5 }
  *  That color is shade 500, the one a color picker shows. A color lighter
  *  than the usual lightest shade, or darker than the usual darkest, has
  *  nowhere further to go on that side, so those shades stay at the color's
- *  own lightness (a white tag has no lighter shades, a black one no darker). */
-export function tagRamp(color: string): Record<string, string> {
+ *  own lightness (a white tag has no lighter shades, a black one no darker).
+ *  `darkToLight` is the direction of the theme's ramps (runsDarkToLight). */
+export function tagRamp(color: string, darkToLight = false): Record<string, string> {
   if (!HEX.test(color)) throw new Error(`a tag color must be a six-digit hex value, got ${color}`)
   const [L, C, h] = toLch(color)
-  return generateRamp({
-    from: toHex([Math.max(TAG_LIGHTEST.lightness, L), C * TAG_LIGHTEST.chroma, h]),
-    mid: color,
-    to: toHex([Math.min(TAG_DARKEST.lightness, L), C * TAG_DARKEST.chroma, h]),
-  })
+  const lightest = toHex([Math.max(TAG_LIGHTEST.lightness, L), C * TAG_LIGHTEST.chroma, h])
+  const darkest = toHex([Math.min(TAG_DARKEST.lightness, L), C * TAG_DARKEST.chroma, h])
+  // In a theme whose ramps run from dark to light, a tag's shades do too.
+  return generateRamp(darkToLight ? { from: darkest, mid: color, to: lightest } : { from: lightest, mid: color, to: darkest })
 }
