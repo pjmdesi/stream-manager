@@ -84,6 +84,7 @@
 3. THU-53
 4. STR-66
 5. STR-34
+6. APP-94
 
 ## Improvement ideas
 
@@ -730,7 +731,7 @@
 
 - **APP-85** [ui] [impact:3]
   Cyberstream 2077 as a built-in theme: the basic look of the Cyberpunk 2077 interface, within reason, which is also the test of what the editor can do (goal set 2026-12-16). The picker lists it as a theme to come, and a version exists as a theme of the user's own. Reached: near-black pages with red lines, salmon labels and cyan values, the cut corner at the bottom right, the thick left edge, the grid behind the canvas.
-  Missing, most of it waiting for APP-88: a condensed font and uppercase titles; a color of its own for a thick edge (yellow, green or white in the game); a glow on what is active; a gradient or scan lines on large areas; and small parts that keep corners of their own (the filter buttons of the files grid, link badges, thumbnail frames).
+  Missing: a condensed font and uppercase titles (fonts come with APP-88); a gradient or scan lines on large areas (APP-94); and small parts that keep corners of their own (the filter buttons of the files grid, link badges, thumbnail frames). Decided against 2026-12-18, as too much complexity for too little: a color of its own for the thick edge, and a glow on what is active.
 
 - **APP-86** [ui] [impact:2]
   The startup flash. The window's first paint and the splash are dark in every theme, since both show before the app's stylesheet loads, so a light theme starts with a dark flash. To build once the themes are approved (order decided 2026-12-18).
@@ -744,7 +745,10 @@
   Built 2026-12-18, awaiting review.
 
 - **APP-88** [ui] [impact:4]
-  What a theme sets that is not a color, the rest. Corners and borders are done (APP-80). The order confirmed 2026-12-14 goes on with fonts, then spacing, then textures and backgrounds on the large areas (pages, sidebars, panels, cards, maybe inputs). Cyberstream 2077 (APP-85) also wants uppercase titles, a color of its own for a thick edge, and a glow on what is active.
+  What a theme sets that is not a color, the rest. Corners and borders are done (APP-80). The order confirmed 2026-12-14 goes on with fonts, then spacing, then textures. Fonts are next (2026-12-18): a theme picks a font for a few kinds of text (headings, body and inputs are the candidates; which kinds is being settled), and the free font of the Cyberpunk 2077 interface can ship with the app. Gradients on the large areas are APP-94.
+
+- **APP-94** [ui] [impact:3]
+  Gradient backgrounds for a theme: a gradient (and perhaps scan lines) on the large areas, such as pages, sidebars, panels and cards, where a theme has one flat color today. Wanted for Cyberstream 2077 (APP-85) and split off from APP-88 on 2026-12-18.
 
 - **APP-89** [ui] [impact:3]
   Warn in the theme editor when a combination of colors is hard to read, by accessibility standards (text on its surface, a button's label on its fill). Part of the first plan for the editor and not built. Tag colors that are too close are APP-69.
