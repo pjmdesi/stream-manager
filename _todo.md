@@ -5,58 +5,59 @@
 1. APP-15
 2. APP-14
 3. APP-70
-4. THU-57
-5. THU-58
-6. APP-75
-7. APP-68
-8. APP-8
-9. APP-52
-10. INTG-1
-11. APP-31
-12. IDEA-6
-13. APP-20
-14. APP-2
-15. STR-34
-16. SYNC-10
-17. STR-32
-18. APP-38
-19. APP-19
-20. APP-39
-21. STR-36
-22. STR-31
-23. STR-30
-24. STR-11
-25. STR-26
-26. STR-25
-27. PLR-25
-28. THU-38
-29. THU-36
-30. THU-37
-31. THU-39
-32. APP-25
-33. APP-26
-34. APP-34
-35. APP-35
-36. SYNC-7
-37. STR-44
-38. THU-41
-39. STR-48
-40. STR-49
-41. STR-50
-42. APP-58
-43. THU-44
-44. APP-60
-45. CONV-27
-46. CONV-29
-47. THU-48
-48. THU-51
-49. THU-50
-50. THU-49
-51. THU-52
-52. STR-59
-53. CONV-30
-54. THU-54
-55. CONV-32
+4. PLR-15
+5. THU-57
+6. THU-58
+7. APP-75
+8. APP-68
+9. APP-8
+10. APP-52
+11. INTG-1
+12. APP-31
+13. IDEA-6
+14. APP-20
+15. APP-2
+16. STR-34
+17. SYNC-10
+18. STR-32
+19. APP-38
+20. APP-19
+21. APP-39
+22. STR-36
+23. STR-31
+24. STR-30
+25. STR-11
+26. STR-26
+27. STR-25
+28. PLR-25
+29. THU-38
+30. THU-36
+31. THU-37
+32. THU-39
+33. APP-25
+34. APP-26
+35. APP-34
+36. APP-35
+37. SYNC-7
+38. STR-44
+39. THU-41
+40. STR-48
+41. STR-49
+42. STR-50
+43. APP-58
+44. THU-44
+45. APP-60
+46. CONV-27
+47. CONV-29
+48. THU-48
+49. THU-51
+50. THU-50
+51. THU-49
+52. THU-52
+53. STR-59
+54. CONV-30
+55. THU-54
+56. CONV-32
 
 ## Next up
 
@@ -717,7 +718,7 @@
   Thumbnail editor, built 2026-12-17, awaiting review: the X and Y of a shadow are value bars like its blur, a row each (side by side they were too short to aim with), from -100 to 100 with a mark at 0, and the fields take any number (dragging past the ends is APP-74). The angle and the style of a gradient are one field, and its Blend says OKLCH, as the color picker does. The switches in the rows stay as high as the fields, 24 px; those in a header (Solid / Gradient, Edit / Preview) are 20 px, since a filled switch looks higher than a field of the same size. Add stop is a shared button now, in a new size of 24 px for the panels of the editors.
   Other tags, built 2026-12-17, awaiting review: the small tags that are not the user's own have an entry of their own. Style has a ninth group, Other tags, with Shape and Border (at most 3 px, a tag keeps its size). It reaches the tags of YouTube and Twitch, the fields of a template, the marks of the streams list and the badges of videos. In Color, the Tags tab folds the sixteen tag colors into Tags/Markers, and Other tags under it is one color with an opacity, for the tags of YouTube and Twitch and the fields of a template; their outline and text follow from it, as a Glass button's do. Decided: the YouTube and Twitch marks stay in their brand's color, the archived one follows Success, and the other marks and badges keep the color that says what they are. In Slate the color is Accent 800 at 30%, which is between the two looks these tags had, so the text of YouTube and Twitch tags is a little lighter and the outline of template fields a little quieter. Both kinds are on the Elements page. The Tray surface is gone, the same day: it was drawn in one place only, the box around the arrows that step through streams. That box is drawn as an input now, in the quieter step of Field with the corners and the border of inputs, so it has its place in both halves of the editor without a row of its own. Not covered: the messages in a pill (Folder not found on disk, a failed launch) and the small buttons of the Player's toolbar.
   Buttons, sorted and built 2026-12-17, awaiting review: the buttons, tabs, toggles and sliders a theme did not reach were listed (45 kinds, 139 in all) and decided. Quiet buttons stay quiet and take the corners of buttons under the pointer: 95 drawn by hand and the 38 row actions, which keep their own color under the pointer. A quiet button that deletes is red at rest too, everywhere. Two more kinds of button, set in the editor like the other four: Tools (clip mode's blue; Start New Clip, and Focus and Crop when on) and Caution (exporting a thumbnail anyway; Solo and Edit palette when on). A toggle is the shared one everywhere, in three sizes, with an icon of its own and a tone where its color says something (Mute is Danger). A button on top of a picture is always Glass, whatever the theme says for its kind: the assets of the thumbnail editor (Primary to add, Danger to delete), the picture viewer, and the three buttons on the Player's video. The tabs of the Templates and Manage Tags dialogs and Always / Ask / Never in Integrations are the shared switch; the chips of Settings and the list of Help stay. The three sliders that were left are value bars (see APP-71). Also: the zoom levels of the thumbnail editor are a switch, its "Thumbnail 1" list and the relay's broadcast are drawn as list fields, the flyout of the layers panel sits on Sidebar like its panel, Add a color and Asset sources are quiet buttons, and the number labels of the Player's transport sit a pixel lower. Not done: thirty backgrounds still drawn on a Surface shade directly.
-  Check marks and three fixes, built 2026-12-17, awaiting review: the Checkboxes group of Style has a third row, Check mark, with four marks: the check, a fill (the box stays empty and a block fills it one pixel inside its border, with its corners a size smaller), a cross, and a dot on the filled box. No checkbox of the app has a half-checked state. Three boxes drawn by hand keep marks of their own: the type and topic filters of the streams list, whose mark is in the tag's color, and the star and the x of Combine in Manage Tags. Fixed: a color ramp's row in the editor outlined everything that has that ramp only in its focus ring, which for Accent was every button and every field, also buttons given another ramp. The speeds beside the Player's play button and the zoom readout of the thumbnail editor follow the theme.
+  Check marks and three fixes, built 2026-12-17, awaiting review: the Checkboxes group of Style has a third row, Check mark, with four marks: the check, a fill (the box stays empty and a block fills it one pixel inside its border, with its corners a size smaller), a cross, and a dot on the filled box. No checkbox of the app has a half-checked state. Three boxes drawn by hand keep marks of their own: the type and topic filters of the streams list, whose mark is in the tag's color, and the star and the x of Combine in Manage Tags. Fixed: a color ramp's row in the editor outlined everything that has that ramp only in its focus ring, which for Accent was every button and every field, also buttons given another ramp. The speeds beside the Player's play button and the zoom readout of the thumbnail editor follow the theme. Follow-up the same day, awaiting review: the Fill block is drawn in the color of the box's border (a Glass kind's outline; a Solid kind has none, so its fill), which no longer brightens a checked Glass box. The steps of the YouTube setup guide are marked with the checkbox, shown only; a step not done yet has lost its number, and a step that cannot be checked on Google's side has an amber box. The Combine boxes of Manage Tags are 16 px like the others and keep their star and x. The help button beside Open Multi-track Audio in the Player is a Secondary button. The filters of the streams list are left alone: STR-30 comes first.
   Noted for later, 2026-12-12, not to be built yet: themes that also set fonts, corner radii and spacing; switches for textures and backgrounds on the large areas (pages, sidebars, panels, cards, maybe inputs); the newer CSS corner shapes (bevel, squircle and the like, each corner on its own); and, once all of that exists, a theme after the look of Cyberpunk 2077.
 
 - **APP-19** [impact:2]

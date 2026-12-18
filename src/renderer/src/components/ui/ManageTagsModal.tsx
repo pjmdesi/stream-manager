@@ -455,7 +455,7 @@ function TagListPanel({
                     else onDyingClick(item)
                   }}
                   className={`
-                    checkbox-shape w-5 h-5 flex items-center justify-center shrink-0 transition-colors
+                    checkbox-shape w-4 h-4 flex items-center justify-center shrink-0 transition-colors
                     ${isSurvivor
                       ? 'bg-caution-500/20 border-caution-500/60 text-caution-300'
                       : isDying
@@ -464,8 +464,8 @@ function TagListPanel({
                     }
                   `}
                 >
-                  {isSurvivor && <Star size={11} fill="currentColor" />}
-                  {isDying && <X size={11} />}
+                  {isSurvivor && <Star size={9} fill="currentColor" />}
+                  {isDying && <X size={10} strokeWidth={3} />}
                 </button>
                 </Tooltip>
               )}

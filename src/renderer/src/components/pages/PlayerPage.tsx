@@ -6550,7 +6550,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                   show so users can learn the keyboard shortcuts. */}
               {(videoUrl || selectedStreamFolder) && (() => {
                 const topBtnBase = panelCollapsed
-                  ? 'flex items-center justify-center h-8 w-8 rounded transition-colors shrink-0'
+                  ? 'flex items-center justify-center h-8 w-8 btn-shape transition-colors shrink-0'
                   : 'flex items-center gap-2 px-2 py-1.5 rounded text-xs transition-colors w-full text-left'
                 const topStackCls = panelCollapsed
                   ? 'flex flex-col items-center gap-1 py-2 shrink-0'
@@ -6735,7 +6735,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                 // Shared button class strings. Collapsed = centered icon-
                 // only h-8; expanded = full-width row with icon + label.
                 const btnBase = panelCollapsed
-                  ? 'flex items-center justify-center h-8 w-8 rounded transition-colors shrink-0'
+                  ? 'flex items-center justify-center h-8 w-8 btn-shape transition-colors shrink-0'
                   : 'flex items-center gap-2 px-2 py-1.5 rounded text-xs transition-colors w-full text-left'
                 // Outer container class for both top and bottom button
                 // stacks. Identical so the two halves visually pair up.
@@ -6854,7 +6854,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                 ref={sessionVideosTriggerRef}
                                 onMouseEnter={openSessionVideosPopup}
                                 onMouseLeave={scheduleCloseSessionVideosPopup}
-                                className={`flex items-center justify-center h-8 w-8 rounded transition-colors ${sessionVideosPopupOpen ? 'bg-fill text-primary' : 'text-secondary hover:bg-hover hover:text-primary'}`}
+                                className={`flex items-center justify-center h-8 w-8 btn-shape transition-colors ${sessionVideosPopupOpen ? 'bg-fill text-primary' : 'text-secondary hover:bg-hover hover:text-primary'}`}
                                 aria-label="Session Videos"
                               >
                                 <Film size={14} />
@@ -6976,8 +6976,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                             <button
                               onClick={() => onOpenHelp?.('multitrack-setup')}
                               className={panelCollapsed
-                                ? 'flex items-center justify-center h-8 w-8 rounded transition-colors shrink-0 text-secondary hover:text-primary hover:bg-hover'
-                                : 'flex items-center justify-center w-8 rounded border border-line text-secondary hover:text-primary hover:bg-hover transition-colors'}
+                                ? 'flex items-center justify-center h-8 w-8 btn-shape transition-colors shrink-0 text-secondary hover:text-primary hover:bg-hover'
+                                : buttonClass({ variant: 'secondary', size: 'sm', className: 'w-[30px] justify-center !px-0 shrink-0' })}
                             >
                               <CircleHelp size={14} className="shrink-0" />
                             </button>

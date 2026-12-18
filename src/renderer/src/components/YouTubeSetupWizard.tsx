@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { Check, ChevronRight, Copy, Ellipsis, ExternalLink, Loader2, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { CheckMark } from './ui/Checkbox'
 import { Youtube } from './ui/BrandIcons'
 import { Button } from './ui/Button'
 import { FileDropZone } from './ui/FileDropZone'
@@ -355,7 +356,7 @@ export function YouTubeSetupWizard({
   }
 
   // ── Step chrome ────────────────────────────────────────────────────────────
-  const stepHeader = (key: string, index: number, title: string) => {
+  const stepHeader = (key: string, title: string) => {
     const isDone = isStepDone(key)
     const isUnverified = isStepUnverified(key)
     const isActive = effectiveActive === key
@@ -364,16 +365,10 @@ export function YouTubeSetupWizard({
         onClick={() => setActiveKey(key)}
         className={`flex items-center gap-2.5 w-full text-left py-1.5 transition-colors ${isActive ? 'text-strong' : 'text-secondary hover:text-primary'}`}
       >
-        <span className={`w-5 h-5 rounded-full border flex items-center justify-center text-[10px] tabular-nums shrink-0 transition-colors ${
-          isDone ? 'bg-success-600/25 border-success-500/50 text-success-300'
-            : isUnverified ? 'bg-caution-600/15 border-caution-500/50 text-caution-300'
-            : isActive ? 'border-accent-400 text-accent-300' : 'border-line-strong text-secondary'
-        }`}>
-          {/* The check glyph's ink sits up-left of its box (the stroke's
-              tail reaches the top-right corner), so mathematical centering
-              reads as off. Nudged 1px right and down, tuned by eye. */}
-          {isDone ? <Check size={11} strokeWidth={3} className="relative left-px top-px" /> : isUnverified ? <Ellipsis size={12} strokeWidth={2.5} /> : index + 1}
-        </span>
+        {/* A step's mark is a checkbox that only shows: done or not. A step
+            SM cannot check on Google's side has an amber box until it is
+            marked done, and the open step an accent one. */}
+        <CheckMark checked={isDone} variant="success" className={`pointer-events-none ${isDone ? '' : isUnverified ? '!border-caution-500/60' : isActive ? '!border-accent-400' : ''}`} />
         <span className="text-sm flex-1">{title}</span>
         <ChevronRight size={13} className={`shrink-0 transition-transform ${isActive ? 'rotate-90 text-label' : 'text-muted'}`} />
       </button>
@@ -412,7 +407,7 @@ export function YouTubeSetupWizard({
 
         {CONSOLE_STEPS.map((step, i) => (
           <div key={step.key} className="border-b border-line-soft last:border-b-0">
-            {stepHeader(step.key, i, step.title)}
+            {stepHeader(step.key, step.title)}
             {effectiveActive === step.key && (
               <div className="pl-[30px] pb-3 flex flex-col gap-2.5">
                 {/* div, not p — step bodies hold their own paragraphs/lists */}
@@ -453,7 +448,7 @@ export function YouTubeSetupWizard({
 
         {/* Step 6 — import the credentials */}
         <div className="border-b border-line-soft">
-          {stepHeader('import', CONSOLE_STEPS.length, 'Hand the credentials to SM')}
+          {stepHeader('import', 'Hand the credentials to SM')}
           {effectiveActive === 'import' && (
             <div className="pl-[30px] pb-3 flex flex-col gap-2.5">
               <p className="text-xs text-secondary leading-relaxed">
@@ -495,7 +490,7 @@ export function YouTubeSetupWizard({
 
         {/* Step 7 — connect + end-to-end check */}
         <div>
-          {stepHeader('connect', CONSOLE_STEPS.length + 1, 'Connect and verify')}
+          {stepHeader('connect', 'Connect and verify')}
           {effectiveActive === 'connect' && (
             <div className="pl-[30px] pb-1 flex flex-col gap-2.5">
               <p className="text-xs text-secondary leading-relaxed">
