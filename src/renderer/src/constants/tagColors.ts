@@ -153,14 +153,18 @@ export const TAG_COLORS: TagColor[] = [
   {
     // Inverted chip (light background, dark text) — the only entry where
     // the default white check would vanish, hence the check override.
+    // Its text and border are written out (the dark end and a middle shade
+    // of the white ramp as Slate has them): the chip is light in every
+    // theme, and a shade number flips in a theme whose ramps run from dark
+    // to light, which left white text on the white chip in Light.
     key: 'white',
     label: 'White',
-    chip: 'bg-tag-white-500/90 text-tag-white-950 border-tag-white-800/40',
+    chip: 'bg-tag-white-500/90 text-[#28292a] border-[#747677]/40',
     text: 'text-tag-white-500',
     highlight: 'bg-white/20',
     swatch: 'bg-tag-white-500',
     ring: 'ring-white/80',
-    check: 'text-tag-white-950',
+    check: 'text-[#28292a]',
   },
   {
     // Renders GRAY: this is the app's slate accent (accent-*). Key stays
@@ -189,9 +193,11 @@ export const TAG_COLORS: TagColor[] = [
   {
     // Bordered swatch: a pure-black circle disappears against the dark
     // picker background.
+    // The chip is dark in every theme, so its text is written out too (the
+    // light shade of the black ramp as Slate has it).
     key: 'black',
     label: 'Black',
-    chip: 'bg-black/60 text-tag-black-100 border-white/25',
+    chip: 'bg-black/60 text-[#dcdee2] border-white/25',
     text: 'text-tag-black-100',
     highlight: 'bg-white/10',
     swatch: 'bg-tag-black-500 border border-white/30',
@@ -225,11 +231,13 @@ export type TagTextureStyle = {
   backgroundPosition?: string
 }
 
-const DARK_INK = 'rgba(0,0,0,0.5)'
-/** Texture ink for the Black tag color — dark-on-black is invisible.
- *  Lower opacity than the dark ink's 0.5: white-on-black has far more
- *  contrast, so the same weight read garish (0.2 tuned by eye). */
-const LIGHT_INK = 'rgba(255,255,255,0.2)'
+// The ink a texture is drawn with on a chip, as variables the stylesheet
+// sets (index.css): it depends on how light the chip is. A chip is dark on
+// a dark page and light on a light one, except the Black chip, which is
+// dark everywhere, and the White chip, which is light everywhere.
+const CHIP_INK = 'var(--tag-ink)'
+const BLACK_CHIP_INK = 'var(--tag-ink-on-dark)'
+const WHITE_CHIP_INK = 'var(--tag-ink-on-light)'
 
 /** Texture ink for a preview drawn straight on a panel (the texture picker's
  *  swatches), where no tag color sits underneath. The theme sets it: dark on
@@ -237,11 +245,11 @@ const LIGHT_INK = 'rgba(255,255,255,0.2)'
 const SURFACE_INK = 'rgb(var(--c-texture-ink) / var(--c-texture-ink-a))'
 
 export function getTagTextureStyle(textureKey: string | undefined, colorKey?: string, onSurface = false): TagTextureStyle {
-  // Textures draw in translucent black, which disappears on the Black
-  // chip, so that chip gets light ink. Pass the tag's colorKey wherever the
-  // caller renders an actual colored chip. Pass `onSurface` where the
-  // texture is drawn on the panel itself; the theme's ink is used there.
-  const D = onSurface ? SURFACE_INK : colorKey === 'black' ? LIGHT_INK : DARK_INK
+  // Pass the tag's colorKey wherever the caller renders an actual colored
+  // chip: the Black and the White chip have an ink of their own. Pass
+  // `onSurface` where the texture is drawn on the panel itself; the theme's
+  // ink is used there.
+  const D = onSurface ? SURFACE_INK : colorKey === 'black' ? BLACK_CHIP_INK : colorKey === 'white' ? WHITE_CHIP_INK : CHIP_INK
   switch (textureKey) {
     case 'diagonal':
       return { backgroundImage: `repeating-linear-gradient(45deg, ${D} 0px, ${D} 1.4px, transparent 1.4px, transparent 4.2px)` }

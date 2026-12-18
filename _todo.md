@@ -725,6 +725,7 @@
   Known and still open:
     - The Player's timeline strips are tuned for a dark theme.
     - One outline on the thumbnail editor's canvas uses Slate's accent.
+  Tag textures and the White and Black tags, fixed for a light page 2026-12-18, awaiting review.
 
 - **APP-84** [ui] [impact:2]
   Pure Black, the built-in theme for OLED screens. The large areas are pure black, sidebars included, with lines as the separators, and what sits on them is slightly lighter, the reverse of Slate. Reworked 2026-12-18 (square corners, Glass buttons, stronger colors, a dot as the check mark); open until it is approved.

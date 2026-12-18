@@ -539,6 +539,11 @@
    - How far a switched-off control is dimmed (`dim-25`, `dim-30`, `dim-40`
      below): the same opacity reads much fainter on a light page, so it is
      0.15 more there.
+   - The ink a tag's texture is drawn with (constants/tagColors.ts): a chip
+     is dark on a dark page and light on a light one, and black at one half,
+     right for a dark chip, buried the label of a light one. Two chips do
+     not follow the page: Black is dark everywhere (a light ink) and White
+     light everywhere (the faint dark ink).
    - How strong a wash of a color is that has to be told from its row (the
      progress of the Converter's rows, `bg-accent-500/[calc(0.1*var(--wash))]`):
      --wash is 1 on a dark page and 2 on a light one. Measured 2026-12-18: a
@@ -552,6 +557,11 @@
   --checker-canvas-a: color-mix(in srgb, #ffffff calc(var(--page-light, 0) * 100%), #1c1c28);
   --checker-canvas-b: color-mix(in srgb, #e9ecf1 calc(var(--page-light, 0) * 100%), #13131f);
   --dim-more: calc(0.15 * var(--page-light, 0));
+  --tag-ink-on-dark-chip: rgb(0 0 0 / 0.5);
+  --tag-ink-on-light-chip: rgb(0 0 0 / 0.14);
+  --tag-ink: color-mix(in srgb, var(--tag-ink-on-light-chip) calc(var(--page-light, 0) * 100%), var(--tag-ink-on-dark-chip));
+  --tag-ink-on-dark: rgb(255 255 255 / 0.2);
+  --tag-ink-on-light: var(--tag-ink-on-light-chip);
   --wash: calc(1 + var(--page-light, 0));
 }
 @layer utilities {
