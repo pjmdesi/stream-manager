@@ -33,8 +33,10 @@ const SIZES = {
 /** The classes of a toggle with its own box, for the few that have to stay
  *  a `<button>` of their own. `square` is for one around an icon alone. */
 export function toggleClass({ checked, tone = 'primary', size = 'sm', square = false, className = '' }: { checked: boolean; tone?: keyof typeof ON; size?: keyof typeof SIZES; square?: boolean; className?: string }): string {
-  const state = checked ? ON[tone] : 'border-line text-muted bg-field-soft hover-layer enabled:hover:text-label'
-  return `flex items-center max-w-full font-medium btn-shape btn-border ${SIZES[size].box} ${square ? `${SIZES[size].square} justify-center [--btn-px:0px]` : 'text-left'} [--btn-edge:1px] btn-pad btn-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500/40 disabled:dim-40 disabled:cursor-not-allowed ${state} ${className}`
+  // Off, the ring takes the color the label has under the pointer; on, the
+  // toggle is a themed button and `btn-look` gives the ring its text color.
+  const state = checked ? ON[tone] : 'border-line text-muted bg-field-soft hover-layer enabled:hover:text-label focus-visible:ring-label/[var(--focus-ring-a)]'
+  return `flex items-center max-w-full font-medium btn-shape btn-border ${SIZES[size].box} ${square ? `${SIZES[size].square} justify-center [--btn-px:0px]` : 'text-left'} [--btn-edge:1px] btn-pad btn-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset disabled:dim-40 disabled:cursor-not-allowed ${state} ${className}`
 }
 
 export function TogglePill({ checked, onChange, tooltip, label, segment, tone = 'primary', size = 'sm', icon, disabled, tooltipSide = 'top', className = '' }: {
@@ -60,7 +62,7 @@ export function TogglePill({ checked, onChange, tooltip, label, segment, tone = 
 }) {
   const stateCls = checked
     ? ON[tone]
-    : `text-muted hover-layer enabled:hover:text-label${segment ? '' : ' bg-field-soft'}`
+    : `text-muted hover-layer enabled:hover:text-label focus-visible:ring-label/[var(--focus-ring-a)]${segment ? '' : ' bg-field-soft'}`
   const mark = icon === undefined
     ? <Check size={12} strokeWidth={3} className={`shrink-0 ${checked ? '' : 'opacity-30'}`} />
     : icon === false ? null : <span className="shrink-0 flex">{icon}</span>
@@ -77,7 +79,7 @@ export function TogglePill({ checked, onChange, tooltip, label, segment, tone = 
         // just-clicked pill showed the focus tint instead of its checked
         // accent-tinted until blur — reading as a broken/mismatched state.
         className={segment
-          ? `flex items-center gap-2 px-2.5 border-r border-line transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500/40 text-left ${stateCls}`
+          ? `flex items-center gap-2 px-2.5 border-r border-line transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset text-left ${stateCls}`
           : toggleClass({ checked, tone, size, square, className })}
       >
         {mark}

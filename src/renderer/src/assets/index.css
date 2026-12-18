@@ -19,6 +19,14 @@
   }
 }
 
+/* How strong the focus ring of a control is that draws its own: the ring has
+   the color of the control's text at this strength (decided 2026-12-18, from
+   a page that compared it with the accent). Classes read it as
+   `focus:ring-primary/[var(--focus-ring-a)]`. */
+:root {
+  --focus-ring-a: 0.6;
+}
+
 /* Native <select> skin (APP-29). Chromium's default menulist adds its own
    inner padding and arrow, so a select styled with the same padding as an
    Input still showed its text a few pixels further in and stood a little
@@ -149,6 +157,11 @@
        button's fades in. */
     --tw-ring-offset-shadow: inset 0 0 #0000;
     --tw-ring-shadow: inset 0 0 #0000;
+    /* The ring's color: the button's own text at part strength. It is
+       written from the two text variables and not as `currentColor`: a
+       color that depends on `currentColor` does not fade, it stays unseen
+       for the length of the fade and then appears (measured 2026-12-18). */
+    --tw-ring-color: rgb(from var(--btn-glass-text, var(--btn-solid-text)) r g b / var(--focus-ring-a));
     --tw-shadow: inset 0 0 0 var(--btn-ring, 0px) rgb(var(--btn-line) / var(--btn-line-a));
     background-color: rgb(var(--btn-fill) / var(--btn-a));
     border-color: rgb(var(--btn-line) / var(--btn-line-a));

@@ -74,14 +74,19 @@ const BASE = 'inline-flex items-center font-medium btn-shape btn-pad btn-transit
 // every kind but Primary has always had in its size; Primary never had
 // one, and stays two pixels smaller. Ghost is the quiet button, with
 // nothing at rest, no border, and no theme setting of its own.
+// The focus ring has the color of the button's own text at part strength
+// (`--focus-ring-a`, index.css): text is picked to stand out from its fill,
+// so the ring does too, where the accent was lost on a Solid Primary button
+// of a light theme. `btn-look` gives a themed button that color; the quiet
+// button names its text color here.
 const VARIANTS = {
-  primary: 'btn-look btn-primary btn-border focus:ring-accent-500',
-  secondary: 'btn-look btn-secondary btn-border [--btn-edge:1px] focus:ring-accent-500/50',
-  ghost: 'text-secondary enabled:hover:text-primary focus:ring-accent-500/50',
-  danger: 'btn-look btn-danger btn-border [--btn-edge:1px] focus:ring-danger-500/50',
-  success: 'btn-look btn-success btn-border [--btn-edge:1px] focus:ring-success-500/50',
-  tools: 'btn-look btn-tools btn-border [--btn-edge:1px] focus:ring-info-500/50',
-  caution: 'btn-look btn-caution btn-border [--btn-edge:1px] focus:ring-caution-500/50',
+  primary: 'btn-look btn-primary btn-border',
+  secondary: 'btn-look btn-secondary btn-border [--btn-edge:1px]',
+  ghost: 'text-secondary enabled:hover:text-primary focus:ring-secondary/[var(--focus-ring-a)]',
+  danger: 'btn-look btn-danger btn-border [--btn-edge:1px]',
+  success: 'btn-look btn-success btn-border [--btn-edge:1px]',
+  tools: 'btn-look btn-tools btn-border [--btn-edge:1px]',
+  caution: 'btn-look btn-caution btn-border [--btn-edge:1px]',
 } as const
 
 // The padding of each size, as variables `btn-pad` reads (index.css).
@@ -98,7 +103,7 @@ const SIZES = {
  *  their own (a ref, a drag target, a child that is laid out by hand).
  *  Anything else takes `Button`. */
 export function buttonClass({ variant = 'secondary', size = 'md', glass = false, tone, className = '' }: Pick<ButtonProps, 'variant' | 'size' | 'glass' | 'tone'> & { className?: string } = {}): string {
-  const look = variant === 'ghost' && tone === 'danger' ? `${QUIET_DELETE} focus:ring-danger-500/50` : VARIANTS[variant]
+  const look = variant === 'ghost' && tone === 'danger' ? `${QUIET_DELETE} focus:ring-danger-400/[var(--focus-ring-a)]` : VARIANTS[variant]
   return `${BASE} ${look} ${glass ? 'btn-glass' : ''} ${SIZES[size]} ${className}`
 }
 

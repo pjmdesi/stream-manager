@@ -118,7 +118,7 @@ export function ValueBar({
           aria-valuemin={min}
           aria-valuemax={top}
           aria-valuenow={shown}
-          className="relative flex-1 min-w-0 flex items-center cursor-ew-resize select-none outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent-500/50"
+          className="relative flex-1 min-w-0 flex items-center cursor-ew-resize select-none outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-primary/[var(--focus-ring-a)]"
           onPointerDown={e => {
             if (e.button !== 0) return
             e.currentTarget.setPointerCapture(e.pointerId)

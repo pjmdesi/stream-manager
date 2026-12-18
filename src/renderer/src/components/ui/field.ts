@@ -19,14 +19,16 @@ export type FieldTone = 'danger' | 'caution'
 
 const SIZES: Record<FieldSize, string> = { lg: 'input-lg', sm: 'input-sm', dense: 'input-dense' }
 const FORMS = { line: 'input-line', lines: 'input-lines', frame: 'input-frame' }
-// Written out whole, so that Tailwind finds every class.
+// Written out whole, so that Tailwind finds every class. A plain field's
+// ring and focused border have the color of its text at part strength
+// (`--focus-ring-a`, index.css); a toned field keeps its tone.
 const FOCUS: Record<FieldTone | 'plain', string> = {
-  plain: 'focus:border-accent-500/50 focus:ring-accent-500/50',
+  plain: 'focus:border-primary/[var(--focus-ring-a)] focus:ring-primary/[var(--focus-ring-a)]',
   danger: 'focus:border-danger-500/50 focus:ring-danger-500/40',
   caution: 'focus:border-caution-500/50 focus:ring-caution-500/40',
 }
 const FOCUS_WITHIN: Record<FieldTone | 'plain', string> = {
-  plain: 'focus-within:border-accent-500/50 focus-within:ring-accent-500/50',
+  plain: 'focus-within:border-primary/[var(--focus-ring-a)] focus-within:ring-primary/[var(--focus-ring-a)]',
   danger: 'focus-within:border-danger-500/50 focus-within:ring-danger-500/40',
   caution: 'focus-within:border-caution-500/50 focus-within:ring-caution-500/40',
 }

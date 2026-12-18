@@ -127,7 +127,7 @@ export function VideoRow({ broadcast, kind, chips, actions, onClick, onThumbFail
     <div className={`flex items-stretch min-h-16 ${className}`}>
       <div
         {...pickable}
-        className={`flex flex-1 min-w-0 items-stretch text-left ${onClick ? 'cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500/40' : ''}`}
+        className={`flex flex-1 min-w-0 items-stretch text-left ${onClick ? 'cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/[var(--focus-ring-a)]' : ''}`}
       >
         {body}
       </div>

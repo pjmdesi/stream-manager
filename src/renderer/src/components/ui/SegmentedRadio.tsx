@@ -84,7 +84,7 @@ export function SegmentedRadio<T extends string>({
             // gets it and can say why.
             className={`btn-look btn-shape switch-part ${i === 0 ? 'switch-first' : ''} ${i === options.length - 1 ? 'switch-last' : ''} ${
               on ? 'btn-primary z-[1]' : 'btn-secondary hover-layer'
-            } ${o.lead ? 'overflow-hidden' : 'gap-1'} flex-1 min-w-0 font-medium shadow-none btn-transition focus:outline-none focus-visible:z-[2] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500/40 disabled:pointer-events-none ${
+            } ${o.lead ? 'overflow-hidden' : 'gap-1'} flex-1 min-w-0 font-medium shadow-none btn-transition focus:outline-none focus-visible:z-[2] focus-visible:ring-2 focus-visible:ring-inset disabled:pointer-events-none ${
               o.disabled && !disabled ? 'opacity-40' : ''
             }`}
           >
