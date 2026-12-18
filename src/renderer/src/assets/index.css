@@ -576,6 +576,15 @@
 .bg-tag-slate-chip { background-color: color-mix(in srgb, rgb(var(--c-tag-slate-500) / 0.9) calc(var(--page-light, 0) * 100%), rgb(var(--c-tag-slate-950) / 0.6)); }
 .text-tag-slate-chip { color: color-mix(in srgb, rgb(var(--c-tag-slate-950)) calc(var(--page-light, 0) * 100%), rgb(var(--c-tag-slate-200))); }
 .border-tag-slate-chip { border-color: color-mix(in srgb, rgb(var(--c-tag-slate-500)) calc(var(--page-light, 0) * 100%), rgb(var(--c-tag-slate-200) / 0.3)); }
+.text-tag-white-name { color: color-mix(in srgb, #28292a calc(var(--page-light, 0) * 100%), rgb(var(--c-tag-white-500))); }
+/* The strips of the Player's timeline (the backdrop of the thumbnails, the
+   waveforms, the row of an audio track): a see-through black, which is a
+   dark band on a dark page. On a light page the same black made flat gray
+   bands, so it is faint there and the waveform, in the text color, stands
+   on it. */
+.strip-30 { background-color: rgb(0 0 0 / calc(0.3 - 0.23 * var(--page-light, 0))); }
+.strip-40 { background-color: rgb(0 0 0 / calc(0.4 - 0.32 * var(--page-light, 0))); }
+.strip-60 { background-color: rgb(0 0 0 / calc(0.6 - 0.5 * var(--page-light, 0))); }
 .bg-tag-black-chip { background-color: color-mix(in srgb, rgb(var(--c-tag-black-500) / 0.92) calc(var(--page-light, 0) * 100%), rgb(0 0 0 / 0.6)); }
 
 @layer utilities {

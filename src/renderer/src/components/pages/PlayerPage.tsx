@@ -384,7 +384,7 @@ function TrackWaveformStrip({
 }) {
   return (
     <div
-      className="relative h-8 w-full cursor-crosshair bg-black/60"
+      className="relative h-8 w-full cursor-crosshair strip-60"
       onMouseDown={onScrubStart}
       onMouseMove={e => onHover(e.clientX, e.currentTarget.getBoundingClientRect())}
       onMouseLeave={onHoverLeave}
@@ -5165,7 +5165,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                 onMouseLeave={() => { if (!isPlayheadDraggingRef.current) setHoverRatio(null) }}
               >
                 {/* Clipped background */}
-                <div className="absolute inset-0 rounded bg-black/40 overflow-hidden pointer-events-none" />
+                <div className="absolute inset-0 rounded strip-40 overflow-hidden pointer-events-none" />
 
                 {/* Thumbnails — each slot is pre-mapped to the nearest cached frame for the
                     current viewport; null slots (no close-enough frame) render as gaps. */}
@@ -5222,7 +5222,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                 <>
                   <div
                     ref={waveformStripRef}
-                    className="relative h-10 w-full cursor-crosshair bg-black/30"
+                    className="relative h-10 w-full cursor-crosshair strip-30"
                     onMouseDown={e => {
                       if (e.button === 0) setSelectedRegionId(null)
                       startPlayheadDrag(e)
@@ -5333,7 +5333,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                             } ${
                               collapsed ? '' : 'border-b border-line-soft'
                             } ${
-                              track.status === 'unextracted' ? 'bg-surface-800/70' : 'bg-black/60'
+                              track.status === 'unextracted' ? 'bg-surface-800/70' : 'strip-60'
                             }`}
                             style={{ gridTemplateColumns: `${CTRL_COL} 1fr` }}
                           >
@@ -5972,7 +5972,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
               {hoverRatio !== null && duration > 0 && (
                 <>
                   <div
-                    className="absolute top-0 bottom-0 w-px bg-white/40 pointer-events-none z-[45]"
+                    className="absolute top-0 bottom-0 w-px bg-strong/40 pointer-events-none z-[45]"
                     style={{ left: `${hoverRatio * 100}%`, transform: 'translateX(-50%)' }}
                   />
                   <div

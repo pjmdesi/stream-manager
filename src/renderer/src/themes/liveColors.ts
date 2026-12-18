@@ -44,6 +44,15 @@ export function usePageColor(): string {
   return useSyncExternalStore(subscribe, snapshot)
 }
 
+/** The theme's accent (its main shade) as a CSS color, read at the moment
+ *  it is asked for: for what is drawn on a canvas outside React, such as the
+ *  snap guides of the thumbnail editor, which were Slate's accent in every
+ *  theme. */
+export function accentColor(): string {
+  const value = getComputedStyle(document.documentElement).getPropertyValue('--c-accent-500').trim()
+  return value ? `rgb(${value.split(/[\s,]+/).join(', ')})` : '#c9d5e3'
+}
+
 /** Whether the page is light, as the stylesheet's `--page-light` has it
  *  (the lightness of the page's color at one half): for a pattern that is
  *  drawn on a canvas and has a dark and a light version. */

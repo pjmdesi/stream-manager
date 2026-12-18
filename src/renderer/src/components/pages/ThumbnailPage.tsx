@@ -66,8 +66,7 @@ import { useAnimationConfig } from '../../hooks/useAnimationConfig'
 import { useDropdownPlacement } from '../../hooks/useDropdownPlacement'
 import { useDragAutoScroll } from '../../hooks/useDragAutoScroll'
 import { formatBytes } from '../../lib/formatBytes'
-import { theme } from '../../theme'
-import { usePageColor, usePageIsLight } from '../../themes/liveColors'
+import { accentColor, usePageColor, usePageIsLight } from '../../themes/liveColors'
 import { renderStreamTitle, renderTitleFromMeta, resolvePrimaryGame, detectTotalEpisodes } from '../../lib/streamTitle'
 import { streamMetaKey } from '../../lib/videoMapKey'
 import { Modal } from '../ui/Modal'
@@ -294,7 +293,7 @@ function renderSnapGuides(guides: SnapGuide[], guideLayer: Konva.Layer, scale: n
   const dash = [4 / scale, 6 / scale]
   guides.forEach(g => {
     guideLayer.add(new Konva.Line({
-      stroke: theme.accent,
+      stroke: accentColor(),
       strokeWidth: sw,
       dash,
       points: g.orientation === 'H'

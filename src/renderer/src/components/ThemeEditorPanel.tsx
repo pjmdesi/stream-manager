@@ -173,7 +173,7 @@ function highlightUses(token: ThemeToken | null, themeId?: string): void {
   if (!token) return
   // A ramp's classes name a shade, its dot or a neutral tag's chip (`bg-success-400`,
   // `bg-success-dot`, `bg-tag-gray-chip`).
-  const parts = [token.ramp ? `${token.ramp}-(?:\\d{2,3}|dot|chip)` : token.varName.slice('--c-'.length)]
+  const parts = [token.ramp ? `${token.ramp}-(?:\\d{2,3}|dot|chip|name)` : token.varName.slice('--c-'.length)]
   const hints = [token.ramp ?? token.varName.slice('--c-'.length)]
   const buttons: Element[] = []
   const [section, family] = token.path

@@ -160,7 +160,8 @@ export const TAG_COLORS: TagColor[] = [
     key: 'white',
     label: 'White',
     chip: 'bg-tag-white-500/90 text-[#28292a] border-[#747677]/40',
-    text: 'text-tag-white-500',
+    // On a light page a white name cannot be read: it is dark there.
+    text: 'text-tag-white-name',
     highlight: 'bg-white/20',
     swatch: 'bg-tag-white-500',
     ring: 'ring-white/80',

@@ -723,9 +723,8 @@
 - **APP-83** [ui] [impact:3]
   Light, the built-in theme. It writes every ramp from dark to light, so each shade keeps its job and the color classes need no second set. First draft built 2026-12-17 and tuned since; open until it is approved.
   Known and still open:
-    - The Player's timeline strips are tuned for a dark theme.
-    - One outline on the thumbnail editor's canvas uses Slate's accent.
-  Tag textures and the four neutral tags (White, Gray, Slate, Black), fixed for a light page 2026-12-18, awaiting review.
+    - The waveform of an audio track that was given the White color is white on the light strips.
+  Fixed for a light page 2026-12-18, awaiting review: tag textures and the four neutral tags (White, Gray, Slate, Black); the strips of the Player's timeline; the snap guides of the thumbnail editor, which take the theme's accent; the name of the White tag where it is plain text. Looked at on the real library the same day (the Streams page with a stream open by eye, every page for text under 3 to 1): nothing new.
 
 - **APP-84** [ui] [impact:2]
   Pure Black, the built-in theme for OLED screens. The large areas are pure black, sidebars included, with lines as the separators, and what sits on them is slightly lighter, the reverse of Slate. Reworked 2026-12-18 (square corners, Glass buttons, stronger colors, a dot as the check mark); open until it is approved.
@@ -737,7 +736,7 @@
 - **APP-86** [ui] [impact:2]
   The startup flash. The window's first paint and the splash are dark in every theme, since both show before the app's stylesheet loads, so a light theme starts with a dark flash. To build once the themes are approved (order decided 2026-12-18).
 
-- **APP-87** [ui] [impact:2]
+- **APP-87** [ui] [impact:2] [done]
   Focus rings that no container cuts off. A button, a standalone toggle and an input field drew their focus ring outside themselves, and a container that scrolls or hides its overflow cut it off wherever the control stood at its edge (the help's page list, a box in the stream sidebar; 13 of 129 ringed controls on seven screens, measured 2026-12-18). The switch, the split toggle, the value bar and the rows of videos drew theirs inside already. Decided 2026-12-18 from a page that compared the ways: every ring inside its control, and in the control's own text color at 60 percent, since the accent was hard to see on Light's Solid Primary button. The pulse around the tag that is kept in Manage tags (combine) was cut off the same way and is drawn inward.
   Built 2026-12-18, awaiting review.
 
