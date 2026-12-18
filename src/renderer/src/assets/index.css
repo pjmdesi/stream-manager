@@ -748,16 +748,17 @@ input[type=range]::-webkit-slider-runnable-track {
    Color is set per-dot via the --pulse-color CSS variable. The offset
    counts from the dot's own outline (`status-dot`, which is part of its
    box since 2026-12-18), so the pulse stands a pixel and a half clear of
-   it; half a pixel, as it was, could not be told from the outline.
+   it; half a pixel, as it was, could not be told from the outline. It is
+   two pixels thick, twice the outline, for the same reason.
    (An outline is cut off by a container that clips, as a shadow is: the
    older note here that said otherwise was wrong.) */
 @keyframes outline-pulse-sm {
   0%, 100% {
-    outline: 1px solid transparent;
+    outline: 2px solid transparent;
     outline-offset: 1.5px;
   }
   50% {
-    outline: 1px solid var(--pulse-color);
+    outline: 2px solid var(--pulse-color);
     outline-offset: 1.5px;
   }
 }
