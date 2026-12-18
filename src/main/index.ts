@@ -33,7 +33,15 @@ const __origMkdirP = fs.promises.mkdir.bind(fs.promises)
 // at 0,0 (window snapped to the top-left) is a real position, and the old
 // `|| undefined` falsy check treated it as unsaved and re-centered on every
 // restart.
-interface WindowState { x?: number; y?: number; width: number; height: number; maximized: boolean }
+interface WindowState { x?: number; y?: number; width: number; height: number; maximized: boolean; borderColor?: string }
+
+// The border Windows draws around the window takes a color of the theme.
+// The renderer works it out and sends it (themes/windowBorder.ts); it is
+// kept with the window's state so the next start has it before the page
+// has loaded. Windows takes one color without opacity.
+const BORDER_COLOR = /^#[0-9a-f]{6}$/i
+let borderColor: string | undefined
+const withBorderColor = (): { borderColor?: string } => (borderColor ? { borderColor } : {})
 const windowStateStore = new Store<{ windowState: WindowState }>({
   name: 'window-state',
   defaults: { windowState: { width: 1400, height: 900, maximized: false } }
@@ -61,11 +69,11 @@ function loadWindowState(): WindowState {
 
 function saveWindowState(win: BrowserWindow): void {
   if (win.isMaximized()) {
-    windowStateStore.set('windowState', { ...windowStateStore.get('windowState'), maximized: true })
+    windowStateStore.set('windowState', { ...windowStateStore.get('windowState'), maximized: true, ...withBorderColor() })
     return
   }
   const { x, y, width, height } = win.getBounds()
-  windowStateStore.set('windowState', { x, y, width, height, maximized: false })
+  windowStateStore.set('windowState', { x, y, width, height, maximized: false, ...withBorderColor() })
 }
 
 const electronApp = { setAppUserModelId: (id: string) => app.setAppUserModelId(id) }
@@ -123,6 +131,7 @@ import { startOrphanSweep, killAllChildren, ffmpegChildCounts, trackedChildren }
 
 function createWindow(): BrowserWindow {
   const savedState = loadWindowState()
+  borderColor = typeof savedState.borderColor === 'string' && BORDER_COLOR.test(savedState.borderColor) ? savedState.borderColor : undefined
 
   const mainWindow = new BrowserWindow({
     x: savedState.x,
@@ -135,6 +144,7 @@ function createWindow(): BrowserWindow {
     titleBarStyle: 'hiddenInset',
     frame: false,
     backgroundColor: '#1a1a2e',
+    ...(borderColor ? { accentColor: borderColor } : {}),
     icon: iconPath,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -284,6 +294,13 @@ function createWindow(): BrowserWindow {
   mainWindow.on('maximize',   () => mainWindow.webContents.send('window:maximizeChange', true))
   mainWindow.on('unmaximize', () => mainWindow.webContents.send('window:maximizeChange', false))
   ipcMain.on('window:close', () => mainWindow.close())
+  // The theme's color for the window's border. Saved with the window's
+  // state the next time that is saved (a move, a resize, closing).
+  ipcMain.on('window:borderColor', (_event, color: unknown) => {
+    if (typeof color !== 'string' || !BORDER_COLOR.test(color) || color === borderColor) return
+    borderColor = color
+    if (process.platform === 'win32' && !mainWindow.isDestroyed()) mainWindow.setAccentColor(color)
+  })
 
   // Native redo for the focused editable field. Chromium maps redo to Ctrl+Y
   // on Windows but not Ctrl+Shift+Z; the renderer detects the editable +

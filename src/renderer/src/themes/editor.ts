@@ -16,6 +16,7 @@ import { STEPPED_SURFACES, SURFACE_MAX } from '../../../shared/themeSurfaces'
 import { buttonVariables, chipVariables, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
 import { CORNERS, CORNER_SHAPES, SHAPED, radiusMax, resolveCorners, shapeVariables, shapeValueOf, cornersAlike, SIDES, borderMax, resolveBorder, borderVariables, borderValueOf, sidesAlike, resolveMark, markVariables, isCheckMark, type CheckMark, type Corners, type CornerKey, type CornerShape, type ShapedName, type Sides, type SideKey } from '../../../shared/themeShapes'
 import { SLATE, themeFileOf, isRampPick, type RampPick, type SurfaceValue, type ThemeFile } from './files'
+import { syncWindowBorder } from './windowBorder'
 
 export interface ThemeToken {
   /** CSS variable that holds the color as channels ("10 15 26"). For one
@@ -742,6 +743,9 @@ export function applyDraft(themeId: string): void {
   applied = Object.keys(vars)
   for (const name of applied) style.setProperty(name, vars[name])
   appliedTheme = themeId
+  // The window's border follows the line color, which a theme switch or a
+  // change of the draft may just have changed.
+  syncWindowBorder()
 }
 
 function changeDraft(themeId: string, change: (draft: Draft) => void): void {

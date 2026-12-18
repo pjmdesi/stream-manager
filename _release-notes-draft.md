@@ -12,6 +12,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - A theme can also set the shape of buttons and of the switches made of them: round, squircle, bevel, scoop or notch corners, how large they are, and each corner on its own if you like. The outline of outlined buttons can be made thicker or thinner, per side too. Tags have the same settings: any corner in place of the pill, and a thicker outline. The small YouTube and Twitch tags and the template fields have their own corners, outline and color. So do checkboxes, cards, status notes, dialogs, and menus and tooltips.
 
 - A theme can pick what a checked box shows: a check, a filled block, a cross or a dot.
+- The border around the app's window takes the theme's line color.
 - Fields have the same settings: text, lists, numbers, colors and tag fields can take any corner and a thicker or thinner outline.
 
 ## Fields
@@ -38,6 +39,10 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 ## Streams
 
 - The Push to YouTube and Push to Twitch buttons are plain buttons now. Their logos keep the brand colors.
+
+## Player
+
+- The pop-out video window can zoom: the mouse wheel zooms at the pointer, a middle-click drag moves the zoomed picture, and a double middle-click shows the whole picture again. Handy for showing a detail on stream.
 
 ## Settings
 

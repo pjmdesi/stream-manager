@@ -13,6 +13,14 @@
         font-family: system-ui, sans-serif;
         cursor: pointer;
       }
+      /* What the wheel zooms and the middle button pans (src/popup.ts). The
+         video's own position inside it is the crop's. */
+      #view {
+        position: absolute;
+        inset: 0;
+        transform-origin: 0 0;
+      }
+      body.panning { cursor: grabbing; }
       #video {
         display: block;
         width: 100%; height: 100%;
@@ -30,7 +38,7 @@
     </style>
   </head>
   <body>
-    <video id="video" muted playsinline></video>
+    <div id="view"><video id="video" muted playsinline></video></div>
     <script type="module" src="./src/popup.ts"></script>
   </body>
 </html>

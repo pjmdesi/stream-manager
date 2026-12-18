@@ -4929,7 +4929,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                   </button>
                 </Tooltip>
                 {videoUrl && (
-                  <Tooltip content={isPopupOpen ? 'Return video to player' : 'Pop out video (for stream capture)'}>
+                  <Tooltip content={isPopupOpen ? 'Return video to player' : 'Pop out video (for stream capture). In the pop-out: scroll to zoom, middle-click drag to pan, double middle-click to reset.'} maxWidth="max-w-[260px]">
                     <button
                       onClick={isPopupOpen ? () => window.api.closeVideoPopup() : openVideoPopup}
                       className={buttonClass({ variant: isPopupOpen ? 'primary' : 'secondary', size: 'icon-sm', glass: true })}

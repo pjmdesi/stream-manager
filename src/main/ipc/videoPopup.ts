@@ -117,6 +117,10 @@ function hidePopup() {
 
   savePopupState(popupWindow)
   popupWindow.hide()
+  // The next time it opens it shows the whole picture again (its zoom and
+  // pan are for what is on screen now). Sent here as well as on opening, so
+  // the window does not come up zoomed for a moment.
+  popupWindow.webContents.send('popup:command', 'zoom-reset')
 
   // Notify the main renderer that the popup is visually dismissed.
   // Intentionally keep senderWindow and onSenderClosed intact — the main window
@@ -284,6 +288,7 @@ export function registerVideoPopupIPC(): void {
 
     const sendOffer = () => {
       const cropStyle = computeCropStyle(actualW, actualH, videoWidth, videoHeight, cropMode, cropX)
+      popup.webContents.send('popup:command', 'zoom-reset')
       popup.webContents.send('popup:command', 'crop', cropStyle ?? null)
       popup.webContents.send('popup:command', 'webrtc-offer', offerSdp)
     }

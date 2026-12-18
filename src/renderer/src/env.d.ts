@@ -387,6 +387,7 @@ declare global {
       windowMinimize(): void
       windowMaximize(): void
       windowClose(): void
+      setWindowBorderColor(color: string): void
       windowMinimizeToTray(): void
       editRedo(): void
       windowIsMaximized(): Promise<boolean>

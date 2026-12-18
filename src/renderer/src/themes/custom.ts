@@ -15,6 +15,7 @@ import { themeRule } from '../../../shared/themeVariables'
 import { SLATE, THEME_FILES, COMING_THEME_NAMES, customThemeFiles, setCustomThemeFiles, subscribeThemeFiles, themeFileOf, isBuiltInTheme } from './files'
 import { exportThemeFile, resetDraft } from './editor'
 import { applyTheme } from './index'
+import { syncWindowBorder } from './windowBorder'
 
 const PREFIX = 'custom-'
 const slugOfId = (id: string): string => id.slice(PREFIX.length)
@@ -47,6 +48,8 @@ function register(files: ThemeFile[], notThemes: string[]): void {
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
   }
   sheet.replaceSync(rules.join('\n'))
+  // The theme on show may be one of these, whose rule has only now arrived.
+  syncWindowBorder()
   unreadable = left
   setCustomThemeFiles(kept.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })))
 }

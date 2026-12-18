@@ -6,30 +6,30 @@
 2. APP-14
 3. APP-70
 4. PLR-15
-5. THU-57
-6. THU-58
-7. APP-75
-8. APP-68
-9. APP-8
-10. APP-52
-11. INTG-1
-12. APP-31
-13. IDEA-6
-14. APP-20
-15. APP-2
-16. STR-34
-17. SYNC-10
-18. STR-32
-19. APP-38
-20. APP-19
-21. APP-39
-22. STR-36
-23. STR-31
-24. STR-30
-25. STR-11
-26. STR-26
-27. STR-25
-28. PLR-25
+5. PLR-25
+6. THU-57
+7. STR-30
+8. THU-58
+9. APP-75
+10. APP-68
+11. APP-8
+12. APP-52
+13. INTG-1
+14. APP-31
+15. IDEA-6
+16. APP-20
+17. APP-2
+18. STR-34
+19. SYNC-10
+20. STR-32
+21. APP-38
+22. APP-19
+23. APP-39
+24. STR-36
+25. STR-31
+26. STR-11
+27. STR-26
+28. STR-25
 29. THU-38
 30. THU-36
 31. THU-37
@@ -272,7 +272,8 @@
   Currently, the crop tool in the clipping mode has no undo functionality. The user should be able to move/resize the crop region and then undo/redo it. The only option right now is to reset it with the button in the toolbar.
 
 - **PLR-15** [maybe]
-  Zoom and pan inside the pop-out video window (scroll wheel to zoom at the cursor, drag to pan), so a streamer can zoom in on something they want to show on stream directly in the capture window. Context (2026-09-06): the MAIN stage already has wheel zoom + middle-drag pan, but the crop controls moved onto the stage and are hidden while the video is popped out, so the popup itself is the right home for "zoom in on this for the viewers". The popup is its own BrowserWindow, so it needs its own input handling rather than reusing the stage's.
+  Zoom and pan inside the pop-out video window (scroll wheel to zoom at the cursor, drag to pan), so a streamer can zoom in on something they want to show on stream directly in the capture window.
+  Built 2026-12-17, awaiting review: the gestures of the main stage. The wheel zooms at the pointer (up to 6 times, never smaller than the whole picture), a middle-click drag pans the zoomed picture, a double middle-click shows the whole picture again. Dragging with the left button still moves the window and a click still returns the video to the player, which is why panning is on the middle button. Nothing is drawn in the window for it. A pop-out that opens shows the whole picture; resizing the window and changing the crop keep the zoom. The Player's help has a Pop-out video group and the pop-out button's tooltip names the gestures. Not seen with a real video: in the test runs the pop-out received no picture from the main window (the same with the build of the commit before), so the zoom was checked on a stand-in picture. Context (2026-09-06): the MAIN stage already has wheel zoom + middle-drag pan, but the crop controls moved onto the stage and are hidden while the video is popped out, so the popup itself is the right home for "zoom in on this for the viewers". The popup is its own BrowserWindow, so it needs its own input handling rather than reusing the stage's.
 
 - **PLR-16** [differentiator] [blocked:IDEA-12]
   The {markers} merge field for YouTube descriptions (phase 2 of the marker system, split from IDEA-4). A merge field that expands into the video's marker names and timecodes so streamers get description chapters from the markers they placed. Proceeds ONLY if IDEA-12 finds a viable shape: recording-vs-VOD clock offset plus Studio trimming makes automatic timecode mapping impossible in the general case. Relevant verified fact: OBS Hybrid MP4 auto-writes a "Start" chapter at 0:00, a freebie for YouTube's first-chapter-must-be-0:00 rule.
@@ -718,7 +719,7 @@
   Thumbnail editor, built 2026-12-17, awaiting review: the X and Y of a shadow are value bars like its blur, a row each (side by side they were too short to aim with), from -100 to 100 with a mark at 0, and the fields take any number (dragging past the ends is APP-74). The angle and the style of a gradient are one field, and its Blend says OKLCH, as the color picker does. The switches in the rows stay as high as the fields, 24 px; those in a header (Solid / Gradient, Edit / Preview) are 20 px, since a filled switch looks higher than a field of the same size. Add stop is a shared button now, in a new size of 24 px for the panels of the editors.
   Other tags, built 2026-12-17, awaiting review: the small tags that are not the user's own have an entry of their own. Style has a ninth group, Other tags, with Shape and Border (at most 3 px, a tag keeps its size). It reaches the tags of YouTube and Twitch, the fields of a template, the marks of the streams list and the badges of videos. In Color, the Tags tab folds the sixteen tag colors into Tags/Markers, and Other tags under it is one color with an opacity, for the tags of YouTube and Twitch and the fields of a template; their outline and text follow from it, as a Glass button's do. Decided: the YouTube and Twitch marks stay in their brand's color, the archived one follows Success, and the other marks and badges keep the color that says what they are. In Slate the color is Accent 800 at 30%, which is between the two looks these tags had, so the text of YouTube and Twitch tags is a little lighter and the outline of template fields a little quieter. Both kinds are on the Elements page. The Tray surface is gone, the same day: it was drawn in one place only, the box around the arrows that step through streams. That box is drawn as an input now, in the quieter step of Field with the corners and the border of inputs, so it has its place in both halves of the editor without a row of its own. Not covered: the messages in a pill (Folder not found on disk, a failed launch) and the small buttons of the Player's toolbar.
   Buttons, sorted and built 2026-12-17, awaiting review: the buttons, tabs, toggles and sliders a theme did not reach were listed (45 kinds, 139 in all) and decided. Quiet buttons stay quiet and take the corners of buttons under the pointer: 95 drawn by hand and the 38 row actions, which keep their own color under the pointer. A quiet button that deletes is red at rest too, everywhere. Two more kinds of button, set in the editor like the other four: Tools (clip mode's blue; Start New Clip, and Focus and Crop when on) and Caution (exporting a thumbnail anyway; Solo and Edit palette when on). A toggle is the shared one everywhere, in three sizes, with an icon of its own and a tone where its color says something (Mute is Danger). A button on top of a picture is always Glass, whatever the theme says for its kind: the assets of the thumbnail editor (Primary to add, Danger to delete), the picture viewer, and the three buttons on the Player's video. The tabs of the Templates and Manage Tags dialogs and Always / Ask / Never in Integrations are the shared switch; the chips of Settings and the list of Help stay. The three sliders that were left are value bars (see APP-71). Also: the zoom levels of the thumbnail editor are a switch, its "Thumbnail 1" list and the relay's broadcast are drawn as list fields, the flyout of the layers panel sits on Sidebar like its panel, Add a color and Asset sources are quiet buttons, and the number labels of the Player's transport sit a pixel lower. Not done: thirty backgrounds still drawn on a Surface shade directly.
-  Check marks and three fixes, built 2026-12-17, awaiting review: the Checkboxes group of Style has a third row, Check mark, with four marks: the check, a fill (the box stays empty and a block fills it one pixel inside its border, with its corners a size smaller), a cross, and a dot on the filled box. No checkbox of the app has a half-checked state. Three boxes drawn by hand keep marks of their own: the type and topic filters of the streams list, whose mark is in the tag's color, and the star and the x of Combine in Manage Tags. Fixed: a color ramp's row in the editor outlined everything that has that ramp only in its focus ring, which for Accent was every button and every field, also buttons given another ramp. The speeds beside the Player's play button and the zoom readout of the thumbnail editor follow the theme. Follow-up the same day, awaiting review: the Fill block is drawn in the color of the box's border (a Glass kind's outline; a Solid kind has none, so its fill), which no longer brightens a checked Glass box. The steps of the YouTube setup guide are marked with the checkbox, shown only; a step not done yet has lost its number, and a step that cannot be checked on Google's side has an amber box. The Combine boxes of Manage Tags are 16 px like the others and keep their star and x. The help button beside Open Multi-track Audio in the Player is a Secondary button. The filters of the streams list are left alone: STR-30 comes first.
+  Check marks and three fixes, built 2026-12-17, awaiting review: the Checkboxes group of Style has a third row, Check mark, with four marks: the check, a fill (the box stays empty and a block fills it one pixel inside its border, with its corners a size smaller), a cross, and a dot on the filled box. No checkbox of the app has a half-checked state. Three boxes drawn by hand keep marks of their own: the type and topic filters of the streams list, whose mark is in the tag's color, and the star and the x of Combine in Manage Tags. Fixed: a color ramp's row in the editor outlined everything that has that ramp only in its focus ring, which for Accent was every button and every field, also buttons given another ramp. The speeds beside the Player's play button and the zoom readout of the thumbnail editor follow the theme. Follow-up the same day, awaiting review: the Fill block is drawn in the color of the box's border (a Glass kind's outline; a Solid kind has none, so its fill), which no longer brightens a checked Glass box. The steps of the YouTube setup guide are marked with the checkbox, shown only; a step not done yet has lost its number, and a step that cannot be checked on Google's side has an amber box. The Combine boxes of Manage Tags are 16 px like the others and keep their star and x. The help button beside Open Multi-track Audio in the Player is a Secondary button. The filters of the streams list are left alone: STR-30 comes first. Later the same day, awaiting review: the steps of the setup guide have their number in the title. The border Windows draws around the main window takes the theme's line color (the Overlay tab's Lines, as it looks on the page's background): Windows takes one color without opacity for it, one pixel wide. It changes with the theme and while a theme is edited, and is kept with the window's state so the next start has it at once. Measured on a test window: Windows draws exactly the color it is given, also when the window is not in front. Hovering the Lines row does not mark the border, and the window's shape is left to Windows, both decided.
   Noted for later, 2026-12-12, not to be built yet: themes that also set fonts, corner radii and spacing; switches for textures and backgrounds on the large areas (pages, sidebars, panels, cards, maybe inputs); the newer CSS corner shapes (bevel, squircle and the like, each corner on its own); and, once all of that exists, a theme after the look of Cyberpunk 2077.
 
 - **APP-19** [impact:2]
