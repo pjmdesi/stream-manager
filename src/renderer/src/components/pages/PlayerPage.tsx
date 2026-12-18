@@ -6371,11 +6371,15 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       <button
                         key={s}
                         onClick={() => applyPlaybackRate(s)}
-                        className={`px-1.5 py-1 rounded text-xs tabular-nums transition-colors ${
-                          sel ? 'text-accent-300 bg-fill'
+                        // The speed in use is drawn like a toggle that is on; the
+                        // others are quiet buttons. The labels sit a pixel low,
+                        // as the step labels beside them do.
+                        className={`px-1.5 pt-[5px] pb-[3px] btn-shape text-xs tabular-nums transition-colors ${
+                          sel ? 'btn-look btn-primary shadow-none'
                           : s === 8 ? 'text-caution-300/90 hover:text-caution-200 hover:bg-hover'
                           : 'text-secondary hover:text-strong hover:bg-hover'
                         }`}
+                        aria-pressed={sel}
                       >
                         {speedLabel(s)}
                       </button>

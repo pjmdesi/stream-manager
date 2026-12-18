@@ -6,55 +6,57 @@
 2. APP-14
 3. APP-70
 4. THU-57
-5. APP-68
-6. APP-8
-7. APP-52
-8. INTG-1
-9. APP-31
-10. IDEA-6
-11. APP-20
-12. APP-2
-13. STR-34
-14. SYNC-10
-15. STR-32
-16. APP-38
-17. APP-19
-18. APP-39
-19. STR-36
-20. STR-31
-21. STR-30
-22. STR-11
-23. STR-26
-24. STR-25
-25. PLR-25
-26. THU-38
-27. THU-36
-28. THU-37
-29. THU-39
-30. APP-25
-31. APP-26
-32. APP-34
-33. APP-35
-34. SYNC-7
-35. STR-44
-36. THU-41
-37. STR-48
-38. STR-49
-39. STR-50
-40. APP-58
-41. THU-44
-42. APP-60
-43. CONV-27
-44. CONV-29
-45. THU-48
-46. THU-51
-47. THU-50
-48. THU-49
-49. THU-52
-50. STR-59
-51. CONV-30
-52. THU-54
-53. CONV-32
+5. THU-58
+6. APP-75
+7. APP-68
+8. APP-8
+9. APP-52
+10. INTG-1
+11. APP-31
+12. IDEA-6
+13. APP-20
+14. APP-2
+15. STR-34
+16. SYNC-10
+17. STR-32
+18. APP-38
+19. APP-19
+20. APP-39
+21. STR-36
+22. STR-31
+23. STR-30
+24. STR-11
+25. STR-26
+26. STR-25
+27. PLR-25
+28. THU-38
+29. THU-36
+30. THU-37
+31. THU-39
+32. APP-25
+33. APP-26
+34. APP-34
+35. APP-35
+36. SYNC-7
+37. STR-44
+38. THU-41
+39. STR-48
+40. STR-49
+41. STR-50
+42. APP-58
+43. THU-44
+44. APP-60
+45. CONV-27
+46. CONV-29
+47. THU-48
+48. THU-51
+49. THU-50
+50. THU-49
+51. THU-52
+52. STR-59
+53. CONV-30
+54. THU-54
+55. CONV-32
 
 ## Next up
 
@@ -339,6 +341,9 @@
 
 - **THU-57** [ui]
   Corner kinds for the shapes of the thumbnail editor: round, squircle, bevel, scoop and notch, beside the corner radius they already have. Asked for 2026-12-17, after the theme editor got them, and meant for this release. The same switch of icons as in the theme editor, for all corners at once; there is no "Separate corners" here. The switch and its icons sit inside the theme editor's panel today (`CornerControls`, `CornerIcon`), so they move to a shared component first. The browser's own `corner-shape` does not reach a canvas: each kind has to be drawn as a path, for the shape itself and for everything that follows its outline (the stroke, the mask of a shape used as one, the shadow and the outline, the export). To settle when it is built: what a bevel, a scoop and a notch do on the corners of a polygon, which are not square, and whether an arrow takes part. Related: THU-3 (a handle for the radius on the canvas) and THU-12 (the corners of a stroke, which are another thing).
+
+- **THU-58** [bug] [ui]
+  In the thumbnail editor's sidebar, with a layer that has a gradient fill: collapsing and expanding the sidebar makes the gradient's color fields slide downward over the elements above them. Seen 2026-12-17; not looked into yet.
 
 - **THU-12** [ui]
   Add stroke corner options to all stroke fields that can support them. It should be easy to add as a radio style button group in the properties panel for the layer as a combined input like the color field input groups. We should use icons to represent the different corner options (miter, round, bevel). And if possible, a radio style group that controls the stroke alignment (inside, center, outside) should be added as well.
@@ -712,6 +717,7 @@
   Thumbnail editor, built 2026-12-17, awaiting review: the X and Y of a shadow are value bars like its blur, a row each (side by side they were too short to aim with), from -100 to 100 with a mark at 0, and the fields take any number (dragging past the ends is APP-74). The angle and the style of a gradient are one field, and its Blend says OKLCH, as the color picker does. The switches in the rows stay as high as the fields, 24 px; those in a header (Solid / Gradient, Edit / Preview) are 20 px, since a filled switch looks higher than a field of the same size. Add stop is a shared button now, in a new size of 24 px for the panels of the editors.
   Other tags, built 2026-12-17, awaiting review: the small tags that are not the user's own have an entry of their own. Style has a ninth group, Other tags, with Shape and Border (at most 3 px, a tag keeps its size). It reaches the tags of YouTube and Twitch, the fields of a template, the marks of the streams list and the badges of videos. In Color, the Tags tab folds the sixteen tag colors into Tags/Markers, and Other tags under it is one color with an opacity, for the tags of YouTube and Twitch and the fields of a template; their outline and text follow from it, as a Glass button's do. Decided: the YouTube and Twitch marks stay in their brand's color, the archived one follows Success, and the other marks and badges keep the color that says what they are. In Slate the color is Accent 800 at 30%, which is between the two looks these tags had, so the text of YouTube and Twitch tags is a little lighter and the outline of template fields a little quieter. Both kinds are on the Elements page. The Tray surface is gone, the same day: it was drawn in one place only, the box around the arrows that step through streams. That box is drawn as an input now, in the quieter step of Field with the corners and the border of inputs, so it has its place in both halves of the editor without a row of its own. Not covered: the messages in a pill (Folder not found on disk, a failed launch) and the small buttons of the Player's toolbar.
   Buttons, sorted and built 2026-12-17, awaiting review: the buttons, tabs, toggles and sliders a theme did not reach were listed (45 kinds, 139 in all) and decided. Quiet buttons stay quiet and take the corners of buttons under the pointer: 95 drawn by hand and the 38 row actions, which keep their own color under the pointer. A quiet button that deletes is red at rest too, everywhere. Two more kinds of button, set in the editor like the other four: Tools (clip mode's blue; Start New Clip, and Focus and Crop when on) and Caution (exporting a thumbnail anyway; Solo and Edit palette when on). A toggle is the shared one everywhere, in three sizes, with an icon of its own and a tone where its color says something (Mute is Danger). A button on top of a picture is always Glass, whatever the theme says for its kind: the assets of the thumbnail editor (Primary to add, Danger to delete), the picture viewer, and the three buttons on the Player's video. The tabs of the Templates and Manage Tags dialogs and Always / Ask / Never in Integrations are the shared switch; the chips of Settings and the list of Help stay. The three sliders that were left are value bars (see APP-71). Also: the zoom levels of the thumbnail editor are a switch, its "Thumbnail 1" list and the relay's broadcast are drawn as list fields, the flyout of the layers panel sits on Sidebar like its panel, Add a color and Asset sources are quiet buttons, and the number labels of the Player's transport sit a pixel lower. Not done: thirty backgrounds still drawn on a Surface shade directly.
+  Check marks and three fixes, built 2026-12-17, awaiting review: the Checkboxes group of Style has a third row, Check mark, with four marks: the check, a fill (the box stays empty and a block fills it one pixel inside its border, with its corners a size smaller), a cross, and a dot on the filled box. No checkbox of the app has a half-checked state. Three boxes drawn by hand keep marks of their own: the type and topic filters of the streams list, whose mark is in the tag's color, and the star and the x of Combine in Manage Tags. Fixed: a color ramp's row in the editor outlined everything that has that ramp only in its focus ring, which for Accent was every button and every field, also buttons given another ramp. The speeds beside the Player's play button and the zoom readout of the thumbnail editor follow the theme.
   Noted for later, 2026-12-12, not to be built yet: themes that also set fonts, corner radii and spacing; switches for textures and backgrounds on the large areas (pages, sidebars, panels, cards, maybe inputs); the newer CSS corner shapes (bevel, squircle and the like, each corner on its own); and, once all of that exists, a theme after the look of Cyberpunk 2077.
 
 - **APP-19** [impact:2]
@@ -865,6 +871,9 @@
 - **APP-73** [ui] [impact:1]
   Fold the remaining segmented switches into the shared radio (`ui/SegmentedRadio.tsx`). The thumbnail editor's blend, gradient kind and case switches moved to it on 2026-12-14. Three more in the thumbnail editor were left as they are, because they have a smaller form of their own with segments as wide as their text: the badge switch in the preview bar (none, duration, LIVE, Upcoming), Solid / Gradient in a fill's header, and Edit / Preview in the Layers header. The shared radio needs a form for them (segments as wide as their content, and the smaller size) before they can move without changing how they look. Worth a look in the same pass: other switches of this look outside the thumbnail editor, such as the first day of the week and the theme picker in Settings and the theme editor's tabs.
   Built 2026-12-17, awaiting review: all thirteen that were made by hand use the shared one, which is drawn as joined buttons now: the chosen part Primary, the others Secondary, one line between neighbors, the corners and side borders of buttons at the two ends. It has the three sizes of inputs, parts as wide as their words, icons beside words, and choices that are off. Watched and Light in the thumbnail preview, two toggles that were missed when toggles became buttons, are the shared toggle.
+
+- **APP-75** [ui]
+  A switch for options that are turned on or off, in place of the checkboxes that do that job. A checkbox reads as "yes, this is true", as in a form; a setting such as Disable animations is something that is on or off. The switch is a new shared component without a label of its own (the label stays beside it, as a checkbox's does), and what is inside it moves smoothly from one side to the other. It follows the theme like the other controls, and the settings for animations (off, slow). To do: build it with a specimen on the Elements page, then go through the checkboxes of the app one at a time and decide which are options (Settings, the calendar's settings, Integrations) and which stay checkboxes (a row that is selected, a choice in a dialog, Archived).
 
 - **APP-74** [ui]
   Soft and hard ends for the value bar (`ui/ValueBar.tsx`). A drag stops at the bar's ends today, also where the value could go further: the number can only be typed past them. A bar that can take it gets soft ends, which are its 0% and its 100%, and hard ends, which are the value's own, or none. Dragging on past a soft end keeps changing the value while the bar stays full (or empty). Only for some bars: a shadow's X and Y offset are the example, both ways; its blur, the font size and the line height are candidates, upward. Others keep a hard end, such as the thickness of a border in the theme editor. Two options of today say part of this and should be folded in: `softMax` (the field may go past the maximum) and `fieldUnbounded` (it may go past both ends). The theme editor's overdrive is another thing, since it shows a second fill. Not for this release.

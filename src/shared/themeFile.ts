@@ -13,7 +13,7 @@ import type { RampHandles } from './themeRamp'
 import { LINE_MAX, FILL_MAX } from './themeOverlay'
 import { BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
-import { SHAPED, resolveCorners, checkCorners, radiusMax, shapeValueOf, resolveBorder, checkBorder, borderValueOf, borderMax, type ShapeValue } from './themeShapes'
+import { SHAPED, CHECK_MARKS, isCheckMark, resolveMark, resolveCorners, checkCorners, radiusMax, shapeValueOf, resolveBorder, checkBorder, borderValueOf, borderMax, type ShapeValue } from './themeShapes'
 
 /** A color named as one shade of a ramp (`{ ramp: 'surface', shade: '900' }`). */
 export interface RampPick {
@@ -207,6 +207,11 @@ export function completeThemeFile(slate: ThemeFile, input: unknown): ThemeFileRe
       const problem = checkCorners(corners, radiusMax(name)) ?? checkBorder(sides, borderMax(name))
       if (problem) throw new Invalid(`${where} ${problem}`)
       shapes[name] = { ...shapeValueOf(corners), border: borderValueOf(sides) }
+      if (name === 'checkbox') {
+        const mark = resolveMark(own as ShapeValue | undefined, resolveMark(base))
+        if (!isCheckMark(mark)) return bad(`${where}.mark`, `one of the marks (${CHECK_MARKS.join(', ')})`)
+        shapes[name].mark = mark
+      }
     }
 
     const tags: Record<string, string> = {}

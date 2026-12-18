@@ -17,6 +17,8 @@
 // order CSS lists sides: top, right, bottom, left). On buttons it is the
 // outline of the Glass look; a Solid button has none to see.
 //
+// A checkbox also has a mark: what a checked box shows (`"mark": "check"`).
+//
 // What this file gives is the CSS variables of one shaped thing
 // (`--shape-button-radius-tl` and `--shape-button-corner-tl`, and so on for
 // the other three corners, and `--shape-button-border-t` and so on for the
@@ -112,6 +114,29 @@ export interface ShapeValue {
   radius?: number
   corners?: { shape?: string; radius?: number }[]
   border?: number | number[]
+  /** A checkbox only: the mark of a checked box (CHECK_MARKS). */
+  mark?: string
+}
+
+/** What a checked box can show.
+ *  - check: a check mark on the filled box.
+ *  - fill: the box stays empty and a block fills it, one pixel inside its
+ *    border and with the box's own corners, a size smaller.
+ *  - cross: an x on the filled box.
+ *  - dot: a dot on the filled box. */
+export const CHECK_MARKS = ['check', 'fill', 'cross', 'dot'] as const
+export type CheckMark = (typeof CHECK_MARKS)[number]
+export const isCheckMark = (value: unknown): value is CheckMark => (CHECK_MARKS as readonly unknown[]).includes(value)
+
+/** The mark a file's value stands for; what it leaves out is the one it
+ *  starts from. Taken as it is: `isCheckMark` says whether it is valid. */
+export const resolveMark = (value: ShapeValue | undefined, base: string = 'check'): string => value?.mark ?? base
+
+/** The mark as CSS variables: one per mark, 1 for the one in use and 0 for
+ *  the others, which the marks of a box take as their opacity (index.css). */
+export function markVariables(mark: string): Record<string, string> {
+  if (!isCheckMark(mark)) throw new Error(`the mark of a checkbox must be one of ${CHECK_MARKS.join(', ')}, got ${String(mark)}`)
+  return Object.fromEntries(CHECK_MARKS.map(name => [`--shape-checkbox-mark-${name}`, name === mark ? '1' : '0']))
 }
 
 const FALLBACK: Corner = { shape: 'round', radius: 0 }

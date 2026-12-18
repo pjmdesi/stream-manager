@@ -238,6 +238,8 @@ Custom `role="checkbox"` button (not native). A checked box is colored like a bu
 
 `CheckMark`, from the same file, is the box on its own, for a row that is the control itself (a selectable stream, a track to export). It is the one place that draws the box. The two filter menus of the streams list keep their own colors (the tag's color, the filter color) on `checkbox-shape`.
 
+- **The mark of a checked box is the theme's (2026-12-17):** `shapes.checkbox.mark` is `check`, `fill`, `cross` or `dot`. `CheckMark` holds all four and the theme's variables show one (`check-mark` in `index.css`), so a box never draws a mark of its own. No checkbox has a half-checked state.
+
 ### TogglePill (second checkbox type; `TogglePill.tsx`)
 
 The other checkbox. Used when the toggle OWNS an adjacent field or push behavior and the two must read as one control, so far only in the stream-detail sidebar. `aria-pressed` button, whole pill clickable, check glyph plus optional label; the tooltip is mandatory and describes what the click does NOW.

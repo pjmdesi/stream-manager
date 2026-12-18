@@ -126,7 +126,7 @@ test('a theme file from before cards and the rest had a shape gets the default o
 })
 
 test('a checkbox has lower limits for its corners and its border', () => {
-  assert.deepEqual(whole({ shapes: { checkbox: { radius: 8, border: 3 } } }).shapes?.checkbox, { shape: 'round', radius: 8, border: 3 })
+  assert.deepEqual(whole({ shapes: { checkbox: { radius: 8, border: 3 } } }).shapes?.checkbox, { shape: 'round', radius: 8, border: 3, mark: 'check' })
   assert.match(refused({ shapes: { checkbox: { radius: 9 } } }), /shapes\.checkbox needs a radius from 0 to 8/)
   assert.match(refused({ shapes: { checkbox: { border: 4 } } }), /shapes\.checkbox needs a border thickness from 0 to 3/)
   assert.ok(whole({ shapes: { card: { radius: 24, border: 6 } } }))
@@ -196,4 +196,16 @@ test('the plain tags take one shade of a ramp, and their outline and text follow
   assert.equal(vars['--btn-chip-ink-light'], 'var(--c-cloud-400)')
   assert.ok(themeRule(slate, 'custom-chips', file).includes('--btn-chip-line-a:0.7;'))
   assert.match(refused({ surfaces: { chip: { alpha: 1.5 } } }), /surfaces\.chip\.alpha must be a number from 0 to 1/)
+})
+
+test('the mark of a checked box is a theme setting, and only one of the four', () => {
+  assert.equal(whole({}).shapes?.checkbox?.mark, 'check')
+  const file = whole({ shapes: { checkbox: { mark: 'fill' } } })
+  assert.deepEqual(file.shapes?.checkbox, { shape: 'round', radius: 4, border: 2, mark: 'fill' })
+  const vars = themeVariables(slate, file)
+  assert.equal(vars['--shape-checkbox-mark-fill'], '1')
+  assert.equal(vars['--shape-checkbox-mark-check'], '0')
+  assert.match(refused({ shapes: { checkbox: { mark: 'star' } } }), /shapes\.checkbox\.mark must be one of the marks/)
+  // Only a checkbox has one.
+  assert.equal(whole({ shapes: { button: { mark: 'dot' } } }).shapes?.button?.mark, undefined)
 })

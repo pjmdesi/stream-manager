@@ -14,7 +14,7 @@ import { generateRamp, tagRamp, type RampHandles } from '../../../shared/themeRa
 import { overlayOpacities, fillOpacities, LINE_MAX, FILL_MAX } from '../../../shared/themeOverlay'
 import { STEPPED_SURFACES, SURFACE_MAX } from '../../../shared/themeSurfaces'
 import { buttonVariables, chipVariables, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
-import { CORNERS, CORNER_SHAPES, SHAPED, radiusMax, resolveCorners, shapeVariables, shapeValueOf, cornersAlike, SIDES, borderMax, resolveBorder, borderVariables, borderValueOf, sidesAlike, type Corners, type CornerKey, type CornerShape, type ShapedName, type Sides, type SideKey } from '../../../shared/themeShapes'
+import { CORNERS, CORNER_SHAPES, SHAPED, radiusMax, resolveCorners, shapeVariables, shapeValueOf, cornersAlike, SIDES, borderMax, resolveBorder, borderVariables, borderValueOf, sidesAlike, resolveMark, markVariables, isCheckMark, type CheckMark, type Corners, type CornerKey, type CornerShape, type ShapedName, type Sides, type SideKey } from '../../../shared/themeShapes'
 import { SLATE, themeFileOf, isRampPick, type RampPick, type SurfaceValue, type ThemeFile } from './files'
 
 export interface ThemeToken {
@@ -485,6 +485,32 @@ export function resetBorder(themeId: string, name: ShapedName, side: SideKey | '
   changeDraft(themeId, draft => { for (const key of SIDES) if (side === 'all' || side === key) delete draft[borderDraft(name, key)] })
 }
 
+/** The name a draft keeps the mark of a checked box under. */
+const MARK_DRAFT = '--h-checkbox-mark'
+
+/** The mark of a checked box as a theme's file has it; what it leaves out
+ *  is Slate's. */
+function fileMark(themeId: string): CheckMark {
+  const mark = resolveMark(themeFile(themeId).shapes?.checkbox, resolveMark(SLATE.shapes?.checkbox))
+  return isCheckMark(mark) ? mark : 'check'
+}
+
+/** The mark right now, draft included, and whether the draft changed it. */
+export function markValue(themeId: string, draft: Draft = getDraft(themeId)): { mark: CheckMark; changed: boolean } {
+  const raw = draft[MARK_DRAFT]
+  return { mark: isCheckMark(raw) ? raw : fileMark(themeId), changed: raw !== undefined }
+}
+
+/** Changes the mark. The theme file's own takes the change back out of the draft. */
+export function setMark(themeId: string, mark: CheckMark): void {
+  const base = fileMark(themeId)
+  changeDraft(themeId, draft => { if (mark === base) delete draft[MARK_DRAFT]; else draft[MARK_DRAFT] = mark })
+}
+
+export function resetMark(themeId: string): void {
+  changeDraft(themeId, draft => { delete draft[MARK_DRAFT] })
+}
+
 // ── hex and channels ────────────────────────────────────────────────────────
 
 export const isHex = (s: string): boolean => /^#[0-9a-f]{6}$/i.test(s)
@@ -551,6 +577,7 @@ const DRAFT_NAMES = new Set<string>([
   ...BUTTON_KINDS.flatMap(kind => BUTTON_KEYS.map(key => buttonDraft(kind, key))),
   ...SHAPED.flatMap(name => CORNERS.flatMap(corner => CORNER_PROPS.map(prop => shapeDraft(name, corner, prop)))),
   ...SHAPED.flatMap(name => SIDES.map(side => borderDraft(name, side))),
+  MARK_DRAFT,
 ])
 
 /** Where a draft is kept once, whole, before values it holds are dropped
@@ -627,6 +654,10 @@ function withoutSettled(themeId: string, draft: Draft): Draft {
       delete out[borderDraft(name, side)]
     })
   }
+  if (out[MARK_DRAFT] !== undefined && out[MARK_DRAFT] === fileMark(themeId)) {
+    if (out === draft) out = { ...draft }
+    delete out[MARK_DRAFT]
+  }
   if (out !== draft) {
     try {
       if (Object.keys(out).length) sessionStorage.setItem(STORAGE_PREFIX + themeId, JSON.stringify(out))
@@ -675,6 +706,7 @@ export function applyDraft(themeId: string): void {
   // A changed corner changes the variables of that shape, all four corners
   // of it, which are what the element reads.
   for (const name of shapes) Object.assign(vars, shapeVariables(name, cornersValue(themeId, name, draft).corners), borderVariables(name, borderValue(themeId, name, draft).sides))
+  if (shapes.has('checkbox')) Object.assign(vars, markVariables(markValue(themeId, draft).mark))
   // A color picked from a ramp is written as that ramp shade's variable,
   // so it keeps following the ramp.
   const shadeVar = (pick: RampPick): string => `var(--c-${pick.ramp}-${pick.shade})`
@@ -823,7 +855,7 @@ export function draftSize(themeId: string, draft: Draft = getDraft(themeId)): nu
   }
   const shapes = SHAPED.reduce((n, name) => n
     + CORNER_PROPS.reduce((m, prop) => m + asOne(CORNERS.map(corner => draft[shapeDraft(name, corner, prop)])), 0)
-    + asOne(SIDES.map(side => draft[borderDraft(name, side)])), 0)
+    + asOne(SIDES.map(side => draft[borderDraft(name, side)])), 0) + (draft[MARK_DRAFT] !== undefined ? 1 : 0)
   return TOKENS.filter(t => tokenValue(themeId, t, draft).changed).length + overlay + buttons + surfaces + shapes
 }
 
@@ -864,7 +896,8 @@ export function exportThemeFile(themeId: string): string {
   }
   for (const name of SHAPED) {
     const shape = cornersValue(themeId, name, draft), border = borderValue(themeId, name, draft)
-    if (shape.changed || border.changed) out.shapes = { ...out.shapes, [name]: { ...shapeValueOf(shape.corners), border: borderValueOf(border.sides) } }
+    const mark = name === 'checkbox' ? markValue(themeId, draft) : null
+    if (shape.changed || border.changed || mark?.changed) out.shapes = { ...out.shapes, [name]: { ...shapeValueOf(shape.corners), border: borderValueOf(border.sides), ...(mark ? { mark: mark.mark } : {}) } }
   }
   return JSON.stringify(out, null, 2) + '\n'
 }

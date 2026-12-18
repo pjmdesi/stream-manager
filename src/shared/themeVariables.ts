@@ -30,7 +30,7 @@ import { generateRamp, isRampHandles, tagRamp, RAMP_STOPS, type RampHandles } fr
 import { overlayOpacities, fillOpacities, FILL_MAX } from './themeOverlay'
 import { buttonVariables, chipVariables, BUTTON_KINDS, type ButtonKind, type ButtonSetting } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
-import { SHAPED, resolveCorners, shapeVariables, resolveBorder, borderVariables, type ShapedName } from './themeShapes'
+import { SHAPED, resolveCorners, shapeVariables, resolveBorder, borderVariables, resolveMark, markVariables, type ShapedName } from './themeShapes'
 import type { ThemeFile } from './themeFile'
 
 type Variables = Record<string, string>
@@ -169,6 +169,7 @@ function shapesVariables(slate: ThemeFile, theme: ThemeFile): Variables {
     const base = slate.shapes?.[name]
     Object.assign(vars, shapeVariables(name as ShapedName, resolveCorners(value, base ? resolveCorners(base) : undefined)))
     Object.assign(vars, borderVariables(name as ShapedName, resolveBorder(value, base ? resolveBorder(base) : undefined)))
+    if (name === 'checkbox') Object.assign(vars, markVariables(resolveMark(value, resolveMark(base))))
   }
   return vars
 }

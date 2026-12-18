@@ -287,6 +287,37 @@
   }
 }
 
+/* The mark of a checked box (ui/Checkbox.tsx). A theme picks one of four
+   (`shapes.checkbox.mark`), and gives each a variable that is 1 for the one
+   in use and 0 for the rest: the marks take it as their opacity, so all four
+   are in the box and one shows. Check, cross and dot sit on the filled box,
+   in its text color. With Fill the box is empty: its own fill goes, its
+   border takes the color, and a block fills it one pixel inside the border,
+   with the box's corners a size smaller. The color is the kind's fill, or
+   for a Glass kind its text color, which is the one that reads. */
+@layer components {
+  .check-mark { position: absolute; inset: 0; margin: auto; pointer-events: none; }
+  .check-mark-check { opacity: var(--shape-checkbox-mark-check); }
+  .check-mark-cross { opacity: var(--shape-checkbox-mark-cross); }
+  .check-mark-dot { opacity: var(--shape-checkbox-mark-dot); width: 6px; height: 6px; border-radius: 9999px; background-color: currentColor; }
+  .check-mark-fill {
+    opacity: var(--shape-checkbox-mark-fill);
+    inset: 1px;
+    margin: 0;
+    background-color: var(--btn-glass-text, rgb(var(--btn-fill)));
+    border-radius:
+      max(0px, calc(var(--shape-checkbox-radius-tl) - var(--shape-checkbox-border-t) - 1px))
+      max(0px, calc(var(--shape-checkbox-radius-tr) - var(--shape-checkbox-border-t) - 1px))
+      max(0px, calc(var(--shape-checkbox-radius-br) - var(--shape-checkbox-border-b) - 1px))
+      max(0px, calc(var(--shape-checkbox-radius-bl) - var(--shape-checkbox-border-b) - 1px));
+    corner-shape: var(--shape-checkbox-corner-tl) var(--shape-checkbox-corner-tr) var(--shape-checkbox-corner-br) var(--shape-checkbox-corner-bl);
+  }
+  .checkbox-shape.checkbox-on {
+    background-color: rgb(var(--btn-fill) / calc(var(--btn-a) * (1 - var(--shape-checkbox-mark-fill))));
+    border-color: color-mix(in srgb, var(--btn-glass-text, rgb(var(--btn-fill))) calc(var(--shape-checkbox-mark-fill) * 100%), rgb(var(--btn-line) / var(--btn-line-a)));
+  }
+}
+
 /* The other small tags (ui/chip.ts puts the classes together): the plain
    tags of YouTube and Twitch, merge fields, the marks of the streams list
    and the badges of videos. Their corners and their border come from the

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Check } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 
 /** Which button a checked box is colored like. */
 type CheckVariant = 'primary' | 'danger' | 'success'
@@ -16,8 +16,10 @@ const CHECKED_LOOK: Record<CheckVariant, string> = {
  *  one place that draws it, so every checkbox follows the theme: its corners
  *  and border are the theme's for checkboxes (`checkbox-shape`), and a
  *  checked box is colored like a button of its kind (`btn-look`, without the
- *  button's shadow). `className` is for its place and, where it sits on a
- *  picture, a background. */
+ *  button's shadow). What a checked box shows is the theme's too (its
+ *  `shapes.checkbox.mark`): all four marks are in the box and the theme's
+ *  variables show one of them (`check-mark` in index.css). `className` is
+ *  for its place and, where it sits on a picture, a background. */
 export function CheckMark({ checked, variant = 'primary', size = 'md', className = '' }: {
   checked: boolean
   variant?: CheckVariant
@@ -25,10 +27,17 @@ export function CheckMark({ checked, variant = 'primary', size = 'md', className
   className?: string
 }) {
   return (
-    <span className={`checkbox-shape ${size === 'sm' ? 'w-3.5 h-3.5' : 'w-4 h-4'} flex items-center justify-center transition-colors shrink-0 ${
-      checked ? CHECKED_LOOK[variant] : 'border-line-strong hover:border-text-500'
+    <span className={`checkbox-shape relative ${size === 'sm' ? 'w-3.5 h-3.5' : 'w-4 h-4'} flex items-center justify-center transition-colors shrink-0 ${
+      checked ? `checkbox-on ${CHECKED_LOOK[variant]}` : 'border-line-strong hover:border-text-500'
     } ${className}`}>
-      {checked && <Check size={size === 'sm' ? 10 : 11} strokeWidth={3} className="shrink-0" />}
+      {checked && (
+        <>
+          <Check size={size === 'sm' ? 10 : 11} strokeWidth={3} className="check-mark check-mark-check" />
+          <X size={size === 'sm' ? 10 : 11} strokeWidth={3} className="check-mark check-mark-cross" />
+          <span className="check-mark check-mark-dot" />
+          <span className="check-mark check-mark-fill" />
+        </>
+      )}
     </span>
   )
 }

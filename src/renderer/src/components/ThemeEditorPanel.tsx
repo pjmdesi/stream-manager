@@ -10,7 +10,7 @@ import {
   SURFACE_TAB_NAMES, CHIP, TEXT_NAMES, SURFACE_KEYS, SEE_THROUGH, surfaceValue, setSurface, resetSurface,
   BUTTON_USES, BUTTON_KEYS, buttonValue, setButton, resetButton, buttonKindsUsing,
   cornersValue, setCorner, joinCorners, resetShape, resetCorner,
-  borderValue, setBorder, joinSides, resetBorder,
+  borderValue, setBorder, joinSides, resetBorder, markValue, setMark, resetMark,
 } from '../themes/editor'
 import { Button } from './ui/Button'
 import { ColorAlphaField, joinColorAlpha, splitColorAlpha } from './ui/ColorField'
@@ -20,7 +20,7 @@ import { cssGradientPreview } from '../lib/gradient'
 import { RAMP_POSITIONS } from '../../../shared/themeRamp'
 import { BUTTON_KINDS, BUTTON_SHADES, type ButtonKind } from '../../../shared/themeButtons'
 import { STEPPED_SURFACES } from '../../../shared/themeSurfaces'
-import { CORNERS, CORNER_SHAPES, CORNER_TITLES, SHAPED, radiusMax, SIDES, SIDE_TITLES, borderMax, type Corner, type CornerShape, type ShapedName, type SideKey } from '../../../shared/themeShapes'
+import { CORNERS, CORNER_SHAPES, CORNER_TITLES, SHAPED, radiusMax, SIDES, SIDE_TITLES, borderMax, type CheckMark, type Corner, type CornerShape, type ShapedName, type SideKey } from '../../../shared/themeShapes'
 import { SegmentedRadio } from './ui/SegmentedRadio'
 import { THEME_NAME_MAX } from '../../../shared/themeFile'
 import { Tooltip } from './ui/Tooltip'
@@ -139,14 +139,25 @@ const classPart = (name: string): string =>
  *  or drawn on a canvas has no class to find. `hints` are plain pieces of
  *  those names: the browser narrows the search to the classes that hold
  *  one at all, which keeps a page of many thousand elements quick. */
+/** Whether one class draws with a color that can be seen: at rest, or under
+ *  the pointer. A color that only shows while the element has the focus (its
+ *  ring, a field's border) does not count: every button and every field has
+ *  the accent there, and the ramp's row then outlined all of them, also the
+ *  buttons that had been given another ramp (found 2026-12-17). */
+function drawsWith(name: string, uses: RegExp): boolean {
+  const parts = name.split(':')
+  if (!uses.test(parts[parts.length - 1])) return false
+  return !parts.slice(0, -1).some(state => /^(focus|focus-visible|focus-within|active)$/.test(state))
+}
+
 function findUses(parts: string[], hints: string[]): Element[] {
   // "field" is used as bg-field, bg-field-soft, focus:bg-field, ring-offset-field ...
-  const uses = new RegExp(`(^|[\\s:])!?(bg|text|border(-[trblxyse])?|ring|ring-offset|from|via|to|fill|stroke|divide|outline|placeholder|caret|decoration|shadow|accent)-(${parts.join('|')})(?=$|[\\s/])`)
+  const uses = new RegExp(`^!?(bg|text|border(-[trblxyse])?|ring|ring-offset|from|via|to|fill|stroke|divide|outline|placeholder|caret|decoration|shadow|accent)-(${parts.join('|')})(/|$)`)
   const found: Element[] = []
   for (const el of document.querySelectorAll(hints.map(hint => `[class*="-${hint}"]`).join(', '))) {
     if (el.closest('[data-theme-editor]')) continue
     const cls = el.getAttribute('class')
-    if (cls && uses.test(cls)) found.push(el)
+    if (cls && cls.split(/\s+/).some(name => drawsWith(name, uses))) found.push(el)
   }
   return found
 }
@@ -705,6 +716,55 @@ function BorderRows({ themeId, name, title, uses, draft }: { themeId: string; na
   )
 }
 
+/** Each mark of a checked box as a small drawing of that box. */
+const MARK_ICONS: Record<CheckMark, ReactNode> = {
+  check: <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="2" y="2" width="12" height="12" rx="2.5" /><path d="m5.2 8.2 2 2 3.6-4.2" /></svg>,
+  fill: <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><rect x="2" y="2" width="12" height="12" rx="2.5" /><rect x="5" y="5" width="6" height="6" rx="1" fill="currentColor" stroke="none" /></svg>,
+  cross: <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden><rect x="2" y="2" width="12" height="12" rx="2.5" /><path d="m5.6 5.6 4.8 4.8M10.4 5.6l-4.8 4.8" /></svg>,
+  dot: <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><rect x="2" y="2" width="12" height="12" rx="2.5" /><circle cx="8" cy="8" r="2" fill="currentColor" stroke="none" /></svg>,
+}
+const MARK_OPTIONS: { value: CheckMark; label: string; tooltip: string; icon: ReactNode }[] = [
+  { value: 'check', label: 'Check', tooltip: 'Check: a check mark on the filled box', icon: MARK_ICONS.check },
+  { value: 'fill', label: 'Fill', tooltip: 'Fill: the box stays empty and a block fills it, one pixel inside its border, with the same corners', icon: MARK_ICONS.fill },
+  { value: 'cross', label: 'Cross', tooltip: 'Cross: an x on the filled box', icon: MARK_ICONS.cross },
+  { value: 'dot', label: 'Dot', tooltip: 'Dot: a dot on the filled box', icon: MARK_ICONS.dot },
+]
+
+/** The mark of a checked box, an item of the Checkboxes group beside its
+ *  shape and its border: a radio of the four marks, with its reset. */
+function MarkRows({ themeId, draft }: { themeId: string; draft: Draft }) {
+  const v = markValue(themeId, draft)
+  const label = (
+    <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => highlightShaped('checkbox')} onMouseLeave={() => highlightShaped(null)}>
+      Check mark
+      {v.changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400 ml-1.5 align-middle" />}
+    </span>
+  )
+  return (
+    <div className="flex gap-2 py-1">
+      <div className="flex items-center h-6 shrink-0">
+        <Tooltip content="What a checked box shows." side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{label}</Tooltip>
+      </div>
+      <div className="flex-1 min-w-0">
+        <SegmentedRadio aria-label="Check mark" iconOnly value={v.mark} onChange={mark => setMark(themeId, mark)} options={MARK_OPTIONS} />
+      </div>
+      <div className="flex items-center h-6 shrink-0">
+        <Tooltip content={RESET_TIP} side="left">
+          <button
+            type="button"
+            disabled={!v.changed}
+            onClick={() => resetMark(themeId)}
+            aria-label="Reset Check mark"
+            className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+          >
+            <RotateCcw size={11} />
+          </button>
+        </Tooltip>
+      </div>
+    </div>
+  )
+}
+
 /** One kind of button: Solid or Glass, then its color, and for Glass the
  *  opacity of its fill. */
 function ButtonRows({ themeId, kind, draft }: { themeId: string; kind: ButtonKind; draft: Draft }) {
@@ -1203,10 +1263,11 @@ export function ThemeEditorPanel({ onOpenElements }: {
         {section === 'style' && SHAPED.map((name, i) => {
           const { title, shape, border } = STYLE_GROUPS[name]
           return (
-            <Section key={name} id={`style-${name}s`} title={title} defaultOpen={i === 0} divided={i > 0} mark={cornersValue(themeId, name, draft).changed || borderValue(themeId, name, draft).changed}>
+            <Section key={name} id={`style-${name}s`} title={title} defaultOpen={i === 0} divided={i > 0} mark={cornersValue(themeId, name, draft).changed || borderValue(themeId, name, draft).changed || (name === 'checkbox' && markValue(themeId, draft).changed)}>
               <PickList>
                 <ShapeRows themeId={themeId} name={name} title="Shape" uses={shape} draft={draft} />
                 <BorderRows themeId={themeId} name={name} title="Border" uses={border} draft={draft} />
+                {name === 'checkbox' && <MarkRows themeId={themeId} draft={draft} />}
               </PickList>
             </Section>
           )

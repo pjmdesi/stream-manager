@@ -8395,7 +8395,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   pointer-events-none so the badge area doesn't block canvas
                   clicks; the inner button row opts back in. */}
               <div className="absolute bottom-3 left-3 flex items-center gap-1.5 pointer-events-none">
-                <span className="text-[10px] tabular-nums bg-black/50 text-secondary px-1.5 py-0.5 rounded">
+                <span className="input-shape bg-field-soft border-line h-5 px-1.5 flex items-center text-[10px] tabular-nums text-secondary">
                   {Math.round(viewZoom * 100)}%
                   {Math.abs(viewZoom - fitScale) < 0.001 && <span className="text-secondary ml-1">fit</span>}
                   {Math.abs(viewZoom - 1) < 0.001 && <span className="text-secondary ml-1">1:1</span>}

@@ -196,7 +196,8 @@
     "checkbox": {
       "shape": "round",
       "radius": 4,
-      "border": 2
+      "border": 2,
+      "mark": "check"
     },
     "tag": {
       "shape": "round",
