@@ -504,11 +504,18 @@
    the color of the text around it, which always stands out from what the
    dot lies on; a theme may put a ramp's color close to a surface's, and the
    dot would be lost on it. Its color is the ramp's dot (`bg-success-dot`,
-   dotShade in src/shared/themeRamp.ts) and its size the caller's. */
+   dotShade in src/shared/themeRamp.ts) and its size the caller's.
+   The outline is a border around the size the caller gives, so it belongs
+   to the dot's own box: drawn outside it (as a ring) it was cut off
+   wherever a dot stood at the edge of something that clips, such as the
+   line under Integrations in the sidebar (2026-12-18). A dot is therefore
+   two pixels larger than its size class says. */
 @layer components {
   .status-dot {
+    box-sizing: content-box;
+    border: 1px solid currentColor;
     border-radius: 9999px;
-    box-shadow: 0 0 0 1px currentColor;
+    background-clip: padding-box;
   }
 }
 
@@ -738,9 +745,12 @@ input[type=range]::-webkit-slider-runnable-track {
 }
 
 /* Smaller-ring variant tuned for the 6px direction-aware mismatch dots.
-   Same outline-not-box-shadow choice as the keyframes above so the ring
-   never clips against overflow:hidden sidebar containers. Color is set
-   per-dot via the --pulse-color CSS variable. */
+   Color is set per-dot via the --pulse-color CSS variable. The offset
+   counts from the dot's own outline (`status-dot`, which is part of its
+   box since 2026-12-18), so the pulse stands a pixel and a half clear of
+   it; half a pixel, as it was, could not be told from the outline.
+   (An outline is cut off by a container that clips, as a shadow is: the
+   older note here that said otherwise was wrong.) */
 @keyframes outline-pulse-sm {
   0%, 100% {
     outline: 1px solid transparent;

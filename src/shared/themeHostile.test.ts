@@ -1,0 +1,174 @@
+// A theme file from somewhere else, made to do harm (APP-14, 2026-12-18).
+//
+// A theme of the user's own can be imported from any JSON file. These are
+// the files someone might hand over to get more than colors onto the page:
+// a value that closes the rule and opens another, an address to fetch, a
+// name that is markup, a key that reaches for the prototype of every object.
+// Each is read the way the app reads it (as text, through JSON.parse) and
+// has to end one of two ways: refused, or as a rule that holds nothing but
+// the default theme's variables with values of the kinds a variable holds.
+// Run with `npm test`.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { completeThemeFile, THEME_NAME_MAX } from './themeFile.ts'
+import { themeVariables, themeRule } from './themeVariables.ts'
+
+const slate = JSON.parse(readFileSync(new URL('../renderer/src/themes/slate.json', import.meta.url), 'utf8'))
+const KNOWN = new Set(Object.keys(themeVariables(slate, slate)))
+
+// One declaration of a theme's rule: a variable and a value that is three
+// color channels, a pointer at another variable, a number, a length in
+// pixels, or one of a few words.
+const DECLARATION = /^(--[a-z0-9-]+):(\d{1,3} \d{1,3} \d{1,3}|var\(--[a-z0-9-]+\)|\d+(\.\d+)?(e-?\d+)?|\d+(\.\d+)?px|round|squircle|bevel|scoop|notch|light|dark|initial)$/
+
+/** What became of a file: refused, or a rule that was checked to be
+ *  harmless. Throws when it is neither. */
+function fate(text: string): 'refused' | 'harmless' {
+  let parsed: unknown
+  try { parsed = JSON.parse(text) } catch { return 'refused' }
+  const made = completeThemeFile(slate, parsed)
+  if (!made.ok) return 'refused'
+  assert.equal(made.file.id, '', 'the id is never taken from the file')
+  assert.equal(typeof made.file.name, 'string')
+  assert.ok(made.file.name.length <= THEME_NAME_MAX)
+  const rule = themeRule(slate, 'custom-hostile', made.file)
+  const open = ':root[data-theme="custom-hostile"]{'
+  assert.ok(rule.startsWith(open) && rule.endsWith('}'), 'one rule under the theme\'s id')
+  const body = rule.slice(open.length, -1)
+  assert.ok(!/[{}@\\<>"']/.test(body), 'nothing that could close the rule, open another, or start markup')
+  for (const declaration of body.split(';').filter(Boolean)) {
+    const match = DECLARATION.exec(declaration)
+    assert.ok(match, `not a plain declaration: ${declaration.slice(0, 80)}`)
+    assert.ok(KNOWN.has(match[1]), `not a variable of the default theme: ${match[1]}`)
+  }
+  return 'harmless'
+}
+
+const untouched = (): void => {
+  const probe: Record<string, unknown> = {}
+  assert.equal(probe.polluted, undefined, 'the prototype of every object was changed')
+  assert.equal(Object.prototype.hasOwnProperty.call(Object.prototype, 'polluted'), false)
+}
+
+// Strings that try to end a value and go on as CSS, markup or an address.
+const BREAKOUTS = [
+  '#ffffff;} body{display:none} :root{--x:',
+  '#ffffff}',
+  '#ffffff /*',
+  '#ffffff\n} * { color: red',
+  'url(https://example.com/a.png)',
+  'var(--c-page); background: url(https://example.com/a.png)',
+  'expression(alert(1))',
+  '</style><script>window.__pwned=1</script>',
+  'javascript:alert(1)',
+  '#fff',
+  '#12345g',
+  '#1234567',
+  ' #ffffff',
+  '#ffffff ',
+  '\uff03ffffff',
+  'red',
+  'rgb(0 0 0)',
+  '0 0 0',
+  'initial',
+]
+
+test('a color that is anything but six hex digits refuses the file, wherever a color goes', () => {
+  for (const value of BREAKOUTS) {
+    const v = JSON.stringify(value)
+    assert.equal(fate(`{"colors":{"accent":{"mid":${v}}}}`), 'refused', `a ramp color: ${value}`)
+    assert.equal(fate(`{"tags":{"red":${v}}}`), 'refused', `a tag color: ${value}`)
+    assert.equal(fate(`{"surfaces":{"texture-ink":${v}}}`), 'refused', `the texture ink: ${value}`)
+    assert.equal(fate(`{"surfaces":{"texture-ink":{"color":${v}}}}`), 'refused', `the texture ink's color: ${value}`)
+  }
+  untouched()
+})
+
+test('a name where one of a fixed list belongs refuses the file', () => {
+  for (const value of [...BREAKOUTS, '__proto__', 'constructor', 'toString', 'hasOwnProperty', 'surface ', 'Surface', '']) {
+    const v = JSON.stringify(value)
+    assert.equal(fate(`{"surfaces":{"page":{"ramp":${v},"shade":"900"}}}`), 'refused', `a surface's ramp: ${value}`)
+    assert.equal(fate(`{"surfaces":{"page":{"ramp":"surface","shade":${v}}}}`), 'refused', `a surface's shade: ${value}`)
+    assert.equal(fate(`{"text":{"primary":{"ramp":${v}}}}`), 'refused', `a text's ramp: ${value}`)
+    assert.equal(fate(`{"overlay":{"line":{"shade":${v}}}}`), 'refused', `the line's shade: ${value}`)
+    assert.equal(fate(`{"buttons":{"primary":{"look":${v}}}}`), 'refused', `a button's look: ${value}`)
+    assert.equal(fate(`{"buttons":{"primary":{"ramp":${v}}}}`), 'refused', `a button's ramp: ${value}`)
+    assert.equal(fate(`{"shapes":{"button":{"shape":${v}}}}`), 'refused', `a corner shape: ${value}`)
+    assert.equal(fate(`{"shapes":{"button":{"corners":[{"shape":${v}},{},{},{}]}}}`), 'refused', `one corner's shape: ${value}`)
+    assert.equal(fate(`{"shapes":{"checkbox":{"mark":${v}}}}`), 'refused', `the check mark: ${value}`)
+  }
+  untouched()
+})
+
+test('a number that is no number, or out of range, refuses the file', () => {
+  // 1e999 is how JSON writes a number too large to hold: it reads as Infinity.
+  for (const v of ['"0.2;} body{display:none"', '"0.2"', '1e999', '-1e999', '-0.1', '7', '[0.2]', '{"valueOf":1}', 'true', 'null']) {
+    assert.equal(fate(`{"surfaces":{"fill":{"alpha":${v}}}}`), 'refused', `a surface's opacity: ${v}`)
+    assert.equal(fate(`{"overlay":{"hover":{"opacity":${v}}}}`), 'refused', `the hover's opacity: ${v}`)
+    assert.equal(fate(`{"buttons":{"primary":{"opacity":${v}}}}`), 'refused', `a button's opacity: ${v}`)
+    assert.equal(fate(`{"shapes":{"button":{"radius":${v}}}}`), v === '7' ? 'harmless' : 'refused', `a radius: ${v}`)
+    assert.equal(fate(`{"shapes":{"button":{"border":[1,1,1,${v}]}}}`), 'refused', `one side of a border: ${v}`)
+  }
+  for (const v of ['"8px"', '"8px;}"', '1e999', '-3', '9999', '[8]']) assert.equal(fate(`{"shapes":{"button":{"radius":${v}}}}`), 'refused', `a radius: ${v}`)
+  for (const v of ['"2px"', '99', '-1', '[1,2]', '[1,2,3,4,5]', '{"length":4}']) assert.equal(fate(`{"shapes":{"button":{"border":${v}}}}`), 'refused', `a border: ${v}`)
+  for (const v of ['{"length":4}', '[1,2,3,4]', '[{},{},{}]', '"round"']) assert.equal(fate(`{"shapes":{"button":{"corners":${v}}}}`), 'refused', `corners: ${v}`)
+})
+
+test('a key that reaches for the prototype of every object changes nothing', () => {
+  const reach = '{"polluted":true,"page":{"ramp":"accent","shade":"50"},"mid":"#ff0000","primary":{"look":"glass"}}'
+  for (const key of ['__proto__', 'constructor', 'prototype']) {
+    for (const text of [
+      `{"${key}":${reach}}`,
+      `{"${key}":{"prototype":${reach}}}`,
+      `{"surfaces":{"${key}":${reach}},"colors":{"${key}":${reach}},"buttons":{"${key}":${reach}},"shapes":{"${key}":${reach}},"tags":{"${key}":"#ff0000"},"text":{"${key}":${reach}},"overlay":{"${key}":${reach}}}`,
+      `{"surfaces":{"page":{"${key}":${reach}}},"colors":{"accent":{"${key}":${reach}}},"buttons":{"primary":{"${key}":${reach}}},"shapes":{"button":{"${key}":${reach},"corners":[{"${key}":${reach}},{},{},{}]}}}`,
+    ]) {
+      assert.equal(fate(text), 'harmless')
+      untouched()
+      // Nothing of it reached the theme either: it draws as the default theme does.
+      const made = completeThemeFile(slate, JSON.parse(text))
+      assert.ok(made.ok)
+      assert.deepEqual(themeVariables(slate, made.file), themeVariables(slate, slate))
+    }
+  }
+})
+
+test('a name that is markup, a path or far too long stays a short piece of text', () => {
+  for (const name of ['<img src=x onerror="window.__pwned=1">', '"><script>window.__pwned=1</script>', '..\\..\\..\\Windows\\evil', '../../evil', 'con', 'x'.repeat(100000), '\u202egnp.exe', '']) {
+    const made = completeThemeFile(slate, JSON.parse(JSON.stringify({ name })))
+    assert.ok(made.ok)
+    assert.equal(made.file.name, name.trim().slice(0, THEME_NAME_MAX))
+    assert.equal(fate(JSON.stringify({ name })), 'harmless')
+  }
+  // A name that is no text is no name.
+  for (const name of [5, null, ['a'], { toString: 'x' }]) {
+    const made = completeThemeFile(slate, JSON.parse(JSON.stringify({ name })))
+    assert.ok(made.ok && made.file.name === '')
+  }
+})
+
+test('the id and the format a file claims are not taken from it', () => {
+  for (const id of ['slate', 'black', '../../x', 'custom-x"] body{display:none} :root[data-theme="y']) {
+    const made = completeThemeFile(slate, JSON.parse(JSON.stringify({ id, format: 999 })))
+    assert.ok(made.ok && made.file.id === '' && made.file.format === 1)
+  }
+})
+
+test('a file of the wrong build is refused or ignored, however large or deep', () => {
+  for (const text of ['null', '5', '"theme"', '[]', '[{"surfaces":{}}]', 'true']) assert.equal(fate(text), 'refused', text)
+  for (const section of ['surfaces', 'text', 'overlay', 'colors', 'buttons', 'shapes', 'tags']) {
+    for (const v of ['[]', '5', '"x"', 'true']) assert.equal(fate(`{"${section}":${v}}`), 'refused', `${section}: ${v}`)
+    assert.equal(fate(`{"${section}":null}`), 'refused', `${section}: null`)
+  }
+  // Deeper than the reader goes: it cannot be read.
+  const deep = 200000
+  assert.equal(fate('['.repeat(deep) + ']'.repeat(deep)), 'refused')
+  // Deep inside a name the default theme has: what is in there is not read,
+  // since only a surface's own few values are, and the page stays Slate's.
+  assert.equal(fate('{"surfaces":' + '{"page":'.repeat(5000) + '1' + '}'.repeat(5000) + '}'), 'harmless')
+  // A hundred thousand names the default theme does not have are left out.
+  const many = Object.fromEntries(Array.from({ length: 100000 }, (_, i) => [`evil-${i}`, { from: '#000000', mid: 'url(x)', to: '}' }]))
+  assert.equal(fate(JSON.stringify({ colors: many, tags: many, surfaces: many })), 'harmless')
+  untouched()
+})
