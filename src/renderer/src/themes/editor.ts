@@ -104,7 +104,7 @@ export const OVERLAY_USES: Record<'line' | 'hover' | 'grid', { name: string; amo
     amount: 'How strong the tint is, from 0 (none) to 1 (solid). Buttons and colored hovers, such as Delete turning red, keep their own color and take this strength.',
   },
   grid: {
-    name: 'A grid on the background of the thumbnail editor, around the artboard. Its lines are 32 px apart.',
+    name: 'A grid on the background of the thumbnail editor and of the Player, around the artboard and around the video. Its lines are 32 px apart.',
     amount: 'How strong the grid is, from 0 (no grid) to 1 (solid). A few percent is plenty.',
   },
 }

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Radio, Film, Zap, Combine, Image as ImageIcon, Rocket, Plug, Shuffle, Scissors, Archive, Tag, Hash, MessageSquare, PencilLine, FolderOpen, CalendarClock, Keyboard, PanelRight, Layers, AlertTriangle, Upload, TrendingUpDown, LayoutGrid, Type, Braces, Star, Link2, SquareDashedText, Palette, Bookmark, CircleHelp } from 'lucide-react'
 import { Youtube, Twitch, Claude } from './ui/BrandIcons'
 import { Modal } from './ui/Modal'
+import { buttonClass } from './ui/Button'
 import { MERGE_FIELD_CHIP_CLASS, MERGE_FIELD_CHIP_CLASS_INAPPLICABLE } from './ui/TemplateBodyEditor'
 import { useStore } from '../hooks/useStore'
 
@@ -563,17 +564,17 @@ export function HelpModal({ isOpen, onClose, openTo }: { isOpen: boolean; onClos
           {items.map(i => {
             const isActive = i.id === active
             return (
+              // The pages are quiet buttons, and the one on show is drawn
+              // as the theme's Primary button, like the chosen part of a
+              // switch. Both are equally high, so the list keeps still.
               <button
                 key={i.id}
                 onClick={() => setActive(i.id)}
-                className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm transition-colors text-left ${
-                  isActive
-                    ? 'bg-accent-700/30 text-accent-200 border border-accent-700/40'
-                    : 'text-secondary hover:text-primary hover:bg-hover border border-transparent'
-                }`}
+                aria-current={isActive ? 'page' : undefined}
+                className={buttonClass({ variant: isActive ? 'primary' : 'ghost', size: 'md', className: 'w-full shrink-0 text-left shadow-none' })}
               >
-                <span className={isActive ? 'text-accent-300' : 'text-secondary'}>{i.icon}</span>
-                <span>{i.label}</span>
+                <span className="shrink-0 flex">{i.icon}</span>
+                <span className="truncate">{i.label}</span>
               </button>
             )
           })}

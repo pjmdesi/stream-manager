@@ -4707,7 +4707,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                Session Videos) does the work. Still a drop zone, so a file
                dropped here opens as usual. */
             <div className="flex flex-col flex-1 overflow-hidden">
-              <FileDropZone onFiles={handleFiles} accept={VIDEO_EXTENSIONS} className="flex-1 relative bg-black min-h-0" overlayLabel="Drop a video file here">
+              <FileDropZone onFiles={handleFiles} accept={VIDEO_EXTENSIONS} className="flex-1 relative bg-black canvas-grid min-h-0" overlayLabel="Drop a video file here">
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="text-center px-6 max-w-md">
                     <Cloud size={28} className="mx-auto text-muted mb-3" />
@@ -4725,7 +4725,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
           /* Video + controls column */
           <div className="flex flex-col flex-1 overflow-hidden">
             {/* Video */}
-            <FileDropZone onFiles={handleFiles} accept={VIDEO_EXTENSIONS} className="flex-1 relative bg-black min-h-0 group">
+            <FileDropZone onFiles={handleFiles} accept={VIDEO_EXTENSIONS} className="flex-1 relative bg-black canvas-grid min-h-0 group">
               {/* Container observed for crop overlay geometry */}
               <div ref={setVideoContainerEl} className="absolute inset-0 overflow-hidden">
                 {/* Zoom / pan wrapper */}

@@ -69,7 +69,7 @@ When adding UI: reach for a primitive → if it doesn't fit, extend the primitiv
 | `texture-ink` | not a background: the ink of a tag texture drawn straight on a panel (the texture picker's swatches) | black at 50% |
 
 - A new background takes the surface name that says what it is. Pick by job, since several names share a color in Slate.
-**The overlay (APP-14, 2026-12-12; this shape 2026-12-13).** Every border and divider and the hover tint come from one place in the theme file, `overlay`, which has the parts `line` and `hover`, and since 2026-12-17 a third, `grid`: the grid on the background of the thumbnail editor (the class `canvas-grid`, one-pixel lines 32 px apart, laid over the matte with a hole where the artboard is; at opacity 0 there is none). Each is a shade of a ramp and an opacity (a light shade in a dark theme, a dark one in a light theme; both Surfaces 50 at 0.10 in Slate; for the lines it is the opacity of the standard border). The steps the app draws with are worked out from those (`src/shared/themeOverlay.ts`):
+**The overlay (APP-14, 2026-12-12; this shape 2026-12-13).** Every border and divider and the hover tint come from one place in the theme file, `overlay`, which has the parts `line` and `hover`, and since 2026-12-17 a third, `grid`: the grid on the background of the thumbnail editor and of the Player's stage (the class `canvas-grid`, one-pixel lines 32 px apart; in the thumbnail editor laid over the matte with a hole where the artboard is, in the Player on the stage's black under the video; at opacity 0 there is none). Each is a shade of a ramp and an opacity (a light shade in a dark theme, a dark one in a light theme; both Surfaces 50 at 0.10 in Slate; for the lines it is the opacity of the standard border). The steps the app draws with are worked out from those (`src/shared/themeOverlay.ts`):
 
 | Name | What it is | Slate |
 |---|---|---|
@@ -87,6 +87,7 @@ When adding UI: reach for a primitive → if it doesn't fit, extend the primitiv
 - A thin divider drawn as a filled box (`w-px`, `h-px`) is a line and takes a line name (`bg-line`).
 - A white fill that is left in the code is one that must stay white: controls over a video or a picture.
 - A color that is drawn on a canvas cannot read a CSS variable. It takes the theme's color as a value from `themes/liveColors.ts` (`usePageColor`), which stays current through theme switches and the theme editor; `theme.ts` has Slate's values only and what is drawn with those does not follow a theme.
+- The pages at the left of the help are quiet buttons (`ghost`), and the page on show is drawn as Primary, like the chosen part of a switch (2026-12-17).
 - A key of the keyboard in the help (`Kbd` in `HelpModal.tsx`) has the corners and the border of Other tags (`chip-shape`) and neutral colors, so it is not taken for a merge field.
 - The border Windows draws around the main window is a line too (2026-12-17): `themes/windowBorder.ts` reads the standard line as it looks on the page's background and the main process gives it to the window. Nothing else sets that border.
 - Borders use the three line names (`border-line`, `border-line-soft`, `border-line-strong`, also with `divide-` and state prefixes). A white border at another strength is for outlines that must stay light, such as swatch tiles and handles over a picture.

@@ -323,13 +323,15 @@
   }
 }
 
-/* The grid of the thumbnail editor's canvas, around the artboard: a third
-   part of a theme's overlay (`overlay.grid`), a shade of a ramp at an
-   opacity of its own. At 0, which is Slate's, there is no grid. The lines
-   are one pixel wide and 32 px apart, and stay where they are when the
-   canvas is panned or zoomed: they are a background, not a ruler. The class
-   draws the lines alone: the editor lays them over its matte, with a hole
-   where the artboard is (ThumbnailPage.tsx). */
+/* The grid of the thumbnail editor's canvas, around the artboard, and of
+   the Player's stage, around the video: a third part of a theme's overlay
+   (`overlay.grid`), a shade of a ramp at an opacity of its own. At 0, which
+   is Slate's, there is no grid. The lines are one pixel wide and 32 px
+   apart, and stay where they are when the view is panned or zoomed: they
+   are a background, not a ruler. The class draws the lines alone: the
+   thumbnail editor lays them over its matte, with a hole where the artboard
+   is (ThumbnailPage.tsx), and the Player's stage has them on its own black,
+   under the video. */
 @layer components {
   .canvas-grid {
     background-image:
