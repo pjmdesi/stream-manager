@@ -63,16 +63,9 @@
     --hover-layer: 1;
   }
   /* For a part that lights up with another element and never on its own
-     (the frame around the platform buttons, which follows Push to all):
-     `hover-layer-idle` gives it the layer, and `hover-layer-show` behind
-     a state shows it (`group-has-[...]:hover-layer-show`). */
-  .hover-layer-idle {
-    --hover-tone: initial;
-    background-image: linear-gradient(
-      var(--hover-paint, rgb(var(--hover-tone, var(--c-hover)) / calc(var(--c-hover-a) * var(--hover-layer)))),
-      var(--hover-paint, rgb(var(--hover-tone, var(--c-hover)) / calc(var(--c-hover-a) * var(--hover-layer))))
-    );
-  }
+     (the line around the platform buttons, which follows Push to all): it
+     draws with --hover-layer itself, and `hover-layer-show` behind a state
+     shows the tint (`group-has-[...]:hover-layer-show`). */
   .hover-layer-show {
     --hover-layer: 1;
   }
@@ -491,13 +484,84 @@
   .dim-40 { opacity: calc(0.4 + var(--dim-more)); }
 }
 
-/* Something drawn as part of the Primary button without being one: the
-   frame around the platform buttons that Push to all belongs to
-   (StreamsPage.tsx). `primary-frame-off` is that frame while the button is
-   switched off. */
-@layer utilities {
-  .primary-frame { background-color: rgb(var(--btn-primary-fill) / var(--btn-primary-a)); }
-  .primary-frame-off { background-color: rgb(var(--btn-primary-fill) / calc(var(--btn-primary-a) * 0.5)); }
+/* Push to all and the tray of the buttons it pushes (StreamsPage.tsx): a
+   Primary button whose edge goes on around the platform buttons, so the
+   three read as one thing. Both parts are Primary buttons to the theme
+   (`btn-look btn-primary btn-shape`, which is also how the theme editor
+   finds them), and these rules say how they join, as a switch's parts do
+   (above):
+   - `push-wall` is the tray's line: a Primary button of which only the
+     border is drawn. Its color is what the edge of a Primary button looks
+     like, the outline on top of the fill: the fill's color for a Solid
+     button, the outline's for a Glass one. Under the pointer the button's
+     tint lies between the two, as it does on the button.
+   - The line is as thick as the theme's border for buttons, and one pixel
+     at least, since a Solid button's border is not seen and the line has
+     to be.
+   - The corners of buttons apply to the outer corners of the pair. The
+     tray has no line where the button begins: the button's own edge
+     closes it, and that one line is as thick as the top, as the line
+     between two parts of a switch is.
+   - The platform buttons keep 4 px from the line at a border of one pixel.
+     A thicker line takes its room from that, down to 2 px.
+   - With little room the pair is stacked, the tray on top. From 280 px of
+     room in its container the two sit side by side. */
+@layer components {
+  .push-tray {
+    --push-t: max(1px, var(--shape-button-border-t));
+    --push-r: max(1px, var(--shape-button-border-r));
+    --push-b: max(1px, var(--shape-button-border-b));
+    --push-l: max(1px, var(--shape-button-border-l));
+    position: relative;
+    padding:
+      max(5px, calc(var(--push-t) + 2px))
+      max(5px, calc(var(--push-r) + 2px))
+      max(2px, calc(5px - var(--push-t)))
+      max(5px, calc(var(--push-l) + 2px));
+  }
+  .btn-look.push-wall {
+    --push-under: color-mix(in srgb, rgb(from var(--btn-tint) r g b) calc(min(1, var(--c-hover-a) * var(--hover-layer)) * 100%), rgb(var(--btn-fill) / var(--btn-a)));
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: none;
+    box-shadow: none;
+    border-style: solid;
+    border-color: color-mix(in srgb, rgb(var(--btn-line)) calc(var(--btn-line-a) * 100%), var(--push-under));
+    border-width: var(--push-t) var(--push-r) 0 var(--push-l);
+    transition: --hover-layer 200ms linear, opacity 200ms linear;
+  }
+  .btn-shape.push-wall {
+    border-radius: var(--shape-button-radius-tl) var(--shape-button-radius-tr) 0 0;
+    corner-shape: var(--shape-button-corner-tl) var(--shape-button-corner-tr) round round;
+  }
+  .btn-shape.push-all-btn {
+    border-radius: 0 0 var(--shape-button-radius-br) var(--shape-button-radius-bl);
+    corner-shape: round round var(--shape-button-corner-br) var(--shape-button-corner-bl);
+  }
+  @container (min-width: 280px) {
+    .push-tray {
+      padding:
+        max(5px, calc(var(--push-t) + 2px))
+        max(2px, calc(5px - var(--push-t)))
+        max(5px, calc(var(--push-b) + 2px))
+        max(5px, calc(var(--push-l) + 2px));
+    }
+    .btn-border.push-all-btn {
+      --btn-bw-l: var(--shape-button-border-t);
+    }
+    .btn-look.push-wall {
+      border-width: var(--push-t) 0 var(--push-b) var(--push-l);
+    }
+    .btn-shape.push-wall {
+      border-radius: var(--shape-button-radius-tl) 0 0 var(--shape-button-radius-bl);
+      corner-shape: var(--shape-button-corner-tl) round round var(--shape-button-corner-bl);
+    }
+    .btn-shape.push-all-btn {
+      border-radius: 0 var(--shape-button-radius-tr) var(--shape-button-radius-br) 0;
+      corner-shape: round var(--shape-button-corner-tr) var(--shape-button-corner-br) round;
+    }
+  }
 }
 
 :root {

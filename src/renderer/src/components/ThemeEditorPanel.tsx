@@ -240,8 +240,9 @@ const canvasGrids = (): Element[] => [...document.querySelectorAll(CANVAS_GRID)]
 const POINTER_TINTS = ['hover']
 
 /** The classes of the hover layer: the tint drawn on top of an element's
- *  own color, under its own pointer or when another class says so. */
-const LAYER = '.hover-layer, .hover-layer-idle'
+ *  own color, under its own pointer or when another class says so (the
+ *  line around the platform buttons lights up with Push to all). */
+const LAYER = '.hover-layer, .push-wall'
 
 /** The pointer tint an element would show under the pointer, if any: it
  *  takes one as a background in some state (`hover:bg-hover`,

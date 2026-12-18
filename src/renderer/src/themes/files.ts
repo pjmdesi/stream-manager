@@ -26,7 +26,7 @@ export const THEME_FILES: ThemeFile[] = [slate, light, black]
 
 /** Themes that are planned and not built yet. The picker shows them
  *  switched off, and a theme of the user's own cannot take one's name. */
-export const COMING_THEME_NAMES = ['Clown Vomit', 'Cyberstream 2077']
+export const COMING_THEME_NAMES = ['Cyberstream 2077']
 
 // Themes of the user's own. custom.ts reads them from the themes folder and
 // sets the list; each is a whole file (it gives every value) with an id

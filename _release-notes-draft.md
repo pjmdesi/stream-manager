@@ -25,7 +25,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - Every search has a magnifier and a button that clears it.
 - A folder that can only be picked looks different from one you can type, and a click on it opens the folder dialog.
 - Renaming works the same everywhere: Enter or clicking away saves, Escape keeps the old name. This includes the Launcher, clip drafts, audio tracks, layers and tags.
-- Buttons follow the theme everywhere now, also the small ones in the Player, the thumbnail editor and a stream's files. Two new kinds can be set in the theme editor: Tools, for clip mode, and Caution.
+- Buttons follow the theme everywhere now, also the small ones in the Player, the thumbnail editor and a stream's files. Push to all in a stream's sidebar does too, with the line around its two platform buttons. Two new kinds can be set in the theme editor: Tools, for clip mode, and Caution.
 - A button that deletes is red before the pointer is on it.
 - Volume, bleep volume and preset quality are set with the same bar as the other numbers.
 - Every switch between a few choices looks and works the same now: joined buttons, with the chosen one filled. This includes the theme and the first day of the week in Settings, the privacy of a broadcast, and the switches of the thumbnail editor.

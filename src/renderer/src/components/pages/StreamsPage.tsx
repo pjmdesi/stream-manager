@@ -9380,61 +9380,24 @@ function SidebarDetail({
             // sidebar is wider than the trio's natural width there's
             // empty space to the right; when narrower, items wrap.
             <div className="@container">
-              {/*
-                Layered design (z-stack, bottom → top):
-                  1. Frame layer — `frameBg` (white/10 or white/5)
-                     on both halves. Each half rounds only the OUTSIDE
-                     corners of the trio. The two halves share the
-                     same color and meet flush — no divider — so they
-                     read as one connected pill.
-                  2. Sidebar-bg overlay — `bg-sidebar` inset 1px on
-                     the wrapper half only, with corners matching the
-                     frame's rounded sides. It hides the frame layer
-                     inside the wrapper so the interior reads as the
-                     sidebar's own bg, with a 1px frame ring visible
-                     around the perimeter.
-                  3. Buttons — the YT + Twitch platform buttons sit
-                     above the overlay; the Push-to-all label sits on
-                     top of the frame layer.
-
-                Wrap behavior: at <280px the inner flex switches to
-                column, and each half's rounded corners swap from
-                left/right to top/bottom via explicit per-corner
-                classes (avoids the `rounded-t-none` + `rounded-l-lg`
-                top-left precedence conflict that left the corner
-                un-rounded in row mode).
-              */}
-              {/* `group` lets the wrapper sibling react to the
-                  Push-to-all button's state via `group-has-[…]:`
-                  modifiers (CSS `:has()`). `peer-*` doesn't work here
-                  because the button is wrapped in a Tooltip's own
-                  div, so the button isn't actually a DOM-sibling of
-                  the wrapper. With `:has()` on a common ancestor we
-                  can target the button by its `.push-all-btn` class
-                  no matter how deeply it's nested. */}
+              {/* Push to all and the tray of the two buttons it pushes: one
+                  Primary button whose edge goes on around the platform
+                  buttons. Both parts take the theme's look, border and
+                  corners for buttons; how they join is in index.css
+                  (`push-tray`). With little room the two are stacked, from
+                  280 px of the container they sit side by side.
+                  `group` and `:has()` let the tray's line follow the
+                  button's state: the button sits inside a Tooltip's own
+                  div, so it is no sibling of the tray and `peer-*` cannot
+                  reach it. The hover selector leaves out a disabled
+                  button, on which `:hover` still fires. */}
               <div className="group flex flex-col @[280px]:flex-row items-stretch w-fit">
-                {/* WRAPPER half — frame layer + sidebar-bg overlay +
-                    platform buttons. The frame's bg mirrors the
-                    Push-to-all button's state via `group-has-[…]:`
-                    modifiers reaching down through the Tooltip
-                    wrapper to the actual button. The hover and
-                    focus selectors include `:not(:disabled)` so
-                    pointer / keyboard interactions on a disabled
-                    button don't visually "activate" the wrapper —
-                    `:hover` still fires on disabled elements in
-                    modern browsers, which would otherwise let the
-                    hover bg win over the disabled bg. */}
-                <div className="relative primary-frame hover-layer-idle group-has-[.push-all-btn:hover:not(:disabled)]:hover-layer-show group-has-[.push-all-btn:focus-visible:not(:disabled)]:hover-layer-show group-has-[.push-all-btn:disabled]:primary-frame-off transition-colors rounded-tl-lg rounded-tr-lg @[280px]:rounded-tr-none @[280px]:rounded-bl-lg">
-                  {/* Layer 2: sidebar-bg overlay, 1px inset, all four
-                      corners rounded — gives the inner "transparent"
-                      area its soft pill shape regardless of which
-                      sides of the frame are rounded. */}
-                  <div className="absolute inset-px bg-sidebar rounded-[7px]" />
-                  {/* Layer 3: platform buttons. `p-[5px]` (1px more
-                      than the previous `p-1`) gives the buttons a
-                      touch more breathing room inside the wrapper —
-                      makes the trio 2px taller overall. */}
-                  <div className="relative z-10 flex items-center gap-1.5 p-[5px]">
+                <div className="push-tray">
+                  <div
+                    aria-hidden
+                    className="push-wall btn-look btn-primary btn-shape group-has-[.push-all-btn:hover:not(:disabled)]:hover-layer-show group-has-[.push-all-btn:disabled]:opacity-50"
+                  />
+                  <div className="relative flex items-center gap-1.5">
                     <Tooltip content={
                       netProblem === 'offline' ? 'No internet connection.'
                         : netProblem === 'yt' ? 'YouTube is not responding right now. It usually recovers on its own, try again shortly.'
@@ -9482,11 +9445,8 @@ function SidebarDetail({
                   </div>
                 </div>
 
-                {/* PUSH TO ALL — `.push-all-btn` class is the hook
-                    that the wrapper's `group-has-[…]:` modifiers
-                    above use to mirror this button's state. Styled
-                    like the primary Button (accent-800 → accent-700
-                    on hover, soft accent-900 shadow). */}
+                {/* `push-all-btn` is the name the tray's line follows
+                    (above) and the one its corners go by (index.css). */}
                 <Tooltip content={
                   allDisabled && netProblem === 'offline' ? 'No internet connection.'
                     : allDisabled && stagedScheduleInPast ? 'The staged broadcast time is in the past. Fix the date or time, then push.'
@@ -9497,7 +9457,7 @@ function SidebarDetail({
                     type="button"
                     onClick={handlePushAll}
                     disabled={allDisabled}
-                    className="push-all-btn flex items-center justify-center px-3 py-1.5 rounded-bl-lg rounded-br-lg @[280px]:rounded-bl-none @[280px]:rounded-tr-lg text-xs font-medium btn-look btn-primary hover-layer transition-colors focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-1 focus:ring-offset-sidebar disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                    className={buttonClass({ variant: 'primary', size: 'sm', className: 'push-all-btn flex-1 justify-center whitespace-nowrap [--btn-px:0.75rem]' })}
                   >
                     Push to all
                   </button>
