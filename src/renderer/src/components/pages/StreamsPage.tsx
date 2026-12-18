@@ -24,6 +24,7 @@ import { DumpRetirementStrip } from '../DumpRetirement'
 import { PathList } from '../ui/PathList'
 import { RecycleBinNote } from '../ui/RecycleBinNote'
 import { getCachedHydration, rememberHydration, stalePaths } from '../../lib/hydrationCache'
+import { inertWhen } from '../../lib/inert'
 import { useStore } from '../../hooks/useStore'
 import { formatBytes } from '../../lib/formatBytes'
 import { useThumbnailEditor } from '../../context/ThumbnailEditorContext'
@@ -4500,10 +4501,14 @@ export function StreamsPage({
             settled-small width. Stays at opacity 1 always — the detail
             layer above just covers it during the open animation. `isolate`
             keeps the out-of-sync panel's sticky `z-10` header contained to
-            this layer so it can't paint above the detail layer (Layer 2). */}
+            this layer so it can't paint above the detail layer (Layer 2).
+            While a stream is open this layer lies under the detail layer,
+            so it is out of use (`inert`): the calendar and the panels below
+            it took the keyboard focus unseen. */}
         <div
           className="absolute top-0 left-0 bottom-0 isolate"
           style={{ width: normalSidebarWidth }}
+          {...inertWhen(!!selectedStreamKey)}
         >
           {sidebarCollapsedPref ? (
             <Tooltip content="Expand sidebar" side="left" triggerClassName="block h-full w-full">
@@ -4587,6 +4592,8 @@ export function StreamsPage({
               pointerEvents: selectedStreamKey ? 'auto' : 'none',
               transitionDuration: `${animDurationMs}ms`,
             }}
+            // Out of use while it fades out after the stream was closed.
+            {...inertWhen(!selectedStreamKey)}
           >
             <SidebarDetail
               folder={renderedFolder}

@@ -19,6 +19,25 @@
   }
 }
 
+/* Whatever has the keyboard focus can be seen (APP-7). A control that only
+   shows under the pointer (`opacity-0` with a `group-hover:opacity-100` of
+   some kind: the star of an item of the navigation, the actions of a
+   stream's row) is a tab stop all the same, and took the focus unseen: 17
+   of the 54 stops of the Streams page (2026-12-18). It is shown while it
+   has the focus, and a see-through box is shown while something in it has.
+   For the keyboard only, so a click does not hold open what is fading out.
+   Only what a hover would show is meant: `opacity-0` is also the state of
+   a panel that fades out (16 places), and such a panel would stay in view
+   for as long as a field in it had the focus. So the rule asks for a hover
+   variant of `opacity-100` beside the `opacity-0`.
+   What sits behind another panel or in a folded one is another matter:
+   that panel is taken out of use while it is hidden (`inertWhen`,
+   lib/inert.ts). */
+.opacity-0[class*="hover"][class*=":opacity-100"]:focus-visible,
+.opacity-0[class*="hover"][class*=":opacity-100"]:has(:focus-visible) {
+  opacity: 1;
+}
+
 /* How strong the focus ring of a control is that draws its own: the ring has
    the color of the control's text at this strength (decided 2026-12-18, from
    a page that compared it with the accent). Classes read it as
