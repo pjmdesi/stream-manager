@@ -15,66 +15,67 @@
 11. APP-85
 12. APP-86
 13. APP-87
-14. APP-88
-15. APP-89
-16. APP-90
-17. APP-91
-18. APP-92
-19. APP-70
-20. PLR-15
-21. PLR-25
-22. APP-38
-23. STR-30
-24. THU-57
-25. THU-58
-26. THU-59
-27. APP-75
-28. APP-68
-29. APP-8
-30. APP-52
-31. IDEA-6
-32. APP-20
-33. APP-2
-34. INTG-1
-35. APP-31
-36. SYNC-10
-37. STR-32
-38. APP-19
-39. APP-39
-40. STR-36
-41. STR-31
-42. STR-11
-43. STR-26
-44. STR-25
-45. THU-38
-46. THU-36
-47. THU-37
-48. THU-39
-49. APP-25
-50. APP-26
-51. APP-34
-52. APP-35
-53. SYNC-7
-54. STR-44
-55. THU-41
-56. STR-48
-57. STR-49
-58. STR-50
-59. APP-58
-60. THU-44
-61. APP-60
-62. CONV-27
-63. CONV-29
-64. THU-48
-65. THU-51
-66. THU-50
-67. THU-49
-68. THU-52
-69. STR-59
-70. CONV-30
-71. THU-54
-72. CONV-32
-73. APP-76
+14. APP-93
+15. APP-88
+16. APP-89
+17. APP-90
+18. APP-91
+19. APP-92
+20. APP-70
+21. PLR-15
+22. PLR-25
+23. APP-38
+24. STR-30
+25. THU-57
+26. THU-58
+27. THU-59
+28. APP-75
+29. APP-68
+30. APP-8
+31. APP-52
+32. IDEA-6
+33. APP-20
+34. APP-2
+35. INTG-1
+36. APP-31
+37. SYNC-10
+38. STR-32
+39. APP-19
+40. APP-39
+41. STR-36
+42. STR-31
+43. STR-11
+44. STR-26
+45. STR-25
+46. THU-38
+47. THU-36
+48. THU-37
+49. THU-39
+50. APP-25
+51. APP-26
+52. APP-34
+53. APP-35
+54. SYNC-7
+55. STR-44
+56. THU-41
+57. STR-48
+58. STR-49
+59. STR-50
+60. APP-58
+61. THU-44
+62. APP-60
+63. CONV-27
+64. CONV-29
+65. THU-48
+66. THU-51
+67. THU-50
+68. THU-49
+69. THU-52
+70. STR-59
+71. CONV-30
+72. THU-54
+73. CONV-32
+74. APP-76
 
 ## Next up
 
@@ -666,7 +667,7 @@
 
 - **APP-7** [a11y]
   Need to work on keyboard navigation / accessibility stuff. Tabbing through the app needs to be refined. There's many instances of items not having a focused style or invisible items being focused. Additionally, when an item is focused, we should make sure the user is actually able to activate it with enter or space. We also need to refine the styling of focused items. Currently, it's a yellow/orange outline. It sort of works, but it doesn't match the app's design. We also need to make sure that the focus styling never gets lost behind other elements or cut off by element containers. Spotted items:
-    Measured 2026-12-18 on seven screens: 330 of 483 controls have no focus style of their own and show the browser's outline on keyboard focus (nav items, quiet buttons, row actions, tabs, rows). One rule for `:focus-visible` in the stylesheet could give all of them the app's ring at once. Rings that a container cut off are settled (APP-87).
+    Measured 2026-12-18 on seven screens: 330 of 483 controls have no focus style of their own and show the browser's outline on keyboard focus (nav items, quiet buttons, row actions, tabs, rows). The ring for all of them is APP-93, and rings that a container cut off are APP-87.
     a. Asset panel in thumbnail editor: image items are focusable, but there's no indication of focus (no outline, no hover highlight, no tooltip). The individual buttons that appear on hover do not show on focus and I can't tell if those are being focused individually or if the whole item is being focused.
     b. color field values in the properties panel of the thumbnail editor are focusable, but they could use an outline around them to be more clear, currently the text inside gets highlighted, but the field itself does not have an outline or any other indication that it is focused.
     c. Player markers (added 2026-09-07): a focused marker already seeks on Enter (it is a button, and M now focuses the marker it places). Double-pressing Enter on a focused marker should open its edit popup and auto-focus the name input.
@@ -734,6 +735,10 @@
 
 - **APP-87** [ui] [impact:2]
   Focus rings that no container cuts off. A button, a standalone toggle and an input field drew their focus ring outside themselves, and a container that scrolls or hides its overflow cut it off wherever the control stood at its edge (the help's page list, a box in the stream sidebar; 13 of 129 ringed controls on seven screens, measured 2026-12-18). The switch, the split toggle, the value bar and the rows of videos drew theirs inside already. Decided 2026-12-18 from a page that compared three ways: every ring inside its control, in the color it had. The pulse around the tag that is kept in Manage tags (combine) was cut off the same way and is drawn inward.
+  Built 2026-12-18, awaiting review.
+
+- **APP-93** [a11y] [ui] [impact:2]
+  One focus ring for everything that is reached with the keyboard. About two controls in three had no focus style of their own and showed the browser's ring, yellow and white (330 of 483 on seven screens, measured 2026-12-18): the items of the navigation, quiet buttons, row actions, tabs, checkboxes and rows. One rule in the stylesheet gives all of them the app's ring: two pixels in the accent, inside the control (as APP-87 decided for the rings a control draws itself), and for the keyboard only. Split off from APP-7, which keeps the rest: what can be focused and not activated, hidden things that take the focus, and the order of tabbing.
   Built 2026-12-18, awaiting review.
 
 - **APP-88** [ui] [impact:4]

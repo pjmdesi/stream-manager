@@ -28,6 +28,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - Renaming works the same everywhere: Enter or clicking away saves, Escape keeps the old name. This includes the Launcher, clip drafts, audio tracks, layers and tags.
 - Buttons follow the theme everywhere now, also the small ones in the Player, the thumbnail editor and a stream's files. Push to all in a stream's sidebar does too, with the line around its two platform buttons. Two new kinds can be set in the theme editor: Tools, for clip mode, and Caution.
 - A button that deletes is red before the pointer is on it.
+- Everything that is reached with the keyboard shows the app's own focus ring. The browser's yellow ring is gone.
 - The focus ring of a button or a field is drawn inside it, so the edge of a list no longer cuts it off. The same goes for the pulsing outline of the tag that is kept when tags are combined.
 - Volume, bleep volume and preset quality are set with the same bar as the other numbers.
 - Every switch between a few choices looks and works the same now: joined buttons, with the chosen one filled. This includes the theme and the first day of the week in Settings, the privacy of a broadcast, and the switches of the thumbnail editor.

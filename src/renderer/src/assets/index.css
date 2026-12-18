@@ -2,6 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The focus ring of everything that has none of its own (APP-93). A control
+   that is reached with the keyboard showed the browser's ring, yellow and
+   white, unless its classes drew one: about two controls in three did, the
+   items of the navigation, the quiet buttons and the row actions among
+   them. This gives all of them the app's ring: two pixels in the accent,
+   drawn inside the control so that no container cuts it off (APP-87), and
+   only for the keyboard, as the browser's was.
+   It is a base rule, so whatever draws its own ring (`focus:outline-none`
+   with ring classes, as the shared button and the fields do) wins over it,
+   and so does anything that sets an outline for another reason. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-accent-500));
+    outline-offset: -2px;
+  }
+}
+
 /* Native <select> skin (APP-29). Chromium's default menulist adds its own
    inner padding and arrow, so a select styled with the same padding as an
    Input still showed its text a few pixels further in and stood a little
