@@ -11,52 +11,53 @@
 7. STR-30
 8. THU-57
 9. THU-58
-10. APP-75
-11. APP-68
-12. APP-8
-13. APP-52
-14. IDEA-6
-15. APP-20
-16. APP-2
-17. INTG-1
-18. APP-31
-19. SYNC-10
-20. STR-32
-21. APP-19
-22. APP-39
-23. STR-36
-24. STR-31
-25. STR-11
-26. STR-26
-27. STR-25
-28. THU-38
-29. THU-36
-30. THU-37
-31. THU-39
-32. APP-25
-33. APP-26
-34. APP-34
-35. APP-35
-36. SYNC-7
-37. STR-44
-38. THU-41
-39. STR-48
-40. STR-49
-41. STR-50
-42. APP-58
-43. THU-44
-44. APP-60
-45. CONV-27
-46. CONV-29
-47. THU-48
-48. THU-51
-49. THU-50
-50. THU-49
-51. THU-52
-52. STR-59
-53. CONV-30
-54. THU-54
-55. CONV-32
+10. THU-59
+11. APP-75
+12. APP-68
+13. APP-8
+14. APP-52
+15. IDEA-6
+16. APP-20
+17. APP-2
+18. INTG-1
+19. APP-31
+20. SYNC-10
+21. STR-32
+22. APP-19
+23. APP-39
+24. STR-36
+25. STR-31
+26. STR-11
+27. STR-26
+28. STR-25
+29. THU-38
+30. THU-36
+31. THU-37
+32. THU-39
+33. APP-25
+34. APP-26
+35. APP-34
+36. APP-35
+37. SYNC-7
+38. STR-44
+39. THU-41
+40. STR-48
+41. STR-49
+42. STR-50
+43. APP-58
+44. THU-44
+45. APP-60
+46. CONV-27
+47. CONV-29
+48. THU-48
+49. THU-51
+50. THU-50
+51. THU-49
+52. THU-52
+53. STR-59
+54. CONV-30
+55. THU-54
+56. CONV-32
 
 ## Next up
 
@@ -347,6 +348,9 @@
 
 - **THU-58** [bug] [ui]
   In the thumbnail editor's sidebar, with a layer that has a gradient fill: collapsing and expanding the sidebar makes the gradient's color fields slide downward over the elements above them. Seen 2026-12-17; not looked into yet.
+
+- **THU-59** [bug] [ui]
+  In the thumbnail editor, the Assets panel shows "Loading assets…" for good on a canvas that belongs to no stream (New blank). Seen 2026-12-18. Cause, read from the code: the panel takes "no list" for "still loading", and there is no list in four cases that are not loading: no stream, no streams folder, a stream that is no longer in the listing, and a listing that failed. Each needs its own line in place of the spinner, and a failure has to say that it is one.
 
 - **THU-12** [ui]
   Add stroke corner options to all stroke fields that can support them. It should be easy to add as a radio style button group in the properties panel for the layer as a combined input like the color field input groups. We should use icons to represent the different corner options (miter, round, bevel). And if possible, a radio style group that controls the stroke alignment (inside, center, outside) should be added as well.
@@ -726,6 +730,11 @@
   Push to all joined from buttons, built 2026-12-18, awaiting review: Push to all in the stream sidebar is a Primary button like any other, and the line around the two platform buttons is a Primary button of which only the border is drawn, so the pair takes the theme's look (Solid or Glass), border and corners for buttons. The corners apply to the outer corners of the pair, and the line between the two is as thick as the top, as in a switch (`push-tray` in `index.css`). In Slate it looks as before, one pixel narrower. Seen in the app in Slate, Light and a Glass theme with a cut corner, side by side and stacked; the button itself was switched off there, since no account is connected in the test profile. Clown Vomit is dropped (decided 2026-12-18): the picker no longer lists it as a theme to come.
   The plate, built 2026-12-18, awaiting review: whatever is themed and lies over a picture, a video or the picture viewer's veil sits on the page's color at seven tenths, a convention taken from the zoom control (decided 2026-12-18, to be used wherever the conditions fit). A Glass button brings its own plate (`btn-glass`), a group shares one (`PLATE_BOX`, `ui/plate.ts`), and `plate` alone is for a thing with a shape of its own; the rule is in the style guide under Buttons. Applied to the picture viewer (close and arrows, the counter, the row under the picture, the strip of pictures), the Player's frame grab and pop-out buttons and its cover while the video is popped out, the asset tiles of the thumbnail editor, the note on a thumbnail that could not be drawn again, and the zoom readout in the middle of the window. Left as they are: marks in fixed white on black (the length on a video's thumbnail, crop handles) and the black veil. The Converter's progress fill is twice as strong on a light page (`--wash`): measured, a tenth of the accent is half as far from a white row as from Slate's dark one. Light's Primary is on shade 400, taken from a saved copy. Not seen in the app: the viewer's counter, arrows and strip (the test stream has one picture) and a real conversion.
   Status dots, built 2026-12-18, awaiting review: the green dots of the Integrations item were close to black in Light. They did follow the theme: they took shade 400, which in a light theme is the dark shade that reads as text. Every ramp has a dot now (`bg-success-dot`): the shade beside its main color on the light side, 400 in a dark theme and 600 in a light one, so Slate is unchanged. All status dots take it (38 lines: the sidebar, the relay widget, the mismatch dots and their legend in the help, the calendar, the changed marks of Settings, the theme editor and the switches). The zoom readout in the middle of the window blurs what is behind it. The Elements page shows the buttons over a picture on one plate, a line of text with buttons on another, and one button alone. Light's hover is at 0.15, taken from a saved copy. Not seen in the app: the real zoom readout (a copy of it was drawn in the page) and the dots of a connected account.
+  Outlines, built 2026-12-18, awaiting review: a status dot has an outline in the color of the text around it, as the changed dot of a switch had (`status-dot` in `index.css`, 26 dots: the sidebar, the relay widget, the mismatch dots of the stream sidebar and their legend in the help, the changed marks of Settings and the theme editor, the thumbnail editor's unsaved dot), since a theme may put a ramp's color close to a surface's; the Elements page shows a dot of each kind. Left out: the day dots of the calendars, whose ring says the stream is archived (asked 2026-12-18). The zoom readout has a border in the stronger line color. Pure Black is the version from a saved copy (2026-12-18): square corners, Glass buttons, stronger colors, a dot as the check mark. The built-in file was worked out from the copy and draws exactly as it does (`.claude/theme/fold-black.mjs`, outside git).
+  Order of work, decided 2026-12-18: the themes are tuned until all of them are approved, then comes the startup flash (the window's first paint and the splash).
+  Listed 2026-12-18, nothing to build yet:
+    - Importing a theme file from someone else. First read of the code 2026-12-18: no way found for such a file to run code. The file is parsed as data, taken apart, and put together again from the default theme's names only, each value checked for its kind (a six-digit hex color, a number in a range, a name from a fixed list); the rule that reaches the page is checked once more, value by value, and written through the stylesheet object, never as markup; the file's name becomes a file name of lowercase letters, digits and hyphens, which the main process checks again. What a file can do is make the app hard to read; removing it from the themes folder brings the default theme back. Still to do: a set of hostile files as tests, and a look at the window's own settings (`sandbox: false`, `webSecurity: false` in `src/main/index.ts`), which would make any hole in the renderer worse.
+    - Versions of the theme file. A file of the user's own carries `format: 1`, and nothing reads it yet. To build before the form of the file changes: check the format on load and on import, convert an older form, refuse a newer one with a sentence that says so, and write down the rules for changing the theme system so that saved themes keep working.
   Noted for later, 2026-12-12, not to be built yet: themes that also set fonts, corner radii and spacing; switches for textures and backgrounds on the large areas (pages, sidebars, panels, cards, maybe inputs); the newer CSS corner shapes (bevel, squircle and the like, each corner on its own); and, once all of that exists, a theme after the look of Cyberpunk 2077.
 
 - **APP-19** [impact:2]

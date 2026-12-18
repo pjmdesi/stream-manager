@@ -7635,7 +7635,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               ) : (
                 <span className="text-xs text-secondary italic">Unsaved canvas</span>
               )}
-              {isDirty && <span className="w-1.5 h-1.5 rounded-full bg-caution-dot shrink-0" />}
+              {isDirty && <span className="w-1.5 h-1.5 status-dot bg-caution-dot shrink-0" />}
               {/* Variant switcher + Delete — only when editing a
                   stream (templates-only sessions don't have variants).
                   The switcher's button displays a 1-indexed position

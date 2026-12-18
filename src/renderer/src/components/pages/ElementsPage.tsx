@@ -91,6 +91,19 @@ const ACCENT_TEXT: { cls: string; label: string }[] = [
   { cls: 'text-accent-400', label: 'accent-400' },
 ]
 
+/** A status dot of each ramp that has one in the app (`status-dot`,
+ *  index.css): the ramp's dot shade, outlined in the text color around it. */
+const STATUS_DOTS: { cls: string; label: string }[] = [
+  { cls: 'bg-success-dot', label: 'connected, running' },
+  { cls: 'bg-caution-dot', label: 'needs a look, unsaved' },
+  { cls: 'bg-danger-dot', label: 'failed' },
+  { cls: 'bg-info-dot', label: 'changed here' },
+  { cls: 'bg-changed-dot', label: 'changed on YouTube' },
+  { cls: 'bg-gradient-to-br from-info-dot to-changed-dot', label: 'changed on both' },
+  { cls: 'bg-upcoming-dot', label: 'scheduled' },
+  { cls: 'bg-text-500', label: 'unknown' },
+]
+
 const STATUS_TEXT: { cls: string; label: string }[] = [
   { cls: 'text-danger-400', label: 'danger-400: errors, live' },
   { cls: 'text-caution-300', label: 'caution-300: warning' },
@@ -248,6 +261,13 @@ export function ElementsPage() {
               <span className="text-sm font-mono text-primary">Mono 0123456789</span>
             </Spec>
           </div>
+          <Spec label="Status dots: each ramp's dot shade, outlined in the color of the text around it">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-secondary">
+              {STATUS_DOTS.map(d => (
+                <span key={d.cls} className="flex items-center gap-1.5"><span className={`w-1.5 h-1.5 status-dot shrink-0 ${d.cls}`} />{d.label}</span>
+              ))}
+            </div>
+          </Spec>
         </Group>
 
         <Group title="Borders">

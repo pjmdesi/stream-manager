@@ -297,7 +297,7 @@ function TokenRow({ themeId, token, label, draft }: { themeId: string; token: Th
   const name = (
     <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => highlightUses(token, themeId)} onMouseLeave={() => highlightUses(null)}>
       {tokenTitle(label)}
-      {v.changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-dot ml-1.5 align-middle" />}
+      {v.changed && <span className="inline-block w-1.5 h-1.5 status-dot bg-info-dot ml-1.5 align-middle" />}
     </span>
   )
   return (
@@ -375,7 +375,7 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
   const name = (
     <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => onName(true)} onMouseLeave={() => onName(false)}>
       {title}
-      {changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-dot ml-1.5 align-middle" />}
+      {changed && <span className="inline-block w-1.5 h-1.5 status-dot bg-info-dot ml-1.5 align-middle" />}
     </span>
   )
   const setAmount = (n: number): void => amount?.onChange(Math.round(n * 100) / 100)
@@ -596,7 +596,7 @@ function ShapeRows({ themeId, name, title, uses, draft }: { themeId: string; nam
   const label = (
     <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => highlightShaped(name)} onMouseLeave={() => highlightShaped(null)}>
       {title}
-      {v.changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-dot ml-1.5 align-middle" />}
+      {v.changed && <span className="inline-block w-1.5 h-1.5 status-dot bg-info-dot ml-1.5 align-middle" />}
     </span>
   )
   // One set with its reset at its right, where every row of the editor has
@@ -665,7 +665,7 @@ function BorderRows({ themeId, name, title, uses, draft }: { themeId: string; na
   const label = (
     <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => highlightShaped(name)} onMouseLeave={() => highlightShaped(null)}>
       {title}
-      {v.changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-dot ml-1.5 align-middle" />}
+      {v.changed && <span className="inline-block w-1.5 h-1.5 status-dot bg-info-dot ml-1.5 align-middle" />}
     </span>
   )
   const bar = (side: number | 'all') => {
@@ -745,7 +745,7 @@ function MarkRows({ themeId, draft }: { themeId: string; draft: Draft }) {
   const label = (
     <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => highlightShaped('checkbox')} onMouseLeave={() => highlightShaped(null)}>
       Check mark
-      {v.changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-dot ml-1.5 align-middle" />}
+      {v.changed && <span className="inline-block w-1.5 h-1.5 status-dot bg-info-dot ml-1.5 align-middle" />}
     </span>
   )
   return (
@@ -864,7 +864,7 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
       <ChevronRight size={11} className={`shrink-0 text-secondary transition-transform ${open ? 'rotate-90' : ''}`} />
       <span className="w-[70px] shrink-0 truncate text-[11px] text-label">
         {tokenTitle(name)}
-        {changed && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-dot ml-1.5 align-middle" />}
+        {changed && <span className="inline-block w-1.5 h-1.5 status-dot bg-info-dot ml-1.5 align-middle" />}
       </span>
     </button>
   )
@@ -947,7 +947,7 @@ function TagColors({ themeId, draft }: { themeId: string; draft: Draft }) {
           <button type="button" aria-expanded={open} className="flex items-center gap-1.5 text-left text-xs text-primary whitespace-nowrap">
             <ChevronRight size={11} className={`shrink-0 text-secondary transition-transform ${open ? 'rotate-90' : ''}`} />
             Tags/Markers
-            {colors.some(color => color.changed) && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-dot" />}
+            {colors.some(color => color.changed) && <span className="inline-block w-1.5 h-1.5 status-dot bg-info-dot" />}
           </button>
         </Tooltip>
         <span className="flex items-center gap-[3px]">
@@ -983,7 +983,7 @@ function Section({ id, title, defaultOpen, divided, mark, tooltip, aside, childr
     <button type="button" aria-expanded={open} className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-secondary group-hover/section:text-primary transition-colors">
       <ChevronRight size={11} className={`shrink-0 transition-transform ${open ? 'rotate-90' : ''}`} />
       {title}
-      {mark && <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-dot ml-0.5" />}
+      {mark && <span className="inline-block w-1.5 h-1.5 status-dot bg-info-dot ml-0.5" />}
     </button>
   )
   return (

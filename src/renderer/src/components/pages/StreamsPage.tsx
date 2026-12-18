@@ -7909,7 +7909,7 @@ function SidebarDetail({
                   : 'rgb(var(--c-text-500) / 0.7)'
                 return (
                   <span
-                    className={`inline-block w-1.5 h-1.5 rounded-full mismatch-dot-pulse ${cls} ml-0.5`}
+                    className={`inline-block w-1.5 h-1.5 status-dot mismatch-dot-pulse ${cls} ml-0.5`}
                     style={{ ['--pulse-color' as any]: pulseColor }}
                   />
                 )
@@ -9591,7 +9591,7 @@ function MetaRow({ label, mergeHint, right, attachRight, highlighted, mismatched
   const mismatchDot = mismatched ? (
     <Tooltip content={dotConfig[mismatched].tip} side="top">
       <span
-        className={`inline-block w-1.5 h-1.5 rounded-full mismatch-dot-pulse ${dotConfig[mismatched].cls}`}
+        className={`inline-block w-1.5 h-1.5 status-dot mismatch-dot-pulse ${dotConfig[mismatched].cls}`}
         style={{ ['--pulse-color' as any]: dotConfig[mismatched].pulseColor }}
       />
     </Tooltip>
@@ -10306,7 +10306,7 @@ function BroadcastTimePrivacyRow({
     ? (
       <Tooltip key={field} content={`${field}: ${dotConfig[dir].tip}`} side="top">
         <span
-          className={`inline-block w-1.5 h-1.5 rounded-full mismatch-dot-pulse ${dotConfig[dir].cls}`}
+          className={`inline-block w-1.5 h-1.5 status-dot mismatch-dot-pulse ${dotConfig[dir].cls}`}
           style={{ ['--pulse-color' as any]: dotConfig[dir].pulseColor }}
         />
       </Tooltip>

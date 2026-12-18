@@ -3,27 +3,18 @@
   "name": "Pure Black",
   "surfaces": {
     "page": {
-      "ramp": "surface",
       "shade": "950"
     },
     "sidebar": {
-      "ramp": "surface",
       "shade": "950"
     },
     "panel": {
-      "ramp": "surface",
       "shade": "950"
     },
-    "card": {
-      "ramp": "surface",
-      "shade": "800"
-    },
     "field": {
-      "ramp": "surface",
       "shade": "700"
     },
     "well": {
-      "ramp": "surface",
       "shade": "800"
     },
     "texture-ink": {
@@ -31,15 +22,130 @@
       "alpha": 0.2
     }
   },
+  "text": {
+    "secondary": {
+      "shade": "400"
+    },
+    "muted": {
+      "shade": "500"
+    },
+    "faint": {
+      "shade": "600"
+    }
+  },
   "overlay": {
     "line": {
-      "opacity": 0.2
+      "opacity": 0.25
+    },
+    "hover": {
+      "shade": "300",
+      "opacity": 0.12
+    },
+    "grid": {
+      "shade": "950"
     }
   },
   "colors": {
     "surface": {
       "mid": "#23272f",
       "to": "#000000"
+    },
+    "danger": {
+      "from": "#ffffff",
+      "mid": "#ff0000",
+      "to": "#560000"
+    },
+    "caution": {
+      "mid": "#ffa101",
+      "to": "#481900"
+    },
+    "success": {
+      "from": "#f1ffee",
+      "mid": "#26e700",
+      "to": "#093300"
+    },
+    "info": {
+      "mid": "#3280ff",
+      "to": "#00196b"
+    },
+    "cloud": {
+      "mid": "#00bada",
+      "to": "#00364c"
+    },
+    "misc": {
+      "mid": "#a84dff",
+      "to": "#3b006b"
+    }
+  },
+  "buttons": {
+    "primary": {
+      "look": "glass",
+      "ramp": "info",
+      "shade": "600",
+      "opacity": 0.45
+    },
+    "secondary": {
+      "ramp": "upcoming",
+      "shade": "800",
+      "opacity": 0.4
+    },
+    "danger": {
+      "shade": "700",
+      "opacity": 0.36
+    },
+    "success": {
+      "shade": "800"
+    },
+    "caution": {
+      "shade": "800"
+    }
+  },
+  "shapes": {
+    "button": {
+      "shape": "round",
+      "radius": 0,
+      "border": 1
+    },
+    "input": {
+      "shape": "round",
+      "radius": 0,
+      "border": 1
+    },
+    "checkbox": {
+      "shape": "round",
+      "radius": 0,
+      "border": 2,
+      "mark": "dot"
+    },
+    "tag": {
+      "shape": "round",
+      "radius": 0,
+      "border": 1
+    },
+    "chip": {
+      "shape": "round",
+      "radius": 0,
+      "border": 1
+    },
+    "card": {
+      "shape": "round",
+      "radius": 0,
+      "border": 1
+    },
+    "note": {
+      "shape": "round",
+      "radius": 0,
+      "border": 1
+    },
+    "dialog": {
+      "shape": "round",
+      "radius": 0,
+      "border": 1
+    },
+    "menu": {
+      "shape": "round",
+      "radius": 0,
+      "border": 1
     }
   }
 }

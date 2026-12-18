@@ -422,7 +422,7 @@ function AutoRulesSubline() {
   return (
     <NavSublineReveal show={running} durationMs={anim.duration(200)}>
       <span className="flex items-center gap-1.5 leading-tight text-[10px] font-normal text-secondary">
-        <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-success-dot animate-pulse" />
+        <span className="w-1.5 h-1.5 status-dot shrink-0 bg-success-dot animate-pulse" />
         <span className="truncate">Running • {enabledCount}/{rules.length}</span>
       </span>
     </NavSublineReveal>
@@ -445,7 +445,7 @@ function IntegrationsSubline({ status }: { status: Record<'youtube' | 'twitch' |
     <span className="flex items-center gap-2 leading-tight">
       {shown.map(s => (
         <span key={s.key} className="flex items-center gap-1">
-          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${status[s.key].healthy ? 'bg-success-dot' : 'bg-caution-dot'}`} />
+          <span className={`w-1.5 h-1.5 status-dot shrink-0 ${status[s.key].healthy ? 'bg-success-dot' : 'bg-caution-dot'}`} />
           <span className="text-secondary inline-flex">{s.icon}</span>
         </span>
       ))}
@@ -502,7 +502,7 @@ function AutoRulesNavAction({ collapsed, active, onNavigate }: { collapsed: bool
         <Tooltip content={tooltip} side="right">{button}</Tooltip>
         {running && (
           <div className="flex items-center justify-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-success-dot animate-pulse" />
+            <span className="w-1.5 h-1.5 status-dot shrink-0 bg-success-dot animate-pulse" />
             <span className="text-[10px] text-secondary tabular-nums">{enabledCount}/{rules.length}</span>
           </div>
         )}
@@ -1409,7 +1409,7 @@ function AppInner() {
                     {railCollapsed && item.id === 'integrations' && integrationsSetUp && (
                       integrationsUnhealthy
                         ? <AlertTriangle size={10} className="absolute top-1 right-1.5 text-caution-400" />
-                        : <span className="absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-success-dot" />
+                        : <span className="absolute top-1.5 right-2 w-1.5 h-1.5 status-dot bg-success-dot" />
                     )}
                     {/* Right-edge activity accent — muted accent bar
                         inside the button's right edge. Shown for any
@@ -1573,7 +1573,7 @@ function AppInner() {
                 onClick={() => setAboutOpen(true)}
                 className={`text-[10px] transition-colors flex items-center gap-1 ${sidebarCollapsed ? 'flex-col gap-0.5' : ''} ${updateInfo ? 'text-caution-400 hover:text-caution-300' : 'text-secondary hover:text-label'}`}
               >
-                {updateInfo && <span className="w-1.5 h-1.5 rounded-full bg-caution-dot animate-pulse" aria-label="update available" />}
+                {updateInfo && <span className="w-1.5 h-1.5 status-dot bg-caution-dot animate-pulse" aria-label="update available" />}
                 v{appVersion}
               </button>
             </Tooltip>
@@ -1819,7 +1819,7 @@ function AppInner() {
           {/* The transition class rides ONLY the fading state: appearing
               (and snapping back on a re-zoom mid-fade) must be instant,
               only the exit fades. */}
-          <div className={`px-6 py-3 rounded-xl plate backdrop-blur-md shadow-lg shadow-black/50 text-3xl leading-none text-strong tabular-nums ${zoomOsdFading ? 'transition-opacity duration-500 opacity-0' : 'opacity-100'}`}>
+          <div className={`px-6 py-3 rounded-xl plate backdrop-blur-md border border-line-strong shadow-lg shadow-black/50 text-3xl leading-none text-strong tabular-nums ${zoomOsdFading ? 'transition-opacity duration-500 opacity-0' : 'opacity-100'}`}>
             <ZoomOdometer from={zoomOsd.from} to={zoomOsd.to} blankZero={zoomOsd.blankZero} animate={!config.disableAnimations} />
           </div>
         </div>

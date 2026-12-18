@@ -89,7 +89,8 @@ test('a value that is not valid refuses the file and says which one', () => {
 })
 
 test('the shape of buttons is kept, in the short form or corner by corner, and Slate\'s where a file gives none', () => {
-  assert.deepEqual(whole(black).shapes, slate.shapes)
+  // A file that gives no shapes (Pure Black gave none until 2026-12-18).
+  assert.deepEqual(whole({ ...black, shapes: undefined }).shapes, slate.shapes)
   assert.deepEqual(whole({ shapes: { button: { shape: 'bevel' } } }).shapes?.button, { shape: 'bevel', radius: 8, border: 1 })
   const corners = [{ shape: 'round', radius: 0 }, { shape: 'notch', radius: 10 }, { shape: 'round', radius: 8 }, { shape: 'scoop', radius: 8 }]
   const file = whole({ shapes: { button: { corners }, lamp: { shape: 'round', radius: 1 } } })

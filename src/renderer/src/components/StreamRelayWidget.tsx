@@ -421,7 +421,7 @@ export function StreamRelayWidget({
           {/* Status dot stays centered in the 48px rail — a small
               decorative indicator, not a primary icon. */}
           <div className="flex items-center justify-center gap-1 pb-2">
-            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+            <span className={`w-1.5 h-1.5 status-dot shrink-0 ${
               isStreaming ? 'bg-success-dot animate-pulse' :
               status.state === 'listening' ? 'bg-text-200' :
               status.state === 'starting' || status.state === 'restarting' ? 'bg-caution-dot' :
