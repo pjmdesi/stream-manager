@@ -171,8 +171,9 @@ function findUses(parts: string[], hints: string[]): Element[] {
 function highlightUses(token: ThemeToken | null, themeId?: string): void {
   clearMarks()
   if (!token) return
-  // A ramp's classes name a shade or its dot (`bg-success-400`, `bg-success-dot`).
-  const parts = [token.ramp ? `${token.ramp}-(?:\\d{2,3}|dot)` : token.varName.slice('--c-'.length)]
+  // A ramp's classes name a shade, its dot or a neutral tag's chip (`bg-success-400`,
+  // `bg-success-dot`, `bg-tag-gray-chip`).
+  const parts = [token.ramp ? `${token.ramp}-(?:\\d{2,3}|dot|chip)` : token.varName.slice('--c-'.length)]
   const hints = [token.ramp ?? token.varName.slice('--c-'.length)]
   const buttons: Element[] = []
   const [section, family] = token.path

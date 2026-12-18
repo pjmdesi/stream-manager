@@ -562,8 +562,22 @@
   --tag-ink: color-mix(in srgb, var(--tag-ink-on-light-chip) calc(var(--page-light, 0) * 100%), var(--tag-ink-on-dark-chip));
   --tag-ink-on-dark: rgb(255 255 255 / 0.2);
   --tag-ink-on-light: var(--tag-ink-on-light-chip);
+  --tag-ink-on-slate: color-mix(in srgb, var(--tag-ink-on-dark) calc(var(--page-light, 0) * 100%), var(--tag-ink-on-dark-chip));
   --wash: calc(1 + var(--page-light, 0));
 }
+/* The chips of the neutral tags (constants/tagColors.ts). A tag of a hue is
+   told by its hue, so its chip may be a dark tint on a dark page and a pale
+   one on a light page. White, Gray, Slate and Black are told by how light
+   they are, and with ramps that run the other way all four came out white
+   or gray in Light. So their fill is picked by the page: on a dark page
+   what it always was, on a light page the tag's own color (Gray pale, Slate
+   and Black nearly solid, with light text on Slate as on Black). */
+.bg-tag-gray-chip { background-color: color-mix(in srgb, rgb(var(--c-tag-gray-500) / 0.45) calc(var(--page-light, 0) * 100%), rgb(var(--c-tag-gray-900) / 0.4)); }
+.bg-tag-slate-chip { background-color: color-mix(in srgb, rgb(var(--c-tag-slate-500) / 0.9) calc(var(--page-light, 0) * 100%), rgb(var(--c-tag-slate-950) / 0.6)); }
+.text-tag-slate-chip { color: color-mix(in srgb, rgb(var(--c-tag-slate-950)) calc(var(--page-light, 0) * 100%), rgb(var(--c-tag-slate-200))); }
+.border-tag-slate-chip { border-color: color-mix(in srgb, rgb(var(--c-tag-slate-500)) calc(var(--page-light, 0) * 100%), rgb(var(--c-tag-slate-200) / 0.3)); }
+.bg-tag-black-chip { background-color: color-mix(in srgb, rgb(var(--c-tag-black-500) / 0.92) calc(var(--page-light, 0) * 100%), rgb(0 0 0 / 0.6)); }
+
 @layer utilities {
   .dim-25 { opacity: calc(0.25 + var(--dim-more)); }
   .dim-30 { opacity: calc(0.3 + var(--dim-more)); }

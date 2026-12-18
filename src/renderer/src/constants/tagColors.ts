@@ -173,7 +173,10 @@ export const TAG_COLORS: TagColor[] = [
     // #c9d5e3, nearly white — indistinguishable from the White swatch).
     key: 'purple',
     label: 'Gray',
-    chip: 'bg-tag-gray-900/40 text-tag-gray-50 border-tag-gray-50/30',
+    // The neutral tags are told apart by how light their chip is, so their
+    // fill does not flip with the theme's ramps the way a hue's tint may:
+    // `bg-tag-gray-chip` and the like (index.css) pick it by the page.
+    chip: 'bg-tag-gray-chip text-tag-gray-50 border-tag-gray-50/30',
     text: 'text-tag-gray-50',
     highlight: 'bg-tag-gray-500/30',
     swatch: 'bg-tag-gray-500',
@@ -184,7 +187,7 @@ export const TAG_COLORS: TagColor[] = [
     // a few steps of gray on every shade, and this was its only use.
     key: 'slate',
     label: 'Slate',
-    chip: 'bg-tag-slate-950/60 text-tag-slate-200 border-tag-slate-200/30',
+    chip: 'bg-tag-slate-chip text-tag-slate-chip border-tag-slate-chip',
     text: 'text-tag-slate-200',
     highlight: 'bg-tag-slate-700/30',
     swatch: 'bg-tag-slate-500',
@@ -197,7 +200,7 @@ export const TAG_COLORS: TagColor[] = [
     // light shade of the black ramp as Slate has it).
     key: 'black',
     label: 'Black',
-    chip: 'bg-black/60 text-[#dcdee2] border-white/25',
+    chip: 'bg-tag-black-chip text-[#dcdee2] border-white/25',
     text: 'text-tag-black-100',
     highlight: 'bg-white/10',
     swatch: 'bg-tag-black-500 border border-white/30',
@@ -238,6 +241,7 @@ export type TagTextureStyle = {
 const CHIP_INK = 'var(--tag-ink)'
 const BLACK_CHIP_INK = 'var(--tag-ink-on-dark)'
 const WHITE_CHIP_INK = 'var(--tag-ink-on-light)'
+const SLATE_CHIP_INK = 'var(--tag-ink-on-slate)'
 
 /** Texture ink for a preview drawn straight on a panel (the texture picker's
  *  swatches), where no tag color sits underneath. The theme sets it: dark on
@@ -249,7 +253,7 @@ export function getTagTextureStyle(textureKey: string | undefined, colorKey?: st
   // chip: the Black and the White chip have an ink of their own. Pass
   // `onSurface` where the texture is drawn on the panel itself; the theme's
   // ink is used there.
-  const D = onSurface ? SURFACE_INK : colorKey === 'black' ? BLACK_CHIP_INK : colorKey === 'white' ? WHITE_CHIP_INK : CHIP_INK
+  const D = onSurface ? SURFACE_INK : colorKey === 'black' ? BLACK_CHIP_INK : colorKey === 'white' ? WHITE_CHIP_INK : colorKey === 'slate' ? SLATE_CHIP_INK : CHIP_INK
   switch (textureKey) {
     case 'diagonal':
       return { backgroundImage: `repeating-linear-gradient(45deg, ${D} 0px, ${D} 1.4px, transparent 1.4px, transparent 4.2px)` }
