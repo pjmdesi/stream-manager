@@ -60,8 +60,10 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 // gives every variant the corners the theme sets for buttons, and
 // `btn-pad` the padding of its size (index.css). `btn-transition` fades
 // what a button fades (its colors, its ring, the hover tint) and lets its
-// border and padding change at once.
-const BASE = 'inline-flex items-center font-medium btn-shape btn-pad btn-transition hover-layer focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-surface-800 disabled:opacity-50 disabled:cursor-not-allowed'
+// border and padding change at once. The focus ring is drawn inside the
+// button (`ring-inset`, APP-87): outside it, a container that scrolls or
+// hides its overflow cut it off wherever a button stood at its edge.
+const BASE = 'inline-flex items-center font-medium btn-shape btn-pad btn-transition hover-layer focus:outline-none focus:ring-2 focus:ring-inset disabled:opacity-50 disabled:cursor-not-allowed'
 
 // The kinds a theme styles take their colors from it: `btn-look`
 // draws the button (Solid or Glass, index.css) from the variables that

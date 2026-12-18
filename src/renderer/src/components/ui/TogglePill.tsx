@@ -34,7 +34,7 @@ const SIZES = {
  *  a `<button>` of their own. `square` is for one around an icon alone. */
 export function toggleClass({ checked, tone = 'primary', size = 'sm', square = false, className = '' }: { checked: boolean; tone?: keyof typeof ON; size?: keyof typeof SIZES; square?: boolean; className?: string }): string {
   const state = checked ? ON[tone] : 'border-line text-muted bg-field-soft hover-layer enabled:hover:text-label'
-  return `flex items-center max-w-full font-medium btn-shape btn-border ${SIZES[size].box} ${square ? `${SIZES[size].square} justify-center [--btn-px:0px]` : 'text-left'} [--btn-edge:1px] btn-pad btn-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/40 disabled:dim-40 disabled:cursor-not-allowed ${state} ${className}`
+  return `flex items-center max-w-full font-medium btn-shape btn-border ${SIZES[size].box} ${square ? `${SIZES[size].square} justify-center [--btn-px:0px]` : 'text-left'} [--btn-edge:1px] btn-pad btn-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500/40 disabled:dim-40 disabled:cursor-not-allowed ${state} ${className}`
 }
 
 export function TogglePill({ checked, onChange, tooltip, label, segment, tone = 'primary', size = 'sm', icon, disabled, tooltipSide = 'top', className = '' }: {

@@ -51,7 +51,8 @@ export function fieldClass({ size = 'lg', form = 'line', within = false, quiet =
 } = {}): string {
   const inside = within || form === 'frame'
   const fill = !quiet ? 'bg-field' : inside ? 'bg-field-soft focus-within:bg-field' : 'bg-field-soft focus:bg-field'
-  const ring = inside ? (size === 'dense' ? 'focus-within:ring-1' : 'focus-within:ring-2') : size === 'dense' ? 'focus:ring-1' : 'focus:ring-2'
+  // Inside the field, where no container can cut it off (APP-87).
+  const ring = inside ? `focus-within:ring-inset ${size === 'dense' ? 'focus-within:ring-1' : 'focus-within:ring-2'}` : `focus:ring-inset ${size === 'dense' ? 'focus:ring-1' : 'focus:ring-2'}`
   const rest = tone ? REST[tone] : strong ? 'border-line-strong' : REST.plain
   return [
     'input-shape', SIZES[size], FORMS[form], fill, rest, 'text-primary placeholder-muted transition-colors',

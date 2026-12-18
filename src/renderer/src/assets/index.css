@@ -722,9 +722,22 @@ input[type=range]::-webkit-slider-runnable-track {
     outline-offset: 1px;
   }
 }
+/* The tag that is kept in Manage tags (combine). Its row fills its list, so
+   the pulse is drawn inside the row: outside it, the list cut it off at the
+   left and at the top (APP-87). */
+@keyframes outline-pulse-inward {
+  0%, 100% {
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+  }
+  50% {
+    outline: 2px solid var(--pulse-color);
+    outline-offset: -2px;
+  }
+}
 .survivor-pulse {
   --pulse-color: rgb(var(--c-caution-400) / 0.65);
-  animation: outline-pulse 1.8s linear infinite;
+  animation: outline-pulse-inward 1.8s linear infinite;
 }
 .save-attention {
   --pulse-color: rgb(var(--c-strong) / 0.45);
