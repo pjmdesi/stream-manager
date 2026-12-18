@@ -74,6 +74,7 @@ import type { ThumbnailLayer, ThumbnailShadow, ThumbnailTemplate, ThumbnailCanva
 import { GradientSpine } from '../ui/GradientSpine'
 import { SegmentedRadio } from '../ui/SegmentedRadio'
 import { ZoomControl } from '../ui/ZoomControl'
+import { snapZoom } from '../../../../shared/zoomSnap'
 import { TogglePill, toggleClass } from '../ui/TogglePill'
 import { swatchGeometry, splitColorAlpha, joinColorAlpha, PaletteContext, COLOR_DRAG_MIME, type SwatchValue, swatchKey, swatchTileStyle, swatchDescription, paletteSwatchValue, CHECKER_IMAGE, RECENT_TILE_CLS, RECENT_FILL_CLS, SwatchPopoverBody, ColorAlphaField } from '../ui/ColorField'
 
@@ -86,7 +87,6 @@ type AlignOp =
   | 'top'  | 'v-center' | 'bottom'
 
 // ── Pan / zoom ────────────────────────────────────────────────────────────────
-const SNAP_ZOOM_THRESHOLD = 0.05 // 5% — snap to 100% or fit
 
 // Extra pannable space beyond the canvas, expressed in canvas-widths/heights.
 // Pan is allowed at every zoom level (including when the canvas fits inside
@@ -117,12 +117,6 @@ function centeredCanvasPan(zoom: number, cw: number, ch: number) {
     x: (cw - CANVAS_W * zoom) / 2,
     y: (ch - CANVAS_H * zoom) / 2,
   }
-}
-
-function applyZoomSnap(zoom: number, fitScale: number): number {
-  if (Math.abs(zoom - 1) < SNAP_ZOOM_THRESHOLD) return 1
-  if (Math.abs(zoom - fitScale) / fitScale < SNAP_ZOOM_THRESHOLD) return fitScale
-  return zoom
 }
 
 // ── Snapping ──────────────────────────────────────────────────────────────────
@@ -5627,9 +5621,10 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
       const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12
       const fs = fitScaleRef.current
       const { w: cw, h: ch } = containerSizeRef.current
-      let newZoom = viewZoomRef.current * factor
-      newZoom = Math.max(fs * 0.1, Math.min(16, newZoom))
-      newZoom = applyZoomSnap(newZoom, fs)
+      // The wheel stops on Fit and on each step of the zoom control as it
+      // passes them. (Until PLR-25 it caught 100% and Fit when it landed
+      // within 5% of them, and could step over both.)
+      const newZoom = snapZoom(viewZoomRef.current, Math.max(fs * 0.1, Math.min(16, viewZoomRef.current * factor)), [...ZOOM_STEPS, fs])
       const canvasX = (mx - viewPanRef.current.x) / viewZoomRef.current
       const canvasY = (my - viewPanRef.current.y) / viewZoomRef.current
       const pan = clampCanvasPan(mx - canvasX * newZoom, my - canvasY * newZoom, newZoom, cw, ch)

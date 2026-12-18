@@ -1,10 +1,9 @@
 import { RotateCcw } from 'lucide-react'
 import { SegmentedRadio } from './SegmentedRadio'
 import { Tooltip } from './Tooltip'
+import { SAME_ZOOM } from '../../../../shared/zoomSnap'
 
-/** Two zooms this close are the same zoom. */
-const SAME = 0.001
-const same = (a: number, b: number): boolean => Math.abs(a - b) < SAME
+const same = (a: number, b: number): boolean => Math.abs(a - b) < SAME_ZOOM
 const percent = (zoom: number): string => `${Math.round(zoom * 100)}%`
 
 /**
@@ -15,15 +14,16 @@ const percent = (zoom: number): string => `${Math.round(zoom * 100)}%`
  * A zoom is a share of the picture's own pixels: 1 is one pixel of the
  * picture on one pixel of the screen ("1:1"), and `fit` is the zoom at
  * which the whole picture is in view. The part of the switch that matches
- * the zoom is the chosen one; at any other zoom (the wheel) none is.
+ * the zoom is the chosen one; at any other zoom (the wheel) none is. The
+ * wheel of the view it belongs to stops on each of these zooms as it passes
+ * them (`snapZoom`, shared/zoomSnap.ts).
  *
- * The control lets clicks through to what is under it, except on the switch
- * and the reset. `plate` draws a plate in the page's color behind it: for a
- * place over a video, where nothing else keeps it readable. The caller
- * places it (`className`).
+ * It sits on a plate in the page's color, which keeps it readable on a
+ * bright picture. The control lets clicks through to what is under it,
+ * except on the switch and the reset. The caller places it (`className`).
  */
 export function ZoomControl({
-  zoom, fit, steps, onZoom, onReset, fitTooltip, resetTooltip, plate = false, className = '',
+  zoom, fit, steps, onZoom, onReset, fitTooltip, resetTooltip, className = '',
 }: {
   zoom: number
   fit: number
@@ -34,13 +34,12 @@ export function ZoomControl({
   onReset: () => void
   fitTooltip: string
   resetTooltip: string
-  plate?: boolean
   className?: string
 }) {
   const atFit = same(zoom, fit)
   const step = steps.find(s => same(zoom, s))
   return (
-    <div className={`flex items-center gap-1.5 pointer-events-none ${plate ? 'input-shape border-transparent bg-page/70 p-1' : ''} ${className}`}>
+    <div className={`flex items-center gap-1.5 pointer-events-none input-shape border-transparent bg-page/70 p-1 ${className}`}>
       {/* As wide as its longest text ("100% 1:1"), so the switch beside it
           stays where it is while the zoom changes. */}
       <span className="input-shape bg-field-soft border-line h-5 min-w-[62px] px-1.5 flex items-center text-[10px] tabular-nums text-secondary">

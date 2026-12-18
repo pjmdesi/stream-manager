@@ -23,6 +23,7 @@ import { Button, buttonClass } from '../ui/Button'
 import { toggleClass } from '../ui/TogglePill'
 import { ValueBar } from '../ui/ValueBar'
 import { ZoomControl } from '../ui/ZoomControl'
+import { snapZoom } from '../../../../shared/zoomSnap'
 import { Input, Select } from '../ui/Input'
 import { PathField } from '../ui/PathField'
 import { RenameField } from '../ui/RenameField'
@@ -1473,8 +1474,12 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
       const cx = e.clientX - rect.left
       const cy = e.clientY - rect.top
       const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15
-      const range = videoZoomRange(videoFitRef.current)
-      const newZoom = Math.max(range.min, Math.min(range.max, videoZoomRef.current * factor))
+      const fit = videoFitRef.current
+      const range = videoZoomRange(fit)
+      // The wheel stops on the whole video and on each step of the zoom
+      // control as it passes them (the steps count the video's own pixels).
+      const stops = fit ? [1, ...VIDEO_ZOOM_STEPS.map(step => step / fit)] : [1]
+      const newZoom = snapZoom(videoZoomRef.current, Math.max(range.min, Math.min(range.max, videoZoomRef.current * factor)), stops)
       const r = newZoom / videoZoomRef.current
       const { x, y } = videoPanRef.current
       const clamped = clampVideoPan(cx - (cx - x) * r, cy - (cy - y) * r, newZoom, rect.width, rect.height)
@@ -4941,7 +4946,6 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
               {videoFit !== null && !isPopupOpen && (
                 <ZoomControl
                   className={`absolute bottom-3 left-3 z-30 transition-opacity ${videoZoom !== 1 ? '' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'}`}
-                  plate
                   zoom={videoZoom * videoFit}
                   fit={videoFit}
                   steps={VIDEO_ZOOM_STEPS}

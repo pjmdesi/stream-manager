@@ -258,7 +258,7 @@ The control for a number with an obvious range (2026-12-13: moved out of the thu
 
 ### Zoom control (`ZoomControl.tsx`)
 
-The zoom of a canvas or a video, drawn over its bottom-left corner: a readout, a switch of a few zooms and Fit, and a reset (PLR-25, 2026-12-17). Two users: the thumbnail editor's canvas and the Player's stage. A zoom is a share of the picture's own pixels, so 100% is 1:1 in both places and Fit is the whole picture. Over a video it takes `plate` (the page's color at 70% behind it). The readout has a fixed width, so the switch keeps its place. A third canvas or viewer takes this component.
+The zoom of a canvas or a video, drawn over its bottom-left corner: a readout, a switch of a few zooms and Fit, and a reset (PLR-25, 2026-12-17). Two users: the thumbnail editor's canvas and the Player's stage. A zoom is a share of the picture's own pixels, so 100% is 1:1 in both places and Fit is the whole picture. It sits on a plate (the page's color at 70%), which keeps it readable on a bright picture. The readout has a fixed width, so the switch keeps its place. The wheel of the view it belongs to stops on each step and on Fit as it passes them: `snapZoom` (`src/shared/zoomSnap.ts`) with the control's steps and the view's fit. A third canvas or viewer takes this component.
 
 ### Name field with confirm and cancel (`SaveNameRow.tsx`)
 

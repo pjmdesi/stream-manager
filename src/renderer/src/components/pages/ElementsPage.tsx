@@ -569,9 +569,10 @@ function FieldSizesSpec() {
 
 /** A switch in its three sizes: parts as wide as their words, parts of one
  *  width, icons beside the words, icons alone, and a choice that is off. */
-/** The zoom control of a canvas or a video (ui/ZoomControl): as it stands
- *  on the thumbnail editor's canvas, and on its plate as over the Player's
- *  video. The sample's picture fits at 68%. */
+/** The zoom control of a canvas or a video (ui/ZoomControl): with the steps
+ *  of the thumbnail editor's canvas on the page, and with those of the
+ *  Player's stage over a bright picture, where its plate keeps it readable.
+ *  The sample's picture fits at 68%. */
 function ZoomControlSpec() {
   const [zoom, setZoom] = useState(0.68)
   const sample = { fit: 0.68, onZoom: setZoom, fitTooltip: 'Fit the whole picture in view' }
@@ -580,9 +581,9 @@ function ZoomControlSpec() {
       <Spec label="on a canvas">
         <ZoomControl {...sample} zoom={zoom} steps={[0.5, 0.75, 1]} onReset={() => setZoom(1)} resetTooltip="Reset zoom to 100%" />
       </Spec>
-      <Spec label="over a video">
+      <Spec label="over a bright picture">
         <div className="p-3 w-fit" style={{ background: 'linear-gradient(120deg, #2b6cb0, #f6e05e 55%, #f7fafc)' }}>
-          <ZoomControl {...sample} plate zoom={zoom} steps={[1, 1.5, 2, 4]} onReset={() => setZoom(0.68)} resetTooltip="Show the whole picture again" />
+          <ZoomControl {...sample} zoom={zoom} steps={[1, 1.5, 2, 4]} onReset={() => setZoom(0.68)} resetTooltip="Show the whole picture again" />
         </div>
       </Spec>
     </div>
