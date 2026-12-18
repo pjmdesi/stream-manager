@@ -93,9 +93,10 @@ function colorOf(slate: ThemeFile, value: Resolved, where: string): string {
   return `var(--c-${value.ramp}-${value.shade})`
 }
 
-// The overlay: the lines and the hover tint (the theme file's `overlay`).
-// Each is a shade of a ramp and an opacity (for the lines, that of the
-// standard border). The steps of the lines are worked out from it
+// The overlay: the lines, the hover tint and the grid of the thumbnail
+// editor's canvas (the theme file's `overlay`). Each is a shade of a ramp
+// and an opacity (for the lines, that of the standard border; a grid at 0
+// is no grid). The steps of the lines are worked out from it
 // (themeOverlay.ts), and all are used as ordinary color classes
 // (border-line-soft, hover:bg-hover); the hover tint is also what the
 // `hover-layer` class draws (index.css).
@@ -105,12 +106,20 @@ function overlayVariables(slate: ThemeFile, theme: ThemeFile): Variables {
   if (!overlay) return vars
   // A part that gives a color of its own wins over the ramp shade it would
   // take from Slate.
-  const part = (name: 'line' | 'hover'): Resolved & { opacity?: number } => ({ ...slate.overlay?.[name], ...overlay[name] })
-  const pick = (name: 'line' | 'hover'): Resolved => (overlay[name]?.color !== undefined ? { color: overlay[name]?.color } : part(name))
+  const part = (name: 'line' | 'hover' | 'grid'): Resolved & { opacity?: number } => ({ ...slate.overlay?.[name], ...overlay[name] })
+  const pick = (name: 'line' | 'hover' | 'grid'): Resolved => (overlay[name]?.color !== undefined ? { color: overlay[name]?.color } : part(name))
   const opacities = overlayOpacities({ line: part('line').opacity as number, hover: part('hover').opacity as number })
   for (const [name, alpha] of Object.entries(opacities)) {
     vars[`--c-${name}`] = colorOf(slate, pick(name === 'hover' ? 'hover' : 'line'), `${theme.id} overlay ${name}`)
     vars[`--c-${name}-a`] = String(alpha)
+  }
+  // The canvas grid is drawn by one class (`canvas-grid`, index.css), in its
+  // own shade at its own opacity.
+  const grid = part('grid').opacity
+  if (grid !== undefined) {
+    if (typeof grid !== 'number' || !(grid >= 0 && grid <= 1)) throw new Error(`the grid's opacity must be a number from 0 to 1, got ${String(grid)}`)
+    vars['--c-grid'] = colorOf(slate, pick('grid'), `${theme.id} overlay grid`)
+    vars['--c-grid-a'] = String(grid)
   }
   return vars
 }

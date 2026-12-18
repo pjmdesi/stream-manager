@@ -257,6 +257,12 @@ export function ElementsPage() {
           </div>
         </Group>
 
+        <Group title="Canvas grid">
+          <Spec label="the background of the thumbnail editor, around the artboard (Overlay: Canvas grid; at 0 there is none)">
+            <div className="canvas-grid bg-page w-72 h-28 border border-line" />
+          </Spec>
+        </Group>
+
         <Group title="Buttons">
           {BUTTON_SIZES.map(size => (
             <div key={size} className="flex flex-wrap items-center gap-2">

@@ -50,7 +50,7 @@ export interface ThemeFile {
    *  its own) and an `opacity`: that of the standard border for the lines
    *  (it may go past 1), and from 0 to 1 for the hover. See
    *  src/shared/themeOverlay.ts. The faint fills are a surface, `fill`. */
-  overlay?: Partial<Record<'line' | 'hover', Partial<RampPick> & { color?: string; opacity?: number }>>
+  overlay?: Partial<Record<'line' | 'hover' | 'grid', Partial<RampPick> & { color?: string; opacity?: number }>>
   /** The tag palette: one color per tag color, apart from `colors` so that
    *  changing a color ramp does not recolor every tag. A tag's shades are
    *  worked out from its one color and used as `tag-<name>-<shade>`. */
@@ -159,7 +159,7 @@ export function completeThemeFile(slate: ThemeFile, input: unknown): ThemeFileRe
 
     const overlay: NonNullable<ThemeFile['overlay']> = {}
     const givenOverlay = sectionAt(input, 'overlay')
-    for (const part of ['line', 'hover'] as const) {
+    for (const part of ['line', 'hover', 'grid'] as const) {
       const own = givenOverlay?.[part]
       if (own !== undefined && !isObject(own)) return bad(`overlay.${part}`, 'a ramp, a shade and an opacity')
       if (isObject(own) && own.color !== undefined) return bad(`overlay.${part}`, 'a ramp and a shade, not a color of its own')

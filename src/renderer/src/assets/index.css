@@ -323,6 +323,22 @@
   }
 }
 
+/* The grid of the thumbnail editor's canvas, around the artboard: a third
+   part of a theme's overlay (`overlay.grid`), a shade of a ramp at an
+   opacity of its own. At 0, which is Slate's, there is no grid. The lines
+   are one pixel wide and 32 px apart, and stay where they are when the
+   canvas is panned or zoomed: they are a background, not a ruler. The class
+   draws the lines alone: the editor lays them over its matte, with a hole
+   where the artboard is (ThumbnailPage.tsx). */
+@layer components {
+  .canvas-grid {
+    background-image:
+      linear-gradient(rgb(var(--c-grid) / var(--c-grid-a)) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--c-grid) / var(--c-grid-a)) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+}
+
 /* The other small tags (ui/chip.ts puts the classes together): the plain
    tags of YouTube and Twitch, merge fields, the marks of the streams list
    and the badges of videos. Their corners and their border come from the

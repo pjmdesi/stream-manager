@@ -66,7 +66,8 @@ import { useAnimationConfig } from '../../hooks/useAnimationConfig'
 import { useDropdownPlacement } from '../../hooks/useDropdownPlacement'
 import { useDragAutoScroll } from '../../hooks/useDragAutoScroll'
 import { formatBytes } from '../../lib/formatBytes'
-import { theme, rgba } from '../../theme'
+import { theme } from '../../theme'
+import { usePageColor } from '../../themes/liveColors'
 import { renderStreamTitle, renderTitleFromMeta, resolvePrimaryGame, detectTotalEpisodes } from '../../lib/streamTitle'
 import { streamMetaKey } from '../../lib/videoMapKey'
 import { Modal } from '../ui/Modal'
@@ -4749,6 +4750,9 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
   // viewport. Used by the quick-zoom button row + reset button; mirrors the
   // double-middle-click reset behavior so all "jump to a view" affordances
   // converge on the same end state.
+  // The matte around the artboard is drawn on the canvas, which cannot read
+  // a CSS variable: the page's color as a value, kept current.
+  const pageColor = usePageColor()
   const setZoomCentered = useCallback((target: number) => {
     const { w: cw, h: ch } = containerSizeRef.current
     const pan = centeredCanvasPan(target, cw, ch)
@@ -8016,7 +8020,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                     return (
                       <KonvaShape
                         listening={false}
-                        fill={rgba.bg(0.9)}
+                        fill={`rgba(${pageColor}, 0.9)`}
                         sceneFunc={(ctx, shape) => {
                           ctx.beginPath()
                           // Outer rect: visible viewport, clockwise in screen-Y-down space
@@ -8288,6 +8292,16 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                 </Layer>
                 <Layer ref={guideLayerRef} listening={false} />
               </Stage>
+
+              {/* The theme's canvas grid (`canvas-grid` in index.css; a theme's
+                  `overlay.grid`), laid over the matte with a hole where the
+                  artboard is. It lets every click through, and a theme
+                  without a grid draws nothing here. */}
+              <div
+                aria-hidden
+                className="absolute inset-0 pointer-events-none canvas-grid"
+                style={{ clipPath: `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${viewPan.x}px ${viewPan.y}px, ${viewPan.x + CANVAS_W * viewZoom}px ${viewPan.y}px, ${viewPan.x + CANVAS_W * viewZoom}px ${viewPan.y + CANVAS_H * viewZoom}px, ${viewPan.x}px ${viewPan.y + CANVAS_H * viewZoom}px, ${viewPan.x}px ${viewPan.y}px)` }}
+              />
 
               {/* Live readout (THU-25, THU-26): rides beside the pointer for
                   the length of a move, resize, or rotate gesture. Its own

@@ -16,14 +16,3 @@ export const theme = {
   accent: slateShade('accent', '500') as string,
   accentLight: slateShade('accent', '300') as string,
 } as const
-
-const withAlpha = (hex: string) => {
-  const n = parseInt(hex.slice(1), 16)
-  return (alpha: number) => `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
-}
-
-// Convenience: rgba helpers from the same palette
-export const rgba = {
-  bg: withAlpha(surfaces.page),
-  panel: withAlpha(surfaces.panel),
-}

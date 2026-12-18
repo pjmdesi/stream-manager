@@ -209,3 +209,15 @@ test('the mark of a checked box is a theme setting, and only one of the four', (
   // Only a checkbox has one.
   assert.equal(whole({ shapes: { button: { mark: 'dot' } } }).shapes?.button?.mark, undefined)
 })
+
+test('the canvas grid is a third part of the overlay, and off unless a theme turns it on', () => {
+  assert.deepEqual(whole({}).overlay?.grid, { ramp: 'surface', shade: '50', opacity: 0 })
+  assert.equal(themeVariables(slate, slate)['--c-grid-a'], '0')
+  const file = whole({ overlay: { grid: { ramp: 'danger', shade: '500', opacity: 0.04 } } })
+  assert.deepEqual(file.overlay?.grid, { ramp: 'danger', shade: '500', opacity: 0.04 })
+  const vars = themeVariables(slate, file)
+  assert.equal(vars['--c-grid'], 'var(--c-danger-500)')
+  assert.equal(vars['--c-grid-a'], '0.04')
+  assert.match(refused({ overlay: { grid: { opacity: 1.5 } } }), /overlay\.grid\.opacity must be a number from 0 to 1/)
+  assert.match(refused({ overlay: { grid: { color: '#ff0000' } } }), /overlay\.grid must be a ramp and a shade/)
+})

@@ -17,6 +17,7 @@ import { buttonVariables, chipVariables, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHAD
 import { CORNERS, CORNER_SHAPES, SHAPED, radiusMax, resolveCorners, shapeVariables, shapeValueOf, cornersAlike, SIDES, borderMax, resolveBorder, borderVariables, borderValueOf, sidesAlike, resolveMark, markVariables, isCheckMark, type CheckMark, type Corners, type CornerKey, type CornerShape, type ShapedName, type Sides, type SideKey } from '../../../shared/themeShapes'
 import { SLATE, themeFileOf, isRampPick, type RampPick, type SurfaceValue, type ThemeFile } from './files'
 import { syncWindowBorder } from './windowBorder'
+import { themeColorsChanged } from './liveColors'
 
 export interface ThemeToken {
   /** CSS variable that holds the color as channels ("10 15 26"). For one
@@ -70,7 +71,7 @@ export const tokenTitle = (label: string): string =>
   TITLES[label] ?? label.split('-').map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ')
 
 /** Names that read better than the token's own. */
-const TITLES: Record<string, string> = { info: 'Tools/Info', surface: 'Surfaces', chip: 'Other tags' }
+const TITLES: Record<string, string> = { info: 'Tools/Info', surface: 'Surfaces', chip: 'Other tags', grid: 'Canvas grid' }
 
 /** Where a named color is used, for the editor's tooltips. Examples, not a
  *  full list. Keyed by the token's label. */
@@ -93,7 +94,7 @@ export const TOKEN_USES: Record<string, string> = {
 
 /** What the two parts of the overlay are, shown as a tooltip on each
  *  one's name, and what the opacity of each does. */
-export const OVERLAY_USES: Record<'line' | 'hover', { name: string; amount: string }> = {
+export const OVERLAY_USES: Record<'line' | 'hover' | 'grid', { name: string; amount: string }> = {
   line: {
     name: 'The color of every border and divider. A light shade suits a dark theme, a dark shade a light one.',
     amount: 'How strong the standard border is, from 0 (none) to 1 (solid). A quiet border has half of it and an emphasized one twice as much. Past 1 the quiet borders keep getting stronger until all are solid.',
@@ -101,6 +102,10 @@ export const OVERLAY_USES: Record<'line' | 'hover', { name: string; amount: stri
   hover: {
     name: 'The tint under the pointer on rows, menu items and quiet buttons. A light shade lightens what is under it, a dark shade darkens it.',
     amount: 'How strong the tint is, from 0 (none) to 1 (solid). Buttons and colored hovers, such as Delete turning red, keep their own color and take this strength.',
+  },
+  grid: {
+    name: 'A grid on the background of the thumbnail editor, around the artboard. Its lines are 32 px apart.',
+    amount: 'How strong the grid is, from 0 (no grid) to 1 (solid). A few percent is plenty.',
   },
 }
 
@@ -158,12 +163,13 @@ const isShade = (shade: string): boolean => (BUTTON_SHADES as readonly string[])
 
 // ── the overlay ─────────────────────────────────────────────────────────────
 
-/** The two parts of the overlay: the lines and the hover tint. Each is the
- *  shade of a ramp it is drawn in, and an amount, its opacity: that of the
- *  standard border for the lines, which may go past 1 (themeOverlay.ts),
- *  and from 0 to 1 for the hover. */
-export type OverlayPartName = 'line' | 'hover'
-export const OVERLAY_PARTS: OverlayPartName[] = ['line', 'hover']
+/** The parts of the overlay: the lines, the hover tint and the grid of the
+ *  thumbnail editor's canvas. Each is the shade of a ramp it is drawn in,
+ *  and an amount, its opacity: that of the standard border for the lines,
+ *  which may go past 1 (themeOverlay.ts), and from 0 to 1 for the hover and
+ *  for the grid, which at 0 is not drawn. */
+export type OverlayPartName = 'line' | 'hover' | 'grid'
+export const OVERLAY_PARTS: OverlayPartName[] = ['line', 'hover', 'grid']
 export interface OverlayPart extends RampPick {
   amount: number
 }
@@ -172,7 +178,7 @@ export const OVERLAY_KEYS: OverlayKey[] = ['ramp', 'shade', 'amount']
 /** What a part's amount is called in a theme file and in a draft. */
 const AMOUNT_NAME = 'opacity'
 /** How far each part's amount can go. */
-export const OVERLAY_MAX: Record<OverlayPartName, number> = { line: LINE_MAX, hover: 1 }
+export const OVERLAY_MAX: Record<OverlayPartName, number> = { line: LINE_MAX, hover: 1, grid: 1 }
 /** The name a draft keeps one value of the overlay under. They are not CSS
  *  variables: the variables the app reads are worked out from them. */
 const overlayDraft = (part: OverlayPartName, key: OverlayKey): string => `--o-${part}-${key === 'amount' ? AMOUNT_NAME : key}`
@@ -314,7 +320,11 @@ export function resetSurface(themeId: string, name: string): void {
 export function namesDrawnFrom(themeId: string, family: string): string[] {
   const on = (pick: RampPick): boolean => pick.ramp === family
   const names = NAMED.filter(name => on(surfaceValue(themeId, name)))
-  for (const part of OVERLAY_PARTS) if (on(overlayValue(themeId, part))) names.push(part)
+  for (const part of OVERLAY_PARTS) {
+    const value = overlayValue(themeId, part)
+    // A grid at 0 is not drawn, so it draws with no ramp.
+    if (on(value) && (part !== 'grid' || value.amount > 0)) names.push(part)
+  }
   return names
 }
 
@@ -720,6 +730,9 @@ export function applyDraft(themeId: string): void {
       vars[`--c-${name}`] = shadeVar(name === 'hover' ? hover : line)
       vars[`--c-${name}-a`] = String(alpha)
     }
+    const grid = overlayValue(themeId, 'grid', draft)
+    vars['--c-grid'] = shadeVar(grid)
+    vars['--c-grid-a'] = String(grid.amount)
   }
   // A changed ramp or shade of a surface or a strength of text changes its
   // color variable. (A surface's opacity is a variable of its own and went
@@ -744,8 +757,10 @@ export function applyDraft(themeId: string): void {
   for (const name of applied) style.setProperty(name, vars[name])
   appliedTheme = themeId
   // The window's border follows the line color, which a theme switch or a
-  // change of the draft may just have changed.
+  // change of the draft may just have changed; so may the colors that are
+  // drawn on a canvas.
   syncWindowBorder()
+  themeColorsChanged()
 }
 
 function changeDraft(themeId: string, change: (draft: Draft) => void): void {

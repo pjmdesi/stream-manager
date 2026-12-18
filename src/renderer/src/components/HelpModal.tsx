@@ -25,9 +25,12 @@ function MF({ k, inapplicable }: { k: string; inapplicable?: boolean }) {
   return <span className={`${inapplicable ? MERGE_FIELD_CHIP_CLASS_INAPPLICABLE : MERGE_FIELD_CHIP_CLASS} align-middle mx-px`}>{k}</span>
 }
 
+/** A key of the keyboard. Its corners and its border are those of the
+ *  theme's Other tags (`chip-shape`); its colors stay neutral, so that it is
+ *  not taken for a merge field, which wears the plain tag's color. */
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="inline-flex items-center justify-center min-w-[1.4rem] h-[1.4rem] px-1.5 rounded border border-line bg-fill-soft font-mono text-[11px] text-primary leading-none shrink-0">
+    <kbd className="inline-flex items-center justify-center min-w-[1.4rem] h-[1.4rem] px-1.5 chip-shape border-line bg-fill-soft font-mono text-[11px] text-primary leading-none shrink-0">
       {children}
     </kbd>
   )

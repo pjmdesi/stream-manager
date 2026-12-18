@@ -13,6 +13,8 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 
 - A theme can pick what a checked box shows: a check, a filled block, a cross or a dot.
 - The border around the app's window takes the theme's line color.
+- A theme can draw a faint grid on the background of the thumbnail editor (Overlays, Canvas grid).
+- Fixed: the area around the artboard in the thumbnail editor stayed dark blue in every theme. It has the theme's page color now.
 - Fields have the same settings: text, lists, numbers, colors and tag fields can take any corner and a thicker or thinner outline.
 
 ## Fields

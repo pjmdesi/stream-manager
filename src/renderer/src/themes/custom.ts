@@ -16,6 +16,7 @@ import { SLATE, THEME_FILES, COMING_THEME_NAMES, customThemeFiles, setCustomThem
 import { exportThemeFile, resetDraft } from './editor'
 import { applyTheme } from './index'
 import { syncWindowBorder } from './windowBorder'
+import { themeColorsChanged } from './liveColors'
 
 const PREFIX = 'custom-'
 const slugOfId = (id: string): string => id.slice(PREFIX.length)
@@ -50,6 +51,7 @@ function register(files: ThemeFile[], notThemes: string[]): void {
   sheet.replaceSync(rules.join('\n'))
   // The theme on show may be one of these, whose rule has only now arrived.
   syncWindowBorder()
+  themeColorsChanged()
   unreadable = left
   setCustomThemeFiles(kept.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })))
 }

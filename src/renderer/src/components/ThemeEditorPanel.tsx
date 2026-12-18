@@ -178,6 +178,7 @@ function highlightUses(token: ThemeToken | null, themeId?: string): void {
   if (themeId && section === 'colors') {
     for (const name of namesDrawnFrom(themeId, family)) {
       if (name === CHIP) { buttons.push(...plainTags()); continue }
+      if (name === 'grid') { buttons.push(...canvasGrids()); continue }
       parts.push(classPart(name)); hints.push(name)
     }
     for (const kind of buttonKindsUsing(themeId, family)) buttons.push(...buttonsOf(kind))
@@ -228,7 +229,11 @@ function highlightShaped(name: ShapedName | null): void {
 const OVERLAY_CLASSES: Record<OverlayPartName, string[]> = {
   line: ['line-soft', 'line', 'line-strong'],
   hover: ['hover'],
+  // The grid has one class of its own (`canvas-grid`), found by that name.
+  grid: [],
 }
+const CANVAS_GRID = '.canvas-grid'
+const canvasGrids = (): Element[] => [...document.querySelectorAll(CANVAS_GRID)].filter(el => !el.closest('[data-theme-editor]'))
 
 /** The names that only show under the pointer or in focus. index.css has a
  *  rule for each, which paints it on an element marked with its name. */
@@ -262,6 +267,7 @@ function pointerTint(el: Element, cls: string): string | null {
 function highlightOverlay(key: OverlayPartName | null, outline = true): void {
   clearMarks()
   if (!key) return
+  if (key === 'grid') { setMarks(canvasGrids().map(el => ({ el })), outline); return }
   const names = OVERLAY_CLASSES[key]
   const uses = new RegExp(`(^|[\\s:])!?(bg|text|border(-[trblxyse])?|ring|ring-offset|from|via|to|fill|stroke|divide|outline|shadow)-(${names.join('|')})(?=$|[\\s/])`)
   const found: { el: Element; tint?: string | null }[] = []
@@ -1298,12 +1304,13 @@ export function ThemeEditorPanel({ onOpenElements }: {
               />
             </div>
             {tab === 'surfaces' && <PickList>{SURFACE_TAB_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}</PickList>}
-            {/* The lines and the hover tint, each a shade of a ramp and an
-                opacity (themeOverlay.ts). */}
+            {/* The lines, the hover tint and the canvas grid, each a shade of
+                a ramp and an opacity (themeOverlay.ts). */}
             {tab === 'overlays' && (
               <PickList>
                 <OverlayRows themeId={themeId} part="line" draft={draft} />
                 <OverlayRows themeId={themeId} part="hover" draft={draft} />
+                <OverlayRows themeId={themeId} part="grid" draft={draft} />
               </PickList>
             )}
             {tab === 'text' && <PickList>{TEXT_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}</PickList>}
