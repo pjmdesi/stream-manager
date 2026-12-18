@@ -42,6 +42,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 
 ## Player
 
+- The Player's video has the zoom control of the thumbnail editor, bottom left: 100%, 150%, 200%, 400% and Fit, where 100% is the video's real size. It shows while the pointer is on the video and stays while the video is zoomed. It replaces the percentage badge.
 - The pop-out video window can zoom: the mouse wheel zooms at the pointer, a middle-click drag moves the zoomed picture, and a double middle-click shows the whole picture again. Handy for showing a detail on stream.
 
 ## Settings

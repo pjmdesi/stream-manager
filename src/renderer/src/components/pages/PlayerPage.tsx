@@ -22,6 +22,7 @@ import { FileDropZone } from '../ui/FileDropZone'
 import { Button, buttonClass } from '../ui/Button'
 import { toggleClass } from '../ui/TogglePill'
 import { ValueBar } from '../ui/ValueBar'
+import { ZoomControl } from '../ui/ZoomControl'
 import { Input, Select } from '../ui/Input'
 import { PathField } from '../ui/PathField'
 import { RenameField } from '../ui/RenameField'
@@ -317,6 +318,20 @@ function getCropGeometry(
 /** Clamp video pan.
  *  When zoom <= 1 the video is centered in the container.
  *  When zoom > 1 no edge of the video can travel past the center of the container. */
+/** The zooms of the stage's zoom control, as shares of the video's own
+ *  pixels (1 is one pixel of the video on one pixel of the screen). */
+const VIDEO_ZOOM_STEPS = [1, 1.5, 2, 4]
+
+/** How far the stage zooms out and in, counted from the whole video (1).
+ *  `fit` is how large the whole video is drawn, in screen pixels per pixel
+ *  of the video. The wheel has always gone from a quarter to six times; the
+ *  range grows where a step of the zoom control lies outside it (400% of a
+ *  4K video on a small stage is past six times). */
+function videoZoomRange(fit: number | null): { min: number; max: number } {
+  if (!fit || fit <= 0) return { min: 0.25, max: 6 }
+  return { min: Math.min(0.25, VIDEO_ZOOM_STEPS[0] / fit), max: Math.max(6, VIDEO_ZOOM_STEPS[VIDEO_ZOOM_STEPS.length - 1] / fit) }
+}
+
 function clampVideoPan(x: number, y: number, zoom: number, w: number, h: number): { x: number; y: number } {
   if (zoom <= 1) return { x: w * (1 - zoom) / 2, y: h * (1 - zoom) / 2 }
   return {
@@ -1429,6 +1444,23 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
   const videoPanRef = useRef({ x: 0, y: 0 })
   const [isVideoPanning, setIsVideoPanning] = useState(false)
   const lastMiddleClickRef = useRef(0)
+  // How large the whole video is drawn on the stage (set further down, where
+  // the video's size is known), for the wheel's range.
+  const videoFitRef = useRef<number | null>(null)
+  /** Zooms the stage to a zoom counted from the whole video. The middle of
+   *  the view stays where it is, or with `recenter` the video is centered. */
+  const zoomVideoTo = useCallback((target: number, recenter = false) => {
+    const { w, h } = vcSizeRef.current
+    const ratio = target / videoZoomRef.current
+    const { x, y } = videoPanRef.current
+    const pan = recenter
+      ? clampVideoPan(w * (1 - target) / 2, h * (1 - target) / 2, target, w, h)
+      : clampVideoPan(w / 2 - (w / 2 - x) * ratio, h / 2 - (h / 2 - y) * ratio, target, w, h)
+    videoZoomRef.current = target
+    videoPanRef.current = pan
+    setVideoZoom(target)
+    setVideoPan(pan)
+  }, [])
 
   // Wheel-to-zoom on the video area
   useEffect(() => {
@@ -1441,7 +1473,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
       const cx = e.clientX - rect.left
       const cy = e.clientY - rect.top
       const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15
-      const newZoom = Math.max(0.25, Math.min(6, videoZoomRef.current * factor))
+      const range = videoZoomRange(videoFitRef.current)
+      const newZoom = Math.max(range.min, Math.min(range.max, videoZoomRef.current * factor))
       const r = newZoom / videoZoomRef.current
       const { x, y } = videoPanRef.current
       const clamped = clampVideoPan(cx - (cx - x) * r, cy - (cy - y) * r, newZoom, rect.width, rect.height)
@@ -2728,6 +2761,14 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
 
 
   const { videoInfo, tracks, multiTrackEnabled, isPlaying, currentTime, duration, videoUrl, error } = state
+  // How large the whole video is drawn on the stage, in screen pixels per
+  // pixel of the video: what the zoom control calls Fit. videoZoom counts
+  // from there (1 is the whole video), so the zoom the control shows is
+  // videoZoom times this.
+  const videoFit = videoInfo && videoInfo.width > 0 && videoInfo.height > 0 && vcSize.w > 0 && vcSize.h > 0
+    ? Math.min(vcSize.w / videoInfo.width, vcSize.h / videoInfo.height)
+    : null
+  useEffect(() => { videoFitRef.current = videoFit }, [videoFit])
   const isExtracting = tracks.some(t => t.status === 'extracting')
   // Live mirror for the extraction-open guard declared above.
   useEffect(() => { isExtractingRef.current = isExtracting }, [isExtracting])
@@ -4892,25 +4933,23 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                 })()}
               </div>
 
-              {/* Zoom level indicator — click to reset */}
-              {videoZoom !== 1 && (
-                // The TRIGGER carries the absolute placement so the bubble
-                // anchors to the badge; a positioned child inside an
-                // in-flow trigger left the trigger a zero-size box elsewhere.
-                // Above the crop controls panel (z-20): at a high zoom the
-                // crop region maps to the stage's top-left corner and the
-                // panel, kept inside the stage, sat on the badge (PLR-32).
-                <Tooltip content="Click to reset zoom (scroll wheel to zoom, middle-click drag to pan)" triggerClassName="absolute top-3 left-3 z-30 flex">
-                  <button
-                    onClick={() => {
-                      setVideoZoom(1); setVideoPan({ x: 0, y: 0 })
-                      videoZoomRef.current = 1; videoPanRef.current = { x: 0, y: 0 }
-                    }}
-                    className={buttonClass({ variant: 'secondary', size: 'dense', glass: true, className: 'font-mono' })}
-                  >
-                    {Math.round(videoZoom * 100)}%
-                  </button>
-                </Tooltip>
+              {/* The zoom control of the thumbnail editor's canvas, in the same
+                  corner (PLR-25). It shows while the pointer is on the stage
+                  and stays while the video is zoomed. Above the crop controls
+                  panel (z-20), which is kept inside the stage and can end up
+                  in this corner (PLR-32). */}
+              {videoFit !== null && !isPopupOpen && (
+                <ZoomControl
+                  className={`absolute bottom-3 left-3 z-30 transition-opacity ${videoZoom !== 1 ? '' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'}`}
+                  plate
+                  zoom={videoZoom * videoFit}
+                  fit={videoFit}
+                  steps={VIDEO_ZOOM_STEPS}
+                  onZoom={zoom => zoomVideoTo(zoom / videoFit, zoom === videoFit)}
+                  onReset={() => zoomVideoTo(1, true)}
+                  fitTooltip="Show the whole video (double middle-click)"
+                  resetTooltip="Show the whole video again, centered. On the video: scroll to zoom, middle-click drag to pan."
+                />
               )}
 
               {/* Screenshot flash */}

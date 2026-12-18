@@ -73,6 +73,7 @@ import { Modal } from '../ui/Modal'
 import type { ThumbnailLayer, ThumbnailShadow, ThumbnailTemplate, ThumbnailCanvasFile, ThumbnailRecentEntry, StreamMeta, StreamFolder, PaletteSwatch, GradientSwatchData } from '../../types'
 import { GradientSpine } from '../ui/GradientSpine'
 import { SegmentedRadio } from '../ui/SegmentedRadio'
+import { ZoomControl } from '../ui/ZoomControl'
 import { TogglePill, toggleClass } from '../ui/TogglePill'
 import { swatchGeometry, splitColorAlpha, joinColorAlpha, PaletteContext, COLOR_DRAG_MIME, type SwatchValue, swatchKey, swatchTileStyle, swatchDescription, paletteSwatchValue, CHECKER_IMAGE, RECENT_TILE_CLS, RECENT_FILL_CLS, SwatchPopoverBody, ColorAlphaField } from '../ui/ColorField'
 
@@ -191,7 +192,7 @@ function MaskActionIcon({ badge }: { badge: 'group' | 'below' | 'release' }) {
 }
 
 /** The zoom levels offered under the canvas, beside Fit. */
-const ZOOM_STEPS: string[] = ['0.5', '0.75', '1']
+const ZOOM_STEPS = [0.5, 0.75, 1]
 
 /** Full class strings per tone (Tailwind needs them written out). */
 const LAYER_TAB_BUTTON_TONE: Record<LayerTabTone, string> = {
@@ -8391,39 +8392,17 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                 />
               )}
 
-              {/* Zoom badge + quick-zoom buttons. Outer container stays
-                  pointer-events-none so the badge area doesn't block canvas
-                  clicks; the inner button row opts back in. */}
-              <div className="absolute bottom-3 left-3 flex items-center gap-1.5 pointer-events-none">
-                <span className="input-shape bg-field-soft border-line h-5 px-1.5 flex items-center text-[10px] tabular-nums text-secondary">
-                  {Math.round(viewZoom * 100)}%
-                  {Math.abs(viewZoom - fitScale) < 0.001 && <span className="text-secondary ml-1">fit</span>}
-                  {Math.abs(viewZoom - 1) < 0.001 && <span className="text-secondary ml-1">1:1</span>}
-                </span>
-                <div className="flex items-center gap-1 pointer-events-auto">
-                  {/* The part that matches the zoom is the chosen one; at any
-                      other zoom none is. */}
-                  <SegmentedRadio
-                    aria-label="Zoom"
-                    size="micro"
-                    fit
-                    value={Math.abs(viewZoom - fitScale) < 0.001 ? 'fit' : (ZOOM_STEPS.find(z => Math.abs(viewZoom - Number(z)) < 0.001) ?? null)}
-                    onChange={z => setZoomCentered(z === 'fit' ? fitScale : Number(z))}
-                    options={[
-                      ...ZOOM_STEPS.map(z => ({ value: z, label: `${Math.round(Number(z) * 100)}%`, tooltip: `Zoom to ${Math.round(Number(z) * 100)}%` })),
-                      { value: 'fit', label: 'Fit', tooltip: 'Fit the whole artboard in view (double middle-click)' },
-                    ]}
-                  />
-                  <Tooltip content="Reset zoom to 100% and re-center">
-                  <button
-                    onClick={() => setZoomCentered(1)}
-                    className={'p-1 btn-shape flex items-center justify-center text-secondary hover:text-primary hover:bg-hover transition-colors'}
-                  >
-                    <RotateCcw size={11} />
-                  </button>
-                  </Tooltip>
-                </div>
-              </div>
+              {/* The zoom, its quick steps and the reset (ui/ZoomControl). */}
+              <ZoomControl
+                className="absolute bottom-3 left-3"
+                zoom={viewZoom}
+                fit={fitScale}
+                steps={ZOOM_STEPS}
+                onZoom={setZoomCentered}
+                onReset={() => setZoomCentered(1)}
+                fitTooltip="Fit the whole artboard in view (double middle-click)"
+                resetTooltip="Reset zoom to 100% and re-center"
+              />
             </div>
 
             {/* Layers panel selection tab (THU-30): the actions for the

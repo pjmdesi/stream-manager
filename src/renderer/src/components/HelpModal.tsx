@@ -243,6 +243,11 @@ function getItems(isDumpMode: boolean): HelpItem[] {
             { keys: ['C'], label: 'Toggle clip mode' },
             { keys: ['Ctrl', 'Shift', 'M'], label: 'Open / close multi-track audio' },
           ]} />
+          <ShortcutGroup title="Video" rows={[
+            { keys: ['Mouse wheel'], label: 'Zoom the video at the cursor' },
+            { keys: ['Middle-click drag'], label: 'Pan the zoomed video' },
+            { keys: ['Double middle-click'], label: 'Show the whole video again' },
+          ]} />
           <ShortcutGroup title="Pop-out video" rows={[
             { keys: ['Mouse wheel'], label: 'Zoom the video at the cursor' },
             { keys: ['Middle-click drag'], label: 'Pan the zoomed video' },
