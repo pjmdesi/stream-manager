@@ -1,6 +1,7 @@
 import { RotateCcw } from 'lucide-react'
 import { SegmentedRadio } from './SegmentedRadio'
 import { Tooltip } from './Tooltip'
+import { PLATE_BOX } from './plate'
 import { SAME_ZOOM } from '../../../../shared/zoomSnap'
 
 const same = (a: number, b: number): boolean => Math.abs(a - b) < SAME_ZOOM
@@ -18,8 +19,8 @@ const percent = (zoom: number): string => `${Math.round(zoom * 100)}%`
  * wheel of the view it belongs to stops on each of these zooms as it passes
  * them (`snapZoom`, shared/zoomSnap.ts).
  *
- * It sits on a plate in the page's color, which keeps it readable on a
- * bright picture. The control lets clicks through to what is under it,
+ * It sits on a plate in the page's color (ui/plate.ts), which keeps it
+ * readable on any picture. The control lets clicks through to what is under it,
  * except on the switch and the reset. The caller places it (`className`).
  */
 export function ZoomControl({
@@ -39,7 +40,7 @@ export function ZoomControl({
   const atFit = same(zoom, fit)
   const step = steps.find(s => same(zoom, s))
   return (
-    <div className={`flex items-center gap-1.5 pointer-events-none input-shape border-transparent bg-page/70 p-1 ${className}`}>
+    <div className={`flex items-center gap-1.5 pointer-events-none ${PLATE_BOX} p-1 ${className}`}>
       {/* As wide as its longest text ("100% 1:1"), so the switch beside it
           stays where it is while the zoom changes. */}
       <span className="input-shape bg-field-soft border-line h-5 min-w-[62px] px-1.5 flex items-center text-[10px] tabular-nums text-secondary">

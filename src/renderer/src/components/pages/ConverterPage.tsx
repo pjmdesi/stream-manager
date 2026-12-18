@@ -238,14 +238,15 @@ function StatusIcon({ status, kept, size = 14 }: { status: ConversionJob['status
 }
 
 /** Progress rendered as the row's own background: a tinted fill that grows
- *  left-to-right behind the content. Only in-flight states paint — terminal
+ *  left-to-right behind the content. The tint is a tenth of its color times
+ *  --wash, which makes it stronger on a light page (index.css). Only in-flight states paint — terminal
  *  rows (done/cancelled/error) revert to the plain row background. The host
  *  row needs `relative isolate overflow-hidden` so the -z-10 fill stays
  *  inside it. */
 function RowProgressFill({ percent, status, tint }: { percent: number; status: ConversionJob['status']; tint: string }) {
   const colorClass =
-    status === 'paused'      ? 'bg-caution-400/10' :
-    status === 'downloading' ? 'bg-cloud-500/10 animate-pulse' :
+    status === 'paused'      ? 'bg-caution-400/[calc(0.1*var(--wash))]' :
+    status === 'downloading' ? 'bg-cloud-500/[calc(0.1*var(--wash))] animate-pulse' :
     status === 'replacing'   ? `${tint} animate-pulse` :
     status === 'running' && percent === 0 ? `${tint} animate-pulse` :
     status === 'running'     ? tint :
@@ -928,7 +929,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
       <div key={job.id} className={`@container relative isolate overflow-hidden px-4 py-3 border-b border-line-soft last:border-0 flex items-stretch gap-3 ${indented ? 'pl-7' : ''}`}>
         {/* Progress paints as the row background — the app's accent tint,
             growing behind the content. */}
-        <RowProgressFill percent={job.progress} status={job.status} tint="bg-accent-500/10" />
+        <RowProgressFill percent={job.progress} status={job.status} tint="bg-accent-500/[calc(0.1*var(--wash))]" />
         {/* Thumbnail — pulled toward the left/top/bottom edges, keeps the
             gap to the right content. */}
         <div className="self-center shrink-0 -my-1 -ms-2">
@@ -1617,7 +1618,7 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
               {groupActive && (
                 <div
                   aria-hidden
-                  className="absolute inset-y-0 left-0 -z-10 pointer-events-none transition-[width] duration-300 bg-success-500/15"
+                  className="absolute inset-y-0 left-0 -z-10 pointer-events-none transition-[width] duration-300 bg-success-500/[calc(0.15*var(--wash))]"
                   style={{ width: `${aggregatePct}%` }}
                 />
               )}

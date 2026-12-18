@@ -23,6 +23,7 @@ import { Button, buttonClass } from '../ui/Button'
 import { toggleClass } from '../ui/TogglePill'
 import { ValueBar } from '../ui/ValueBar'
 import { ZoomControl } from '../ui/ZoomControl'
+import { PLATE_BOX } from '../ui/plate'
 import { snapZoom } from '../../../../shared/zoomSnap'
 import { Input, Select } from '../ui/Input'
 import { PathField } from '../ui/PathField'
@@ -4961,8 +4962,9 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                 <div className="absolute inset-0 bg-white/30 pointer-events-none" />
               )}
 
-              {/* Screenshot + popup buttons — visible on hover */}
-              <div className="absolute bottom-3 right-3 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+              {/* Screenshot + popup buttons, visible on hover: on a plate,
+                  like the zoom control in the other corner. */}
+              <div className={`absolute bottom-3 right-3 flex gap-1.5 ${PLATE_BOX} p-1 opacity-0 group-hover:opacity-100 transition-opacity`}>
                 <Tooltip content="Save Frame Grab (PNG)">
                   <button
                     onClick={captureScreenshot}
@@ -4985,7 +4987,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
 
               {/* Popup placeholder — shown when video is open in the popup window */}
               {isPopupOpen && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/80 pointer-events-none">
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-page/80 pointer-events-none">
                   <Tv2 size={28} className="text-accent-400 opacity-60" />
                   <p className="text-sm text-secondary">Video opened in separate window</p>
                   <p className="text-xs text-secondary">Controls still work from here</p>

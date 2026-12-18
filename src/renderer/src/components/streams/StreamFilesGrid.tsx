@@ -492,7 +492,7 @@ function ImageCard({ path, thumbIndex, isLocal, cloudIsLocal, cloudSyncActive, b
                     : 'This thumbnail could not be re-rendered: an image it references is missing or could not be loaded (deleted, or cloud sync unavailable). The image shows outdated content until it renders again (open it in the editor to fix).'}
                   triggerClassName="absolute inset-0"
                 >
-                  <div className="w-full h-full flex items-center justify-center bg-black/60 px-1 text-center">
+                  <div className="w-full h-full flex items-center justify-center plate px-1 text-center">
                     <span className="text-[9px] leading-tight text-caution-300 font-medium">
                       <AlertTriangle size={10} className="inline mb-0.5 mr-1" />
                       Could not load references

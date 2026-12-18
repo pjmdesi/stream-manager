@@ -9598,8 +9598,9 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                                       so the user doesn't have to drag-and-drop or
                                       open the file in Explorer. Pointer-events
                                       stay off until visible to keep the drag
-                                      affordance on the image itself unimpeded. */}
-                                  <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 pointer-events-none group-hover:pointer-events-auto">
+                                      affordance on the image itself unimpeded.
+                                      The veil is the plate of the two buttons. */}
+                                  <div className="absolute inset-0 plate opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 pointer-events-none group-hover:pointer-events-auto">
                                     <Tooltip content="Add as layer">
                                     <button
                                       type="button"

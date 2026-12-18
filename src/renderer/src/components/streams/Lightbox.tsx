@@ -3,6 +3,7 @@ import { PencilLine, X, ChevronLeft, ChevronRight, Check, Trash2, Bookmark } fro
 import { useModalOpenRegistration } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
 import { buttonClass } from '../ui/Button'
+import { PLATE_BOX } from '../ui/plate'
 import { ThumbImage } from './ThumbImage'
 import { parseSmThumbnailOrdinal } from './StreamFilesGrid'
 
@@ -93,7 +94,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
 
       {/* Counter */}
       {total > 1 && (
-        <div className="absolute top-5 left-1/2 -translate-x-1/2 text-xs text-secondary font-mono bg-black/50 px-3 py-1 rounded-full z-10">
+        <div className={`absolute top-5 left-1/2 -translate-x-1/2 text-xs text-secondary font-mono ${PLATE_BOX} px-3 py-1 z-10`}>
           {index + 1} / {total}
         </div>
       )}
@@ -139,7 +140,9 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
           iconSize={48}
           draggable={false}
         />
-        <div className="mt-3 flex items-center gap-3">
+        {/* The name and what can be done with the picture, on one plate:
+            they lie on the veil, which is dark in every theme. */}
+        <div className={`mt-3 flex items-center gap-3 ${PLATE_BOX} pl-3 pr-1.5 py-1.5`}>
           <p className="text-sm text-secondary font-mono">{filename}</p>
           {/* Edit control — only for SM-generated thumbnails (matches the
               `<date>_sm-thumbnail.png` pattern). Opens the thumbnail editor
@@ -221,7 +224,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
       {total > 1 && (
         <div className="absolute inset-x-0 bottom-5 px-5 flex justify-center pointer-events-none">
           <div
-            className="flex items-center gap-2 px-4 py-2 bg-black/60 rounded-xl max-w-full overflow-x-auto pointer-events-auto"
+            className={`flex items-center gap-2 px-4 py-2 ${PLATE_BOX} max-w-full overflow-x-auto pointer-events-auto`}
             onClick={e => e.stopPropagation()}
           >
             {thumbnails.map((t, i) => (

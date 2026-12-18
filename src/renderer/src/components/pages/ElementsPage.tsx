@@ -13,6 +13,7 @@ import { Checkbox } from '../ui/Checkbox'
 import { TogglePill } from '../ui/TogglePill'
 import { SegmentedRadio } from '../ui/SegmentedRadio'
 import { ZoomControl } from '../ui/ZoomControl'
+import { PLATE_BOX } from '../ui/plate'
 import { ValueBar } from '../ui/ValueBar'
 import { DatePicker } from '../ui/DatePicker'
 import { ColorAlphaField, splitColorAlpha, joinColorAlpha } from '../ui/ColorField'
@@ -279,12 +280,17 @@ export function ElementsPage() {
             <Button variant="ghost" size="icon-sm" icon={<Pencil size={14} />} aria-label="Icon only" />
             <Button variant="danger" size="icon-sm" icon={<Trash2 size={14} />} aria-label="Icon only, danger" />
           </div>
-          <Spec label="On top of a picture: always Glass, whatever the theme says for the kind">
-            <div className="flex flex-wrap items-center gap-2 w-fit p-3 rounded-md" style={{ backgroundImage: 'linear-gradient(135deg, #3b2a55, #1d4a52 55%, #5a3a1e)' }}>
+          <Spec label="On top of a picture: always Glass, on a plate of the page's color. A group shares one plate">
+            <div className="flex flex-wrap items-center gap-2 w-fit p-3 rounded-md" style={{ backgroundImage: 'linear-gradient(135deg, #3b2a55, #1d4a52 40%, #5a3a1e 60%, #e8dcc4)' }}>
               <Button variant="primary" size="icon-dense" glass icon={<Plus size={14} />} aria-label="Add" />
               <Button variant="danger" size="icon-dense" glass icon={<Trash2 size={14} />} aria-label="Delete" />
               <Button variant="secondary" size="sm" glass icon={<Pencil size={12} />}>Edit thumbnail</Button>
               <Button variant="primary" size="sm" glass>Primary</Button>
+              <div className={`flex items-center gap-1.5 ${PLATE_BOX} p-1`}>
+                <span className="px-1.5 text-xs text-secondary font-mono">picture.png</span>
+                <Button variant="secondary" size="icon-dense" glass icon={<Pencil size={12} />} aria-label="Edit" />
+                <Button variant="danger" size="icon-dense" glass icon={<Trash2 size={12} />} aria-label="Delete" />
+              </div>
             </div>
           </Spec>
           <Spec label="Quiet buttons: nothing at rest; a delete is red at rest too">

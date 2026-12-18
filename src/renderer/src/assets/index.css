@@ -140,12 +140,21 @@
 @layer components {
   /* A button on top of a picture is Glass whatever its kind's look is: a
      Solid one would cover what it sits on. Two classes, so that it wins
-     over the kind's own class wherever the two end up. */
+     over the kind's own class wherever the two end up.
+     It brings its own plate (`plate`, below): the page's color under its
+     fill, since a button picks its text for a button on the page, and a
+     picture can be anything. The background color is the plate, and the
+     fill moves into the layer the hover tint is drawn in, as one color
+     (the tint on top of the fill). Inside a plate of a group it leaves its
+     own out (--plate-own). */
   .btn-look.btn-glass {
     --btn-a: var(--btn-glass-a);
     --btn-line-a: var(--btn-glass-line-a);
     --btn-ink-light: var(--btn-glass-ink-light);
     --btn-ink-dark: var(--btn-glass-ink-dark);
+    --hover-paint: color-mix(in srgb, rgb(from var(--btn-tint) r g b) calc(min(1, var(--c-hover-a) * var(--hover-layer)) * 100%), rgb(var(--btn-fill) / var(--btn-a)));
+    background-color: rgb(var(--c-page) / calc(var(--plate-a) * var(--plate-own, 1)));
+    background-image: linear-gradient(var(--hover-paint), var(--hover-paint));
   }
   .btn-shape {
     border-radius: var(--shape-button-radius-tl) var(--shape-button-radius-tr) var(--shape-button-radius-br) var(--shape-button-radius-bl);
@@ -468,7 +477,12 @@
      is drawn on a canvas from the same two pairs (ThumbnailPage.tsx).
    - How far a switched-off control is dimmed (`dim-25`, `dim-30`, `dim-40`
      below): the same opacity reads much fainter on a light page, so it is
-     0.15 more there. */
+     0.15 more there.
+   - How strong a wash of a color is that has to be told from its row (the
+     progress of the Converter's rows, `bg-accent-500/[calc(0.1*var(--wash))]`):
+     --wash is 1 on a dark page and 2 on a light one. Measured 2026-12-18: a
+     tenth of the accent is half as far from a white row as from Slate's
+     dark one, and twice the wash puts it as far. */
 :root {
   --checker-a: color-mix(in srgb, #ffffff calc(var(--page-light, 0) * 100%), #3d4257);
   --checker-b: color-mix(in srgb, #d5dae3 calc(var(--page-light, 0) * 100%), #23283c);
@@ -477,11 +491,31 @@
   --checker-canvas-a: color-mix(in srgb, #ffffff calc(var(--page-light, 0) * 100%), #1c1c28);
   --checker-canvas-b: color-mix(in srgb, #e9ecf1 calc(var(--page-light, 0) * 100%), #13131f);
   --dim-more: calc(0.15 * var(--page-light, 0));
+  --wash: calc(1 + var(--page-light, 0));
 }
 @layer utilities {
   .dim-25 { opacity: calc(0.25 + var(--dim-more)); }
   .dim-30 { opacity: calc(0.3 + var(--dim-more)); }
   .dim-40 { opacity: calc(0.4 + var(--dim-more)); }
+}
+
+/* The plate (style guide, "Over a picture"). What a theme draws picks its
+   colors for the page. Where it lies over something the theme has no say
+   in (a picture, a video, the veil behind the Lightbox) it sits on the
+   page's color at seven tenths, so that those colors still hold:
+   - `plate` is that color, for a thing that has its shape already (a veil
+     over a whole tile, a checkbox). `PLATE_BOX` (ui/plate.ts) is the box
+     for a group of controls or a line of text.
+   - A Glass button brings its own (`btn-glass`, above). Inside a plate it
+     leaves that out: `plate` hands --plate-own down as 0. */
+:root {
+  --plate-a: 0.7;
+}
+@layer utilities {
+  .plate {
+    --plate-own: 0;
+    background-color: rgb(var(--c-page) / var(--plate-a));
+  }
 }
 
 /* Push to all and the tray of the buttons it pushes (StreamsPage.tsx): a

@@ -153,7 +153,7 @@
     "primary": {
       "look": "solid",
       "ramp": "accent",
-      "shade": "300",
+      "shade": "400",
       "opacity": 0.3
     },
     "secondary": {

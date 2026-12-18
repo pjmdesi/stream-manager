@@ -1819,7 +1819,7 @@ function AppInner() {
           {/* The transition class rides ONLY the fading state: appearing
               (and snapping back on a re-zoom mid-fade) must be instant,
               only the exit fades. */}
-          <div className={`px-6 py-3 rounded-xl bg-black/70 shadow-lg shadow-black/50 text-3xl leading-none text-strong tabular-nums ${zoomOsdFading ? 'transition-opacity duration-500 opacity-0' : 'opacity-100'}`}>
+          <div className={`px-6 py-3 rounded-xl plate shadow-lg shadow-black/50 text-3xl leading-none text-strong tabular-nums ${zoomOsdFading ? 'transition-opacity duration-500 opacity-0' : 'opacity-100'}`}>
             <ZoomOdometer from={zoomOsd.from} to={zoomOsd.to} blankZero={zoomOsd.blankZero} animate={!config.disableAnimations} />
           </div>
         </div>
