@@ -720,13 +720,12 @@
   What a theme has to get right beyond its colors. Over a picture, a video or the picture viewer's veil, whatever is themed sits on a plate in the page's color. A status dot takes its ramp's dot shade and an outline in the color of the text around it. The checkerboards, the dimming of switched-off controls and the Converter's progress fill go by whether the page is light. A theme can draw a grid on the background of the thumbnail editor and of the Player's video, both of which take the page's color, and the border Windows draws around the window takes the theme's line color. The rules are in the style guide.
   Built 2026-12-17 and 2026-12-18. Split off from APP-14 and marked done 2026-12-18.
 
-- **APP-83** [ui] [impact:3]
+- **APP-83** [ui] [impact:3] [done]
   Light, the built-in theme. It writes every ramp from dark to light, so each shade keeps its job and the color classes need no second set. First draft built 2026-12-17 and tuned since; open until it is approved.
-  Known and still open:
-    - The waveform of an audio track that was given the White color is white on the light strips.
+  Left as it is (decided 2026-12-18): the waveform of an audio track that was given the White color is hard to see on the light strips. White is no default color for a track, so picking a color that shows is the user's choice.
   Fixed for a light page 2026-12-18, awaiting review: tag textures and the four neutral tags (White, Gray, Slate, Black); the strips of the Player's timeline; the snap guides of the thumbnail editor, which take the theme's accent; the name of the White tag where it is plain text. Looked at on the real library the same day (the Streams page with a stream open by eye, every page for text under 3 to 1): nothing new.
 
-- **APP-84** [ui] [impact:2]
+- **APP-84** [ui] [impact:2] [done]
   Pure Black, the built-in theme for OLED screens. The large areas are pure black, sidebars included, with lines as the separators, and what sits on them is slightly lighter, the reverse of Slate. Reworked 2026-12-18 (square corners, Glass buttons, stronger colors, a dot as the check mark); open until it is approved.
 
 - **APP-85** [ui] [impact:3]
