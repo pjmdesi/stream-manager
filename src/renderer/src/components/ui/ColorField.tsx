@@ -177,8 +177,9 @@ export function paletteSwatchValue(s: PaletteSwatch): SwatchValue | null {
 /** CSS checkerboard used as the transparency backdrop wherever a color
  *  can be see-through (color-field swatches, the gradient preview bar).
  *  Pair with a `backgroundSize` — 6px for swatch-sized boxes, 8px for
- *  larger surfaces. */
-export const CHECKER_IMAGE = 'conic-gradient(#3d4257 90deg, #23283c 90deg 180deg, #3d4257 180deg 270deg, #23283c 270deg)'
+ *  larger surfaces. Its two colors are a dark pair on a dark page and a
+ *  light pair on a light one (`--checker-a`, `--checker-b` in index.css). */
+export const CHECKER_IMAGE = 'conic-gradient(var(--checker-a) 90deg, var(--checker-b) 90deg 180deg, var(--checker-a) 180deg 270deg, var(--checker-b) 270deg)'
 
 /** Recents tile — dashed OUTER border with the color fill inset inside it,
  *  so the border only ever contrasts against the panel background (a border

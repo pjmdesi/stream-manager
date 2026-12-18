@@ -4,7 +4,9 @@ import type { ReactNode } from 'react'
  *  color, which no theme changes; the others take the theme's ramp for what
  *  they say. */
 const TONES = {
-  youtube: { look: 'bg-youtube-900/30 text-youtube-400 border-youtube-400/40', hover: 'hover:text-youtube-300' },
+  // A faint wash of the brand color, as Twitch has: a dark fill of its own
+  // (it was `youtube-900`) turned muddy on a light page.
+  youtube: { look: 'bg-youtube-400/10 text-youtube-400 border-youtube-400/40', hover: 'hover:text-youtube-300' },
   twitch: { look: 'bg-twitch-400/10 text-twitch-400 border-twitch-400/40', hover: 'hover:text-twitch-300' },
   archived: { look: 'bg-success-900/30 text-success-400 border-success-400/40', hover: 'hover:text-success-300' },
   live: { look: 'bg-success-900/30 text-success-400 border-success-400/40', hover: 'hover:text-success-300' },

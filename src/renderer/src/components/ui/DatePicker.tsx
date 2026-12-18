@@ -342,7 +342,7 @@ export function DatePicker({
         onClick={() => !disabled && setOpen(o => !o)}
         disabled={disabled}
         aria-label="Open calendar"
-        className="absolute right-2 top-1/2 -translate-y-1/2 text-secondary hover:text-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+        className="absolute right-2 top-1/2 -translate-y-1/2 text-secondary hover:text-primary transition-colors disabled:dim-40 disabled:cursor-not-allowed"
         tabIndex={-1}
       >
         <CalendarDays size={14} />

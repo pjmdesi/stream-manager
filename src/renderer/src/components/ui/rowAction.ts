@@ -20,7 +20,7 @@ export type RowActionTone = 'green' | 'red' | 'yellow' | 'blue' | 'accent' | 'gr
  *  tighter gap. */
 export type RowActionSize = 'md' | 'sm'
 
-const BASE = 'inline-flex shrink-0 min-w-max items-center btn-shape text-[11px] transition-colors hover-layer disabled:opacity-40 disabled:cursor-not-allowed'
+const BASE = 'inline-flex shrink-0 min-w-max items-center btn-shape text-[11px] transition-colors hover-layer disabled:dim-40 disabled:cursor-not-allowed'
 
 const SIZE: Record<RowActionSize, string> = {
   md: 'gap-1.5 px-2 py-1.5',

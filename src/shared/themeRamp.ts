@@ -129,6 +129,14 @@ export function generateRamp(handles: RampHandles): Record<string, string> {
   return out
 }
 
+/** Whether a color is a light one: its OKLCH lightness is in the upper
+ *  half. Asked of the page's color, it says whether the theme is light
+ *  (`--page-light`, themeVariables.ts). */
+export function isLightColor(hex: string): boolean {
+  if (!HEX.test(hex)) throw new Error(`a color must be a six-digit hex value, got ${hex}`)
+  return toLch(hex)[0] >= 0.5
+}
+
 /** Whether a ramp runs from dark to light: its shade 50 is darker than its
  *  shade 950. That is how a light theme writes its ramps (APP-14,
  *  2026-12-17): every shade then keeps its job, since what was a light text

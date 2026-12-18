@@ -26,7 +26,7 @@
 // (themeRamp.ts). Another theme that changes a ramp gives the colors it
 // changes; the rest come from Slate. (Text and the accent were lists of
 // shades until 2026-12-16.)
-import { generateRamp, isRampHandles, runsDarkToLight, tagRamp, RAMP_STOPS, type RampHandles } from './themeRamp'
+import { generateRamp, isLightColor, isRampHandles, runsDarkToLight, tagRamp, RAMP_STOPS, type RampHandles } from './themeRamp'
 import { overlayOpacities, fillOpacities, FILL_MAX } from './themeOverlay'
 import { buttonVariables, chipVariables, BUTTON_KINDS, type ButtonKind, type ButtonSetting } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
@@ -224,9 +224,20 @@ export function themeVariables(slate: ThemeFile, theme: ThemeFile): Variables {
     if (family.startsWith('tag-')) throw new Error(`theme ${theme.id}: ${family} belongs in the tags section`)
     for (const [shade, hex] of Object.entries(familyShades(slate, theme.id, family, value))) vars[`--c-${family}-${shade}`] = channels(hex, `${theme.id} ${family}.${shade}`)
   }
-  // What the browser draws itself (the list of a select box) is light in a
-  // theme whose surfaces run from dark to light, and dark otherwise.
-  if (theme.colors?.surface) vars['--color-scheme'] = rampRuns(slate, theme, 'surface') ? 'light' : 'dark'
+  // Whether the page is light, as a number the stylesheet can count with
+  // (`--page-light`: 1 or 0, from the lightness of the page's own color at
+  // one half). The checkerboards and how far a switched-off control is
+  // dimmed go by it (index.css), and so does what the browser draws itself,
+  // such as the list of a select box (`--color-scheme`).
+  const page = surfaceOf(slate, theme, 'page')
+  const pageRamp = page.ramp !== undefined ? theme.colors?.[page.ramp] : undefined
+  if (theme.surfaces?.page !== undefined || pageRamp) {
+    const hex = page.ramp !== undefined ? familyShades(slate, theme.id, page.ramp, pageRamp ?? {})[String(page.shade)] : page.color
+    if (typeof hex !== 'string') throw new Error(`theme ${theme.id}: the page needs a color`)
+    const light = isLightColor(hex)
+    vars['--page-light'] = light ? '1' : '0'
+    vars['--color-scheme'] = light ? 'light' : 'dark'
+  }
   return { ...vars, ...textVariables(slate, theme), ...tagVariables(slate, theme), ...overlayVariables(slate, theme), ...fillVariables(slate, theme), ...plainTagVariables(slate, theme), ...buttonsVariables(slate, theme), ...shapesVariables(slate, theme) }
 }
 

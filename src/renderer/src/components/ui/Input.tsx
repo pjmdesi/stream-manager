@@ -331,8 +331,9 @@ export function TimeInput({ value, onChange, size = 'sm', disabled, quiet, tone,
         onBlur={() => setDraft(null)}
         disabled={disabled}
         aria-label={ariaLabel}
-        // color-scheme keeps the clock and its list dark.
-        className={`w-full min-w-0 bg-transparent font-mono font-[350] ${size === 'lg' ? 'ps-3 pe-2' : 'ps-2 pe-1.5'} ${tone === 'danger' ? 'text-danger-400' : 'text-primary'} focus:outline-none disabled:cursor-not-allowed ${lead ? 'disabled:opacity-50' : ''} [color-scheme:dark]`}
+        // color-scheme draws the clock and its list for the theme: dark, or
+        // light in a light theme (`--color-scheme`).
+        className={`w-full min-w-0 bg-transparent font-mono font-[350] ${size === 'lg' ? 'ps-3 pe-2' : 'ps-2 pe-1.5'} ${tone === 'danger' ? 'text-danger-400' : 'text-primary'} focus:outline-none disabled:cursor-not-allowed ${lead ? 'disabled:opacity-50' : ''} [color-scheme:var(--color-scheme,dark)]`}
       />
     </div>
   )
@@ -534,7 +535,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
           tabIndex={-1}
           onClick={e => stepBy(1, e.shiftKey)}
           disabled={disabled || atMax}
-          className={`flex-1 flex items-center justify-center ${arrowWidth} text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary`}
+          className={`flex-1 flex items-center justify-center ${arrowWidth} text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary`}
           aria-label="Increment"
         >
           <ChevronUp size={arrowSize} strokeWidth={2.5} />
@@ -546,7 +547,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
           tabIndex={-1}
           onClick={e => stepBy(-1, e.shiftKey)}
           disabled={disabled || atMin}
-          className={`flex-1 flex items-center justify-center ${arrowWidth} text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary`}
+          className={`flex-1 flex items-center justify-center ${arrowWidth} text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary`}
           aria-label="Decrement"
         >
           <ChevronDown size={arrowSize} strokeWidth={2.5} />

@@ -8,9 +8,10 @@
 // - opacity: how much of that color a Glass button's fill has, 0 to 1. A
 //   Solid button ignores it.
 // Everything else about the button follows from those:
-// - Solid: the fill at full strength and a soft shadow in the next darker
-//   shade. Its text and its hover are worked out by the browser from how
-//   light the fill is (`btn-look` in index.css).
+// - Solid: the fill at full strength. Its text and its hover are worked out
+//   by the browser from how light the fill is (`btn-look` in index.css).
+//   (It had a soft shadow until 2026-12-17: barely seen in a dark theme and
+//   far too loud in a light one, so it went.)
 // - Glass: the fill at its opacity. The outline is always another shade
 //   than the fill, the next lighter one (the next darker one for the three
 //   lightest shades), and a little stronger than the fill, so a Glass
@@ -51,23 +52,21 @@ export const BUTTON_SHADES = ['50', '100', '200', '300', '400', '500', '600', '7
 
 /** The parts of a button's look that a theme sets, each a CSS variable
  *  `--btn-<kind>-<part>` on the page and `--btn-<part>` on the button. */
-export const BUTTON_PARTS = ['fill', 'a', 'line', 'line-a', 'ink-light', 'ink-dark', 'shadow', 'shadow-a', 'glass-a', 'glass-line-a', 'glass-ink-light', 'glass-ink-dark'] as const
+export const BUTTON_PARTS = ['fill', 'a', 'line', 'line-a', 'ink-light', 'ink-dark', 'glass-a', 'glass-line-a', 'glass-ink-light', 'glass-ink-dark'] as const
 
 /** How much stronger a Glass button's outline is than its fill. */
 const OUTLINE_OVER_FILL = 0.2
 /** How far a Glass button's text sits from its fill, in shades. */
 const TEXT_STEPS = 5
-/** The opacity of a Solid button's soft shadow. */
-const SOLID_SHADOW = 0.3
 /** Shades this light take the next darker shade as their outline. */
 const LIGHTEST = 3
 
 const clampIndex = (i: number): number => Math.min(BUTTON_SHADES.length - 1, Math.max(0, i))
 
 /** The shades a button draws with, by what each is for. A Solid button
- *  uses its fill and its shadow; a Glass one its fill, outline and one of
+ *  uses its fill; a Glass one its fill, outline and one of
  *  the two text shades. */
-export function buttonShades(setting: ButtonSetting, darkToLight = false): { fill: string; line: string; inkLight: string; inkDark: string; shadow: string } {
+export function buttonShades(setting: ButtonSetting, darkToLight = false): { fill: string; line: string; inkLight: string; inkDark: string } {
   const i = BUTTON_SHADES.indexOf(setting.shade as (typeof BUTTON_SHADES)[number])
   if (i < 0) throw new Error(`a button's shade must be one of ${BUTTON_SHADES.join(', ')}, got ${setting.shade}`)
   // Steps are counted in lightness, 0 the lightest shade. In a ramp that
@@ -81,7 +80,6 @@ export function buttonShades(setting: ButtonSetting, darkToLight = false): { fil
     line: at(l < LIGHTEST ? l + 1 : l - 1),
     inkLight: at(l - TEXT_STEPS),
     inkDark: at(l + TEXT_STEPS),
-    shadow: at(l + 1),
   }
 }
 
@@ -105,8 +103,6 @@ export function buttonVariables(kind: ButtonKind | 'chip', setting: ButtonSettin
     // stylesheet tells a Solid button: it then works the text out itself.
     [`--btn-${kind}-ink-light`]: glass ? color(shades.inkLight) : 'initial',
     [`--btn-${kind}-ink-dark`]: glass ? color(shades.inkDark) : 'initial',
-    [`--btn-${kind}-shadow`]: color(shades.shadow),
-    [`--btn-${kind}-shadow-a`]: glass ? '0' : String(SOLID_SHADOW),
     // The same kind as Glass, whatever its look: for a button on top of a
     // picture, which is always drawn that way (`btn-glass` in index.css).
     [`--btn-${kind}-glass-a`]: number(setting.opacity),

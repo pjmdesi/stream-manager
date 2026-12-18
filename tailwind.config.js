@@ -114,13 +114,11 @@ module.exports = {
         // YouTube's red, kept literal for the same reason: the YouTube logo
         // and the YouTube badge in the streams list must not follow whatever a
         // theme makes of its danger color. 500 is the brand value; 400 and 300
-        // are the softer reds the logo and badge have always used on dark
-        // surfaces, and 900 is the badge's fill.
+        // are the softer reds the logo and badge have always used.
         youtube: {
           500: '#ff0000',
           400: '#ff7774',
           300: '#ffa8a6',
-          900: '#721818',
         },
         // Buy Me a Coffee's yellow, for the link to it. A color taken from
         // someone else's brand is written out and never themed (rule,

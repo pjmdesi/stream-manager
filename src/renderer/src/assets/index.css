@@ -113,8 +113,8 @@
    The hover goes through `hover-layer`, as --hover-paint, at the theme's
    hover strength. A kind without a border (Primary) sets --btn-ring and
    gets its outline drawn inside its edge, so no look changes a button's
-   size. The shadows go through Tailwind's shadow variable, so a focus ring
-   still shows.
+   size. That outline goes through Tailwind's shadow variable, so a focus
+   ring still shows. A button casts no shadow (2026-12-17).
    The plain tags (`chip-look`) are drawn the same way, as Glass, from the
    one color the theme gives them.
    This sits in the components layer, so a color class on one button
@@ -132,7 +132,7 @@
        drawn with it (below). */
     --btn-glass-line: color-mix(in srgb, rgb(var(--btn-line) / var(--btn-line-a)) 100%, var(--btn-glass-text) 0%);
     --hover-paint: rgb(from var(--btn-tint) r g b / calc(var(--c-hover-a) * var(--hover-layer)));
-    --tw-shadow: inset 0 0 0 var(--btn-ring, 0px) rgb(var(--btn-line) / var(--btn-line-a)), 0 10px 15px -3px rgb(var(--btn-shadow) / var(--btn-shadow-a)), 0 4px 6px -4px rgb(var(--btn-shadow) / var(--btn-shadow-a));
+    --tw-shadow: inset 0 0 0 var(--btn-ring, 0px) rgb(var(--btn-line) / var(--btn-line-a));
     background-color: rgb(var(--btn-fill) / var(--btn-a));
     border-color: rgb(var(--btn-line) / var(--btn-line-a));
     color: var(--btn-glass-text, var(--btn-solid-text));
@@ -153,7 +153,6 @@
     --btn-line-a: var(--btn-glass-line-a);
     --btn-ink-light: var(--btn-glass-ink-light);
     --btn-ink-dark: var(--btn-glass-ink-dark);
-    --btn-shadow-a: 0;
   }
   .btn-shape {
     border-radius: var(--shape-button-radius-tl) var(--shape-button-radius-tr) var(--shape-button-radius-br) var(--shape-button-radius-bl);
@@ -467,6 +466,40 @@
 /* Plain-CSS names for a few theme colors. The --c-* variables they read are
    the theme's values, written by tailwind.config.js from the theme file
    (src/renderer/src/themes); nothing here holds a color of its own. */
+/* What goes by whether the page is light (`--page-light`, 1 or 0: the
+   lightness of the page's own color at one half, themeVariables.ts).
+   - The checkerboards, which show where a picture is see-through: each has
+     a dark pair of colors and a light one. Swatches and gradient bars
+     (ui/ColorField.tsx), the backdrop of a small video or picture
+     (ui/VideoThumb.tsx), and the thumbnail editor's artboard, whose pattern
+     is drawn on a canvas from the same two pairs (ThumbnailPage.tsx).
+   - How far a switched-off control is dimmed (`dim-25`, `dim-30`, `dim-40`
+     below): the same opacity reads much fainter on a light page, so it is
+     0.15 more there. */
+:root {
+  --checker-a: color-mix(in srgb, #ffffff calc(var(--page-light, 0) * 100%), #3d4257);
+  --checker-b: color-mix(in srgb, #d5dae3 calc(var(--page-light, 0) * 100%), #23283c);
+  --checker-thumb: color-mix(in srgb, #ffffff calc(var(--page-light, 0) * 100%), #171c2b);
+  --checker-thumb-square: color-mix(in srgb, rgb(0 0 0 / 0.09) calc(var(--page-light, 0) * 100%), rgb(255 255 255 / 0.06));
+  --checker-canvas-a: color-mix(in srgb, #ffffff calc(var(--page-light, 0) * 100%), #1c1c28);
+  --checker-canvas-b: color-mix(in srgb, #e9ecf1 calc(var(--page-light, 0) * 100%), #13131f);
+  --dim-more: calc(0.15 * var(--page-light, 0));
+}
+@layer utilities {
+  .dim-25 { opacity: calc(0.25 + var(--dim-more)); }
+  .dim-30 { opacity: calc(0.3 + var(--dim-more)); }
+  .dim-40 { opacity: calc(0.4 + var(--dim-more)); }
+}
+
+/* Something drawn as part of the Primary button without being one: the
+   frame around the platform buttons that Push to all belongs to
+   (StreamsPage.tsx). `primary-frame-off` is that frame while the button is
+   switched off. */
+@layer utilities {
+  .primary-frame { background-color: rgb(var(--btn-primary-fill) / var(--btn-primary-a)); }
+  .primary-frame-off { background-color: rgb(var(--btn-primary-fill) / calc(var(--btn-primary-a) * 0.5)); }
+}
+
 :root {
   --color-bg:           rgb(var(--c-page));
   --color-bg-elevated:  rgb(var(--c-sidebar));
@@ -629,7 +662,7 @@ input[type='time']::-webkit-calendar-picker-indicator {
   border-radius: 4px;
 }
 input[type='time']::-webkit-calendar-picker-indicator:hover {
-  background-color: rgb(255 255 255 / 0.12);
+  background-color: rgb(var(--c-hover) / var(--c-hover-a));
 }
 
 /* TemplateBodyEditor placeholder. Native <input placeholder> doesn't

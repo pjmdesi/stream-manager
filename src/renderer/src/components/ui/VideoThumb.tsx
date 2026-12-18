@@ -28,10 +28,11 @@ export function releaseThumbDecodes(paths: string[]): void {
 /** Checkerboard backdrop — shows through the letterbox bars of contained media
  *  (non-16:9 video, transparent images) so the content reads clearly. */
 export const CHECKER: React.CSSProperties = {
-  backgroundColor: '#171c2b',
+  // Dark on a dark page, light on a light one (index.css).
+  backgroundColor: 'var(--checker-thumb)',
   backgroundImage:
-    'linear-gradient(45deg, rgb(255 255 255 / 0.06) 25%, transparent 25%, transparent 75%, rgb(255 255 255 / 0.06) 75%),' +
-    'linear-gradient(45deg, rgb(255 255 255 / 0.06) 25%, transparent 25%, transparent 75%, rgb(255 255 255 / 0.06) 75%)',
+    'linear-gradient(45deg, var(--checker-thumb-square) 25%, transparent 25%, transparent 75%, var(--checker-thumb-square) 75%),' +
+    'linear-gradient(45deg, var(--checker-thumb-square) 25%, transparent 25%, transparent 75%, var(--checker-thumb-square) 75%)',
   backgroundSize: '12px 12px',
   backgroundPosition: '0 0, 6px 6px',
 }

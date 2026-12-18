@@ -4251,7 +4251,7 @@ export function StreamsPage({
                                     <button
                                       onClick={() => { setFilterTypes(new Set()); setOpenFilter(null) }}
                                       disabled={filterTypes.size === 0}
-                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-line-soft transition-colors disabled:opacity-30 disabled:cursor-default text-accent-400 hover:text-accent-300 hover:bg-hover disabled:hover:bg-transparent disabled:hover:text-accent-400"
+                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-line-soft transition-colors disabled:dim-30 disabled:cursor-default text-accent-400 hover:text-accent-300 hover:bg-hover disabled:hover:bg-transparent disabled:hover:text-accent-400"
                                     >
                                       <X size={11} className="shrink-0" />
                                       Clear filters
@@ -4319,7 +4319,7 @@ export function StreamsPage({
                                     <button
                                       onClick={() => { setFilterGames(new Set()); setOpenFilter(null) }}
                                       disabled={filterGames.size === 0}
-                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-line-soft transition-colors disabled:opacity-30 disabled:cursor-default text-info-400 hover:text-info-300 hover:bg-hover disabled:hover:bg-transparent disabled:hover:text-info-400"
+                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-line-soft transition-colors disabled:dim-30 disabled:cursor-default text-info-400 hover:text-info-300 hover:bg-hover disabled:hover:bg-transparent disabled:hover:text-info-400"
                                     >
                                       <X size={11} className="shrink-0" />
                                       Clear filters
@@ -6184,7 +6184,7 @@ function SidebarMonthCalendar({
           type="button"
           onClick={prevMonth}
           disabled={prevMonthDisabled}
-          className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
+          className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
           aria-label="Previous month"
         >
           <ChevronLeft size={14} />
@@ -6216,7 +6216,7 @@ function SidebarMonthCalendar({
                 type="button"
                 onClick={() => setPickerYear(pickerYear - 1)}
                 disabled={prevPickerYearDisabled}
-                className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
+                className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
                 aria-label="Previous year"
               >
                 <ChevronLeft size={14} />
@@ -7944,7 +7944,7 @@ function SidebarDetail({
               type="button"
               onClick={onNewEpisode}
               disabled={isStandalone(meta)}
-              className="p-1 btn-shape flex items-center gap-1 text-xs text-secondary hover:text-info-400 hover-layer hover-tone-info transition-colors disabled:opacity-30 disabled:cursor-default disabled:hover:text-secondary"
+              className="p-1 btn-shape flex items-center gap-1 text-xs text-secondary hover:text-info-400 hover-layer hover-tone-info transition-colors disabled:dim-30 disabled:cursor-default disabled:hover:text-secondary"
             >
               <CopyPlus size={13} />
               <CollapsibleLabel expandClass="@md:grid-cols-[1fr] @md:ms-0" collapsedMarginStart="-ms-1">New episode</CollapsibleLabel>
@@ -8852,7 +8852,7 @@ function SidebarDetail({
                       if (isPastStream) onLoadAllVods()
                       setLinkPickerOpen(true)
                     }}
-                    className="text-[10px] text-secondary hover:text-primary transition-colors flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-secondary"
+                    className="text-[10px] text-secondary hover:text-primary transition-colors flex items-center gap-1 disabled:dim-40 disabled:cursor-not-allowed disabled:hover:text-secondary"
                   >
                     <Link2 size={11} /> {linkedId ? 'Change' : (isPastStream ? 'Link a video' : 'Link a broadcast')}
                   </button>
@@ -9424,7 +9424,7 @@ function SidebarDetail({
                     `:hover` still fires on disabled elements in
                     modern browsers, which would otherwise let the
                     hover bg win over the disabled bg. */}
-                <div className="relative bg-accent-800 hover-layer-idle group-has-[.push-all-btn:hover:not(:disabled)]:hover-layer-show group-has-[.push-all-btn:focus-visible:not(:disabled)]:bg-accent-700 group-has-[.push-all-btn:disabled]:bg-accent-800/50 transition-colors rounded-tl-lg rounded-tr-lg @[280px]:rounded-tr-none @[280px]:rounded-bl-lg">
+                <div className="relative primary-frame hover-layer-idle group-has-[.push-all-btn:hover:not(:disabled)]:hover-layer-show group-has-[.push-all-btn:focus-visible:not(:disabled)]:hover-layer-show group-has-[.push-all-btn:disabled]:primary-frame-off transition-colors rounded-tl-lg rounded-tr-lg @[280px]:rounded-tr-none @[280px]:rounded-bl-lg">
                   {/* Layer 2: sidebar-bg overlay, 1px inset, all four
                       corners rounded — gives the inner "transparent"
                       area its soft pill shape regardless of which
@@ -9607,7 +9607,10 @@ function MetaRow({ label, mergeHint, right, attachRight, highlighted, mismatched
       <span className={`${highlighted ? MERGE_FIELD_CHIP_CLASS : MERGE_FIELD_CHIP_GHOST} normal-case tracking-normal`}>{mergeHint.replace(/[{}]/g, '')}</span>
     </>
   ) : null
-  const labelCls = 'text-[10px] uppercase tracking-wide text-secondary flex items-center gap-1.5'
+  // Two pixels clear of the input below: the chip has a border and would
+  // touch it. The padding is on the label, so a tab at the right of the
+  // row still sits on the input.
+  const labelCls = 'text-[10px] uppercase tracking-wide text-secondary flex items-center gap-1.5 pb-0.5'
 
   // Direction-aware mismatch dot. Color encodes who is "ahead" of the
   // last sync; tooltip explains the practical action:

@@ -718,7 +718,7 @@ function TagListPanel({
                 type="button"
                 onClick={commitNewTag}
                 disabled={!newTag.name.trim()}
-                className="p-1.5 btn-shape text-secondary hover:text-success-400 hover-layer hover-tone-success transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                className="p-1.5 btn-shape text-secondary hover:text-success-400 hover-layer hover-tone-success transition-colors disabled:dim-30 disabled:pointer-events-none"
               >
                 <Check size={14} />
               </button>

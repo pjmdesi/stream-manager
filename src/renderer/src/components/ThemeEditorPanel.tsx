@@ -322,7 +322,7 @@ function TokenRow({ themeId, token, label, draft }: { themeId: string; token: Th
           disabled={!v.changed}
           onClick={() => resetToken(themeId, token)}
           aria-label={`Reset ${tokenTitle(label)}`}
-          className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+          className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
         >
           <RotateCcw size={11} />
         </button>
@@ -426,7 +426,7 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
             disabled={!changed}
             onClick={onReset}
             aria-label={`Reset ${what}`}
-            className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+            className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
           >
             <RotateCcw size={11} />
           </button>
@@ -617,7 +617,7 @@ function ShapeRows({ themeId, name, title, uses, draft }: { themeId: string; nam
               disabled={!changed}
               onClick={() => { if (corner === 'all') resetShape(themeId, name); else resetCorner(themeId, name, CORNERS[i]) }}
               aria-label={`Reset ${what}`}
-              className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+              className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
             >
               <RotateCcw size={11} />
             </button>
@@ -691,7 +691,7 @@ function BorderRows({ themeId, name, title, uses, draft }: { themeId: string; na
               disabled={!changed}
               onClick={() => resetBorder(themeId, name, key)}
               aria-label={`Reset ${what}`}
-              className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+              className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
             >
               <RotateCcw size={11} />
             </button>
@@ -761,7 +761,7 @@ function MarkRows({ themeId, draft }: { themeId: string; draft: Draft }) {
             disabled={!v.changed}
             onClick={() => resetMark(themeId)}
             aria-label="Reset Check mark"
-            className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+            className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
           >
             <RotateCcw size={11} />
           </button>

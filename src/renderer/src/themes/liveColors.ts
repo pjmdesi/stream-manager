@@ -7,6 +7,7 @@
 // area around the artboard stayed navy in every other theme (found
 // 2026-12-17).
 import { useSyncExternalStore } from 'react'
+import { isLightColor } from '../../../shared/themeRamp'
 
 const listeners = new Set<() => void>()
 let page = ''
@@ -41,4 +42,13 @@ function snapshot(): string {
 /** The page's color as 'r, g, b' (for `rgba(${color}, 0.9)`), kept current. */
 export function usePageColor(): string {
   return useSyncExternalStore(subscribe, snapshot)
+}
+
+/** Whether the page is light, as the stylesheet's `--page-light` has it
+ *  (the lightness of the page's color at one half): for a pattern that is
+ *  drawn on a canvas and has a dark and a light version. */
+export function usePageIsLight(): boolean {
+  const [r, g, b] = usePageColor().split(', ').map(Number)
+  if (![r, g, b].every(Number.isFinite)) return false
+  return isLightColor('#' + [r, g, b].map(n => Math.round(n).toString(16).padStart(2, '0')).join(''))
 }

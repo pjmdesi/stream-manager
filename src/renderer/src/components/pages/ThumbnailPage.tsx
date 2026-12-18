@@ -67,7 +67,7 @@ import { useDropdownPlacement } from '../../hooks/useDropdownPlacement'
 import { useDragAutoScroll } from '../../hooks/useDragAutoScroll'
 import { formatBytes } from '../../lib/formatBytes'
 import { theme } from '../../theme'
-import { usePageColor } from '../../themes/liveColors'
+import { usePageColor, usePageIsLight } from '../../themes/liveColors'
 import { renderStreamTitle, renderTitleFromMeta, resolvePrimaryGame, detectTotalEpisodes } from '../../lib/streamTitle'
 import { streamMetaKey } from '../../lib/videoMapKey'
 import { Modal } from '../ui/Modal'
@@ -305,16 +305,19 @@ function renderSnapGuides(guides: SnapGuide[], guideLayer: Konva.Layer, scale: n
   guideLayer.batchDraw()
 }
 
-// ── Checkerboard pattern (created once, reused) ───────────────────────────────
-function makeCheckerPattern(): HTMLCanvasElement {
+// ── Checkerboard patterns (created once, reused) ──────────────────────────────
+// The artboard's checkerboard is drawn on the canvas, which cannot read a CSS
+// variable: a dark pattern for a dark page and a light one for a light page,
+// in the colors `--checker-canvas-a` and `-b` have in index.css.
+function makeCheckerPattern(base: string, square: string): HTMLCanvasElement {
   const c = document.createElement('canvas')
   c.width = 16; c.height = 16
   const ctx = c.getContext('2d')!
-  ctx.fillStyle = '#13131f'; ctx.fillRect(0, 0, 16, 16)
-  ctx.fillStyle = '#1c1c28'; ctx.fillRect(0, 0, 8, 8); ctx.fillRect(8, 8, 8, 8)
+  ctx.fillStyle = base; ctx.fillRect(0, 0, 16, 16)
+  ctx.fillStyle = square; ctx.fillRect(0, 0, 8, 8); ctx.fillRect(8, 8, 8, 8)
   return c
 }
-const checkerPatternCanvas = makeCheckerPattern()
+const CHECKER_PATTERNS = { dark: makeCheckerPattern('#13131f', '#1c1c28'), light: makeCheckerPattern('#e9ecf1', '#ffffff') }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function newId() { return Math.random().toString(36).slice(2) }
@@ -2817,7 +2820,7 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill' }: {
                     type="button"
                     onClick={() => removeStop(origIdx)}
                     disabled={stops.length <= 2}
-                    className="p-0.5 btn-shape shrink-0 text-danger-400 transition-colors enabled:hover:text-danger-300 hover-layer hover-tone-danger disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="p-0.5 btn-shape shrink-0 text-danger-400 transition-colors enabled:hover:text-danger-300 hover-layer hover-tone-danger disabled:dim-30 disabled:cursor-not-allowed"
                   >
                     <Trash2 size={11} />
                   </button>
@@ -4753,6 +4756,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
   // The matte around the artboard is drawn on the canvas, which cannot read
   // a CSS variable: the page's color as a value, kept current.
   const pageColor = usePageColor()
+  const pageIsLight = usePageIsLight()
   const setZoomCentered = useCallback((target: number) => {
     const { w: cw, h: ch } = containerSizeRef.current
     const pan = centeredCanvasPan(target, cw, ch)
@@ -7706,7 +7710,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                 <button
                   onClick={undo}
                   disabled={!canUndo}
-                  className="p-1.5 btn-shape hover:bg-hover text-secondary hover:text-primary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="p-1.5 btn-shape hover:bg-hover text-secondary hover:text-primary disabled:dim-30 disabled:cursor-not-allowed transition-colors"
                 >
                   <Undo2 size={14} />
                 </button>
@@ -7715,7 +7719,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                 <button
                   onClick={redo}
                   disabled={!canRedo}
-                  className="p-1.5 btn-shape hover:bg-hover text-secondary hover:text-primary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="p-1.5 btn-shape hover:bg-hover text-secondary hover:text-primary disabled:dim-30 disabled:cursor-not-allowed transition-colors"
                 >
                   <Redo2 size={14} />
                 </button>
@@ -7755,7 +7759,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   <button
                     onClick={() => setSaveTemplateOpen(true)}
                     disabled={!config.streamsDir}
-                    className="p-1.5 btn-shape hover:bg-hover text-secondary hover:text-primary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="p-1.5 btn-shape hover:bg-hover text-secondary hover:text-primary disabled:dim-30 disabled:cursor-not-allowed transition-colors"
                   >
                     <BookMarked size={14} />
                   </button>
@@ -7772,7 +7776,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                 <button
                   onClick={exportPng}
                   disabled={missingFonts.length > 0 || missingImageLayers.length > 0}
-                  className="p-1.5 btn-shape hover:bg-hover text-secondary hover:text-primary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="p-1.5 btn-shape hover:bg-hover text-secondary hover:text-primary disabled:dim-30 disabled:cursor-not-allowed transition-colors"
                 >
                   <Download size={14} />
                 </button>
@@ -7962,13 +7966,13 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                 <Layer ref={bgLayerRef} listening={false}>
                   <KonvaRect
                     x={0} y={0} width={CANVAS_W} height={CANVAS_H}
-                    fillPatternImage={checkerPatternCanvas as unknown as HTMLImageElement}
+                    fillPatternImage={(pageIsLight ? CHECKER_PATTERNS.light : CHECKER_PATTERNS.dark) as unknown as HTMLImageElement}
                     fillPatternRepeat="repeat"
                     listening={false}
                   />
                   <KonvaRect
                     x={0} y={0} width={CANVAS_W} height={CANVAS_H}
-                    stroke="rgba(255,255,255,0.12)" strokeWidth={1 / viewZoom}
+                    stroke={pageIsLight ? 'rgba(0,0,0,0.16)' : 'rgba(255,255,255,0.12)'} strokeWidth={1 / viewZoom}
                     listening={false}
                   />
                 </Layer>
@@ -8457,7 +8461,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                       onMouseEnter={() => setHighlighted({ ids: new Set(a.affects ?? []), tone: a.tone ?? 'accent' })}
                       onMouseLeave={() => setHighlighted(NO_HIGHLIGHT)}
                       aria-label={a.label}
-                      className={`p-1.5 rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${LAYER_TAB_BUTTON_TONE[a.tone ?? 'accent']}`}
+                      className={`p-1.5 rounded transition-colors disabled:dim-30 disabled:cursor-not-allowed ${LAYER_TAB_BUTTON_TONE[a.tone ?? 'accent']}`}
                     >
                       {a.icon}
                     </button>
@@ -9913,7 +9917,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   <div
                     className="aspect-video"
                     style={{
-                      backgroundImage: 'repeating-conic-gradient(#1c1c28 0% 25%, #13131f 0% 50%)',
+                      backgroundImage: 'repeating-conic-gradient(var(--checker-canvas-a) 0% 25%, var(--checker-canvas-b) 0% 50%)',
                       backgroundSize: '16px 16px',
                     }}
                   />

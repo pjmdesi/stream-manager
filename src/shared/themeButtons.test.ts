@@ -20,8 +20,6 @@ test('the Danger button of 2026-12: fill 900 at 30%, outline 800 at 50%, text 40
     '--btn-danger-line-a': '0.5',
     '--btn-danger-ink-light': 'var(--c-danger-400)',
     '--btn-danger-ink-dark': 'var(--c-danger-950)',
-    '--btn-danger-shadow': 'var(--c-danger-950)',
-    '--btn-danger-shadow-a': '0',
     '--btn-danger-glass-a': '0.3',
     '--btn-danger-glass-line-a': '0.5',
     '--btn-danger-glass-ink-light': 'var(--c-danger-400)',
@@ -29,7 +27,7 @@ test('the Danger button of 2026-12: fill 900 at 30%, outline 800 at 50%, text 40
   })
 })
 
-test('a Solid button has a full fill, no outline, a shadow, and leaves its text to the stylesheet', () => {
+test('a Solid button has a full fill, no outline, no shadow, and leaves its text to the stylesheet', () => {
   assert.deepEqual(buttonVariables('primary', { look: 'solid', ramp: 'accent', shade: '800', opacity: 0.3 }), {
     '--btn-primary-fill': 'var(--c-accent-800)',
     '--btn-primary-a': '1',
@@ -37,8 +35,6 @@ test('a Solid button has a full fill, no outline, a shadow, and leaves its text 
     '--btn-primary-line-a': '0',
     '--btn-primary-ink-light': 'initial',
     '--btn-primary-ink-dark': 'initial',
-    '--btn-primary-shadow': 'var(--c-accent-900)',
-    '--btn-primary-shadow-a': '0.3',
     // What it is drawn with where it has to be Glass (on a picture).
     '--btn-primary-glass-a': '0.3',
     '--btn-primary-glass-line-a': '0.5',
@@ -94,7 +90,6 @@ test('in a ramp that runs from dark to light, lighter and darker keep their mean
   const shades = buttonShades(setting, true)
   assert.equal(shades.fill, '700')
   assert.equal(shades.line, '800')     // the next lighter shade
-  assert.equal(shades.shadow, '600')   // the next darker shade
   assert.equal(shades.inkDark, '200')  // five shades darker: the text on a light fill
   assert.equal(shades.inkLight, '950') // lighter, as far as the ramp goes
   // The same shade the usual way round.

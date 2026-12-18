@@ -883,7 +883,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                       <button
                         onClick={() => autoSortGroup(g.id)}
                         disabled={isRunning || g.files.length < 2}
-                        className="inline-flex shrink-0 items-center gap-1.5 px-2 py-1 btn-shape text-[11px] text-secondary transition-colors hover:text-primary hover:bg-hover disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
+                        className="inline-flex shrink-0 items-center gap-1.5 px-2 py-1 btn-shape text-[11px] text-secondary transition-colors hover:text-primary hover:bg-hover disabled:dim-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
                       >
                         <Wand2 size={12} />
                         Auto-sort
@@ -900,7 +900,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                     <button
                       onClick={() => removeGroup(g.id)}
                       disabled={isRunning}
-                      className="inline-flex shrink-0 items-center gap-1.5 px-2 py-1 btn-shape text-[11px] text-secondary transition-colors hover:text-strong hover:bg-hover disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
+                      className="inline-flex shrink-0 items-center gap-1.5 px-2 py-1 btn-shape text-[11px] text-secondary transition-colors hover:text-strong hover:bg-hover disabled:dim-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
                     >
                       <ListX size={12} />
                       {g.completed ? 'Clear job' : 'Remove job'}

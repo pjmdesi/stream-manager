@@ -468,7 +468,7 @@ function CropNumberInput({ value, onChange, min, disabled, ariaLabel }: {
 }) {
   const clampMin = (n: number) => (min !== undefined ? Math.max(min, n) : n)
   const stepBy = (dir: 1 | -1, shift: boolean) => onChange(clampMin(value + dir * (shift ? 10 : 1)))
-  const spinCls = 'flex-1 flex items-center justify-center w-3 text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-secondary'
+  const spinCls = 'flex-1 flex items-center justify-center w-3 text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-40 disabled:cursor-not-allowed disabled:hover:text-secondary'
   return (
     <div className="input-shape input-micro bg-field border-line text-primary focus-within:border-accent-500/50 transition-colors">
       <input
@@ -482,7 +482,7 @@ function CropNumberInput({ value, onChange, min, disabled, ariaLabel }: {
           if (e.key === 'ArrowUp') { e.preventDefault(); stepBy(1, e.shiftKey) }
           else if (e.key === 'ArrowDown') { e.preventDefault(); stepBy(-1, e.shiftKey) }
         }}
-        className="w-10 px-0.5 py-0 tabular-nums text-right bg-transparent text-primary focus:outline-none disabled:opacity-40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="w-10 px-0.5 py-0 tabular-nums text-right bg-transparent text-primary focus:outline-none disabled:dim-40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
       <div className="flex flex-col shrink-0">
         {/* Spinner tooltips are dropped entirely while disabled — a hint on
@@ -1192,7 +1192,7 @@ function DraftSessionItem({
               <button
                 onClick={isExporting ? undefined : e => { e.stopPropagation(); onDelete() }}
                 disabled={isExporting}
-                className="p-1 text-danger-400 enabled:hover:text-danger-300 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-secondary"
+                className="p-1 text-danger-400 enabled:hover:text-danger-300 transition-colors disabled:dim-40 disabled:cursor-not-allowed disabled:hover:text-secondary"
               >
                 <Trash2 size={12} />
               </button>
@@ -4922,7 +4922,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                 type="button"
                                 disabled={disabled}
                                 onClick={reset}
-                                className="flex items-center px-1 py-0.5 rounded text-[11px] text-secondary border border-line-strong hover:text-info-300 hover:border-info-400/40 transition-colors disabled:opacity-40 disabled:cursor-not-allowed self-center"
+                                className="flex items-center px-1 py-0.5 rounded text-[11px] text-secondary border border-line-strong hover:text-info-300 hover:border-info-400/40 transition-colors disabled:dim-40 disabled:cursor-not-allowed self-center"
                               >
                                 <RotateCcw size={11} />
                               </button>
@@ -6351,7 +6351,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                     data-kbd-flash="marker-add"
                     onClick={addMarkerAtPlayhead}
                     disabled={!duration}
-                    className="px-1 py-1.5 btn-shape shrink-0 text-secondary hover:text-strong hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
+                    className="px-1 py-1.5 btn-shape shrink-0 text-secondary hover:text-strong hover:bg-hover transition-colors disabled:dim-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
                   >
                     <Bookmark size={14} />
                   </button>
@@ -6454,7 +6454,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                             data-kbd-flash="marker-prev"
                             onClick={() => jumpToMarker('prev')}
                             disabled={!hasPrevMarker}
-                            className="px-1 py-1.5 btn-shape text-secondary hover:text-strong hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
+                            className="px-1 py-1.5 btn-shape text-secondary hover:text-strong hover:bg-hover transition-colors disabled:dim-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
                           >
                             <SkipBack size={14} />
                           </button>
@@ -6540,7 +6540,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                             data-kbd-flash="marker-next"
                             onClick={() => jumpToMarker('next')}
                             disabled={!hasNextMarker}
-                            className="px-1 py-1.5 btn-shape text-secondary hover:text-strong hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
+                            className="px-1 py-1.5 btn-shape text-secondary hover:text-strong hover:bg-hover transition-colors disabled:dim-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
                           >
                             <SkipForward size={14} />
                           </button>

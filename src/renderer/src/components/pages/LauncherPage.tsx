@@ -672,7 +672,7 @@ function GroupRow({
               <button
                 onClick={e => { e.stopPropagation(); if (app.path) onLaunchApp(app) }}
                 disabled={!app.path}
-                className={`shrink-0 p-1 btn-shape hover:bg-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
+                className={`shrink-0 p-1 btn-shape hover:bg-hover disabled:dim-40 disabled:cursor-not-allowed transition-colors ${
                   appErrors[app.id] ? 'ring-1 ring-danger-500/60' : ''
                 }`}
               >

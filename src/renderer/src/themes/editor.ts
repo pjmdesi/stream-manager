@@ -10,7 +10,7 @@
 // asks first. It also ends with the app: it is kept for the app's run only
 // (sessionStorage, per theme), so that reloading the page does not lose it.
 import { useSyncExternalStore } from 'react'
-import { generateRamp, runsDarkToLight, tagRamp, type RampHandles } from '../../../shared/themeRamp'
+import { generateRamp, isLightColor, runsDarkToLight, tagRamp, type RampHandles } from '../../../shared/themeRamp'
 import { overlayOpacities, fillOpacities, LINE_MAX, FILL_MAX } from '../../../shared/themeOverlay'
 import { STEPPED_SURFACES, SURFACE_MAX } from '../../../shared/themeSurfaces'
 import { buttonVariables, chipVariables, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
@@ -717,9 +717,14 @@ export function applyDraft(themeId: string): void {
   // colors and what the browser draws itself.
   const runs = (family: string): boolean => runsDarkToLight(rampHandles(themeId, family, draft))
   for (const kind of BUTTON_KINDS) if (ramps.has(buttonValue(themeId, kind, draft).ramp)) buttons.add(kind)
-  if (ramps.has('surface')) {
-    for (const token of TOKENS) if (token.single && token.ramp) ramps.add(token.ramp)
-    vars['--color-scheme'] = runs('surface') ? 'light' : 'dark'
+  if (ramps.has('surface')) for (const token of TOKENS) if (token.single && token.ramp) ramps.add(token.ramp)
+  // Whether the page is light, which the checkerboards, the dimming and the
+  // browser's own drawings go by (themeVariables.ts).
+  const page = surfaceValue(themeId, 'page', draft)
+  if (surfaces.has('page') || ramps.has(page.ramp)) {
+    const light = isLightColor(rampShades(themeId, page.ramp, draft)[page.shade])
+    vars['--page-light'] = light ? '1' : '0'
+    vars['--color-scheme'] = light ? 'light' : 'dark'
   }
   // A changed value of a button changes that kind's variables, which are
   // what the button reads.
