@@ -324,10 +324,12 @@ export const BUTTON_KEYS: ButtonKey[] = ['look', 'ramp', 'shade', 'opacity']
 
 /** What each kind of button is for, shown as a tooltip on its row. */
 export const BUTTON_USES: Record<ButtonKind, string> = {
-  primary: 'The main action of a place, such as Save, New stream and Connect. A checked box and a toggle that is on take this color too.',
+  primary: 'The main action of a place, such as Save, New stream and Connect. A checked box, a toggle that is on and the chosen part of a switch take this color too.',
   secondary: 'Every ordinary button, such as Browse, Copy and the button beside a main action.',
-  danger: 'Actions that delete something or cannot be undone, such as Delete and Disconnect.',
+  danger: 'Actions that delete something or cannot be undone, such as Delete and Disconnect, and a toggle that is on and takes something away, such as Mute.',
   success: 'A button that says something went through, such as Saved, and the Archived checkbox of a stream.',
+  tools: 'What starts a tool or belongs to one, such as Start New Clip in the Player, and a tool\'s toggle that is on, such as Crop.',
+  caution: 'An action that works, with a catch, such as exporting a thumbnail whose images could not all be loaded, and a toggle that is on and needs care, such as Solo.',
 }
 
 /** The name a draft keeps one value of a button under. Like the overlay's,

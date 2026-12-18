@@ -54,7 +54,7 @@ export function TwitchChannelPanel({
             type="button"
             onClick={onRefresh}
             disabled={loading || offline}
-            className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-50"
+            className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-50"
             aria-label="Re-check Twitch"
           >
             {loading ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}

@@ -5,6 +5,7 @@ import { Modal } from './Modal'
 import { Button } from './Button'
 import { Input } from './Input'
 import { Tooltip } from './Tooltip'
+import { SegmentedRadio } from './SegmentedRadio'
 import { TagChipEditor } from './TagChipEditor'
 import { TemplateBodyEditor, MergeFieldPicker, TemplateBodyPreview, MERGE_FIELD_CHIP_CLASS } from './TemplateBodyEditor'
 import { useStore } from '../../hooks/useStore'
@@ -295,7 +296,7 @@ function TemplateList<T extends { id: string; name: string }>({
                   <Copy size={13} />
                 </button>
               </Tooltip>
-              <button onClick={() => onDelete(t.id)} className="p-1.5 rounded text-secondary hover:text-danger-400 transition-colors">
+              <button onClick={() => onDelete(t.id)} className="p-1.5 rounded text-danger-400 enabled:hover:text-danger-300 transition-colors">
                 <Trash2 size={13} />
               </button>
             </div>
@@ -486,34 +487,20 @@ export function TemplatesModal({ isOpen, onClose, onSaved, folders, onBulkBindYt
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Templates" width="2xl">
-      {/* Tab bar */}
-      <div className="flex gap-1 border-b border-line-soft -mx-6 px-6 mb-5">
-        {TABS.map(t => (
-          <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className={`px-3 py-2 text-sm font-medium rounded-t transition-colors ${
-              tab === t.id
-                ? 'text-strong border-b-2 border-accent-500'
-                : 'text-secondary hover:text-label'
-            }`}
-          >
-            {t.label}
-            {t.id === 'titles' && titleTemplates.length > 0 && (
-              <span className="ml-1.5 text-xs text-secondary">{titleTemplates.length}</span>
-            )}
-            {t.id === 'descriptions' && descTemplates.length > 0 && (
-              <span className="ml-1.5 text-xs text-secondary">{descTemplates.length}</span>
-            )}
-            {t.id === 'tags' && tagTemplates.length > 0 && (
-              <span className="ml-1.5 text-xs text-secondary">{tagTemplates.length}</span>
-            )}
-            {t.id === 'twitch-tags' && twitchTagTemplates.length > 0 && (
-              <span className="ml-1.5 text-xs text-secondary">{twitchTagTemplates.length}</span>
-            )}
-          </button>
-        ))}
-      </div>
+      {/* The four kinds of template, with how many there are of each. */}
+      <SegmentedRadio
+        tabs
+        aria-label="Kind of template"
+        size="lg"
+        fit
+        className="mb-5"
+        value={tab}
+        onChange={setTab}
+        options={TABS.map(t => {
+          const count = { titles: titleTemplates, descriptions: descTemplates, tags: tagTemplates, 'twitch-tags': twitchTagTemplates }[t.id].length
+          return { value: t.id, label: count > 0 ? `${t.label} (${count})` : t.label }
+        })}
+      />
 
       {/* Tab content — fixed height + internal scroll so the modal stays
           locked at the same size regardless of which tab is active or how

@@ -1,9 +1,10 @@
 /** Chrome for the small action buttons that sit in rows, cards and panel
  *  footers: the Converter and Combine job rows, the Streams sidebar's
  *  Archive and Delete, the file cards' hover row and the files-grid toolbar.
- *  Neutral at rest and dimmed when disabled. Under the pointer the label
+ *  They are quiet buttons: nothing at rest, and under the pointer the label
  *  takes the tone's color and the button gets the hover tint in that color
- *  (`hover-layer` with a `hover-tone-*`). These are raw `<button>`s wearing this class, and each
+ *  (`hover-layer` with a `hover-tone-*`), in the corners the theme gives
+ *  buttons. The red one, which deletes, is red at rest too. These are raw `<button>`s wearing this class, and each
  *  carries a `<Tooltip>`.
  *
  *  `shrink-0` keeps the button from shrinking as a flex item of its row,
@@ -19,7 +20,7 @@ export type RowActionTone = 'green' | 'red' | 'yellow' | 'blue' | 'accent' | 'gr
  *  tighter gap. */
 export type RowActionSize = 'md' | 'sm'
 
-const BASE = 'inline-flex shrink-0 min-w-max items-center rounded-md text-[11px] text-primary transition-colors hover-layer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-primary'
+const BASE = 'inline-flex shrink-0 min-w-max items-center btn-shape text-[11px] transition-colors hover-layer disabled:opacity-40 disabled:cursor-not-allowed'
 
 const SIZE: Record<RowActionSize, string> = {
   md: 'gap-1.5 px-2 py-1.5',
@@ -27,14 +28,14 @@ const SIZE: Record<RowActionSize, string> = {
 }
 
 const TONE: Record<RowActionTone, string> = {
-  green: 'hover:text-success-400 hover-tone-success',
-  red: 'hover:text-danger-400 hover-tone-danger',
-  yellow: 'hover:text-caution-400 hover-tone-caution',
-  blue: 'hover:text-info-400 hover-tone-info',
-  accent: 'hover:text-accent-300 hover-tone-accent',
-  gray: 'hover:text-strong',
-  pink: 'hover:text-misc-400 hover-tone-misc',
-  cyan: 'hover:text-cloud-400 hover-tone-cloud',
+  green: 'text-primary enabled:hover:text-success-400 hover-tone-success',
+  red: 'text-danger-400 enabled:hover:text-danger-300 hover-tone-danger',
+  yellow: 'text-primary enabled:hover:text-caution-400 hover-tone-caution',
+  blue: 'text-primary enabled:hover:text-info-400 hover-tone-info',
+  accent: 'text-primary enabled:hover:text-accent-300 hover-tone-accent',
+  gray: 'text-primary enabled:hover:text-strong',
+  pink: 'text-primary enabled:hover:text-misc-400 hover-tone-misc',
+  cyan: 'text-primary enabled:hover:text-cloud-400 hover-tone-cloud',
 }
 
 export function rowActionClass(tone: RowActionTone, size: RowActionSize = 'md'): string {

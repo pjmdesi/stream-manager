@@ -122,7 +122,7 @@ export function RecentRow({ thumbSrc, thumbIsLocal, thumbFallback, title, subtit
       <Tooltip content="Remove from recents" triggerClassName="shrink-0">
         <button
           onClick={onRemove}
-          className="p-1.5 rounded text-muted hover:text-danger-400 hover-layer hover-tone-danger transition-colors opacity-0 group-hover:opacity-100"
+          className="p-1.5 btn-shape text-danger-400 enabled:hover:text-danger-300 hover-layer hover-tone-danger transition-colors opacity-0 group-hover:opacity-100"
           aria-label="Remove from recents"
         >
           <X size={13} />

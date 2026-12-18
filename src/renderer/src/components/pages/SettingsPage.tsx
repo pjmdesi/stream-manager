@@ -13,6 +13,7 @@ import { Card, CardHeader } from '../ui/Card'
 import { Checkbox } from '../ui/Checkbox'
 import { Input, NumberInput, Select, TimeInput } from '../ui/Input'
 import { SegmentedRadio } from '../ui/SegmentedRadio'
+import { ValueBar } from '../ui/ValueBar'
 import { PathField } from '../ui/PathField'
 import { Modal } from '../ui/Modal'
 import { RecycleBinNote } from '../ui/RecycleBinNote'
@@ -845,22 +846,9 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-label">
-              Default Bleep Volume — <span className="text-accent-400 tabular-nums">{Math.round((local.defaultBleepVolume ?? 0.25) * 100)}%</span> {dirtyDot('defaultBleepVolume')}
-            </label>
-            <input
-              type="range"
-              min={0}
-              max={1.5}
-              step={0.01}
-              value={local.defaultBleepVolume ?? 0.25}
-              onChange={e => set('defaultBleepVolume', parseFloat(e.target.value))}
-              className="w-full accent-accent-500"
-            />
-            <div className="flex justify-between text-xs text-secondary">
-              <span>Silent</span>
-              <span>100%</span>
-              <span>150%</span>
+            <label className="text-sm font-medium text-label">Default Bleep Volume {dirtyDot('defaultBleepVolume')}</label>
+            <div className="w-64">
+              <ValueBar label="Volume %" min={0} max={150} step={1} value={Math.round((local.defaultBleepVolume ?? 0.25) * 100)} onChange={v => set('defaultBleepVolume', v / 100)} defaultValue={100} />
             </div>
             <p className="text-xs text-secondary">Starting volume for bleep markers in clip mode. Can be adjusted per-session by dragging the line on a marker.</p>
           </div>

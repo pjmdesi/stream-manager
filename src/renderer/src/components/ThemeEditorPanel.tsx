@@ -305,7 +305,7 @@ function TokenRow({ themeId, token, label, draft }: { themeId: string; token: Th
           disabled={!v.changed}
           onClick={() => resetToken(themeId, token)}
           aria-label={`Reset ${tokenTitle(label)}`}
-          className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+          className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
         >
           <RotateCcw size={11} />
         </button>
@@ -409,7 +409,7 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
             disabled={!changed}
             onClick={onReset}
             aria-label={`Reset ${what}`}
-            className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+            className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
           >
             <RotateCcw size={11} />
           </button>
@@ -600,7 +600,7 @@ function ShapeRows({ themeId, name, title, uses, draft }: { themeId: string; nam
               disabled={!changed}
               onClick={() => { if (corner === 'all') resetShape(themeId, name); else resetCorner(themeId, name, CORNERS[i]) }}
               aria-label={`Reset ${what}`}
-              className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+              className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
             >
               <RotateCcw size={11} />
             </button>
@@ -674,7 +674,7 @@ function BorderRows({ themeId, name, title, uses, draft }: { themeId: string; na
               disabled={!changed}
               onClick={() => resetBorder(themeId, name, key)}
               aria-label={`Reset ${what}`}
-              className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+              className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
             >
               <RotateCcw size={11} />
             </button>
@@ -1129,7 +1129,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
                   type="button"
                   onClick={() => setCloseAsk(null)}
                   aria-label="Never mind, don't close"
-                  className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+                  className="p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
                 >
                   <Undo2 size={14} />
                 </button>
@@ -1139,7 +1139,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
                   type="button"
                   onClick={closeAndClear}
                   aria-label="Yes, close and clear the changes"
-                  className="p-1.5 rounded text-danger-400 hover:text-danger-300 hover:bg-hover transition-colors"
+                  className="p-1.5 btn-shape text-danger-400 hover:text-danger-300 hover:bg-hover transition-colors"
                 >
                   <X size={14} />
                 </button>
@@ -1156,7 +1156,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
                   type="button"
                   onClick={openElements}
                   aria-label="Go to the Elements page"
-                  className={`p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors ${elementsSeen ? '' : 'elements-attention'}`}
+                  className={`p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors ${elementsSeen ? '' : 'elements-attention'}`}
                 >
                   <LayoutGrid size={14} />
                 </button>
@@ -1166,7 +1166,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
                   type="button"
                   onClick={requestClose}
                   aria-label="Close the theme editor"
-                  className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+                  className="p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
                 >
                   <X size={14} />
                 </button>
@@ -1280,7 +1280,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
                 type="button"
                 onClick={() => setConfirmReset(false)}
                 aria-label="Never mind, don't reset"
-                className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+                className="p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
               >
                 <Undo2 size={14} />
               </button>
@@ -1290,7 +1290,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
                 type="button"
                 onClick={() => { resetDraft(themeId); setConfirmReset(false) }}
                 aria-label="Yes, reset the changes"
-                className="p-1.5 rounded text-danger-400 hover:text-danger-300 hover:bg-hover transition-colors"
+                className="p-1.5 btn-shape text-danger-400 hover:text-danger-300 hover:bg-hover transition-colors"
               >
                 <RotateCcw size={14} />
               </button>

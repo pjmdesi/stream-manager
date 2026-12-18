@@ -43,7 +43,7 @@ const SIZES: Record<FieldSize | 'micro', string> = { lg: 'switch-lg', sm: 'switc
  * is `fit`: then each is as wide as its word.
  */
 export function SegmentedRadio<T extends string>({
-  'aria-label': ariaLabel, options, value, onChange, disabled = false, size = 'dense', fit = false, iconOnly = false, collapsibleLabel, tabs = false, className = '',
+  'aria-label': ariaLabel, options, value, onChange, disabled = false, size = 'dense', fit = false, iconOnly = false, collapsibleLabel, tabs = false, tooltipSide = 'top', className = '',
 }: {
   'aria-label': string
   options: readonly SegmentedOption<T>[]
@@ -61,6 +61,8 @@ export function SegmentedRadio<T extends string>({
   collapsibleLabel?: string
   /** The choices show one of several views: tabs, to a screen reader. */
   tabs?: boolean
+  /** Where the parts' tooltips open. */
+  tooltipSide?: 'top' | 'bottom' | 'left' | 'right'
   /** Appended to the group's classes, for its place in a row (`flex-1 min-w-0`). */
   className?: string
 }) {
@@ -100,7 +102,7 @@ export function SegmentedRadio<T extends string>({
         // that the parts come out equally wide.
         const holder = `${fit ? '' : 'flex-1'} min-w-0 flex ${off ? 'cursor-not-allowed' : ''}`
         return o.tooltip
-          ? <Tooltip key={o.value} content={o.tooltip} triggerClassName={holder}>{part}</Tooltip>
+          ? <Tooltip key={o.value} content={o.tooltip} side={tooltipSide} triggerClassName={holder}>{part}</Tooltip>
           : <span key={o.value} className={holder}>{part}</span>
       })}
     </div>

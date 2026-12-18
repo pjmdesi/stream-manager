@@ -487,7 +487,7 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
         type="button"
         aria-label={`View the cube ${ARROW_VIEW[side]}`}
         onClick={() => doTurn(ARROW_TURN[side])}
-        className="flex-1 flex items-center justify-center rounded-md text-secondary hover:text-primary hover:bg-hover transition-colors"
+        className="flex-1 flex items-center justify-center btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
       >
         {icon}
       </button>

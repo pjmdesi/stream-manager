@@ -132,7 +132,7 @@ export function PresetsModal({
         {editable && (
           <div className="flex items-center gap-1 shrink-0">
             <Button variant="ghost" size="sm" onClick={() => setEditingId(p.id)}>Edit</Button>
-            <button onClick={() => onDeletePreset(p.id)} className="p-1.5 rounded text-secondary hover:text-danger-400 transition-colors">
+            <button onClick={() => onDeletePreset(p.id)} className="p-1.5 rounded text-danger-400 enabled:hover:text-danger-300 transition-colors">
               <Trash2 size={13} />
             </button>
           </div>

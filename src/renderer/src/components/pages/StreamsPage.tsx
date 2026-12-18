@@ -10,7 +10,7 @@ import {
 import { Youtube as LucideYoutube, Twitch as LucideTwitch } from '../ui/BrandIcons'
 import { Tooltip } from '../ui/Tooltip'
 import { TruncatedText } from '../ui/TruncatedText'
-import { Button } from '../ui/Button'
+import { Button, buttonClass } from '../ui/Button'
 import { CollapsibleLabel } from '../ui/CollapsibleLabel'
 import { Checkbox, CheckMark } from '../ui/Checkbox'
 import { TagComboBox } from '../ui/TagComboBox'
@@ -3889,7 +3889,7 @@ export function StreamsPage({
                 <button
                   type="button"
                   onClick={() => { setMetaHealth({ ok: true }); void window.api.dismissMetaNote() }}
-                  className="shrink-0 p-0.5 rounded text-caution-300/80 hover:text-caution-200 hover-layer hover-tone-caution transition-colors"
+                  className="shrink-0 p-0.5 btn-shape text-caution-300/80 hover:text-caution-200 hover-layer hover-tone-caution transition-colors"
                 >
                   <X size={13} />
                 </button>
@@ -3929,7 +3929,7 @@ export function StreamsPage({
                       }
                     }}
                     disabled={loading}
-                    className="p-1 rounded text-secondary hover:text-label hover:bg-hover transition-colors disabled:opacity-50"
+                    className="p-1 btn-shape text-secondary hover:text-label hover:bg-hover transition-colors disabled:opacity-50"
                   >
                     <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
                   </button>
@@ -6184,7 +6184,7 @@ function SidebarMonthCalendar({
           type="button"
           onClick={prevMonth}
           disabled={prevMonthDisabled}
-          className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
+          className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
           aria-label="Previous month"
         >
           <ChevronLeft size={14} />
@@ -6192,14 +6192,14 @@ function SidebarMonthCalendar({
         <button
           type="button"
           onClick={openPicker}
-          className="text-xs font-medium text-primary hover:text-strong px-2 py-0.5 rounded hover:bg-hover transition-colors"
+          className="text-xs font-medium text-primary hover:text-strong px-2 py-0.5 btn-shape hover:bg-hover transition-colors"
         >
           {monthLabel}
         </button>
         <button
           type="button"
           onClick={nextMonth}
-          className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+          className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
           aria-label="Next month"
         >
           <ChevronRight size={14} />
@@ -6216,7 +6216,7 @@ function SidebarMonthCalendar({
                 type="button"
                 onClick={() => setPickerYear(pickerYear - 1)}
                 disabled={prevPickerYearDisabled}
-                className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
+                className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
                 aria-label="Previous year"
               >
                 <ChevronLeft size={14} />
@@ -6225,7 +6225,7 @@ function SidebarMonthCalendar({
               <button
                 type="button"
                 onClick={() => setPickerYear(pickerYear + 1)}
-                className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+                className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
                 aria-label="Next year"
               >
                 <ChevronRight size={14} />
@@ -7888,7 +7888,7 @@ function SidebarDetail({
             <button
               type="button"
               onClick={() => onReschedule(broadcastMismatches.get('date'))}
-              className="text-xs text-secondary font-mono tabular-nums hover:text-accent-300 hover:bg-hover rounded px-1.5 py-0.5 -ml-1.5 transition-colors flex items-center gap-1"
+              className="text-xs text-secondary font-mono tabular-nums hover:text-accent-300 hover:bg-hover btn-shape px-1.5 py-0.5 -ml-1.5 transition-colors flex items-center gap-1"
             >
               <span>{folder.date}</span>
               <PencilLine size={9} />
@@ -7944,7 +7944,7 @@ function SidebarDetail({
               type="button"
               onClick={onNewEpisode}
               disabled={isStandalone(meta)}
-              className="p-1 rounded flex items-center gap-1 text-xs text-secondary hover:text-info-400 hover-layer hover-tone-info transition-colors disabled:opacity-30 disabled:cursor-default disabled:hover:text-secondary"
+              className="p-1 btn-shape flex items-center gap-1 text-xs text-secondary hover:text-info-400 hover-layer hover-tone-info transition-colors disabled:opacity-30 disabled:cursor-default disabled:hover:text-secondary"
             >
               <CopyPlus size={13} />
               <CollapsibleLabel expandClass="@md:grid-cols-[1fr] @md:ms-0" collapsedMarginStart="-ms-1">New episode</CollapsibleLabel>
@@ -9454,7 +9454,7 @@ function SidebarDetail({
                         disabled={ytDisabled}
                         // A normal button: the logo, in its brand color, and the
                         // label say which platform it is.
-                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-surface-600 hover-layer border border-line text-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        className={buttonClass({ variant: 'secondary', size: 'sm', className: 'flex-1 justify-center !gap-1.5' })}
                       >
                         {ytPushing || creatingBroadcast ? <Loader2 size={11} className="animate-spin" /> : <LucideYoutube size={11} className="text-youtube-400" />}
                         Push to YouTube
@@ -9473,7 +9473,7 @@ function SidebarDetail({
                         disabled={twDisabled}
                         // A normal button, like the YouTube one beside it:
                         // the logo carries the brand color.
-                        className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-surface-600 hover-layer border border-line text-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        className={buttonClass({ variant: 'secondary', size: 'sm', className: 'flex-1 justify-center !gap-1.5' })}
                       >
                         {twPushing ? <Loader2 size={11} className="animate-spin" /> : <LucideTwitch size={11} className="text-twitch-400" />}
                         Push to Twitch

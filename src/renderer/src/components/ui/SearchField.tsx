@@ -28,7 +28,7 @@ export const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
       type="button"
       onClick={() => { onChange(''); inputRef.current?.focus() }}
       aria-label="Clear search"
-      className="p-0.5 rounded text-muted hover:text-label hover:bg-hover transition-colors"
+      className="p-0.5 btn-shape text-muted hover:text-label hover:bg-hover transition-colors"
     >
       <X size={12} />
     </button>

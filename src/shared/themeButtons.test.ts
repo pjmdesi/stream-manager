@@ -22,6 +22,10 @@ test('the Danger button of 2026-12: fill 900 at 30%, outline 800 at 50%, text 40
     '--btn-danger-ink-dark': 'var(--c-danger-950)',
     '--btn-danger-shadow': 'var(--c-danger-950)',
     '--btn-danger-shadow-a': '0',
+    '--btn-danger-glass-a': '0.3',
+    '--btn-danger-glass-line-a': '0.5',
+    '--btn-danger-glass-ink-light': 'var(--c-danger-400)',
+    '--btn-danger-glass-ink-dark': 'var(--c-danger-950)',
   })
 })
 
@@ -35,6 +39,11 @@ test('a Solid button has a full fill, no outline, a shadow, and leaves its text 
     '--btn-primary-ink-dark': 'initial',
     '--btn-primary-shadow': 'var(--c-accent-900)',
     '--btn-primary-shadow-a': '0.3',
+    // What it is drawn with where it has to be Glass (on a picture).
+    '--btn-primary-glass-a': '0.3',
+    '--btn-primary-glass-line-a': '0.5',
+    '--btn-primary-glass-ink-light': 'var(--c-accent-300)',
+    '--btn-primary-glass-ink-dark': 'var(--c-accent-950)',
   })
 })
 

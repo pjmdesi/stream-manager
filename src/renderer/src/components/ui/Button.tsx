@@ -2,10 +2,17 @@ import React from 'react'
 import { CollapsibleLabel } from './CollapsibleLabel'
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'success'
+  /** `ghost` is the quiet button: nothing at rest, the theme's hover tint
+   *  under the pointer, in the corners of buttons. */
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'success' | 'tools' | 'caution'
   /** `dense` is as high as a dense input (24 px), for the panels of the
-   *  editors. */
-  size?: 'icon-sm' | 'dense' | 'sm' | 'md' | 'lg'
+   *  editors; `icon-dense` is that as a square around an icon. */
+  size?: 'icon-sm' | 'icon-dense' | 'dense' | 'sm' | 'md' | 'lg'
+  /** Drawn as Glass whatever the theme says for its kind: for a button on
+   *  top of a picture. */
+  glass?: boolean
+  /** A quiet button that deletes is red at rest too. */
+  tone?: 'danger'
   icon?: React.ReactNode
   loading?: boolean
   /**
@@ -48,6 +55,56 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   labelCollapsed?: boolean
 }
 
+// `hover-layer` (index.css): under the pointer every variant gets a tint
+// on top of its own color, at the theme's hover strength. `btn-shape`
+// gives every variant the corners the theme sets for buttons, and
+// `btn-pad` the padding of its size (index.css). `btn-transition` fades
+// what a button fades (its colors, its ring, the hover tint) and lets its
+// border and padding change at once.
+const BASE = 'inline-flex items-center font-medium btn-shape btn-pad btn-transition hover-layer focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-surface-800 disabled:opacity-50 disabled:cursor-not-allowed'
+
+// The kinds a theme styles take their colors from it: `btn-look`
+// draws the button (Solid or Glass, index.css) from the variables that
+// `btn-<kind>` hands it, so a variant holds no color of its own.
+// `btn-border` gives them the border the theme sets for buttons, which
+// shows on a Glass button; the border takes its room from the padding, so
+// a button keeps its size. `--btn-edge` is the one pixel of border that
+// every kind but Primary has always had in its size; Primary never had
+// one, and stays two pixels smaller. Ghost is the quiet button, with
+// nothing at rest, no border, and no theme setting of its own.
+const VARIANTS = {
+  primary: 'btn-look btn-primary btn-border focus:ring-accent-500',
+  secondary: 'btn-look btn-secondary btn-border [--btn-edge:1px] focus:ring-accent-500/50',
+  ghost: 'text-secondary enabled:hover:text-primary focus:ring-accent-500/50',
+  danger: 'btn-look btn-danger btn-border [--btn-edge:1px] focus:ring-danger-500/50',
+  success: 'btn-look btn-success btn-border [--btn-edge:1px] focus:ring-success-500/50',
+  tools: 'btn-look btn-tools btn-border [--btn-edge:1px] focus:ring-info-500/50',
+  caution: 'btn-look btn-caution btn-border [--btn-edge:1px] focus:ring-caution-500/50',
+} as const
+
+// The padding of each size, as variables `btn-pad` reads (index.css).
+const SIZES = {
+  'icon-sm': 'btn-size-icon-sm gap-2 text-xs',
+  'icon-dense': 'btn-size-dense w-6 justify-center [--btn-px:0px] text-[11px]',
+  dense: 'btn-size-dense gap-1 text-[11px] leading-4',
+  sm: 'btn-size-sm gap-2 text-xs',
+  md: 'btn-size-md gap-2 text-sm',
+  lg: 'btn-size-lg gap-2 text-base',
+} as const
+
+/** The classes of a button, for the few that have to stay a `<button>` of
+ *  their own (a ref, a drag target, a child that is laid out by hand).
+ *  Anything else takes `Button`. */
+export function buttonClass({ variant = 'secondary', size = 'md', glass = false, tone, className = '' }: Pick<ButtonProps, 'variant' | 'size' | 'glass' | 'tone'> & { className?: string } = {}): string {
+  const look = variant === 'ghost' && tone === 'danger' ? `${QUIET_DELETE} focus:ring-danger-500/50` : VARIANTS[variant]
+  return `${BASE} ${look} ${glass ? 'btn-glass' : ''} ${SIZES[size]} ${className}`
+}
+
+/** The colors of a quiet button that deletes: red at rest, so that it can
+ *  be told from the buttons beside it before the pointer is on it (rule,
+ *  2026-12-17). For the quiet buttons that are drawn by hand. */
+export const QUIET_DELETE = 'text-danger-400 enabled:hover:text-danger-300 hover-tone-danger'
+
 export const Button: React.FC<ButtonProps> = ({
   variant = 'secondary',
   size = 'md',
@@ -58,45 +115,13 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   collapsibleLabel,
   labelCollapsed,
+  glass,
+  tone,
   ...props
 }) => {
-  // `hover-layer` (index.css): under the pointer every variant gets a tint
-  // on top of its own color, at the theme's hover strength. `btn-shape`
-  // gives every variant the corners the theme sets for buttons, and
-  // `btn-pad` the padding of its size (index.css). `btn-transition` fades
-  // what a button fades (its colors, its ring, the hover tint) and lets its
-  // border and padding change at once.
-  const baseClasses = 'inline-flex items-center font-medium btn-shape btn-pad btn-transition hover-layer focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-surface-800 disabled:opacity-50 disabled:cursor-not-allowed'
-
-  // The four kinds a theme styles take their colors from it: `btn-look`
-  // draws the button (Solid or Glass, index.css) from the variables that
-  // `btn-<kind>` hands it, so a variant holds no color of its own.
-  // `btn-border` gives them the border the theme sets for buttons, which
-  // shows on a Glass button; the border takes its room from the padding, so
-  // a button keeps its size. `--btn-edge` is the one pixel of border that
-  // Secondary, Danger and Success have always had in their size; Primary
-  // never had one, and stays two pixels smaller. Ghost is a third kind,
-  // with nothing at rest, no border, and no theme setting.
-  const variantClasses = {
-    primary: 'btn-look btn-primary btn-border focus:ring-accent-500',
-    secondary: 'btn-look btn-secondary btn-border [--btn-edge:1px] focus:ring-accent-500/50',
-    ghost: 'text-secondary enabled:hover:text-primary focus:ring-accent-500/50',
-    danger: 'btn-look btn-danger btn-border [--btn-edge:1px] focus:ring-danger-500/50',
-    success: 'btn-look btn-success btn-border [--btn-edge:1px] focus:ring-success-500/50'
-  }
-
-  // The padding of each size, as variables `btn-pad` reads (index.css).
-  const sizeClasses = {
-    'icon-sm': 'btn-size-icon-sm gap-2 text-xs',
-    dense: 'btn-size-dense gap-1 text-[11px] leading-4',
-    sm: 'btn-size-sm gap-2 text-xs',
-    md: 'btn-size-md gap-2 text-sm',
-    lg: 'btn-size-lg gap-2 text-base'
-  }
-
   return (
     <button
-      className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      className={buttonClass({ variant, size, glass, tone, className })}
       disabled={disabled || loading}
       // data-variant lets the Modal autofocus logic distinguish
       // action buttons (primary / danger / success) from cancel-style

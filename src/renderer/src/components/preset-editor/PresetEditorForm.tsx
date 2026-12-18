@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { Checkbox } from '../ui/Checkbox'
-import { Slider } from '../ui/Slider'
+import { ValueBar } from '../ui/ValueBar'
 import { Input, Select, useAutoGrowTextarea } from '../ui/Input'
 import { fieldClass } from '../ui/field'
 import type { ConversionPreset, CustomPresetForm } from '../../types'
@@ -266,22 +266,18 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
         {form.video.codec !== 'copy' && (
           <Field label="Quality">
             <div className="flex flex-col gap-1.5">
-              <div className="flex items-center gap-3">
-                <span className="text-[10px] text-secondary w-12 shrink-0">Lower</span>
-                <Slider
-                  value={form.video.quality}
-                  min={0}
-                  max={100}
-                  step={1}
-                  onChange={v => {
-                    const snapped = snapQualityToStop(qualityStops, v)
-                    setForm(f => ({ ...f, video: { ...f.video, quality: snapped } }))
-                  }}
-                  className="flex-1"
-                />
-                <span className="text-[10px] text-secondary w-12 shrink-0 text-right">Higher</span>
-                <span className="text-xs text-label tabular-nums w-10 text-right">{form.video.quality}%</span>
-              </div>
+              <ValueBar
+                label="Quality %"
+                min={0}
+                max={100}
+                step={1}
+                value={form.video.quality}
+                onChange={v => {
+                  const snapped = snapQualityToStop(qualityStops, v)
+                  setForm(f => ({ ...f, video: { ...f.video, quality: snapped } }))
+                }}
+                tooltip="Lower is a smaller file, higher a better picture. Drag to set."
+              />
               {resolvedQuality && !advancedMode && (
                 <p className="text-[11px] text-secondary">
                   <span className="text-secondary">{resolvedQuality.speedLabel}</span>

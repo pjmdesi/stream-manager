@@ -589,7 +589,7 @@ function AppRow({
       <Tooltip content="Remove" side="left">
         <button
           onClick={onRemove}
-          className="shrink-0 p-1 text-secondary hover:text-danger-400 transition-colors opacity-0 group-hover:opacity-100"
+          className="shrink-0 p-1 text-danger-400 enabled:hover:text-danger-300 transition-colors opacity-0 group-hover:opacity-100"
         >
           <Trash2 size={13} />
         </button>
@@ -672,7 +672,7 @@ function GroupRow({
               <button
                 onClick={e => { e.stopPropagation(); if (app.path) onLaunchApp(app) }}
                 disabled={!app.path}
-                className={`shrink-0 p-1 rounded hover:bg-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
+                className={`shrink-0 p-1 btn-shape hover:bg-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
                   appErrors[app.id] ? 'ring-1 ring-danger-500/60' : ''
                 }`}
               >
@@ -1052,7 +1052,7 @@ export function LauncherPage() {
                 <Tooltip content="Remove this group" side="bottom">
                   <button
                     onClick={() => removeGroup(sidebarGroup.id)}
-                    className="p-1.5 text-secondary hover:text-danger-400 transition-colors"
+                    className="p-1.5 text-danger-400 enabled:hover:text-danger-300 transition-colors"
                   >
                     <Trash2 size={15} />
                   </button>

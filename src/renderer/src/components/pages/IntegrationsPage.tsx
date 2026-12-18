@@ -8,6 +8,7 @@ import { Checkbox } from '../ui/Checkbox'
 import { Input, Select, Textarea, NumberInput } from '../ui/Input'
 import { Modal } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
+import { SegmentedRadio } from '../ui/SegmentedRadio'
 import { useStore } from '../../hooks/useStore'
 import { useOnlineStatus } from '../../hooks/useOnlineStatus'
 import { quotaColor } from '../../lib/quotaColor'
@@ -950,31 +951,19 @@ export function IntegrationsPage({ initialStatus }: {
                   <div className="text-sm font-medium text-primary">After a stream ends, push the next stream's Twitch details</div>
                   <div className="text-xs text-secondary">When a SM-orchestrated stream completes, the next-upcoming stream item's title, game, and tags can be pushed to your Twitch channel.</div>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  {([
-                    { value: 'always' as const, label: 'Always', desc: 'Push silently after every stream' },
-                    { value: 'ask' as const,    label: 'Ask',    desc: 'Show a confirmation modal each time' },
-                    { value: 'never' as const,  label: 'Never',  desc: "Don't push, don't ask" },
-                  ]).map(({ value, label, desc }) => {
-                    const active = (config.autoUpdateTwitchAfterStream ?? 'ask') === value
-                    return (
-                      <Tooltip key={value} content={desc}>
-                        <button
-                          type="button"
-                          disabled={!twConnected}
-                          onClick={() => updateConfig({ autoUpdateTwitchAfterStream: value })}
-                          className={`flex items-center justify-center px-3 py-1 rounded-lg text-xs font-medium border transition-colors ${
-                            active
-                              ? 'bg-accent-600/25 border-accent-500/40 text-accent-200'
-                              : 'bg-fill-soft border-line text-secondary hover-layer hover:text-primary'
-                          } disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-hover disabled:hover:text-secondary`}
-                        >
-                          {label}
-                        </button>
-                      </Tooltip>
-                    )
-                  })}
-                </div>
+                <SegmentedRadio
+                  aria-label="After a stream ends"
+                  size="sm"
+                  fit
+                  disabled={!twConnected}
+                  value={config.autoUpdateTwitchAfterStream ?? 'ask'}
+                  onChange={value => updateConfig({ autoUpdateTwitchAfterStream: value })}
+                  options={[
+                    { value: 'always', label: 'Always', tooltip: 'Push silently after every stream' },
+                    { value: 'ask', label: 'Ask', tooltip: 'Show a confirmation modal each time' },
+                    { value: 'never', label: 'Never', tooltip: "Don't push, don't ask" },
+                  ]}
+                />
               </div>
             </div>
           </Card>

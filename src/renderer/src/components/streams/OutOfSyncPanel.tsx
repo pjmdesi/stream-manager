@@ -114,7 +114,7 @@ function Row({
       </button>
       {ignoredRow ? (
         <Tooltip content="Un-ignore" side="left">
-          <button onClick={onUnignore} className="shrink-0 p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors opacity-0 group-hover/item:opacity-100 focus:opacity-100" aria-label="Un-ignore">
+          <button onClick={onUnignore} className="shrink-0 p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors opacity-0 group-hover/item:opacity-100 focus:opacity-100" aria-label="Un-ignore">
             <RotateCcw size={13} />
           </button>
         </Tooltip>
@@ -123,7 +123,7 @@ function Row({
           <button
             onClick={onQuickResolve}
             disabled={busy}
-            className={`shrink-0 p-1 rounded transition-colors opacity-0 group-hover/item:opacity-100 focus:opacity-100 disabled:opacity-100 ${item.kind === 'push'
+            className={`shrink-0 p-1 btn-shape transition-colors opacity-0 group-hover/item:opacity-100 focus:opacity-100 disabled:opacity-100 ${item.kind === 'push'
               ? 'text-info-400 hover:text-info-300 hover-layer hover-tone-info'
               : 'text-changed-400 hover:text-changed-300 hover-layer hover-tone-changed'}`}
             aria-label={item.kind === 'push' ? 'Push to YouTube' : 'Pull into SM'}
@@ -356,11 +356,11 @@ export function OutOfSyncPanel({
             <span className="text-[10px] font-semibold uppercase tracking-wider text-label">{selected.size} selected</span>
             <div className="flex items-center gap-1">
               <button onClick={() => setSelected(allSelected ? new Set() : new Set(allItems.map(i => i.folder.folderPath)))}
-                className="text-[10px] text-secondary hover:text-primary px-1.5 py-0.5 rounded hover:bg-hover transition-colors">
+                className="text-[10px] text-secondary hover:text-primary px-1.5 py-0.5 btn-shape hover:bg-hover transition-colors">
                 {allSelected ? 'None' : 'All'}
               </button>
               <Tooltip content="Done" side="top">
-                <button onClick={() => setSelectMode(false)} className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors" aria-label="Exit select mode">
+                <button onClick={() => setSelectMode(false)} className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors" aria-label="Exit select mode">
                   <X size={13} />
                 </button>
               </Tooltip>
@@ -376,7 +376,7 @@ export function OutOfSyncPanel({
             <div className="flex items-center gap-0.5">
               {active.length > 0 && (
                 <Tooltip content="Select multiple" side="top">
-                  <button onClick={() => setSelectMode(true)} className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors" aria-label="Select multiple">
+                  <button onClick={() => setSelectMode(true)} className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors" aria-label="Select multiple">
                     <ListChecks size={13} />
                   </button>
                 </Tooltip>
@@ -385,7 +385,7 @@ export function OutOfSyncPanel({
                 netProblem === 'offline' ? 'No internet connection.'
                   : checkedLabel ? `Re-check YouTube — ${checkedLabel}` : 'Re-check YouTube'
               } side="top">
-                <button onClick={onRefresh} disabled={loading || netProblem === 'offline'} className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-50" aria-label="Re-check YouTube">
+                <button onClick={onRefresh} disabled={loading || netProblem === 'offline'} className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:opacity-50" aria-label="Re-check YouTube">
                   {loading ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
                 </button>
               </Tooltip>
@@ -542,7 +542,7 @@ export function OutOfSyncPanel({
 function ActionBtn({ icon, label, onClick, accent }: { icon: React.ReactNode; label: string; onClick: () => void; accent?: string }) {
   return (
     <button onClick={onClick}
-      className={`flex items-center gap-1 text-[10px] px-2 py-1 rounded hover:bg-hover transition-colors ${accent ?? 'text-primary'} hover:text-strong`}>
+      className={`flex items-center gap-1 text-[10px] px-2 py-1 btn-shape hover:bg-hover transition-colors ${accent ?? 'text-primary'} hover:text-strong`}>
       {icon}{label}
     </button>
   )
@@ -562,7 +562,7 @@ function Group({
       <div className="flex items-center justify-between gap-2 px-1.5">
         <span className={`text-[10px] font-medium ${accent}`}>{title} · {count}</span>
         {action && (
-          <button onClick={action.onClick} className="flex items-center gap-1 text-[10px] text-label hover:text-strong px-1.5 py-0.5 rounded hover:bg-hover transition-colors">
+          <button onClick={action.onClick} className="flex items-center gap-1 text-[10px] text-label hover:text-strong px-1.5 py-0.5 btn-shape hover:bg-hover transition-colors">
             {action.icon}{action.label}
           </button>
         )}

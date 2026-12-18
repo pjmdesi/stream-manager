@@ -2,7 +2,8 @@ import React, { useState, useRef, useEffect, useMemo } from 'react'
 import ReactDOM from 'react-dom'
 import { SwatchBook, Trash2, Star, X, GitMerge, Check, Plus, Layers, PencilLine, Link2, Link2Off, Loader2 } from 'lucide-react'
 import { Modal } from './Modal'
-import { Button } from './Button'
+import { Button, buttonClass } from './Button'
+import { SegmentedRadio } from './SegmentedRadio'
 import { Tooltip } from './Tooltip'
 import { RenameField } from './RenameField'
 import { TagColorSwatches, TAG_SWATCHES_WIDTH } from './TagColorSwatches'
@@ -514,7 +515,7 @@ function TagListPanel({
                       <button
                         type="button"
                         onClick={() => startRename(item)}
-                        className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+                        className="p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
                       >
                         <PencilLine size={14} />
                       </button>
@@ -526,7 +527,7 @@ function TagListPanel({
                         ref={el => { swatchBtnRefs.current[item] = el }}
                         type="button"
                         onClick={() => { setOpenColorPicker(prev => prev === item ? null : item); setOpenTexturePicker(null) }}
-                        className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+                        className="p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
                       >
                         <SwatchBook size={14} />
                       </button>
@@ -538,7 +539,7 @@ function TagListPanel({
                         ref={el => { textureBtnRefs.current[item] = el }}
                         type="button"
                         onClick={() => { setOpenTexturePicker(prev => prev === item ? null : item); setOpenColorPicker(null) }}
-                        className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+                        className="p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
                       >
                         <Layers size={14} />
                       </button>
@@ -556,7 +557,7 @@ function TagListPanel({
                           ref={el => { linkBtnRefs.current[item] = el }}
                           type="button"
                           onClick={() => { setOpenLinkPicker(prev => prev === item ? null : item); setOpenColorPicker(null); setOpenTexturePicker(null) }}
-                          className={`p-1.5 rounded transition-colors ${
+                          className={`p-1.5 btn-shape transition-colors ${
                             linkedTpl
                               ? 'text-info-400 hover:text-info-300 hover-layer hover-tone-info'
                               : 'text-secondary hover:text-primary hover:bg-hover'
@@ -571,7 +572,7 @@ function TagListPanel({
                     <button
                       type="button"
                       onClick={() => onDeleteItem(item)}
-                      className="p-1.5 rounded text-secondary hover:text-danger-400 hover-layer hover-tone-danger transition-colors"
+                      className="p-1.5 btn-shape text-danger-400 enabled:hover:text-danger-300 hover-layer hover-tone-danger transition-colors"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -588,14 +589,14 @@ function TagListPanel({
                   <button
                     type="button"
                     onClick={onConfirmDelete}
-                    className="px-2 py-0.5 rounded bg-danger-600/30 text-danger-300 border border-danger-700/40 hover-layer transition-colors"
+                    className={buttonClass({ variant: 'danger', size: 'dense' })}
                   >
                     Delete
                   </button>
                   <button
                     type="button"
                     onClick={() => onSetDeleteTarget(null)}
-                    className="px-2 py-0.5 rounded bg-fill-soft text-secondary border border-line hover-layer transition-colors"
+                    className={buttonClass({ variant: 'secondary', size: 'dense' })}
                   >
                     Cancel
                   </button>
@@ -673,7 +674,7 @@ function TagListPanel({
                     ref={newTagSwatchRef}
                     type="button"
                     onClick={() => { setNewTagColorOpen(p => !p); setNewTagTextureOpen(false) }}
-                    className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+                    className="p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
                   >
                     <SwatchBook size={14} />
                   </button>
@@ -696,7 +697,7 @@ function TagListPanel({
                     ref={newTagTextureRef}
                     type="button"
                     onClick={() => { setNewTagTextureOpen(p => !p); setNewTagColorOpen(false) }}
-                    className="p-1.5 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+                    className="p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
                   >
                     <Layers size={14} />
                   </button>
@@ -717,7 +718,7 @@ function TagListPanel({
                 type="button"
                 onClick={commitNewTag}
                 disabled={!newTag.name.trim()}
-                className="p-1.5 rounded text-secondary hover:text-success-400 hover-layer hover-tone-success transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                className="p-1.5 btn-shape text-secondary hover:text-success-400 hover-layer hover-tone-success transition-colors disabled:opacity-30 disabled:pointer-events-none"
               >
                 <Check size={14} />
               </button>
@@ -727,7 +728,7 @@ function TagListPanel({
               <button
                 type="button"
                 onClick={cancelNewTag}
-                className="p-1.5 rounded text-secondary hover:text-danger-400 hover-layer hover-tone-danger transition-colors"
+                className="p-1.5 btn-shape text-secondary hover:text-danger-400 hover-layer hover-tone-danger transition-colors"
               >
                 <X size={14} />
               </button>
@@ -741,7 +742,7 @@ function TagListPanel({
         <button
           type="button"
           onClick={openNewTag}
-          className="mt-2 w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-dashed border-line-strong text-xs text-secondary hover:text-label hover:border-line-strong transition-colors"
+          className={buttonClass({ variant: 'secondary', size: 'sm', className: 'mt-2 w-full justify-center !gap-1.5' })}
         >
           <Plus size={12} />
           Add Tag
@@ -948,28 +949,15 @@ export function ManageTagsModal({
 
   return (
     <Modal title="Manage Tags" onClose={onClose} isOpen width="lg">
-      {/* Tab switcher */}
-      <div className="flex gap-1 p-1 bg-field-soft rounded-lg mb-4">
-        {tabs.map(t => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => switchTab(t.key)}
-            className={`
-              flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-sm transition-colors
-              ${activeTab === t.key
-                ? 'bg-surface-700 text-strong shadow-sm'
-                : 'text-secondary hover:text-label'
-              }
-            `}
-          >
-            {t.label}
-            <span className={`text-xs px-1.5 py-0.5 rounded-full ${activeTab === t.key ? 'bg-fill text-label' : 'bg-fill-soft text-secondary'}`}>
-              {t.count}
-            </span>
-          </button>
-        ))}
-      </div>
+      <SegmentedRadio
+        tabs
+        aria-label="Kind of tag"
+        size="lg"
+        className="mb-4"
+        value={activeTab}
+        onChange={switchTab}
+        options={tabs.map(t => ({ value: t.key, label: `${t.label} (${t.count})` }))}
+      />
 
       {activeTab === 'types' && (
         <TagListPanel

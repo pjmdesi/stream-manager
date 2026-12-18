@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { PencilLine, X, ChevronLeft, ChevronRight, Check, Trash2, Bookmark } from 'lucide-react'
 import { useModalOpenRegistration } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
+import { buttonClass } from '../ui/Button'
 import { ThumbImage } from './ThumbImage'
 import { parseSmThumbnailOrdinal } from './StreamFilesGrid'
 
@@ -85,7 +86,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
       {/* Close */}
       <button
         onClick={onClose}
-        className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/25 text-white transition-colors z-10"
+        className={buttonClass({ variant: 'secondary', size: 'icon-sm', glass: true, className: 'absolute top-4 right-4 z-10' })}
       >
         <X size={20} />
       </button>
@@ -101,7 +102,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
       {index > 0 && (
         <button
           onClick={e => { e.stopPropagation(); onNavigate(index - 1) }}
-          className="absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 hover:bg-white/25 text-white transition-colors z-10"
+          className={buttonClass({ variant: 'secondary', size: 'icon-sm', glass: true, className: 'absolute left-4 top-1/2 -translate-y-1/2 z-10' })}
         >
           <ChevronLeft size={28} />
         </button>
@@ -111,7 +112,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
       {index < total - 1 && (
         <button
           onClick={e => { e.stopPropagation(); onNavigate(index + 1) }}
-          className="absolute right-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 hover:bg-white/25 text-white transition-colors z-10"
+          className={buttonClass({ variant: 'secondary', size: 'icon-sm', glass: true, className: 'absolute right-4 top-1/2 -translate-y-1/2 z-10' })}
         >
           <ChevronRight size={28} />
         </button>
@@ -147,7 +148,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
           {onEditThumbnail && SM_THUMB_REGEX.test(currentPath) && (
             <button
               onClick={() => onEditThumbnail(parseSmThumbnailOrdinal(currentPath) ?? undefined)}
-              className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-accent-600/40 border border-line-strong hover:border-accent-500/50 text-label hover:text-accent-200 text-xs font-medium transition-colors"
+              className={buttonClass({ variant: 'secondary', size: 'sm', glass: true, className: '!gap-1.5' })}
             >
               <PencilLine size={12} /> Edit thumbnail
             </button>
@@ -160,7 +161,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
             ) : (
               <button
                 onClick={() => onSetAsThumbnail(currentPath)}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-accent-600/40 border border-line-strong hover:border-accent-500/50 text-label hover:text-accent-200 text-xs font-medium transition-colors"
+                className={buttonClass({ variant: 'secondary', size: 'sm', glass: true, className: '!gap-1.5' })}
               >
                 <Bookmark size={12} /> Set as item thumbnail
               </button>
@@ -174,7 +175,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
             <Tooltip content={deleteBlockReason}>
               <button
                 disabled
-                className="flex items-center justify-center p-1.5 rounded-full bg-white/10 border border-line-strong text-secondary opacity-40 cursor-not-allowed"
+                className={buttonClass({ variant: 'danger', size: 'icon-sm', glass: true, className: 'opacity-40 cursor-not-allowed' })}
               >
                 <Trash2 size={12} />
               </button>
@@ -185,7 +186,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => setDeleteConfirm(null)}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-line-strong text-label text-xs font-medium transition-colors"
+                  className={buttonClass({ variant: 'secondary', size: 'sm', glass: true })}
                 >
                   Cancel
                 </button>
@@ -195,7 +196,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
                     setDeleteConfirm(null)
                     await onDeleteImage(path)
                   }}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-danger-600/40 hover:bg-danger-600/60 border border-danger-500/50 text-danger-100 text-xs font-medium transition-colors"
+                  className={buttonClass({ variant: 'danger', size: 'sm', glass: true, className: '!gap-1.5' })}
                 >
                   <Trash2 size={12} /> Delete
                 </button>
@@ -204,7 +205,7 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
               <Tooltip content="Delete image (moves to Recycle Bin)">
               <button
                 onClick={() => setDeleteConfirm(currentPath)}
-                className="flex items-center justify-center p-1.5 rounded-full bg-white/10 hover:bg-danger-600/30 border border-line-strong hover:border-danger-500/50 text-secondary hover:text-danger-300 transition-colors"
+                className={buttonClass({ variant: 'danger', size: 'icon-sm', glass: true })}
               >
                 <Trash2 size={12} />
               </button>

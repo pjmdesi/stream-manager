@@ -168,6 +168,18 @@
       "ramp": "success",
       "shade": "900",
       "opacity": 0.3
+    },
+    "tools": {
+      "look": "glass",
+      "ramp": "info",
+      "shade": "900",
+      "opacity": 0.3
+    },
+    "caution": {
+      "look": "glass",
+      "ramp": "caution",
+      "shade": "900",
+      "opacity": 0.3
     }
   },
   "shapes": {

@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react'
 import ReactDOM from 'react-dom'
-import { TrendingUpDown, Calendar, RotateCcw, ChevronDown, X, Loader2 } from 'lucide-react'
+import { TrendingUpDown, Calendar, RotateCcw, X, Loader2 } from 'lucide-react'
 import { useStore } from '../hooks/useStore'
 import { useAdaptivePoll } from '../hooks/useAdaptivePoll'
 import { useAnimationConfig } from '../hooks/useAnimationConfig'
@@ -171,7 +171,7 @@ export function StreamRelayWidget({
             <Tooltip content="Refresh from YouTube" side="bottom">
               <button
                 onClick={refreshUpcoming}
-                className="ml-auto p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+                className="ml-auto p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
               >
                 <RotateCcw size={11} />
               </button>
@@ -289,7 +289,7 @@ export function StreamRelayWidget({
           <button
             onClick={() => togglePicker()}
             disabled={isStreaming}
-            className="flex items-start gap-1.5 w-full px-2 py-1 rounded text-left hover:bg-hover transition-colors disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+            className="select-themed input-shape input-lines bg-field-soft border-line text-primary pr-7 [--input-px:0.5rem] [--input-py:0.25rem] flex gap-1.5 w-full text-left transition-colors enabled:hover:bg-field disabled:opacity-60 disabled:cursor-not-allowed items-start"
           >
             <Calendar size={11} className="text-accent-400 shrink-0 mt-0.5" />
             <div className="flex flex-col flex-1 min-w-0 leading-tight">
@@ -301,7 +301,6 @@ export function StreamRelayWidget({
                 {!active.isLiveSession && !active.isManual && <span className="text-secondary ml-1">· auto</span>}
               </span>
             </div>
-            {!isStreaming && <ChevronDown size={11} className="text-secondary shrink-0 mt-1" />}
           </button>
           </Tooltip>
         ) : (
@@ -319,13 +318,12 @@ export function StreamRelayWidget({
           <button
             onClick={() => togglePicker()}
             disabled={isStreaming}
-            className="flex items-center gap-1.5 w-full px-2 py-1 rounded text-left hover:bg-hover transition-colors disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+            className="select-themed input-shape input-lines bg-field-soft border-line text-primary pr-7 [--input-px:0.5rem] [--input-py:0.25rem] flex gap-1.5 w-full text-left transition-colors enabled:hover:bg-field disabled:opacity-60 disabled:cursor-not-allowed items-center"
           >
             <Calendar size={11} className="text-secondary shrink-0" />
             <span className="text-[10px] text-secondary italic flex-1 truncate">
               {upcoming.length > 0 ? 'No broadcast scheduled today.' : 'No upcoming broadcasts.'}
             </span>
-            {!isStreaming && <ChevronDown size={11} className="text-secondary shrink-0" />}
           </button>
           </Tooltip>
         )}
@@ -413,7 +411,7 @@ export function StreamRelayWidget({
               <button
                 onClick={togglePicker}
                 disabled={isStreaming}
-                className="p-1.5 rounded text-accent-400 hover:text-accent-300 hover:bg-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                className="p-1.5 btn-shape text-accent-400 hover:text-accent-300 hover:bg-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                 aria-label="Pick a broadcast"
               >
                 <Calendar size={14} />

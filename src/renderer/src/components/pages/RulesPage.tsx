@@ -361,7 +361,7 @@ export function RulesPage() {
                     <button
                       type="button"
                       onClick={() => { void window.api.cancelWatcherEvent(ev.id) }}
-                      className="p-1 rounded text-secondary hover:text-danger-400 hover:bg-hover transition-colors"
+                      className="p-1 btn-shape text-secondary hover:text-danger-400 hover:bg-hover transition-colors"
                     >
                       <X size={12} />
                     </button>

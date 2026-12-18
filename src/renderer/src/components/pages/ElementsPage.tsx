@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  Plus, Trash2, Save, Pencil, Info, AlertTriangle, CheckCircle2, XCircle, ImageOff, Film, FolderOpen, Download, Radio, Globe, Lock, Link as LinkIcon, Archive, Unlink2,
+  Plus, Trash2, Save, Pencil, Info, AlertTriangle, CheckCircle2, XCircle, ImageOff, Film, FolderOpen, Download, Radio, Globe, Lock, Link as LinkIcon, Archive, Unlink2, Crop, Magnet,
 } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
@@ -12,7 +12,6 @@ import { SearchField } from '../ui/SearchField'
 import { Checkbox } from '../ui/Checkbox'
 import { TogglePill } from '../ui/TogglePill'
 import { SegmentedRadio } from '../ui/SegmentedRadio'
-import { Slider } from '../ui/Slider'
 import { ValueBar } from '../ui/ValueBar'
 import { DatePicker } from '../ui/DatePicker'
 import { ColorAlphaField, splitColorAlpha, joinColorAlpha } from '../ui/ColorField'
@@ -118,7 +117,7 @@ const NOTES: { cls: string; icon: React.ReactNode; text: string }[] = [
 ]
 
 const ROW_TONES: RowActionTone[] = ['gray', 'accent', 'blue', 'green', 'yellow', 'red', 'pink', 'cyan']
-const BUTTON_VARIANTS = ['primary', 'secondary', 'ghost', 'danger', 'success'] as const
+const BUTTON_VARIANTS = ['primary', 'secondary', 'ghost', 'danger', 'success', 'tools', 'caution'] as const
 const BUTTON_SIZES = ['dense', 'sm', 'md', 'lg'] as const
 
 // The fields a sample template knows; the last does not apply to the sample.
@@ -184,7 +183,6 @@ export function ElementsPage() {
   const [topic, setTopic] = useState(SAMPLE_TOPICS[0])
   const [checks, setChecks] = useState({ a: true, b: false })
   const [pill, setPill] = useState(true)
-  const [slide, setSlide] = useState(40)
   const [over, setOver] = useState(1.4)
   const [bar, setBar] = useState(35)
   const [tags, setTags] = useState(['Hollow Knight', 'Celeste'])
@@ -274,6 +272,22 @@ export function ElementsPage() {
             <Button variant="ghost" size="icon-sm" icon={<Pencil size={14} />} aria-label="Icon only" />
             <Button variant="danger" size="icon-sm" icon={<Trash2 size={14} />} aria-label="Icon only, danger" />
           </div>
+          <Spec label="On top of a picture: always Glass, whatever the theme says for the kind">
+            <div className="flex flex-wrap items-center gap-2 w-fit p-3 rounded-md" style={{ backgroundImage: 'linear-gradient(135deg, #3b2a55, #1d4a52 55%, #5a3a1e)' }}>
+              <Button variant="primary" size="icon-dense" glass icon={<Plus size={14} />} aria-label="Add" />
+              <Button variant="danger" size="icon-dense" glass icon={<Trash2 size={14} />} aria-label="Delete" />
+              <Button variant="secondary" size="sm" glass icon={<Pencil size={12} />}>Edit thumbnail</Button>
+              <Button variant="primary" size="sm" glass>Primary</Button>
+            </div>
+          </Spec>
+          <Spec label="Quiet buttons: nothing at rest; a delete is red at rest too">
+            <div className="flex flex-wrap items-center gap-1">
+              <Button variant="ghost" size="icon-dense" icon={<Pencil size={13} />} aria-label="Quiet" />
+              <Button variant="ghost" size="dense" icon={<FolderOpen size={12} />}>Quiet</Button>
+              <Button variant="ghost" tone="danger" size="icon-dense" icon={<Trash2 size={13} />} aria-label="Delete" />
+              <Button variant="ghost" tone="danger" size="dense" icon={<Trash2 size={12} />}>Delete</Button>
+            </div>
+          </Spec>
           <Spec label="Row actions (hover for the tone)">
             <div className="flex flex-wrap items-center gap-1">
               {ROW_TONES.map(tone => (
@@ -351,17 +365,24 @@ export function ElementsPage() {
                 <Checkbox checked onChange={() => {}} variant="success" label="success" size="sm" />
               </div>
             </Spec>
-            <Spec label="Toggle pill">
-              <div className="flex items-center gap-2">
+            <Spec label="Toggle">
+              <div className="flex flex-wrap items-center gap-2">
                 <TogglePill checked={pill} onChange={setPill} tooltip={pill ? 'Click to turn off' : 'Click to turn on'} label="Toggle" />
                 <TogglePill checked={false} onChange={() => {}} tooltip="Off" label="Off" />
                 <TogglePill checked onChange={() => {}} tooltip="On" label="On" />
               </div>
             </Spec>
-            <Spec label="Slider">
-              <Slider value={slide} min={0} max={100} onChange={setSlide} />
-              <Slider value={70} min={0} max={100} onChange={() => {}} color="blue" />
-              <Slider value={25} min={0} max={100} onChange={() => {}} color="green" />
+            <Spec label="Toggles whose color says something, in the three sizes">
+              <div className="flex flex-wrap items-center gap-2">
+                <TogglePill checked onChange={() => {}} tone="tools" icon={<Crop size={12} />} tooltip="A tool that is on" label="Crop" />
+                <TogglePill checked onChange={() => {}} tone="tools" size="dense" icon={<Crop size={11} />} tooltip="A tool that is on" label="Crop" />
+                <TogglePill checked={false} onChange={() => {}} size="dense" icon={<Crop size={11} />} tooltip="A tool that is off" label="Crop" />
+                <TogglePill checked onChange={() => {}} size="dense" icon={<Magnet size={13} />} tooltip="An icon alone" />
+                <TogglePill checked={false} onChange={() => {}} size="dense" icon={<Magnet size={13} />} tooltip="An icon alone, off" />
+                <TogglePill checked onChange={() => {}} tone="danger" size="micro" icon={false} tooltip="Muted" label="M" className="w-5 justify-center [--btn-px:0px]" />
+                <TogglePill checked onChange={() => {}} tone="caution" size="micro" icon={false} tooltip="Solo" label="S" className="w-5 justify-center [--btn-px:0px]" />
+                <TogglePill checked={false} onChange={() => {}} size="micro" icon={false} tooltip="Not muted" label="M" className="w-5 justify-center [--btn-px:0px]" />
+              </div>
             </Spec>
             <Spec label="Value bar (drag, type, arrow keys; double-click resets)">
               <ValueBar label="Opacity %" min={0} max={100} step={1} value={bar} onChange={setBar} defaultValue={100} />

@@ -178,7 +178,7 @@ export function DatePicker({
             <button
               type="button"
               onClick={prevMonth}
-              className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+              className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
               aria-label="Previous month"
             >
               <ChevronLeft size={14} />
@@ -186,14 +186,14 @@ export function DatePicker({
             <button
               type="button"
               onClick={() => { setPickerYear(viewYear); setMonthPickerOpen(o => !o) }}
-              className="text-xs font-medium text-primary hover:text-strong px-2 py-0.5 rounded hover:bg-hover transition-colors"
+              className="text-xs font-medium text-primary hover:text-strong px-2 py-0.5 btn-shape hover:bg-hover transition-colors"
             >
               {MONTHS_LONG[viewMonth]} {viewYear}
             </button>
             <button
               type="button"
               onClick={nextMonth}
-              className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors"
+              className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
               aria-label="Next month"
             >
               <ChevronRight size={14} />
@@ -202,11 +202,11 @@ export function DatePicker({
             {monthPickerOpen && (
               <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 z-10 bg-surface-900 border-line menu-shape shadow-lg p-2 w-56">
                 <div className="flex items-center justify-between mb-2">
-                  <button type="button" onClick={() => setPickerYear(y => y - 1)} className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors" aria-label="Previous year">
+                  <button type="button" onClick={() => setPickerYear(y => y - 1)} className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors" aria-label="Previous year">
                     <ChevronLeft size={14} />
                   </button>
                   <span className="text-xs font-medium text-primary">{pickerYear}</span>
-                  <button type="button" onClick={() => setPickerYear(y => y + 1)} className="p-1 rounded text-secondary hover:text-primary hover:bg-hover transition-colors" aria-label="Next year">
+                  <button type="button" onClick={() => setPickerYear(y => y + 1)} className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors" aria-label="Next year">
                     <ChevronRight size={14} />
                   </button>
                 </div>

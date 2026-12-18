@@ -1,7 +1,7 @@
 // The look of each kind of button (APP-14).
 //
 // A theme says four things about each kind of button (primary, secondary,
-// danger, success):
+// danger, success, tools, caution):
 // - look: `solid` (filled) or `glass` (a see-through fill with an outline
 //   and colored text),
 // - ramp and shade: the color, as one shade of one of the theme's ramps,
@@ -26,7 +26,10 @@
 // tailwind.config.js uses this at build time and the theme editor uses it
 // while a value is being changed, so both always agree.
 
-export const BUTTON_KINDS = ['primary', 'secondary', 'danger', 'success'] as const
+/** Tools is the kind of what starts or belongs to a tool (clip mode in the
+ *  Player); Caution of what can be done, with a catch. Both since
+ *  2026-12-17. */
+export const BUTTON_KINDS = ['primary', 'secondary', 'danger', 'success', 'tools', 'caution'] as const
 export type ButtonKind = (typeof BUTTON_KINDS)[number]
 
 export const BUTTON_LOOKS = ['solid', 'glass'] as const
@@ -48,7 +51,7 @@ export const BUTTON_SHADES = ['50', '100', '200', '300', '400', '500', '600', '7
 
 /** The parts of a button's look that a theme sets, each a CSS variable
  *  `--btn-<kind>-<part>` on the page and `--btn-<part>` on the button. */
-export const BUTTON_PARTS = ['fill', 'a', 'line', 'line-a', 'ink-light', 'ink-dark', 'shadow', 'shadow-a'] as const
+export const BUTTON_PARTS = ['fill', 'a', 'line', 'line-a', 'ink-light', 'ink-dark', 'shadow', 'shadow-a', 'glass-a', 'glass-line-a', 'glass-ink-light', 'glass-ink-dark'] as const
 
 /** How much stronger a Glass button's outline is than its fill. */
 const OUTLINE_OVER_FILL = 0.2
@@ -97,6 +100,12 @@ export function buttonVariables(kind: ButtonKind | 'chip', setting: ButtonSettin
     [`--btn-${kind}-ink-dark`]: glass ? color(shades.inkDark) : 'initial',
     [`--btn-${kind}-shadow`]: color(shades.shadow),
     [`--btn-${kind}-shadow-a`]: glass ? '0' : String(SOLID_SHADOW),
+    // The same kind as Glass, whatever its look: for a button on top of a
+    // picture, which is always drawn that way (`btn-glass` in index.css).
+    [`--btn-${kind}-glass-a`]: number(setting.opacity),
+    [`--btn-${kind}-glass-line-a`]: number(Math.min(1, setting.opacity + OUTLINE_OVER_FILL)),
+    [`--btn-${kind}-glass-ink-light`]: color(shades.inkLight),
+    [`--btn-${kind}-glass-ink-dark`]: color(shades.inkDark),
   }
 }
 

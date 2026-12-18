@@ -181,7 +181,7 @@ export const Modal: React.FC<ModalProps> = ({
           {dismissible && (
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-hover transition-colors"
+              className="p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
             >
               <X size={16} />
             </button>

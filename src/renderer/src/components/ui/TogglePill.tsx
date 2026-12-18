@@ -12,12 +12,36 @@ import { Tooltip } from './Tooltip'
  *  `segment` embeds the pill as the left anchor of a bordered lockup; the
  *  standalone form is its own box, with the corners and the border the theme
  *  gives buttons. A plain yes/no setting stays Checkbox. Lived in
- *  StreamsPage.tsx until 2026-10-24. */
-export function TogglePill({ checked, onChange, tooltip, label, segment }: {
+ *  StreamsPage.tsx until 2026-10-24.
+ *  Since 2026-12-17 every toggle of the app is this one. `tone` is for a
+ *  toggle whose color says something when it is on: Mute is `danger`, Solo
+ *  `caution`, a tool's switch `tools`. `size` is `sm` (30 px), `dense`
+ *  (24 px) or `micro` (20 px). `icon` replaces the check mark, and without
+ *  a label the toggle is a square around it. */
+const ON = {
+  primary: 'btn-look btn-primary shadow-none hover-layer',
+  danger: 'btn-look btn-danger shadow-none hover-layer',
+  caution: 'btn-look btn-caution shadow-none hover-layer',
+  tools: 'btn-look btn-tools shadow-none hover-layer',
+} as const
+const SIZES = {
+  sm: { box: 'btn-size-sm gap-2 text-xs', square: 'w-[30px]' },
+  dense: { box: 'btn-size-dense gap-1 text-[11px] leading-4', square: 'w-6' },
+  micro: { box: 'btn-size-micro gap-1 text-[9px] leading-3', square: 'w-5' },
+} as const
+
+/** The classes of a toggle with its own box, for the few that have to stay
+ *  a `<button>` of their own. `square` is for one around an icon alone. */
+export function toggleClass({ checked, tone = 'primary', size = 'sm', square = false, className = '' }: { checked: boolean; tone?: keyof typeof ON; size?: keyof typeof SIZES; square?: boolean; className?: string }): string {
+  const state = checked ? ON[tone] : 'border-line text-muted bg-field-soft hover-layer enabled:hover:text-label'
+  return `flex items-center max-w-full font-medium btn-shape btn-border ${SIZES[size].box} ${square ? `${SIZES[size].square} justify-center [--btn-px:0px]` : 'text-left'} [--btn-edge:1px] btn-pad btn-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/40 disabled:opacity-40 disabled:cursor-not-allowed ${state} ${className}`
+}
+
+export function TogglePill({ checked, onChange, tooltip, label, segment, tone = 'primary', size = 'sm', icon, disabled, tooltipSide = 'top', className = '' }: {
   checked: boolean
   onChange: (v: boolean) => void
   /** Describes what the click does NOW (per the tooltip rule). */
-  tooltip: string
+  tooltip: React.ReactNode
   /** Omit for an icon-only pill (segment lockups) — the tooltip then
    *  carries the whole explanation. */
   label?: React.ReactNode
@@ -26,15 +50,27 @@ export function TogglePill({ checked, onChange, tooltip, label, segment }: {
    *  hairline on the right, squared corners; the host group supplies
    *  the border, background, and rounding. */
   segment?: boolean
+  tone?: keyof typeof ON
+  size?: keyof typeof SIZES
+  /** In place of the check mark; `false` for none (a letter is the label). */
+  icon?: React.ReactNode | false
+  disabled?: boolean
+  tooltipSide?: 'top' | 'bottom' | 'left' | 'right'
+  className?: string
 }) {
   const stateCls = checked
-    ? 'btn-look btn-primary shadow-none hover-layer'
-    : `text-muted hover-layer hover:text-label${segment ? '' : ' bg-field-soft'}`
+    ? ON[tone]
+    : `text-muted hover-layer enabled:hover:text-label${segment ? '' : ' bg-field-soft'}`
+  const mark = icon === undefined
+    ? <Check size={12} strokeWidth={3} className={`shrink-0 ${checked ? '' : 'opacity-30'}`} />
+    : icon === false ? null : <span className="shrink-0 flex">{icon}</span>
+  const square = label == null && !segment
   return (
-    <Tooltip content={tooltip} side="top" triggerClassName={segment ? 'self-stretch flex' : undefined}>
+    <Tooltip content={tooltip} side={tooltipSide} triggerClassName={segment ? 'self-stretch flex' : undefined}>
       <button
         type="button"
         aria-pressed={checked}
+        disabled={disabled}
         onClick={() => onChange(!checked)}
         // Focus affordance is a focus-VISIBLE inset ring, never a
         // background swap: focus:bg-* outranks the plain state bg, so a
@@ -42,9 +78,9 @@ export function TogglePill({ checked, onChange, tooltip, label, segment }: {
         // accent-tinted until blur — reading as a broken/mismatched state.
         className={segment
           ? `flex items-center gap-2 px-2.5 border-r border-line transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500/40 text-left ${stateCls}`
-          : `flex items-center gap-2 max-w-full text-xs font-medium btn-shape btn-border btn-size-sm [--btn-edge:1px] btn-pad btn-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/40 text-left ${checked ? '' : 'border-line'} ${stateCls}`}
+          : toggleClass({ checked, tone, size, square, className })}
       >
-        <Check size={12} strokeWidth={3} className={`shrink-0 ${checked ? '' : 'opacity-30'}`} />
+        {mark}
         {label != null && <span className="min-w-0">{label}</span>}
       </button>
     </Tooltip>

@@ -4,6 +4,7 @@ import { VideoThumb, CHECKER, releaseThumbDecodes } from '../ui/VideoThumb'
 import { CollapsibleLabel } from '../ui/CollapsibleLabel'
 import { ThumbImage } from './ThumbImage'
 import { Tooltip } from '../ui/Tooltip'
+import { toggleClass } from '../ui/TogglePill'
 import { TruncatedText } from '../ui/TruncatedText'
 import { FileDropZone } from '../ui/FileDropZone'
 import { rowActionClass } from '../ui/rowAction'
@@ -84,7 +85,7 @@ const TRAY_CLS = 'flex w-full items-center justify-center gap-1 px-1.5 rounded-b
 // box recipe (py-1 + 1px border + text-[11px] line metrics via the ZWSP
 // child below) so the header row keeps the same height whether the filter
 // buttons render or not, expanded or collapsed — nothing below ever shifts.
-const COLLAPSE_BTN = 'inline-flex items-center px-1.5 py-1 rounded-md border border-transparent text-[11px] text-secondary hover:text-primary hover:bg-hover transition-colors'
+const COLLAPSE_BTN = 'inline-flex items-center px-1.5 py-1 btn-shape border border-transparent text-[11px] text-secondary hover:text-primary hover:bg-hover transition-colors'
 // Zero-width space: gives the icon-only button a real text line box, so its
 // content height matches the text-bearing FilterToggles exactly.
 const ZWSP = <span className="w-0 overflow-hidden select-none">&#8203;</span>
@@ -1495,11 +1496,7 @@ function FilterToggle({ active, onClick, icon, label }: { active: boolean; onCli
   return (
     <button
       onClick={onClick}
-      className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] border transition-colors ${
-        active
-          ? 'text-accent-200 border-accent-500/40 bg-accent-500/15'
-          : 'text-muted border-line hover:text-label'
-      }`}
+      className={toggleClass({ checked: active, size: 'dense' })} aria-pressed={active}
     >
       {/* Label folds with the rest of the files-header row (@[600px] vs
           the sidebar container) so the row goes fully icon-only before
