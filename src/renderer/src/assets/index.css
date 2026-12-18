@@ -125,6 +125,13 @@
        drawn with it (below). */
     --btn-glass-line: color-mix(in srgb, rgb(var(--btn-line) / var(--btn-line-a)) 100%, var(--btn-glass-text) 0%);
     --hover-paint: rgb(from var(--btn-tint) r g b / calc(var(--c-hover-a) * var(--hover-layer)));
+    /* The focus ring is drawn inside (APP-87), so its resting form is an
+       inside shadow of no size: a browser fades between two shadows only
+       when both are inside or both outside, and from Tailwind's resting
+       value, which is outside, the ring would appear at once where a quiet
+       button's fades in. */
+    --tw-ring-offset-shadow: inset 0 0 #0000;
+    --tw-ring-shadow: inset 0 0 #0000;
     --tw-shadow: inset 0 0 0 var(--btn-ring, 0px) rgb(var(--btn-line) / var(--btn-line-a));
     background-color: rgb(var(--btn-fill) / var(--btn-a));
     border-color: rgb(var(--btn-line) / var(--btn-line-a));
@@ -197,10 +204,15 @@
      browser moves a border in whole pixels and padding in fractions, so
      halfway the two did not add up and the button jittered (seen
      2026-12-14). A later entry in the list wins for the properties it
-     names, which is how two are taken out of "all". */
+     names, which is how they are taken out of "all".
+     The outline changes at once too. `focus:outline-none` is a see-through
+     outline two pixels outside the button, and through "all" its color
+     faded there from the button's text color: a ring outside the button
+     for a fifth of a second on every click (measured 2026-12-18; it had
+     always been there, under the focus ring that was drawn outside). */
   .btn-transition {
-    transition-property: all, --hover-layer, border-width, padding;
-    transition-duration: 200ms, 200ms, 0s, 0s;
+    transition-property: all, --hover-layer, border-width, padding, outline-color, outline-width, outline-offset;
+    transition-duration: 200ms, 200ms, 0s, 0s, 0s, 0s, 0s;
     transition-timing-function: linear;
   }
   .btn-border {
