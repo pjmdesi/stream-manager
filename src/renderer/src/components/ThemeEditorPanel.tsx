@@ -10,7 +10,7 @@ import {
   SURFACE_TAB_NAMES, CHIP, TEXT_NAMES, SURFACE_KEYS, SEE_THROUGH, surfaceValue, setSurface, resetSurface,
   BUTTON_USES, BUTTON_KEYS, buttonValue, setButton, resetButton, buttonKindsUsing,
   cornersValue, setCorner, joinCorners, resetShape, resetCorner,
-  borderValue, setBorder, joinSides, resetBorder, markValue, setMark, resetMark,
+  borderValue, setBorder, joinSides, resetBorder, markValue, setMark, resetMark, fontValue, setFont, resetFont,
 } from '../themes/editor'
 import { Button } from './ui/Button'
 import { ColorAlphaField, joinColorAlpha, splitColorAlpha } from './ui/ColorField'
@@ -27,6 +27,8 @@ import { Tooltip } from './ui/Tooltip'
 import { TruncatedText } from './ui/TruncatedText'
 import { SaveNameRow } from './ui/SaveNameRow'
 import { Select } from './ui/Input'
+import { useInstalledFonts } from '../hooks/useInstalledFonts'
+import { FONT_KINDS, type FontKind } from '../../../shared/themeFonts'
 
 // The theme editor (Settings, Appearance): a floating panel that changes the
 // current theme's colors while the app stays usable behind it. Every change
@@ -741,6 +743,60 @@ const MARK_OPTIONS: { value: CheckMark; label: string; tooltip: string; icon: Re
 
 /** The mark of a checked box, an item of the Checkboxes group beside its
  *  shape and its border: a radio of the four marks, with its reset. */
+/** What each kind of text is, as its row's tooltip says it. */
+const FONT_ROWS: Record<FontKind, { title: string; uses: string }> = {
+  heading: { title: 'Headings', uses: 'Titles of pages, dialogs and sections, and the small uppercase labels above a group of fields.' },
+  body: { title: 'Body', uses: 'Everything that is none of the other three: labels, buttons, lists, help.' },
+  data: { title: 'Data', uses: 'What is set in even-width letters: dates, timecodes, file names, IDs, and the numbers of number and time fields.' },
+  input: { title: 'Inputs', uses: 'What is typed into a field or picked from a list.' },
+}
+
+/** The fonts of a theme: one row per kind of text, each a list of the fonts
+ *  installed on this computer with the app's own font first. A font the
+ *  theme names that is not installed here stays in the list, marked, and
+ *  the app's font is drawn in its place. */
+function FontRows({ themeId, draft }: { themeId: string; draft: Draft }) {
+  const installed = useInstalledFonts()
+  return (
+    <>
+      {FONT_KINDS.map(kind => {
+        const v = fontValue(themeId, kind, draft)
+        const names = ['Recursive', ...installed.filter(name => name !== 'Recursive')]
+        const missing = !names.includes(v.font)
+        const options = [...(missing ? [{ value: v.font, label: `${v.font} (not installed)` }] : []), ...names.map(name => ({ value: name, label: name === 'Recursive' ? 'Recursive (the app\u2019s own)' : name }))]
+        return (
+          <div key={kind} className="flex gap-2 py-1">
+            <div className="flex items-center h-6 shrink-0">
+              <Tooltip content={FONT_ROWS[kind].uses} side="left">
+                <span className="w-[84px] shrink-0 truncate text-xs text-primary">
+                  {FONT_ROWS[kind].title}
+                  {v.changed && <span className="inline-block w-1.5 h-1.5 status-dot bg-info-dot ml-1.5 align-middle" />}
+                </span>
+              </Tooltip>
+            </div>
+            <div className="flex-1 min-w-0">
+              <Select size="dense" aria-label={`${FONT_ROWS[kind].title} font`} value={v.font} onChange={e => setFont(themeId, kind, e.target.value)} options={options} />
+            </div>
+            <div className="flex items-center h-6 shrink-0">
+              <Tooltip content={RESET_TIP}>
+                <button
+                  type="button"
+                  disabled={!v.changed}
+                  onClick={() => resetFont(themeId, kind)}
+                  aria-label={`Reset the ${FONT_ROWS[kind].title} font`}
+                  className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+                >
+                  <RotateCcw size={11} />
+                </button>
+              </Tooltip>
+            </div>
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
 function MarkRows({ themeId, draft }: { themeId: string; draft: Draft }) {
   const v = markValue(themeId, draft)
   const label = (
@@ -1281,6 +1337,13 @@ export function ThemeEditorPanel({ onOpenElements }: {
             </Section>
           )
         })}
+        {section === 'style' && (
+          <Section id="style-fonts" title="Fonts" defaultOpen={false} divided mark={FONT_KINDS.some(kind => fontValue(themeId, kind, draft).changed)}>
+            <PickList>
+              <FontRows themeId={themeId} draft={draft} />
+            </PickList>
+          </Section>
+        )}
         {section === 'color' && <>
           {/* The ramps first: they are the theme's colors, and what is most
               likely to be changed. Everything under them picks from them. The

@@ -12,6 +12,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - A theme can also set the shape of buttons and of the switches made of them: round, squircle, bevel, scoop or notch corners, how large they are, and each corner on its own if you like. The outline of outlined buttons can be made thicker or thinner, per side too. Tags have the same settings: any corner in place of the pill, and a thicker outline. The small YouTube and Twitch tags and the template fields have their own corners, outline and color. So do checkboxes, cards, status notes, dialogs, and menus and tooltips.
 
 - A theme can pick what a checked box shows: a check, a filled block, a cross or a dot.
+- A theme can set fonts: one each for headings, body text, data (dates, timecodes, file names) and input fields, picked from the fonts installed on your computer (Style, Fonts). (In progress.)
 - The border around the app's window takes the theme's line color.
 - A theme can draw a faint grid on the background of the thumbnail editor and of the Player's video (Overlays, Canvas grid). The Player's video area has the theme's page color, like the thumbnail editor.
 - Light is the second new theme. (In progress: a first draft.)

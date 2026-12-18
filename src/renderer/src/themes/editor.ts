@@ -14,6 +14,7 @@ import { dotShade, generateRamp, isLightColor, runsDarkToLight, tagRamp, type Ra
 import { overlayOpacities, fillOpacities, LINE_MAX, FILL_MAX } from '../../../shared/themeOverlay'
 import { STEPPED_SURFACES, SURFACE_MAX } from '../../../shared/themeSurfaces'
 import { buttonVariables, chipVariables, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
+import { FONT_KINDS, isFontName, type FontKind } from '../../../shared/themeFonts'
 import { CORNERS, CORNER_SHAPES, SHAPED, radiusMax, resolveCorners, shapeVariables, shapeValueOf, cornersAlike, SIDES, borderMax, resolveBorder, borderVariables, borderValueOf, sidesAlike, resolveMark, markVariables, isCheckMark, type CheckMark, type Corners, type CornerKey, type CornerShape, type ShapedName, type Sides, type SideKey } from '../../../shared/themeShapes'
 import { SLATE, themeFileOf, isRampPick, type RampPick, type SurfaceValue, type ThemeFile } from './files'
 import { syncWindowBorder } from './windowBorder'
@@ -522,6 +523,35 @@ export function resetMark(themeId: string): void {
   changeDraft(themeId, draft => { delete draft[MARK_DRAFT] })
 }
 
+// The fonts (the theme file's `fonts`, src/shared/themeFonts.ts): one family
+// name for each kind of text. They belong to the Style half, so a draft
+// keeps them under the Style half's prefix.
+const fontDraft = (kind: FontKind): string => `--h-font-${kind}`
+
+/** The font of one kind of text as a theme's file has it; what it leaves
+ *  out is Slate's. */
+function fileFont(themeId: string, kind: FontKind): string {
+  const own = themeFile(themeId).fonts?.[kind], base = SLATE.fonts?.[kind]
+  return isFontName(own) ? own : isFontName(base) ? base : 'Recursive'
+}
+
+/** The font right now, draft included, and whether the draft changed it. */
+export function fontValue(themeId: string, kind: FontKind, draft: Draft = getDraft(themeId)): { font: string; changed: boolean } {
+  const raw = draft[fontDraft(kind)]
+  return { font: isFontName(raw) ? raw : fileFont(themeId, kind), changed: raw !== undefined }
+}
+
+/** Changes a font. The theme file's own takes the change back out of the draft. */
+export function setFont(themeId: string, kind: FontKind, font: string): void {
+  if (!isFontName(font)) return
+  const base = fileFont(themeId, kind)
+  changeDraft(themeId, draft => { if (font === base) delete draft[fontDraft(kind)]; else draft[fontDraft(kind)] = font })
+}
+
+export function resetFont(themeId: string, kind: FontKind): void {
+  changeDraft(themeId, draft => { delete draft[fontDraft(kind)] })
+}
+
 // ── hex and channels ────────────────────────────────────────────────────────
 
 export const isHex = (s: string): boolean => /^#[0-9a-f]{6}$/i.test(s)
@@ -669,6 +699,12 @@ function withoutSettled(themeId: string, draft: Draft): Draft {
     if (out === draft) out = { ...draft }
     delete out[MARK_DRAFT]
   }
+  for (const kind of FONT_KINDS) {
+    if (out[fontDraft(kind)] !== undefined && out[fontDraft(kind)] === fileFont(themeId, kind)) {
+      if (out === draft) out = { ...draft }
+      delete out[fontDraft(kind)]
+    }
+  }
   if (out !== draft) {
     try {
       if (Object.keys(out).length) sessionStorage.setItem(STORAGE_PREFIX + themeId, JSON.stringify(out))
@@ -708,6 +744,7 @@ export function applyDraft(themeId: string): void {
     else if (name.startsWith('--o-')) overlayChanged = true
     else if (name.startsWith('--s-')) { const surface = NAMED.find(s => name === `--s-${s}-ramp` || name === `--s-${s}-shade`); if (surface) surfaces.add(surface) }
     else if (name.startsWith('--b-')) { const kind = BUTTON_KINDS.find(k => name.startsWith(`--b-${k}-`)); if (kind) buttons.add(kind) }
+    else if (name.startsWith('--h-font-')) { const kind = FONT_KINDS.find(k => name === fontDraft(k)); if (kind && isFontName(value)) vars[`--font-${kind}`] = `"${value}"` }
     else if (name.startsWith('--h-')) { const shaped = SHAPED.find(s => name.startsWith(`--h-${s}-`)); if (shaped) shapes.add(shaped) }
     else vars[name] = value
   }
@@ -895,6 +932,7 @@ export function draftSize(themeId: string, draft: Draft = getDraft(themeId)): nu
   const shapes = SHAPED.reduce((n, name) => n
     + CORNER_PROPS.reduce((m, prop) => m + asOne(CORNERS.map(corner => draft[shapeDraft(name, corner, prop)])), 0)
     + asOne(SIDES.map(side => draft[borderDraft(name, side)])), 0) + (draft[MARK_DRAFT] !== undefined ? 1 : 0)
+    + FONT_KINDS.filter(kind => draft[fontDraft(kind)] !== undefined).length
   return TOKENS.filter(t => tokenValue(themeId, t, draft).changed).length + overlay + buttons + surfaces + shapes
 }
 
@@ -937,6 +975,10 @@ export function exportThemeFile(themeId: string): string {
     const shape = cornersValue(themeId, name, draft), border = borderValue(themeId, name, draft)
     const mark = name === 'checkbox' ? markValue(themeId, draft) : null
     if (shape.changed || border.changed || mark?.changed) out.shapes = { ...out.shapes, [name]: { ...shapeValueOf(shape.corners), border: borderValueOf(border.sides), ...(mark ? { mark: mark.mark } : {}) } }
+  }
+  for (const kind of FONT_KINDS) {
+    const font = fontValue(themeId, kind, draft)
+    if (font.changed) out.fonts = { ...out.fonts, [kind]: font.font }
   }
   return JSON.stringify(out, null, 2) + '\n'
 }

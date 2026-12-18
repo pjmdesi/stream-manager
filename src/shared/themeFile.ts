@@ -13,6 +13,7 @@ import type { RampHandles } from './themeRamp'
 import { LINE_MAX, FILL_MAX } from './themeOverlay'
 import { BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
+import { FONT_KINDS, isFontName } from './themeFonts'
 import { SHAPED, CHECK_MARKS, isCheckMark, resolveMark, resolveCorners, checkCorners, radiusMax, shapeValueOf, resolveBorder, checkBorder, borderValueOf, borderMax, type ShapeValue } from './themeShapes'
 
 /** A color named as one shade of a ramp (`{ ramp: 'surface', shade: '900' }`). */
@@ -65,6 +66,9 @@ export interface ThemeFile {
    *  thick the border is, for all four sides or each on its own. See
    *  src/shared/themeShapes.ts. */
   shapes?: Record<string, ShapeValue>
+  /** The font of each kind of text (heading, body, data, input), as a
+   *  family name. See src/shared/themeFonts.ts. */
+  fonts?: Record<string, string>
 }
 
 /** The form of the file this version of the app writes. */
@@ -214,12 +218,23 @@ export function completeThemeFile(slate: ThemeFile, input: unknown): ThemeFileRe
       }
     }
 
+    // A theme file from before fonts could be set gets the default theme's.
+    const fonts: Record<string, string> = {}
+    const givenFonts = sectionAt(input, 'fonts')
+    for (const kind of FONT_KINDS) {
+      const base = slate.fonts?.[kind]
+      if (base === undefined) continue
+      const own = givenFonts?.[kind]
+      if (own !== undefined && !isFontName(own)) return bad(`fonts.${kind}`, 'the name of a font: letters, digits and spaces, with . _ - between them')
+      fonts[kind] = own === undefined ? base : own
+    }
+
     const tags: Record<string, string> = {}
     const givenTags = sectionAt(input, 'tags')
     for (const [name, base] of Object.entries(slate.tags ?? {})) tags[name] = givenTags?.[name] === undefined ? base : hexAt(givenTags[name], `tags.${name}`)
 
     const name = typeof input.name === 'string' ? input.name.trim().slice(0, THEME_NAME_MAX) : ''
-    return { ok: true, file: { id: '', name, format: THEME_FILE_FORMAT, surfaces, text, overlay, colors, buttons, shapes, tags } }
+    return { ok: true, file: { id: '', name, format: THEME_FILE_FORMAT, surfaces, text, overlay, colors, buttons, shapes, fonts, tags } }
   } catch (err) {
     if (err instanceof Invalid) return { ok: false, error: `${err.message}.` }
     throw err

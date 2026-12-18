@@ -147,6 +147,8 @@ CSS vars in `index.css` (`--color-bg`, `--color-bg-elevated`, `--color-panel`, `
 
 ### Typography
 
+**A theme sets four fonts (APP-88, 2026-12-18).** Headings, body, data and inputs, each a family name in the theme file's `fonts` (`src/shared/themeFonts.ts`). They reach the app as `--font-heading`, `--font-body`, `--font-data` and `--font-input`, with the app's own Recursive behind each for a computer that lacks the font. Body is the default of everything. Data is what carries `font-mono` (dates, timecodes, file names, IDs, number and time fields), so `font-mono` now means "data" and no longer "Recursive's mono form" alone. Inputs take `font-input` through `fieldClass` and `GHOST_FIELD`. Headings are the title elements (`h1` to `h4`), whatever carries `font-heading`, and the small uppercase section labels (found by `uppercase` with `tracking-wider` or `tracking-wide`; they count as headings for now). A new title that is no title element takes `font-heading`.
+
 - Font: **Recursive** (`font-sans`), with a mono variant (`font-mono`, also Recursive). Variation axes set in `index.css`: `MONO 0/1`, `CASL 0`, `CRSV 0.5`. `code/pre/kbd` flip `MONO 1`.
 - Size scale in use: `text-[8px]` (merge-field value-chip name labels only) · `text-[9px]` / `text-[11px]` (dense timeline and table chrome: marker badges, region pills, table headers) · `text-[10px]` (hints, dense metadata, tags) · `text-xs` (most field/control text) · `text-sm` (standard body, labels) · `text-lg` (page/modal titles). `tabular-nums` for counters and timecodes.
 - `user-select: none` globally; only `input/textarea/select/.selectable` are selectable.

@@ -746,6 +746,7 @@
 
 - **APP-88** [ui] [impact:4]
   What a theme sets that is not a color, the rest. Corners and borders are done (APP-80). The order confirmed 2026-12-14 goes on with fonts, then spacing, then textures. Fonts are next (2026-12-18): a theme picks a font for a few kinds of text (headings, body and inputs are the candidates; which kinds is being settled), and the free font of the Cyberpunk 2077 interface can ship with the app. Gradients on the large areas are APP-94.
+  Fonts, first step built 2026-12-18, awaiting review: a theme names a font for four kinds of text (headings with the small uppercase section labels, body, data, inputs), set in a Fonts group of the editor's Style half from the fonts installed on the computer; a font that is missing falls back to the app's own. Still to do: titles that are no title element and carry no class yet, the font to ship with the app (Rajdhani, once its license is read from the file), and moving the thumbnail editor's own font list onto the shared one.
 
 - **APP-94** [ui] [impact:3]
   Gradient backgrounds for a theme: a gradient (and perhaps scan lines) on the large areas, such as pages, sidebars, panels and cards, where a theme has one flat color today. Wanted for Cyberstream 2077 (APP-85) and split off from APP-88 on 2026-12-18.

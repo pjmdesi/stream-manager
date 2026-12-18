@@ -31,6 +31,7 @@ import { overlayOpacities, fillOpacities, FILL_MAX } from './themeOverlay'
 import { buttonVariables, chipVariables, BUTTON_KINDS, type ButtonKind, type ButtonSetting } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
 import { SHAPED, resolveCorners, shapeVariables, resolveBorder, borderVariables, resolveMark, markVariables, type ShapedName } from './themeShapes'
+import { fontVariables } from './themeFonts'
 import type { ThemeFile } from './themeFile'
 
 type Variables = Record<string, string>
@@ -241,13 +242,14 @@ export function themeVariables(slate: ThemeFile, theme: ThemeFile): Variables {
     vars['--page-light'] = light ? '1' : '0'
     vars['--color-scheme'] = light ? 'light' : 'dark'
   }
-  return { ...vars, ...textVariables(slate, theme), ...tagVariables(slate, theme), ...overlayVariables(slate, theme), ...fillVariables(slate, theme), ...plainTagVariables(slate, theme), ...buttonsVariables(slate, theme), ...shapesVariables(slate, theme) }
+  return { ...vars, ...textVariables(slate, theme), ...tagVariables(slate, theme), ...overlayVariables(slate, theme), ...fillVariables(slate, theme), ...plainTagVariables(slate, theme), ...buttonsVariables(slate, theme), ...shapesVariables(slate, theme), ...fontVariables(theme.fonts ?? {}) }
 }
 
 // What a variable's value may look like: a color's three channels, a
 // pointer at another variable, a number, a length in pixels, a corner
-// shape, `light` or `dark` (the color scheme), or `initial`.
-const SAFE_VALUE = /^(\d{1,3} \d{1,3} \d{1,3}|var\(--[a-z0-9-]+\)|\d+(\.\d+)?(e-?\d+)?|\d+(\.\d+)?px|round|squircle|bevel|scoop|notch|light|dark|initial)$/
+// shape, `light` or `dark` (the color scheme), `initial`, or the name of a
+// font between double quotes (themeFonts.ts says what a name may hold).
+const SAFE_VALUE = /^(\d{1,3} \d{1,3} \d{1,3}|var\(--[a-z0-9-]+\)|\d+(\.\d+)?(e-?\d+)?|\d+(\.\d+)?px|round|squircle|bevel|scoop|notch|light|dark|initial|"[\p{L}\p{N}](?:[\p{L}\p{N} ._-]{0,62}[\p{L}\p{N}])?")$/u
 
 /** The CSS rule that gives a theme of the user's own its colors while the
  *  app runs: its variables under `:root[data-theme="<id>"]`, as a built-in

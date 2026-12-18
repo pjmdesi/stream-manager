@@ -20,7 +20,9 @@ const KNOWN = new Set(Object.keys(themeVariables(slate, slate)))
 // One declaration of a theme's rule: a variable and a value that is three
 // color channels, a pointer at another variable, a number, a length in
 // pixels, or one of a few words.
-const DECLARATION = /^(--[a-z0-9-]+):(\d{1,3} \d{1,3} \d{1,3}|var\(--[a-z0-9-]+\)|\d+(\.\d+)?(e-?\d+)?|\d+(\.\d+)?px|round|squircle|bevel|scoop|notch|light|dark|initial)$/
+// A font's name is the one value in quotes: letters, digits, spaces and . _ -.
+const FONT = '"[\\p{L}\\p{N}](?:[\\p{L}\\p{N} ._-]{0,62}[\\p{L}\\p{N}])?"'
+const DECLARATION = new RegExp(`^(--[a-z0-9-]+):(\\d{1,3} \\d{1,3} \\d{1,3}|var\\(--[a-z0-9-]+\\)|\\d+(\\.\\d+)?(e-?\\d+)?|\\d+(\\.\\d+)?px|round|squircle|bevel|scoop|notch|light|dark|initial|${FONT})$`, 'u')
 
 /** What became of a file: refused, or a rule that was checked to be
  *  harmless. Throws when it is neither. */
@@ -36,7 +38,8 @@ function fate(text: string): 'refused' | 'harmless' {
   const open = ':root[data-theme="custom-hostile"]{'
   assert.ok(rule.startsWith(open) && rule.endsWith('}'), 'one rule under the theme\'s id')
   const body = rule.slice(open.length, -1)
-  assert.ok(!/[{}@\\<>"']/.test(body), 'nothing that could close the rule, open another, or start markup')
+  // A font's name is checked as a whole below; outside of those, no quote at all.
+  assert.ok(!/[{}@\\<>"']/.test(body.replace(new RegExp(`:${FONT};`, 'gu'), ':;')), 'nothing that could close the rule, open another, or start markup')
   for (const declaration of body.split(';').filter(Boolean)) {
     const match = DECLARATION.exec(declaration)
     assert.ok(match, `not a plain declaration: ${declaration.slice(0, 80)}`)
@@ -134,6 +137,25 @@ test('a key that reaches for the prototype of every object changes nothing', () 
   }
 })
 
+test('a font is a plain name, and anything else refuses the file', () => {
+  for (const name of ['Rajdhani', 'JetBrains Mono', 'Source Sans 3', 'M PLUS 1p', 'Noto Sans JP', 'Yu Gothic UI', '游ゴシック', 'A']) {
+    const made = completeThemeFile(slate, JSON.parse(JSON.stringify({ fonts: { body: name } })))
+    assert.ok(made.ok, name)
+    assert.equal(themeVariables(slate, made.file)['--font-body'], `"${name}"`)
+    assert.equal(fate(JSON.stringify({ fonts: { body: name, heading: name, data: name, input: name } })), 'harmless')
+  }
+  for (const name of [...BREAKOUTS, 'Rajdhani"; } body { display: none } :root { --x: "', "Rajdhani', serif; color: red", 'Raj\\dhani', 'Rajdhani;', '"Rajdhani"', ' Rajdhani', 'Rajdhani ', 'a,b', 'x'.repeat(65), '']) {
+    if (/^[\p{L}\p{N}](?:[\p{L}\p{N} ._-]{0,62}[\p{L}\p{N}])?$/u.test(name)) continue // a plain word among the break-outs is a font's name
+    assert.equal(fate(JSON.stringify({ fonts: { heading: name } })), 'refused', `a font: ${name}`)
+  }
+  for (const v of ['5', 'null', '["Rajdhani"]', '{"family":"Rajdhani"}', 'true']) assert.equal(fate(`{"fonts":{"data":${v}}}`), 'refused', `a font: ${v}`)
+  // A kind of text the default theme does not have is left out.
+  const made = completeThemeFile(slate, JSON.parse('{"fonts":{"title":"Rajdhani","__proto__":{"body":"Rajdhani"}}}'))
+  assert.ok(made.ok)
+  assert.deepEqual(themeVariables(slate, made.file), themeVariables(slate, slate))
+  untouched()
+})
+
 test('a name that is markup, a path or far too long stays a short piece of text', () => {
   for (const name of ['<img src=x onerror="window.__pwned=1">', '"><script>window.__pwned=1</script>', '..\\..\\..\\Windows\\evil', '../../evil', 'con', 'x'.repeat(100000), '\u202egnp.exe', '']) {
     const made = completeThemeFile(slate, JSON.parse(JSON.stringify({ name })))
@@ -157,7 +179,7 @@ test('the id and the format a file claims are not taken from it', () => {
 
 test('a file of the wrong build is refused or ignored, however large or deep', () => {
   for (const text of ['null', '5', '"theme"', '[]', '[{"surfaces":{}}]', 'true']) assert.equal(fate(text), 'refused', text)
-  for (const section of ['surfaces', 'text', 'overlay', 'colors', 'buttons', 'shapes', 'tags']) {
+  for (const section of ['surfaces', 'text', 'overlay', 'colors', 'buttons', 'shapes', 'fonts', 'tags']) {
     for (const v of ['[]', '5', '"x"', 'true']) assert.equal(fate(`{"${section}":${v}}`), 'refused', `${section}: ${v}`)
     assert.equal(fate(`{"${section}":null}`), 'refused', `${section}: null`)
   }

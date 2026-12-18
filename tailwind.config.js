@@ -149,8 +149,15 @@ module.exports = {
         DEFAULT: ({ opacityValue }) => `rgb(var(--c-info-500) / ${opacityValue})`,
       },
       fontFamily: {
-        sans: ['Recursive', 'system-ui', 'sans-serif'],
-        mono: ['Recursive', 'monospace'],
+        // A theme names the font of each kind of text (its `fonts`,
+        // src/shared/themeFonts.ts); the app's own font stands behind each
+        // name, for a computer that does not have the font. `mono` is the
+        // data font and comes after `input`, so a number field, which has
+        // both classes, is set as data.
+        sans: ['var(--font-body)', 'Recursive', 'system-ui', 'sans-serif'],
+        input: ['var(--font-input)', 'Recursive', 'system-ui', 'sans-serif'],
+        heading: ['var(--font-heading)', 'Recursive', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-data)', 'Recursive', 'monospace'],
         // YouTube's UI stack — used by the thumbnail editor's preview
         // mockups so badges/chrome match the real site.
         roboto: ['Roboto', 'Arial', 'sans-serif'],

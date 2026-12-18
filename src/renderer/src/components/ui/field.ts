@@ -34,7 +34,7 @@ const FOCUS_WITHIN: Record<FieldTone | 'plain', string> = {
 }
 const REST: Record<FieldTone | 'plain', string> = { plain: 'border-line', danger: 'border-danger-500/50', caution: 'border-caution-500/50' }
 
-export const GHOST_FIELD = 'bg-transparent text-primary placeholder-muted focus:outline-none'
+export const GHOST_FIELD = 'bg-transparent font-input text-primary placeholder-muted focus:outline-none'
 
 export function fieldClass({ size = 'lg', form = 'line', within = false, quiet = false, strong = false, tone }: {
   size?: FieldSize
@@ -57,7 +57,7 @@ export function fieldClass({ size = 'lg', form = 'line', within = false, quiet =
   const ring = inside ? `focus-within:ring-inset ${size === 'dense' ? 'focus-within:ring-1' : 'focus-within:ring-2'}` : `focus:ring-inset ${size === 'dense' ? 'focus:ring-1' : 'focus:ring-2'}`
   const rest = tone ? REST[tone] : strong ? 'border-line-strong' : REST.plain
   return [
-    'input-shape', SIZES[size], FORMS[form], fill, rest, 'text-primary placeholder-muted transition-colors',
+    'input-shape', SIZES[size], FORMS[form], fill, rest, 'font-input text-primary placeholder-muted transition-colors',
     inside ? '' : 'focus:outline-none', ring, (inside ? FOCUS_WITHIN : FOCUS)[tone ?? 'plain'],
   ].filter(Boolean).join(' ')
 }

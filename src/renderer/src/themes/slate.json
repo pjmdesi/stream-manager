@@ -235,6 +235,12 @@
       "border": 1
     }
   },
+  "fonts": {
+    "heading": "Recursive",
+    "body": "Recursive",
+    "data": "Recursive",
+    "input": "Recursive"
+  },
   "tags": {
     "red": "#ef4444",
     "orange": "#f97316",

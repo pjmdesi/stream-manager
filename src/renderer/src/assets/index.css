@@ -38,6 +38,17 @@
   opacity: 1;
 }
 
+/* Headings take the theme's heading font (APP-88): the title elements, what
+   carries `font-heading`, and the small uppercase labels of sections, which
+   count as headings (decided 2026-12-18, open to change once fonts have
+   been tried). The labels have no class of their own, so they are found by
+   the two classes all of them share. */
+h1, h2, h3, h4,
+.uppercase.tracking-wider,
+.uppercase.tracking-wide {
+  font-family: var(--font-heading), 'Recursive', system-ui, sans-serif;
+}
+
 /* How strong the focus ring of a control is that draws its own: the ring has
    the color of the control's text at this strength (decided 2026-12-18, from
    a page that compared it with the accent). Classes read it as
@@ -729,7 +740,7 @@ body {
   margin: 0;
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: 'Recursive', system-ui, sans-serif;
+  font-family: var(--font-body), 'Recursive', system-ui, sans-serif;
   font-variation-settings: 'MONO' 0, 'CASL' 0, 'CRSV' 0.5;
   overflow: hidden;
   user-select: none;
