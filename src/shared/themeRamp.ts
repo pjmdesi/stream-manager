@@ -147,6 +147,14 @@ export function runsDarkToLight(handles: RampHandles): boolean {
   return toLch(handles.from)[0] < toLch(handles.to)[0]
 }
 
+/** The shade a status dot takes: the one beside the ramp's main color on
+ *  its light side, which is 400 in a ramp from light to dark and 600 in one
+ *  from dark to light. A dot is a few pixels that have to be told by their
+ *  color, so it wants the brightest shade that is still the color; shade
+ *  400 of a light theme is the dark one that reads as text (a green dot in
+ *  it looked black, 2026-12-18). Classes read it as `bg-success-dot`. */
+export const dotShade = (darkToLight: boolean): string => (darkToLight ? '600' : '400')
+
 // Where a tag color's two ends sit: the lightness of each, and how much of
 // the middle color's colorfulness each keeps. Both ends keep its hue. Fitted
 // 2026-12-12 to the eleven hue ramps the tag palette used until then: the

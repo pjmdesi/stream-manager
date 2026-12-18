@@ -459,7 +459,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
     keyDirty(key)
       ? (
         <Tooltip content={DIRTY_TIP} side="top" triggerClassName="inline-flex align-middle ml-1.5 shrink-0">
-          <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-400" />
+          <span className="inline-block w-1.5 h-1.5 rounded-full bg-info-dot" />
         </Tooltip>
       )
       : null
@@ -553,7 +553,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                 >
                   <span className={active ? 'text-accent-300' : (s.dev ? 'text-caution-600' : 'text-muted')}>{s.icon}</span>
                   {s.label}
-                  {dirty && <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-info-400" />}
+                  {dirty && <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-info-dot" />}
                 </button>
               </Tooltip>
             )

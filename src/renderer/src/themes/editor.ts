@@ -10,7 +10,7 @@
 // asks first. It also ends with the app: it is kept for the app's run only
 // (sessionStorage, per theme), so that reloading the page does not lose it.
 import { useSyncExternalStore } from 'react'
-import { generateRamp, isLightColor, runsDarkToLight, tagRamp, type RampHandles } from '../../../shared/themeRamp'
+import { dotShade, generateRamp, isLightColor, runsDarkToLight, tagRamp, type RampHandles } from '../../../shared/themeRamp'
 import { overlayOpacities, fillOpacities, LINE_MAX, FILL_MAX } from '../../../shared/themeOverlay'
 import { STEPPED_SURFACES, SURFACE_MAX } from '../../../shared/themeSurfaces'
 import { buttonVariables, chipVariables, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
@@ -768,6 +768,9 @@ export function applyDraft(themeId: string): void {
   // the app reads.
   for (const family of ramps) {
     for (const [stop, hex] of Object.entries(rampShades(themeId, family, draft))) vars[`--c-${family}-${stop}`] = toChannels(hex)
+    // Its dot is one of those shades, by the way the ramp runs now. (A tag
+    // color is no ramp of its own and has no dot.)
+    if (!family.startsWith('tag-')) vars[`--c-${family}-dot`] = `var(--c-${family}-${dotShade(runs(family))})`
   }
   applied = Object.keys(vars)
   for (const name of applied) style.setProperty(name, vars[name])

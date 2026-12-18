@@ -237,6 +237,10 @@ test('the light theme is a theme like any other, with ramps that run from dark t
   // A tag's lightest shade is at the other end too.
   assert.notEqual(vars['--c-tag-red-50'], themeVariables(slate, slate)['--c-tag-red-50'])
   assert.equal(vars['--c-tag-red-950'], themeVariables(slate, slate)['--c-tag-red-50'])
+  // A status dot takes the shade beside the main color on the light side,
+  // which is on the other side of it here.
+  assert.equal(themeVariables(slate, slate)['--c-success-dot'], 'var(--c-success-400)')
+  assert.equal(vars['--c-success-dot'], 'var(--c-success-600)')
   // It can be the start of a theme of the user's own.
   assert.ok(themeRule(slate, 'custom-day', file).includes('--color-scheme:light;'))
 })

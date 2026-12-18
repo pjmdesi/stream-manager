@@ -26,7 +26,7 @@
 // (themeRamp.ts). Another theme that changes a ramp gives the colors it
 // changes; the rest come from Slate. (Text and the accent were lists of
 // shades until 2026-12-16.)
-import { generateRamp, isLightColor, isRampHandles, runsDarkToLight, tagRamp, RAMP_STOPS, type RampHandles } from './themeRamp'
+import { dotShade, generateRamp, isLightColor, isRampHandles, runsDarkToLight, tagRamp, RAMP_STOPS, type RampHandles } from './themeRamp'
 import { overlayOpacities, fillOpacities, FILL_MAX } from './themeOverlay'
 import { buttonVariables, chipVariables, BUTTON_KINDS, type ButtonKind, type ButtonSetting } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
@@ -223,6 +223,9 @@ export function themeVariables(slate: ThemeFile, theme: ThemeFile): Variables {
   for (const [family, value] of Object.entries(theme.colors ?? {})) {
     if (family.startsWith('tag-')) throw new Error(`theme ${theme.id}: ${family} belongs in the tags section`)
     for (const [shade, hex] of Object.entries(familyShades(slate, theme.id, family, value))) vars[`--c-${family}-${shade}`] = channels(hex, `${theme.id} ${family}.${shade}`)
+    // The family's dot: one of its shades, by the way the ramp runs
+    // (dotShade in themeRamp.ts).
+    vars[`--c-${family}-dot`] = `var(--c-${family}-${dotShade(rampRuns(slate, theme, family))})`
   }
   // Whether the page is light, as a number the stylesheet can count with
   // (`--page-light`: 1 or 0, from the lightness of the page's own color at

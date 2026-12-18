@@ -54,6 +54,9 @@ const themedColors = {}
 for (const [family, value] of Object.entries(slate.colors)) {
   themedColors[family] = {}
   for (const shade of Object.keys(shadesOf(slate, family, value))) themedColors[family][shade] = `rgb(var(--c-${family}-${shade}) / <alpha-value>)`
+  // `bg-success-dot`: the shade a status dot takes, which depends on the
+  // way the theme's ramp runs (dotShade in src/shared/themeRamp.ts).
+  themedColors[family].dot = `rgb(var(--c-${family}-dot) / <alpha-value>)`
 }
 for (const [name, color] of Object.entries(slate.tags ?? {})) {
   themedColors[`tag-${name}`] = {}

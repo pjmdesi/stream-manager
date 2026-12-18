@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  Plus, Trash2, Save, Pencil, Info, AlertTriangle, CheckCircle2, XCircle, ImageOff, Film, FolderOpen, Download, Radio, Globe, Lock, Link as LinkIcon, Archive, Unlink2, Crop, Magnet,
+  Plus, Trash2, Save, Pencil, Info, AlertTriangle, CheckCircle2, XCircle, ImageOff, Film, FolderOpen, Download, Radio, Globe, Lock, Link as LinkIcon, Archive, Unlink2, Crop, Magnet, X,
 } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
@@ -280,17 +280,20 @@ export function ElementsPage() {
             <Button variant="ghost" size="icon-sm" icon={<Pencil size={14} />} aria-label="Icon only" />
             <Button variant="danger" size="icon-sm" icon={<Trash2 size={14} />} aria-label="Icon only, danger" />
           </div>
-          <Spec label="On top of a picture: always Glass, on a plate of the page's color. A group shares one plate">
-            <div className="flex flex-wrap items-center gap-2 w-fit p-3 rounded-md" style={{ backgroundImage: 'linear-gradient(135deg, #3b2a55, #1d4a52 40%, #5a3a1e 60%, #e8dcc4)' }}>
-              <Button variant="primary" size="icon-dense" glass icon={<Plus size={14} />} aria-label="Add" />
-              <Button variant="danger" size="icon-dense" glass icon={<Trash2 size={14} />} aria-label="Delete" />
-              <Button variant="secondary" size="sm" glass icon={<Pencil size={12} />}>Edit thumbnail</Button>
-              <Button variant="primary" size="sm" glass>Primary</Button>
+          <Spec label="On top of a picture: always Glass, on a plate of the page's color. A group shares one plate, a button alone brings its own">
+            <div className="flex flex-wrap items-center gap-3 w-fit p-3 rounded-md" style={{ backgroundImage: 'linear-gradient(135deg, #3b2a55, #1d4a52 40%, #5a3a1e 60%, #e8dcc4)' }}>
+              <div className={`flex items-center gap-1.5 ${PLATE_BOX} p-1`}>
+                <Button variant="primary" size="icon-dense" glass icon={<Plus size={14} />} aria-label="Add" />
+                <Button variant="danger" size="icon-dense" glass icon={<Trash2 size={14} />} aria-label="Delete" />
+                <Button variant="secondary" size="sm" glass icon={<Pencil size={12} />}>Edit thumbnail</Button>
+                <Button variant="primary" size="sm" glass>Primary</Button>
+              </div>
               <div className={`flex items-center gap-1.5 ${PLATE_BOX} p-1`}>
                 <span className="px-1.5 text-xs text-secondary font-mono">picture.png</span>
                 <Button variant="secondary" size="icon-dense" glass icon={<Pencil size={12} />} aria-label="Edit" />
                 <Button variant="danger" size="icon-dense" glass icon={<Trash2 size={12} />} aria-label="Delete" />
               </div>
+              <Button variant="secondary" size="icon-sm" glass icon={<X size={16} />} aria-label="Alone" />
             </div>
           </Spec>
           <Spec label="Quiet buttons: nothing at rest; a delete is red at rest too">

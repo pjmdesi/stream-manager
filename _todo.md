@@ -7,21 +7,21 @@
 3. APP-70
 4. PLR-15
 5. PLR-25
-6. STR-30
-7. THU-57
-8. THU-58
-9. APP-75
-10. APP-68
-11. APP-8
-12. APP-52
-13. INTG-1
-14. APP-31
-15. IDEA-6
-16. APP-20
-17. APP-2
-18. SYNC-10
-19. STR-32
-20. APP-38
+6. APP-38
+7. STR-30
+8. THU-57
+9. THU-58
+10. APP-75
+11. APP-68
+12. APP-8
+13. APP-52
+14. IDEA-6
+15. APP-20
+16. APP-2
+17. INTG-1
+18. APP-31
+19. SYNC-10
+20. STR-32
 21. APP-19
 22. APP-39
 23. STR-36
@@ -725,6 +725,7 @@
   Nine things from the first look at Light, fixed 2026-12-17, awaiting review: the clock of a time field follows the theme; the frame around the platform buttons that Push to all belongs to is the Primary button's color as a whole; a Solid button casts no shadow anymore, in any theme (barely seen in Slate, far too loud in Light); the YouTube mark of the streams list has a faint wash of its red as the Twitch mark has, where its dark fill turned muddy on a light page; the chips beside a label in the stream sidebar sit two pixels clear of the input below; every checkerboard has a light version (swatches and gradient bars, the backdrop of small videos and pictures, the thumbnail editor's artboard and its blank preview), chosen by the lightness of the page's color at one half (`--page-light`), and the artboard's edge is dark on a light page; a switched-off control that was dimmed to 25, 30 or 40 percent is 15 points stronger on a light page (`dim-25`, `dim-30`, `dim-40`, 34 places); the dot of something changed on a switch has a ring in the part's text color; the quota numbers on the Integrations page are mixed from the theme's colors. Not seen in the app: the YouTube mark and the quota card, which need a connected account. The key caps in the help's Shortcuts tab take the corners and the border of Other tags and keep their neutral colors, decided 2026-12-17.
   Push to all joined from buttons, built 2026-12-18, awaiting review: Push to all in the stream sidebar is a Primary button like any other, and the line around the two platform buttons is a Primary button of which only the border is drawn, so the pair takes the theme's look (Solid or Glass), border and corners for buttons. The corners apply to the outer corners of the pair, and the line between the two is as thick as the top, as in a switch (`push-tray` in `index.css`). In Slate it looks as before, one pixel narrower. Seen in the app in Slate, Light and a Glass theme with a cut corner, side by side and stacked; the button itself was switched off there, since no account is connected in the test profile. Clown Vomit is dropped (decided 2026-12-18): the picker no longer lists it as a theme to come.
   The plate, built 2026-12-18, awaiting review: whatever is themed and lies over a picture, a video or the picture viewer's veil sits on the page's color at seven tenths, a convention taken from the zoom control (decided 2026-12-18, to be used wherever the conditions fit). A Glass button brings its own plate (`btn-glass`), a group shares one (`PLATE_BOX`, `ui/plate.ts`), and `plate` alone is for a thing with a shape of its own; the rule is in the style guide under Buttons. Applied to the picture viewer (close and arrows, the counter, the row under the picture, the strip of pictures), the Player's frame grab and pop-out buttons and its cover while the video is popped out, the asset tiles of the thumbnail editor, the note on a thumbnail that could not be drawn again, and the zoom readout in the middle of the window. Left as they are: marks in fixed white on black (the length on a video's thumbnail, crop handles) and the black veil. The Converter's progress fill is twice as strong on a light page (`--wash`): measured, a tenth of the accent is half as far from a white row as from Slate's dark one. Light's Primary is on shade 400, taken from a saved copy. Not seen in the app: the viewer's counter, arrows and strip (the test stream has one picture) and a real conversion.
+  Status dots, built 2026-12-18, awaiting review: the green dots of the Integrations item were close to black in Light. They did follow the theme: they took shade 400, which in a light theme is the dark shade that reads as text. Every ramp has a dot now (`bg-success-dot`): the shade beside its main color on the light side, 400 in a dark theme and 600 in a light one, so Slate is unchanged. All status dots take it (38 lines: the sidebar, the relay widget, the mismatch dots and their legend in the help, the calendar, the changed marks of Settings, the theme editor and the switches). The zoom readout in the middle of the window blurs what is behind it. The Elements page shows the buttons over a picture on one plate, a line of text with buttons on another, and one button alone. Light's hover is at 0.15, taken from a saved copy. Not seen in the app: the real zoom readout (a copy of it was drawn in the page) and the dots of a connected account.
   Noted for later, 2026-12-12, not to be built yet: themes that also set fonts, corner radii and spacing; switches for textures and backgrounds on the large areas (pages, sidebars, panels, cards, maybe inputs); the newer CSS corner shapes (bevel, squircle and the like, each corner on its own); and, once all of that exists, a theme after the look of Cyberpunk 2077.
 
 - **APP-19** [impact:2]

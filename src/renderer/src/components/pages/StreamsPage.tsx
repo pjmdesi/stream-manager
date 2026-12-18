@@ -6332,7 +6332,7 @@ function SidebarMonthCalendar({
           // Match the upcoming-stream badge color from the list rows
           // (bg-upcoming-900/30 + text-upcoming-400) so the two surfaces read as
           // the same status at a glance.
-          const dotColor = isFuture ? 'bg-upcoming-400' : 'bg-text-500'
+          const dotColor = isFuture ? 'bg-upcoming-dot' : 'bg-text-500'
           const dayNumberClass = c.isToday
             ? 'text-accent-300 font-semibold'
             : !c.inMonth
@@ -6371,7 +6371,7 @@ function SidebarMonthCalendar({
                     return (
                       <span
                         key={f.relativePath}
-                        className={`w-1.5 h-1.5 rounded-full ${dotColor} ${archived ? 'ring-1 ring-success-400' : ''}`}
+                        className={`w-1.5 h-1.5 rounded-full ${dotColor} ${archived ? 'ring-1 ring-success-dot' : ''}`}
                       />
                     )
                   })}
@@ -7899,12 +7899,12 @@ function SidebarDetail({
                   pull-from-YouTube flow when the dot is 'remote'). */}
               {broadcastMismatches.get('date') && (() => {
                 const dir = broadcastMismatches.get('date')!
-                const cls = dir === 'local' ? 'bg-info-400'
-                  : dir === 'remote' ? 'bg-changed-400'
-                  : dir === 'both' ? 'bg-gradient-to-br from-info-400 to-changed-400'
+                const cls = dir === 'local' ? 'bg-info-dot'
+                  : dir === 'remote' ? 'bg-changed-dot'
+                  : dir === 'both' ? 'bg-gradient-to-br from-info-dot to-changed-dot'
                   : 'bg-text-500'
-                const pulseColor = dir === 'local' ? 'rgb(var(--c-info-400) / 0.7)'
-                  : dir === 'remote' ? 'rgb(var(--c-changed-400) / 0.7)'
+                const pulseColor = dir === 'local' ? 'rgb(var(--c-info-dot) / 0.7)'
+                  : dir === 'remote' ? 'rgb(var(--c-changed-dot) / 0.7)'
                   : dir === 'both' ? 'rgb(var(--c-misc-500) / 0.7)'
                   : 'rgb(var(--c-text-500) / 0.7)'
                 return (
@@ -9583,9 +9583,9 @@ function MetaRow({ label, mergeHint, right, attachRight, highlighted, mismatched
   // surface direction without forcing the user to remember whether
   // they touched that field.
   const dotConfig: Record<NonNullable<typeof mismatched>, { cls: string; pulseColor: string; tip: string }> = {
-    local:   { cls: 'bg-info-400',     pulseColor: 'rgb(var(--c-info-400) / 0.7)',  tip: 'You changed this in SM since last sync — push to update YouTube.' },
-    remote:  { cls: 'bg-changed-400',   pulseColor: 'rgb(var(--c-changed-400) / 0.7)',  tip: 'YouTube has a newer value than what SM last sync’d — pull to update SM, or push to overwrite YouTube with your local value.' },
-    both:    { cls: 'bg-gradient-to-br from-info-400 to-changed-400', pulseColor: 'rgb(var(--c-misc-500) / 0.7)', tip: 'Both SM and YouTube have changed since the last sync — pulling will overwrite your local edits; pushing will overwrite YouTube’s.' },
+    local:   { cls: 'bg-info-dot',     pulseColor: 'rgb(var(--c-info-dot) / 0.7)',  tip: 'You changed this in SM since last sync — push to update YouTube.' },
+    remote:  { cls: 'bg-changed-dot',   pulseColor: 'rgb(var(--c-changed-dot) / 0.7)',  tip: 'YouTube has a newer value than what SM last sync’d — pull to update SM, or push to overwrite YouTube with your local value.' },
+    both:    { cls: 'bg-gradient-to-br from-info-dot to-changed-dot', pulseColor: 'rgb(var(--c-misc-500) / 0.7)', tip: 'Both SM and YouTube have changed since the last sync — pulling will overwrite your local edits; pushing will overwrite YouTube’s.' },
     unknown: { cls: 'bg-text-500',     pulseColor: 'rgb(var(--c-text-500) / 0.7)', tip: 'Doesn’t match YouTube. Direction unknown — this stream hasn’t been sync’d since the per-field tracker was added.' },
   }
   const mismatchDot = mismatched ? (
@@ -10295,9 +10295,9 @@ function BroadcastTimePrivacyRow({
   // than imported from MetaRow because MetaRow's render shape (label +
   // single child below) doesn't fit several controls in a row.
   const dotConfig: Record<'local' | 'remote' | 'both' | 'unknown', { cls: string; pulseColor: string; tip: string }> = {
-    local:   { cls: 'bg-info-400',     pulseColor: 'rgb(var(--c-info-400) / 0.7)',  tip: 'You changed this in SM since last sync — push to update YouTube.' },
-    remote:  { cls: 'bg-changed-400',   pulseColor: 'rgb(var(--c-changed-400) / 0.7)',  tip: 'YouTube has a newer value than what SM last sync’d — pull to update SM, or push to overwrite YouTube with the SM value.' },
-    both:    { cls: 'bg-gradient-to-br from-info-400 to-changed-400', pulseColor: 'rgb(var(--c-misc-500) / 0.7)', tip: 'Both SM and YouTube have changed since the last sync — pulling will overwrite your local edits, pushing will overwrite YouTube’s.' },
+    local:   { cls: 'bg-info-dot',     pulseColor: 'rgb(var(--c-info-dot) / 0.7)',  tip: 'You changed this in SM since last sync — push to update YouTube.' },
+    remote:  { cls: 'bg-changed-dot',   pulseColor: 'rgb(var(--c-changed-dot) / 0.7)',  tip: 'YouTube has a newer value than what SM last sync’d — pull to update SM, or push to overwrite YouTube with the SM value.' },
+    both:    { cls: 'bg-gradient-to-br from-info-dot to-changed-dot', pulseColor: 'rgb(var(--c-misc-500) / 0.7)', tip: 'Both SM and YouTube have changed since the last sync — pulling will overwrite your local edits, pushing will overwrite YouTube’s.' },
     unknown: { cls: 'bg-text-500',     pulseColor: 'rgb(var(--c-text-500) / 0.7)', tip: 'Doesn’t match YouTube. Direction unknown — this stream hasn’t been sync’d since the per-field tracking was added.' },
   }
   // The dots sit by the label, one per field that differs, each tooltip

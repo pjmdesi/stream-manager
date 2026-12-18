@@ -314,7 +314,7 @@ export function RulesPage() {
             <h3 className="text-xs font-semibold text-secondary uppercase tracking-wider">Activity</h3>
             {running && (
               <span className="flex items-center gap-1 text-xs text-success-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-success-400 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-success-dot animate-pulse" />
                 Live
               </span>
             )}

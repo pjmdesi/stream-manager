@@ -97,7 +97,7 @@ export function SegmentedRadio<T extends string>({
               : <span className={`${o.lead ? 'flex-1 text-center' : ''} min-w-0 truncate`}>{o.label}</span>}
             {/* Ringed in the part's own text color, which always stands out from
                 the part: the dot alone was lost on a dark chosen part. */}
-            {o.mark && <span className="absolute top-[3px] right-[3px] w-[5px] h-[5px] rounded-full bg-info-400 ring-1 ring-current" />}
+            {o.mark && <span className="absolute top-[3px] right-[3px] w-[5px] h-[5px] rounded-full bg-info-dot ring-1 ring-current" />}
           </button>
         )
         // What holds a part is the flex item, with a tooltip or without, so
