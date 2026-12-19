@@ -191,7 +191,7 @@ function CloudOpsSection({ direction, items, active, hasPending, cancelling, onC
       <div className="flex items-center justify-between gap-3 px-3 py-2 border-b border-line">
         <div className="flex items-center gap-2 text-sm text-primary">
           <Icon size={14} className={isOffload ? 'text-misc-300' : 'text-cloud-300'} />
-          <span className="font-medium">{title}</span>
+          <span className="font-heading font-medium">{title}</span>
           {active && <Loader2 size={11} className="text-cloud-300 animate-spin" />}
         </div>
         <div className="flex items-center gap-1">

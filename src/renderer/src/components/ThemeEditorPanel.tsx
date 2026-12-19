@@ -10,7 +10,7 @@ import {
   SURFACE_TAB_NAMES, CHIP, TEXT_NAMES, SURFACE_KEYS, SEE_THROUGH, surfaceValue, setSurface, resetSurface,
   BUTTON_USES, BUTTON_KEYS, buttonValue, setButton, resetButton, buttonKindsUsing,
   cornersValue, setCorner, joinCorners, resetShape, resetCorner,
-  borderValue, setBorder, joinSides, resetBorder, markValue, setMark, resetMark, fontValue, setFont, resetFont,
+  borderValue, setBorder, joinSides, resetBorder, markValue, setMark, resetMark, fontValue, setFont, setFontSize, resetFont,
 } from '../themes/editor'
 import { Button } from './ui/Button'
 import { ColorAlphaField, joinColorAlpha, splitColorAlpha } from './ui/ColorField'
@@ -28,7 +28,8 @@ import { TruncatedText } from './ui/TruncatedText'
 import { SaveNameRow } from './ui/SaveNameRow'
 import { Select } from './ui/Input'
 import { useInstalledFonts } from '../hooks/useInstalledFonts'
-import { FONT_KINDS, type FontKind } from '../../../shared/themeFonts'
+import { APP_FONT, FONT_KINDS, FONT_SIZE, type FontKind } from '../../../shared/themeFonts'
+import { FontPicker } from './ui/FontPicker'
 
 // The theme editor (Settings, Appearance): a floating panel that changes the
 // current theme's colors while the app stays usable behind it. Every change
@@ -751,31 +752,42 @@ const FONT_ROWS: Record<FontKind, { title: string; uses: string }> = {
   input: { title: 'Inputs', uses: 'What is typed into a field or picked from a list.' },
 }
 
-/** The fonts of a theme: one row per kind of text, each a list of the fonts
- *  installed on this computer with the app's own font first. A font the
- *  theme names that is not installed here stays in the list, marked, and
- *  the app's font is drawn in its place. */
+/** The app's own font, which leads the list of fonts. */
+const APP_FONTS = [{ value: APP_FONT, label: `${APP_FONT} (default)` }]
+
+/** The fonts of a theme: one row per kind of text, each with the font (the
+ *  ones installed on this computer, the app's own first) and how large it
+ *  is drawn. A font the theme names that is not installed here stays in the
+ *  list, marked, and the app's font is drawn in its place. */
 function FontRows({ themeId, draft }: { themeId: string; draft: Draft }) {
   const installed = useInstalledFonts()
   return (
     <>
       {FONT_KINDS.map(kind => {
         const v = fontValue(themeId, kind, draft)
-        const names = ['Recursive', ...installed.filter(name => name !== 'Recursive')]
-        const missing = !names.includes(v.font)
-        const options = [...(missing ? [{ value: v.font, label: `${v.font} (not installed)` }] : []), ...names.map(name => ({ value: name, label: name === 'Recursive' ? 'Recursive (the app\u2019s own)' : name }))]
+        const { title, uses } = FONT_ROWS[kind]
         return (
           <div key={kind} className="flex gap-2 py-1">
             <div className="flex items-center h-6 shrink-0">
-              <Tooltip content={FONT_ROWS[kind].uses} side="left">
+              <Tooltip content={uses} side="left">
                 <span className="w-[84px] shrink-0 truncate text-xs text-primary">
-                  {FONT_ROWS[kind].title}
+                  {title}
                   {v.changed && <span className="inline-block w-1.5 h-1.5 status-dot bg-info-dot ml-1.5 align-middle" />}
                 </span>
               </Tooltip>
             </div>
-            <div className="flex-1 min-w-0">
-              <Select size="dense" aria-label={`${FONT_ROWS[kind].title} font`} value={v.font} onChange={e => setFont(themeId, kind, e.target.value)} options={options} />
+            <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+              <FontPicker aria-label={`${title} font`} value={v.family} onChange={family => setFont(themeId, kind, family)} fonts={installed.families} known={installed.loaded} pinned={APP_FONTS} />
+              <ValueBar
+                label="Size %"
+                min={FONT_SIZE.min}
+                max={FONT_SIZE.max}
+                step={1}
+                value={v.size}
+                defaultValue={FONT_SIZE.default}
+                onChange={size => setFontSize(themeId, kind, size)}
+                tooltip="How large this text is drawn, in percent. At 100 its small letters are as tall as the default font's, whichever font is picked. Double-click to go back to 100."
+              />
             </div>
             <div className="flex items-center h-6 shrink-0">
               <Tooltip content={RESET_TIP}>
@@ -783,7 +795,7 @@ function FontRows({ themeId, draft }: { themeId: string; draft: Draft }) {
                   type="button"
                   disabled={!v.changed}
                   onClick={() => resetFont(themeId, kind)}
-                  aria-label={`Reset the ${FONT_ROWS[kind].title} font`}
+                  aria-label={`Reset the ${title} font`}
                   className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
                 >
                   <RotateCcw size={11} />
@@ -1248,7 +1260,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
             <>
               {/* Closing with unsaved changes: the row asks, with the answer
                   that closes where the close button was. */}
-              <TruncatedText text={closeQuestion} side="bottom" className="truncate text-sm font-semibold" triggerClassName="flex-1 min-w-0" />
+              <TruncatedText text={closeQuestion} side="bottom" className="truncate font-heading text-sm font-semibold" triggerClassName="flex-1 min-w-0" />
               <Tooltip content="Never mind, don't close" side="bottom">
                 <button
                   type="button"
@@ -1272,7 +1284,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
             </>
           ) : (
             <>
-              <span className="text-sm font-semibold mr-auto">Theme editor</span>
+              <span className="font-heading text-sm font-semibold mr-auto">Theme editor</span>
               {/* The Elements page shows every piece of the UI at once, which is
                   where a theme is best judged. Until the button has been used once
                   it pulses three times each time the editor opens (index.css). */}

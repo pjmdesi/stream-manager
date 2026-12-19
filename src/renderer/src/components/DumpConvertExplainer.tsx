@@ -7,7 +7,7 @@ function FeatureCard({ icon, title, children }: { icon: React.ReactNode; title: 
     <div className="flex flex-col gap-1.5 p-3 card-shape bg-card-soft border-line-soft">
       <div className="flex items-center gap-1.5 text-primary">
         <span className="text-accent-400">{icon}</span>
-        <span className="text-xs font-semibold">{title}</span>
+        <span className="font-heading text-xs font-semibold">{title}</span>
       </div>
       <p className="text-[11px] text-label leading-relaxed">{children}</p>
     </div>

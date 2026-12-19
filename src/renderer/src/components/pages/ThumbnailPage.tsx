@@ -32,6 +32,8 @@ import { Tooltip } from '../ui/Tooltip'
 import { RecentRow, SmoothThumb } from '../ui/RecentRow'
 import { ValueBar } from '../ui/ValueBar'
 import { NumberInput, Select } from '../ui/Input'
+import { FontPicker } from '../ui/FontPicker'
+import { useInstalledFonts } from '../../hooks/useInstalledFonts'
 import { fieldClass } from '../ui/field'
 import { RenameField } from '../ui/RenameField'
 import { SaveNameRow } from '../ui/SaveNameRow'
@@ -323,38 +325,14 @@ function newId() { return Math.random().toString(36).slice(2) }
 
 function cloneLayer(layer: ThumbnailLayer): ThumbnailLayer { return { ...layer } }
 
-/** Maps a font variant style name (from queryLocalFonts) to a CSS-compatible fontStyle prefix for Konva */
-function styleNameToCSSFont(name: string): string {
-  const l = name.toLowerCase()
-  const italic = /italic|oblique/.test(l)
-  let w = 400
-  if (/thin|hairline/.test(l)) w = 100
-  else if (/extra\s*light|ultra\s*light/.test(l)) w = 200
-  else if (/light/.test(l)) w = 300
-  else if (/medium/.test(l)) w = 500
-  else if (/demi\s*bold|semi\s*bold/.test(l)) w = 600
-  else if (/extra\s*bold|ultra\s*bold/.test(l)) w = 800
-  else if (/black|heavy/.test(l)) w = 900
-  else if (/bold/.test(l)) w = 700
-  const parts: string[] = []
-  if (italic) parts.push('italic')
-  if (w !== 400) parts.push(String(w))
-  return parts.length ? parts.join(' ') : 'normal'
-}
-
-/** Returns numeric weight from a CSS fontStyle string */
-function cssToWeight(css: string): number {
-  const m = css.match(/\b(\d{3})\b/)
-  if (m) return parseInt(m[1])
-  if (css.includes('bold')) return 700
-  return 400
-}
-
 /** Font families referenced by text layers that aren't installed on this
  *  machine. Family-level on purpose — a missing family renders in a
  *  substitute font (visually destructive), while a missing variant just
  *  gets synthesized weight/slant. Only meaningful once the real
  *  queryLocalFonts list has loaded. */
+/** What the font list holds until the installed fonts are known. */
+const SEED_FONTS = ['Arial', 'Georgia', 'Impact', 'Times New Roman', 'Verdana']
+
 function collectMissingFonts(layers: ThumbnailLayer[], installed: Set<string>): string[] {
   const missing = new Set<string>()
   for (const l of layers) {
@@ -3922,24 +3900,18 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
               <>
                 <label className="flex flex-col gap-0.5 mt-1">
                   <span className={labelCls}>Font</span>
-                  <Select
-                    size="dense"
-                    tone={famMissing ? 'caution' : undefined}
+                  {/* The shared font picker, with a search. A missing family
+                      stays in its list, marked, instead of the field
+                      silently showing nothing. */}
+                  <FontPicker
+                    aria-label="Font"
                     value={fam}
-                    onChange={e => applyFontFamily(e.target.value)}
-                    className={famMissing ? 'text-caution-300' : ''}
-                    style={{ fontFamily: fam }}
-                  >
-                    {/* Keep the missing family selectable/displayed instead of
-                        the select silently showing nothing. Options inherit the
-                        select's text color, so when it's amber (missing state)
-                        each installed option pins itself back to the normal
-                        text color — only the missing entry reads amber. */}
-                    {famMissing && <option value={fam} style={{ color: '#fbbf24' }}>{fam} (missing)</option>}
-                    {systemFonts.map(f => (
-                      <option key={f} value={f} style={{ fontFamily: f, color: '#e5e7eb' }}>{f}</option>
-                    ))}
-                  </Select>
+                    onChange={applyFontFamily}
+                    fonts={systemFonts}
+                    known={fontsLoaded}
+                    missingNote="missing"
+                    tone={famMissing ? 'caution' : undefined}
+                  />
                 </label>
                 {famMissing && (
                   <p className="text-[10px] text-caution-400 flex items-center gap-1">
@@ -5320,14 +5292,26 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
   }, [])
 
   // ── System fonts ─────────────────────────────────────────────────────────
-  const [systemFonts, setSystemFonts] = useState<string[]>(['Arial', 'Georgia', 'Impact', 'Times New Roman', 'Verdana'])
-  const [fontVariantMap, setFontVariantMap] = useState<Record<string, { name: string; css: string }[]>>({})
+  // The list of installed fonts and their styles is shared with the theme
+  // editor's font picker (hooks/useInstalledFonts.ts). It is deliberately
+  // keyed to page VISIBILITY, not mount: ThumbnailPage is always mounted
+  // (App toggles isVisible), and queryLocalFonts rejects with a
+  // SecurityError in an unfocused / never-user-activated document, which is
+  // exactly what the startup background mount is. A mount-time query
+  // therefore failed every session and never retried, stranding the seed
+  // list with missing-font detection off. Asking on the navigation that
+  // made the page visible succeeds; if it still fails the hook asks again
+  // on window focus and the Font section says so.
+  const installedFonts = useInstalledFonts(isVisible)
   // True once queryLocalFonts returned a real list. Missing-font detection is
-  // OFF until then — checking against the 5-name seed list above would flag
+  // OFF until then: checking against the 5-name seed list would flag
   // nearly every font as missing during startup (or forever, when the local
-  // font access API is unavailable/denied — in that case we can't tell, so
+  // font access API is unavailable/denied; in that case we can't tell, so
   // we don't warn).
-  const [fontsLoaded, setFontsLoaded] = useState(false)
+  const fontsLoaded = installedFonts.loaded
+  const systemFonts = fontsLoaded ? installedFonts.families : SEED_FONTS
+  const fontVariantMap = installedFonts.styles
+  const fontQueryFailed = installedFonts.failed
   const installedFontSet = useMemo(() => new Set(systemFonts), [systemFonts])
   // Families used by text layers that aren't installed. While non-empty, the
   // autosave keeps writing canvas.json (edits stay safe) but WITHHOLDS the
@@ -5389,62 +5373,6 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
   const [confirmDeleteTemplate, setConfirmDeleteTemplate] = useState<ThumbnailTemplate | null>(null)
   const [deletingTemplate, setDeletingTemplate] = useState(false)
   const [deleteTemplateError, setDeleteTemplateError] = useState<string | null>(null)
-
-  // ─── Load system fonts + variants ─────────────────────────────────────────
-  // Deliberately keyed to page VISIBILITY, not mount: ThumbnailPage is
-  // always mounted (App toggles isVisible), and queryLocalFonts rejects
-  // with a SecurityError in an unfocused / never-user-activated document —
-  // which is exactly what the startup background mount is. A mount-time
-  // query therefore failed every session (silently, via an empty catch)
-  // and never retried, stranding the 5-font seed list with missing-font
-  // detection off. Querying on the navigation that made the page visible
-  // succeeds; if it still fails we retry on window focus and say so in
-  // the Font section.
-  const [fontQueryFailed, setFontQueryFailed] = useState(false)
-  const fontQueryInFlight = useRef(false)
-  useEffect(() => {
-    if (!isVisible || fontsLoaded) return
-    const load = (): void => {
-      if (fontQueryInFlight.current) return
-      if (!(window as any).queryLocalFonts) { setFontQueryFailed(true); return }
-      fontQueryInFlight.current = true
-      ;(window as any).queryLocalFonts().then((fonts: any[]) => {
-        const names = Array.from(new Set(fonts.map((f: any) => f.family as string))).sort()
-        if (names.length > 0) {
-          setSystemFonts(names)
-          setFontsLoaded(true)
-          setFontQueryFailed(false)
-        }
-
-        // Build per-family variant list
-        const variantMap: Record<string, { name: string; css: string }[]> = {}
-        for (const font of fonts) {
-          const family = font.family as string
-          const styleName = font.style as string
-          if (!variantMap[family]) variantMap[family] = []
-          const css = styleNameToCSSFont(styleName)
-          if (!variantMap[family].some(v => v.name === styleName)) {
-            variantMap[family].push({ name: styleName, css })
-          }
-        }
-        // Sort each family's variants by weight then italic
-        for (const fam of Object.keys(variantMap)) {
-          variantMap[fam].sort((a, b) => {
-            const wa = cssToWeight(a.css), wb = cssToWeight(b.css)
-            if (wa !== wb) return wa - wb
-            return (a.css.includes('italic') ? 1 : 0) - (b.css.includes('italic') ? 1 : 0)
-          })
-        }
-        setFontVariantMap(variantMap)
-      }).catch((err: unknown) => {
-        console.error('queryLocalFonts failed:', err)
-        setFontQueryFailed(true)
-      }).finally(() => { fontQueryInFlight.current = false })
-    }
-    load()
-    window.addEventListener('focus', load)
-    return () => window.removeEventListener('focus', load)
-  }, [isVisible, fontsLoaded])
 
   // ── Load overview data ────────────────────────────────────────────────────
   // ThumbnailPage stays mounted across navigation (App renders it always,

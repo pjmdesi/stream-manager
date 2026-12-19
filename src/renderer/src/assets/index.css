@@ -44,9 +44,11 @@
    been tried). The labels have no class of their own, so they are found by
    the two classes all of them share. */
 h1, h2, h3, h4,
+.font-heading,
 .uppercase.tracking-wider,
 .uppercase.tracking-wide {
   font-family: var(--font-heading), 'Recursive', system-ui, sans-serif;
+  font-size-adjust: var(--font-heading-adjust, none);
 }
 
 /* How strong the focus ring of a control is that draws its own: the ring has
@@ -741,15 +743,39 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body), 'Recursive', system-ui, sans-serif;
+  font-size-adjust: var(--font-body-adjust, none);
   font-variation-settings: 'MONO' 0, 'CASL' 0, 'CRSV' 0.5;
   overflow: hidden;
   user-select: none;
 }
 
-/* Mono variant — flip MONO axis to 1 */
+/* The size of each kind of text (APP-88, src/shared/themeFonts.ts). A kind
+   takes its size where it takes its family: the body above, the headings
+   at the top of this file, and here the classes of the other kinds.
+   `font-size-adjust` draws the letters larger or smaller and leaves the
+   font size the layout counts with as it is, so no row or box changes.
+   The order counts for a number field, which is an input and data: data
+   comes last. `font-sans` is the body's family set again inside another
+   kind, so it takes the body's size again too. */
+/* A button or a field does not take this from around it by itself: the
+   browser sets the font of a control anew, which puts the size back to
+   plain. So controls are told to take it. */
+button, input, select, textarea, optgroup { font-size-adjust: inherit; }
+.font-sans { font-size-adjust: var(--font-body-adjust, none); }
+.font-input { font-size-adjust: var(--font-input-adjust, none); }
+
+/* Data: the app's own font in its even-width form (the MONO axis at 1).
+   Another font keeps its figures at one width where it can, so a running
+   timecode does not shift. */
 .font-mono, code, pre, kbd, samp {
   font-variation-settings: 'MONO' 1, 'CASL' 0, 'CRSV' 0.5;
+  font-size-adjust: var(--font-data-adjust, none);
+  font-variant-numeric: tabular-nums;
 }
+
+/* Text in a font that is not the theme's (the YouTube mockups in Roboto) is
+   drawn at its own size. */
+.font-roboto { font-size-adjust: none; }
 
 /* Allow text selection in inputs and content areas */
 input, textarea, select, .selectable {

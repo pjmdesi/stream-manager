@@ -4174,7 +4174,7 @@ export function StreamsPage({
                  plain empty state below: no accounts to connect, nothing
                  to import.) */
               <div className="flex flex-col items-center justify-center gap-3 py-16 px-6 text-center">
-                <p className="text-sm font-semibold text-primary">Connect your accounts</p>
+                <p className="font-heading text-sm font-semibold text-primary">Connect your accounts</p>
                 <p className="text-xs text-secondary leading-relaxed max-w-md">
                   Connect YouTube and Twitch on the Integrations page to sync your stream details,
                   import your existing videos, and stream through the built-in relay.
@@ -4187,7 +4187,7 @@ export function StreamsPage({
               /* YouTube connected but the library is empty — importing the
                  channel is almost certainly what a new user wants. */
               <div className="flex flex-col items-center justify-center gap-3 py-16 px-6 text-center">
-                <p className="text-sm font-semibold text-primary">Import videos from YouTube</p>
+                <p className="font-heading text-sm font-semibold text-primary">Import videos from YouTube</p>
                 <p className="text-xs text-secondary leading-relaxed max-w-md">
                   Bring your channel's videos in as stream items — details and thumbnails included.
                   You can also import any time from the YouTube section of the Integrations page.
@@ -6199,7 +6199,7 @@ function SidebarMonthCalendar({
         <button
           type="button"
           onClick={openPicker}
-          className="text-xs font-medium text-primary hover:text-strong px-2 py-0.5 btn-shape hover:bg-hover transition-colors"
+          className="font-heading text-xs font-medium text-primary hover:text-strong px-2 py-0.5 btn-shape hover:bg-hover transition-colors"
         >
           {monthLabel}
         </button>
@@ -6228,7 +6228,7 @@ function SidebarMonthCalendar({
               >
                 <ChevronLeft size={14} />
               </button>
-              <span className="text-xs font-medium text-primary">{pickerYear}</span>
+              <span className="font-heading text-xs font-medium text-primary">{pickerYear}</span>
               <button
                 type="button"
                 onClick={() => setPickerYear(pickerYear + 1)}

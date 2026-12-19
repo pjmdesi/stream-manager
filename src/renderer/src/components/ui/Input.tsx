@@ -249,7 +249,7 @@ interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>
 
 // The right side leaves room for the arrow, which `select-themed`
 // (index.css) draws as a background, so no element is laid over the list.
-const SELECT_PAD: Record<FieldSize, string> = { lg: 'pr-9', sm: 'pr-7', dense: 'pr-6' }
+export const SELECT_PAD: Record<FieldSize, string> = { lg: 'pr-9', sm: 'pr-7', dense: 'pr-6' }
 
 /** A list to pick from: the system's own list, drawn as a field. */
 export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(function Select({

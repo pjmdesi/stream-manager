@@ -489,7 +489,7 @@ export function IntegrationsPage({ initialStatus }: {
           {ytConnected && ytQuota && (
             <Card>
               <CardHeader className="flex items-center gap-2">
-                <span className="text-xs font-medium text-secondary">API quota used today</span>
+                <span className="font-heading text-xs font-medium text-secondary">API quota used today</span>
                 <span
                   className="ml-auto text-xs font-mono font-medium tabular-nums"
                   style={{ color: quotaColor(ytQuota.used / ytQuota.limit) }}
@@ -521,7 +521,7 @@ export function IntegrationsPage({ initialStatus }: {
           {ytConnected && ytTokenValid && (
             <div className="bg-card border-line-soft card-shape px-4 py-3 flex items-center gap-3">
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium text-label">Import from YouTube</p>
+                <p className="font-heading text-xs font-medium text-label">Import from YouTube</p>
                 <p className="text-[11px] text-secondary mt-0.5">
                   {config.streamMode === 'dump-folder'
                     ? 'Unavailable in dump-folder mode — switch to folder-per-stream so each import gets its own folder for recordings.'
@@ -538,7 +538,7 @@ export function IntegrationsPage({ initialStatus }: {
           {/* YT Credentials */}
           <Card>
             <CardHeader>
-              <span className="text-xs font-medium text-secondary">Google API Credentials</span>
+              <span className="font-heading text-xs font-medium text-secondary">Google API Credentials</span>
             </CardHeader>
             <div className="px-4 py-4 flex flex-col gap-4">
               <div className="flex flex-col gap-2.5 text-xs text-secondary leading-relaxed">
@@ -623,7 +623,7 @@ export function IntegrationsPage({ initialStatus }: {
                   18px there) — deliberately larger than sibling header icons
                   so the section is recognizable as the widget's home. */}
               <TrendingUpDown size={16} className="text-accent-400 shrink-0" />
-              <span className="text-xs font-medium text-secondary">Stream Relay</span>
+              <span className="font-heading text-xs font-medium text-secondary">Stream Relay</span>
               {/* Status pill always renders so the user has a clear "Off"
                   affordance when the feature is disabled. When enabled, the
                   pill tracks the manager's live state. */}
@@ -888,7 +888,7 @@ export function IntegrationsPage({ initialStatus }: {
           {/* Twitch Credentials */}
           <Card>
             <CardHeader>
-              <span className="text-xs font-medium text-secondary">Twitch API Credentials</span>
+              <span className="font-heading text-xs font-medium text-secondary">Twitch API Credentials</span>
             </CardHeader>
             <div className="px-4 py-4 flex flex-col gap-4">
               <p className="text-xs text-secondary leading-relaxed">
@@ -983,7 +983,7 @@ export function IntegrationsPage({ initialStatus }: {
 
           <Card>
             <CardHeader>
-              <span className="text-xs font-medium text-secondary">Claude API</span>
+              <span className="font-heading text-xs font-medium text-secondary">Claude API</span>
             </CardHeader>
             <div className="px-4 py-4 flex flex-col gap-4">
               <p className="text-xs text-secondary leading-relaxed">

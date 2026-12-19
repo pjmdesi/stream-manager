@@ -321,11 +321,11 @@ function StepAutoRule({ streamsDir, recordingsDir, pattern, onRecordingsDirChang
             <label className="text-sm font-medium text-label">File pattern <span className="text-secondary font-normal">(which files to watch for)</span></label>
             <Tooltip width="w-72" content={
               <>
-                <p className="font-semibold text-primary mb-1">Glob pattern syntax</p>
+                <p className="font-heading font-semibold text-primary mb-1">Glob pattern syntax</p>
                 <p><span className="font-mono text-accent-300">*</span> — matches any sequence of characters</p>
                 <p><span className="font-mono text-accent-300">?</span> — matches any single character</p>
                 <p><span className="font-mono text-accent-300">{'*.{mkv,mp4}'}</span> — matches multiple types using comma-separated values inside <span className="font-mono">{'{}'}</span></p>
-                <p className="mt-1.5 font-semibold text-secondary">Examples</p>
+                <p className="mt-1.5 font-heading font-semibold text-secondary">Examples</p>
                 <p><span className="font-mono text-accent-300">*.mkv</span> — all MKV files (OBS default)</p>
                 <p><span className="font-mono text-accent-300">*.mp4</span> — all MP4 files</p>
                 <p><span className="font-mono text-accent-300">{'*.{mkv,mp4}'}</span> — MKV or MP4</p>

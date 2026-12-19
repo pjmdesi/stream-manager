@@ -236,10 +236,10 @@
     }
   },
   "fonts": {
-    "heading": "Recursive",
-    "body": "Recursive",
-    "data": "Recursive",
-    "input": "Recursive"
+    "heading": { "family": "Recursive", "size": 100 },
+    "body": { "family": "Recursive", "size": 100 },
+    "data": { "family": "Recursive", "size": 100 },
+    "input": { "family": "Recursive", "size": 100 }
   },
   "tags": {
     "red": "#ef4444",

@@ -1242,7 +1242,7 @@ function AppInner() {
       >
         <div className="flex items-center gap-2">
           <img src={logoUrl} alt="" className="w-5 h-5 shrink-0" />
-          <span className="text-sm font-semibold text-accent-400 tracking-wide">Stream Manager</span>
+          <span className="font-heading text-sm font-semibold text-accent-400 tracking-wide">Stream Manager</span>
         </div>
         <div
           className="flex items-center gap-1"

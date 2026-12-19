@@ -22,7 +22,7 @@ const KNOWN = new Set(Object.keys(themeVariables(slate, slate)))
 // pixels, or one of a few words.
 // A font's name is the one value in quotes: letters, digits, spaces and . _ -.
 const FONT = '"[\\p{L}\\p{N}](?:[\\p{L}\\p{N} ._-]{0,62}[\\p{L}\\p{N}])?"'
-const DECLARATION = new RegExp(`^(--[a-z0-9-]+):(\\d{1,3} \\d{1,3} \\d{1,3}|var\\(--[a-z0-9-]+\\)|\\d+(\\.\\d+)?(e-?\\d+)?|\\d+(\\.\\d+)?px|round|squircle|bevel|scoop|notch|light|dark|initial|${FONT})$`, 'u')
+const DECLARATION = new RegExp(`^(--[a-z0-9-]+):(\\d{1,3} \\d{1,3} \\d{1,3}|var\\(--[a-z0-9-]+\\)|\\d+(\\.\\d+)?(e-?\\d+)?|\\d+(\\.\\d+)?px|round|squircle|bevel|scoop|notch|light|dark|initial|none|${FONT})$`, 'u')
 
 /** What became of a file: refused, or a rule that was checked to be
  *  harmless. Throws when it is neither. */
@@ -148,7 +148,15 @@ test('a font is a plain name, and anything else refuses the file', () => {
     if (/^[\p{L}\p{N}](?:[\p{L}\p{N} ._-]{0,62}[\p{L}\p{N}])?$/u.test(name)) continue // a plain word among the break-outs is a font's name
     assert.equal(fate(JSON.stringify({ fonts: { heading: name } })), 'refused', `a font: ${name}`)
   }
-  for (const v of ['5', 'null', '["Rajdhani"]', '{"family":"Rajdhani"}', 'true']) assert.equal(fate(`{"fonts":{"data":${v}}}`), 'refused', `a font: ${v}`)
+  for (const v of ['5', 'null', '["Rajdhani"]', 'true', '{"family":5}', '{"family":"a;b"}', '{"size":"110"}', '{"size":79}', '{"size":131}', '{"size":100.5}', '{"size":1e999}', '{"family":"Rajdhani","size":"calc(1)"}']) assert.equal(fate(`{"fonts":{"data":${v}}}`), 'refused', `a font: ${v}`)
+  // A size comes out as a plain number for `font-size-adjust`, and the app's own font at 100 as `none`.
+  const sized = completeThemeFile(slate, JSON.parse('{"fonts":{"body":{"family":"Rajdhani","size":115},"data":{"size":90},"input":{"family":"Rajdhani"},"heading":"Rajdhani"}}'))
+  assert.ok(sized.ok)
+  const sizedVars = themeVariables(slate, sized.file)
+  assert.deepEqual([sizedVars['--font-body'], sizedVars['--font-body-adjust']], ['"Rajdhani"', '0.6118'])
+  assert.deepEqual([sizedVars['--font-data'], sizedVars['--font-data-adjust']], ['"Recursive"', '0.4788'])
+  assert.deepEqual([sizedVars['--font-input-adjust'], sizedVars['--font-heading-adjust']], ['0.532', '0.532'])
+  assert.equal(themeVariables(slate, slate)['--font-body-adjust'], 'none')
   // A kind of text the default theme does not have is left out.
   const made = completeThemeFile(slate, JSON.parse('{"fonts":{"title":"Rajdhani","__proto__":{"body":"Rajdhani"}}}'))
   assert.ok(made.ok)

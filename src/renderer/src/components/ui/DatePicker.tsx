@@ -186,7 +186,7 @@ export function DatePicker({
             <button
               type="button"
               onClick={() => { setPickerYear(viewYear); setMonthPickerOpen(o => !o) }}
-              className="text-xs font-medium text-primary hover:text-strong px-2 py-0.5 btn-shape hover:bg-hover transition-colors"
+              className="font-heading text-xs font-medium text-primary hover:text-strong px-2 py-0.5 btn-shape hover:bg-hover transition-colors"
             >
               {MONTHS_LONG[viewMonth]} {viewYear}
             </button>
@@ -205,7 +205,7 @@ export function DatePicker({
                   <button type="button" onClick={() => setPickerYear(y => y - 1)} className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors" aria-label="Previous year">
                     <ChevronLeft size={14} />
                   </button>
-                  <span className="text-xs font-medium text-primary">{pickerYear}</span>
+                  <span className="font-heading text-xs font-medium text-primary">{pickerYear}</span>
                   <button type="button" onClick={() => setPickerYear(y => y + 1)} className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors" aria-label="Next year">
                     <ChevronRight size={14} />
                   </button>

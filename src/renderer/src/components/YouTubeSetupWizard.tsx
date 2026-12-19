@@ -369,7 +369,7 @@ export function YouTubeSetupWizard({
             SM cannot check on Google's side has an amber box until it is
             marked done, and the open step an accent one. */}
         <CheckMark checked={isDone} variant="success" className={`pointer-events-none ${isDone ? '' : isUnverified ? '!border-caution-500/60' : isActive ? '!border-accent-400' : ''}`} />
-        <span className="text-sm flex-1">{STEP_KEYS.indexOf(key) + 1}. {title}</span>
+        <span className="font-heading text-sm flex-1">{STEP_KEYS.indexOf(key) + 1}. {title}</span>
         <ChevronRight size={13} className={`shrink-0 transition-transform ${isActive ? 'rotate-90 text-label' : 'text-muted'}`} />
       </button>
     )

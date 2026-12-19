@@ -560,7 +560,7 @@ function Group({
   return (
     <div className="flex flex-col gap-0.5">
       <div className="flex items-center justify-between gap-2 px-1.5">
-        <span className={`text-[10px] font-medium ${accent}`}>{title} · {count}</span>
+        <span className={`font-heading text-[10px] font-medium ${accent}`}>{title} · {count}</span>
         {action && (
           <button onClick={action.onClick} className="flex items-center gap-1 text-[10px] text-label hover:text-strong px-1.5 py-0.5 btn-shape hover:bg-hover transition-colors">
             {action.icon}{action.label}

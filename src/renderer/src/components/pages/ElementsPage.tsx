@@ -28,6 +28,10 @@ import { PathList } from '../ui/PathList'
 import { RecentRow } from '../ui/RecentRow'
 import { RecycleBinNote } from '../ui/RecycleBinNote'
 import { TagComboBox } from '../ui/TagComboBox'
+import { SearchSelect } from '../ui/SearchSelect'
+import { FontPicker } from '../ui/FontPicker'
+import { useInstalledFonts } from '../../hooks/useInstalledFonts'
+import { APP_FONT } from '../../../../shared/themeFonts'
 import { TagChipEditor } from '../ui/TagChipEditor'
 import { TemplateBodyEditor, MergeFieldPicker } from '../ui/TemplateBodyEditor'
 import { CategoryBadge } from '../ui/VideoRow'
@@ -233,7 +237,7 @@ export function ElementsPage() {
             <Card className="max-w-xl">
               <CardHeader className="flex items-center gap-2">
                 <Radio size={14} className="text-accent-400 shrink-0" />
-                <span className="text-xs font-medium text-secondary">A card title</span>
+                <span className="font-heading text-xs font-medium text-secondary">A card title</span>
               </CardHeader>
               <div className="px-4 py-4 flex flex-col gap-4">
                 <div className="bg-well border-line-soft card-shape px-3 py-2 text-xs text-secondary">A well inside the card</div>
@@ -253,7 +257,7 @@ export function ElementsPage() {
               {STATUS_TEXT.map(g => <span key={g.cls} className={`text-sm ${g.cls}`}>{g.label}</span>)}
             </Spec>
             <Spec label="Sizes">
-              <span className="text-lg font-semibold text-primary">Page title, text-lg</span>
+              <span className="font-heading text-lg font-semibold text-primary">Page title, text-lg</span>
               <span className="text-base text-primary">Body, text-base</span>
               <span className="text-sm text-primary">Body, text-sm</span>
               <span className="text-xs text-secondary">Help text, text-xs</span>
@@ -379,6 +383,8 @@ export function ElementsPage() {
             <Spec label="Tag combo box">
               <TagComboBox values={tags} onChange={setTags} allOptions={SAMPLE_TOPICS} tagColors={SAMPLE_TAG_COLORS} tagTextures={SAMPLE_TAG_TEXTURES} />
             </Spec>
+            <SearchSelectSpec />
+            <FontPickerSpec />
           </div>
           <Spec label="File drop zone" className="max-w-xl">
             <FileDropZone onFiles={() => {}} label="Drop files here or click to browse" compact />
@@ -574,6 +580,31 @@ export function ElementsPage() {
 }
 
 /** The three sizes of a field, one row each, and the quieter fill. */
+/** A select with a search, for a list too long to scroll: closed it is drawn
+ *  as a select, open it is a search box over the options. */
+function SearchSelectSpec() {
+  const [color, setColor] = useState('Teal')
+  return (
+    <Spec label="Search select">
+      <SearchSelect aria-label="Sample search select" value={color} onChange={setColor} options={SAMPLE_COLOR_NAMES.map(name => ({ value: name }))} />
+    </Spec>
+  )
+}
+
+/** The font picker of the theme editor and the thumbnail editor: a search
+ *  select of the installed fonts, each with a sample in its own font. */
+function FontPickerSpec() {
+  const installed = useInstalledFonts()
+  const [font, setFont] = useState(APP_FONT)
+  return (
+    <Spec label="Font picker">
+      <FontPicker aria-label="Sample font" size="lg" value={font} onChange={setFont} fonts={installed.families} known={installed.loaded} pinned={[{ value: APP_FONT, label: `${APP_FONT} (default)` }]} />
+    </Spec>
+  )
+}
+
+const SAMPLE_COLOR_NAMES = ['Amber', 'Apricot', 'Aqua', 'Azure', 'Beige', 'Black', 'Blue', 'Bronze', 'Brown', 'Burgundy', 'Charcoal', 'Cobalt', 'Copper', 'Coral', 'Cream', 'Crimson', 'Cyan', 'Emerald', 'Fuchsia', 'Gold', 'Gray', 'Green', 'Indigo', 'Ivory', 'Jade', 'Khaki', 'Lavender', 'Lemon', 'Lilac', 'Lime', 'Magenta', 'Maroon', 'Mauve', 'Mint', 'Mustard', 'Navy', 'Ochre', 'Olive', 'Orange', 'Orchid', 'Peach', 'Pink', 'Plum', 'Purple', 'Red', 'Rose', 'Ruby', 'Rust', 'Salmon', 'Sand', 'Scarlet', 'Silver', 'Tan', 'Teal', 'Turquoise', 'Violet', 'White', 'Yellow']
+
 function FieldSizesSpec() {
   const [text, setText] = useState('Typed text')
   const [choice, setChoice] = useState('a')
