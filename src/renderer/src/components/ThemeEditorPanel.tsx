@@ -10,7 +10,7 @@ import {
   SURFACE_TAB_NAMES, CHIP, TEXT_NAMES, SURFACE_KEYS, SEE_THROUGH, surfaceValue, setSurface, resetSurface,
   BUTTON_USES, BUTTON_KEYS, buttonValue, setButton, resetButton, buttonKindsUsing,
   cornersValue, setCorner, joinCorners, resetShape, resetCorner,
-  borderValue, setBorder, joinSides, resetBorder, markValue, setMark, resetMark, fontValue, setFont, setFontSize, resetFont,
+  borderValue, setBorder, joinSides, resetBorder, markValue, setMark, resetMark, fontValue, setFont, setFontNumber, resetFont,
 } from '../themes/editor'
 import { Button } from './ui/Button'
 import { ColorAlphaField, joinColorAlpha, splitColorAlpha } from './ui/ColorField'
@@ -27,8 +27,9 @@ import { Tooltip } from './ui/Tooltip'
 import { TruncatedText } from './ui/TruncatedText'
 import { SaveNameRow } from './ui/SaveNameRow'
 import { Select } from './ui/Input'
-import { useInstalledFonts } from '../hooks/useInstalledFonts'
-import { APP_FONT, FONT_KINDS, FONT_SIZE, type FontKind } from '../../../shared/themeFonts'
+import { useFontInfo, useInstalledFonts } from '../hooks/useInstalledFonts'
+import { nearestWeight } from '../lib/fontInfo'
+import { APP_FONT, FONT_KINDS, FONT_SIZE, FONT_SPACING, FONT_WEIGHT, type FontKind } from '../../../shared/themeFonts'
 import { FontPicker } from './ui/FontPicker'
 
 // The theme editor (Settings, Appearance): a floating panel that changes the
@@ -747,66 +748,100 @@ const MARK_OPTIONS: { value: CheckMark; label: string; tooltip: string; icon: Re
 /** What each kind of text is, as its row's tooltip says it. */
 const FONT_ROWS: Record<FontKind, { title: string; uses: string }> = {
   heading: { title: 'Headings', uses: 'Titles of pages, dialogs and sections, and the small uppercase labels above a group of fields.' },
-  body: { title: 'Body', uses: 'Everything that is none of the other three: labels, buttons, lists, help.' },
+  body: { title: 'Body', uses: 'Everything that is none of the others: labels, buttons, lists, help.' },
   data: { title: 'Data', uses: 'What is set in even-width letters: dates, timecodes, file names, IDs, and the numbers of number and time fields.' },
   input: { title: 'Inputs', uses: 'What is typed into a field or picked from a list.' },
+  tag: { title: 'Tags', uses: 'The small labels in a box of their own: your tags and topics, YouTube and Twitch tags, the fields of a template, badges such as Short and Clip, and the label under a file\u2019s thumbnail.' },
 }
 
 /** The app's own font, which leads the list of fonts. */
 const APP_FONTS = [{ value: APP_FONT, label: `${APP_FONT} (default)` }]
 
-/** The fonts of a theme: one row per kind of text, each with the font (the
- *  ones installed on this computer, the app's own first) and how large it
- *  is drawn. A font the theme names that is not installed here stays in the
- *  list, marked, and the app's font is drawn in its place. */
-function FontRows({ themeId, draft }: { themeId: string; draft: Draft }) {
+/** One kind of text: its font (the ones installed on this computer, the
+ *  app's own first), how large it is drawn, how heavy and how widely
+ *  spaced. A font the theme names that is not installed here stays in the
+ *  list, marked, and the app's font is drawn in its place.
+ *
+ *  The weight bar offers what the font has, read from its files: the
+ *  weights of a static family, to which the bar snaps, or the range of a
+ *  variable font. A font with one weight has nothing to choose. For a font
+ *  that is not installed nothing is known, so every weight is offered and
+ *  the browser draws the nearest. */
+function FontRow({ themeId, kind, draft }: { themeId: string; kind: FontKind; draft: Draft }) {
   const installed = useInstalledFonts()
+  const v = fontValue(themeId, kind, draft)
+  const info = useFontInfo(v.family)
+  const { title, uses } = FONT_ROWS[kind]
+  const weights = info?.weights ?? [FONT_WEIGHT.min, FONT_WEIGHT.max]
+  const lightest = Math.max(FONT_WEIGHT.min, weights[0]), heaviest = Math.min(FONT_WEIGHT.max, weights[weights.length - 1])
+  const oneWeight = lightest >= heaviest
+  const weightStep = info?.variable ? 10 : weights.every(w => w % 100 === 0) ? 100 : 10
   return (
-    <>
-      {FONT_KINDS.map(kind => {
-        const v = fontValue(themeId, kind, draft)
-        const { title, uses } = FONT_ROWS[kind]
-        return (
-          <div key={kind} className="flex gap-2 py-1">
-            <div className="flex items-center h-6 shrink-0">
-              <Tooltip content={uses} side="left">
-                <span className="w-[84px] shrink-0 truncate text-xs text-primary">
-                  {title}
-                  {v.changed && <span className="inline-block w-1.5 h-1.5 status-dot bg-info-dot ml-1.5 align-middle" />}
-                </span>
-              </Tooltip>
-            </div>
-            <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-              <FontPicker aria-label={`${title} font`} value={v.family} onChange={family => setFont(themeId, kind, family)} fonts={installed.families} known={installed.loaded} pinned={APP_FONTS} />
-              <ValueBar
-                label="Size %"
-                min={FONT_SIZE.min}
-                max={FONT_SIZE.max}
-                step={1}
-                value={v.size}
-                defaultValue={FONT_SIZE.default}
-                onChange={size => setFontSize(themeId, kind, size)}
-                tooltip="How large this text is drawn, in percent. At 100 its small letters are as tall as the default font's, whichever font is picked. Double-click to go back to 100."
-              />
-            </div>
-            <div className="flex items-center h-6 shrink-0">
-              <Tooltip content={RESET_TIP}>
-                <button
-                  type="button"
-                  disabled={!v.changed}
-                  onClick={() => resetFont(themeId, kind)}
-                  aria-label={`Reset the ${title} font`}
-                  className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
-                >
-                  <RotateCcw size={11} />
-                </button>
-              </Tooltip>
-            </div>
-          </div>
-        )
-      })}
-    </>
+    <div className="flex gap-2 py-1">
+      <div className="flex items-center h-6 shrink-0">
+        <Tooltip content={uses} side="left">
+          <span className="w-[84px] shrink-0 truncate text-xs text-primary">
+            {title}
+            {v.changed && <span className="inline-block w-1.5 h-1.5 status-dot bg-info-dot ml-1.5 align-middle" />}
+          </span>
+        </Tooltip>
+      </div>
+      <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+        <FontPicker aria-label={`${title} font`} value={v.family} onChange={family => setFont(themeId, kind, family)} fonts={installed.families} known={installed.loaded} pinned={APP_FONTS} />
+        <ValueBar
+          label="Size %"
+          min={FONT_SIZE.min}
+          max={FONT_SIZE.max}
+          step={1}
+          value={v.size}
+          defaultValue={FONT_SIZE.default}
+          onChange={size => setFontNumber(themeId, kind, 'size', size)}
+          tooltip="How large this text is drawn, in percent. At 100 its small letters are as tall as the default font's, whichever font is picked. Double-click to go back to 100."
+        />
+        <ValueBar
+          label="Weight"
+          min={oneWeight ? FONT_WEIGHT.min : lightest}
+          max={oneWeight ? FONT_WEIGHT.max : heaviest}
+          step={weightStep}
+          value={v.weight}
+          defaultValue={FONT_WEIGHT.default}
+          disabled={oneWeight}
+          onChange={weight => setFontNumber(themeId, kind, 'weight', nearestWeight(info, weight))}
+          tooltip={oneWeight
+            ? 'This font has one weight.'
+            : `How heavy the regular text of this kind is. Text the app draws bolder moves by the same amount. ${info?.variable ? `This font can be drawn at any weight from ${lightest} to ${heaviest}.` : info ? `This font has the weights ${weights.join(', ')}.` : ''} Double-click to go back to 400.`}
+        />
+        <ValueBar
+          label="Spacing px"
+          min={FONT_SPACING.min}
+          max={FONT_SPACING.max}
+          step={FONT_SPACING.step}
+          value={v.spacing}
+          defaultValue={FONT_SPACING.default}
+          onChange={spacing => setFontNumber(themeId, kind, 'spacing', spacing)}
+          tooltip="Space added between the letters, in pixels. Below 0 the letters move closer. Double-click to go back to 0."
+        />
+      </div>
+      <div className="flex items-center h-6 shrink-0">
+        <Tooltip content={RESET_TIP}>
+          <button
+            type="button"
+            disabled={!v.changed}
+            onClick={() => resetFont(themeId, kind)}
+            aria-label={`Reset the ${title} font`}
+            className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+          >
+            <RotateCcw size={11} />
+          </button>
+        </Tooltip>
+      </div>
+    </div>
   )
+}
+
+/** The fonts of a theme: a row for each kind of text. */
+function FontRows({ themeId, draft }: { themeId: string; draft: Draft }) {
+  return <>{FONT_KINDS.map(kind => <FontRow key={kind} themeId={themeId} kind={kind} draft={draft} />)}</>
 }
 
 function MarkRows({ themeId, draft }: { themeId: string; draft: Draft }) {

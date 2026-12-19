@@ -22,7 +22,7 @@ const KNOWN = new Set(Object.keys(themeVariables(slate, slate)))
 // pixels, or one of a few words.
 // A font's name is the one value in quotes: letters, digits, spaces and . _ -.
 const FONT = '"[\\p{L}\\p{N}](?:[\\p{L}\\p{N} ._-]{0,62}[\\p{L}\\p{N}])?"'
-const DECLARATION = new RegExp(`^(--[a-z0-9-]+):(\\d{1,3} \\d{1,3} \\d{1,3}|var\\(--[a-z0-9-]+\\)|\\d+(\\.\\d+)?(e-?\\d+)?|\\d+(\\.\\d+)?px|round|squircle|bevel|scoop|notch|light|dark|initial|none|${FONT})$`, 'u')
+const DECLARATION = new RegExp(`^(--[a-z0-9-]+):(\\d{1,3} \\d{1,3} \\d{1,3}|var\\(--[a-z0-9-]+\\)|\\d+(\\.\\d+)?(e-?\\d+)?|-?\\d+(\\.\\d+)?px|round|squircle|bevel|scoop|notch|light|dark|initial|none|${FONT})$`, 'u')
 
 /** What became of a file: refused, or a rule that was checked to be
  *  harmless. Throws when it is neither. */
@@ -157,6 +157,15 @@ test('a font is a plain name, and anything else refuses the file', () => {
   assert.deepEqual([sizedVars['--font-data'], sizedVars['--font-data-adjust']], ['"Recursive"', '0.4788'])
   assert.deepEqual([sizedVars['--font-input-adjust'], sizedVars['--font-heading-adjust']], ['0.532', '0.532'])
   assert.equal(themeVariables(slate, slate)['--font-body-adjust'], 'none')
+  // A weight and a spacing come out as a whole number and a length in pixels, and nothing else gets in.
+  const heavy = completeThemeFile(slate, JSON.parse('{"fonts":{"body":{"weight":500,"spacing":0.25},"tag":{"size":120,"spacing":-0.5},"heading":{"spacing":0.333}}}'))
+  assert.ok(heavy.ok)
+  const heavyVars = themeVariables(slate, heavy.file)
+  assert.deepEqual([heavyVars['--font-body-weight'], heavyVars['--font-body-spacing']], ['500', '0.25px'])
+  assert.deepEqual([heavyVars['--font-tag-adjust'], heavyVars['--font-tag-weight'], heavyVars['--font-tag-spacing']], ['0.6384', '400', '-0.5px'])
+  assert.equal(heavyVars['--font-heading-spacing'], '0.33px')
+  assert.equal(fate('{"fonts":{"body":{"weight":500,"spacing":-0.25},"tag":{"size":120,"spacing":3}}}'), 'harmless')
+  for (const v of ['{"weight":"bold"}', '{"weight":99}', '{"weight":901}', '{"weight":450.5}', '{"weight":"400; color: red"}', '{"spacing":"1px"}', '{"spacing":-0.51}', '{"spacing":3.01}', '{"spacing":null}', '{"spacing":"calc(1px)"}', '{"spacing":1e999}']) assert.equal(fate(`{"fonts":{"tag":${v}}}`), 'refused', `a font: ${v}`)
   // A kind of text the default theme does not have is left out.
   const made = completeThemeFile(slate, JSON.parse('{"fonts":{"title":"Rajdhani","__proto__":{"body":"Rajdhani"}}}'))
   assert.ok(made.ok)

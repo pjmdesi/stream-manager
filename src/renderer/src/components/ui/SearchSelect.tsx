@@ -12,6 +12,10 @@ export interface SearchSelectOption {
   label?: string
   /** Shown at the right end of the row, such as a sample of the option. */
   aside?: ReactNode
+  /** Options are in groups when they name one: a line is drawn where the
+   *  group changes from one row to the next. Not while searching, when the
+   *  rows are in the order of how well they match. */
+  group?: string
 }
 
 interface SearchSelectProps {
@@ -199,7 +203,7 @@ export function SearchSelect({
               data-active={i === active}
               onMouseMove={() => { if (i !== active) setActive(i) }}
               onClick={() => pick(option)}
-              className={`flex items-center gap-2 text-xs cursor-default [content-visibility:auto] ${ROW[size]} ${
+              className={`flex items-center gap-2 text-xs cursor-default [content-visibility:auto] ${ROW[size]} ${!needle && i > 0 && option.group !== shown[i - 1].group ? 'border-t border-line' : ''} ${
                 option.value === value ? 'text-accent-300 bg-accent-600/20' : i === active ? 'text-primary bg-hover' : 'text-label'
               } ${option.value === value && i === active ? 'bg-accent-600/30' : ''}`}
             >

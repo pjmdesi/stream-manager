@@ -128,7 +128,7 @@ export function PostStreamTwitchModal() {
             {suggestion.payload.tags.length > 0 && (
               <div className="mt-1 flex flex-wrap gap-1">
                 {suggestion.payload.tags.map(t => (
-                  <span key={t} className="px-1.5 py-0.5 rounded bg-twitch-400/15 text-[10px] text-twitch-200">{t}</span>
+                  <span key={t} className="px-1.5 py-0.5 rounded bg-twitch-400/15 font-tag text-[10px] text-twitch-200">{t}</span>
                 ))}
               </div>
             )}

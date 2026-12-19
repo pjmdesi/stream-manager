@@ -236,10 +236,11 @@
     }
   },
   "fonts": {
-    "heading": { "family": "Recursive", "size": 100 },
-    "body": { "family": "Recursive", "size": 100 },
-    "data": { "family": "Recursive", "size": 100 },
-    "input": { "family": "Recursive", "size": 100 }
+    "heading": { "family": "Recursive", "size": 100, "weight": 400, "spacing": 0 },
+    "body": { "family": "Recursive", "size": 100, "weight": 400, "spacing": 0 },
+    "data": { "family": "Recursive", "size": 100, "weight": 400, "spacing": 0 },
+    "input": { "family": "Recursive", "size": 100, "weight": 400, "spacing": 0 },
+    "tag": { "family": "Recursive", "size": 100, "weight": 400, "spacing": 0 }
   },
   "tags": {
     "red": "#ef4444",

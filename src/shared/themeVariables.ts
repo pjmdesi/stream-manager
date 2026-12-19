@@ -249,7 +249,7 @@ export function themeVariables(slate: ThemeFile, theme: ThemeFile): Variables {
 // pointer at another variable, a number, a length in pixels, a corner
 // shape, `light` or `dark` (the color scheme), `initial`, `none`, or the name of a
 // font between double quotes (themeFonts.ts says what a name may hold).
-const SAFE_VALUE = /^(\d{1,3} \d{1,3} \d{1,3}|var\(--[a-z0-9-]+\)|\d+(\.\d+)?(e-?\d+)?|\d+(\.\d+)?px|round|squircle|bevel|scoop|notch|light|dark|initial|none|"[\p{L}\p{N}](?:[\p{L}\p{N} ._-]{0,62}[\p{L}\p{N}])?")$/u
+const SAFE_VALUE = /^(\d{1,3} \d{1,3} \d{1,3}|var\(--[a-z0-9-]+\)|\d+(\.\d+)?(e-?\d+)?|-?\d+(\.\d+)?px|round|squircle|bevel|scoop|notch|light|dark|initial|none|"[\p{L}\p{N}](?:[\p{L}\p{N} ._-]{0,62}[\p{L}\p{N}])?")$/u
 
 /** The CSS rule that gives a theme of the user's own its colors while the
  *  app runs: its variables under `:root[data-theme="<id>"]`, as a built-in

@@ -79,7 +79,7 @@ const TAG_TRAY_BG: Record<TagColor, string> = {
   blue: 'bg-tag-blue-500/20 text-tag-blue-100',
   neutral: 'bg-card text-primary',
 }
-const TRAY_CLS = 'flex w-full items-center justify-center gap-1 px-1.5 rounded-b-md border border-t-0 text-[9px] uppercase tracking-wide leading-[15px] whitespace-nowrap'
+const TRAY_CLS = 'flex w-full items-center justify-center gap-1 px-1.5 rounded-b-md border border-t-0 font-tag text-[9px] uppercase tracking-wide leading-[15px] whitespace-nowrap'
 
 // Files-grid collapse chevron — the ROW-HEIGHT ANCHOR. Exact FilterToggle
 // box recipe (py-1 + 1px border + text-[11px] line metrics via the ZWSP

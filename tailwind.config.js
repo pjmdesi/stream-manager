@@ -96,6 +96,12 @@ for (const theme of otherThemes) {
 }
 
 module.exports = {
+  // The weight and the tracking classes are written by the plugin at the
+  // end of this file, so that they follow the fonts of the theme.
+  corePlugins: {
+    fontWeight: false,
+    letterSpacing: false,
+  },
   content: [
     './src/renderer/index.html',
     './src/renderer/src/**/*.{js,ts,jsx,tsx}'
@@ -158,6 +164,9 @@ module.exports = {
         input: ['var(--font-input)', 'Recursive', 'system-ui', 'sans-serif'],
         heading: ['var(--font-heading)', 'Recursive', 'system-ui', 'sans-serif'],
         mono: ['var(--font-data)', 'Recursive', 'monospace'],
+        // For a tag that is not drawn with one of the chip classes, which
+        // take the tag font by themselves (index.css).
+        tag: ['var(--font-tag)', 'Recursive', 'system-ui', 'sans-serif'],
         // YouTube's UI stack — used by the thumbnail editor's preview
         // mockups so badges/chrome match the real site.
         roboto: ['Roboto', 'Arial', 'sans-serif'],
@@ -195,6 +204,25 @@ module.exports = {
       addComponents({ '.chip-look': buttonKindRule('chip') })
       addComponents(Object.fromEntries(BOXES.map(name => [`.${name}-shape`, shapeRule(name)])))
       addComponents({ '.card-shape-around': aroundRule() })
+    }),
+    // The weight and the tracking classes, in place of Tailwind's own. A
+    // theme gives each kind of text a weight and a letter spacing
+    // (src/shared/themeFonts.ts). The stylesheet hands the current kind's
+    // on as `--font-shift` (how much heavier than the app's design its
+    // regular text is) and `--font-spacing`, and these classes add them to
+    // their own value. Each also notes its own value in a variable
+    // (`--font-w`, `--font-track`), which the rule of a kind reads when it
+    // sets the weight or the spacing on the same element or below it
+    // (index.css, "The kinds of text").
+    plugin(({ matchUtilities, theme }) => {
+      matchUtilities(
+        { font: value => ({ '--font-w': `${value}`, 'font-weight': `calc(${value} + var(--font-shift, 0))` }) },
+        { values: theme('fontWeight'), type: ['lookup', 'number', 'any'] },
+      )
+      matchUtilities(
+        { tracking: value => ({ '--font-track': value, 'letter-spacing': `calc(${value} + var(--font-spacing, 0px))` }) },
+        { values: theme('letterSpacing'), supportsNegativeValues: true },
+      )
     }),
   ]
 }

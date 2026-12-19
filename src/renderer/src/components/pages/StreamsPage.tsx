@@ -7871,7 +7871,7 @@ function SidebarDetail({
             always visible, no tooltip needed); displayWrapTitle keeps a
             wrapped line from opening with a stray space or lone pipe. */}
         <div className="flex items-center gap-2">
-          <div className="flex-1 min-w-0 text-base font-semibold text-strong break-words leading-snug">
+          <div className="flex-1 min-w-0 font-heading text-base font-semibold text-strong break-words leading-snug">
             {displayWrapTitle(title)}
           </div>
           {/* Labeled like the player/thumbnail close-session buttons

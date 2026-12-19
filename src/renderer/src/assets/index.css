@@ -38,17 +38,46 @@
   opacity: 1;
 }
 
-/* Headings take the theme's heading font (APP-88): the title elements, what
-   carries `font-heading`, and the small uppercase labels of sections, which
-   count as headings (decided 2026-12-18, open to change once fonts have
-   been tried). The labels have no class of their own, so they are found by
-   the two classes all of them share. */
+/* The kinds of text (APP-88, src/shared/themeFonts.ts). A theme gives each
+   kind a font, a size, a weight and a letter spacing, and a kind takes all
+   four where it takes its family: the body and the classes of data, inputs
+   and tags further down, the headings here. A kind's own class (`font-mono`,
+   `font-input`, `font-tag`, `font-sans`, a chip class) counts for more than
+   the uppercase pair that finds the labels, which is why that pair is
+   written so that it weighs no more than one class and stands first.
+
+   Size: `font-size-adjust` draws the letters larger or smaller and leaves
+   the font size the layout counts with as it is, so no row or box changes.
+
+   Weight and spacing: a kind hands on how much heavier than the app's
+   design its regular text is (`--font-shift`) and its letter spacing
+   (`--font-spacing`). The weight and tracking classes add those to their
+   own value (tailwind.config.js) and note that value in `--font-w` and
+   `--font-track`, which a kind's rule reads, so `font-semibold` stays two
+   steps above regular in every kind and a tracked label keeps its
+   tracking. `--font-track` is registered as a length so that what is
+   handed down is the length it came to where it was set, as a plain
+   `letter-spacing` is handed down. */
+@property --font-track {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* Headings: the title elements, what carries `font-heading`, and the small
+   uppercase labels of sections, which count as headings (decided
+   2026-12-18, open to change once fonts have been tried). The labels have
+   no class of their own, so they are found by the two classes all of them
+   share. */
 h1, h2, h3, h4,
 .font-heading,
-.uppercase.tracking-wider,
-.uppercase.tracking-wide {
+.uppercase:where(.tracking-wider, .tracking-wide) {
   font-family: var(--font-heading), 'Recursive', system-ui, sans-serif;
+  --font-shift: calc(var(--font-heading-weight, 400) - 400);
+  --font-spacing: var(--font-heading-spacing, 0px);
   font-size-adjust: var(--font-heading-adjust, none);
+  font-weight: calc(var(--font-w, 400) + var(--font-shift));
+  letter-spacing: calc(var(--font-track) + var(--font-spacing));
 }
 
 /* How strong the focus ring of a control is that draws its own: the ring has
@@ -743,39 +772,77 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body), 'Recursive', system-ui, sans-serif;
+  --font-w: 400;
+  --font-shift: calc(var(--font-body-weight, 400) - 400);
+  --font-spacing: var(--font-body-spacing, 0px);
   font-size-adjust: var(--font-body-adjust, none);
+  font-weight: calc(var(--font-w, 400) + var(--font-shift));
+  letter-spacing: calc(var(--font-track) + var(--font-spacing));
   font-variation-settings: 'MONO' 0, 'CASL' 0, 'CRSV' 0.5;
   overflow: hidden;
   user-select: none;
 }
 
-/* The size of each kind of text (APP-88, src/shared/themeFonts.ts). A kind
-   takes its size where it takes its family: the body above, the headings
-   at the top of this file, and here the classes of the other kinds.
-   `font-size-adjust` draws the letters larger or smaller and leaves the
-   font size the layout counts with as it is, so no row or box changes.
-   The order counts for a number field, which is an input and data: data
-   comes last. `font-sans` is the body's family set again inside another
-   kind, so it takes the body's size again too. */
-/* A button or a field does not take this from around it by itself: the
+/* The other kinds of text (the comment at the top of this file says how a
+   kind works). The order counts for a number field, which is an input and
+   data: data comes last. `font-sans` is the body's family set again inside
+   another kind, so it takes the rest of the body again too. */
+/* A button or a field does not take the size from around it by itself: the
    browser sets the font of a control anew, which puts the size back to
    plain. So controls are told to take it. */
 button, input, select, textarea, optgroup { font-size-adjust: inherit; }
-.font-sans { font-size-adjust: var(--font-body-adjust, none); }
-.font-input { font-size-adjust: var(--font-input-adjust, none); }
+.font-sans {
+  --font-shift: calc(var(--font-body-weight, 400) - 400);
+  --font-spacing: var(--font-body-spacing, 0px);
+  font-size-adjust: var(--font-body-adjust, none);
+  font-weight: calc(var(--font-w, 400) + var(--font-shift));
+  letter-spacing: calc(var(--font-track) + var(--font-spacing));
+}
+.font-input {
+  --font-shift: calc(var(--font-input-weight, 400) - 400);
+  --font-spacing: var(--font-input-spacing, 0px);
+  font-size-adjust: var(--font-input-adjust, none);
+  font-weight: calc(var(--font-w, 400) + var(--font-shift));
+  letter-spacing: calc(var(--font-track) + var(--font-spacing));
+}
 
 /* Data: the app's own font in its even-width form (the MONO axis at 1).
    Another font keeps its figures at one width where it can, so a running
    timecode does not shift. */
 .font-mono, code, pre, kbd, samp {
   font-variation-settings: 'MONO' 1, 'CASL' 0, 'CRSV' 0.5;
+  --font-shift: calc(var(--font-data-weight, 400) - 400);
+  --font-spacing: var(--font-data-spacing, 0px);
   font-size-adjust: var(--font-data-adjust, none);
+  font-weight: calc(var(--font-w, 400) + var(--font-shift));
+  letter-spacing: calc(var(--font-track) + var(--font-spacing));
   font-variant-numeric: tabular-nums;
 }
 
+/* Tags: the small labels in a box of their own. The two chip classes are
+   what the app's tags are drawn with (the user's own colored ones and the
+   topics, and the plain ones: YouTube and Twitch tags, merge fields,
+   badges); `font-tag` is for a tag that is drawn another way, such as the
+   label under a file's thumbnail. After data, so a badge that is set in
+   the even-width form is still a tag. */
+.tag-chip, .chip-shape, .font-tag {
+  font-family: var(--font-tag), 'Recursive', system-ui, sans-serif;
+  --font-shift: calc(var(--font-tag-weight, 400) - 400);
+  --font-spacing: var(--font-tag-spacing, 0px);
+  font-size-adjust: var(--font-tag-adjust, none);
+  font-weight: calc(var(--font-w, 400) + var(--font-shift));
+  letter-spacing: calc(var(--font-track) + var(--font-spacing));
+}
+
 /* Text in a font that is not the theme's (the YouTube mockups in Roboto) is
-   drawn at its own size. */
-.font-roboto { font-size-adjust: none; }
+   drawn as that font is, at its own size, weight and spacing. */
+.font-roboto {
+  --font-shift: 0;
+  --font-spacing: 0px;
+  font-size-adjust: none;
+  font-weight: var(--font-w, 400);
+  letter-spacing: var(--font-track);
+}
 
 /* Allow text selection in inputs and content areas */
 input, textarea, select, .selectable {

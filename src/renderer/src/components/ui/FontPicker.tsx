@@ -12,9 +12,10 @@ const SAMPLE = 'Aa 123'
  * letters cannot), and a sample in the family's own font beside it.
  *
  * `pinned` are fonts that come before the installed ones, under their own
- * labels (the app's own font in the theme editor). A value that is neither
- * pinned nor installed stays in the list, first, with `missingNote` after
- * its name, so what is saved is not lost by opening the list. That mark is
+ * labels and with a line after them (the fonts that come with the app, in
+ * the theme editor). A value that is neither pinned nor installed stays in
+ * the list, first of the installed ones, with `missingNote` after its
+ * name, so what is saved is not lost by opening the list. That mark is
  * only given once the installed fonts are `known`; until the list has come
  * nothing can be called missing.
  *
@@ -41,12 +42,10 @@ export function FontPicker({
     )
     const first = pinned ?? []
     const taken = new Set(first.map(font => font.value))
-    const list: SearchSelectOption[] = [
-      ...first.map(font => ({ value: font.value, label: font.label, aside: sample(font.value) })),
-      ...fonts.filter(family => !taken.has(family)).map(family => ({ value: family, aside: sample(family) })),
-    ]
-    if (!list.some(option => option.value === value)) list.unshift({ value, label: known ? `${value} (${missingNote})` : value })
-    return list
+    const installed: SearchSelectOption[] = fonts.filter(family => !taken.has(family)).map(family => ({ value: family, aside: sample(family), group: 'installed' }))
+    // A value that is in neither list leads the installed fonts.
+    if (!taken.has(value) && !installed.some(option => option.value === value)) installed.unshift({ value, label: known ? `${value} (${missingNote})` : value, group: 'installed' })
+    return [...first.map(font => ({ value: font.value, label: font.label, aside: sample(font.value), group: 'pinned' })), ...installed]
   }, [fonts, pinned, value, known, missingNote])
   return <SearchSelect value={value} onChange={onChange} options={options} size={size} tone={tone} aria-label={ariaLabel} searchPlaceholder="Search fonts" emptyLabel="No font by that name" />
 }
