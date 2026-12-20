@@ -31,7 +31,6 @@ import { useFontInfo, useInstalledFonts, type InstalledFonts } from '../hooks/us
 import { nearestWeight, type FontAxis, type FontInfo } from '../lib/fontInfo'
 import { APP_FONT, FONT_KINDS, FONT_SIZE, FONT_SPACING, FONT_WEIGHT, OWN_AXES, kindAxes, type FontKind } from '../../../shared/themeFonts'
 import { FontPicker } from './ui/FontPicker'
-import { Checkbox } from './ui/Checkbox'
 
 // The theme editor (Settings, Appearance): a floating panel that changes the
 // current theme's colors while the app stays usable behind it. Every change
@@ -606,6 +605,20 @@ function useSeparate(id: string, alike: boolean): [boolean, (on: boolean) => voi
   return [!alike || separated.has(id), set]
 }
 
+/** The kinds of text whose advanced options were unfolded or folded with
+ *  their link, by the theme and the kind. Kept outside the rows and emptied
+ *  when the editor closes, as `separated` is. */
+const advancedShown = new Map<string, boolean>()
+
+/** Whether a kind of text shows its advanced options: as its link was last
+ *  left, and before that link has been used, when the theme has set one of
+ *  them, so that nothing that is set starts out of sight. */
+function useAdvanced(id: string, hasSome: boolean): [boolean, (on: boolean) => void] {
+  const [, redraw] = useState(0)
+  const set = (on: boolean): void => { advancedShown.set(id, on); redraw(n => n + 1) }
+  return [advancedShown.get(id) ?? hasSome, set]
+}
+
 /** The shape of one thing, an item of its group in the Style half of the
  *  editor (STYLE_GROUPS). One
  *  set of controls for all four corners, and under "Separate corners" a set for
@@ -847,14 +860,18 @@ function fontFacts(family: string, info: FontInfo | null, installed: InstalledFo
  *  The advanced options are the other axes a variable font has: a bar for
  *  each, from one end of the axis to the other, with its tick where the
  *  font stands by itself (for data, the even-width end of a font that has
- *  that axis). They also show without the switch for a kind whose theme has
- *  set one, so that nothing that is set is out of sight. */
-function FontRow({ themeId, kind, draft, advanced }: { themeId: string; kind: FontKind; draft: Draft; advanced: boolean }) {
+ *  that axis). They unfold with a link under the last bar, as the corners
+ *  and the sides of a shape do, and start unfolded for a kind whose theme
+ *  has set one. A font with no other axis keeps the link, switched off, and
+ *  its tooltip says why. */
+function FontRow({ themeId, kind, draft }: { themeId: string; kind: FontKind; draft: Draft }) {
   const installed = useInstalledFonts()
   const v = fontValue(themeId, kind, draft)
   const info = useFontInfo(v.family)
   const own = kindAxes(kind, v.family)
   const axes = (info?.axes ?? []).filter(axis => !OWN_AXES.includes(axis.tag))
+  const [advanced, setAdvanced] = useAdvanced(`${themeId} ${kind}`, Object.keys(v.axes).length > 0)
+  const unfolded = advanced && axes.length > 0
   const { title, uses, hint, why } = FONT_ROWS[kind]
   const weights = info?.weights ?? [FONT_WEIGHT.min, FONT_WEIGHT.max]
   const lightest = Math.max(FONT_WEIGHT.min, weights[0]), heaviest = Math.min(FONT_WEIGHT.max, weights[weights.length - 1])
@@ -912,7 +929,7 @@ function FontRow({ themeId, kind, draft, advanced }: { themeId: string; kind: Fo
           onChange={spacing => setFontNumber(themeId, kind, 'spacing', spacing)}
           tooltip="Space added between the letters, in pixels. Below 0 the letters move closer. Double-click to go back to 0."
         />
-        {(advanced || Object.keys(v.axes).length > 0) && (axes.length ? axes.map(axis => {
+        {unfolded && axes.map(axis => {
           const plain = own[axis.tag] ?? axis.default
           return (
             <ValueBar
@@ -927,11 +944,26 @@ function FontRow({ themeId, kind, draft, advanced }: { themeId: string; kind: Fo
               tooltip={`${AXIS_TIPS[axis.tag] ?? `The font\u2019s own setting \u201c${axis.tag}\u201d.`} Double-click to go back to ${plain}.`}
             />
           )
-        }) : (
-          <p className="text-[10px] leading-tight text-secondary py-1">
-            {info || v.family === APP_FONT ? 'This font has nothing more to set.' : 'Nothing more is known about this font.'}
-          </p>
-        ))}
+        })}
+        <div className="flex items-center h-5">
+          <Tooltip
+            side="left"
+            maxWidth="max-w-[240px]"
+            content={axes.length
+              ? 'What else this font can vary, such as its width or how casual it is. Each font has its own.'
+              : info || v.family === APP_FONT ? 'This font has nothing more to set.' : 'Nothing more is known about this font.'}
+          >
+            <button
+              type="button"
+              disabled={!axes.length}
+              aria-expanded={unfolded}
+              onClick={() => setAdvanced(!advanced)}
+              className="text-xs text-secondary hover:text-primary transition-colors disabled:dim-25 disabled:pointer-events-none"
+            >
+              {unfolded ? 'Hide advanced options' : 'Advanced options'}
+            </button>
+          </Tooltip>
+        </div>
       </div>
       <div className="flex items-center gap-0.5 h-6 shrink-0">
         <Tooltip
@@ -961,20 +993,9 @@ function FontRow({ themeId, kind, draft, advanced }: { themeId: string; kind: Fo
   )
 }
 
-/** The fonts of a theme: a row for each kind of text, under a switch for
- *  the advanced options, which is remembered like an open group. */
+/** The fonts of a theme: a row for each kind of text. */
 function FontRows({ themeId, draft }: { themeId: string; draft: Draft }) {
-  const [advanced, toggleAdvanced] = useOpen('fonts-advanced', false)
-  return (
-    <>
-      <div className="flex pb-1.5">
-        <Tooltip content="Shows what else each font can vary: its width, how casual it is and so on. Only a variable font has such settings, and each font has its own." side="left" maxWidth="max-w-[250px]">
-          <Checkbox size="sm" checked={advanced} onChange={toggleAdvanced} label="Advanced options" />
-        </Tooltip>
-      </div>
-      {FONT_KINDS.map(kind => <FontRow key={kind} themeId={themeId} kind={kind} draft={draft} advanced={advanced} />)}
-    </>
-  )
+  return <>{FONT_KINDS.map(kind => <FontRow key={kind} themeId={themeId} kind={kind} draft={draft} />)}</>
 }
 
 /** The mark of a checked box, an item of the Checkboxes group beside its
@@ -1322,7 +1343,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
   // the editor opens, or outlast the theme or the changes it was about.
   useEffect(() => { setNaming(false); setCloseAsk(null); setConfirmReset(false); setSaveError(null) }, [open, themeId])
   useEffect(() => { setCloseAsk(ask => (ask && themesWithDrafts().length === 0 ? null : ask)); setSaveError(null) }, [draft])
-  useEffect(() => { if (!open) { highlightUses(null); separated.clear() } }, [open])
+  useEffect(() => { if (!open) { highlightUses(null); separated.clear(); advancedShown.clear() } }, [open])
   useEffect(() => {
     if (!open) return
     // Brought into the window each time it opens: see fitPos.
