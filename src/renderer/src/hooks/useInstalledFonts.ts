@@ -25,12 +25,18 @@ type FontQuery = () => Promise<FontFace[]>
 let state: InstalledFonts = { families: [], styles: {}, faces: {}, loaded: false, failed: false }
 let asking = false
 const listeners = new Set<() => void>()
-const publish = (next: InstalledFonts): void => { state = next; for (const listener of listeners) listener() }
+// The families whose font files are read as soon as the list has come.
+const wanted = new Set<string>()
+const readWanted = (): void => { for (const family of wanted) void readFontInfo(family, state.faces[family] ?? []); wanted.clear() }
+const publish = (next: InstalledFonts): void => { state = next; if (next.loaded) readWanted(); for (const listener of listeners) listener() }
 
-function ask(): void {
+/** Asks for the list. `quiet` is a try nobody is waiting for (the fonts of
+ *  the theme, at startup): one that fails is not reported as a failure, so
+ *  no picker says the list could not be read before it has asked itself. */
+function ask(quiet = false): void {
   if (asking || state.loaded) return
   const query = (window as unknown as { queryLocalFonts?: FontQuery }).queryLocalFonts
-  if (!query) { if (!state.failed) publish({ ...state, failed: true }); return }
+  if (!query) { if (!quiet && !state.failed) publish({ ...state, failed: true }); return }
   asking = true
   query().then(fonts => {
     const families = [...new Set(fonts.map(f => f.family))].sort()
@@ -47,9 +53,31 @@ function ask(): void {
     }
     publish({ families, styles, faces, loaded: true, failed: false })
   }).catch((err: unknown) => {
+    if (quiet) return
     console.error('queryLocalFonts failed:', err)
     publish({ ...state, failed: true })
   }).finally(() => { asking = false })
+}
+
+let waiting = false
+
+/** Has the font files of these families read as soon as that can be done,
+ *  which makes the font rule of each one that is a variable font
+ *  (lib/fontAlias.ts) or brings it up to date. For the fonts a theme
+ *  names: they are drawn before any picker has asked for the list of
+ *  installed fonts. The list is asked for now and, while the browser
+ *  refuses it, each time the window gets the focus. A family is read once
+ *  in a run, so asking again costs nothing. */
+export function wantFontInfo(families: string[]): void {
+  if (!families.length) return
+  for (const family of families) wanted.add(family)
+  if (state.loaded) { readWanted(); return }
+  if (!waiting) {
+    waiting = true
+    const again = (): void => { if (state.loaded) { window.removeEventListener('focus', again); waiting = false } else ask(true) }
+    window.addEventListener('focus', again)
+  }
+  ask(true)
 }
 
 /** The fonts installed on this computer, for a font picker (the theme
@@ -72,8 +100,9 @@ export function useInstalledFonts(enabled = true): InstalledFonts {
   useEffect(() => {
     if (!enabled || loaded) return
     ask()
-    window.addEventListener('focus', ask)
-    return () => window.removeEventListener('focus', ask)
+    const again = (): void => ask()
+    window.addEventListener('focus', again)
+    return () => window.removeEventListener('focus', again)
   }, [enabled, loaded])
   return state
 }

@@ -247,9 +247,14 @@ export function themeVariables(slate: ThemeFile, theme: ThemeFile): Variables {
 
 // What a variable's value may look like: a color's three channels, a
 // pointer at another variable, a number, a length in pixels, a corner
-// shape, `light` or `dark` (the color scheme), `initial`, `none`, or the name of a
-// font between double quotes (themeFonts.ts says what a name may hold).
-const SAFE_VALUE = /^(\d{1,3} \d{1,3} \d{1,3}|var\(--[a-z0-9-]+\)|\d+(\.\d+)?(e-?\d+)?|-?\d+(\.\d+)?px|round|squircle|bevel|scoop|notch|light|dark|initial|none|"[\p{L}\p{N}](?:[\p{L}\p{N} ._-]{0,62}[\p{L}\p{N}])?")$/u
+// shape, `light` or `dark` (the color scheme), `initial`, `none`, `normal`,
+// the name of a font between double quotes (themeFonts.ts says what a name
+// may hold) with the name of its font rule before it, or a list of a font's
+// axes, each a tag of four letters or digits between double quotes and a
+// number.
+const FONT_NAME = '[\\p{L}\\p{N}](?:[\\p{L}\\p{N} ._-]{0,62}[\\p{L}\\p{N}])?'
+const AXIS = '"[A-Za-z0-9]{4}" -?\\d+(\\.\\d+)?'
+const SAFE_VALUE = new RegExp(`^(\\d{1,3} \\d{1,3} \\d{1,3}|var\\(--[a-z0-9-]+\\)|\\d+(\\.\\d+)?(e-?\\d+)?|-?\\d+(\\.\\d+)?px|round|squircle|bevel|scoop|notch|light|dark|initial|none|normal|("sm-var ${FONT_NAME}", )?"${FONT_NAME}"|${AXIS}(, ${AXIS})*)$`, 'u')
 
 /** The CSS rule that gives a theme of the user's own its colors while the
  *  app runs: its variables under `:root[data-theme="<id>"]`, as a built-in

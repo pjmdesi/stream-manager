@@ -20,9 +20,14 @@ const KNOWN = new Set(Object.keys(themeVariables(slate, slate)))
 // One declaration of a theme's rule: a variable and a value that is three
 // color channels, a pointer at another variable, a number, a length in
 // pixels, or one of a few words.
-// A font's name is the one value in quotes: letters, digits, spaces and . _ -.
-const FONT = '"[\\p{L}\\p{N}](?:[\\p{L}\\p{N} ._-]{0,62}[\\p{L}\\p{N}])?"'
-const DECLARATION = new RegExp(`^(--[a-z0-9-]+):(\\d{1,3} \\d{1,3} \\d{1,3}|var\\(--[a-z0-9-]+\\)|\\d+(\\.\\d+)?(e-?\\d+)?|-?\\d+(\\.\\d+)?px|round|squircle|bevel|scoop|notch|light|dark|initial|none|${FONT})$`, 'u')
+// Two values are in quotes. A font's name: letters, digits, spaces and
+// . _ -, with the name of its font rule before it. And the axes of a font:
+// tags of four letters or digits, each with a number.
+const NAME = '"[\\p{L}\\p{N}](?:[\\p{L}\\p{N} ._-]{0,62}[\\p{L}\\p{N}])?"'
+const FONT = `(?:"sm-var ${NAME.slice(1)}, )?${NAME}`
+const AXIS = '"[A-Za-z0-9]{4}" -?\\d+(?:\\.\\d+)?'
+const AXES = `${AXIS}(?:, ${AXIS})*`
+const DECLARATION = new RegExp(`^(--[a-z0-9-]+):(\\d{1,3} \\d{1,3} \\d{1,3}|var\\(--[a-z0-9-]+\\)|\\d+(\\.\\d+)?(e-?\\d+)?|-?\\d+(\\.\\d+)?px|round|squircle|bevel|scoop|notch|light|dark|initial|none|normal|${FONT}|${AXES})$`, 'u')
 
 /** What became of a file: refused, or a rule that was checked to be
  *  harmless. Throws when it is neither. */
@@ -38,8 +43,8 @@ function fate(text: string): 'refused' | 'harmless' {
   const open = ':root[data-theme="custom-hostile"]{'
   assert.ok(rule.startsWith(open) && rule.endsWith('}'), 'one rule under the theme\'s id')
   const body = rule.slice(open.length, -1)
-  // A font's name is checked as a whole below; outside of those, no quote at all.
-  assert.ok(!/[{}@\\<>"']/.test(body.replace(new RegExp(`:${FONT};`, 'gu'), ':;')), 'nothing that could close the rule, open another, or start markup')
+  // A font's name and its axes are checked as a whole below; outside of those, no quote at all.
+  assert.ok(!/[{}@\\<>"']/.test(body.replace(new RegExp(`:(?:${FONT}|${AXES});`, 'gu'), ':;')), 'nothing that could close the rule, open another, or start markup')
   for (const declaration of body.split(';').filter(Boolean)) {
     const match = DECLARATION.exec(declaration)
     assert.ok(match, `not a plain declaration: ${declaration.slice(0, 80)}`)
@@ -141,7 +146,7 @@ test('a font is a plain name, and anything else refuses the file', () => {
   for (const name of ['Rajdhani', 'JetBrains Mono', 'Source Sans 3', 'M PLUS 1p', 'Noto Sans JP', 'Yu Gothic UI', '游ゴシック', 'A']) {
     const made = completeThemeFile(slate, JSON.parse(JSON.stringify({ fonts: { body: name } })))
     assert.ok(made.ok, name)
-    assert.equal(themeVariables(slate, made.file)['--font-body'], `"${name}"`)
+    assert.equal(themeVariables(slate, made.file)['--font-body'], `"sm-var ${name}", "${name}"`)
     assert.equal(fate(JSON.stringify({ fonts: { body: name, heading: name, data: name, input: name } })), 'harmless')
   }
   for (const name of [...BREAKOUTS, 'Rajdhani"; } body { display: none } :root { --x: "', "Rajdhani', serif; color: red", 'Raj\\dhani', 'Rajdhani;', '"Rajdhani"', ' Rajdhani', 'Rajdhani ', 'a,b', 'x'.repeat(65), '']) {
@@ -153,7 +158,7 @@ test('a font is a plain name, and anything else refuses the file', () => {
   const sized = completeThemeFile(slate, JSON.parse('{"fonts":{"body":{"family":"Rajdhani","size":115},"data":{"size":90},"input":{"family":"Rajdhani"},"heading":"Rajdhani"}}'))
   assert.ok(sized.ok)
   const sizedVars = themeVariables(slate, sized.file)
-  assert.deepEqual([sizedVars['--font-body'], sizedVars['--font-body-adjust']], ['"Rajdhani"', '0.6118'])
+  assert.deepEqual([sizedVars['--font-body'], sizedVars['--font-body-adjust']], ['"sm-var Rajdhani", "Rajdhani"', '0.6118'])
   assert.deepEqual([sizedVars['--font-data'], sizedVars['--font-data-adjust']], ['"Recursive"', '0.4788'])
   assert.deepEqual([sizedVars['--font-input-adjust'], sizedVars['--font-heading-adjust']], ['0.532', '0.532'])
   assert.equal(themeVariables(slate, slate)['--font-body-adjust'], 'none')
@@ -166,6 +171,26 @@ test('a font is a plain name, and anything else refuses the file', () => {
   assert.equal(heavyVars['--font-heading-spacing'], '0.33px')
   assert.equal(fate('{"fonts":{"body":{"weight":500,"spacing":-0.25},"tag":{"size":120,"spacing":3}}}'), 'harmless')
   for (const v of ['{"weight":"bold"}', '{"weight":99}', '{"weight":901}', '{"weight":450.5}', '{"weight":"400; color: red"}', '{"spacing":"1px"}', '{"spacing":-0.51}', '{"spacing":3.01}', '{"spacing":null}', '{"spacing":"calc(1px)"}', '{"spacing":1e999}']) assert.equal(fate(`{"fonts":{"tag":${v}}}`), 'refused', `a font: ${v}`)
+  // The other axes of a font come out as a list of tags and numbers. The app's
+  // own font keeps what the app sets for it, data keeps its even-width form,
+  // and where data stands every kind takes that form.
+  const plain = themeVariables(slate, slate)
+  assert.deepEqual([plain['--font-body-variation'], plain['--font-body-variation-mono']], ['"MONO" 0, "CASL" 0, "CRSV" 0.5', '"MONO" 1, "CASL" 0, "CRSV" 0.5'])
+  assert.deepEqual([plain['--font-data-variation'], plain['--font-data-variation-mono']], ['"MONO" 1, "CASL" 0, "CRSV" 0.5', '"MONO" 1, "CASL" 0, "CRSV" 0.5'])
+  const varied = completeThemeFile(slate, JSON.parse('{"fonts":{"body":{"axes":{"CASL":1}},"heading":{"family":"Bahnschrift","axes":{"wdth":82.456}},"tag":{"family":"Rajdhani"},"data":{"family":"Consolas"},"input":{"axes":{"MONO":0.5,"CRSV":1}}}}'))
+  assert.ok(varied.ok)
+  const variedVars = themeVariables(slate, varied.file)
+  assert.equal(variedVars['--font-body-variation'], '"MONO" 0, "CASL" 1, "CRSV" 0.5')
+  assert.deepEqual([variedVars['--font-heading-variation'], variedVars['--font-heading-variation-mono']], ['"wdth" 82.46', '"wdth" 82.46, "MONO" 1'])
+  assert.deepEqual([variedVars['--font-tag-variation'], variedVars['--font-tag-variation-mono']], ['normal', '"MONO" 1'])
+  assert.equal(variedVars['--font-data-variation'], '"MONO" 1')
+  assert.deepEqual([variedVars['--font-input-variation'], variedVars['--font-input-variation-mono']], ['"MONO" 0.5, "CASL" 0, "CRSV" 1', '"MONO" 1, "CASL" 0, "CRSV" 1'])
+  assert.equal(fate('{"fonts":{"body":{"axes":{"CASL":1,"wdth":-20.5,"GRAD":1000}},"data":{"family":"Consolas","axes":{}}}}'), 'harmless')
+  // The axes of the default theme's font do not pass to another family.
+  const other = completeThemeFile({ ...slate, fonts: { ...slate.fonts, body: { family: 'Recursive', size: 100, weight: 400, spacing: 0, axes: { CASL: 1 } } } }, JSON.parse('{"fonts":{"body":"Rajdhani"}}'))
+  assert.ok(other.ok)
+  assert.deepEqual(other.file.fonts?.body, { family: 'Rajdhani', size: 100, weight: 400, spacing: 0, axes: {} })
+  for (const v of ['{"axes":5}', '{"axes":[1]}', '{"axes":"CASL 1"}', '{"axes":{"CASL":"1"}}', '{"axes":{"CASL":null}}', '{"axes":{"CAS":1}}', '{"axes":{"CASUAL":1}}', '{"axes":{"CA L":1}}', '{"axes":{"wght":700}}', '{"axes":{"slnt":-10}}', '{"axes":{"ital":1}}', '{"axes":{"CASL":1001}}', '{"axes":{"CASL":-1001}}', '{"axes":{"CASL":1e999}}', '{"axes":{"\"; }":1}}', '{"axes":{"a\"b;":1}}', '{"axes":{"A001":1,"A002":1,"A003":1,"A004":1,"A005":1,"A006":1,"A007":1,"A008":1,"A009":1,"A010":1,"A011":1,"A012":1,"A013":1,"A014":1,"A015":1,"A016":1,"A017":1}}']) assert.equal(fate(`{"fonts":{"body":${v}}}`), 'refused', `axes: ${v}`)
   // A kind of text the default theme does not have is left out.
   const made = completeThemeFile(slate, JSON.parse('{"fonts":{"title":"Rajdhani","__proto__":{"body":"Rajdhani"}}}'))
   assert.ok(made.ok)

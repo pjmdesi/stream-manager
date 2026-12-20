@@ -10,7 +10,7 @@ import {
   SURFACE_TAB_NAMES, CHIP, TEXT_NAMES, SURFACE_KEYS, SEE_THROUGH, surfaceValue, setSurface, resetSurface,
   BUTTON_USES, BUTTON_KEYS, buttonValue, setButton, resetButton, buttonKindsUsing,
   cornersValue, setCorner, joinCorners, resetShape, resetCorner,
-  borderValue, setBorder, joinSides, resetBorder, markValue, setMark, resetMark, fontValue, setFont, setFontNumber, resetFont,
+  borderValue, setBorder, joinSides, resetBorder, markValue, setMark, resetMark, fontValue, setFont, setFontNumber, setFontAxis, resetFont,
 } from '../themes/editor'
 import { Button } from './ui/Button'
 import { ColorAlphaField, joinColorAlpha, splitColorAlpha } from './ui/ColorField'
@@ -28,9 +28,10 @@ import { TruncatedText } from './ui/TruncatedText'
 import { SaveNameRow } from './ui/SaveNameRow'
 import { Select } from './ui/Input'
 import { useFontInfo, useInstalledFonts, type InstalledFonts } from '../hooks/useInstalledFonts'
-import { nearestWeight, type FontInfo } from '../lib/fontInfo'
-import { APP_FONT, FONT_KINDS, FONT_SIZE, FONT_SPACING, FONT_WEIGHT, type FontKind } from '../../../shared/themeFonts'
+import { nearestWeight, type FontAxis, type FontInfo } from '../lib/fontInfo'
+import { APP_FONT, FONT_KINDS, FONT_SIZE, FONT_SPACING, FONT_WEIGHT, OWN_AXES, kindAxes, type FontKind } from '../../../shared/themeFonts'
 import { FontPicker } from './ui/FontPicker'
+import { Checkbox } from './ui/Checkbox'
 
 // The theme editor (Settings, Appearance): a floating panel that changes the
 // current theme's colors while the app stays usable behind it. Every change
@@ -785,13 +786,33 @@ const FONT_ROWS: Record<FontKind, { title: string; uses: string; hint?: string; 
 /** The app's own font, which leads the list of fonts. */
 const APP_FONTS = [{ value: APP_FONT, label: `${APP_FONT} (default)` }]
 
-/** The axes of a variable font that have a common name. */
-const AXIS_NAMES: Record<string, string> = { wdth: 'width', slnt: 'slant', ital: 'italic', opsz: 'optical size' }
+/** The axes of a variable font that have a common name. One without is
+ *  called by its tag, as the font has it. */
+const AXIS_NAMES: Record<string, string> = { wdth: 'width', slnt: 'slant', ital: 'italic', opsz: 'optical size', MONO: 'monospace', CASL: 'casual', CRSV: 'cursive', GRAD: 'grade', SOFT: 'softness', WONK: 'wonky' }
+const axisName = (tag: string): string => AXIS_NAMES[tag] ?? tag
+const axisLabel = (tag: string): string => { const name = AXIS_NAMES[tag]; return name ? name[0].toUpperCase() + name.slice(1) : tag }
+
+/** What an axis does, for the tooltip of its bar. */
+const AXIS_TIPS: Record<string, string> = {
+  wdth: 'How wide the letters are, in percent of the font\u2019s normal width.',
+  opsz: 'The size the letter shapes are made for, in points: sturdier at a low value, finer at a high one.',
+  MONO: 'From letters of their own width (0) to every letter the same width (1).',
+  CASL: 'From plain letter shapes (0) to casual ones (1).',
+  CRSV: 'Cursive letter shapes: never at 0, always at 1, and at 0.5 only in italic text.',
+  GRAD: 'How heavy the letters are without changing how wide they are.',
+  SOFT: 'How soft the corners of the letters are.',
+  WONK: 'Whether the letters lean the old-fashioned way: 0 never, 1 always.',
+}
+
+/** How finely an axis is set: by what its range allows. */
+const axisStep = (axis: FontAxis): number => { const span = axis.max - axis.min; return span <= 2 ? 0.01 : span <= 20 ? 0.1 : span <= 200 ? 0.5 : 1 }
 
 /** What is known about a font, as the lines of the note beside its picker:
  *  where it comes from, its weights or its weight range, the other things a
  *  variable font can vary, whether it has italics and whether it is
- *  monospaced. All of it is read from the font's files (lib/fontInfo.ts);
+ *  monospaced. A family installed as fixed styles and as a variable font
+ *  both is drawn as the fixed styles (src/shared/fontInfo.ts), and the note
+ *  says so. All of it is read from the font's files (lib/fontInfo.ts);
  *  nothing can be said about a font that is not installed. */
 function fontFacts(family: string, info: FontInfo | null, installed: InstalledFonts): string[] {
   const bundled = family === APP_FONT
@@ -803,11 +824,12 @@ function fontFacts(family: string, info: FontInfo | null, installed: InstalledFo
   return [
     source,
     info.variable ? `Variable font: any weight from ${lightest} to ${heaviest}.`
-      : info.weights.length > 1 ? `Weights: ${info.weights.join(', ')}. Not a variable font.`
-        : `One weight (${lightest}). Not a variable font.`,
-    ...(info.axes.length ? [`It can also vary in: ${info.axes.map(axis => AXIS_NAMES[axis] ?? axis).join(', ')}.`] : []),
+      : info.weights.length > 1 ? `Weights: ${info.weights.join(', ')}.${info.mixed ? '' : ' Not a variable font.'}`
+        : `One weight (${lightest}).${info.mixed ? '' : ' Not a variable font.'}`,
+    ...(info.mixed ? ['A variable font of this name is installed too. It is not used while the fixed styles are installed.'] : []),
+    ...(info.axes.length ? [`It can also vary in: ${info.axes.map(axis => axisName(axis.tag)).join(', ')}.`] : []),
     info.italic ? 'Has italic styles.' : 'No italic styles.',
-    info.axes.includes('MONO') ? 'Has a monospaced form, which Data uses.' : info.monospace ? 'Monospaced: every letter is the same width.' : 'Not monospaced.',
+    info.axes.some(axis => axis.tag === 'MONO') ? 'Has a monospaced form, which Data uses.' : info.monospace ? 'Monospaced: every letter is the same width.' : 'Not monospaced.',
   ]
 }
 
@@ -820,11 +842,19 @@ function fontFacts(family: string, info: FontInfo | null, installed: InstalledFo
  *  weights of a static family, to which the bar snaps, or the range of a
  *  variable font. A font with one weight has nothing to choose. For a font
  *  that is not installed nothing is known, so every weight is offered and
- *  the browser draws the nearest. */
-function FontRow({ themeId, kind, draft }: { themeId: string; kind: FontKind; draft: Draft }) {
+ *  the browser draws the nearest.
+ *
+ *  The advanced options are the other axes a variable font has: a bar for
+ *  each, from one end of the axis to the other, with its tick where the
+ *  font stands by itself (for data, the even-width end of a font that has
+ *  that axis). They also show without the switch for a kind whose theme has
+ *  set one, so that nothing that is set is out of sight. */
+function FontRow({ themeId, kind, draft, advanced }: { themeId: string; kind: FontKind; draft: Draft; advanced: boolean }) {
   const installed = useInstalledFonts()
   const v = fontValue(themeId, kind, draft)
   const info = useFontInfo(v.family)
+  const own = kindAxes(kind, v.family)
+  const axes = (info?.axes ?? []).filter(axis => !OWN_AXES.includes(axis.tag))
   const { title, uses, hint, why } = FONT_ROWS[kind]
   const weights = info?.weights ?? [FONT_WEIGHT.min, FONT_WEIGHT.max]
   const lightest = Math.max(FONT_WEIGHT.min, weights[0]), heaviest = Math.min(FONT_WEIGHT.max, weights[weights.length - 1])
@@ -882,6 +912,26 @@ function FontRow({ themeId, kind, draft }: { themeId: string; kind: FontKind; dr
           onChange={spacing => setFontNumber(themeId, kind, 'spacing', spacing)}
           tooltip="Space added between the letters, in pixels. Below 0 the letters move closer. Double-click to go back to 0."
         />
+        {(advanced || Object.keys(v.axes).length > 0) && (axes.length ? axes.map(axis => {
+          const plain = own[axis.tag] ?? axis.default
+          return (
+            <ValueBar
+              key={axis.tag}
+              label={axisLabel(axis.tag)}
+              min={axis.min}
+              max={axis.max}
+              step={axisStep(axis)}
+              value={Math.min(axis.max, Math.max(axis.min, v.axes[axis.tag] ?? plain))}
+              defaultValue={plain}
+              onChange={value => setFontAxis(themeId, kind, axis.tag, value, plain)}
+              tooltip={`${AXIS_TIPS[axis.tag] ?? `The font\u2019s own setting \u201c${axis.tag}\u201d.`} Double-click to go back to ${plain}.`}
+            />
+          )
+        }) : (
+          <p className="text-[10px] leading-tight text-secondary py-1">
+            {info || v.family === APP_FONT ? 'This font has nothing more to set.' : 'Nothing more is known about this font.'}
+          </p>
+        ))}
       </div>
       <div className="flex items-center gap-0.5 h-6 shrink-0">
         <Tooltip
@@ -911,9 +961,20 @@ function FontRow({ themeId, kind, draft }: { themeId: string; kind: FontKind; dr
   )
 }
 
-/** The fonts of a theme: a row for each kind of text. */
+/** The fonts of a theme: a row for each kind of text, under a switch for
+ *  the advanced options, which is remembered like an open group. */
 function FontRows({ themeId, draft }: { themeId: string; draft: Draft }) {
-  return <>{FONT_KINDS.map(kind => <FontRow key={kind} themeId={themeId} kind={kind} draft={draft} />)}</>
+  const [advanced, toggleAdvanced] = useOpen('fonts-advanced', false)
+  return (
+    <>
+      <div className="flex pb-1.5">
+        <Tooltip content="Shows what else each font can vary: its width, how casual it is and so on. Only a variable font has such settings, and each font has its own." side="left" maxWidth="max-w-[250px]">
+          <Checkbox size="sm" checked={advanced} onChange={toggleAdvanced} label="Advanced options" />
+        </Tooltip>
+      </div>
+      {FONT_KINDS.map(kind => <FontRow key={kind} themeId={themeId} kind={kind} draft={draft} advanced={advanced} />)}
+    </>
+  )
 }
 
 /** The mark of a checked box, an item of the Checkboxes group beside its

@@ -14,7 +14,7 @@ import { dotShade, generateRamp, isLightColor, runsDarkToLight, tagRamp, type Ra
 import { overlayOpacities, fillOpacities, LINE_MAX, FILL_MAX } from '../../../shared/themeOverlay'
 import { STEPPED_SURFACES, SURFACE_MAX } from '../../../shared/themeSurfaces'
 import { buttonVariables, chipVariables, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
-import { FONT_KINDS, FONT_SIZE, FONT_SPACING, FONT_WEIGHT, PLAIN_FONT, fontVariables, isFontName, isFontSize, isFontSpacing, isFontWeight, readFont, roundSpacing, type FontKind, type FontValue } from '../../../shared/themeFonts'
+import { FONT_AXES, FONT_KINDS, FONT_SIZE, FONT_SPACING, FONT_WEIGHT, OWN_AXES, PLAIN_FONT, fontVariables, isAxisTag, isAxisValue, isFontName, isFontSize, isFontSpacing, isFontWeight, readFont, roundAxis, roundSpacing, type FontKind, type FontValue } from '../../../shared/themeFonts'
 import { CORNERS, CORNER_SHAPES, SHAPED, radiusMax, resolveCorners, shapeVariables, shapeValueOf, cornersAlike, SIDES, borderMax, resolveBorder, borderVariables, borderValueOf, sidesAlike, resolveMark, markVariables, isCheckMark, type CheckMark, type Corners, type CornerKey, type CornerShape, type ShapedName, type Sides, type SideKey } from '../../../shared/themeShapes'
 import { SLATE, themeFileOf, isRampPick, type RampPick, type SurfaceValue, type ThemeFile } from './files'
 import { syncWindowBorder } from './windowBorder'
@@ -524,13 +524,18 @@ export function resetMark(themeId: string): void {
 }
 
 // The fonts (the theme file's `fonts`, src/shared/themeFonts.ts): for each
-// kind of text a family name, a size, a weight and a spacing. They belong
-// to the Style half, so a draft keeps them under the Style half's prefix,
-// the numbers as text.
-type FontProp = keyof FontValue
+// kind of text a family name, a size, a weight and a spacing, and the other
+// axes of a variable font. They belong to the Style half, so a draft keeps
+// them under the Style half's prefix, the numbers as text; an axis has an
+// entry of its own, by its tag.
+type FontProp = Exclude<keyof FontValue, 'axes'>
 const FONT_PROPS: FontProp[] = ['family', 'size', 'weight', 'spacing']
 const fontDraft = (kind: FontKind, prop: FontProp = 'family'): string => (prop === 'family' ? `--h-font-${kind}` : `--h-font-${kind}-${prop}`)
 const FONT_CHECKS: { [P in Exclude<FontProp, 'family'>]: (value: unknown) => value is number } = { size: isFontSize, weight: isFontWeight, spacing: isFontSpacing }
+const axisPrefix = (kind: FontKind): string => `--h-font-${kind}-axis-`
+const axisDraft = (kind: FontKind, tag: string): string => `${axisPrefix(kind)}${tag}`
+const axisEntries = (kind: FontKind, draft: Draft): string[] => Object.keys(draft).filter(name => name.startsWith(axisPrefix(kind)))
+const isOtherAxis = (tag: string): boolean => isAxisTag(tag) && !OWN_AXES.includes(tag)
 
 /** One kind of text as a theme's file has it; what it leaves out is
  *  Slate's. */
@@ -545,16 +550,47 @@ function fileFont(themeId: string, kind: FontKind): FontValue {
  *  part of it. */
 export function fontValue(themeId: string, kind: FontKind, draft: Draft = getDraft(themeId)): FontValue & { changed: boolean } {
   const file = fileFont(themeId, kind)
-  const family = draft[fontDraft(kind)]
+  const given = draft[fontDraft(kind)]
+  const family = isFontName(given) ? given : file.family
   const number = (prop: Exclude<FontProp, 'family'>): number => { const raw = draft[fontDraft(kind, prop)]; return raw !== undefined && FONT_CHECKS[prop](Number(raw)) ? Number(raw) : file[prop] }
-  return { family: isFontName(family) ? family : file.family, size: number('size'), weight: number('weight'), spacing: number('spacing'), changed: FONT_PROPS.some(prop => draft[fontDraft(kind, prop)] !== undefined) }
+  // Axes belong to a font: the file's count while its family is the one on show.
+  const axes: Record<string, number> = family === file.family ? { ...file.axes } : {}
+  const entries = axisEntries(kind, draft)
+  for (const name of entries) {
+    const tag = name.slice(axisPrefix(kind).length), value = Number(draft[name])
+    if (isOtherAxis(tag) && draft[name] !== '' && isAxisValue(value)) axes[tag] = roundAxis(value)
+  }
+  return { family, size: number('size'), weight: number('weight'), spacing: number('spacing'), axes, changed: entries.length > 0 || FONT_PROPS.some(prop => draft[fontDraft(kind, prop)] !== undefined) }
 }
 
-/** Changes a font's family. The theme file's own takes the change back out of the draft. */
+/** Changes a font's family. The theme file's own takes the change back out
+ *  of the draft. What was set for the other axes goes with the font it was
+ *  set for. */
 export function setFont(themeId: string, kind: FontKind, family: string): void {
   if (!isFontName(family)) return
   const base = fileFont(themeId, kind).family
-  changeDraft(themeId, draft => { if (family === base) delete draft[fontDraft(kind)]; else draft[fontDraft(kind)] = family })
+  changeDraft(themeId, draft => {
+    for (const name of axisEntries(kind, draft)) delete draft[name]
+    if (family === base) delete draft[fontDraft(kind)]; else draft[fontDraft(kind)] = family
+  })
+}
+
+/** Changes one of a font's other axes. `plain` is the value the axis has
+ *  when a theme says nothing about it (the font's own, or what the kind of
+ *  text gives it): setting that takes the entry out again, unless the
+ *  theme's file has another value to be changed back from. */
+export function setFontAxis(themeId: string, kind: FontKind, tag: string, value: number, plain: number): void {
+  if (!isOtherAxis(tag)) return
+  const next = roundAxis(Math.min(FONT_AXES.max, Math.max(FONT_AXES.min, value)))
+  if (!isAxisValue(next)) return
+  const file = fileFont(themeId, kind)
+  changeDraft(themeId, draft => {
+    const given = draft[fontDraft(kind)]
+    const saved = (isFontName(given) ? given : file.family) === file.family ? file.axes[tag] : undefined
+    const name = axisDraft(kind, tag)
+    if (next === (saved ?? roundAxis(plain))) delete draft[name]
+    else if (draft[name] !== undefined || axisEntries(kind, draft).length < FONT_AXES.count) draft[name] = String(next)
+  })
 }
 
 /** Changes a font's size, weight or spacing, kept inside the range a theme
@@ -569,7 +605,10 @@ export function setFontNumber(themeId: string, kind: FontKind, prop: Exclude<Fon
 }
 
 export function resetFont(themeId: string, kind: FontKind): void {
-  changeDraft(themeId, draft => { for (const prop of FONT_PROPS) delete draft[fontDraft(kind, prop)] })
+  changeDraft(themeId, draft => {
+    for (const prop of FONT_PROPS) delete draft[fontDraft(kind, prop)]
+    for (const name of axisEntries(kind, draft)) delete draft[name]
+  })
 }
 
 // ── hex and channels ────────────────────────────────────────────────────────
@@ -726,6 +765,14 @@ function withoutSettled(themeId: string, draft: Draft): Draft {
       if (out === draft) out = { ...draft }
       delete out[name]
     }
+    // An axis the file has at the same value, for the same family.
+    if (out[fontDraft(kind)] !== undefined) continue
+    for (const name of axisEntries(kind, out)) {
+      const saved = file.axes[name.slice(axisPrefix(kind).length)]
+      if (saved === undefined || out[name] !== String(saved)) continue
+      if (out === draft) out = { ...draft }
+      delete out[name]
+    }
   }
   if (out !== draft) {
     try {
@@ -767,7 +814,7 @@ export function applyDraft(themeId: string): void {
     else if (name.startsWith('--o-')) overlayChanged = true
     else if (name.startsWith('--s-')) { const surface = NAMED.find(s => name === `--s-${s}-ramp` || name === `--s-${s}-shade`); if (surface) surfaces.add(surface) }
     else if (name.startsWith('--b-')) { const kind = BUTTON_KINDS.find(k => name.startsWith(`--b-${k}-`)); if (kind) buttons.add(kind) }
-    else if (name.startsWith('--h-font-')) { const kind = FONT_KINDS.find(k => FONT_PROPS.some(prop => name === fontDraft(k, prop))); if (kind) fonts.add(kind) }
+    else if (name.startsWith('--h-font-')) { const kind = FONT_KINDS.find(k => name.startsWith(axisPrefix(k)) || FONT_PROPS.some(prop => name === fontDraft(k, prop))); if (kind) fonts.add(kind) }
     else if (name.startsWith('--h-')) { const shaped = SHAPED.find(s => name.startsWith(`--h-${s}-`)); if (shaped) shapes.add(shaped) }
     else vars[name] = value
   }
@@ -793,9 +840,9 @@ export function applyDraft(themeId: string): void {
   // of it, which are what the element reads.
   for (const name of shapes) Object.assign(vars, shapeVariables(name, cornersValue(themeId, name, draft).corners), borderVariables(name, borderValue(themeId, name, draft).sides))
   if (shapes.has('checkbox')) Object.assign(vars, markVariables(markValue(themeId, draft).mark))
-  // A changed family or size changes both variables of that kind: what the
-  // size comes to depends on the family too.
-  for (const kind of fonts) { const { family, size, weight, spacing } = fontValue(themeId, kind, draft); Object.assign(vars, fontVariables({ [kind]: { family, size, weight, spacing } })) }
+  // A changed part of a font changes all the variables of that kind: what
+  // the size comes to depends on the family too, and so do the axes.
+  for (const kind of fonts) { const { family, size, weight, spacing, axes } = fontValue(themeId, kind, draft); Object.assign(vars, fontVariables({ [kind]: { family, size, weight, spacing, axes } })) }
   // A color picked from a ramp is written as that ramp shade's variable,
   // so it keeps following the ramp.
   const shadeVar = (pick: RampPick): string => `var(--c-${pick.ramp}-${pick.shade})`
@@ -958,7 +1005,7 @@ export function draftSize(themeId: string, draft: Draft = getDraft(themeId)): nu
   const shapes = SHAPED.reduce((n, name) => n
     + CORNER_PROPS.reduce((m, prop) => m + asOne(CORNERS.map(corner => draft[shapeDraft(name, corner, prop)])), 0)
     + asOne(SIDES.map(side => draft[borderDraft(name, side)])), 0) + (draft[MARK_DRAFT] !== undefined ? 1 : 0)
-    + FONT_KINDS.reduce((n, kind) => n + FONT_PROPS.filter(prop => draft[fontDraft(kind, prop)] !== undefined).length, 0)
+    + FONT_KINDS.reduce((n, kind) => n + FONT_PROPS.filter(prop => draft[fontDraft(kind, prop)] !== undefined).length + axisEntries(kind, draft).length, 0)
   return TOKENS.filter(t => tokenValue(themeId, t, draft).changed).length + overlay + buttons + surfaces + shapes
 }
 
@@ -1004,7 +1051,7 @@ export function exportThemeFile(themeId: string): string {
   }
   for (const kind of FONT_KINDS) {
     const font = fontValue(themeId, kind, draft)
-    if (font.changed) out.fonts = { ...out.fonts, [kind]: { family: font.family, size: font.size, weight: font.weight, spacing: font.spacing } }
+    if (font.changed) out.fonts = { ...out.fonts, [kind]: { family: font.family, size: font.size, weight: font.weight, spacing: font.spacing, axes: font.axes } }
   }
   return JSON.stringify(out, null, 2) + '\n'
 }

@@ -59,6 +59,15 @@
    handed down is the length it came to where it was set, as a plain
    `letter-spacing` is handed down.
 
+   The other axes of a variable font (how wide, how casual): a kind takes
+   them as `font-variation-settings` from `--font-<kind>-variation`, which
+   holds what the kind has by itself with the theme's values over it. Where
+   data stands, every kind is drawn in the even-width form of a font that
+   has one (a badge inside a file name's row), so the rule of data hands
+   down each kind's variation with that form on top
+   (`--font-<kind>-variation-mono`) under the plain name, and a kind inside
+   it, or on the same element, reads that.
+
    A kind also notes its name in `--font-kind`. Nothing here reads it: the
    theme editor does, to outline the text of a kind while that kind's name
    is under the pointer. */
@@ -83,6 +92,7 @@ h1, h2, h3, h4,
   font-size-adjust: var(--font-heading-adjust, none);
   font-weight: calc(var(--font-w, 400) + var(--font-shift));
   letter-spacing: calc(var(--font-track) + var(--font-spacing));
+  font-variation-settings: var(--font-heading-variation, normal);
 }
 
 /* How strong the focus ring of a control is that draws its own: the ring has
@@ -784,7 +794,7 @@ body {
   font-size-adjust: var(--font-body-adjust, none);
   font-weight: calc(var(--font-w, 400) + var(--font-shift));
   letter-spacing: calc(var(--font-track) + var(--font-spacing));
-  font-variation-settings: 'MONO' 0, 'CASL' 0, 'CRSV' 0.5;
+  font-variation-settings: var(--font-body-variation, 'MONO' 0, 'CASL' 0, 'CRSV' 0.5);
   overflow: hidden;
   user-select: none;
 }
@@ -804,6 +814,7 @@ button, input, select, textarea, optgroup { font-size-adjust: inherit; }
   font-size-adjust: var(--font-body-adjust, none);
   font-weight: calc(var(--font-w, 400) + var(--font-shift));
   letter-spacing: calc(var(--font-track) + var(--font-spacing));
+  font-variation-settings: var(--font-body-variation, 'MONO' 0, 'CASL' 0, 'CRSV' 0.5);
 }
 .font-input {
   --font-kind: input;
@@ -812,13 +823,19 @@ button, input, select, textarea, optgroup { font-size-adjust: inherit; }
   font-size-adjust: var(--font-input-adjust, none);
   font-weight: calc(var(--font-w, 400) + var(--font-shift));
   letter-spacing: calc(var(--font-track) + var(--font-spacing));
+  font-variation-settings: var(--font-input-variation, normal);
 }
 
-/* Data: the app's own font in its even-width form (the MONO axis at 1).
-   Another font keeps its figures at one width where it can, so a running
-   timecode does not shift. */
+/* Data: the app's own font in its even-width form (the MONO axis at 1),
+   and so is any other font that has that axis. A font without it keeps its
+   figures at one width where it can, so a running timecode does not shift.
+   The other kinds are handed down in that form too (see the top). */
 .font-mono, code, pre, kbd, samp {
-  font-variation-settings: 'MONO' 1, 'CASL' 0, 'CRSV' 0.5;
+  font-variation-settings: var(--font-data-variation, 'MONO' 1, 'CASL' 0, 'CRSV' 0.5);
+  --font-heading-variation: var(--font-heading-variation-mono);
+  --font-body-variation: var(--font-body-variation-mono);
+  --font-input-variation: var(--font-input-variation-mono);
+  --font-tag-variation: var(--font-tag-variation-mono);
   --font-kind: data;
   --font-shift: calc(var(--font-data-weight, 400) - 400);
   --font-spacing: var(--font-data-spacing, 0px);
@@ -842,6 +859,7 @@ button, input, select, textarea, optgroup { font-size-adjust: inherit; }
   font-size-adjust: var(--font-tag-adjust, none);
   font-weight: calc(var(--font-w, 400) + var(--font-shift));
   letter-spacing: calc(var(--font-track) + var(--font-spacing));
+  font-variation-settings: var(--font-tag-variation, normal);
 }
 
 /* Text in a font that is not the theme's (the YouTube mockups in Roboto) is
