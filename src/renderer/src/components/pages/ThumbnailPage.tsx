@@ -3899,12 +3899,12 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
             return (
               <>
                 <label className="flex flex-col gap-0.5 mt-1">
-                  <span className={labelCls}>Font</span>
+                  <span className={labelCls}>Font family</span>
                   {/* The shared font picker, with a search. A missing family
                       stays in its list, marked, instead of the field
                       silently showing nothing. */}
                   <FontPicker
-                    aria-label="Font"
+                    aria-label="Font family"
                     value={fam}
                     onChange={applyFontFamily}
                     fonts={systemFonts}

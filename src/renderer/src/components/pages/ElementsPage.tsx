@@ -598,7 +598,7 @@ function FontPickerSpec() {
   const [font, setFont] = useState(APP_FONT)
   return (
     <Spec label="Font picker">
-      <FontPicker aria-label="Sample font" size="lg" value={font} onChange={setFont} fonts={installed.families} known={installed.loaded} pinned={[{ value: APP_FONT, label: `${APP_FONT} (default)` }]} />
+      <FontPicker aria-label="Sample font family" size="lg" value={font} onChange={setFont} fonts={installed.families} known={installed.loaded} pinned={[{ value: APP_FONT, label: `${APP_FONT} (default)` }]} />
     </Spec>
   )
 }

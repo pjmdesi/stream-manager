@@ -848,7 +848,7 @@ function FontRow({ themeId, kind, draft }: { themeId: string; kind: FontKind; dr
         )}
       </div>
       <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-        <FontPicker aria-label={`${title} font`} value={v.family} onChange={family => setFont(themeId, kind, family)} fonts={installed.families} known={installed.loaded} pinned={APP_FONTS} />
+        <FontPicker aria-label={`${title} font family`} value={v.family} onChange={family => setFont(themeId, kind, family)} fonts={installed.families} known={installed.loaded} pinned={APP_FONTS} />
         <ValueBar
           label="Size %"
           min={FONT_SIZE.min}
