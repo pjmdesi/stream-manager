@@ -26,7 +26,7 @@ export interface FontFace {
  *  have. Recursive's even-width form is its MONO axis, which the app sets
  *  for data. */
 const BUNDLED: Record<string, FontInfo> = {
-  [APP_FONT]: { weights: [300, 1000], variable: true, monospace: false, axes: ['MONO', 'CASL', 'slnt', 'CRSV'] },
+  [APP_FONT]: { weights: [300, 1000], variable: true, monospace: false, italic: true, axes: ['MONO', 'CASL', 'slnt', 'CRSV'] },
 }
 
 const tag = (view: DataView, at: number): string => String.fromCharCode(view.getUint8(at), view.getUint8(at + 1), view.getUint8(at + 2), view.getUint8(at + 3))

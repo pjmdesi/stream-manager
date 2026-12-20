@@ -12,6 +12,8 @@ export interface FontInfo {
   variable: boolean
   /** Every letter is as wide as every other. */
   monospace: boolean
+  /** The family has italic styles, or a variable font an axis that slants it. */
+  italic: boolean
   /** The axes of a variable font other than weight, by their tags (`wdth`,
    *  `slnt`, `MONO`). */
   axes: string[]
@@ -36,15 +38,16 @@ export function infoFromFaces(faces: FaceFacts[]): FontInfo | null {
   const wght = faces.flatMap(face => face.axes).filter(axis => axis.tag === 'wght')
   const axes = [...new Set(faces.flatMap(face => face.axes).map(axis => axis.tag).filter(t => t !== 'wght'))]
   const monospace = faces.every(face => face.fixedPitch)
+  const italic = faces.some(face => face.italic) || axes.includes('ital') || axes.includes('slnt')
   if (wght.length) {
     const min = Math.round(Math.min(...wght.map(axis => axis.min))), max = Math.round(Math.max(...wght.map(axis => axis.max)))
-    return { weights: min === max ? [min] : [min, max], variable: min !== max, monospace, axes }
+    return { weights: min === max ? [min] : [min, max], variable: min !== max, monospace, italic, axes }
   }
   // The upright styles say what regular text can be; a family that has
   // only italic ones is taken as it is.
   const upright = faces.filter(face => !face.italic)
   const weights = [...new Set((upright.length ? upright : faces).map(face => face.weight).filter((w): w is number => w !== null && w >= 1 && w <= 1000))].sort((a, b) => a - b)
-  return { weights: weights.length ? weights : [400], variable: false, monospace, axes }
+  return { weights: weights.length ? weights : [400], variable: false, monospace, italic, axes }
 }
 
 /** The weight nearest to `weight` that the family has: any weight inside a

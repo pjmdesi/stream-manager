@@ -57,7 +57,11 @@
    steps above regular in every kind and a tracked label keeps its
    tracking. `--font-track` is registered as a length so that what is
    handed down is the length it came to where it was set, as a plain
-   `letter-spacing` is handed down. */
+   `letter-spacing` is handed down.
+
+   A kind also notes its name in `--font-kind`. Nothing here reads it: the
+   theme editor does, to outline the text of a kind while that kind's name
+   is under the pointer. */
 @property --font-track {
   syntax: '<length>';
   inherits: true;
@@ -73,6 +77,7 @@ h1, h2, h3, h4,
 .font-heading,
 .uppercase:where(.tracking-wider, .tracking-wide) {
   font-family: var(--font-heading), 'Recursive', system-ui, sans-serif;
+  --font-kind: heading;
   --font-shift: calc(var(--font-heading-weight, 400) - 400);
   --font-spacing: var(--font-heading-spacing, 0px);
   font-size-adjust: var(--font-heading-adjust, none);
@@ -773,6 +778,7 @@ body {
   color: var(--color-text);
   font-family: var(--font-body), 'Recursive', system-ui, sans-serif;
   --font-w: 400;
+  --font-kind: body;
   --font-shift: calc(var(--font-body-weight, 400) - 400);
   --font-spacing: var(--font-body-spacing, 0px);
   font-size-adjust: var(--font-body-adjust, none);
@@ -792,6 +798,7 @@ body {
    plain. So controls are told to take it. */
 button, input, select, textarea, optgroup { font-size-adjust: inherit; }
 .font-sans {
+  --font-kind: body;
   --font-shift: calc(var(--font-body-weight, 400) - 400);
   --font-spacing: var(--font-body-spacing, 0px);
   font-size-adjust: var(--font-body-adjust, none);
@@ -799,6 +806,7 @@ button, input, select, textarea, optgroup { font-size-adjust: inherit; }
   letter-spacing: calc(var(--font-track) + var(--font-spacing));
 }
 .font-input {
+  --font-kind: input;
   --font-shift: calc(var(--font-input-weight, 400) - 400);
   --font-spacing: var(--font-input-spacing, 0px);
   font-size-adjust: var(--font-input-adjust, none);
@@ -811,6 +819,7 @@ button, input, select, textarea, optgroup { font-size-adjust: inherit; }
    timecode does not shift. */
 .font-mono, code, pre, kbd, samp {
   font-variation-settings: 'MONO' 1, 'CASL' 0, 'CRSV' 0.5;
+  --font-kind: data;
   --font-shift: calc(var(--font-data-weight, 400) - 400);
   --font-spacing: var(--font-data-spacing, 0px);
   font-size-adjust: var(--font-data-adjust, none);
@@ -827,6 +836,7 @@ button, input, select, textarea, optgroup { font-size-adjust: inherit; }
    the even-width form is still a tag. */
 .tag-chip, .chip-shape, .font-tag {
   font-family: var(--font-tag), 'Recursive', system-ui, sans-serif;
+  --font-kind: tag;
   --font-shift: calc(var(--font-tag-weight, 400) - 400);
   --font-spacing: var(--font-tag-spacing, 0px);
   font-size-adjust: var(--font-tag-adjust, none);
@@ -837,6 +847,7 @@ button, input, select, textarea, optgroup { font-size-adjust: inherit; }
 /* Text in a font that is not the theme's (the YouTube mockups in Roboto) is
    drawn as that font is, at its own size, weight and spacing. */
 .font-roboto {
+  --font-kind: none;
   --font-shift: 0;
   --font-spacing: 0px;
   font-size-adjust: none;

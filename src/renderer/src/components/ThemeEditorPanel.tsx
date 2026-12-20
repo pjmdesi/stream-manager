@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import ReactDOM from 'react-dom'
-import { Palette, X, RotateCcw, Copy, Check, ChevronRight, LayoutGrid, Undo2, ArrowUpToLine, ArrowRightToLine, ArrowDownToLine, ArrowLeftToLine } from 'lucide-react'
+import { Palette, X, RotateCcw, Copy, Check, ChevronRight, Info, LayoutGrid, Undo2, ArrowUpToLine, ArrowRightToLine, ArrowDownToLine, ArrowLeftToLine } from 'lucide-react'
 import { useStore } from '../hooks/useStore'
 import { THEMES, resolveThemeId, isBuiltInTheme, useCustomThemes } from '../themes'
 import { saveTheme, saveThemeAs, RESERVED_THEME_NAMES } from '../themes/custom'
@@ -27,8 +27,8 @@ import { Tooltip } from './ui/Tooltip'
 import { TruncatedText } from './ui/TruncatedText'
 import { SaveNameRow } from './ui/SaveNameRow'
 import { Select } from './ui/Input'
-import { useFontInfo, useInstalledFonts } from '../hooks/useInstalledFonts'
-import { nearestWeight } from '../lib/fontInfo'
+import { useFontInfo, useInstalledFonts, type InstalledFonts } from '../hooks/useInstalledFonts'
+import { nearestWeight, type FontInfo } from '../lib/fontInfo'
 import { APP_FONT, FONT_KINDS, FONT_SIZE, FONT_SPACING, FONT_WEIGHT, type FontKind } from '../../../shared/themeFonts'
 import { FontPicker } from './ui/FontPicker'
 
@@ -229,6 +229,25 @@ const SHAPED_CLASS: Record<ShapedName, string> = {
 function highlightShaped(name: ShapedName | null): void {
   clearMarks()
   if (name) setMarks([...document.querySelectorAll(`.${SHAPED_CLASS[name]}`)].filter(el => !el.closest('[data-theme-editor]')).map(el => ({ el })), true)
+}
+
+/** Marks the text of one kind on screen, while that kind's name is hovered
+ *  here: every element that holds text of its own, and every field, that is
+ *  drawn as that kind. Which kind an element is drawn as is read from the
+ *  element, where the stylesheet notes it (`--font-kind`, index.css), so it
+ *  is what the page really does and not a second copy of the rules. */
+function highlightFont(kind: FontKind | null): void {
+  clearMarks()
+  if (!kind) return
+  const holders = new Set<Element>()
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const parent = node.parentElement
+    if (parent && parent.tagName !== 'OPTION' && node.nodeValue?.trim()) holders.add(parent)
+  }
+  for (const field of document.querySelectorAll('textarea, select, input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=hidden])')) holders.add(field)
+  const found = [...holders].filter(el => !el.closest('[data-theme-editor]') && el.checkVisibility() && getComputedStyle(el).getPropertyValue('--font-kind').trim() === kind)
+  setMarks(found.map(el => ({ el })), true)
 }
 
 /** The color names each control of the overlay stands behind. */
@@ -746,16 +765,42 @@ const MARK_OPTIONS: { value: CheckMark; label: string; tooltip: string; icon: Re
 /** The mark of a checked box, an item of the Checkboxes group beside its
  *  shape and its border: a radio of the four marks, with its reset. */
 /** What each kind of text is, as its row's tooltip says it. */
-const FONT_ROWS: Record<FontKind, { title: string; uses: string }> = {
+const FONT_ROWS: Record<FontKind, { title: string; uses: string; hint?: string }> = {
   heading: { title: 'Headings', uses: 'Titles of pages, dialogs and sections, and the small uppercase labels above a group of fields.' },
   body: { title: 'Body', uses: 'Everything that is none of the others: labels, buttons, lists, help.' },
-  data: { title: 'Data', uses: 'What is set in even-width letters: dates, timecodes, file names, IDs, and the numbers of number and time fields.' },
+  data: { title: 'Data', uses: 'What is set in even-width letters: dates, timecodes, file names, IDs, and the numbers of number and time fields.', hint: 'Monospaced font recommended' },
   input: { title: 'Inputs', uses: 'What is typed into a field or picked from a list.' },
   tag: { title: 'Tags', uses: 'The small labels in a box of their own: your tags and topics, YouTube and Twitch tags, the fields of a template, badges such as Short and Clip, and the label under a file\u2019s thumbnail.' },
 }
 
 /** The app's own font, which leads the list of fonts. */
 const APP_FONTS = [{ value: APP_FONT, label: `${APP_FONT} (default)` }]
+
+/** The axes of a variable font that have a common name. */
+const AXIS_NAMES: Record<string, string> = { wdth: 'width', slnt: 'slant', ital: 'italic', opsz: 'optical size' }
+
+/** What is known about a font, as the lines of the note beside its picker:
+ *  where it comes from, its weights or its weight range, the other things a
+ *  variable font can vary, whether it has italics and whether it is
+ *  monospaced. All of it is read from the font's files (lib/fontInfo.ts);
+ *  nothing can be said about a font that is not installed. */
+function fontFacts(family: string, info: FontInfo | null, installed: InstalledFonts): string[] {
+  const bundled = family === APP_FONT
+  if (!bundled && !installed.loaded) return ['The list of installed fonts has not come yet.']
+  if (!bundled && !installed.faces[family]) return ['Not installed on this computer. The default font is drawn in its place, so nothing more is known about it.']
+  const source = bundled ? 'Comes with the app.' : 'Installed on this computer.'
+  if (!info) return [source, 'Its font files could not be read.']
+  const lightest = info.weights[0], heaviest = info.weights[info.weights.length - 1]
+  return [
+    source,
+    info.variable ? `Variable font: any weight from ${lightest} to ${heaviest}.`
+      : info.weights.length > 1 ? `Weights: ${info.weights.join(', ')}. Not a variable font.`
+        : `One weight (${lightest}). Not a variable font.`,
+    ...(info.axes.length ? [`It can also vary in: ${info.axes.map(axis => AXIS_NAMES[axis] ?? axis).join(', ')}.`] : []),
+    info.italic ? 'Has italic styles.' : 'No italic styles.',
+    bundled ? 'Has a monospaced form, which Data uses.' : info.monospace ? 'Monospaced: every letter is the same width.' : 'Not monospaced.',
+  ]
+}
 
 /** One kind of text: its font (the ones installed on this computer, the
  *  app's own first), how large it is drawn, how heavy and how widely
@@ -771,20 +816,23 @@ function FontRow({ themeId, kind, draft }: { themeId: string; kind: FontKind; dr
   const installed = useInstalledFonts()
   const v = fontValue(themeId, kind, draft)
   const info = useFontInfo(v.family)
-  const { title, uses } = FONT_ROWS[kind]
+  const { title, uses, hint } = FONT_ROWS[kind]
   const weights = info?.weights ?? [FONT_WEIGHT.min, FONT_WEIGHT.max]
   const lightest = Math.max(FONT_WEIGHT.min, weights[0]), heaviest = Math.min(FONT_WEIGHT.max, weights[weights.length - 1])
   const oneWeight = lightest >= heaviest
   const weightStep = info?.variable ? 10 : weights.every(w => w % 100 === 0) ? 100 : 10
   return (
     <div className="flex gap-2 py-1">
-      <div className="flex items-center h-6 shrink-0">
-        <Tooltip content={uses} side="left">
-          <span className="w-[84px] shrink-0 truncate text-xs text-primary">
-            {title}
-            {v.changed && <span className="inline-block w-1.5 h-1.5 status-dot bg-info-dot ml-1.5 align-middle" />}
-          </span>
-        </Tooltip>
+      <div className="w-[84px] shrink-0 flex flex-col">
+        <div className="flex items-center h-6">
+          <Tooltip content={uses} side="left">
+            <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => highlightFont(kind)} onMouseLeave={() => highlightFont(null)}>
+              {title}
+              {v.changed && <span className="inline-block w-1.5 h-1.5 status-dot bg-info-dot ml-1.5 align-middle" />}
+            </span>
+          </Tooltip>
+        </div>
+        {hint && <p className="text-[10px] leading-tight text-secondary">{hint}</p>}
       </div>
       <div className="flex-1 min-w-0 flex flex-col gap-0.5">
         <FontPicker aria-label={`${title} font`} value={v.family} onChange={family => setFont(themeId, kind, family)} fonts={installed.families} known={installed.loaded} pinned={APP_FONTS} />
@@ -822,7 +870,18 @@ function FontRow({ themeId, kind, draft }: { themeId: string; kind: FontKind; dr
           tooltip="Space added between the letters, in pixels. Below 0 the letters move closer. Double-click to go back to 0."
         />
       </div>
-      <div className="flex items-center h-6 shrink-0">
+      <div className="flex items-center gap-0.5 h-6 shrink-0">
+        <Tooltip
+          maxWidth="max-w-[250px]"
+          content={
+            <span className="flex flex-col gap-0.5">
+              <span className="font-medium text-primary">{v.family}</span>
+              {fontFacts(v.family, info, installed).map(line => <span key={line}>{line}</span>)}
+            </span>
+          }
+        >
+          <span className="p-1 text-secondary cursor-default" role="img" aria-label={`About ${v.family}`}><Info size={11} /></span>
+        </Tooltip>
         <Tooltip content={RESET_TIP}>
           <button
             type="button"

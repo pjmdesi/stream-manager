@@ -317,7 +317,7 @@ export function DatePicker({
             min={min}
             onChange={e => onChange(e.target.value)}
             disabled={disabled}
-            className={`date-picker-input w-full bg-transparent text-xs text-primary text-center px-1 py-0.5 rounded focus:outline-none focus:bg-hover disabled:opacity-60 [color-scheme:dark] ${className ?? ''}`}
+            className={`date-picker-input w-full bg-transparent font-input text-xs text-primary text-center px-1 py-0.5 rounded focus:outline-none focus:bg-hover disabled:opacity-60 [color-scheme:dark] ${className ?? ''}`}
           />
         </div>
       </div>
