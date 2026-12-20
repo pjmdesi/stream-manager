@@ -43,6 +43,7 @@ const slate = require('./src/renderer/src/themes/slate.json')
 const otherThemes = [
   require('./src/renderer/src/themes/light.json'),
   require('./src/renderer/src/themes/black.json'),
+  require('./src/renderer/src/themes/cyberstream.json'),
 ]
 
 // A theme file's colors as CSS variables, and the shades of one family.

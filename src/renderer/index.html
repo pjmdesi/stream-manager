@@ -6,11 +6,14 @@
     <title>Stream Manager</title>
     <link rel="icon" type="image/svg+xml" href="./src/assets/stream-manager-logo.svg" />
     <style>
-      /* Splash-only theme vars — duplicated from src/assets/index.css so the
-         splash paints with brand colors before the bundled CSS loads. */
+      /* Splash-only theme vars: the default theme's colors, so the splash
+         paints before the bundled CSS loads. The script under this style
+         puts the saved theme's colors in their place (APP-86). */
       :root {
         --splash-bg-elevated: #131825;
         --splash-accent-light: #c9d5e3;
+        --splash-button: #9ca3af;
+        --splash-line: rgba(255,255,255,0.05);
       }
       @keyframes splash-pulse {
         0%, 100% { opacity: 1; transform: scale(1); }
@@ -39,7 +42,7 @@
            16px left for the logo, 6px right so the window controls land in
            exactly the same spot and don't shift when React mounts. */
         padding: 0 6px 0 16px;
-        border-bottom: 1px solid rgba(255,255,255,0.05);
+        border-bottom: 1px solid var(--splash-line);
         -webkit-app-region: drag;
       }
       #splash-title {
@@ -65,7 +68,7 @@
         height: 26px;
         border: none;
         background: transparent;
-        color: #9ca3af;
+        color: var(--splash-button);
         border-radius: 4px;
         cursor: pointer;
         display: flex;
@@ -75,7 +78,7 @@
       }
       .splash-btn.close { width: 30px; height: 30px; }
       .splash-btn svg { display: block; }
-      .splash-btn:hover { background: rgba(255,255,255,0.1); color: #d1d5db; }
+      .splash-btn:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
       .splash-btn.close:hover { background: #dc2626; color: #fff; }
       #splash-body {
         flex: 1;
@@ -89,6 +92,23 @@
         animation: splash-pulse 2s ease-in-out infinite;
       }
     </style>
+    <script>
+      /* The saved theme, before the splash is drawn (APP-86): the note the
+         last run left (src/themes/startup.ts) gives the splash's colors and
+         the theme's id, which the stylesheet's rules go by. Only colors as
+         '#rrggbb' and an id of lowercase letters, digits and hyphens are
+         taken from it. */
+      (function () {
+        try {
+          var note = JSON.parse(localStorage.getItem('sm.startupTheme') || 'null')
+          if (!note || typeof note !== 'object') return
+          var root = document.documentElement, splash = note.splash || {}
+          var names = { bg: '--splash-bg-elevated', title: '--splash-accent-light', button: '--splash-button', line: '--splash-line' }
+          for (var key in names) if (typeof splash[key] === 'string' && /^#[0-9a-f]{6}$/i.test(splash[key])) root.style.setProperty(names[key], splash[key])
+          if (typeof note.id === 'string' && /^[a-z0-9-]{1,80}$/.test(note.id)) root.dataset.theme = note.id
+        } catch (e) { /* no note: the default theme's colors stay */ }
+      })()
+    </script>
   </head>
   <body>
     <div id="splash">

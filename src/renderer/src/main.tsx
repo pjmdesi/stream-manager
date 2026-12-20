@@ -6,6 +6,10 @@ import { WatcherProvider } from './context/WatcherContext'
 import { ConversionProvider } from './context/ConversionContext'
 import { OpenItemsProvider } from './context/OpenItemsContext'
 import './assets/index.css'
+import { restoreStartupTheme } from './themes/startup'
+
+// The theme of the last run, before anything is rendered (APP-86).
+restoreStartupTheme()
 
 // Top-level fallback: shown when the entire app tree crashes (e.g. a broken context provider).
 // Always renders window controls so the user can close the app.

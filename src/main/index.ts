@@ -33,7 +33,7 @@ const __origMkdirP = fs.promises.mkdir.bind(fs.promises)
 // at 0,0 (window snapped to the top-left) is a real position, and the old
 // `|| undefined` falsy check treated it as unsaved and re-centered on every
 // restart.
-interface WindowState { x?: number; y?: number; width: number; height: number; maximized: boolean; borderColor?: string }
+interface WindowState { x?: number; y?: number; width: number; height: number; maximized: boolean; borderColor?: string; backgroundColor?: string }
 
 // The border Windows draws around the window takes a color of the theme.
 // The renderer works it out and sends it (themes/windowBorder.ts); it is
@@ -41,7 +41,13 @@ interface WindowState { x?: number; y?: number; width: number; height: number; m
 // has loaded. Windows takes one color without opacity.
 const BORDER_COLOR = /^#[0-9a-f]{6}$/i
 let borderColor: string | undefined
-const withBorderColor = (): { borderColor?: string } => (borderColor ? { borderColor } : {})
+// The window's own background, which shows before the page has loaded and
+// at the edges while the window is resized: the color the saved theme's
+// splash has, sent by the renderer and kept the same way (APP-86,
+// themes/startup.ts). Without one it is the default theme's.
+const DEFAULT_BACKGROUND = '#131825'
+let backgroundColor: string | undefined
+const withBorderColor = (): { borderColor?: string; backgroundColor?: string } => ({ ...(borderColor ? { borderColor } : {}), ...(backgroundColor ? { backgroundColor } : {}) })
 const windowStateStore = new Store<{ windowState: WindowState }>({
   name: 'window-state',
   defaults: { windowState: { width: 1400, height: 900, maximized: false } }
@@ -132,6 +138,7 @@ import { startOrphanSweep, killAllChildren, ffmpegChildCounts, trackedChildren }
 function createWindow(): BrowserWindow {
   const savedState = loadWindowState()
   borderColor = typeof savedState.borderColor === 'string' && BORDER_COLOR.test(savedState.borderColor) ? savedState.borderColor : undefined
+  backgroundColor = typeof savedState.backgroundColor === 'string' && BORDER_COLOR.test(savedState.backgroundColor) ? savedState.backgroundColor : undefined
 
   const mainWindow = new BrowserWindow({
     x: savedState.x,
@@ -143,7 +150,7 @@ function createWindow(): BrowserWindow {
     autoHideMenuBar: true,
     titleBarStyle: 'hiddenInset',
     frame: false,
-    backgroundColor: '#1a1a2e',
+    backgroundColor: backgroundColor ?? DEFAULT_BACKGROUND,
     ...(borderColor ? { accentColor: borderColor } : {}),
     icon: iconPath,
     webPreferences: {
@@ -300,6 +307,12 @@ function createWindow(): BrowserWindow {
     if (typeof color !== 'string' || !BORDER_COLOR.test(color) || color === borderColor) return
     borderColor = color
     if (process.platform === 'win32' && !mainWindow.isDestroyed()) mainWindow.setAccentColor(color)
+  })
+  // The saved theme's color for the window's own background, kept the same way.
+  ipcMain.on('window:backgroundColor', (_event, color: unknown) => {
+    if (typeof color !== 'string' || !BORDER_COLOR.test(color) || color === backgroundColor) return
+    backgroundColor = color
+    if (!mainWindow.isDestroyed()) mainWindow.setBackgroundColor(color)
   })
 
   // Native redo for the focused editable field. Chromium maps redo to Ctrl+Y

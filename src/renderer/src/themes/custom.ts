@@ -56,18 +56,45 @@ function register(files: ThemeFile[], notThemes: string[]): void {
   setCustomThemeFiles(kept.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })))
 }
 
+// Whether the themes folder has been read (or could not be). Until then a
+// setting that names a theme of the user's own cannot be shown, so the
+// splash stays up for it (App.tsx).
+let folderRead = false
+export function useCustomThemesRead(): boolean {
+  return useSyncExternalStore(subscribeThemeFiles, () => folderRead)
+}
+
 /** Reads the themes folder. Called once when the app starts. */
 export async function loadCustomThemes(): Promise<void> {
-  const listed = await window.api.listThemes()
-  const files: ThemeFile[] = []
-  const notThemes = [...listed.unreadable]
-  for (const { id, text } of listed.themes) {
-    let result: ThemeFileResult
-    try { result = completeThemeFile(SLATE, JSON.parse(text)) } catch { result = { ok: false, error: '' } }
-    if (!result.ok) { notThemes.push(`${id}.json`); continue }
-    files.push({ ...result.file, id: PREFIX + id, name: result.file.name || id })
+  try {
+    const listed = await window.api.listThemes()
+    const files: ThemeFile[] = []
+    const notThemes = [...listed.unreadable]
+    for (const { id, text } of listed.themes) {
+      let result: ThemeFileResult
+      try { result = completeThemeFile(SLATE, JSON.parse(text)) } catch { result = { ok: false, error: '' } }
+      if (!result.ok) { notThemes.push(`${id}.json`); continue }
+      files.push({ ...result.file, id: PREFIX + id, name: result.file.name || id })
+    }
+    folderRead = true
+    register(files, notThemes)
+  } finally {
+    // A folder that could not be read is done with as well: tell whoever waits.
+    if (!folderRead) { folderRead = true; setCustomThemeFiles(customThemeFiles()) }
   }
-  register(files, notThemes)
+}
+
+/** Makes the theme the last run was saved with a theme again before the
+ *  folder has been read, so the app can start in it (startup.ts). The file
+ *  is what that run kept, and it goes through the same check as one from
+ *  the folder. False when it is not a theme. */
+export function registerRemembered(id: string, file: unknown): boolean {
+  if (!id.startsWith(PREFIX) || !/^[a-z0-9-]+$/.test(id) || folderRead) return false
+  let result: ThemeFileResult
+  try { result = completeThemeFile(SLATE, file) } catch { return false }
+  if (!result.ok) return false
+  register([{ ...result.file, id, name: result.file.name || slugOfId(id) }], [])
+  return themeFileOf(id) !== undefined
 }
 
 const fileText = (file: ThemeFile): string => JSON.stringify(file, null, 2) + '\n'

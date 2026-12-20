@@ -12,7 +12,7 @@
 import { useSyncExternalStore } from 'react'
 import { THEME_FILES, customThemeFiles, subscribeThemeFiles, themeFileOf, type ThemeFile } from './files'
 import { applyDraft, fontValue, getDraft, setThemeEditorOpen } from './editor'
-import { APP_FONT, FONT_KINDS } from '../../../shared/themeFonts'
+import { BUNDLED_FONTS, FONT_KINDS } from '../../../shared/themeFonts'
 import { wantFontInfo } from '../hooks/useInstalledFonts'
 
 export { COMING_THEME_NAMES, isBuiltInTheme } from './files'
@@ -53,5 +53,5 @@ export function applyTheme(value: unknown): void {
   // A font of the theme may be a variable font, which needs a font rule to
   // be drawn as one (lib/fontAlias.ts). The rules of an earlier run are
   // there already; this brings them up to date with what is installed now.
-  wantFontInfo([...new Set(FONT_KINDS.map(kind => fontValue(id, kind).family))].filter(family => family !== APP_FONT))
+  wantFontInfo([...new Set(FONT_KINDS.map(kind => fontValue(id, kind).family))].filter(family => !BUNDLED_FONTS.includes(family)))
 }

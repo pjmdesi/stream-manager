@@ -6,7 +6,8 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 
 ## Themes
 
-- Settings has a theme picker at the top of Appearance. The first new theme is Pure Black, for OLED screens. (In progress: its colors are a first draft and more themes follow; at startup the splash still shows the default colors.)
+- Settings has a theme picker at the top of Appearance. The first new theme is Pure Black, for OLED screens. (In progress.)
+- The app starts in your theme: the window, the loading screen and the first page all show its colors, where a light theme used to start with a dark flash.
 - You can make your own themes. The Create/Edit Theme button under the theme picker opens the theme editor, a floating panel that changes the app's colors while you look at them. Save as keeps the result as a theme of your own, which then shows under Custom in the picker. The built-in themes stay as they are.
 - Your themes can be exported as a JSON file and imported on another PC, and deleted from Settings.
 - A theme can also set the shape of buttons and of the switches made of them: round, squircle, bevel, scoop or notch corners, how large they are, and each corner on its own if you like. The outline of outlined buttons can be made thicker or thinner, per side too. Tags have the same settings: any corner in place of the pill, and a thicker outline. The small YouTube and Twitch tags and the template fields have their own corners, outline and color. So do checkboxes, cards, status notes, dialogs, and menus and tooltips.
@@ -17,6 +18,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - The border around the app's window takes the theme's line color.
 - A theme can draw a faint grid on the background of the thumbnail editor and of the Player's video (Overlays, Canvas grid). The Player's video area has the theme's page color, like the thumbnail editor.
 - Light is the second new theme. (In progress: a first draft.)
+- Cyberstream 2077 is the third new theme: a red and cyan look with cut corners and its own typeface, which comes with the app.
 - Buttons and text that lie over a picture or a video sit on a plate in the theme's page color, so they stay readable in a light theme: in the picture viewer, on the Player's video and on the asset tiles of the thumbnail editor.
 - Buttons no longer cast a shadow.
 - The area around the artboard in the thumbnail editor has the theme's page color now. It was dark blue in every theme.

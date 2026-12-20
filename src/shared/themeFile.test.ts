@@ -9,11 +9,13 @@ import { readFileSync } from 'node:fs'
 import { completeThemeFile, THEME_FILE_FORMAT } from './themeFile.ts'
 import { themeVariables, themeRule } from './themeVariables.ts'
 import { SHAPED } from './themeShapes.ts'
+import { BUNDLED_FONTS } from './themeFonts.ts'
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../renderer/src/themes/${name}.json`, import.meta.url), 'utf8'))
 const slate = read('slate')
 const black = read('black')
 const light = read('light')
+const cyberstream = read('cyberstream')
 
 const whole = (input: unknown) => {
   const result = completeThemeFile(slate, input)
@@ -36,6 +38,20 @@ test('every ramp of the default theme is three colors, so recoloring one never t
 
 test('a theme that lists only its changes draws the same once it is whole', () => {
   assert.deepEqual(themeVariables(slate, whole(black)), { ...themeVariables(slate, slate), ...themeVariables(slate, black) })
+})
+
+test('every built-in theme that lists its changes draws the same once it is whole', () => {
+  for (const theme of [light, black, cyberstream]) {
+    assert.deepEqual(themeVariables(slate, whole(theme)), { ...themeVariables(slate, slate), ...themeVariables(slate, theme) }, theme.id)
+    assert.deepEqual(whole(whole(theme)), whole(theme), theme.id)
+  }
+})
+
+test('Cyberstream 2077 names a font that comes with the app for every kind of text', () => {
+  const file = whole(cyberstream)
+  assert.deepEqual(Object.values(file.fonts ?? {}).map(font => font.family), ['Rajdhani', 'Rajdhani', 'Rajdhani', 'Rajdhani', 'Rajdhani'])
+  assert.ok(BUNDLED_FONTS.includes('Rajdhani'))
+  assert.equal(themeVariables(slate, cyberstream)['--font-body'], '"sm-var Rajdhani", "Rajdhani"')
 })
 
 test('a whole file gives every variable, so it does not lean on the default theme', () => {

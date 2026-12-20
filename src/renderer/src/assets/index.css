@@ -583,6 +583,16 @@ h1, h2, h3, h4,
   font-display: swap;
 }
 
+/* Rajdhani, five weights: bundled for the Cyberstream 2077 theme, and for
+   any theme that names it. The files are the foundry's own, unchanged. Its
+   license is beside them (Rajdhani-OFL.txt) and goes out with the app. A
+   file is only loaded when text is drawn in its weight. */
+@font-face { font-family: 'Rajdhani'; src: url('./fonts/Rajdhani-Light.ttf') format('truetype'); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Rajdhani'; src: url('./fonts/Rajdhani-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Rajdhani'; src: url('./fonts/Rajdhani-Medium.ttf') format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Rajdhani'; src: url('./fonts/Rajdhani-SemiBold.ttf') format('truetype'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Rajdhani'; src: url('./fonts/Rajdhani-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+
 /* Plain-CSS names for a few theme colors. The --c-* variables they read are
    the theme's values, written by tailwind.config.js from the theme file
    (src/renderer/src/themes); nothing here holds a color of its own. */

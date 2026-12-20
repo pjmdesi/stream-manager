@@ -152,9 +152,12 @@ if (isDevBuild) {
   // ship the marker, so the badge stays impossible there).
   const branchMarkerPath = path.join(os.tmpdir(), 'stream-manager-dev-branch.txt')
   fs.writeFileSync(branchMarkerPath, branch)
+  // What a release ships besides its icon (the license of a bundled font)
+  // comes along from the cloned config.
   config.extraResources = [
     { from: 'resources/icon-dev.png', to: 'icon.png' },
     { from: branchMarkerPath, to: 'dev-branch.txt' },
+    ...config.extraResources.filter(entry => entry.to !== 'icon.png'),
   ]
   // Dev builds skip the archive compression (APP-51, measured 2026-10-07):
   // LZMA was 117 s of a 131 s build for an exe nobody downloads, and

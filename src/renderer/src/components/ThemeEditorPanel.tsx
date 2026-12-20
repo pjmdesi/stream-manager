@@ -29,7 +29,7 @@ import { SaveNameRow } from './ui/SaveNameRow'
 import { Select } from './ui/Input'
 import { useFontInfo, useInstalledFonts, type InstalledFonts } from '../hooks/useInstalledFonts'
 import { nearestWeight, type FontAxis, type FontInfo } from '../lib/fontInfo'
-import { APP_FONT, FONT_KINDS, FONT_SIZE, FONT_SPACING, FONT_WEIGHT, OWN_AXES, kindAxes, type FontKind } from '../../../shared/themeFonts'
+import { APP_FONT, BUNDLED_FONTS, FONT_KINDS, FONT_SIZE, FONT_SPACING, FONT_WEIGHT, OWN_AXES, kindAxes, type FontKind } from '../../../shared/themeFonts'
 import { FontPicker } from './ui/FontPicker'
 
 // The theme editor (Settings, Appearance): a floating panel that changes the
@@ -796,8 +796,8 @@ const FONT_ROWS: Record<FontKind, { title: string; uses: string; hint?: string; 
   tag: { title: 'Tags', uses: 'The small labels in a box of their own: your tags and topics, YouTube and Twitch tags, the fields of a template, badges such as Short and Clip, and the label under a file\u2019s thumbnail.' },
 }
 
-/** The app's own font, which leads the list of fonts. */
-const APP_FONTS = [{ value: APP_FONT, label: `${APP_FONT} (default)` }]
+/** The fonts that come with the app, which lead the list of fonts. */
+const APP_FONTS = BUNDLED_FONTS.map(family => ({ value: family, label: family === APP_FONT ? `${family} (default)` : family }))
 
 /** The axes of a variable font that have a common name. One without is
  *  called by its tag, as the font has it. */
@@ -828,7 +828,7 @@ const axisStep = (axis: FontAxis): number => { const span = axis.max - axis.min;
  *  says so. All of it is read from the font's files (lib/fontInfo.ts);
  *  nothing can be said about a font that is not installed. */
 function fontFacts(family: string, info: FontInfo | null, installed: InstalledFonts): string[] {
-  const bundled = family === APP_FONT
+  const bundled = BUNDLED_FONTS.includes(family)
   if (!bundled && !installed.loaded) return ['The list of installed fonts has not come yet.']
   if (!bundled && !installed.faces[family]) return ['Not installed on this computer. The default font is drawn in its place, so nothing more is known about it.']
   const source = bundled ? 'Comes with the app.' : 'Installed on this computer.'
@@ -951,7 +951,7 @@ function FontRow({ themeId, kind, draft }: { themeId: string; kind: FontKind; dr
             maxWidth="max-w-[240px]"
             content={axes.length
               ? 'What else this font can vary, such as its width or how casual it is. Each font has its own.'
-              : info || v.family === APP_FONT ? 'This font has nothing more to set.' : 'Nothing more is known about this font.'}
+              : info || BUNDLED_FONTS.includes(v.family) ? 'This font has nothing more to set.' : 'Nothing more is known about this font.'}
           >
             <button
               type="button"

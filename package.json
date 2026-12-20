@@ -72,6 +72,10 @@
             {
                 "from": "resources/icon.png",
                 "to": "icon.png"
+            },
+            {
+                "from": "src/renderer/src/assets/fonts/Rajdhani-OFL.txt",
+                "to": "licenses/Rajdhani-OFL.txt"
             }
         ]
     },

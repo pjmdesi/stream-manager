@@ -40,6 +40,8 @@ const BUNDLED: Record<string, FontInfo> = {
     weights: [300, 1000], variable: true, monospace: false, italic: true, alias: null, mixed: false,
     axes: [{ tag: 'MONO', min: 0, max: 1, default: 0 }, { tag: 'CASL', min: 0, max: 1, default: 0 }, { tag: 'slnt', min: -15, max: 0, default: 0 }, { tag: 'CRSV', min: 0, max: 1, default: 0.5 }],
   },
+  // Five fixed styles (index.css has a font rule for each file).
+  Rajdhani: { weights: [300, 400, 500, 600, 700], variable: false, monospace: false, italic: false, alias: null, mixed: false, axes: [] },
 }
 
 const tag = (view: DataView, at: number): string => String.fromCharCode(view.getUint8(at), view.getUint8(at + 1), view.getUint8(at + 2), view.getUint8(at + 3))

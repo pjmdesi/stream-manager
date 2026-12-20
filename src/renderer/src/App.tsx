@@ -27,8 +27,9 @@ import { CloudOpsModal } from './components/CloudOpsModal'
 import { CloudOpsWidget } from './components/CloudOpsWidget'
 import { StreamRelayWidget } from './components/StreamRelayWidget'
 import { useStore } from './hooks/useStore'
-import { applyTheme, useCustomThemes } from './themes'
-import { loadCustomThemes } from './themes/custom'
+import { applyTheme, resolveThemeId, useCustomThemes } from './themes'
+import { loadCustomThemes, useCustomThemesRead } from './themes/custom'
+import { rememberStartupTheme } from './themes/startup'
 import { useAnimationConfig } from './hooks/useAnimationConfig'
 import { OnboardingModal } from './components/OnboardingModal'
 import { DumpConvertModal } from './components/DumpRetirement'
@@ -144,6 +145,7 @@ const THIRD_PARTY_LIBS: { name: string; url: string; role: string }[] = [
   { name: 'Lucide', url: 'https://lucide.dev', role: 'Icons' },
   { name: 'Motion', url: 'https://motion.dev', role: 'Animation' },
   { name: 'Recursive', url: 'https://www.recursive.design', role: 'The app typeface (bundled)' },
+  { name: 'Rajdhani', url: 'http://www.indiantypefoundry.com', role: 'The typeface of the Cyberstream 2077 theme (bundled, SIL Open Font License)' },
   { name: 'chokidar', url: 'https://github.com/paulmillr/chokidar', role: 'File watching for auto-rules and the streams library' },
   { name: 'electron-store', url: 'https://github.com/sindresorhus/electron-store', role: 'Settings storage' },
   { name: 'fluent-ffmpeg', url: 'https://github.com/fluent-ffmpeg/node-fluent-ffmpeg', role: 'ffmpeg command plumbing' },
@@ -898,7 +900,18 @@ function AppInner() {
   // a save, an import, a delete).
   const customThemes = useCustomThemes()
   useEffect(() => { loadCustomThemes().catch(err => console.error('The themes folder could not be read:', err)) }, [])
-  useEffect(() => { applyTheme(config.theme) }, [config.theme, customThemes])
+  // Not before the settings have loaded: until then `config` is the default
+  // settings, and applying their theme would take the saved one off the
+  // page again, which the start put there from the last run's note
+  // (themes/startup.ts, APP-86). Once the saved theme is on the page, the
+  // note for the next start is written.
+  const customThemesRead = useCustomThemesRead()
+  useEffect(() => {
+    if (loading) return
+    applyTheme(config.theme)
+    const id = resolveThemeId(config.theme)
+    if (id === config.theme || customThemesRead) rememberStartupTheme(id)
+  }, [loading, config.theme, customThemes, customThemesRead])
   // UI zoom overlay state (APP-12): the strip positions flashed
   // center-screen on a zoom change. Holds ~1.2s, then fades out (fade
   // skipped when animations are disabled). Re-zooming mid-fade snaps back
@@ -1092,12 +1105,19 @@ function AppInner() {
         setPage(target)
       }
     }
+  }, [loading])
+
+  // The splash goes once the settings are there and the themes folder has
+  // been read, so a theme of the user's own is on the page before the page
+  // shows (APP-86).
+  useEffect(() => {
+    if (loading || !customThemesRead) return
     const splash = document.getElementById('splash')
     if (splash) {
       splash.classList.add('fade-out')
       setTimeout(() => splash.remove(), 400)
     }
-  }, [loading])
+  }, [loading, customThemesRead])
   const [isMaximized, setIsMaximized] = useState(false)
   useEffect(() => {
     window.api.windowIsMaximized().then(setIsMaximized)

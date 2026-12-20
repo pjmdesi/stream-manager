@@ -714,6 +714,8 @@ contextBridge.exposeInMainWorld('api', {
   windowClose: () => ipcRenderer.send('window:close'),
   // The color of the border Windows draws around the window ('#rrggbb').
   setWindowBorderColor: (color: string) => ipcRenderer.send('window:borderColor', color),
+  // The color of the window's own background, which shows before the page has loaded ('#rrggbb').
+  setWindowBackgroundColor: (color: string) => ipcRenderer.send('window:backgroundColor', color),
   windowMinimizeToTray: () => ipcRenderer.send('window:minimizeToTray'),
   // Native redo for the focused editable field (Ctrl/Cmd+Shift+Z parity).
   editRedo: () => ipcRenderer.send('edit:redo'),

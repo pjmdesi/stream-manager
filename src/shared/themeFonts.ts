@@ -65,6 +65,11 @@ export interface FontValue {
 
 /** The app's own font, which is the default of every kind. */
 export const APP_FONT = 'Recursive'
+/** The fonts that come with the app, the default first, so a theme can name
+ *  one on any computer. Rajdhani is the font of the Cyberstream 2077 theme;
+ *  its files and its license are in src/renderer/src/assets/fonts, and
+ *  index.css has its font rules. */
+export const BUNDLED_FONTS: readonly string[] = [APP_FONT, 'Rajdhani']
 /** The height of the app font's small letters in parts of its font size, as
  *  the browser reads it from the font at the regular weight (measured
  *  2026-12-19 with `font-size-adjust: from-font`). */
