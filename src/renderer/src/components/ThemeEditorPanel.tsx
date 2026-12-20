@@ -773,9 +773,9 @@ const FONT_ROWS: Record<FontKind, { title: string; uses: string; hint?: string; 
     uses: 'What is set in even-width letters: dates, timecodes, file names, IDs, and the numbers of number and time fields.',
     hint: 'Monospaced font recommended',
     why: [
-      'A monospaced font draws every letter and digit at the same width.',
-      'Data is what gets read in columns or changes while you watch: dates, timecodes, file names, IDs. At one width the columns line up and a running timecode stays in place.',
-      'A variable font that has a monospaced form (a MONO axis, like the default font) is switched to it for Data automatically.',
+      'In monospaced fonts, each character has the same width, so they are in line when shown in multiple lines, like a code editor.',
+      'Data are items that show values across the app, like times & dates, colors, numbers, etc.',
+      'When a variable font is chosen that has a MONO axis, it is automatically chosen when picked for the Data type.',
     ],
   },
   input: { title: 'Inputs', uses: 'What is typed into a field or picked from a list.' },
