@@ -667,7 +667,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               <Tooltip content={onCustomTheme ? 'Save a copy of this theme as a JSON file' : 'Save a copy of a custom theme as a JSON file. Choose Custom first.'} side="top" maxWidth="max-w-[260px]">
                 <Button variant="secondary" size="sm" disabled={!onCustomTheme} onClick={() => { void exportTheTheme() }} className="disabled:pointer-events-none">Export</Button>
               </Tooltip>
-              <Button variant="secondary" size="sm" icon={<Palette size={13} />} onClick={openThemeEditor}>Create/Edit Theme</Button>
+              <Button variant="primary" size="sm" icon={<Palette size={13} />} onClick={openThemeEditor}>Create/Edit Theme</Button>
             </div>
             {themeNote && <p role={themeNote.failed ? 'alert' : undefined} className={`text-xs break-words ${themeNote.failed ? 'text-danger-400' : 'text-secondary'}`}>{themeNote.text}</p>}
             {unreadableThemes.length > 0 && (

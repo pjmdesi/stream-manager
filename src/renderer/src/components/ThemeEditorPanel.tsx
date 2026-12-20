@@ -762,13 +762,22 @@ const MARK_OPTIONS: { value: CheckMark; label: string; tooltip: string; icon: Re
   { value: 'dot', label: 'Dot', tooltip: 'Dot: a dot on the filled box', icon: MARK_ICONS.dot },
 ]
 
-/** The mark of a checked box, an item of the Checkboxes group beside its
- *  shape and its border: a radio of the four marks, with its reset. */
-/** What each kind of text is, as its row's tooltip says it. */
-const FONT_ROWS: Record<FontKind, { title: string; uses: string; hint?: string }> = {
+/** What each kind of text is, as its row's tooltip says it. A kind can have
+ *  a `hint` under its name, which then has a tooltip of its own (`why`: one
+ *  entry a paragraph). */
+const FONT_ROWS: Record<FontKind, { title: string; uses: string; hint?: string; why?: string[] }> = {
   heading: { title: 'Headings', uses: 'Titles of pages, dialogs and sections, and the small uppercase labels above a group of fields.' },
   body: { title: 'Body', uses: 'Everything that is none of the others: labels, buttons, lists, help.' },
-  data: { title: 'Data', uses: 'What is set in even-width letters: dates, timecodes, file names, IDs, and the numbers of number and time fields.', hint: 'Monospaced font recommended' },
+  data: {
+    title: 'Data',
+    uses: 'What is set in even-width letters: dates, timecodes, file names, IDs, and the numbers of number and time fields.',
+    hint: 'Monospaced font recommended',
+    why: [
+      'A monospaced font draws every letter and digit at the same width.',
+      'Data is what gets read in columns or changes while you watch: dates, timecodes, file names, IDs. At one width the columns line up and a running timecode stays in place.',
+      'A variable font that has a monospaced form (a MONO axis, like the default font) is switched to it for Data automatically.',
+    ],
+  },
   input: { title: 'Inputs', uses: 'What is typed into a field or picked from a list.' },
   tag: { title: 'Tags', uses: 'The small labels in a box of their own: your tags and topics, YouTube and Twitch tags, the fields of a template, badges such as Short and Clip, and the label under a file\u2019s thumbnail.' },
 }
@@ -798,7 +807,7 @@ function fontFacts(family: string, info: FontInfo | null, installed: InstalledFo
         : `One weight (${lightest}). Not a variable font.`,
     ...(info.axes.length ? [`It can also vary in: ${info.axes.map(axis => AXIS_NAMES[axis] ?? axis).join(', ')}.`] : []),
     info.italic ? 'Has italic styles.' : 'No italic styles.',
-    bundled ? 'Has a monospaced form, which Data uses.' : info.monospace ? 'Monospaced: every letter is the same width.' : 'Not monospaced.',
+    info.axes.includes('MONO') ? 'Has a monospaced form, which Data uses.' : info.monospace ? 'Monospaced: every letter is the same width.' : 'Not monospaced.',
   ]
 }
 
@@ -816,7 +825,7 @@ function FontRow({ themeId, kind, draft }: { themeId: string; kind: FontKind; dr
   const installed = useInstalledFonts()
   const v = fontValue(themeId, kind, draft)
   const info = useFontInfo(v.family)
-  const { title, uses, hint } = FONT_ROWS[kind]
+  const { title, uses, hint, why } = FONT_ROWS[kind]
   const weights = info?.weights ?? [FONT_WEIGHT.min, FONT_WEIGHT.max]
   const lightest = Math.max(FONT_WEIGHT.min, weights[0]), heaviest = Math.min(FONT_WEIGHT.max, weights[weights.length - 1])
   const oneWeight = lightest >= heaviest
@@ -832,7 +841,11 @@ function FontRow({ themeId, kind, draft }: { themeId: string; kind: FontKind; dr
             </span>
           </Tooltip>
         </div>
-        {hint && <p className="text-[10px] leading-tight text-secondary">{hint}</p>}
+        {hint && (
+          <Tooltip side="left" maxWidth="max-w-[260px]" content={<span className="flex flex-col gap-1.5">{why?.map(line => <span key={line}>{line}</span>)}</span>}>
+            <p className="text-[10px] leading-tight text-secondary cursor-default">{hint}</p>
+          </Tooltip>
+        )}
       </div>
       <div className="flex-1 min-w-0 flex flex-col gap-0.5">
         <FontPicker aria-label={`${title} font`} value={v.family} onChange={family => setFont(themeId, kind, family)} fonts={installed.families} known={installed.loaded} pinned={APP_FONTS} />
@@ -903,6 +916,8 @@ function FontRows({ themeId, draft }: { themeId: string; draft: Draft }) {
   return <>{FONT_KINDS.map(kind => <FontRow key={kind} themeId={themeId} kind={kind} draft={draft} />)}</>
 }
 
+/** The mark of a checked box, an item of the Checkboxes group beside its
+ *  shape and its border: a radio of the four marks, with its reset. */
 function MarkRows({ themeId, draft }: { themeId: string; draft: Draft }) {
   const v = markValue(themeId, draft)
   const label = (
