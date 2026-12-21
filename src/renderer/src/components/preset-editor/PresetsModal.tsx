@@ -97,7 +97,7 @@ export function PresetsModal({
               <button
                 type="button"
                 onClick={() => updateConfig({ defaultConversionPresetId: isDefault ? '' : p.id })}
-                className={`p-1 rounded transition-colors ${isDefault ? 'text-defaults-400 hover:text-defaults-300' : 'text-muted hover:text-label'}`}
+                className={`p-1 btn-shape transition-colors ${isDefault ? 'text-defaults-400 hover:text-defaults-300' : 'text-muted hover:text-label'}`}
               >
                 <Star size={13} fill={isDefault ? 'currentColor' : 'none'} />
               </button>
@@ -106,7 +106,7 @@ export function PresetsModal({
               <button
                 type="button"
                 onClick={() => updateConfig({ archivePresetId: isArchive ? '' : p.id })}
-                className={`p-1 rounded transition-colors ${isArchive ? 'text-accent-400 hover:text-accent-300' : 'text-muted hover:text-label'}`}
+                className={`p-1 btn-shape transition-colors ${isArchive ? 'text-accent-400 hover:text-accent-300' : 'text-muted hover:text-label'}`}
               >
                 <Archive size={13} />
               </button>
@@ -132,7 +132,7 @@ export function PresetsModal({
         {editable && (
           <div className="flex items-center gap-1 shrink-0">
             <Button variant="ghost" size="sm" onClick={() => setEditingId(p.id)}>Edit</Button>
-            <button onClick={() => onDeletePreset(p.id)} className="p-1.5 rounded text-danger-400 enabled:hover:text-danger-300 transition-colors">
+            <button onClick={() => onDeletePreset(p.id)} className="p-1.5 btn-shape text-danger-400 enabled:hover:text-danger-300 transition-colors">
               <Trash2 size={13} />
             </button>
           </div>

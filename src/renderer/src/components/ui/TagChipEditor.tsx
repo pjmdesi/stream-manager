@@ -214,7 +214,7 @@ export function TagChipEditor({
                   )
                 }}
                 aria-label="Copy tags as comma-separated text"
-                className={`shrink-0 p-1 rounded transition-colors leading-none ${
+                className={`shrink-0 p-1 btn-shape transition-colors leading-none ${
                   justCopied
                     ? 'text-success-400 bg-success-500/10'
                     : 'text-muted hover:text-primary'
@@ -242,7 +242,7 @@ export function TagChipEditor({
                 }}
                 onBlur={() => setClearArmed(false)}
                 aria-label={clearArmed ? 'Confirm clear all tags' : 'Clear all tags'}
-                className={`shrink-0 p-1 rounded transition-colors leading-none ${
+                className={`shrink-0 p-1 btn-shape transition-colors leading-none ${
                   clearArmed
                     ? 'text-caution-400 hover:text-caution-300 bg-caution-500/10'
                     : 'text-muted hover:text-danger-400'

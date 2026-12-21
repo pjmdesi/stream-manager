@@ -101,7 +101,7 @@ export function BulkTagModal({
         )}
         {/* Mode toggle */}
         {!progress && (
-          <div className="flex rounded-lg overflow-hidden border border-line self-start">
+          <div className="flex btn-shape btn-border overflow-hidden border-line self-start">
             <button
               onClick={() => switchMode('add')}
               className={`px-4 py-1.5 text-xs font-medium transition-colors ${mode === 'add' ? 'bg-accent-600 text-strong' : 'text-secondary hover:text-primary hover-layer'}`}

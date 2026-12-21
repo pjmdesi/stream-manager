@@ -187,6 +187,11 @@
       "opacity": 0.3
     }
   },
+  "shapes": {
+    "checkbox": {
+      "mark": "fill"
+    }
+  },
   "tags": {
     "red": "#ef4444",
     "orange": "#f97316",

@@ -507,6 +507,21 @@ h1, h2, h3, h4,
   .chip-badge { --chip-px: 0.25rem; --chip-py: 0px; }
 }
 
+/* What hangs on an input and is part of it takes the input's corners on its
+   free side, so a theme that cuts the corners of inputs cuts these too: the
+   tab on an input's upper edge (the template tab of a stream's fields) has
+   the input's upper corners, the handle under a text area its lower ones. */
+@layer components {
+  .field-tab-shape {
+    border-radius: var(--shape-input-radius-tl) var(--shape-input-radius-tr) 0 0;
+    corner-shape: var(--shape-input-corner-tl) var(--shape-input-corner-tr) round round;
+  }
+  .field-grip-shape {
+    border-radius: 0 0 var(--shape-input-radius-br) var(--shape-input-radius-bl);
+    corner-shape: round round var(--shape-input-corner-br) var(--shape-input-corner-bl);
+  }
+}
+
 /* The sizes of an input (ui/field.ts puts the classes together).
    There are three: large is as high as a normal button (38 px), small as a
    small button (30 px), dense as a value bar (24 px). A size sets the

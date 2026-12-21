@@ -132,7 +132,7 @@ export function SendToConverterModal({ isOpen, folder, onClose, onSend }: Props)
             <div
               key={row.path}
               onClick={() => toggle(row.path)}
-              className="flex items-center gap-3 px-3 py-2 rounded-lg hover-layer cursor-pointer"
+              className="flex items-center gap-3 px-3 py-2 btn-shape hover-layer cursor-pointer"
             >
               {/* Visual checkbox — the row's onClick drives selection so the
                   whole row is clickable; onChange is a no-op to avoid a double

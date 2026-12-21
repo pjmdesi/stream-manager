@@ -5,6 +5,7 @@ import { Button } from '../ui/Button'
 import { Input, Textarea } from '../ui/Input'
 import { PathField } from '../ui/PathField'
 import { Modal } from '../ui/Modal'
+import { PLAIN_CHIP } from '../ui/chip'
 
 function FolderTree({ nodes, depth = 0 }: { nodes: FolderNode[]; depth?: number }) {
   return (
@@ -235,7 +236,7 @@ export function TemplatesPage() {
                 {t.variables.length > 0 && (
                   <div className="flex flex-wrap gap-1">
                     {t.variables.map(v => (
-                      <span key={v.key} className="font-tag text-xs bg-accent-900/30 text-accent-300 px-2 py-0.5 rounded border border-accent-300/40">
+                      <span key={v.key} className={`text-xs ${PLAIN_CHIP}`}>
                         {'{' + v.key + '}'}
                       </span>
                     ))}

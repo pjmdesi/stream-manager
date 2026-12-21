@@ -35,7 +35,7 @@ const BTN = 'p-1 hover-layer'
 // corners and the border of inputs. In a row it is as high as a dense input.
 const GROUP = 'input-shape bg-field-soft border-line'
 
-const BTN_BASE = 'rounded text-secondary hover:text-primary transition-colors disabled:dim-30 disabled:cursor-default disabled:hover:text-secondary'
+const BTN_BASE = 'btn-shape text-secondary hover:text-primary transition-colors disabled:dim-30 disabled:cursor-default disabled:hover:text-secondary'
 
 /**
  * Previous/next navigation shared by the stream-detail sidebar header, the

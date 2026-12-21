@@ -1278,7 +1278,7 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
         onClick={() => setOpen(o => !o)}
         onMouseEnter={() => highlightUses(tokens[0], themeId)}
         onMouseLeave={() => highlightUses(null)}
-        className="flex items-center gap-2 h-6 rounded hover-layer transition-colors cursor-pointer"
+        className="flex items-center gap-2 h-6 btn-shape hover-layer transition-colors cursor-pointer"
       >
         {RAMP_USES[name]
           ? <Tooltip content={RAMP_USES[name]} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{toggle}</Tooltip>
@@ -1343,7 +1343,7 @@ function TagColors({ themeId, draft }: { themeId: string; draft: Draft }) {
   const colors = TAGS.map(token => ({ token, ...tokenValue(themeId, token, draft) }))
   return (
     <div className="flex flex-col py-1">
-      <div onClick={toggle} className="flex items-center justify-between gap-2 h-6 rounded hover-layer transition-colors cursor-pointer">
+      <div onClick={toggle} className="flex items-center justify-between gap-2 h-6 btn-shape hover-layer transition-colors cursor-pointer">
         <Tooltip content="The colors your own tags can have, and the Player's markers and audio tracks with them." side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">
           <button type="button" aria-expanded={open} className="flex items-center gap-1.5 text-left text-xs text-primary whitespace-nowrap">
             <ChevronRight size={11} className={`shrink-0 text-secondary transition-transform ${open ? 'rotate-90' : ''}`} />

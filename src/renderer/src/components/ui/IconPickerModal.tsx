@@ -70,7 +70,7 @@ export function IconPickerModal({ isOpen, onClose, value, onChange }: IconPicker
                     <Tooltip key={name} content={name} triggerClassName="block">
                     <button
                       onClick={() => select(name)}
-                      className={`w-full flex flex-col items-center justify-center h-12 rounded-lg transition-colors ${
+                      className={`w-full flex flex-col items-center justify-center h-12 btn-shape transition-colors ${
                         isSelected
                           ? 'bg-accent-600/30 text-accent-300 ring-1 ring-accent-500/50'
                           : 'text-label hover-layer hover:text-strong'

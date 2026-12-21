@@ -274,7 +274,7 @@ function TemplateList<T extends { id: string; name: string }>({
                   <button
                     type="button"
                     onClick={() => onSetDefault(defaultId === t.id ? '' : t.id)}
-                    className={`p-1 rounded transition-colors mt-0.5 ${
+                    className={`p-1 btn-shape transition-colors mt-0.5 ${
                       defaultId === t.id
                         ? 'text-defaults-400 hover:text-defaults-300'
                         : 'text-muted hover:text-label'
@@ -292,11 +292,11 @@ function TemplateList<T extends { id: string; name: string }>({
             <div className="flex items-center gap-1 shrink-0">
               <Button variant="ghost" size="sm" onClick={() => setEditingId(t.id)}>Edit</Button>
               <Tooltip content="Duplicate" side="top">
-                <button onClick={() => duplicate(t)} className="p-1.5 rounded text-secondary hover:text-primary transition-colors">
+                <button onClick={() => duplicate(t)} className="p-1.5 btn-shape text-secondary hover:text-primary transition-colors">
                   <Copy size={13} />
                 </button>
               </Tooltip>
-              <button onClick={() => onDelete(t.id)} className="p-1.5 rounded text-danger-400 enabled:hover:text-danger-300 transition-colors">
+              <button onClick={() => onDelete(t.id)} className="p-1.5 btn-shape text-danger-400 enabled:hover:text-danger-300 transition-colors">
                 <Trash2 size={13} />
               </button>
             </div>

@@ -4236,7 +4236,7 @@ export function StreamsPage({
                           <Tooltip content="Filter by type" side="bottom">
                             <button
                               onClick={openTypeFilter}
-                              className={`p-0.5 rounded transition-colors ${filterTypes.size > 0 ? 'text-accent-400' : 'text-secondary hover:text-label'}`}
+                              className={`p-0.5 btn-shape transition-colors ${filterTypes.size > 0 ? 'text-accent-400' : 'text-secondary hover:text-label'}`}
                             >
                               <ListFilter size={12} />
                             </button>
@@ -4295,7 +4295,7 @@ export function StreamsPage({
                           <Tooltip content="Filter by topic or game" side="bottom">
                             <button
                               onClick={openGameFilter}
-                              className={`p-0.5 rounded transition-colors ${filterGames.size > 0 ? 'text-info-400' : 'text-secondary hover:text-label'}`}
+                              className={`p-0.5 btn-shape transition-colors ${filterGames.size > 0 ? 'text-info-400' : 'text-secondary hover:text-label'}`}
                             >
                               <ListFilter size={12} />
                             </button>
@@ -6250,7 +6250,7 @@ function SidebarMonthCalendar({
                     disabled={disabled}
                     onClick={() => pickMonth(pickerYear, i)}
                     className={[
-                      'py-1.5 rounded text-xs transition-colors',
+                      'py-1.5 btn-shape text-xs transition-colors',
                       disabled
                         ? 'text-text-800 cursor-not-allowed'
                         : isSelected
@@ -6359,7 +6359,7 @@ function SidebarMonthCalendar({
               // Chromium paint glitch when the sibling out-of-sync panel
               // reflowed). Height stays constant since the calendar box is fixed.
               className={[
-                'relative w-full h-full flex items-center justify-center rounded transition-colors',
+                'relative w-full h-full flex items-center justify-center btn-shape transition-colors',
                 has ? 'cursor-pointer hover-layer' : 'cursor-default',
                 c.isToday ? 'ring-1 ring-accent-500/50' : '',
               ].join(' ')}
@@ -6409,7 +6409,7 @@ function SidebarMonthCalendar({
                     key={f.relativePath}
                     type="button"
                     onClick={() => onSelectStream(f)}
-                    className="text-left text-xs text-strong hover-layer rounded px-2 py-1 truncate max-w-[260px] transition-colors"
+                    className="text-left text-xs text-strong hover-layer btn-shape px-2 py-1 truncate max-w-[260px] transition-colors"
                   >
                     {title}
                   </button>
@@ -6449,7 +6449,7 @@ function SidebarMonthCalendar({
           <button
             type="button"
             onClick={() => setSettingsOpen(v => !v)}
-            className={`p-1.5 rounded transition-colors ${
+            className={`p-1.5 btn-shape transition-colors ${
               settingsOpen
                 ? 'bg-fill text-primary'
                 : 'text-secondary hover:text-primary hover-layer'
@@ -8273,7 +8273,7 @@ function SidebarDetail({
                       <button
                         type="button"
                         onClick={() => setDescPreview(p => !p)}
-                        className={`p-1 rounded transition-colors ${descPreview ? 'bg-fill text-primary' : 'text-secondary hover:text-primary hover-layer'}`}
+                        className={`p-1 btn-shape transition-colors ${descPreview ? 'bg-fill text-primary' : 'text-secondary hover:text-primary hover-layer'}`}
                         aria-label={descPreview ? 'Back to editing' : 'Preview rendered text'}
                       >
                         {descPreview ? <PencilLine size={13} /> : <Eye size={13} />}
@@ -8327,7 +8327,7 @@ function SidebarDetail({
                       window.addEventListener('mouseup', onUp)
                     }}
                     onDoubleClick={() => setDescHeight(null)}
-                    className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover-layer transition-colors pt-[8px] mt-[-8px]"
+                    className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 field-grip-shape hover-layer transition-colors pt-[8px] mt-[-8px]"
                   >
                     <Tooltip content="Drag to resize · double-click to reset" side="bottom">
                       <GripHorizontal size={10} className="text-muted group-hover:text-label" />
@@ -9861,7 +9861,7 @@ function EditableTextField({
       <div
         onMouseDown={handleResizeStart}
         onDoubleClick={handleResizeReset}
-        className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover-layer transition-colors pt-[8px] mt-[-8px]"
+        className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 field-grip-shape hover-layer transition-colors pt-[8px] mt-[-8px]"
       >
         <Tooltip content="Drag to resize · double-click to reset" side="bottom">
           <GripHorizontal size={10} className="text-muted group-hover:text-label" />
@@ -10013,7 +10013,7 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
         onClick={() => setOpen(v => !v)}
         className={
           tabbed
-            ? `flex items-center gap-1 text-[10px] transition-colors px-2 pt-0.5 pb-px rounded-t ${
+            ? `flex items-center gap-1 text-[10px] transition-colors px-2 pt-0.5 pb-px field-tab-shape ${
                 tabActive
                   ? 'bg-fill-strong text-primary hover-layer'
                   : 'bg-fill text-secondary hover-layer hover:text-primary'
@@ -10241,7 +10241,7 @@ function DateTooltipCalendar({ streamDate }: { streamDate: string }) {
         {cells.map(c => (
           <span
             key={c.iso}
-            className={`w-5 h-5 rounded text-[10px] tabular-nums flex items-center justify-center ${
+            className={`w-5 h-5 btn-shape text-[10px] tabular-nums flex items-center justify-center ${
               c.iso === streamDate
                 ? 'bg-accent-600/60 text-strong font-semibold'
                 : c.iso === today

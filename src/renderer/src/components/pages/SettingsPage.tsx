@@ -548,7 +548,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                 <button
                   type="button"
                   onClick={() => jumpTo(s.id)}
-                  className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs whitespace-nowrap transition-colors ${
+                  className={`relative flex items-center gap-1.5 px-2.5 py-1 btn-shape text-xs whitespace-nowrap transition-colors ${
                     active ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover-layer'
                   }`}
                 >

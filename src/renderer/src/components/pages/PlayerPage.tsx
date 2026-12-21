@@ -4930,7 +4930,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                 type="button"
                                 disabled={disabled}
                                 onClick={reset}
-                                className="flex items-center px-1 py-0.5 rounded text-[11px] text-secondary border border-line-strong hover:text-info-300 hover:border-info-400/40 transition-colors disabled:dim-40 disabled:cursor-not-allowed self-center"
+                                className="flex items-center px-1 py-0.5 btn-shape btn-border text-[11px] text-secondary border-line-strong hover:text-info-300 hover:border-info-400/40 transition-colors disabled:dim-40 disabled:cursor-not-allowed self-center"
                               >
                                 <RotateCcw size={11} />
                               </button>
@@ -5021,7 +5021,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                   {/* No Stop Clipping button here — it lives in the sidebar,
                       in the same slot as Start Clipping (style-guide rule:
                       close buttons render where their open buttons were). */}
-                  <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-t-lg bg-info-950/40 border border-info-500/20">
+                  <div className="flex items-center gap-1.5 px-2 py-1.5 card-shape rounded-b-none bg-info-950/40 border-info-500/20">
                     {/* Add Segment / Split Segment button */}
                     {(() => {
                       const fps = videoInfo?.fps ?? 30
@@ -5050,7 +5050,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                               </button>
                             </Tooltip>
                             {!canSplit && (
-                              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-[10px] text-caution-200 bg-caution-950 border border-caution-600/40 rounded whitespace-nowrap pointer-events-none z-50 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-[10px] text-caution-200 bg-caution-950 border-caution-600/40 menu-shape whitespace-nowrap pointer-events-none z-50 opacity-0 group-hover:opacity-100 transition-opacity">
                                 Too close to segment edge
                               </div>
                             )}
@@ -5071,7 +5071,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                           </button>
                           </Tooltip>
                           {(noRoom || addSegmentError) && (
-                            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-[10px] text-caution-200 bg-caution-950 border border-caution-600/40 rounded whitespace-nowrap pointer-events-none z-50 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-[10px] text-caution-200 bg-caution-950 border-caution-600/40 menu-shape whitespace-nowrap pointer-events-none z-50 opacity-0 group-hover:opacity-100 transition-opacity">
                               {addSegmentError ?? 'No room at playhead'}
                             </div>
                           )}
@@ -5818,7 +5818,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                     return { ...s, clipRegions: s.clipRegions.filter(c => c.id !== seg.id && c.id !== nextSeg.id).concat(merged).sort((x, y) => x.inPoint - y.inPoint) }
                                   })
                                 }}
-                                className="flex items-center gap-0.5 px-1 py-0.5 text-[10px] text-info-300 bg-info-950 border border-info-500/50 rounded hover-layer transition-colors shadow-lg"
+                                className="flex items-center gap-0.5 px-1 py-0.5 text-[10px] text-info-300 bg-info-950 border-info-500/50 btn-shape btn-border hover-layer transition-colors shadow-lg"
                               >
                                 <GitMerge size={9} /> Merge
                               </button>
@@ -5908,7 +5908,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         className="absolute flex -translate-x-1/2 z-50"
                         style={{ left: `${centerPct}%`, top: '100%' }}
                       >
-                        <div className="bg-info-950 border border-info-400 rounded px-1 pt-0.5 pb-0 flex items-center gap-0.5 shadow-xl">
+                        <div className="bg-info-950 border-info-400 menu-shape px-1 pt-0.5 pb-0 flex items-center gap-0.5 shadow-xl">
                           <input
                             ref={bleepLengthInputRef}
                             value={bleepLengthInput}
@@ -5997,7 +5997,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       transform: 'translateX(-50%)',
                     }}
                   >
-                    <div className="text-[10px] text-strong bg-panel border border-line-strong px-1 py-0.5 rounded shadow-lg">
+                    <div className="text-[10px] text-strong bg-panel border-line-strong px-1.5 py-0.5 menu-shape shadow-lg">
                       {formatTime(vStart + hoverRatio * vSpan, videoInfo?.fps)}
                     </div>
                   </div>
@@ -6057,7 +6057,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       <Tooltip content={displayMarkers.droppedChapters === 1
                         ? 'This file contains 1 chapter placed beyond the video\'s end. It isn\'t shown.'
                         : `This file contains ${displayMarkers.droppedChapters} chapters placed beyond the video's end. They aren't shown.`}>
-                        <span className="flex items-center gap-0.5 px-1 py-0.5 rounded bg-caution-950/80 border border-caution-600/40 text-caution-300 text-[9px] select-none">
+                        <span className="flex items-center gap-0.5 chip-shape [--chip-px:0.25rem] bg-caution-950/80 border-caution-600/40 text-caution-300 text-[9px] select-none">
                           <TriangleAlert size={9} /> {displayMarkers.droppedChapters}
                         </span>
                       </Tooltip>
@@ -6610,7 +6610,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
               {(videoUrl || selectedStreamFolder) && (() => {
                 const topBtnBase = panelCollapsed
                   ? 'flex items-center justify-center h-8 w-8 btn-shape transition-colors shrink-0'
-                  : 'flex items-center gap-2 px-2 py-1.5 rounded text-xs transition-colors w-full text-left'
+                  : 'flex items-center gap-2 px-2 py-1.5 btn-shape text-xs transition-colors w-full text-left'
                 const topStackCls = panelCollapsed
                   ? 'flex flex-col items-center gap-1 py-2 shrink-0'
                   : 'flex flex-col gap-1 p-2 shrink-0'
@@ -6795,7 +6795,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                 // only h-8; expanded = full-width row with icon + label.
                 const btnBase = panelCollapsed
                   ? 'flex items-center justify-center h-8 w-8 btn-shape transition-colors shrink-0'
-                  : 'flex items-center gap-2 px-2 py-1.5 rounded text-xs transition-colors w-full text-left'
+                  : 'flex items-center gap-2 px-2 py-1.5 btn-shape text-xs transition-colors w-full text-left'
                 // Outer container class for both top and bottom button
                 // stacks. Identical so the two halves visually pair up.
                 // No horizontal padding in collapsed mode so the centered
@@ -7096,7 +7096,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
               <button
                 type="button"
                 onClick={recoverPlayback}
-                className="shrink-0 px-2 py-0.5 rounded border border-danger-700/60 text-danger-200 hover-layer hover-tone-danger transition-colors text-xs"
+                className="shrink-0 px-2 py-0.5 btn-shape btn-border border-danger-700/60 text-danger-200 hover-layer hover-tone-danger transition-colors text-xs"
               >
                 Skip past it
               </button>

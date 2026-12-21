@@ -218,7 +218,7 @@ export const Textarea: React.FC<TextareaProps> = ({
           <div
             onMouseDown={handleResizeStart}
             onDoubleClick={handleResizeReset}
-            className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover-layer transition-colors pt-[8px] mt-[-8px]"
+            className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 field-grip-shape hover-layer transition-colors pt-[8px] mt-[-8px]"
           >
             <Tooltip content="Drag to resize · double-click to reset" side="bottom">
               <GripHorizontal size={10} className="text-muted group-hover:text-label" />

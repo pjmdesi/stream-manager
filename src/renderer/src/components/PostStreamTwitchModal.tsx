@@ -4,6 +4,7 @@ import { Twitch as LucideTwitch } from './ui/BrandIcons'
 import { Modal } from './ui/Modal'
 import { Button } from './ui/Button'
 import { TruncatedText } from './ui/TruncatedText'
+import { PLAIN_TAG } from './ui/chip'
 import { useRelayPrompt } from '../context/RelayPromptContext'
 import { useStore } from '../hooks/useStore'
 
@@ -128,7 +129,7 @@ export function PostStreamTwitchModal() {
             {suggestion.payload.tags.length > 0 && (
               <div className="mt-1 flex flex-wrap gap-1">
                 {suggestion.payload.tags.map(t => (
-                  <span key={t} className="px-1.5 py-0.5 rounded bg-twitch-400/15 font-tag text-[10px] text-twitch-300">{t}</span>
+                  <span key={t} className={PLAIN_TAG}>{t}</span>
                 ))}
               </div>
             )}

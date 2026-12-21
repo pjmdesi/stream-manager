@@ -573,7 +573,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
           type="button"
           onClick={() => { if (paletteOpen) setPaletteOpen(false); else openPopover() }}
           aria-label="Apply a palette color"
-          className={`p-1 rounded shrink-0 transition-colors ${paletteOpen ? 'text-primary bg-fill' : 'text-secondary hover:text-primary hover-layer'}`}
+          className={`p-1 btn-shape shrink-0 transition-colors ${paletteOpen ? 'text-primary bg-fill' : 'text-secondary hover:text-primary hover-layer'}`}
         >
           <Palette size={12} />
         </button>

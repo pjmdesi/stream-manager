@@ -91,7 +91,7 @@ class PageErrorBoundary extends Component<{ children: React.ReactNode }, { error
           <p className="text-xs text-secondary font-mono break-all max-w-lg">{this.state.error.message}</p>
           <button
             onClick={() => this.setState({ error: null })}
-            className="px-3 py-1.5 rounded text-xs bg-fill hover-layer text-label transition-colors"
+            className="px-3 py-1.5 btn-shape text-xs bg-fill hover-layer text-label transition-colors"
           >
             Try again
           </button>
@@ -1272,26 +1272,26 @@ function AppInner() {
           <Tooltip content="Minimize to tray" side="bottom">
             <button
               onClick={() => window.api.windowMinimizeToTray()}
-              className="p-1.5 rounded hover-layer text-secondary hover:text-label transition-colors"
+              className="p-1.5 btn-shape hover-layer text-secondary hover:text-label transition-colors"
             >
               <ArrowDownToDot size={14} />
             </button>
           </Tooltip>
           <button
             onClick={() => window.api.windowMinimize()}
-            className="p-1.5 rounded hover-layer text-secondary hover:text-label transition-colors"
+            className="p-1.5 btn-shape hover-layer text-secondary hover:text-label transition-colors"
           >
             <Minus size={14} />
           </button>
           <button
             onClick={() => window.api.windowMaximize()}
-            className="p-1.5 rounded hover-layer text-secondary hover:text-label transition-colors"
+            className="p-1.5 btn-shape hover-layer text-secondary hover:text-label transition-colors"
           >
             {isMaximized ? <Minimize2 size={14} /> : <Square size={14} />}
           </button>
           <button
             onClick={() => window.api.windowClose()}
-            className="p-1.5 rounded window-close text-secondary transition-colors"
+            className="p-1.5 btn-shape window-close text-secondary transition-colors"
           >
             {/* Lucide's X has more whitespace around its strokes than Square's
                 box outline, so it visually reads ~1–2px smaller at the same
@@ -1583,7 +1583,7 @@ function AppInner() {
             <Tooltip content="Open help" side="top" shortcut="?">
               <button
                 onClick={() => { setHelpOpen(true); if (!config.hasOpenedHelp) updateConfig({ hasOpenedHelp: true }) }}
-                className={`text-[10px] transition-colors whitespace-nowrap rounded px-1 -mx-1 ${!loading && !config.hasOpenedHelp ? 'help-attention' : 'text-secondary hover:text-label'}`}
+                className={`text-[10px] transition-colors whitespace-nowrap btn-shape px-1 -mx-1 ${!loading && !config.hasOpenedHelp ? 'help-attention' : 'text-secondary hover:text-label'}`}
               >
                 {sidebarCollapsed ? 'Help' : 'How to use'}
               </button>
@@ -1606,14 +1606,14 @@ function AppInner() {
             <div className={`pb-1 flex justify-center items-center w-full ${sidebarCollapsed ? 'flex-col gap-0.5' : 'gap-1'}`}>
               {isDevServer && (
                 <Tooltip content="Running unpackaged on the electron-vite dev server" side="top">
-                  <span className="px-1 rounded bg-caution-500/20 text-caution-300 text-[10px] font-semibold leading-tight">
+                  <span className="chip-shape chip-badge border-transparent bg-caution-500/20 text-caution-300 text-[10px] font-semibold leading-tight">
                     server
                   </span>
                 </Tooltip>
               )}
               {branchBadge && (
                 <Tooltip content={`Built from the ${branchBadge} git branch`} side="top">
-                  <span className="px-1 rounded bg-accent-500/20 text-accent-300 text-[10px] font-semibold leading-tight flex items-center gap-0.5">
+                  <span className="chip-shape chip-badge border-transparent bg-accent-500/20 text-accent-300 text-[10px] font-semibold leading-tight flex items-center gap-0.5">
                     <GitBranch size={9} className="shrink-0" />
                     {branchBadge}
                   </span>
@@ -1743,7 +1743,7 @@ function AppInner() {
             </p>
             <ul className="flex flex-col gap-1.5">
               {trayLaunchError.failed.map((f, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm text-danger-300 bg-danger-500/10 border border-danger-500/30 rounded-lg px-3 py-2">
+                <li key={i} className="flex items-start gap-2 text-sm text-danger-300 bg-danger-500/10 border-danger-500/30 note-shape px-3 py-2">
                   <AlertTriangle size={14} className="shrink-0 mt-0.5" />
                   <span className="min-w-0"><span className="font-medium">{f.name}</span> — {f.error}</span>
                 </li>
@@ -1840,7 +1840,7 @@ function AppInner() {
           {/* The transition class rides ONLY the fading state: appearing
               (and snapping back on a re-zoom mid-fade) must be instant,
               only the exit fades. */}
-          <div className={`px-6 py-3 rounded-xl plate backdrop-blur-md border border-line-strong shadow-lg shadow-black/50 text-3xl leading-none text-strong tabular-nums ${zoomOsdFading ? 'transition-opacity duration-500 opacity-0' : 'opacity-100'}`}>
+          <div className={`px-6 py-3 menu-shape plate backdrop-blur-md border-line-strong shadow-lg shadow-black/50 text-3xl leading-none text-strong tabular-nums ${zoomOsdFading ? 'transition-opacity duration-500 opacity-0' : 'opacity-100'}`}>
             <ZoomOdometer from={zoomOsd.from} to={zoomOsd.to} blankZero={zoomOsd.blankZero} animate={!config.disableAnimations} />
           </div>
         </div>
@@ -1856,7 +1856,7 @@ function AppInner() {
             <p className="text-xs text-secondary mt-1">Version {appVersion}{branchBadge ? ` — ${branchBadge} branch` : ''}{isDevServer ? ' — dev server' : ''}</p>
           </div>
           {updateInfo && (
-            <div className="w-full flex flex-col gap-2 p-3 rounded-lg bg-caution-400/10 border border-caution-400/30">
+            <div className="w-full flex flex-col gap-2 p-3 note-shape bg-caution-400/10 border-caution-400/30">
               <p className="text-xs text-caution-200 font-medium">Update available — v{updateInfo.latest.replace(/^v/, '')}</p>
               <button
                 onClick={() => window.api.openUrl(updateInfo.releaseUrl)}
@@ -1883,7 +1883,7 @@ function AppInner() {
                   <button
                     type="button"
                     onClick={() => window.api.openUrl(lib.url)}
-                    className="px-2 py-0.5 rounded bg-field border border-line text-[11px] text-label hover:text-accent-200 hover:border-line-strong hover-layer transition-colors"
+                    className="px-2 py-0.5 btn-shape btn-border bg-field border-line text-[11px] text-label hover:text-accent-200 hover:border-line-strong hover-layer transition-colors"
                   >
                     {lib.name}
                   </button>
@@ -1894,7 +1894,7 @@ function AppInner() {
           <a
             href="https://buymeacoffee.com/pjm"
             onClick={e => { e.preventDefault(); window.api.openUrl('https://buymeacoffee.com/pjm') }}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-bmc-400/10 border border-bmc-400/30 hover-layer transition-colors text-xs text-bmc-300 font-medium"
+            className="flex items-center gap-2 px-3 py-1.5 btn-shape btn-border bg-bmc-400/10 border-bmc-400/30 hover-layer transition-colors text-xs text-bmc-300 font-medium"
           >
             ☕ Buy me a coffee
           </a>

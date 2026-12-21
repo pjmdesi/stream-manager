@@ -1596,7 +1596,7 @@ function TransformHud() {
   else text = `X ${n(live.x)}   Y ${n(live.y)}`
   return (
     <div
-      className="absolute pointer-events-none px-1.5 py-0.5 rounded bg-panel/90 border border-line text-[10px] text-primary tabular-nums whitespace-pre z-10"
+      className="absolute pointer-events-none px-1.5 py-0.5 menu-shape bg-panel/90 border-line text-[10px] text-primary tabular-nums whitespace-pre z-10"
       style={{ left: live.pointer.x + 14, top: live.pointer.y + 14 }}
     >
       {text}
@@ -2696,7 +2696,7 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill' }: {
               ref={gradPopBtnRef}
               type="button"
               onClick={() => { if (gradPopOpen) setGradPopOpen(false); else openGradPopover() }}
-              className={`p-1 rounded shrink-0 transition-colors ${gradPopOpen ? 'text-primary bg-fill' : 'text-secondary hover:text-primary hover-layer'}`}
+              className={`p-1 btn-shape shrink-0 transition-colors ${gradPopOpen ? 'text-primary bg-fill' : 'text-secondary hover:text-primary hover-layer'}`}
             >
               <Palette size={12} />
             </button>
@@ -8393,7 +8393,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                       onMouseEnter={() => setHighlighted({ ids: new Set(a.affects ?? []), tone: a.tone ?? 'accent' })}
                       onMouseLeave={() => setHighlighted(NO_HIGHLIGHT)}
                       aria-label={a.label}
-                      className={`p-1.5 rounded transition-colors disabled:dim-30 disabled:cursor-not-allowed ${LAYER_TAB_BUTTON_TONE[a.tone ?? 'accent']}`}
+                      className={`p-1.5 btn-shape transition-colors disabled:dim-30 disabled:cursor-not-allowed ${LAYER_TAB_BUTTON_TONE[a.tone ?? 'accent']}`}
                     >
                       {a.icon}
                     </button>
@@ -8805,7 +8805,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                                     setPanelDrop(null)
                                     setSlotDrop(null)
                                   }}
-                                  className={`rounded p-0.5 -m-0.5 transition-colors ${
+                                  className={`btn-shape p-0.5 -m-0.5 transition-colors ${
                                     slotDrop === layer.id ? 'bg-caution-600/40 text-caution-100'
                                       : maskSlotMenu?.groupId === layer.id ? 'text-primary'
                                       : 'text-faint hover:text-label'
@@ -9381,7 +9381,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                               type="button"
                               disabled={disabled}
                               onClick={onToggle}
-                              className={`w-full flex items-center gap-2 px-2 py-1.5 rounded text-left text-[11px] transition-colors ${disabled ? 'cursor-default opacity-60' : 'hover-layer'}`}
+                              className={`w-full flex items-center gap-2 px-2 py-1.5 btn-shape text-left text-[11px] transition-colors ${disabled ? 'cursor-default opacity-60' : 'hover-layer'}`}
                             >
                               <CheckMark size="sm" checked={checked} />
                               <span className="text-primary">{label}</span>
@@ -9585,7 +9585,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
             <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
               <div className="bg-panel border-line dialog-shape shadow-2xl w-[420px] flex flex-col overflow-hidden">
                 <div className="flex items-start gap-3 px-5 pt-5 pb-4">
-                  <div className="shrink-0 mt-0.5 p-2 rounded-lg bg-danger-500/15">
+                  <div className="shrink-0 mt-0.5 p-2 btn-shape bg-danger-500/15">
                     <AlertTriangle size={18} className="text-danger-400" />
                   </div>
                   <div className="min-w-0">
@@ -9593,7 +9593,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                     <p className="text-xs text-secondary leading-relaxed mb-2">
                       The following file will be moved to your Recycle Bin:
                     </p>
-                    <p className="text-[11px] text-label font-mono break-all bg-fill-soft rounded px-2 py-1">
+                    <p className="text-[11px] text-label font-mono break-all bg-fill-soft border-line note-shape px-2 py-1">
                       {targetBasename}
                     </p>
                     {isPreferredThumb && (
@@ -9658,7 +9658,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
             <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
               <div className="bg-panel border-line dialog-shape shadow-2xl w-[420px] flex flex-col overflow-hidden">
                 <div className="flex items-start gap-3 px-5 pt-5 pb-4">
-                  <div className="shrink-0 mt-0.5 p-2 rounded-lg bg-danger-500/15">
+                  <div className="shrink-0 mt-0.5 p-2 btn-shape bg-danger-500/15">
                     <AlertTriangle size={18} className="text-danger-400" />
                   </div>
                   <div>

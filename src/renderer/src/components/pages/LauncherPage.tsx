@@ -511,7 +511,7 @@ function AppRow({
   return (
     <div
       style={style}
-      className={`group flex items-center gap-2.5 px-3 py-2 rounded-lg
+      className={`group flex items-center gap-2.5 px-3 py-2 btn-shape
         ${isDragging ? 'bg-panel shadow-lg shadow-black/30 z-10' : 'hover-layer'}
       `}
     >
@@ -643,7 +643,7 @@ function GroupRow({
         className={`shrink-0 flex items-center gap-3 pl-6 pr-3 py-3 ${indicatorVisible ? 'relative after:content-[""] after:absolute after:inset-y-0 after:right-0 after:w-0.5 after:bg-accent-600' : ''}`}
         style={{ width: GROUP_ROW_WIDTH }}
       >
-        <div className={`shrink-0 w-9 h-9 flex items-center justify-center rounded-lg ${
+        <div className={`shrink-0 w-9 h-9 flex items-center justify-center btn-shape ${
           selected ? 'bg-accent-500/20 text-accent-200' : 'bg-fill-soft text-label'
         }`}>
           <GroupIcon name={group.icon} size={18} />
@@ -685,7 +685,7 @@ function GroupRow({
           <Tooltip content={isWidget ? 'Remove from sidebar widget' : 'Pin to sidebar widget'} side="top">
             <button
               onClick={e => { e.stopPropagation(); onToggleWidget() }}
-              className={`p-1.5 rounded transition-colors ${
+              className={`p-1.5 btn-shape transition-colors ${
                 isWidget ? 'text-defaults-400' : 'text-secondary opacity-0 group-hover/row:opacity-100 hover:text-primary'
               }`}
             >
@@ -1018,7 +1018,7 @@ export function LauncherPage() {
                 <Tooltip content="Change icon" side="bottom">
                   <button
                     onClick={() => setIconPickerOpen(true)}
-                    className="shrink-0 w-9 h-9 flex items-center justify-center rounded-lg bg-fill-soft hover-layer text-label hover:text-strong transition-colors"
+                    className="shrink-0 w-9 h-9 flex items-center justify-center btn-shape bg-fill-soft hover-layer text-label hover:text-strong transition-colors"
                   >
                     <GroupIcon name={sidebarGroup.icon} size={18} />
                   </button>
@@ -1034,7 +1034,7 @@ export function LauncherPage() {
                 <Tooltip content={widgetGroupId === sidebarGroup.id ? 'Remove from sidebar widget' : 'Pin to sidebar widget'} side="bottom">
                   <button
                     onClick={() => setWidgetGroupId(widgetGroupId === sidebarGroup.id ? '' : sidebarGroup.id)}
-                    className={`p-1.5 rounded transition-colors ${
+                    className={`p-1.5 btn-shape transition-colors ${
                       widgetGroupId === sidebarGroup.id ? 'text-defaults-400' : 'text-secondary hover:text-primary'
                     }`}
                   >

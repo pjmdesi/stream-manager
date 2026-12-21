@@ -219,7 +219,7 @@ export function DatePicker({
                         type="button"
                         onClick={() => { setViewYear(pickerYear); setViewMonth(i); setMonthPickerOpen(false) }}
                         className={[
-                          'py-1.5 rounded text-xs transition-colors',
+                          'py-1.5 btn-shape text-xs transition-colors',
                           isSel ? 'bg-accent-600/30 text-accent-200 border border-accent-500/40' : 'text-label hover-layer',
                         ].join(' ')}
                       >
@@ -265,7 +265,7 @@ export function DatePicker({
                     disabled={belowMin}
                     onClick={() => pick(c.iso)}
                     className={[
-                      'relative h-7 w-full flex items-center justify-center rounded transition-colors',
+                      'relative h-7 w-full flex items-center justify-center btn-shape transition-colors',
                       belowMin ? 'cursor-not-allowed opacity-30' : 'hover-layer cursor-pointer',
                       isSelected ? 'bg-accent-600/30 ring-1 ring-accent-500/50' : isToday ? 'ring-1 ring-accent-500/40' : '',
                     ].join(' ')}

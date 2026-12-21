@@ -275,8 +275,8 @@ export function RulesPage() {
                 )}
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-sm font-mono text-label truncate">{rule.watchPath}</span>
-                  <span className="text-xs bg-fill text-accent-300 px-2 py-0.5 rounded">{rule.pattern}</span>
-                  <span className={`text-xs px-2 py-0.5 rounded ${
+                  <span className="text-xs bg-fill text-accent-300 chip-shape [--chip-px:0.5rem] border-transparent">{rule.pattern}</span>
+                  <span className={`text-xs chip-shape [--chip-px:0.5rem] border-transparent ${
                     rule.action === 'move' ? 'bg-info-900/30 text-info-300' :
                     rule.action === 'copy' ? 'bg-success-900/30 text-success-300' :
                     rule.action === 'convert' ? 'bg-accent-900/30 text-accent-300' :

@@ -70,7 +70,7 @@ export function SaveNameRow({
   }
 
   const icon = fill ? 14 : 12
-  const action = fill ? 'p-1.5 rounded hover-layer' : 'p-0.5'
+  const action = fill ? 'p-1.5 btn-shape hover-layer' : 'p-0.5'
   const row = (
     <div className={`flex items-center gap-1 ${fill ? 'w-full' : ''}`}>
       {isDuplicate && (

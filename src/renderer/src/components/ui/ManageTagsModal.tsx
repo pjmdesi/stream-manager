@@ -177,7 +177,7 @@ function TagTemplateLinkPicker({
             <button
               type="button"
               onClick={() => { onPick(''); onClose() }}
-              className="flex items-center gap-2 px-2 py-1.5 rounded-md text-xs text-secondary hover-layer hover:text-primary transition-colors text-left"
+              className="flex items-center gap-2 px-2 py-1.5 btn-shape text-xs text-secondary hover-layer hover:text-primary transition-colors text-left"
             >
               <Link2Off size={12} />
               Clear link
@@ -192,7 +192,7 @@ function TagTemplateLinkPicker({
                 type="button"
                 onClick={() => { onPick(t.id); onClose() }}
                 className={`
-                  flex items-center justify-between gap-2 px-2 py-1.5 rounded-md text-xs transition-colors text-left
+                  flex items-center justify-between gap-2 px-2 py-1.5 btn-shape text-xs transition-colors text-left
                   ${isCurrent
                     ? 'bg-info-500/15 text-info-200'
                     : 'text-label hover-layer hover:text-strong'
@@ -484,7 +484,7 @@ function TagListPanel({
                 />
               ) : (
                 <span
-                  className={`inline-block text-xs tag-chip font-medium ${resolvedChip}`}
+                  className={`inline-block text-xs tag-chip ${resolvedChip}`}
                   style={chipClass ? {} : getTagTextureStyle(tagTextures?.[styleKey], tagColors?.[styleKey])}
                 >
                   {isRenameBusy ? renameBusy!.to : item}
@@ -642,7 +642,7 @@ function TagListPanel({
         <div className="flex items-center gap-3 mt-1 px-3 py-2.5 card-shape bg-card-soft border-line">
           {/* Chip with inline input */}
           <span
-            className={`inline-flex items-center text-xs tag-chip font-medium ${newTagError ? 'bg-danger-900/30 text-danger-300 border-danger-700/50' : getTagColor(newTag.colorKey).chip}`}
+            className={`inline-flex items-center text-xs tag-chip ${newTagError ? 'bg-danger-900/30 text-danger-300 border-danger-700/50' : getTagColor(newTag.colorKey).chip}`}
             style={newTagError ? {} : getTagTextureStyle(newTag.textureKey, newTag.colorKey)}
           >
             <input
@@ -655,7 +655,7 @@ function TagListPanel({
                 if (e.key === 'Escape') { e.preventDefault(); cancelNewTag() }
               }}
               placeholder="tag name…"
-              className="bg-transparent outline-none font-medium w-28 min-w-0 placeholder:opacity-40"
+              className="bg-transparent outline-none w-28 min-w-0 placeholder:opacity-40"
             />
           </span>
 

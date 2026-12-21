@@ -99,7 +99,7 @@ function Row({
         onMouseDown={onSelectMouseDown}
         onMouseEnter={onSelectMouseEnter}
         onClick={e => onSelectClick(e.shiftKey)}
-        className={`flex items-center gap-2 px-2 py-1.5 rounded-lg transition-colors cursor-pointer select-none ${selected ? 'bg-accent-600/20' : 'hover-layer'}`}
+        className={`flex items-center gap-2 px-2 py-1.5 btn-shape transition-colors cursor-pointer select-none ${selected ? 'bg-accent-600/20' : 'hover-layer'}`}
       >
         <CheckMark checked={selected} />
         {inner}
@@ -108,7 +108,7 @@ function Row({
   }
 
   return (
-    <div className={`group/item flex items-center gap-2 px-2 py-1.5 rounded-lg hover-layer transition-colors ${ignoredRow ? 'opacity-70' : ''}`}>
+    <div className={`group/item flex items-center gap-2 px-2 py-1.5 btn-shape hover-layer transition-colors ${ignoredRow ? 'opacity-70' : ''}`}>
       <button onClick={onOpen} className="flex items-center gap-2 flex-1 min-w-0 text-left cursor-pointer">
         {inner}
       </button>
@@ -417,7 +417,7 @@ export function OutOfSyncPanel({
                 <span>Couldn’t reach YouTube{netProblem === 'yt' ? ' (it looks like a YouTube problem, not your connection)' : ''}. The sync state is unknown.</span>
               </p>
               <button onClick={onRefresh} disabled={loading}
-                className="flex items-center gap-1 text-[10px] px-2 py-1 rounded bg-fill-soft hover-layer text-primary hover:text-strong transition-colors disabled:opacity-50">
+                className="flex items-center gap-1 text-[10px] px-2 py-1 btn-shape bg-fill-soft hover-layer text-primary hover:text-strong transition-colors disabled:opacity-50">
                 {loading ? <Loader2 size={11} className="animate-spin" /> : <RefreshCw size={11} />} Retry
               </button>
             </div>
