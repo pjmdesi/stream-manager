@@ -27,6 +27,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - Buttons no longer cast a shadow.
 - The area around the artboard in the thumbnail editor has the theme's page color now. It was dark blue in every theme.
 - Fields have the same settings: text, lists, numbers, colors and tag fields can take any corner and a thicker or thinner outline.
+- Slate and Light have softer corners: buttons, fields, tags, cards, dialogs and menus are squircles now, a rounded corner that eases into its edges.
 
 ## Fields
 

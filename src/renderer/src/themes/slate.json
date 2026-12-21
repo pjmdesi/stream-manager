@@ -189,24 +189,24 @@
   },
   "shapes": {
     "button": {
-      "shape": "round",
-      "radius": 8,
+      "shape": "squircle",
+      "radius": 24,
       "border": 1
     },
     "input": {
-      "shape": "round",
-      "radius": 8,
+      "shape": "squircle",
+      "radius": 24,
       "border": 1
     },
     "checkbox": {
-      "shape": "round",
-      "radius": 4,
+      "shape": "squircle",
+      "radius": 8,
       "border": 2,
       "mark": "check"
     },
     "tag": {
-      "shape": "round",
-      "radius": 12,
+      "shape": "squircle",
+      "radius": 24,
       "border": 1
     },
     "chip": {
@@ -215,23 +215,23 @@
       "border": 1
     },
     "card": {
-      "shape": "round",
-      "radius": 8,
+      "shape": "squircle",
+      "radius": 24,
       "border": 1
     },
     "note": {
-      "shape": "round",
-      "radius": 8,
+      "shape": "squircle",
+      "radius": 24,
       "border": 1
     },
     "dialog": {
-      "shape": "round",
-      "radius": 12,
+      "shape": "squircle",
+      "radius": 24,
       "border": 1
     },
     "menu": {
-      "shape": "round",
-      "radius": 8,
+      "shape": "squircle",
+      "radius": 24,
       "border": 1
     }
   },

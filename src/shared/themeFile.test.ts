@@ -107,7 +107,7 @@ test('a value that is not valid refuses the file and says which one', () => {
 test('the shape of buttons is kept, in the short form or corner by corner, and Slate\'s where a file gives none', () => {
   // A file that gives no shapes (Pure Black gave none until 2026-12-18).
   assert.deepEqual(whole({ ...black, shapes: undefined }).shapes, slate.shapes)
-  assert.deepEqual(whole({ shapes: { button: { shape: 'bevel' } } }).shapes?.button, { shape: 'bevel', radius: 8, border: 1 })
+  assert.deepEqual(whole({ shapes: { button: { shape: 'bevel' } } }).shapes?.button, { ...slate.shapes.button, shape: 'bevel' })
   const corners = [{ shape: 'round', radius: 0 }, { shape: 'notch', radius: 10 }, { shape: 'round', radius: 8 }, { shape: 'scoop', radius: 8 }]
   const file = whole({ shapes: { button: { corners }, lamp: { shape: 'round', radius: 1 } } })
   assert.deepEqual(file.shapes?.button, { corners, border: 1 })
@@ -118,9 +118,9 @@ test('the shape of buttons is kept, in the short form or corner by corner, and S
 })
 
 test('the border of buttons is kept, as one thickness or side by side', () => {
-  assert.deepEqual(whole({ shapes: { button: { border: 3 } } }).shapes?.button, { shape: 'round', radius: 8, border: 3 })
+  assert.deepEqual(whole({ shapes: { button: { border: 3 } } }).shapes?.button, { ...slate.shapes.button, border: 3 })
   const file = whole({ shapes: { button: { border: [0, 1, 2, 3] } } })
-  assert.deepEqual(file.shapes?.button, { shape: 'round', radius: 8, border: [0, 1, 2, 3] })
+  assert.deepEqual(file.shapes?.button, { ...slate.shapes.button, border: [0, 1, 2, 3] })
   const vars = themeVariables(slate, file)
   assert.equal(vars['--shape-button-border-t'], '0px')
   assert.equal(vars['--shape-button-border-b'], '2px')
@@ -144,7 +144,7 @@ test('a theme file from before cards and the rest had a shape gets the default o
 })
 
 test('a checkbox has lower limits for its corners and its border', () => {
-  assert.deepEqual(whole({ shapes: { checkbox: { radius: 8, border: 3 } } }).shapes?.checkbox, { shape: 'round', radius: 8, border: 3, mark: 'check' })
+  assert.deepEqual(whole({ shapes: { checkbox: { radius: 8, border: 3 } } }).shapes?.checkbox, { ...slate.shapes.checkbox, radius: 8, border: 3 })
   assert.match(refused({ shapes: { checkbox: { radius: 9 } } }), /shapes\.checkbox needs a radius from 0 to 8/)
   assert.match(refused({ shapes: { checkbox: { border: 4 } } }), /shapes\.checkbox needs a border thickness from 0 to 3/)
   assert.ok(whole({ shapes: { card: { radius: 24, border: 6 } } }))
@@ -158,7 +158,7 @@ test('an input has a lower limit for its border than a button, since it keeps it
 test('tags have a shape and a border of their own, and a lower limit for the border', () => {
   const file = whole({ shapes: { tag: { shape: 'bevel', radius: 4, border: 3 } } })
   assert.deepEqual(file.shapes?.tag, { shape: 'bevel', radius: 4, border: 3 })
-  assert.deepEqual(file.shapes?.button, { shape: 'round', radius: 8, border: 1 })
+  assert.deepEqual(file.shapes?.button, slate.shapes.button)
   const vars = themeVariables(slate, file)
   assert.equal(vars['--shape-tag-corner-tl'], 'bevel')
   assert.equal(vars['--shape-tag-radius-br'], '4px')
@@ -219,7 +219,7 @@ test('the plain tags take one shade of a ramp, and their outline and text follow
 test('the mark of a checked box is a theme setting, and only one of the four', () => {
   assert.equal(whole({}).shapes?.checkbox?.mark, 'check')
   const file = whole({ shapes: { checkbox: { mark: 'fill' } } })
-  assert.deepEqual(file.shapes?.checkbox, { shape: 'round', radius: 4, border: 2, mark: 'fill' })
+  assert.deepEqual(file.shapes?.checkbox, { ...slate.shapes.checkbox, mark: 'fill' })
   const vars = themeVariables(slate, file)
   assert.equal(vars['--shape-checkbox-mark-fill'], '1')
   assert.equal(vars['--shape-checkbox-mark-check'], '0')
