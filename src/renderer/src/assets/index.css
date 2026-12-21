@@ -998,7 +998,17 @@ input[type=range]::-webkit-slider-runnable-track {
   outline-offset: 1px;
   transition: outline-color 120ms ease;
 }
-.kbd-ring-on {
+/* The outline kept ready above would leave the keyboard's focus ring
+   see-through on these buttons: the general ring is a base rule (the top
+   of this file), and this rule outranks it. So their focus ring is said
+   again here, the app's ring, inside the button (APP-93). A shortcut's
+   flash still shows on a button that has the focus. */
+[data-kbd-flash]:focus-visible {
+  outline-color: rgb(var(--c-primary) / var(--focus-ring-a));
+  outline-offset: -2px;
+}
+.kbd-ring-on,
+[data-kbd-flash].kbd-ring-on:focus-visible {
   outline-color: rgb(var(--c-accent-400) / 0.8);
 }
 

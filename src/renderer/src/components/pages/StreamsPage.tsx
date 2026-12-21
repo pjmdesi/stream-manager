@@ -10013,12 +10013,12 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
         onClick={() => setOpen(v => !v)}
         className={
           tabbed
-            ? `flex items-center gap-1 text-[10px] transition-colors focus:outline-none px-2 pt-0.5 pb-px rounded-t ${
+            ? `flex items-center gap-1 text-[10px] transition-colors px-2 pt-0.5 pb-px rounded-t ${
                 tabActive
                   ? 'bg-fill-strong text-primary hover-layer'
                   : 'bg-fill text-secondary hover-layer hover:text-primary'
               }`
-            : 'flex items-center gap-1 text-[10px] text-secondary hover:text-primary transition-colors focus:outline-none'
+            : 'flex items-center gap-1 text-[10px] text-secondary hover:text-primary transition-colors'
         }
       >
         {icon && <span className="shrink-0 opacity-80">{icon}</span>}
