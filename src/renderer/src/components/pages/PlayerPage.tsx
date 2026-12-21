@@ -1429,6 +1429,12 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
   const videoContainerRef = useRef<HTMLDivElement | null>(null)
   useEffect(() => { videoContainerRef.current = videoContainerEl }, [videoContainerEl])
   const [vcSize, setVcSize] = useState({ w: 0, h: 0 })
+  // The two things in the stage's lower corners (the zoom control, the frame
+  // grab and pop-out buttons), as elements: the crop controls keep clear of
+  // them (AnchoredPanel's `avoid`). State and not refs, so the panel places
+  // itself again once they are there.
+  const [stageZoomEl, setStageZoomEl] = useState<HTMLDivElement | null>(null)
+  const [stageButtonsEl, setStageButtonsEl] = useState<HTMLDivElement | null>(null)
   const vcSizeRef = useRef({ w: 0, h: 0 })
   useEffect(() => {
     if (!videoContainerEl) return
@@ -4885,6 +4891,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       anchor={anchor}
                       boundsW={vcSize.w}
                       boundsH={vcSize.h}
+                      avoid={[stageZoomEl, stageButtonsEl]}
                       className="gap-1.5 px-1.5 py-1 border border-info-500/30"
                       onMouseDown={e => { if (e.button === 1) startVideoPanDrag(e) }}
                     >
@@ -4941,11 +4948,13 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
 
               {/* The zoom control of the thumbnail editor's canvas, in the same
                   corner (PLR-25). It shows while the pointer is on the stage
-                  and stays while the video is zoomed. Above the crop controls
-                  panel (z-20), which is kept inside the stage and can end up
-                  in this corner (PLR-32). */}
+                  and stays while the video is zoomed. The crop controls
+                  panel (z-20) is kept inside the stage and sits above this
+                  control where it would land on it; on a stage too low for
+                  both, this control is the one on top (z-30, PLR-32). */}
               {videoFit !== null && !isPopupOpen && (
                 <ZoomControl
+                  boxRef={setStageZoomEl}
                   className={`absolute bottom-3 left-3 z-30 transition-opacity ${videoZoom !== 1 ? '' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'}`}
                   zoom={videoZoom * videoFit}
                   fit={videoFit}
@@ -4963,8 +4972,9 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
               )}
 
               {/* Screenshot + popup buttons, visible on hover: on a plate,
-                  like the zoom control in the other corner. */}
-              <div className={`absolute bottom-3 right-3 flex gap-1.5 ${PLATE_BOX} p-1 opacity-0 group-hover:opacity-100 transition-opacity`}>
+                  like the zoom control in the other corner, and like it
+                  kept clear by the crop controls and above them (z-30). */}
+              <div ref={setStageButtonsEl} className={`absolute bottom-3 right-3 z-30 flex gap-1.5 ${PLATE_BOX} p-1 opacity-0 group-hover:opacity-100 transition-opacity`}>
                 <Tooltip content="Save Frame Grab (PNG)">
                   <button
                     onClick={captureScreenshot}

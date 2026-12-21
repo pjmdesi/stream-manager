@@ -8,8 +8,15 @@ import React, { useLayoutEffect, useRef, useState } from 'react'
  * after every render, since both its content and the anchor move (drags,
  * zoom, pan). Used by the player's crop controls and the thumbnail
  * editor's selection tools (THU-28).
+ *
+ * It keeps clear of what else lies along the container's lower edge
+ * (`avoid`: the Player's zoom control and its frame grab buttons, each in a
+ * corner): where one of them is in the panel's column, the panel's floor is
+ * that thing's top edge and not the container's, so the panel sits above it.
+ * Only a container too low for both lets them meet, and there the caller's
+ * z-indexes decide which is on top.
  */
-export function AnchoredPanel({ anchor, boundsW, boundsH, gap = 6, className = '', onMouseDown, children }: {
+export function AnchoredPanel({ anchor, boundsW, boundsH, gap = 6, avoid, className = '', onMouseDown, children }: {
   /** The anchor rect in CONTAINER coordinates (already mapped through any
    *  zoom/pan transform the content sits under). */
   anchor: { x: number; y: number; w: number; h: number }
@@ -17,6 +24,10 @@ export function AnchoredPanel({ anchor, boundsW, boundsH, gap = 6, className = '
   boundsH: number
   /** Space between the anchor's edge and the panel. */
   gap?: number
+  /** Elements along the container's lower edge that the panel stays above
+   *  (see the header). They may sit outside the panel's own container, as
+   *  long as they are drawn over it; one that is not there yet is `null`. */
+  avoid?: readonly (HTMLElement | null)[]
   /** Appended to the panel's base classes (border color, spacing). */
   className?: string
   /** The panel is usually a SIBLING of a zoom/pan wrapper, so stage
@@ -36,13 +47,28 @@ export function AnchoredPanel({ anchor, boundsW, boundsH, gap = 6, className = '
     // X: centered on the anchor, clamped into the container.
     let left = anchor.x + anchor.w / 2 - gw / 2
     left = Math.max(PAD, Math.min(left, boundsW - gw - PAD))
+    // The floor: the container's lower edge, or the top of whatever in
+    // `avoid` stands in the panel's column (measured on the screen, and
+    // brought into the container's coordinates).
+    let floor = boundsH - PAD
+    const host = el.offsetParent
+    if (host && avoid) {
+      const origin = host.getBoundingClientRect()
+      for (const thing of avoid) {
+        const box = thing?.getBoundingClientRect()
+        if (!box || box.width === 0 || box.height === 0) continue
+        const x = box.left - origin.left - host.clientLeft
+        const y = box.top - origin.top - host.clientTop
+        if (left < x + box.width + gap && left + gw > x - gap) floor = Math.min(floor, y - gap)
+      }
+    }
     // Y: below the anchor's bottom edge; flip to INSIDE the anchor when
-    // the container has no room below; the final clamp snaps it to the
-    // container's bottom (still anchor-centered in X) when the anchor's
-    // bottom edge itself is out of view.
+    // there is no room above the floor; the final clamp snaps it to the
+    // floor (still anchor-centered in X) when the anchor's bottom edge
+    // itself is out of view.
     let top = anchor.y + anchor.h + gap
-    if (top + gh > boundsH - PAD) top = anchor.y + anchor.h - gap - gh
-    top = Math.max(PAD, Math.min(top, boundsH - gh - PAD))
+    if (top + gh > floor) top = anchor.y + anchor.h - gap - gh
+    top = Math.max(PAD, Math.min(top, floor - gh))
     setPos(p => (Math.abs(p.left - left) < 0.5 && Math.abs(p.top - top) < 0.5 ? p : { left, top }))
   })
   return (

@@ -356,6 +356,10 @@
 - **PLR-41** [impact:4] [differentiator]
   Explore the ability to analyze a video for content based on thumbnails: It would be incredibly helpful to be able to detect text and objects in a video by having some sort of algorithm or AI service scan through thumbnails of a video, return keywords, and save them in _meta.JSON so that the user can search for and find things in their videos. Perhaps using the AI connection already built into SM, or maybe it could be possible to build a small, tailored LLM (perhaps a fork of an existing one?) that SM could be bundled with that could do the analysis on-device (that would be my preference). We could include it as an optional addon to keep the SM exe download small. This would be an incredible differentiator. Depending on an investigation into what it would take, we may need to limit the analysis to only a portion of a video (like maybe 10 minutes or an hour or something). This may be something to auto-rules as well, so that videos can be auto analyzed immediately after they're moved or for some other trigger.
 
+- **PLR-42** [bug] [ui] [impact:1]
+  The crop controls on the video and the two panels in the lower corners of the stage (the zoom control, the frame grab and pop-out buttons) could land on each other: the zoom control covered the crop controls, and the crop controls covered the buttons.
+  Built 2026-12-21, awaiting review. The crop controls keep clear of both: where one of them is in their way they sit above it, inside the crop region when that is where the room is. On a stage too low for both, the two corner panels are the ones on top.
+
 ### Thumbnail editor
 
 - **THU-3** [ui]

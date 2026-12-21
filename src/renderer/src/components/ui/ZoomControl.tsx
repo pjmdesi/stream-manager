@@ -1,3 +1,4 @@
+import type { Ref } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { SegmentedRadio } from './SegmentedRadio'
 import { Tooltip } from './Tooltip'
@@ -21,10 +22,11 @@ const percent = (zoom: number): string => `${Math.round(zoom * 100)}%`
  *
  * It sits on a plate in the page's color (ui/plate.ts), which keeps it
  * readable on any picture. The control lets clicks through to what is under it,
- * except on the switch and the reset. The caller places it (`className`).
+ * except on the switch and the reset. The caller places it (`className`),
+ * and may ask for its box (`boxRef`), for a panel that has to keep clear of it.
  */
 export function ZoomControl({
-  zoom, fit, steps, onZoom, onReset, fitTooltip, resetTooltip, className = '',
+  zoom, fit, steps, onZoom, onReset, fitTooltip, resetTooltip, className = '', boxRef,
 }: {
   zoom: number
   fit: number
@@ -36,11 +38,12 @@ export function ZoomControl({
   fitTooltip: string
   resetTooltip: string
   className?: string
+  boxRef?: Ref<HTMLDivElement>
 }) {
   const atFit = same(zoom, fit)
   const step = steps.find(s => same(zoom, s))
   return (
-    <div className={`flex items-center gap-1.5 pointer-events-none ${PLATE_BOX} p-1 ${className}`}>
+    <div ref={boxRef} className={`flex items-center gap-1.5 pointer-events-none ${PLATE_BOX} p-1 ${className}`}>
       {/* As wide as its longest text ("100% 1:1"), so the switch beside it
           stays where it is while the zoom changes. */}
       <span className="input-shape bg-field-soft border-line h-5 min-w-[62px] px-1.5 flex items-center text-[10px] tabular-nums text-secondary">
