@@ -5140,8 +5140,12 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                   65 … popups 70) orders elements INSIDE the timeline only,
                   and can never climb above app-level overlays like the Modal
                   backdrop (z-50, portaled to body) — markers were poking
-                  through the delete-draft confirm's backdrop. */}
-              <div ref={stripsWrapperRef} className="relative isolate">
+                  through the delete-draft confirm's backdrop. z-[1] puts the
+                  wrapper over what follows it: the hover timecode hangs
+                  below the strips, and the viewport scrollbar, later in the
+                  page, drew its bar across it (the scrollbar is `isolate`
+                  too, so its own z ladder stays under the wrapper). */}
+              <div ref={stripsWrapperRef} className="relative isolate z-[1]">
 
               {/* Thumbnail strip */}
               <div
@@ -5983,7 +5987,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       transform: 'translateX(-50%)',
                     }}
                   >
-                    <div className="text-[10px] text-primary bg-panel border border-line px-1 py-0.5 rounded shadow-lg">
+                    <div className="text-[10px] text-strong bg-panel border border-line-strong px-1 py-0.5 rounded shadow-lg">
                       {formatTime(vStart + hoverRatio * vSpan, videoInfo?.fps)}
                     </div>
                   </div>
@@ -6088,7 +6092,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                   // While a part is dragged the other parts take no pointer
                   // events (their hover looks flashed as the pointer crossed
                   // them), so the drag's cursor lives on the bar itself.
-                  className={`relative h-3 w-full select-none mt-1 ${barDrag === 'pan' ? 'cursor-grabbing' : barDrag ? 'cursor-ew-resize' : ''}`}
+                  className={`relative isolate h-3 w-full select-none mt-1 ${barDrag === 'pan' ? 'cursor-grabbing' : barDrag ? 'cursor-ew-resize' : ''}`}
                 >
                   {/* Track */}
                   <div className="absolute inset-y-1 inset-x-0 bg-fill-soft rounded-full" />

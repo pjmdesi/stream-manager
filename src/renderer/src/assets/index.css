@@ -252,6 +252,21 @@ h1, h2, h3, h4,
   }
 }
 
+/* The window's close button under the pointer (App.tsx, main.tsx): the
+   theme's red, and on it the text a Solid button has on its fill (the rule
+   of --btn-solid-text above): white, or a dark shade of the red once the red
+   is light (its OKLCH lightness over 0.7). It goes by the red and not by the
+   page: a light theme's red at this shade is still dark enough for white,
+   and the strongest text color, dark there, read worse on it (2026-12-21).
+   `window-close-on` is the same look without the pointer: the startup note
+   reads the splash's colors from it (themes/startup.ts). */
+.window-close:hover,
+.window-close-on {
+  --close-fill: rgb(var(--c-danger-600));
+  background-color: var(--close-fill);
+  color: oklch(from var(--close-fill) calc(0.2 + 0.8 * clamp(0, (0.7 - l) * 1000, 1)) calc(c * 0.4 * (1 - clamp(0, (0.7 - l) * 1000, 1))) h);
+}
+
 /* The shape of a button's corners, from the theme (its `shapes.button`,
    src/shared/themeShapes.ts): how large each corner is and what kind it is
    (round, squircle, bevel, scoop, notch). The four corners can differ.

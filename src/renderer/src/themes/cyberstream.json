@@ -260,15 +260,15 @@
         },
         {
           "shape": "bevel",
-          "radius": 0
-        },
-        {
-          "shape": "bevel",
-          "radius": 14
+          "radius": 12
         },
         {
           "shape": "bevel",
           "radius": 0
+        },
+        {
+          "shape": "bevel",
+          "radius": 12
         }
       ],
       "border": [

@@ -52,7 +52,7 @@ function splashColors(): StartupTheme['splash'] | null {
   const probe = document.createElement('div')
   probe.className = 'bg-page'
   probe.style.cssText = 'position:fixed;left:-99px;top:-99px;width:1px;height:1px;visibility:hidden'
-  probe.innerHTML = '<div class="bg-sidebar border-b border-line-soft text-accent-400"><span class="text-secondary"></span><span class="bg-danger-600 text-strong"></span></div>'
+  probe.innerHTML = '<div class="bg-sidebar border-b border-line-soft text-accent-400"><span class="text-secondary"></span><span class="window-close-on"></span></div>'
   document.body.appendChild(probe)
   const bar = probe.firstElementChild as HTMLElement, button = bar.firstElementChild as HTMLElement, close = bar.lastElementChild as HTMLElement
   const page = getComputedStyle(probe).backgroundColor

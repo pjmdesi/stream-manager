@@ -1291,7 +1291,7 @@ function AppInner() {
           </button>
           <button
             onClick={() => window.api.windowClose()}
-            className="p-1.5 rounded hover:bg-danger-600 text-secondary hover:text-strong transition-colors"
+            className="p-1.5 rounded window-close text-secondary transition-colors"
           >
             {/* Lucide's X has more whitespace around its strokes than Square's
                 box outline, so it visually reads ~1–2px smaller at the same
