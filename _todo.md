@@ -798,7 +798,7 @@
   Versions of the theme file. A saved theme carries `format: 1` and nothing reads it yet. To build before the form of the file changes: check the format on load and on import, convert an older form, refuse a newer one with a sentence that says so, and write down the rules for changing the theme system so that saved themes keep working.
   Built 2026-12-21, awaiting review: a file from outside (the themes folder, the note of the last run, an import) is read by its format. A newer one is left out and Settings says to update the app; an older one would go through one step per format, and there is none yet, since format 1 is the only form. A file without a format counts as format 1. Reading does not rewrite a file: every copy of the app reads the same folder, an older one included. The rules are in the style guide ("Changing the form of the theme file"), and two tests hold the app to them with a saved theme of format 1 as a fixture: one fails when the form of the file changes, the other when a saved theme would draw differently.
 
-- **APP-92** [ui] [cleanup] [impact:2]
+- **APP-92** [ui] [cleanup] [impact:2] [done]
   What a theme does not reach yet, counted 2026-12-18:
     - 27 backgrounds in 13 files are drawn on a shade of the Surfaces ramp directly (`bg-surface-700`) and take no named surface.
     - 160 plain hovers on things without a background use `hover:bg-hover`, which looks the same as the hover layer; whether they move to the one class is open.
