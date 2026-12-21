@@ -351,7 +351,7 @@ function AddAppModal({
               >
                 {selectedExistingId && (
                   <button
-                    className="w-full text-left px-3 py-2 text-xs text-secondary hover:bg-hover transition-colors border-b border-line-soft"
+                    className="w-full text-left px-3 py-2 text-xs text-secondary hover-layer transition-colors border-b border-line-soft"
                     onClick={() => { setSelectedExistingId(''); setDropdownOpen(false) }}
                   >
                     — Clear selection —
@@ -365,7 +365,7 @@ function AddAppModal({
                       className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm text-left transition-colors ${
                         app.id === selectedExistingId
                           ? 'bg-accent-600/20 text-accent-300'
-                          : 'text-label hover:bg-hover'
+                          : 'text-label hover-layer'
                       }`}
                     >
                       <AppIcon path={app.path} size={18} />
@@ -512,7 +512,7 @@ function AppRow({
     <div
       style={style}
       className={`group flex items-center gap-2.5 px-3 py-2 rounded-lg
-        ${isDragging ? 'bg-panel shadow-lg shadow-black/30 z-10' : 'hover:bg-hover'}
+        ${isDragging ? 'bg-panel shadow-lg shadow-black/30 z-10' : 'hover-layer'}
       `}
     >
       <GripVertical
@@ -531,7 +531,7 @@ function AppRow({
           />
           {error && (
             <Tooltip content={error} side="top">
-              <span className="shrink-0 max-w-[160px] truncate text-[10px] px-1.5 py-0.5 rounded-full bg-danger-500/15 border border-danger-500/30 text-danger-400">
+              <span className="shrink-0 max-w-[160px] truncate text-[10px] chip-shape bg-danger-500/15 border-danger-500/30 text-danger-400">
                 {error}
               </span>
             </Tooltip>
@@ -632,7 +632,7 @@ function GroupRow({
     <div
       onClick={onSelect}
       className={`group/row flex items-stretch border-b border-line-soft cursor-pointer transition-colors ${
-        selected ? 'bg-accent-600/15' : 'hover:bg-hover'
+        selected ? 'bg-accent-600/15' : 'hover-layer'
       }`}
     >
       {/* Left zone (icon + name) — stays visible under the open sidebar. The
@@ -672,7 +672,7 @@ function GroupRow({
               <button
                 onClick={e => { e.stopPropagation(); if (app.path) onLaunchApp(app) }}
                 disabled={!app.path}
-                className={`shrink-0 p-1 btn-shape hover:bg-hover disabled:dim-40 disabled:cursor-not-allowed transition-colors ${
+                className={`shrink-0 p-1 btn-shape hover-layer disabled:dim-40 disabled:cursor-not-allowed transition-colors ${
                   appErrors[app.id] ? 'ring-1 ring-danger-500/60' : ''
                 }`}
               >

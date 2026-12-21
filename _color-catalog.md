@@ -177,14 +177,14 @@ These hold color that belongs to the user's content or to someone else's brand.
 - **Thumbnail editor content**: layer fills and strokes, the swatch list, the gradient tool, and the YouTube preview mockups, which copy YouTube's own colors (`#0f0f0f`, `#606060`, `#aaaaaa`).
 - **Brand colors**: `twitch-*` (16), `claude-*` (2), YouTube red, and the logo gradient in the splash screen. YouTube's red was the themed `red-400` until 2026-12-12; it is `youtube-*` now, fixed like the other two.
 - **Video surfaces**: the black behind a video, in the player, the pop-out window and `popup.html`.
-- **The sign-in result page** (`src/main/services/oauthCallbackPage.ts`): it opens in the user's browser and carries its own copy of the navy colors. Whether it follows the theme is open.
+- **The sign-in result page** (`src/main/services/oauthCallbackPage.ts`): it opens in the user's browser and carries its own copy of the navy colors. It stays dark and does not follow the theme (decided 2026-12-21).
 - **The API quota color** (`lib/quotaColor.ts`): computed from a number.
 
 ## Values outside Tailwind
 
 Each of these needs its own line of attention when the tokens become switchable, since no class change reaches them. The table is the list as scanned.
 
-Since the token step (2026-12-09) these read theme variables: every `assets/index.css` row, `theme.ts` (it takes its values from the theme file), the `PlayerPage.tsx` and `StreamsPage.tsx` rows, and the white in `ui/VideoThumb.tsx`. Still literal: the splash screen, the window background, `#171c2b` in `ui/VideoThumb.tsx`, the gray chevron drawn into `.select-themed`, and every `ThumbnailPage.tsx` row.
+Since the token step (2026-12-09) these read theme variables: every `assets/index.css` row, `theme.ts` (it takes its values from the theme file), the `PlayerPage.tsx` and `StreamsPage.tsx` rows, and the white in `ui/VideoThumb.tsx`. Still literal after the token step: the splash screen, the window background, `#171c2b` in `ui/VideoThumb.tsx`, the gray chevron drawn into `.select-themed`, and every `ThumbnailPage.tsx` row. Since then (state 2026-12-21): the splash and the window background take the saved theme's colors (APP-86), `ui/VideoThumb.tsx` holds no literal color, the chevron is drawn from the theme's secondary text color (APP-92), and the checkerboards follow a light or a dark page. What is left in `ThumbnailPage.tsx` is the user's content and the tools drawn on it.
 
 | Where | Value | What it is |
 |---|---|---|
@@ -215,12 +215,12 @@ Since the token step (2026-12-09) these read theme variables: every `assets/inde
 
 ## Mismatches met on the way
 
-Found while reading. They are handled inside the theme work (APP-14); the state after the token step (2026-12-09) is in brackets.
+Found while reading. They are handled inside the theme work (APP-14); the state on 2026-12-21 is in brackets.
 
-- The window background in `src/main/index.ts` (`#1a1a2e`) does not match the app background (`#0a0f1a`). [open]
-- The thumbnail editor's checkerboards use values from before the current slate palette. [open]
-- `text-twitch-200` in `PostStreamTwitchModal.tsx` names a shade the config does not define, so the class does nothing. [open]
+- The window background in `src/main/index.ts` (`#1a1a2e`) does not match the app background (`#0a0f1a`). [resolved by APP-86: the window takes the saved theme's color]
+- The thumbnail editor's checkerboards use values from before the current slate palette. [resolved: one checkerboard, in a dark and a light form that follows the page]
+- `text-twitch-200` in `PostStreamTwitchModal.tsx` names a shade the config does not define, so the class does nothing. [fixed 2026-12-21: `text-twitch-300`]
 - The style guide listed `surface-100` to `surface-400` as the button and input fills. In the code they sit on secondary buttons only; inputs use `navy-900`. [style guide corrected]
-- Yellow and amber both carry warnings. [open]
+- Yellow and amber both carry warnings. [resolved: no class names either; warnings are `caution`]
 - The six base colors were written in three files, and the sync dot pulse colors in three places of one file. [`index.css` and `theme.ts` now read the theme file, and the pulse colors read theme variables; the splash screen keeps its own copy]
-- The `theme` setting in `src/shared/config.ts` is read by nothing. [open, it becomes the theme picker's setting]
+- The `theme` setting in `src/shared/config.ts` is read by nothing. [resolved: it is the theme picker's setting]

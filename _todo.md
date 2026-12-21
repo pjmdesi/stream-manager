@@ -19,62 +19,51 @@
 15. APP-93
 16. APP-89
 17. APP-91
-18. APP-90
-19. APP-92
+18. APP-92
+19. APP-90
 20. APP-70
 21. PLR-15
 22. PLR-25
 23. APP-38
 24. STR-30
-25. THU-57
-26. THU-58
-27. THU-59
-28. APP-75
-29. APP-68
-30. APP-52
-31. IDEA-6
-32. APP-20
-33. APP-2
-34. INTG-1
-35. APP-31
-36. SYNC-10
-37. STR-32
-38. APP-19
-39. APP-39
-40. STR-36
-41. STR-31
-42. STR-11
-43. STR-26
+25. STR-50
+26. STR-11
+27. THU-57
+28. THU-58
+29. THU-59
+30. APP-75
+31. APP-68
+32. APP-52
+33. IDEA-6
+34. APP-20
+35. APP-2
+36. INTG-1
+37. APP-31
+38. SYNC-10
+39. STR-32
+40. APP-19
+41. APP-39
+42. STR-36
+43. STR-31
 44. STR-25
-45. THU-38
-46. THU-36
-47. THU-37
-48. THU-39
-49. APP-25
-50. APP-26
-51. APP-34
-52. APP-35
-53. SYNC-7
-54. STR-44
-55. THU-41
-56. STR-48
-57. STR-49
-58. STR-50
-59. APP-58
-60. THU-44
-61. APP-60
-62. CONV-27
-63. CONV-29
-64. THU-48
-65. THU-51
-66. THU-50
-67. THU-49
-68. THU-52
-69. STR-59
-70. CONV-30
-71. THU-54
-72. CONV-32
-73. APP-76
+45. APP-25
+46. APP-34
+47. APP-35
+48. STR-44
+49. THU-41
+50. STR-49
+51. APP-58
+52. THU-44
+53. CONV-27
+54. CONV-29
+55. THU-48
+56. THU-51
+57. THU-50
+58. THU-49
+59. CONV-30
+60. THU-54
+61. CONV-32
+62. APP-76
 
 ## Next up
 
@@ -87,6 +76,17 @@
 7. APP-95
 8. APP-96
 9. APP-8
+10. THU-52
+11. STR-59
+12. APP-60
+13. STR-48
+14. SYNC-7
+15. APP-26
+16. THU-39
+17. THU-37
+18. THU-36
+19. THU-38
+20. STR-26
 
 ## Improvement ideas
 
@@ -416,7 +416,7 @@
   Add setting to asset panel menu to show assets from streams on the same day
 
 - **THU-44** [impact:1]
-  Add temperature and tint to filer options in layer properties
+  Add temperature and tint to filter options in layer properties
 
 - **THU-46** [ui] [impact:2]
   Undo and redo restore the selection they were made with. Decision 2026-10-26 (after THU-35, where an undone paste left its layer selected): not Blender's model, where every selection click is an undo step and Ctrl+Z wades through clicks before reaching an edit (Blender ships an option to leave selection out for that reason), but the model Figma, Sketch and Affinity use: a selection change is never a step of its own, yet each history step remembers the selection it was made with, and undo or redo restores that selection with the content. Redo of a paste brings the layer back selected; undo of a move reselects the moved layers; a plain click never enters the history. In the editor the history already keeps whole layer snapshots (useUndoRedo), so each snapshot gains the selection as it stood at commit time, and undo and redo apply both; the THU-35 prune stays as the safety net under it. An hour or two. Filed 2026-10-26.
@@ -779,7 +779,7 @@
 - **APP-90** [ui] [impact:1]
   The tooltips of the theme editor, reviewed in one pass. They were written as the editor grew and left unreviewed on purpose (decided 2026-12-16), to be gone through once the work on the editor is finished.
 
-- **APP-91** [impact:2]
+- **APP-91** [impact:2] [done]
   Versions of the theme file. A saved theme carries `format: 1` and nothing reads it yet. To build before the form of the file changes: check the format on load and on import, convert an older form, refuse a newer one with a sentence that says so, and write down the rules for changing the theme system so that saved themes keep working.
   Built 2026-12-21, awaiting review: a file from outside (the themes folder, the note of the last run, an import) is read by its format. A newer one is left out and Settings says to update the app; an older one would go through one step per format, and there is none yet, since format 1 is the only form. A file without a format counts as format 1. Reading does not rewrite a file: every copy of the app reads the same folder, an older one included. The rules are in the style guide ("Changing the form of the theme file"), and two tests hold the app to them with a saved theme of format 1 as a fixture: one fails when the form of the file changes, the other when a saved theme would draw differently.
 
@@ -790,6 +790,7 @@
     - The arrow of a list field is a picture in one fixed gray.
     - The messages in a pill (Folder not found on disk, a failed launch) have corners and colors of their own.
     - The open mismatches listed in `_color-catalog.md`.
+  Built 2026-12-21, awaiting review. The 27 backgrounds take the named surface of their kind (menus, tooltips and the thumbnail editor's dialogs Panel, placeholders for a missing picture Well), which changes Slate by a shade or two there. Every plain hover is the hover layer now, and the linter refuses the plain form. The arrow of a list field is drawn from the theme's secondary text color. The two pill messages have the shape of the other tags. Of the catalog's mismatches, the Twitch tag text is fixed and the rest were resolved by earlier work; the sign-in result page stays dark (decided 2026-12-21). A sweep found 12 more places where a fixed white or black sat on a themed part (the line under the streams table's header, frames of color swatches, the arrows beside a gradient bar, the hover timecode of the Player, the White tag's waveform, the close button under the pointer and others): they take the theme's strongest text color or a named surface. Left as they are, on purpose: the dark veil behind dialogs, black shadows, the Player's bleep block and marker halos. Not seen in the app: the two pill messages, the Player's hover timecode and the White waveform.
 
 - **APP-19** [impact:2]
   Promote the tag color palette to a shared app-level palette module. constants/tagColors.ts is already the de-facto shared content-color palette (tag chips, audio track colors, waveform fills, and future consumers like player markers and milestone cards), so rename and reshape it as the app's reusable palette (e.g. constants/palette.ts) with the color KEYS byte-stable, since they are persisted in users' tag and track color data. Pure refactor, no visual change. Deliberately NOT part of the theming chain (APP-16/15/14): this palette is user-content color choice, which the APP-15 catalog explicitly excludes. Two coordination notes: the Gray entry's purple-* utility classes will be renamed by APP-16's sweep, so whichever of these lands second touches that file; and when APP-14 themes land, give this palette a quick contrast check on Light and OLED. No blockers either direction: marker or card work landing first simply imports tagColors and this refactor updates the import later.

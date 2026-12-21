@@ -107,7 +107,7 @@ function TexturePicker({
               style={{ backgroundColor: TEXTURE_PREVIEW_BG, ...getTagTextureStyle(t.key, undefined, true) }}
             >
               {t.key === currentKey && (
-                <Check size={12} className="text-white drop-shadow absolute" />
+                <Check size={12} className="text-strong drop-shadow absolute" />
               )}
             </button>
           </Tooltip>
@@ -177,7 +177,7 @@ function TagTemplateLinkPicker({
             <button
               type="button"
               onClick={() => { onPick(''); onClose() }}
-              className="flex items-center gap-2 px-2 py-1.5 rounded-md text-xs text-secondary hover:bg-hover hover:text-primary transition-colors text-left"
+              className="flex items-center gap-2 px-2 py-1.5 rounded-md text-xs text-secondary hover-layer hover:text-primary transition-colors text-left"
             >
               <Link2Off size={12} />
               Clear link
@@ -195,7 +195,7 @@ function TagTemplateLinkPicker({
                   flex items-center justify-between gap-2 px-2 py-1.5 rounded-md text-xs transition-colors text-left
                   ${isCurrent
                     ? 'bg-info-500/15 text-info-200'
-                    : 'text-label hover:bg-hover hover:text-strong'
+                    : 'text-label hover-layer hover:text-strong'
                   }
                 `}
               >
@@ -434,11 +434,11 @@ function TagListPanel({
                 ${isPendingDelete
                   ? 'bg-danger-900/20 border-danger-800/40'
                   : isRenaming
-                  ? 'bg-surface-700/80 border-accent-700/40'
+                  ? 'bg-card border-accent-700/40'
                   : isSurvivor
-                  ? 'bg-surface-700/80 border-caution-700/40 survivor-pulse'
+                  ? 'bg-card border-caution-700/40 survivor-pulse'
                   : isDying
-                  ? 'bg-surface-700/80 border-danger-700/30'
+                  ? 'bg-card border-danger-700/30'
                   : 'bg-card-soft border-line-soft hover:border-line'
                 }
               `}
@@ -460,7 +460,7 @@ function TagListPanel({
                       ? 'bg-caution-500/20 border-caution-500/60 text-caution-300'
                       : isDying
                       ? 'bg-danger-500/20 border-danger-500/60 text-danger-400 cursor-pointer'
-                      : 'bg-fill-soft border-line-strong hover:border-white/40'
+                      : 'bg-fill-soft border-line-strong hover:border-strong/40'
                     }
                   `}
                 >
@@ -515,7 +515,7 @@ function TagListPanel({
                       <button
                         type="button"
                         onClick={() => startRename(item)}
-                        className="p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
+                        className="p-1.5 btn-shape text-secondary hover:text-primary hover-layer transition-colors"
                       >
                         <PencilLine size={14} />
                       </button>
@@ -527,7 +527,7 @@ function TagListPanel({
                         ref={el => { swatchBtnRefs.current[item] = el }}
                         type="button"
                         onClick={() => { setOpenColorPicker(prev => prev === item ? null : item); setOpenTexturePicker(null) }}
-                        className="p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
+                        className="p-1.5 btn-shape text-secondary hover:text-primary hover-layer transition-colors"
                       >
                         <SwatchBook size={14} />
                       </button>
@@ -539,7 +539,7 @@ function TagListPanel({
                         ref={el => { textureBtnRefs.current[item] = el }}
                         type="button"
                         onClick={() => { setOpenTexturePicker(prev => prev === item ? null : item); setOpenColorPicker(null) }}
-                        className="p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
+                        className="p-1.5 btn-shape text-secondary hover:text-primary hover-layer transition-colors"
                       >
                         <Layers size={14} />
                       </button>
@@ -560,7 +560,7 @@ function TagListPanel({
                           className={`p-1.5 btn-shape transition-colors ${
                             linkedTpl
                               ? 'text-info-400 hover:text-info-300 hover-layer hover-tone-info'
-                              : 'text-secondary hover:text-primary hover:bg-hover'
+                              : 'text-secondary hover:text-primary hover-layer'
                           }`}
                         >
                           <Link2 size={14} />
@@ -674,7 +674,7 @@ function TagListPanel({
                     ref={newTagSwatchRef}
                     type="button"
                     onClick={() => { setNewTagColorOpen(p => !p); setNewTagTextureOpen(false) }}
-                    className="p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
+                    className="p-1.5 btn-shape text-secondary hover:text-primary hover-layer transition-colors"
                   >
                     <SwatchBook size={14} />
                   </button>
@@ -697,7 +697,7 @@ function TagListPanel({
                     ref={newTagTextureRef}
                     type="button"
                     onClick={() => { setNewTagTextureOpen(p => !p); setNewTagColorOpen(false) }}
-                    className="p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
+                    className="p-1.5 btn-shape text-secondary hover:text-primary hover-layer transition-colors"
                   >
                     <Layers size={14} />
                   </button>
@@ -751,7 +751,7 @@ function TagListPanel({
 
       {/* Combine summary */}
       {combineMode && (
-        <div className="mt-3 px-3 py-2.5 note-shape bg-surface-700/60 border-line text-xs text-secondary flex items-center gap-2">
+        <div className="mt-3 px-3 py-2.5 note-shape bg-fill-soft border-line text-xs text-secondary flex items-center gap-2">
           <GitMerge size={13} className="text-secondary shrink-0" />
           {selected.length === 0 && (
             <span>Select items to combine. The first item you pick becomes the survivor.</span>

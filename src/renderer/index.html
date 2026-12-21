@@ -14,6 +14,8 @@
         --splash-accent-light: #c9d5e3;
         --splash-button: #9ca3af;
         --splash-line: rgba(255,255,255,0.05);
+        --splash-close: #dc2626;
+        --splash-close-ink: #fff;
       }
       @keyframes splash-pulse {
         0%, 100% { opacity: 1; transform: scale(1); }
@@ -79,7 +81,7 @@
       .splash-btn.close { width: 30px; height: 30px; }
       .splash-btn svg { display: block; }
       .splash-btn:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
-      .splash-btn.close:hover { background: #dc2626; color: #fff; }
+      .splash-btn.close:hover { background: var(--splash-close); color: var(--splash-close-ink); }
       #splash-body {
         flex: 1;
         display: flex;
@@ -103,7 +105,7 @@
           var note = JSON.parse(localStorage.getItem('sm.startupTheme') || 'null')
           if (!note || typeof note !== 'object') return
           var root = document.documentElement, splash = note.splash || {}
-          var names = { bg: '--splash-bg-elevated', title: '--splash-accent-light', button: '--splash-button', line: '--splash-line' }
+          var names = { bg: '--splash-bg-elevated', title: '--splash-accent-light', button: '--splash-button', line: '--splash-line', close: '--splash-close', closeInk: '--splash-close-ink' }
           for (var key in names) if (typeof splash[key] === 'string' && /^#[0-9a-f]{6}$/i.test(splash[key])) root.style.setProperty(names[key], splash[key])
           if (typeof note.id === 'string' && /^[a-z0-9-]{1,80}$/.test(note.id)) root.dataset.theme = note.id
         } catch (e) { /* no note: the default theme's colors stay */ }

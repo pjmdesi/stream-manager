@@ -29,8 +29,10 @@ interface StartupTheme {
   /** The file of a theme of the user's own. */
   file?: ThemeFile
   /** The splash: its background, the app's name, the window buttons and
-   *  the line under the title bar, each as '#rrggbb'. */
-  splash: { bg: string; title: string; button: string; line: string }
+   *  the line under the title bar, each as '#rrggbb'. `close` and
+   *  `closeInk` are the close button under the pointer; a note from before
+   *  they were kept has none, and the splash keeps its own red. */
+  splash: { bg: string; title: string; button: string; line: string; close?: string; closeInk?: string }
 }
 
 /** Colors laid over one another, the first at the bottom, as one color
@@ -50,9 +52,9 @@ function splashColors(): StartupTheme['splash'] | null {
   const probe = document.createElement('div')
   probe.className = 'bg-page'
   probe.style.cssText = 'position:fixed;left:-99px;top:-99px;width:1px;height:1px;visibility:hidden'
-  probe.innerHTML = '<div class="bg-sidebar border-b border-line-soft text-accent-400"><span class="text-secondary"></span></div>'
+  probe.innerHTML = '<div class="bg-sidebar border-b border-line-soft text-accent-400"><span class="text-secondary"></span><span class="bg-danger-600 text-strong"></span></div>'
   document.body.appendChild(probe)
-  const bar = probe.firstElementChild as HTMLElement, button = bar.firstElementChild as HTMLElement
+  const bar = probe.firstElementChild as HTMLElement, button = bar.firstElementChild as HTMLElement, close = bar.lastElementChild as HTMLElement
   const page = getComputedStyle(probe).backgroundColor
   const barStyle = getComputedStyle(bar)
   const bg = flatten([page, barStyle.backgroundColor])
@@ -61,6 +63,8 @@ function splashColors(): StartupTheme['splash'] | null {
     title: flatten([bg, barStyle.color]),
     button: flatten([bg, getComputedStyle(button).color]),
     line: flatten([bg, barStyle.borderBottomColor]),
+    close: flatten([bg, getComputedStyle(close).backgroundColor]) ?? undefined,
+    closeInk: flatten([bg, getComputedStyle(close).color]) ?? undefined,
   }
   probe.remove()
   return colors && colors.title && colors.button && colors.line ? (colors as StartupTheme['splash']) : null

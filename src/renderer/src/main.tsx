@@ -34,11 +34,11 @@ class AppErrorBoundary extends Component<{ children: React.ReactNode }, { error:
             >
               <button
                 onClick={() => window.api.windowMinimize()}
-                className="p-1.5 rounded hover:bg-hover text-secondary hover:text-label transition-colors"
+                className="p-1.5 rounded hover-layer text-secondary hover:text-label transition-colors"
               >―</button>
               <button
                 onClick={() => window.api.windowClose()}
-                className="p-1.5 rounded hover:bg-danger-600 text-secondary hover:text-white transition-colors"
+                className="p-1.5 rounded hover:bg-danger-600 text-secondary hover:text-strong transition-colors"
               >✕</button>
             </div>
           </div>

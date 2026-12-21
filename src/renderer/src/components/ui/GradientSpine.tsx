@@ -80,7 +80,7 @@ export function GradientSpine({
           right edge to its row's left edge, diagonal whenever the stop
           position and its row don't align. */}
       <svg
-        className="shrink-0 text-white/50"
+        className="shrink-0 text-strong/50"
         width={TRACK_W}
         height={trackH}
         viewBox={`0 0 ${TRACK_W} ${trackH}`}

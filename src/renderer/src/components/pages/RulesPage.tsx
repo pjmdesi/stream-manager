@@ -275,7 +275,7 @@ export function RulesPage() {
                 )}
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-sm font-mono text-label truncate">{rule.watchPath}</span>
-                  <span className="text-xs bg-surface-600 text-accent-300 px-2 py-0.5 rounded">{rule.pattern}</span>
+                  <span className="text-xs bg-fill text-accent-300 px-2 py-0.5 rounded">{rule.pattern}</span>
                   <span className={`text-xs px-2 py-0.5 rounded ${
                     rule.action === 'move' ? 'bg-info-900/30 text-info-300' :
                     rule.action === 'copy' ? 'bg-success-900/30 text-success-300' :
@@ -361,7 +361,7 @@ export function RulesPage() {
                     <button
                       type="button"
                       onClick={() => { void window.api.cancelWatcherEvent(ev.id) }}
-                      className="p-1 btn-shape text-secondary hover:text-danger-400 hover:bg-hover transition-colors"
+                      className="p-1 btn-shape text-secondary hover:text-danger-400 hover-layer transition-colors"
                     >
                       <X size={12} />
                     </button>

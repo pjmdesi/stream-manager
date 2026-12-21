@@ -104,13 +104,13 @@ export function BulkTagModal({
           <div className="flex rounded-lg overflow-hidden border border-line self-start">
             <button
               onClick={() => switchMode('add')}
-              className={`px-4 py-1.5 text-xs font-medium transition-colors ${mode === 'add' ? 'bg-accent-600 text-strong' : 'text-secondary hover:text-primary hover:bg-hover'}`}
+              className={`px-4 py-1.5 text-xs font-medium transition-colors ${mode === 'add' ? 'bg-accent-600 text-strong' : 'text-secondary hover:text-primary hover-layer'}`}
             >
               Add Tags
             </button>
             <button
               onClick={() => switchMode('remove')}
-              className={`px-4 py-1.5 text-xs font-medium transition-colors border-l border-line ${mode === 'remove' ? 'bg-danger-700/70 text-strong' : 'text-secondary hover:text-primary hover:bg-hover'}`}
+              className={`px-4 py-1.5 text-xs font-medium transition-colors border-l border-line ${mode === 'remove' ? 'bg-danger-700/70 text-strong' : 'text-secondary hover:text-primary hover-layer'}`}
             >
               Remove Tags
             </button>

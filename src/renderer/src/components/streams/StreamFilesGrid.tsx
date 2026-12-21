@@ -59,7 +59,7 @@ const TAG_BORDER_STATIC: Record<TagColor, string> = {
   orange: 'border-tag-orange-400/70',
   teal: 'border-tag-teal-400/70',
   blue: 'border-tag-blue-400/70',
-  neutral: 'border-white/40',
+  neutral: 'border-strong/40',
 }
 const TAG_BORDER_HOVER: Record<TagColor, string> = {
   red: 'border-transparent group-hover/file:border-tag-red-400/70',
@@ -68,7 +68,7 @@ const TAG_BORDER_HOVER: Record<TagColor, string> = {
   orange: 'border-transparent group-hover/file:border-tag-orange-400/70',
   teal: 'border-transparent group-hover/file:border-tag-teal-400/70',
   blue: 'border-transparent group-hover/file:border-tag-blue-400/70',
-  neutral: 'border-transparent group-hover/file:border-white/40',
+  neutral: 'border-transparent group-hover/file:border-strong/40',
 }
 const TAG_TRAY_BG: Record<TagColor, string> = {
   red: 'bg-tag-red-500/20 text-tag-red-100',
@@ -85,7 +85,7 @@ const TRAY_CLS = 'flex w-full items-center justify-center gap-1 px-1.5 rounded-b
 // box recipe (py-1 + 1px border + text-[11px] line metrics via the ZWSP
 // child below) so the header row keeps the same height whether the filter
 // buttons render or not, expanded or collapsed — nothing below ever shifts.
-const COLLAPSE_BTN = 'inline-flex items-center px-1.5 py-1 btn-shape border border-transparent text-[11px] text-secondary hover:text-primary hover:bg-hover transition-colors'
+const COLLAPSE_BTN = 'inline-flex items-center px-1.5 py-1 btn-shape border border-transparent text-[11px] text-secondary hover:text-primary hover-layer transition-colors'
 // Zero-width space: gives the icon-only button a real text line box, so its
 // content height matches the text-bearing FilterToggles exactly.
 const ZWSP = <span className="w-0 overflow-hidden select-none">&#8203;</span>

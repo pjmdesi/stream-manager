@@ -192,7 +192,7 @@ const ZOOM_STEPS = [0.5, 0.75, 1]
 
 /** Full class strings per tone (Tailwind needs them written out). */
 const LAYER_TAB_BUTTON_TONE: Record<LayerTabTone, string> = {
-  accent: 'text-secondary hover:text-primary hover:bg-hover',
+  accent: 'text-secondary hover:text-primary hover-layer',
   blue: 'text-secondary hover:text-info-300 hover-layer hover-tone-info',
   amber: 'text-secondary hover:text-caution-300 hover-layer hover-tone-caution',
   red: 'text-secondary hover:text-danger-400 hover-layer hover-tone-danger',
@@ -1596,7 +1596,7 @@ function TransformHud() {
   else text = `X ${n(live.x)}   Y ${n(live.y)}`
   return (
     <div
-      className="absolute pointer-events-none px-1.5 py-0.5 rounded bg-surface-900/90 border border-line text-[10px] text-primary tabular-nums whitespace-pre z-10"
+      className="absolute pointer-events-none px-1.5 py-0.5 rounded bg-panel/90 border border-line text-[10px] text-primary tabular-nums whitespace-pre z-10"
       style={{ left: live.pointer.x + 14, top: live.pointer.y + 14 }}
     >
       {text}
@@ -2185,7 +2185,7 @@ function Overview({ streamsDir, templates, recents, onNewBlank, onOpenTemplate, 
                   <div className="opacity-0 group-hover:opacity-100 flex items-center gap-0.5 transition-all shrink-0">
                     <Tooltip content="Edit template">
                     <button
-                      className="p-1 btn-shape hover:bg-hover text-secondary hover:text-primary transition-colors"
+                      className="p-1 btn-shape hover-layer text-secondary hover:text-primary transition-colors"
                       onClick={e => { e.stopPropagation(); onOpenTemplate(t) }}
                     >
                       <Pencil size={12} />
@@ -2215,7 +2215,7 @@ function Overview({ streamsDir, templates, recents, onNewBlank, onOpenTemplate, 
             <h2 className="text-sm font-semibold text-label uppercase tracking-wider">Recent</h2>
             <button
               onClick={onClearRecents}
-              className="text-[10px] text-secondary hover:text-primary px-1.5 py-0.5 btn-shape hover:bg-hover transition-colors"
+              className="text-[10px] text-secondary hover:text-primary px-1.5 py-0.5 btn-shape hover-layer transition-colors"
             >
               Clear all
             </button>
@@ -2635,7 +2635,7 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill' }: {
       {gradPopOpen && gradPopPos && createPortal(
         <div
           ref={gradPopRef}
-          className="fixed z-50 w-[246px] bg-surface-800 border-line menu-shape shadow-xl p-2 flex flex-col gap-2"
+          className="fixed z-50 w-[246px] bg-panel border-line menu-shape shadow-xl p-2 flex flex-col gap-2"
           style={{ top: gradPopPos.top, bottom: gradPopPos.bottom, right: gradPopPos.right }}
         >
           {/* Gradients only: this popover applies whole fills, and in
@@ -2696,7 +2696,7 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill' }: {
               ref={gradPopBtnRef}
               type="button"
               onClick={() => { if (gradPopOpen) setGradPopOpen(false); else openGradPopover() }}
-              className={`p-1 rounded shrink-0 transition-colors ${gradPopOpen ? 'text-primary bg-fill' : 'text-secondary hover:text-primary hover:bg-hover'}`}
+              className={`p-1 rounded shrink-0 transition-colors ${gradPopOpen ? 'text-primary bg-fill' : 'text-secondary hover:text-primary hover-layer'}`}
             >
               <Palette size={12} />
             </button>
@@ -3030,7 +3030,7 @@ function LabeledField({ label, ariaLabel, value, onChange, step = 1, snapToStep 
   return (
     <div ref={frameRef} className={`min-w-0 ${fieldClass({ size: 'dense', form: 'frame' })} ${disabled ? 'opacity-50 pointer-events-none' : ''}`}>
       <span
-        className="w-6 shrink-0 flex items-center justify-center text-[10px] text-label border-r border-line select-none cursor-ew-resize hover:bg-hover transition-colors"
+        className="w-6 shrink-0 flex items-center justify-center text-[10px] text-label border-r border-line select-none cursor-ew-resize hover-layer transition-colors"
         aria-hidden
         onPointerDown={e => {
           if (e.button !== 0) return
@@ -3730,7 +3730,7 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
               <button
                 type="button"
                 onClick={toggleAspectLock}
-                className={`h-full w-4 flex items-center justify-center btn-shape transition-colors hover:bg-hover ${
+                className={`h-full w-4 flex items-center justify-center btn-shape transition-colors hover-layer ${
                   aspectLocked ? 'text-accent-300 hover:text-accent-200' : 'text-secondary hover:text-primary'
                 }`}
                 aria-label={aspectLocked ? 'Unlock aspect ratio' : 'Lock aspect ratio'}
@@ -7603,7 +7603,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                             className={`flex items-center gap-2 w-full px-2 py-1.5 text-xs text-left transition-colors ${
                               isCurrent
                                 ? 'bg-fill text-strong cursor-default'
-                                : 'text-label hover:bg-hover'
+                                : 'text-label hover-layer'
                             }`}
                           >
                             <img
@@ -7620,7 +7620,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                       <button
                         type="button"
                         onClick={() => { startNewVariant(); setVariantPickerOpen(false) }}
-                        className="flex items-center gap-2 w-full px-2 py-1.5 text-xs text-left text-accent-300 hover:bg-hover transition-colors"
+                        className="flex items-center gap-2 w-full px-2 py-1.5 text-xs text-left text-accent-300 hover-layer transition-colors"
                       >
                         <span className="w-12 h-7 rounded border border-dashed border-line flex items-center justify-center shrink-0">
                           <Plus size={12} />
@@ -7637,7 +7637,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                 <button
                   onClick={undo}
                   disabled={!canUndo}
-                  className="p-1.5 btn-shape hover:bg-hover text-secondary hover:text-primary disabled:dim-30 disabled:cursor-not-allowed transition-colors"
+                  className="p-1.5 btn-shape hover-layer text-secondary hover:text-primary disabled:dim-30 disabled:cursor-not-allowed transition-colors"
                 >
                   <Undo2 size={14} />
                 </button>
@@ -7646,7 +7646,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                 <button
                   onClick={redo}
                   disabled={!canRedo}
-                  className="p-1.5 btn-shape hover:bg-hover text-secondary hover:text-primary disabled:dim-30 disabled:cursor-not-allowed transition-colors"
+                  className="p-1.5 btn-shape hover-layer text-secondary hover:text-primary disabled:dim-30 disabled:cursor-not-allowed transition-colors"
                 >
                   <Redo2 size={14} />
                 </button>
@@ -7686,7 +7686,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   <button
                     onClick={() => setSaveTemplateOpen(true)}
                     disabled={!config.streamsDir}
-                    className="p-1.5 btn-shape hover:bg-hover text-secondary hover:text-primary disabled:dim-30 disabled:cursor-not-allowed transition-colors"
+                    className="p-1.5 btn-shape hover-layer text-secondary hover:text-primary disabled:dim-30 disabled:cursor-not-allowed transition-colors"
                   >
                     <BookMarked size={14} />
                   </button>
@@ -7703,7 +7703,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                 <button
                   onClick={exportPng}
                   disabled={missingFonts.length > 0 || missingImageLayers.length > 0}
-                  className="p-1.5 btn-shape hover:bg-hover text-secondary hover:text-primary disabled:dim-30 disabled:cursor-not-allowed transition-colors"
+                  className="p-1.5 btn-shape hover-layer text-secondary hover:text-primary disabled:dim-30 disabled:cursor-not-allowed transition-colors"
                 >
                   <Download size={14} />
                 </button>
@@ -7816,7 +7816,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               <Tooltip content="Add image" side="right">
                 <button
                   onClick={addImageLayer}
-                  className="p-2 btn-shape hover:bg-hover text-secondary hover:text-primary transition-colors"
+                  className="p-2 btn-shape hover-layer text-secondary hover:text-primary transition-colors"
                 >
                   <ImageIcon size={16} />
                 </button>
@@ -7824,29 +7824,29 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               <Tooltip content="Add text" side="right">
                 <button
                   onClick={addTextLayer}
-                  className="p-2 btn-shape hover:bg-hover text-secondary hover:text-primary transition-colors"
+                  className="p-2 btn-shape hover-layer text-secondary hover:text-primary transition-colors"
                 >
                   <Type size={16} />
                 </button>
               </Tooltip>
               <div className="w-6 h-px bg-line my-1" />
               <Tooltip content="Add rectangle" side="right">
-                <button onClick={() => addShapeLayer('rect')} className="p-2 btn-shape hover:bg-hover text-secondary hover:text-primary transition-colors">
+                <button onClick={() => addShapeLayer('rect')} className="p-2 btn-shape hover-layer text-secondary hover:text-primary transition-colors">
                   <Square size={16} />
                 </button>
               </Tooltip>
               <Tooltip content="Add ellipse" side="right">
-                <button onClick={() => addShapeLayer('ellipse')} className="p-2 btn-shape hover:bg-hover text-secondary hover:text-primary transition-colors">
+                <button onClick={() => addShapeLayer('ellipse')} className="p-2 btn-shape hover-layer text-secondary hover:text-primary transition-colors">
                   <Circle size={16} />
                 </button>
               </Tooltip>
               <Tooltip content="Add polygon" side="right">
-                <button onClick={() => addShapeLayer('polygon')} className="p-2 btn-shape hover:bg-hover text-secondary hover:text-primary transition-colors">
+                <button onClick={() => addShapeLayer('polygon')} className="p-2 btn-shape hover-layer text-secondary hover:text-primary transition-colors">
                   <Pentagon size={16} />
                 </button>
               </Tooltip>
               <Tooltip content="Add arrow" side="right">
-                <button onClick={() => addShapeLayer('arrow')} className="p-2 btn-shape hover:bg-hover text-secondary hover:text-primary transition-colors">
+                <button onClick={() => addShapeLayer('arrow')} className="p-2 btn-shape hover-layer text-secondary hover:text-primary transition-colors">
                   <ArrowBigRight size={16} />
                 </button>
               </Tooltip>
@@ -8283,7 +8283,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                     <Tooltip key={op} content={selectedIds.length >= 2 && alignMode === 'selection' ? `${label} to the first selected` : `${label} to the artboard`} side="bottom">
                       <button
                         onClick={() => handleAlign(op as AlignOp)}
-                        className="p-1.5 btn-shape hover:bg-hover text-secondary hover:text-label transition-colors"
+                        className="p-1.5 btn-shape hover-layer text-secondary hover:text-label transition-colors"
                       >
                         {icon}
                       </button>
@@ -8454,7 +8454,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                 next.delete(groupId)
                 return next
               })
-              const item = 'flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left text-label hover:bg-hover transition-colors'
+              const item = 'flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left text-label hover-layer transition-colors'
               return createPortal(
                 <>
                   <div className="fixed inset-0 z-[60]" onClick={close} />
@@ -8514,7 +8514,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                     <button
                       type="button"
                       onClick={toggleLayersCollapsed}
-                      className="h-full aspect-square flex items-center justify-center text-secondary hover:text-primary hover:bg-hover transition-colors"
+                      className="h-full aspect-square flex items-center justify-center text-secondary hover:text-primary hover-layer transition-colors"
                     >
                       {layersCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
                     </button>
@@ -8861,7 +8861,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                                 className={`relative flex items-center gap-1.5 pr-2 py-1 border-b border-line-soft cursor-pointer transition-colors ${
                                   slotDrop === layer.id ? 'bg-caution-600/30 text-caution-100'
                                     : maskSlotMenu?.groupId === layer.id ? 'bg-fill text-label'
-                                    : 'text-muted hover:text-label hover:bg-hover'
+                                    : 'text-muted hover:text-label hover-layer'
                                 }`}
                                 style={{ paddingLeft: indent(depth + 1) }}
                               >
@@ -8901,7 +8901,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                     <button
                       type="button"
                       onClick={togglePaletteCollapsed}
-                      className="h-full aspect-square flex items-center justify-center text-secondary hover:text-primary hover:bg-hover transition-colors"
+                      className="h-full aspect-square flex items-center justify-center text-secondary hover:text-primary hover-layer transition-colors"
                     >
                       {paletteCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
                     </button>
@@ -8930,7 +8930,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                       <button
                         type="button"
                         onClick={() => paletteAddInputRef.current?.click()}
-                        className={'p-1 btn-shape flex items-center justify-center text-secondary hover:text-primary hover:bg-hover transition-colors'}
+                        className={'p-1 btn-shape flex items-center justify-center text-secondary hover:text-primary hover-layer transition-colors'}
                       >
                         <Plus size={13} />
                       </button>
@@ -8967,7 +8967,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                           </button>
                         </Tooltip>
                         <Tooltip content="Reset to the default palette">
-                          <button type="button" onClick={() => setConfirmPaletteReset(true)} className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors">
+                          <button type="button" onClick={() => setConfirmPaletteReset(true)} className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors">
                             <RotateCcw size={12} />
                           </button>
                         </Tooltip>
@@ -8976,12 +8976,12 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                             import. (The web convention is the reverse;
                             deliberate choice for a local desktop app.) */}
                         <Tooltip content="Export the palette to a .json file">
-                          <button type="button" onClick={() => void exportPalette()} className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors">
+                          <button type="button" onClick={() => void exportPalette()} className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors">
                             <Upload size={12} />
                           </button>
                         </Tooltip>
                         <Tooltip content="Import colors from a palette .json — adds missing colors, never removes">
-                          <button type="button" onClick={() => void importPalette()} className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors">
+                          <button type="button" onClick={() => void importPalette()} className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors">
                             <Download size={12} />
                           </button>
                         </Tooltip>
@@ -9149,7 +9149,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                                       if (swatchDropIndex !== null) commitSwatchReorder(swatchDropIndex)
                                     }}
                                     onDragEnd={() => setSwatchDropIndex(null)}
-                                    className={`relative w-5 h-5 rounded-md border transition-shadow ${selectedSwatches.has(i) ? 'border-transparent ring-2 ring-accent-400' : 'border-white/50 hover:ring-1 hover:ring-white/70'}`}
+                                    className={`relative w-5 h-5 rounded-md border transition-shadow ${selectedSwatches.has(i) ? 'border-transparent ring-2 ring-accent-400' : 'border-strong/50 hover:ring-1 hover:ring-strong/70'}`}
                                     style={swatchTileStyle(v)}
                                   >
                                     {dropMarkers}
@@ -9183,7 +9183,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                                       const dragged = readDraggedSwatch(e.dataTransfer)
                                       if (dragged) insertPaletteSwatch(dragged, swatchDropIndex ?? i + 1)
                                     }}
-                                    className="relative w-5 h-5 rounded-md border border-white/50 cursor-grab active:cursor-grabbing"
+                                    className="relative w-5 h-5 rounded-md border border-strong/50 cursor-grab active:cursor-grabbing"
                                     style={swatchTileStyle(v)}
                                   >
                                     {dropMarkers}
@@ -9293,7 +9293,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                     <button
                       type="button"
                       onClick={togglePropertiesCollapsed}
-                      className="h-full aspect-square flex items-center justify-center text-secondary hover:text-primary hover:bg-hover transition-colors"
+                      className="h-full aspect-square flex items-center justify-center text-secondary hover:text-primary hover-layer transition-colors"
                     >
                       {propertiesCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
                     </button>
@@ -9336,7 +9336,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                     <button
                       type="button"
                       onClick={toggleAssetsCollapsed}
-                      className="h-full aspect-square flex items-center justify-center text-secondary hover:text-primary hover:bg-hover transition-colors"
+                      className="h-full aspect-square flex items-center justify-center text-secondary hover:text-primary hover-layer transition-colors"
                     >
                       {assetsCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
                     </button>
@@ -9359,13 +9359,13 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                       // p-0.5 box, so matching the old padding read cramped —
                       // the chrome needs a hair more air than the bare icon
                       // did for the glyph to stay parseable.
-                      className={`p-1 btn-shape flex items-center justify-center transition-colors ${assetOptionsOpen ? 'bg-fill text-primary' : 'text-secondary hover:text-primary hover:bg-hover'}`} aria-expanded={assetOptionsOpen}
+                      className={`p-1 btn-shape flex items-center justify-center transition-colors ${assetOptionsOpen ? 'bg-fill text-primary' : 'text-secondary hover:text-primary hover-layer'}`} aria-expanded={assetOptionsOpen}
                     >
                       <Sliders size={13} />
                     </button>
                     </Tooltip>
                     {assetOptionsOpen && (
-                      <div ref={assetOptionsMenuRef} className={`absolute right-0 z-30 w-56 bg-surface-900 border-line menu-shape shadow-xl p-1 ${assetOptionsPlacement === 'above' ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
+                      <div ref={assetOptionsMenuRef} className={`absolute right-0 z-30 w-56 bg-panel border-line menu-shape shadow-xl p-1 ${assetOptionsPlacement === 'above' ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
                         {(() => {
                           // Topic/Game implies season — when it's on, the
                           // season row is forced-checked + disabled.
@@ -9376,7 +9376,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                               type="button"
                               disabled={disabled}
                               onClick={onToggle}
-                              className={`w-full flex items-center gap-2 px-2 py-1.5 rounded text-left text-[11px] transition-colors ${disabled ? 'cursor-default opacity-60' : 'hover:bg-hover'}`}
+                              className={`w-full flex items-center gap-2 px-2 py-1.5 rounded text-left text-[11px] transition-colors ${disabled ? 'cursor-default opacity-60' : 'hover-layer'}`}
                             >
                               <CheckMark size="sm" checked={checked} />
                               <span className="text-primary">{label}</span>
@@ -9475,7 +9475,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                             <button
                               type="button"
                               onClick={() => { window.api.openInExplorer(g.key) }}
-                              className="shrink-0 p-1 -my-1 -mr-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
+                              className="shrink-0 p-1 -my-1 -mr-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors"
                               aria-label="Open this stream's folder"
                             >
                               <FolderOpen size={12} />
@@ -9578,7 +9578,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               && (currentStream.meta?.preferredThumbnail ?? '') === targetBasename
             return (
             <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-              <div className="bg-surface-800 border-line dialog-shape shadow-2xl w-[420px] flex flex-col overflow-hidden">
+              <div className="bg-panel border-line dialog-shape shadow-2xl w-[420px] flex flex-col overflow-hidden">
                 <div className="flex items-start gap-3 px-5 pt-5 pb-4">
                   <div className="shrink-0 mt-0.5 p-2 rounded-lg bg-danger-500/15">
                     <AlertTriangle size={18} className="text-danger-400" />
@@ -9651,7 +9651,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
           {/* Delete thumbnail confirmation modal */}
           {deleteThumbOpen && currentStream && (
             <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-              <div className="bg-surface-800 border-line dialog-shape shadow-2xl w-[420px] flex flex-col overflow-hidden">
+              <div className="bg-panel border-line dialog-shape shadow-2xl w-[420px] flex flex-col overflow-hidden">
                 <div className="flex items-start gap-3 px-5 pt-5 pb-4">
                   <div className="shrink-0 mt-0.5 p-2 rounded-lg bg-danger-500/15">
                     <AlertTriangle size={18} className="text-danger-400" />
@@ -9759,7 +9759,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
           same `confirmPickTemplate`. */}
       {templatePickerStream && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="bg-surface-800 border-line dialog-shape shadow-2xl w-[640px] max-h-[80vh] flex flex-col overflow-hidden">
+          <div className="bg-panel border-line dialog-shape shadow-2xl w-[640px] max-h-[80vh] flex flex-col overflow-hidden">
             <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-line shrink-0">
               {/* min-w-0 + flex-1 on the title wrapper so the truncate
                   rule has a real width constraint that follows the
@@ -9777,7 +9777,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               </div>
               <button
                 onClick={() => setTemplatePickerStream(null)}
-                className="shrink-0 p-1.5 btn-shape hover:bg-hover text-secondary hover:text-label transition-colors"
+                className="shrink-0 p-1.5 btn-shape hover-layer text-secondary hover:text-label transition-colors"
               >
                 <X size={15} />
               </button>

@@ -196,7 +196,7 @@ export function BroadcastPicker({
                       type="button"
                       onClick={() => pick(b.id)}
                       className={`flex flex-col items-start w-full px-3 py-2 text-left transition-colors border-b border-line-soft last:border-b-0 ${
-                        isCurrent ? 'bg-fill hover-layer text-strong' : 'text-label hover:bg-hover'
+                        isCurrent ? 'bg-fill hover-layer text-strong' : 'text-label hover-layer'
                       }`}
                     >
                       <RowContent broadcast={b} showDateOnly={showDateOnly} />

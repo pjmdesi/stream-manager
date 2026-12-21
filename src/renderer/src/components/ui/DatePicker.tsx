@@ -178,7 +178,7 @@ export function DatePicker({
             <button
               type="button"
               onClick={prevMonth}
-              className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
+              className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors"
               aria-label="Previous month"
             >
               <ChevronLeft size={14} />
@@ -186,27 +186,27 @@ export function DatePicker({
             <button
               type="button"
               onClick={() => { setPickerYear(viewYear); setMonthPickerOpen(o => !o) }}
-              className="font-heading text-xs font-medium text-primary hover:text-strong px-2 py-0.5 btn-shape hover:bg-hover transition-colors"
+              className="font-heading text-xs font-medium text-primary hover:text-strong px-2 py-0.5 btn-shape hover-layer transition-colors"
             >
               {MONTHS_LONG[viewMonth]} {viewYear}
             </button>
             <button
               type="button"
               onClick={nextMonth}
-              className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
+              className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors"
               aria-label="Next month"
             >
               <ChevronRight size={14} />
             </button>
 
             {monthPickerOpen && (
-              <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 z-10 bg-surface-900 border-line menu-shape shadow-lg p-2 w-56">
+              <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 z-10 bg-panel border-line menu-shape shadow-lg p-2 w-56">
                 <div className="flex items-center justify-between mb-2">
-                  <button type="button" onClick={() => setPickerYear(y => y - 1)} className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors" aria-label="Previous year">
+                  <button type="button" onClick={() => setPickerYear(y => y - 1)} className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors" aria-label="Previous year">
                     <ChevronLeft size={14} />
                   </button>
                   <span className="font-heading text-xs font-medium text-primary">{pickerYear}</span>
-                  <button type="button" onClick={() => setPickerYear(y => y + 1)} className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors" aria-label="Next year">
+                  <button type="button" onClick={() => setPickerYear(y => y + 1)} className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors" aria-label="Next year">
                     <ChevronRight size={14} />
                   </button>
                 </div>
@@ -220,7 +220,7 @@ export function DatePicker({
                         onClick={() => { setViewYear(pickerYear); setViewMonth(i); setMonthPickerOpen(false) }}
                         className={[
                           'py-1.5 rounded text-xs transition-colors',
-                          isSel ? 'bg-accent-600/30 text-accent-200 border border-accent-500/40' : 'text-label hover:bg-hover',
+                          isSel ? 'bg-accent-600/30 text-accent-200 border border-accent-500/40' : 'text-label hover-layer',
                         ].join(' ')}
                       >
                         {m}
@@ -266,7 +266,7 @@ export function DatePicker({
                     onClick={() => pick(c.iso)}
                     className={[
                       'relative h-7 w-full flex items-center justify-center rounded transition-colors',
-                      belowMin ? 'cursor-not-allowed opacity-30' : 'hover:bg-hover cursor-pointer',
+                      belowMin ? 'cursor-not-allowed opacity-30' : 'hover-layer cursor-pointer',
                       isSelected ? 'bg-accent-600/30 ring-1 ring-accent-500/50' : isToday ? 'ring-1 ring-accent-500/40' : '',
                     ].join(' ')}
                   >
@@ -298,7 +298,7 @@ export function DatePicker({
     return (
       // mx-auto: the panel is a fixed-width block, so it centers itself
       // in whatever container it's dropped into (the modal content box).
-      <div className="w-64 mx-auto bg-surface-900 border-line menu-shape p-2 flex flex-col gap-1.5">
+      <div className="w-64 mx-auto bg-well border-line menu-shape p-2 flex flex-col gap-1.5">
         <div className={disabled ? 'opacity-60 pointer-events-none' : ''}>
           {calendarBody}
         </div>
@@ -352,7 +352,7 @@ export function DatePicker({
         <div
           ref={popupRef}
           style={{ position: 'fixed', top: pos?.top ?? -9999, left: pos?.left ?? -9999, visibility: pos ? 'visible' : 'hidden' }}
-          className="z-[9999] bg-surface-900 border-line menu-shape shadow-xl p-2 w-60"
+          className="z-[9999] bg-panel border-line menu-shape shadow-xl p-2 w-60"
         >
           {calendarBody}
         </div>,

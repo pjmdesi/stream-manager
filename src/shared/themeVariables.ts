@@ -110,8 +110,8 @@ function colorOf(slate: ThemeFile, value: Resolved, where: string): string {
 // and an opacity (for the lines, that of the standard border; a grid at 0
 // is no grid). The steps of the lines are worked out from it
 // (themeOverlay.ts), and all are used as ordinary color classes
-// (border-line-soft, hover:bg-hover); the hover tint is also what the
-// `hover-layer` class draws (index.css).
+// (border-line-soft, focus:bg-hover); the hover tint is also what the
+// `hover-layer` class draws (index.css), which every pointer hover uses.
 function overlayVariables(slate: ThemeFile, theme: ThemeFile): Variables {
   const vars: Variables = {}
   const overlay = theme.overlay

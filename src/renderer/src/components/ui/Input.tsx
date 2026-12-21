@@ -218,7 +218,7 @@ export const Textarea: React.FC<TextareaProps> = ({
           <div
             onMouseDown={handleResizeStart}
             onDoubleClick={handleResizeReset}
-            className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover:bg-hover transition-colors pt-[8px] mt-[-8px]"
+            className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover-layer transition-colors pt-[8px] mt-[-8px]"
           >
             <Tooltip content="Drag to resize · double-click to reset" side="bottom">
               <GripHorizontal size={10} className="text-muted group-hover:text-label" />
@@ -535,7 +535,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
           tabIndex={-1}
           onClick={e => stepBy(1, e.shiftKey)}
           disabled={disabled || atMax}
-          className={`flex-1 flex items-center justify-center ${arrowWidth} text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary`}
+          className={`flex-1 flex items-center justify-center ${arrowWidth} text-secondary hover:text-primary hover-layer transition-colors disabled:dim-30 disabled:cursor-not-allowed disabled:hover:text-secondary`}
           aria-label="Increment"
         >
           <ChevronUp size={arrowSize} strokeWidth={2.5} />
@@ -547,7 +547,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
           tabIndex={-1}
           onClick={e => stepBy(-1, e.shiftKey)}
           disabled={disabled || atMin}
-          className={`flex-1 flex items-center justify-center ${arrowWidth} text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary`}
+          className={`flex-1 flex items-center justify-center ${arrowWidth} text-secondary hover:text-primary hover-layer transition-colors disabled:dim-30 disabled:cursor-not-allowed disabled:hover:text-secondary`}
           aria-label="Decrement"
         >
           <ChevronDown size={arrowSize} strokeWidth={2.5} />

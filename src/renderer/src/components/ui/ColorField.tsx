@@ -187,7 +187,7 @@ export const CHECKER_IMAGE = 'conic-gradient(var(--checker-a) 90deg, var(--check
  *  the palette panel and the per-field popover so the two can't drift. */
 export const RECENT_TILE_CLS = 'w-5 h-5'
 
-export const RECENT_FILL_CLS = 'block w-full h-full rounded-[5px] border border-dashed border-white/50'
+export const RECENT_FILL_CLS = 'block w-full h-full rounded-[5px] border border-dashed border-strong/50'
 
 /** Popover CONTENT shared by the per-field popover and the gradient
  *  control's header popover: palette grid first, recents below, mirroring
@@ -223,7 +223,7 @@ export function SwatchPopoverBody({ onApplySolid, onApplyGradient }: {
         <div className="flex flex-wrap gap-1.5">
           {pal.map((v, i) => (
             <Tooltip key={`${swatchKey(v)}-${i}`} content={swatchDescription(v)}>
-              <button type="button" onClick={() => apply(v)} className="w-5 h-5 rounded-md border border-white/50" style={swatchTileStyle(v)} />
+              <button type="button" onClick={() => apply(v)} className="w-5 h-5 rounded-md border border-strong/50" style={swatchTileStyle(v)} />
             </Tooltip>
           ))}
         </div>
@@ -464,7 +464,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
             aria-haspopup="dialog"
             aria-expanded={pickerOpen}
             onClick={() => { if (pickerOpen) closePicker(); else openPicker() }}
-            className="block h-full w-full input-start border border-white/50 cursor-pointer focus:outline-none"
+            className="block h-full w-full input-start border border-strong/50 cursor-pointer focus:outline-none"
             // Fade the swatch with the alpha so transparency is visible at a glance.
             style={{ backgroundColor: rgb, opacity: 0.35 + 0.65 * alpha }}
           />
@@ -573,7 +573,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
           type="button"
           onClick={() => { if (paletteOpen) setPaletteOpen(false); else openPopover() }}
           aria-label="Apply a palette color"
-          className={`p-1 rounded shrink-0 transition-colors ${paletteOpen ? 'text-primary bg-fill' : 'text-secondary hover:text-primary hover:bg-hover'}`}
+          className={`p-1 rounded shrink-0 transition-colors ${paletteOpen ? 'text-primary bg-fill' : 'text-secondary hover:text-primary hover-layer'}`}
         >
           <Palette size={12} />
         </button>
@@ -600,7 +600,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
       {paletteOpen && popPos && createPortal(
         <div
           ref={popRef}
-          className="fixed z-50 w-[246px] bg-surface-800 border-line menu-shape shadow-xl p-2 flex flex-col gap-2"
+          className="fixed z-50 w-[246px] bg-panel border-line menu-shape shadow-xl p-2 flex flex-col gap-2"
           style={{ top: popPos.top, bottom: popPos.bottom, right: popPos.right }}
           onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); setPaletteOpen(false) } }}
         >

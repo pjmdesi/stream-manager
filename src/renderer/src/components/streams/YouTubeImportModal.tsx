@@ -286,7 +286,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
                 key={v.videoId}
                 onClick={imported ? undefined : (e) => toggle(v.videoId, e.shiftKey)}
                 className={`flex items-center gap-3 px-3 py-2 select-none ${
-                  imported ? 'opacity-50' : `cursor-pointer ${isSelected ? 'bg-accent-500/10' : 'hover:bg-hover'}`
+                  imported ? 'opacity-50' : `cursor-pointer ${isSelected ? 'bg-accent-500/10' : 'hover-layer'}`
                 }`}
               >
                 <CheckMark checked={isSelected && !imported} />
@@ -317,7 +317,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
                 <button
                   type="button"
                   onClick={e => { e.stopPropagation(); window.api.openUrl(`https://studio.youtube.com/video/${v.videoId}/edit`) }}
-                  className="p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
+                  className="p-1.5 btn-shape text-secondary hover:text-primary hover-layer transition-colors"
                 >
                   <ExternalLink size={13} />
                 </button>

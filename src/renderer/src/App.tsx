@@ -1272,26 +1272,26 @@ function AppInner() {
           <Tooltip content="Minimize to tray" side="bottom">
             <button
               onClick={() => window.api.windowMinimizeToTray()}
-              className="p-1.5 rounded hover:bg-hover text-secondary hover:text-label transition-colors"
+              className="p-1.5 rounded hover-layer text-secondary hover:text-label transition-colors"
             >
               <ArrowDownToDot size={14} />
             </button>
           </Tooltip>
           <button
             onClick={() => window.api.windowMinimize()}
-            className="p-1.5 rounded hover:bg-hover text-secondary hover:text-label transition-colors"
+            className="p-1.5 rounded hover-layer text-secondary hover:text-label transition-colors"
           >
             <Minus size={14} />
           </button>
           <button
             onClick={() => window.api.windowMaximize()}
-            className="p-1.5 rounded hover:bg-hover text-secondary hover:text-label transition-colors"
+            className="p-1.5 rounded hover-layer text-secondary hover:text-label transition-colors"
           >
             {isMaximized ? <Minimize2 size={14} /> : <Square size={14} />}
           </button>
           <button
             onClick={() => window.api.windowClose()}
-            className="p-1.5 rounded hover:bg-danger-600 text-secondary hover:text-white transition-colors"
+            className="p-1.5 rounded hover:bg-danger-600 text-secondary hover:text-strong transition-colors"
           >
             {/* Lucide's X has more whitespace around its strokes than Square's
                 box outline, so it visually reads ~1–2px smaller at the same

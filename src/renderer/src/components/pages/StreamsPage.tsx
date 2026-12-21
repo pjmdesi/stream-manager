@@ -3930,7 +3930,7 @@ export function StreamsPage({
                       }
                     }}
                     disabled={loading}
-                    className="p-1 btn-shape text-secondary hover:text-label hover:bg-hover transition-colors disabled:opacity-50"
+                    className="p-1 btn-shape text-secondary hover:text-label hover-layer transition-colors disabled:opacity-50"
                   >
                     <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
                   </button>
@@ -4212,7 +4212,7 @@ export function StreamsPage({
             )
           ) : (
             <table className="w-full text-sm border-collapse table-fixed">
-              <thead className="sticky top-0 bg-sidebar/80 backdrop-blur-sm z-10 border-b border-white/50">
+              <thead className="sticky top-0 bg-sidebar/80 backdrop-blur-sm z-10 border-b border-strong/50">
                 <tr className="text-[11px] font-semibold text-secondary uppercase tracking-wider">
                   {selectMode && <th className="pl-3 py-2 w-[36px]" />}
                   <th className="p-0" style={{ width: thumbWidth }}>Thumbnail</th>
@@ -4252,7 +4252,7 @@ export function StreamsPage({
                                     <button
                                       onClick={() => { setFilterTypes(new Set()); setOpenFilter(null) }}
                                       disabled={filterTypes.size === 0}
-                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-line-soft transition-colors disabled:dim-30 disabled:cursor-default text-accent-400 hover:text-accent-300 hover:bg-hover disabled:hover:bg-transparent disabled:hover:text-accent-400"
+                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-line-soft transition-colors disabled:dim-30 disabled:cursor-default text-accent-400 hover:text-accent-300 hover-layer disabled:hover:text-accent-400"
                                     >
                                       <X size={11} className="shrink-0" />
                                       Clear filters
@@ -4268,8 +4268,8 @@ export function StreamsPage({
                                             !viable && !filterTypes.has(t)
                                               ? 'opacity-30 cursor-default'
                                               : filterTypes.has(t)
-                                                ? `${color.text} hover:bg-hover`
-                                                : 'text-label hover:bg-hover'
+                                                ? `${color.text} hover-layer`
+                                                : 'text-label hover-layer'
                                           }`}
                                         >
                                           <span
@@ -4320,7 +4320,7 @@ export function StreamsPage({
                                     <button
                                       onClick={() => { setFilterGames(new Set()); setOpenFilter(null) }}
                                       disabled={filterGames.size === 0}
-                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-line-soft transition-colors disabled:dim-30 disabled:cursor-default text-info-400 hover:text-info-300 hover:bg-hover disabled:hover:bg-transparent disabled:hover:text-info-400"
+                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-line-soft transition-colors disabled:dim-30 disabled:cursor-default text-info-400 hover:text-info-300 hover-layer disabled:hover:text-info-400"
                                     >
                                       <X size={11} className="shrink-0" />
                                       Clear filters
@@ -4337,8 +4337,8 @@ export function StreamsPage({
                                             !viable && !filterGames.has(g)
                                               ? 'opacity-30 cursor-default'
                                               : filterGames.has(g)
-                                                ? 'text-info-300 hover:bg-hover'
-                                                : 'text-label hover:bg-hover'
+                                                ? 'text-info-300 hover-layer'
+                                                : 'text-label hover-layer'
                                           }`}
                                         >
                                           <span className={`checkbox-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center ${filterGames.has(g) ? 'bg-info-500 border-info-500' : 'border-line-strong'}`}>
@@ -4515,7 +4515,7 @@ export function StreamsPage({
             <button
               type="button"
               onClick={toggleSidebar}
-              className="flex flex-col items-center justify-start pt-4 gap-2 h-full w-full text-secondary hover:text-primary hover:bg-hover transition-colors"
+              className="flex flex-col items-center justify-start pt-4 gap-2 h-full w-full text-secondary hover:text-primary hover-layer transition-colors"
               aria-label="Expand sidebar"
             >
               <ChevronLeft size={16} />
@@ -5556,7 +5556,7 @@ const StreamListItem = memo(function StreamListItem({
         <td colSpan={missingColSpan} className="px-2 py-2 align-middle">
           <div className="flex items-center gap-3">
             <span className="text-sm font-mono text-danger-400">{folder.folderName}</span>
-            <span className="text-[11px] px-1.5 py-0.5 rounded-full border border-danger-300/40 bg-danger-500/10 text-danger-300">Folder not found on disk</span>
+            <span className="text-[11px] chip-shape border-danger-300/40 bg-danger-500/10 text-danger-300">Folder not found on disk</span>
           </div>
         </td>
       </tr>
@@ -5627,7 +5627,7 @@ const StreamListItem = memo(function StreamListItem({
           ? (isToday
               ? 'border-b border-info-900/30 bg-info-900/15 hover-layer'
               : 'border-b border-upcoming-900/30 bg-upcoming-900/15 hover-layer')
-          : 'border-b border-line hover:bg-hover'
+          : 'border-b border-line hover-layer'
       } ${selected ? (
         // Right-edge indicator lives on the date cell below (search for
         // `selected-row-indicator`) so it stays visible when the sidebar
@@ -6191,7 +6191,7 @@ function SidebarMonthCalendar({
           type="button"
           onClick={prevMonth}
           disabled={prevMonthDisabled}
-          className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
+          className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors disabled:dim-30 disabled:cursor-not-allowed disabled:hover:text-secondary"
           aria-label="Previous month"
         >
           <ChevronLeft size={14} />
@@ -6199,14 +6199,14 @@ function SidebarMonthCalendar({
         <button
           type="button"
           onClick={openPicker}
-          className="font-heading text-xs font-medium text-primary hover:text-strong px-2 py-0.5 btn-shape hover:bg-hover transition-colors"
+          className="font-heading text-xs font-medium text-primary hover:text-strong px-2 py-0.5 btn-shape hover-layer transition-colors"
         >
           {monthLabel}
         </button>
         <button
           type="button"
           onClick={nextMonth}
-          className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
+          className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors"
           aria-label="Next month"
         >
           <ChevronRight size={14} />
@@ -6215,7 +6215,7 @@ function SidebarMonthCalendar({
         {pickerOpen && (
           <div
             ref={pickerRef}
-            className="absolute top-full left-1/2 -translate-x-1/2 mt-1 z-30 bg-surface-900 border-line menu-shape shadow-lg p-2 w-56"
+            className="absolute top-full left-1/2 -translate-x-1/2 mt-1 z-30 bg-panel border-line menu-shape shadow-lg p-2 w-56"
           >
             {/* Year nav */}
             <div className="flex items-center justify-between mb-2">
@@ -6223,7 +6223,7 @@ function SidebarMonthCalendar({
                 type="button"
                 onClick={() => setPickerYear(pickerYear - 1)}
                 disabled={prevPickerYearDisabled}
-                className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
+                className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors disabled:dim-30 disabled:cursor-not-allowed disabled:hover:text-secondary"
                 aria-label="Previous year"
               >
                 <ChevronLeft size={14} />
@@ -6232,7 +6232,7 @@ function SidebarMonthCalendar({
               <button
                 type="button"
                 onClick={() => setPickerYear(pickerYear + 1)}
-                className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
+                className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors"
                 aria-label="Next year"
               >
                 <ChevronRight size={14} />
@@ -6255,7 +6255,7 @@ function SidebarMonthCalendar({
                         ? 'text-text-800 cursor-not-allowed'
                         : isSelected
                           ? 'bg-accent-600/30 text-accent-200 border border-accent-500/40'
-                          : 'text-label hover:bg-hover',
+                          : 'text-label hover-layer',
                     ].join(' ')}
                   >
                     {m}
@@ -6360,7 +6360,7 @@ function SidebarMonthCalendar({
               // reflowed). Height stays constant since the calendar box is fixed.
               className={[
                 'relative w-full h-full flex items-center justify-center rounded transition-colors',
-                has ? 'cursor-pointer hover:bg-hover' : 'cursor-default',
+                has ? 'cursor-pointer hover-layer' : 'cursor-default',
                 c.isToday ? 'ring-1 ring-accent-500/50' : '',
               ].join(' ')}
             >
@@ -6409,7 +6409,7 @@ function SidebarMonthCalendar({
                     key={f.relativePath}
                     type="button"
                     onClick={() => onSelectStream(f)}
-                    className="text-left text-xs text-strong hover:bg-hover rounded px-2 py-1 truncate max-w-[260px] transition-colors"
+                    className="text-left text-xs text-strong hover-layer rounded px-2 py-1 truncate max-w-[260px] transition-colors"
                   >
                     {title}
                   </button>
@@ -6452,7 +6452,7 @@ function SidebarMonthCalendar({
             className={`p-1.5 rounded transition-colors ${
               settingsOpen
                 ? 'bg-fill text-primary'
-                : 'text-secondary hover:text-primary hover:bg-hover'
+                : 'text-secondary hover:text-primary hover-layer'
             }`}
             aria-label="Calendar settings"
           >
@@ -6464,7 +6464,7 @@ function SidebarMonthCalendar({
           // the calendar widget's px-3 inset, same as the day grid),
           // so the popover's width naturally matches the calendar
           // content width regardless of the sidebar's overall width.
-          <div className="absolute top-full left-0 right-0 mt-1.5 z-20 bg-surface-900 border-line menu-shape shadow-lg p-2.5 flex flex-col gap-2.5">
+          <div className="absolute top-full left-0 right-0 mt-1.5 z-20 bg-panel border-line menu-shape shadow-lg p-2.5 flex flex-col gap-2.5">
             {/* First day of week: a switch */}
             <div className="flex flex-col gap-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-secondary">First day of week</span>
@@ -7895,7 +7895,7 @@ function SidebarDetail({
             <button
               type="button"
               onClick={() => onReschedule(broadcastMismatches.get('date'))}
-              className="text-xs text-secondary font-mono tabular-nums hover:text-accent-300 hover:bg-hover btn-shape px-1.5 py-0.5 -ml-1.5 transition-colors flex items-center gap-1"
+              className="text-xs text-secondary font-mono tabular-nums hover:text-accent-300 hover-layer btn-shape px-1.5 py-0.5 -ml-1.5 transition-colors flex items-center gap-1"
             >
               <span>{folder.date}</span>
               <PencilLine size={9} />
@@ -8273,7 +8273,7 @@ function SidebarDetail({
                       <button
                         type="button"
                         onClick={() => setDescPreview(p => !p)}
-                        className={`p-1 rounded transition-colors ${descPreview ? 'bg-fill text-primary' : 'text-secondary hover:text-primary hover:bg-hover'}`}
+                        className={`p-1 rounded transition-colors ${descPreview ? 'bg-fill text-primary' : 'text-secondary hover:text-primary hover-layer'}`}
                         aria-label={descPreview ? 'Back to editing' : 'Preview rendered text'}
                       >
                         {descPreview ? <PencilLine size={13} /> : <Eye size={13} />}
@@ -8327,7 +8327,7 @@ function SidebarDetail({
                       window.addEventListener('mouseup', onUp)
                     }}
                     onDoubleClick={() => setDescHeight(null)}
-                    className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover:bg-hover transition-colors pt-[8px] mt-[-8px]"
+                    className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover-layer transition-colors pt-[8px] mt-[-8px]"
                   >
                     <Tooltip content="Drag to resize · double-click to reset" side="bottom">
                       <GripHorizontal size={10} className="text-muted group-hover:text-label" />
@@ -9861,7 +9861,7 @@ function EditableTextField({
       <div
         onMouseDown={handleResizeStart}
         onDoubleClick={handleResizeReset}
-        className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover:bg-hover transition-colors pt-[8px] mt-[-8px]"
+        className="group relative z-0 cursor-ns-resize flex items-center justify-center h-4 rounded-b-lg hover-layer transition-colors pt-[8px] mt-[-8px]"
       >
         <Tooltip content="Drag to resize · double-click to reset" side="bottom">
           <GripHorizontal size={10} className="text-muted group-hover:text-label" />
@@ -10034,7 +10034,7 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
         >
           {value && !labelOverride && (
             <button
-              className="w-full text-left px-3 py-2 text-xs text-secondary hover:bg-hover transition-colors border-b border-line-soft"
+              className="w-full text-left px-3 py-2 text-xs text-secondary hover-layer transition-colors border-b border-line-soft"
               onClick={() => { onChange(''); close() }}
             >
               — Clear —
@@ -10047,7 +10047,7 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
             <button
               key={t.id}
               className={`w-full text-left px-3 py-2 text-xs transition-colors ${
-                t.id === value ? 'text-accent-300 bg-accent-600/20' : 'text-label hover:bg-hover'
+                t.id === value ? 'text-accent-300 bg-accent-600/20' : 'text-label hover-layer'
               }`}
               onClick={() => { onChange(t.id); close() }}
             >
@@ -10167,7 +10167,7 @@ function NumberStepperField({
           tabIndex={-1}
           disabled={disabled}
           onClick={e => step(e.shiftKey ? 10 : 1)}
-          className="flex-1 flex items-center justify-center w-4 border-l border-line text-secondary hover:text-primary hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
+          className="flex-1 flex items-center justify-center w-4 border-l border-line text-secondary hover:text-primary hover-layer transition-colors disabled:cursor-not-allowed disabled:hover:text-secondary"
           aria-label="Increment"
         >
           <ChevronUp size={10} strokeWidth={2.5} />
@@ -10179,7 +10179,7 @@ function NumberStepperField({
           tabIndex={-1}
           disabled={disabled}
           onClick={e => step(e.shiftKey ? -10 : -1)}
-          className="flex-1 flex items-center justify-center w-4 border-l border-t border-line text-secondary hover:text-primary hover:bg-hover transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-secondary"
+          className="flex-1 flex items-center justify-center w-4 border-l border-t border-line text-secondary hover:text-primary hover-layer transition-colors disabled:cursor-not-allowed disabled:hover:text-secondary"
           aria-label="Decrement"
         >
           <ChevronDown size={10} strokeWidth={2.5} />

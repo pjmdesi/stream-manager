@@ -27,7 +27,7 @@
 // while a value is being changed, so both always agree.
 
 /** The names the app draws with, used as color classes (`border-line`,
- *  `border-line-soft`, `hover:bg-hover`). */
+ *  `border-line-soft`, `focus:bg-hover`). */
 export const OVERLAY_NAMES = ['line-soft', 'line', 'line-strong', 'hover'] as const
 export type OverlayName = (typeof OVERLAY_NAMES)[number]
 

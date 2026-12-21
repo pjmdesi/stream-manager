@@ -29,13 +29,13 @@ const VARIANT: Record<Variant, { side: 'bottom' | 'right' }> = {
   toolbar: { side: 'bottom' },
 }
 const ICON = 13
-const BTN = 'p-1 hover:bg-hover'
+const BTN = 'p-1 hover-layer'
 // The box is drawn as an input (APP-14): the theme's Field color in its
 // quieter step, as the fields of the stream sidebar have it, with the
 // corners and the border of inputs. In a row it is as high as a dense input.
 const GROUP = 'input-shape bg-field-soft border-line'
 
-const BTN_BASE = 'rounded text-secondary hover:text-primary transition-colors disabled:dim-30 disabled:cursor-default disabled:hover:bg-transparent disabled:hover:text-secondary'
+const BTN_BASE = 'rounded text-secondary hover:text-primary transition-colors disabled:dim-30 disabled:cursor-default disabled:hover:text-secondary'
 
 /**
  * Previous/next navigation shared by the stream-detail sidebar header, the
@@ -217,7 +217,7 @@ export function StreamNavButtons({
                   className={`flex items-baseline gap-2 w-full px-3 py-1 text-xs text-left transition-colors ${
                     isCurrent ? 'bg-accent-900/25 text-accent-300 cursor-default'
                       : unavailable ? 'text-secondary cursor-default'
-                      : 'text-label hover:bg-hover'
+                      : 'text-label hover-layer'
                   }`}
                 >
                   <span className={`tabular-nums shrink-0 w-6 text-right ${tone}`}>{epNum}:</span>

@@ -120,7 +120,7 @@ export function VideoRow({
     <div
       onClick={onClick}
       className={`group/vrow flex items-center gap-2.5 ${indent} py-1.5 rounded-lg transition-colors ${onClick ? 'cursor-pointer' : ''} ${
-        active ? 'bg-accent-600/20' : 'hover:bg-hover'
+        active ? 'bg-accent-600/20' : 'hover-layer'
       }${justHydrated ? ' save-attention' : ''}`}
     >
       <VideoThumb path={path} height={compact ? 22 : 34} checker={isClipKind} rounded="rounded" />

@@ -273,8 +273,8 @@ const POINTER_TINTS = ['hover']
 const LAYER = '.hover-layer, .push-wall'
 
 /** The pointer tint an element would show under the pointer, if any: it
- *  takes one as a background in some state (`hover:bg-hover`,
- *  `group-hover/nav:bg-hover`, `focus:bg-hover`), and
+ *  takes one as a background in some state (`group-hover/nav:bg-hover`,
+ *  `focus:bg-hover`; a plain pointer hover is the layer above), and
  *  that state is one it can be in (`enabled:hover:` asks for a control that
  *  is not disabled, `disabled:hover:` for one that is). */
 function pointerTint(el: Element, cls: string): string | null {
@@ -351,7 +351,7 @@ function TokenRow({ themeId, token, label, draft }: { themeId: string; token: Th
           disabled={!v.changed}
           onClick={() => resetToken(themeId, token)}
           aria-label={`Reset ${tokenTitle(label)}`}
-          className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+          className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors disabled:dim-25 disabled:hover:text-secondary"
         >
           <RotateCcw size={11} />
         </button>
@@ -461,7 +461,7 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
               disabled={!changed}
               onClick={onReset}
               aria-label={`Reset ${what}`}
-              className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+              className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors disabled:dim-25 disabled:hover:text-secondary"
             >
               <RotateCcw size={11} />
             </button>
@@ -546,7 +546,7 @@ function ContrastWarning({ themeId, draft, id, title, what, warning }: { themeId
           aria-expanded={open}
           aria-label={`${what} is hard to read`}
           onClick={() => onOpen(!open)}
-          className="p-1 btn-shape text-caution-400 hover:text-caution-300 hover:bg-hover transition-colors"
+          className="p-1 btn-shape text-caution-400 hover:text-caution-300 hover-layer transition-colors"
         >
           <AlertTriangle size={11} />
         </button>
@@ -797,7 +797,7 @@ function ShapeRows({ themeId, name, title, uses, draft }: { themeId: string; nam
               disabled={!changed}
               onClick={() => { if (corner === 'all') resetShape(themeId, name); else resetCorner(themeId, name, CORNERS[i]) }}
               aria-label={`Reset ${what}`}
-              className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+              className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors disabled:dim-25 disabled:hover:text-secondary"
             >
               <RotateCcw size={11} />
             </button>
@@ -871,7 +871,7 @@ function BorderRows({ themeId, name, title, uses, draft }: { themeId: string; na
               disabled={!changed}
               onClick={() => resetBorder(themeId, name, key)}
               aria-label={`Reset ${what}`}
-              className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+              className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors disabled:dim-25 disabled:hover:text-secondary"
             >
               <RotateCcw size={11} />
             </button>
@@ -1123,7 +1123,7 @@ function FontRow({ themeId, kind, draft }: { themeId: string; kind: FontKind; dr
             disabled={!v.changed}
             onClick={() => resetFont(themeId, kind)}
             aria-label={`Reset the ${title} font`}
-            className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+            className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors disabled:dim-25 disabled:hover:text-secondary"
           >
             <RotateCcw size={11} />
           </button>
@@ -1163,7 +1163,7 @@ function MarkRows({ themeId, draft }: { themeId: string; draft: Draft }) {
             disabled={!v.changed}
             onClick={() => resetMark(themeId)}
             aria-label="Reset Check mark"
-            className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+            className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors disabled:dim-25 disabled:hover:text-secondary"
           >
             <RotateCcw size={11} />
           </button>
@@ -1278,7 +1278,7 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
         onClick={() => setOpen(o => !o)}
         onMouseEnter={() => highlightUses(tokens[0], themeId)}
         onMouseLeave={() => highlightUses(null)}
-        className="flex items-center gap-2 h-6 rounded hover:bg-hover transition-colors cursor-pointer"
+        className="flex items-center gap-2 h-6 rounded hover-layer transition-colors cursor-pointer"
       >
         {RAMP_USES[name]
           ? <Tooltip content={RAMP_USES[name]} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{toggle}</Tooltip>
@@ -1343,7 +1343,7 @@ function TagColors({ themeId, draft }: { themeId: string; draft: Draft }) {
   const colors = TAGS.map(token => ({ token, ...tokenValue(themeId, token, draft) }))
   return (
     <div className="flex flex-col py-1">
-      <div onClick={toggle} className="flex items-center justify-between gap-2 h-6 rounded hover:bg-hover transition-colors cursor-pointer">
+      <div onClick={toggle} className="flex items-center justify-between gap-2 h-6 rounded hover-layer transition-colors cursor-pointer">
         <Tooltip content="The colors your own tags can have, and the Player's markers and audio tracks with them." side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">
           <button type="button" aria-expanded={open} className="flex items-center gap-1.5 text-left text-xs text-primary whitespace-nowrap">
             <ChevronRight size={11} className={`shrink-0 text-secondary transition-transform ${open ? 'rotate-90' : ''}`} />
@@ -1630,7 +1630,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
                   type="button"
                   onClick={() => setCloseAsk(null)}
                   aria-label="Never mind, don't close"
-                  className="p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
+                  className="p-1.5 btn-shape text-secondary hover:text-primary hover-layer transition-colors"
                 >
                   <Undo2 size={14} />
                 </button>
@@ -1640,7 +1640,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
                   type="button"
                   onClick={closeAndClear}
                   aria-label="Yes, close and clear the changes"
-                  className="p-1.5 btn-shape text-danger-400 hover:text-danger-300 hover:bg-hover transition-colors"
+                  className="p-1.5 btn-shape text-danger-400 hover:text-danger-300 hover-layer transition-colors"
                 >
                   <X size={14} />
                 </button>
@@ -1657,7 +1657,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
                   type="button"
                   onClick={openElements}
                   aria-label="Go to the Elements page"
-                  className={`p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors ${elementsSeen ? '' : 'elements-attention'}`}
+                  className={`p-1.5 btn-shape text-secondary hover:text-primary hover-layer transition-colors ${elementsSeen ? '' : 'elements-attention'}`}
                 >
                   <LayoutGrid size={14} />
                 </button>
@@ -1667,7 +1667,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
                   type="button"
                   onClick={requestClose}
                   aria-label="Close the theme editor"
-                  className="p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
+                  className="p-1.5 btn-shape text-secondary hover:text-primary hover-layer transition-colors"
                 >
                   <X size={14} />
                 </button>
@@ -1792,7 +1792,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
                 type="button"
                 onClick={() => setConfirmReset(false)}
                 aria-label="Never mind, don't reset"
-                className="p-1.5 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors"
+                className="p-1.5 btn-shape text-secondary hover:text-primary hover-layer transition-colors"
               >
                 <Undo2 size={14} />
               </button>
@@ -1802,7 +1802,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
                 type="button"
                 onClick={() => { resetDraft(themeId); setConfirmReset(false) }}
                 aria-label="Yes, reset the changes"
-                className="p-1.5 btn-shape text-danger-400 hover:text-danger-300 hover:bg-hover transition-colors"
+                className="p-1.5 btn-shape text-danger-400 hover:text-danger-300 hover-layer transition-colors"
               >
                 <RotateCcw size={14} />
               </button>

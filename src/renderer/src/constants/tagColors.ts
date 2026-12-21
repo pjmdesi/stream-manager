@@ -162,9 +162,9 @@ export const TAG_COLORS: TagColor[] = [
     chip: 'bg-tag-white-500/90 text-[#28292a] border-[#747677]/40',
     // On a light page a white name cannot be read: it is dark there.
     text: 'text-tag-white-name',
-    highlight: 'bg-white/20',
+    highlight: 'bg-strong/20',
     swatch: 'bg-tag-white-500',
-    ring: 'ring-white/80',
+    ring: 'ring-strong/80',
     check: 'text-[#28292a]',
   },
   {
@@ -203,7 +203,7 @@ export const TAG_COLORS: TagColor[] = [
     label: 'Black',
     chip: 'bg-tag-black-chip text-[#dcdee2] border-white/25',
     text: 'text-tag-black-100',
-    highlight: 'bg-white/10',
+    highlight: 'bg-strong/10',
     swatch: 'bg-tag-black-500 border border-white/30',
     ring: 'ring-tag-black-200/70',
   },
@@ -300,8 +300,8 @@ export const DEFAULT_TAG_COLOR = 'purple'
 /**
  * Per-color SVG fill class for waveform paths. Mirrors the TAG_COLORS
  * palette one step lighter (400) at ~70% opacity so the fill reads
- * against the bg-black/60 waveform strip. Static map — Tailwind's
- * purger never strips the strings.
+ * against the waveform strip (`strip-60`: dark on a dark page, faint on a
+ * light one). A static map, so Tailwind keeps the classes.
  */
 const WAVEFORM_FILL: Record<string, string> = {
   slate: 'fill-tag-slate-400/70',
@@ -318,11 +318,12 @@ const WAVEFORM_FILL: Record<string, string> = {
   pink: 'fill-tag-pink-400/70',
   'true-purple': 'fill-tag-purple-400/70',
   brown: 'fill-tag-brown-400/70',
-  // Black's literal fill would be invisible on the bg-black/60 waveform
-  // strip — a mid gray keeps the waveform readable while staying "black
-  // flavored". White is fine as-is.
+  // Black's literal fill could not be seen on the dark waveform strip: a
+  // mid gray keeps the waveform readable while staying "black flavored".
+  // White takes the theme's strongest text color, which is white in a dark
+  // theme and dark in a light one, where the strip is light.
   black: 'fill-tag-black-300/70',
-  white: 'fill-white/70',
+  white: 'fill-strong/70',
 }
 
 export function getWaveformFillClass(colorKey: string | undefined): string {

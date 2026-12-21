@@ -65,7 +65,7 @@ export function ZoomControl({
             type="button"
             onClick={onReset}
             aria-label="Reset zoom"
-            className="p-1 btn-shape flex items-center justify-center text-secondary hover:text-primary hover:bg-hover transition-colors"
+            className="p-1 btn-shape flex items-center justify-center text-secondary hover:text-primary hover-layer transition-colors"
           >
             <RotateCcw size={11} />
           </button>

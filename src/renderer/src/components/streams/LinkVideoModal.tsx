@@ -280,7 +280,7 @@ export function LinkVideoModal({ isOpen, onClose, kind, stream, nav, items, curr
           </div>
           <div className="card-shape border-line bg-well overflow-hidden">
             <div className="flex items-stretch h-16">
-              <div className="self-stretch aspect-video shrink-0 overflow-hidden bg-surface-700 flex items-center justify-center text-secondary">
+              <div className="self-stretch aspect-video shrink-0 overflow-hidden bg-well flex items-center justify-center text-secondary">
                 {stream.thumbPath
                   ? <ThumbImage path={stream.thumbPath} thumbsKey={stream.thumbsKey} className="w-full h-full object-cover" placeholderClassName="w-full h-full flex items-center justify-center" iconSize={14} />
                   : <ImageOff size={14} />}

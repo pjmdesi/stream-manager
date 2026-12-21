@@ -732,7 +732,7 @@ export function IntegrationsPage({ initialStatus }: {
                   <Tooltip content="Click to copy" triggerClassName="self-start">
                   <button
                     onClick={() => srCopyToClipboard(`rtmp://localhost:${srPort || 1935}/sm`, 'server')}
-                    className="group flex items-center gap-3 px-2 py-1 rounded hover:bg-hover transition-colors text-left"
+                    className="group flex items-center gap-3 px-2 py-1 rounded hover-layer transition-colors text-left"
                   >
                     <span className="text-xs text-secondary w-20 shrink-0">Server URL</span>
                     <code className="font-mono text-xs font-semibold text-primary select-all">
@@ -746,7 +746,7 @@ export function IntegrationsPage({ initialStatus }: {
                   <Tooltip content="Click to copy" triggerClassName="self-start">
                   <button
                     onClick={() => srCopyToClipboard(config.streamRelayInboundKey || 'live', 'key')}
-                    className="group flex items-center gap-3 px-2 py-1 rounded hover:bg-hover transition-colors text-left"
+                    className="group flex items-center gap-3 px-2 py-1 rounded hover-layer transition-colors text-left"
                   >
                     <span className="text-xs text-secondary w-20 shrink-0">Stream Key</span>
                     <code className="font-mono text-xs font-semibold text-primary select-all">

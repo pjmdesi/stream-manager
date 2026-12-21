@@ -48,6 +48,19 @@ export default [
           selector: "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='number']",
           message: 'Raw <input type="number"> is banned (app rule). Use the NumberInput primitive (ui/Input.tsx); for the player crop toolbar use CropNumberInput.',
         },
+        {
+          // App rule (APP-92): a pointer hover is the hover layer. The plain
+          // form replaces a background where the layer lies over it, and it
+          // would be a second way to draw a hover that a later change could
+          // miss. A tint in another state (`focus:bg-hover`,
+          // `group-hover/nav:bg-hover`) stays a color class.
+          selector: "Literal[value=/(^|\\s)hover:bg-hover(\\s|$)/]",
+          message: 'hover:bg-hover is banned (app rule). Use the class hover-layer.',
+        },
+        {
+          selector: "TemplateElement[value.raw=/(^|\\s)hover:bg-hover(\\s|$)/]",
+          message: 'hover:bg-hover is banned (app rule). Use the class hover-layer.',
+        },
       ],
     },
   },
