@@ -471,6 +471,9 @@
 - **THU-56** [differentiator] [impact:2]
   A new text alignment feature that will "auto-square" a text box. The idea is that if a text element in the thumbnail has more than one line, it would use the first line as the baseline width, and then resize the other lines of the same text element so that the start and end of each line lines up with the start and end of the first line. This will necessitate the ability to allow users to change the font-size of a single text element per line.
 
+- **THU-61** [impact:2]
+  Add a button just for screenshot files that are created by SM via the player page. This button will take the user directly to that frame in the player. This button should be available in the files grid file items and the thumbnail editor asset panel items. It would open the video file in the player and seek to the location of the frame. If something is already open in the player, it would replace it unless one of the tools is open such as the clipping tool or the multi-track audio tool, in which case, it should ask the user if they still want to replace it.
+
 ### Converter
 
 - **CONV-3** [perf] [investigate]
@@ -681,6 +684,7 @@
     b. color field values in the properties panel of the thumbnail editor are focusable, but they could use an outline around them to be more clear, currently the text inside gets highlighted, but the field itself does not have an outline or any other indication that it is focused.
     c. Player markers (added 2026-09-07): a focused marker already seeks on Enter (it is a button, and M now focuses the marker it places). Double-pressing Enter on a focused marker should open its edit popup and auto-focus the name input.
     d. Color grids (added 2026-09-07): the marker popup's swatches and the tag color picker should support arrow keys to move through the grid, with Enter or Space selecting the focused color.
+    e. Menus that open from a button (added 2026-12-20): a focused dropdown opens on Enter or Space, but its menu cannot be reached with Tab, and Escape closes the whole panel behind it where it should close the menu alone. Seen on the template dropdowns of the stream panel ("Assign template"). The tag color popup cannot be tabbed into either, and the other menus and popups that open from a button are probably the same: to be checked together.
 
 - **APP-8** [big] [investigate]
   Add the ability for the app to update on its own without having to send the user to the GitHub releases page to download the new version. This would be a big improvement for user experience. Maybe there's a library that can handle this. We would need to set up a system for hosting the updates, and then the app would need to check for updates on startup and prompt the user to download and install (or skip) the new version if one is available (would show the release notes for the new version and any versions in between the newest, suggested version and their current version).
