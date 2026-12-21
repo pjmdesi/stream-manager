@@ -70,6 +70,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 
 - Each Settings section is now a card, like the Integrations page, so the sections are easy to tell apart while scrolling. Appearance moved up to second place, right after Profile.
 - The Integrations page keeps its content to the same width as Settings.
+- In a narrow window the row of tabs in Settings scrolls along with the page, so the tab of the section you are in stays in view.
 
 ## Questions and bug reports
 

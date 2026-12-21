@@ -446,6 +446,33 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
     sectionEls.current.get(id)?.scrollIntoView({ behavior: local.disableAnimations ? 'auto' : 'smooth', block: 'start' })
   }
 
+  // The strip of tabs scrolls sideways in a narrow window, and the active
+  // tab changes as the page scrolls: the strip follows, so the active tab is
+  // always whole in view. The room kept at either end is the strip's own
+  // padding, so the first and the last tab come to rest where they start.
+  const navRef = useRef<HTMLElement>(null)
+  const smoothTabs = !local.disableAnimations
+  const showActiveTab = useCallback(() => {
+    const nav = navRef.current
+    const tab = nav?.querySelector<HTMLElement>('[aria-current="true"]')
+    if (!nav || !tab) return
+    const strip = nav.getBoundingClientRect()
+    const box = tab.getBoundingClientRect()
+    const room = 24
+    const by = box.left < strip.left + room ? box.left - strip.left - room
+      : box.right > strip.right - room ? box.right - strip.right + room
+      : 0
+    if (Math.abs(by) >= 1) nav.scrollBy({ left: by, behavior: smoothTabs ? 'smooth' : 'auto' })
+  }, [smoothTabs])
+  useEffect(() => { showActiveTab() }, [activeSection, showActiveTab])
+  useEffect(() => {
+    const nav = navRef.current
+    if (!nav) return
+    const watch = new ResizeObserver(() => showActiveTab())
+    watch.observe(nav)
+    return () => watch.disconnect()
+  }, [showActiveTab])
+
   // Per-key dirty check — a key is dirty when its staged value differs
   // from what's saved. Drives both the per-field label dots and the
   // section nav-chip dots. Blue matches the "local edit" mismatch dot
@@ -532,7 +559,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
       {/* Jump-nav — always visible below the header. Clicking a chip
           scrolls the content to that section; the active chip tracks the
           section in view; a dot marks sections with unsaved changes. */}
-      <nav className="shrink-0 border-b border-line-soft overflow-x-auto">
+      <nav ref={navRef} className="shrink-0 border-b border-line-soft overflow-x-auto">
         {/* `w-max mx-auto` centers the chips when they fit and falls back
             to left-anchored + horizontal scroll when they don't (narrow
             window), so the first chip is always reachable. */}
@@ -548,6 +575,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                 <button
                   type="button"
                   onClick={() => jumpTo(s.id)}
+                  aria-current={active ? 'true' : undefined}
                   className={`relative flex items-center gap-1.5 px-2.5 py-1 btn-shape text-xs whitespace-nowrap transition-colors ${
                     active ? 'bg-accent-600/25 text-accent-200' : 'text-secondary hover:text-primary hover-layer'
                   }`}

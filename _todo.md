@@ -278,6 +278,12 @@
 - **STR-68** [a11y] [investigate] [impact:3]
   Using the streams list with the keyboard. A row is no tab stop, so a stream cannot be opened without the mouse, while the buttons a row shows under the pointer are tab stops and take the focus unseen (ten of them in a list of four streams, measured 2026-12-18). To work out before anything is built: how the rows are moved through and opened (one stop for the list with the arrow keys inside it, or a stop per row), how a row's own actions are reached from it, what select mode and the filters above the list do with the keyboard, and whether the answer carries to the other lists of rows (a stream's files, the Converter's jobs, the Player's recent list). Also: with a stream open, the actions of the rows lie under the stream's sidebar and still take the focus (six stops in a list of four). Belongs with APP-7.
 
+- **STR-69** [bug] [ui] [impact:1]
+  The red row of a stream whose folder is missing stops short of the list's right edge in a wide window. Its wide cell spans six columns, and the table has seven after the thumbnail once the Notes column shows. Measured 2026-12-21 at 1900 px: the row's color ended 250 px before the edge, under Actions. Filed 2026-12-21.
+
+- **STR-70** [feature] [needs-design] [impact:2]
+  A stream whose folder is missing cannot be cleared from the list. Its row has no actions, so the only way today is to make a folder of that name in Explorer and then delete the stream in the app. To decide: what the row offers (remove the stream's record, or point it at the folder's new place), and what removing does with what the record holds (the YouTube link, notes, clip drafts). Filed 2026-12-21.
+
 ### Player
 
 - **PLR-3** [perf] [maybe]
