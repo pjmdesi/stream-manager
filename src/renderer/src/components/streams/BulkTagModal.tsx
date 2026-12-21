@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Tags } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { Modal } from '../ui/Modal'
+import { SegmentedRadio } from '../ui/SegmentedRadio'
 import { TagComboBox } from '../ui/TagComboBox'
 
 export function BulkTagModal({
@@ -101,20 +102,14 @@ export function BulkTagModal({
         )}
         {/* Mode toggle */}
         {!progress && (
-          <div className="flex btn-shape btn-border overflow-hidden border-line self-start">
-            <button
-              onClick={() => switchMode('add')}
-              className={`px-4 py-1.5 text-xs font-medium transition-colors ${mode === 'add' ? 'bg-accent-600 text-strong' : 'text-secondary hover:text-primary hover-layer'}`}
-            >
-              Add Tags
-            </button>
-            <button
-              onClick={() => switchMode('remove')}
-              className={`px-4 py-1.5 text-xs font-medium transition-colors border-l border-line ${mode === 'remove' ? 'bg-danger-700/70 text-strong' : 'text-secondary hover:text-primary hover-layer'}`}
-            >
-              Remove Tags
-            </button>
-          </div>
+          <SegmentedRadio
+            aria-label="Add or remove tags"
+            size="sm"
+            fit
+            value={mode}
+            onChange={switchMode}
+            options={[{ value: 'add', label: 'Add Tags' }, { value: 'remove', label: 'Remove Tags' }]}
+          />
         )}
         {!progress && (
           <p className="text-xs text-secondary -mt-2">

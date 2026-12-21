@@ -2,7 +2,7 @@ import { app, BrowserWindow, shell, ipcMain, screen, Tray, Menu, MenuItem, nativ
 import { join } from 'path'
 import fs from 'fs'
 import Store from 'electron-store'
-import { isDev, iconPath } from './env'
+import { isDev, isDevBuild, iconPath } from './env'
 
 // ── Diagnostic: trace every mkdir of a date-pattern folder ───────────────
 // A phantom "2024-06-18" stream folder keeps reappearing without explicit
@@ -337,6 +337,10 @@ if (!gotLock) {
   // Found during the v2.6.0 sweep, 2026-09-08.
   app.exit(0)
 }
+
+// Dev Tools, "Turn off subpixel text smoothing": Chromium takes the switch
+// only before the app is ready, so the setting counts from the next start.
+if (isDevBuild() && getConfig().devDisableLcdText) app.commandLine.appendSwitch('disable-lcd-text')
 
 app.on('second-instance', () => {
   const win = BrowserWindow.getAllWindows()[0]

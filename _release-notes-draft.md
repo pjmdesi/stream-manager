@@ -55,6 +55,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 ## Streams
 
 - The Push to YouTube and Push to Twitch buttons are plain buttons now. Their logos keep the brand colors.
+- Edit Tags has the same Add Tags / Remove Tags switch as the rest of the app, so it follows the theme.
 
 ## Player
 

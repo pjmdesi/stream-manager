@@ -135,7 +135,7 @@ const SETTINGS_SECTIONS: SettingsSectionMeta[] = [
   { id: 'ai', label: 'AI Suggestions', icon: <Bot size={14} />, keys: ['aiPreventRepeatSuggestions'] },
   { id: 'cache', label: 'Cache', icon: <HardDrive size={14} />, keys: ['audioCacheLimit'] },
   { id: 'system', label: 'System', icon: <MonitorCog size={14} />, keys: ['checkForUpdates', 'startWithWindows', 'startMinimized', 'startMinimizedOnlyAtStartup'] },
-  { id: 'devtools', label: 'Dev Tools', icon: <FlaskConical size={14} />, keys: ['slowAnimations', 'devForceYouTubeQuotaExceeded'], dev: true },
+  { id: 'devtools', label: 'Dev Tools', icon: <FlaskConical size={14} />, keys: ['slowAnimations', 'devForceYouTubeQuotaExceeded', 'devDisableLcdText'], dev: true },
 ]
 
 /** A settings section with an icon'd header. Registers its DOM node by
@@ -1172,7 +1172,12 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             <Checkbox
               checked={!!local.slowAnimations}
               onChange={v => setLocal(prev => ({ ...prev, slowAnimations: v }))}
-              label={<div><div className="text-sm font-medium text-primary">Slow down animations (5×) {dirtyDot('slowAnimations')}</div><div className="text-xs text-secondary">Multiplies all motion animation durations by 10 to make transitions easier to inspect.</div></div>}
+              label={<div><div className="text-sm font-medium text-primary">Slow down animations (5×) {dirtyDot('slowAnimations')}</div><div className="text-xs text-secondary">Multiplies all motion animation durations by 5 to make transitions easier to inspect.</div></div>}
+            />
+            <Checkbox
+              checked={!!local.devDisableLcdText}
+              onChange={v => setLocal(prev => ({ ...prev, devDisableLcdText: v }))}
+              label={<div><div className="text-sm font-medium text-primary">Turn off subpixel text smoothing {dirtyDot('devDisableLcdText')}</div><div className="text-xs text-secondary">Smooths all text in gray, as the text inside a dialog already is, so a page and a dialog draw the same type alike. Save, then restart the app: the setting counts from the next start.</div></div>}
             />
             <ForceQuotaToggle
               checked={!!local.devForceYouTubeQuotaExceeded}

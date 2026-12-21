@@ -697,6 +697,13 @@ h1, h2, h3, h4,
 .strip-40 { background-color: rgb(0 0 0 / calc(0.4 - 0.32 * var(--page-light, 0))); }
 .strip-60 { background-color: rgb(0 0 0 / calc(0.6 - 0.5 * var(--page-light, 0))); }
 .bg-tag-black-chip { background-color: color-mix(in srgb, rgb(var(--c-tag-black-500) / 0.92) calc(var(--page-light, 0) * 100%), rgb(0 0 0 / 0.6)); }
+/* Small text in Twitch's purple on a box tinted with that purple (the label
+   in the post-stream prompt). Twitch's colors are not themed, so the light
+   purple that reads on a dark page stayed light on a light one and was
+   lost there: on a light page the text is a dark purple. Both hold 4.5 to 1
+   on the box in the four built-in themes (measured 2026-12-21; the light
+   purple at eight tenths, as it was, came to 4.2 in Slate). */
+.text-twitch-label { color: color-mix(in srgb, #772ce8 calc(var(--page-light, 0) * 100%), #bf94ff); }
 
 @layer utilities {
   .dim-25 { opacity: calc(0.25 + var(--dim-more)); }

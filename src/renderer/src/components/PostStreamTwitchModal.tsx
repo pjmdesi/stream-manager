@@ -121,7 +121,7 @@ export function PostStreamTwitchModal() {
         <div className="flex items-start gap-2 px-3 py-2 note-shape bg-twitch-400/10 border-twitch-400/30">
           <LucideTwitch size={14} className="text-twitch-400 shrink-0 mt-0.5" />
           <div className="min-w-0 flex-1">
-            <div className="text-[10px] uppercase tracking-wider text-twitch-300/80">Next stream</div>
+            <div className="text-[10px] uppercase tracking-wider text-twitch-label">Next stream</div>
             <TruncatedText text={suggestion.displayTitle} className="text-sm text-strong truncate" />
             {suggestion.payload.game && (
               <div className="text-xs text-secondary truncate">{suggestion.payload.game}</div>
