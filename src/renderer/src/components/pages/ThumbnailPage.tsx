@@ -4682,6 +4682,9 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
   // ── Container / zoom / pan ────────────────────────────────────────────────
   const canvasContainerRef = useRef<HTMLDivElement>(null)
   const [containerSize, setContainerSize] = useState({ w: 800, h: 600 })
+  // The zoom control in the canvas's lower corner, as an element: the
+  // selection tools keep clear of it (AnchoredPanel's `avoid`).
+  const [canvasZoomEl, setCanvasZoomEl] = useState<HTMLDivElement | null>(null)
   const [fitScale, setFitScale] = useState(1)
   const [viewZoom, setViewZoom] = useState(1)
   const [viewPan, setViewPan] = useState({ x: 0, y: 0 })
@@ -8253,7 +8256,8 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   boundsW={containerSize.w}
                   boundsH={containerSize.h}
                   gap={12}
-                  className="gap-0.5 px-1 py-0.5 border border-line"
+                  avoid={[canvasZoomEl]}
+                  className="gap-0.5 px-1 py-0.5 border-line"
                 >
                   {/* Mode toggle stays visible with one layer selected, lit
                       on artboard and disabled, so the user can see which
@@ -8334,6 +8338,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
 
               {/* The zoom, its quick steps and the reset (ui/ZoomControl). */}
               <ZoomControl
+                boxRef={setCanvasZoomEl}
                 className="absolute bottom-3 left-3"
                 zoom={viewZoom}
                 fit={fitScale}

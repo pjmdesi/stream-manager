@@ -61,6 +61,10 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - The pop-out video window can zoom: the mouse wheel zooms at the pointer, a middle-click drag moves the zoomed picture, and a double middle-click shows the whole picture again. Handy for showing a detail on stream.
 - The crop controls on the video keep clear of the zoom control and of the frame grab and pop-out buttons in the lower corners. They used to land on each other.
 
+## Thumbnail editor
+
+- The selection tools under a selected layer keep clear of the zoom control in the lower left corner. They could cover it.
+
 ## Settings
 
 - Each Settings section is now a card, like the Integrations page, so the sections are easy to tell apart while scrolling. Appearance moved up to second place, right after Profile.

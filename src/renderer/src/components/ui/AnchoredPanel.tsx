@@ -15,6 +15,10 @@ import React, { useLayoutEffect, useRef, useState } from 'react'
  * that thing's top edge and not the container's, so the panel sits above it.
  * Only a container too low for both lets them meet, and there the caller's
  * z-indexes decide which is on top.
+ *
+ * Its corners and its border are the theme's for what opens beside the
+ * thing it belongs to (`menu-shape`); the caller gives the border its color
+ * (`border-line`, or the color of the tool the panel belongs to).
  */
 export function AnchoredPanel({ anchor, boundsW, boundsH, gap = 6, avoid, className = '', onMouseDown, children }: {
   /** The anchor rect in CONTAINER coordinates (already mapped through any
@@ -28,7 +32,8 @@ export function AnchoredPanel({ anchor, boundsW, boundsH, gap = 6, avoid, classN
    *  (see the header). They may sit outside the panel's own container, as
    *  long as they are drawn over it; one that is not there yet is `null`. */
   avoid?: readonly (HTMLElement | null)[]
-  /** Appended to the panel's base classes (border color, spacing). */
+  /** Appended to the panel's base classes: the border's color and the
+   *  spacing. No `border` and no `rounded-*`, which the shape gives. */
   className?: string
   /** The panel is usually a SIBLING of a zoom/pan wrapper, so stage
    *  gestures do not bubble to it naturally; callers forward middle-click
@@ -74,7 +79,7 @@ export function AnchoredPanel({ anchor, boundsW, boundsH, gap = 6, avoid, classN
   return (
     <div
       ref={ref}
-      className={`absolute z-20 flex items-center rounded-lg bg-panel/95 shadow-xl ${className}`}
+      className={`absolute z-20 flex items-center menu-shape bg-panel/95 shadow-xl ${className}`}
       style={{ left: pos.left, top: pos.top }}
       onMouseDown={onMouseDown}
     >

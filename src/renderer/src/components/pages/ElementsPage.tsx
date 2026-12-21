@@ -13,6 +13,7 @@ import { Checkbox } from '../ui/Checkbox'
 import { TogglePill } from '../ui/TogglePill'
 import { SegmentedRadio } from '../ui/SegmentedRadio'
 import { ZoomControl } from '../ui/ZoomControl'
+import { AnchoredPanel } from '../ui/AnchoredPanel'
 import { PLATE_BOX } from '../ui/plate'
 import { ValueBar } from '../ui/ValueBar'
 import { DatePicker } from '../ui/DatePicker'
@@ -443,6 +444,10 @@ export function ElementsPage() {
           <ZoomControlSpec />
         </Group>
 
+        <Group title="Floating panel">
+          <AnchoredPanelSpec />
+        </Group>
+
         <Group title="Tag palette">
           <Spec label="The colors a tag, an audio track or a marker can have, as the Player's marker editor lists them">
             <TagColorSwatches currentKey={tagColor} onPick={setTagColor} />
@@ -653,6 +658,49 @@ function ZoomControlSpec() {
         </div>
       </Spec>
     </div>
+  )
+}
+
+/** The panel of tools that follows a selection on a canvas or a video
+ *  (ui/AnchoredPanel): under the frame it belongs to, inside the frame
+ *  where there is no room below, and above the zoom control where that is
+ *  in its way. The switch moves the frame. */
+const PANEL_FRAMES = {
+  below: { x: 330, y: 24, w: 150, h: 84 },
+  inside: { x: 330, y: 96, w: 150, h: 96 },
+  corner: { x: 24, y: 70, w: 150, h: 84 },
+} as const
+function AnchoredPanelSpec() {
+  const [where, setWhere] = useState<keyof typeof PANEL_FRAMES>('below')
+  const [zoomEl, setZoomEl] = useState<HTMLDivElement | null>(null)
+  const [zoom, setZoom] = useState(0.68)
+  const W = 560, H = 200
+  const frame = PANEL_FRAMES[where]
+  return (
+    <Spec label="a panel of tools under a selection, with a zoom control in the corner">
+      <SegmentedRadio
+        aria-label="Where the selection is"
+        fit
+        value={where}
+        onChange={setWhere}
+        options={[
+          { value: 'below', label: 'Room below' },
+          { value: 'inside', label: 'No room below' },
+          { value: 'corner', label: 'Over the zoom control' },
+        ]}
+      />
+      <div className="relative overflow-hidden bg-page canvas-grid border border-line" style={{ width: W, height: H }}>
+        <div className="absolute border border-dashed border-strong/50" style={{ left: frame.x, top: frame.y, width: frame.w, height: frame.h }} />
+        <AnchoredPanel anchor={frame} boundsW={W} boundsH={H} avoid={[zoomEl]} className="gap-0.5 px-1 py-0.5 border-line">
+          {[<Pencil key="a" size={14} />, <Crop key="b" size={14} />, <Magnet key="c" size={14} />].map((icon, i) => (
+            <button key={i} type="button" aria-label={`Sample tool ${i + 1}`} className="p-1.5 btn-shape hover-layer text-secondary hover:text-label transition-colors">
+              {icon}
+            </button>
+          ))}
+        </AnchoredPanel>
+        <ZoomControl boxRef={setZoomEl} className="absolute bottom-3 left-3" zoom={zoom} fit={0.68} steps={[1, 2]} onZoom={setZoom} onReset={() => setZoom(0.68)} fitTooltip="Fit the whole picture in view" resetTooltip="Show the whole picture again" />
+      </div>
+    </Spec>
   )
 }
 

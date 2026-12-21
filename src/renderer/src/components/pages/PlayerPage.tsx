@@ -1128,7 +1128,7 @@ function DraftSessionItem({
 
   const body = (
     <div
-      className={`group/item w-full text-left flex items-center gap-2 ${compact ? 'pl-3 pr-1' : 'pl-6 pr-2'} py-1.5 rounded-lg transition-colors ${editing ? '' : isExporting ? 'cursor-not-allowed' : 'cursor-pointer'} ${
+      className={`group/item w-full text-left flex items-center gap-2 ${compact ? 'pl-3 pr-1' : 'pl-6 pr-2'} py-1.5 btn-shape transition-colors ${editing ? '' : isExporting ? 'cursor-not-allowed' : 'cursor-pointer'} ${
         isActive ? 'bg-accent-600/20' : isExporting ? 'opacity-60' : 'hover-layer'
       }`}
       onClick={editing || isExporting ? undefined : onClick}
@@ -4892,7 +4892,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       boundsW={vcSize.w}
                       boundsH={vcSize.h}
                       avoid={[stageZoomEl, stageButtonsEl]}
-                      className="gap-1.5 px-1.5 py-1 border border-info-500/30"
+                      className="gap-1.5 px-1.5 py-1 border-info-500/30"
                       onMouseDown={e => { if (e.button === 1) startVideoPanDrag(e) }}
                     >
                       <CropAspectSelector
