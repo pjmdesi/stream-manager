@@ -85,6 +85,8 @@
 4. STR-66
 5. STR-34
 6. APP-94
+7. APP-95
+8. APP-96
 
 ## Improvement ideas
 
@@ -373,6 +375,9 @@
 
 - **THU-59** [bug] [ui]
   In the thumbnail editor, the Assets panel shows "Loading assets…" for good on a canvas that belongs to no stream (New blank). Seen 2026-12-18. Cause, read from the code: the panel takes "no list" for "still loading", and there is no list in four cases that are not loading: no stream, no streams folder, a stream that is no longer in the listing, and a listing that failed. Each needs its own line in place of the spinner, and a failure has to say that it is one.
+
+- **THU-60** [ui]
+  The font settings of the theme editor for the text of a thumbnail: one shared font settings component (font family, weight, italic, letter spacing, the other axes of a variable font under "Advanced options", the note about the font) in place of the Font family and Style fields. A variable font can then be set to any weight and to its other axes in a thumbnail too. The style a saved design has maps to a weight and italic, so old designs stay as they are. Text on clips is expected to use the component later. From the font work of APP-88 (2026-12-20). Measured then: a canvas has no axis setting of its own, so an axis value has to sit in a font rule; letter spacing and width work on a canvas.
 
 - **THU-12** [ui]
   Add stroke corner options to all stroke fields that can support them. It should be easy to add as a radio style button group in the properties panel for the layer as a combined input like the color field input groups. We should use icons to represent the different corner options (miter, round, bevel). And if possible, a radio style group that controls the stroke alignment (inside, center, outside) should be added as well.
@@ -692,9 +697,9 @@
 - **APP-14** [ui] [impact:5]
   Themes for the UI: Slate (the design as it was), Light and Pure Black to start with, more to follow, and an editor so that users can make their own. A theme is more than a shift of hue, brightness or saturation, and each one may trade something away for its purpose (goal set 2026-12-11).
   This is the parent ticket. The work was split into tickets of its own on 2026-12-18, and the long log that stood here went with that:
-    - Done: the theme system (APP-77), the theme editor (APP-78), themes of the user's own (APP-79), shapes and borders (APP-80), buttons and inputs from the theme (APP-81), what lies over a picture and the small marks (APP-82).
-    - Built in: Cyberstream 2077 (APP-85, 2026-12-20).
-    - Open: Light (APP-83), Pure Black (APP-84), the startup flash (APP-86), focus rings (APP-87), what is not a color yet (APP-88), a warning for colors that are hard to read (APP-89), the editor's tooltips (APP-90), versions of the theme file (APP-91), and what a theme does not reach yet (APP-92).
+    - Done: the theme system (APP-77), the theme editor (APP-78), themes of the user's own (APP-79), shapes and borders (APP-80), buttons and inputs from the theme (APP-81), what lies over a picture and the small marks (APP-82), Light (APP-83), Pure Black (APP-84), Cyberstream 2077 as a built-in (APP-85), the startup flash (APP-86), focus rings (APP-87).
+    - Open: fonts (APP-88), one focus ring for the keyboard (APP-93), a warning for colors that are hard to read (APP-89), the editor's tooltips (APP-90), versions of the theme file (APP-91), and what a theme does not reach yet (APP-92).
+    - For a later update of the theme editor: gradient backgrounds (APP-94), texture backgrounds (APP-95), the case of text (APP-96), spacing (APP-97).
   Order of work, decided 2026-12-18: the themes are tuned until all of them are approved, then comes the startup flash. Clown Vomit, the fourth theme of the first plan, was dropped the same day.
 
 - **APP-77** [ui] [done] [impact:5]
@@ -732,7 +737,7 @@
 
 - **APP-85** [ui] [impact:3] [done]
   Cyberstream 2077 as a built-in theme: the basic look of the Cyberpunk 2077 interface, within reason, which is also the test of what the editor can do (goal set 2026-12-16). The picker lists it as a theme to come, and a version exists as a theme of the user's own. Reached: near-black pages with red lines, salmon labels and cyan values, the cut corner at the bottom right, the thick left edge, the grid behind the canvas.
-  Missing: a condensed font and uppercase titles (fonts come with APP-88); a gradient or scan lines on large areas (APP-94); and small parts that keep corners of their own (the filter buttons of the files grid, link badges, thumbnail frames). Decided against 2026-12-18, as too much complexity for too little: a color of its own for the thick edge, and a glow on what is active.
+  Missing: uppercase titles (APP-96); a gradient (APP-94) or scan lines (APP-95) on large areas; and small parts that keep corners of their own (the filter buttons of the files grid, link badges, thumbnail frames). Decided against 2026-12-18, as too much complexity for too little: a color of its own for the thick edge, and a glow on what is active.
   Built in on 2026-12-20: the theme of the user's own, approved that day, was taken over as it stood (`cyberstream.json`, drawing exactly as the saved copy did). Its font, Rajdhani, comes with the app. Later changes come the same way: a saved copy replaces the file.
 
 - **APP-86** [ui] [impact:2] [done]
@@ -748,11 +753,20 @@
   Built 2026-12-18, awaiting review.
 
 - **APP-88** [ui] [impact:4]
-  What a theme sets that is not a color, the rest. Corners and borders are done (APP-80). The order confirmed 2026-12-14 goes on with fonts, then spacing, then textures. Fonts are next (2026-12-18): a theme picks a font for a few kinds of text (headings, body and inputs are the candidates; which kinds is being settled), and the free font of the Cyberpunk 2077 interface can ship with the app. Gradients on the large areas are APP-94.
-  Fonts, built in steps (2026-12-18 to 2026-12-20): a theme names a font, a size (80 to 130 percent, where 100 is as tall as the app's own font), a weight and a letter spacing for five kinds of text (headings with the small uppercase section labels, body, data, inputs, tags), set in a Fonts group of the editor's Style half; the font is picked from a searchable list of the installed fonts, which the thumbnail editor shares, and the weight bar offers the weights the font really has, read from its files; an (i) beside each font's picker says what the font can do, and hovering a kind's name outlines its text; a font that is missing falls back to the app's own. No setting for smoothing exists in the app's browser on Windows (measured). The hint under Data has a tooltip that says what a monospaced font is. Found 2026-12-20, checked by pixels: the app's browser draws a font installed on the computer as fixed styles, so its weight snaps to the styles the font names (Bahnschrift at 450 is drawn as 400) and its other axes do nothing; only a font the browser opens itself is variable, and a font rule that names the installed font as a `local()` source makes it one, in page text and on a canvas (its regular style drawn the same). Built and confirmed 2026-12-20: that font rule for every installed variable family (a family that has fixed styles installed beside its variable font is left as it is), and the other axes of a font as a theme's `axes`, set under each kind's "Advanced options" (a bar for each axis the picked font has; the link that unfolds them is the one the corners and sides have, awaiting review). Planned next, on a go: one font settings component (font family, weight, italic, spacing, the axis bars, the (i)) shared by the theme editor and the thumbnail editor, and the thumbnail editor's text on it. Text on clips is expected to use it later. The picker's field is called "Font family" (2026-12-20). Rajdhani comes with the app since 2026-12-20 (its files say SIL Open Font License 1.1; the five files are bundled unchanged with the license text; Recursive and Roboto, which state the same license, have their texts with the app too, and the About dialog lists all three). Under discussion: a small set of common fonts shipped with the app.
+  The fonts of a theme. Until 2026-12-20 this ticket was "what a theme sets that is not a color, the rest"; that day the parts that are not fonts got tickets of their own: spacing (APP-97), texture backgrounds (APP-95) and, earlier, gradient backgrounds (APP-94). Corners and borders are APP-80. Also moved out: the case of text (APP-96) and the same font settings for thumbnail text (THU-60). Italics for a kind of text were decided against on 2026-12-20: the app uses italic to mark side notes, and many fonts have none.
+  Fonts, built in steps (2026-12-18 to 2026-12-20): a theme names a font, a size (80 to 130 percent, where 100 is as tall as the app's own font), a weight and a letter spacing for five kinds of text (headings with the small uppercase section labels, body, data, inputs, tags), set in a Fonts group of the editor's Style half; the font is picked from a searchable list of the installed fonts, which the thumbnail editor shares, and the weight bar offers the weights the font really has, read from its files; an (i) beside each font's picker says what the font can do, and hovering a kind's name outlines its text; a font that is missing falls back to the app's own. No setting for smoothing exists in the app's browser on Windows (measured). The hint under Data has a tooltip that says what a monospaced font is. Found 2026-12-20, checked by pixels: the app's browser draws a font installed on the computer as fixed styles, so its weight snaps to the styles the font names (Bahnschrift at 450 is drawn as 400) and its other axes do nothing; only a font the browser opens itself is variable, and a font rule that names the installed font as a `local()` source makes it one, in page text and on a canvas (its regular style drawn the same). Built and confirmed 2026-12-20: that font rule for every installed variable family (a family that has fixed styles installed beside its variable font is left as it is), and the other axes of a font as a theme's `axes`, set under each kind's "Advanced options" (a bar for each axis the picked font has; the link that unfolds them is the one the corners and sides have, awaiting review). Planned next, on a go: one font settings component (font family, weight, italic, spacing, the axis bars, the (i)) shared by the theme editor and the thumbnail editor, and the thumbnail editor's text on it. Text on clips is expected to use it later. The picker's field is called "Font family" (2026-12-20). Rajdhani comes with the app since 2026-12-20 (its files say SIL Open Font License 1.1; the five files are bundled unchanged with the license text; Recursive and Roboto, which state the same license, have their texts with the app too, and the About dialog lists all three). The font settings were called good on 2026-12-20. Under discussion: a small set of common fonts shipped with the app.
 
 - **APP-94** [ui] [impact:3]
-  Gradient backgrounds for a theme: a gradient (and perhaps scan lines) on the large areas, such as pages, sidebars, panels and cards, where a theme has one flat color today. Wanted for Cyberstream 2077 (APP-85) and split off from APP-88 on 2026-12-18.
+  Gradient backgrounds for a theme: a gradient on the large areas, such as pages, sidebars, panels and cards, where a theme has one flat color today. Wanted for Cyberstream 2077 (APP-85) and split off from APP-88 on 2026-12-18. A candidate for a later update of the theme editor, with texture backgrounds (APP-95).
+
+- **APP-95** [ui] [impact:2]
+  Texture backgrounds for a theme: a pattern on the large areas, such as scan lines or a grid on pages, sidebars, panels and cards, where a theme has one flat color today. Wanted for Cyberstream 2077 (APP-85). Split off from APP-88 on 2026-12-20, as a candidate for a later update of the theme editor together with gradient backgrounds (APP-94).
+
+- **APP-96** [ui] [impact:2]
+  The case of a kind of text in a theme: uppercase or as written, for headings and the other kinds of text, set in the Fonts group beside size and weight. Wanted for Cyberstream 2077 (APP-85), whose titles would be uppercase. Split off from APP-88 on 2026-12-20, for a later update of the theme editor. The thumbnail editor has a Case setting for its text already.
+
+- **APP-97** [ui] [impact:2]
+  Spacing as a theme setting: how much room the parts of the app have (the padding of buttons, fields and cards, the gaps between rows), so that a theme can be denser or roomier. In the first plan for what a theme sets that is not a color; split off from APP-88 on 2026-12-20 and not started.
 
 - **APP-89** [ui] [impact:3]
   Warn in the theme editor when a combination of colors is hard to read, by accessibility standards (text on its surface, a button's label on its fill). Part of the first plan for the editor and not built. Tag colors that are too close are APP-69.
