@@ -785,7 +785,7 @@
 
 - **APP-98** [ui] [investigate] [impact:2]
   Text is smoothed in two ways. On a page it gets subpixel smoothing (thin, with color fringes); inside a dialog, a menu or a tooltip it is smoothed in gray, which reads heavier, so the same tag looks bolder in Manage Tags than in the streams list. Found 2026-12-21: a floating box with shaped corners and a shadow is a layer that Chromium gives no subpixel text. A dialog made square and shadowless drew its text exactly like the page; either change alone did not. It holds in every theme and is older than the theme work.
-  Dev Tools has a setting for comparing the two (Turn off subpixel text smoothing): it starts the app with Chromium's `disable-lcd-text`, in a dev build only. Open: leave it as it is, or one kind of smoothing everywhere.
+  Decided 2026-12-21: it stays as it is. A Dev Tools setting that started the app with Chromium's `disable-lcd-text` was tried for a day and removed: with one kind of smoothing everywhere the difference was too small to see. Measured on one tag in Cyberstream 2077: the text in the dialog has the same size and about 5 percent more ink than in the list (172 against 164 pixels), and the same ink with that switch on.
 
 - **APP-89** [ui] [impact:3] [done]
   Warn in the theme editor when a combination of colors is hard to read, by accessibility standards (text on its surface, a button's label on its fill). Part of the first plan for the editor. Tag colors that are too close are APP-69.

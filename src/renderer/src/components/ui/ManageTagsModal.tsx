@@ -484,7 +484,7 @@ function TagListPanel({
                 />
               ) : (
                 <span
-                  className={`inline-block text-xs tag-chip ${resolvedChip}`}
+                  className={`inline-block text-xs leading-tight tag-chip ${resolvedChip}`}
                   style={chipClass ? {} : getTagTextureStyle(tagTextures?.[styleKey], tagColors?.[styleKey])}
                 >
                   {isRenameBusy ? renameBusy!.to : item}

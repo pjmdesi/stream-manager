@@ -163,12 +163,6 @@ export interface AppConfig {
    *  the field is harmless in packaged builds because nothing surfaces
    *  it. */
   devForceYouTubeQuotaExceeded: boolean
-  /** Dev Tools: start the app with subpixel text smoothing off, so text on a
-   *  page is smoothed in gray as text inside a dialog already is (a dialog
-   *  is a layer of its own with shaped corners and a shadow, which Chromium
-   *  does not give subpixel text). For comparing the two looks. Read once
-   *  at startup by the main process, in a dev build only. */
-  devDisableLcdText: boolean
 }
 
 /** Defaults for every key. `defaultWatchDir` is '' here and the user's
@@ -231,5 +225,4 @@ export const CONFIG_DEFAULTS: AppConfig = {
   defaultYouTubeTagsTemplateId: '',
   defaultTwitchTagsTemplateId: '',
   devForceYouTubeQuotaExceeded: false,
-  devDisableLcdText: false,
 }
