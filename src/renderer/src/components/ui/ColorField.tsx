@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useLayoutEffect, useRef, useContext, createContext } from 'react'
+import React, { useState, useEffect, useRef, useContext, createContext } from 'react'
 import { createPortal } from 'react-dom'
 import { Palette } from 'lucide-react'
 import { Tooltip } from './Tooltip'
 import { fieldClass } from './field'
 import { NumberInput } from './Input'
 import { ColorCube } from './ColorCube'
-import { placeBeside } from '../../../../shared/popupPlacement'
+import { BesidePopup, usePopupDismiss } from './BesidePopup'
 import { cssGradientOfKind } from '../../lib/gradient'
 import type { GradientGeometry } from '../../lib/gradient'
 import type { PaletteSwatch, GradientSwatchData } from '../../types'
@@ -248,15 +248,9 @@ export function SwatchPopoverBody({ onApplySolid, onApplyGradient }: {
 }
 
 /** The color picker as the field's popup. It sits beside the field and never
- *  on it (src/shared/popupPlacement.ts): the field's swatch is where the
- *  picked color and its opacity show. A field inside an element marked
- *  `data-popup-avoid` (the theme editor's panel) gets its popup beside that
- *  whole element, so the rows around the field stay in reach. The field can
- *  move under it (a panel
- *  that scrolls or is dragged, a window that is resized), so the popup
- *  looks where the field is on every frame and follows; if the field is no
- *  longer in sight, it closes. It is drawn above everything but tooltips,
- *  since the theme editor's own panel floats high. */
+ *  on it: the field's swatch is where the picked color and its opacity show
+ *  (ui/BesidePopup, which also follows the field and closes when the field
+ *  is out of sight). */
 function PickerPopup({ anchorRef, popRef, rgb, alpha, onRgb, onAlpha, onClose }: {
   anchorRef: React.RefObject<HTMLDivElement>
   popRef: React.RefObject<HTMLDivElement>
@@ -267,48 +261,10 @@ function PickerPopup({ anchorRef, popRef, rgb, alpha, onRgb, onAlpha, onClose }:
   onAlpha?: (alpha: number) => void
   onClose: () => void
 }) {
-  const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
-  const closeRef = useRef(onClose)
-  closeRef.current = onClose
-  useLayoutEffect(() => {
-    let frame = 0
-    let last = ''
-    const follow = (): void => {
-      frame = requestAnimationFrame(follow)
-      const anchor = anchorRef.current, pop = popRef.current
-      if (!anchor || !pop) return
-      const a = anchor.getBoundingClientRect()
-      const place = placeBeside(a, pop.offsetWidth, pop.offsetHeight, window.innerWidth, window.innerHeight, anchor.closest('[data-popup-avoid]')?.getBoundingClientRect())
-      // Scrolled out of its panel or out of the window, or covered by
-      // something that opened: whatever is at the field's middle is then
-      // no part of the field, or nothing is. (The popup itself only ever
-      // reaches there in a window too small for it, where it must not
-      // close itself.)
-      const cx = a.left + a.width / 2, cy = a.top + a.height / 2
-      const hit = document.elementFromPoint(cx, cy)
-      if (!hit || (!anchor.contains(hit) && !pop.contains(hit))) { closeRef.current(); return }
-      const key = `${place.left},${place.top}`
-      if (key !== last) { last = key; setPos({ left: place.left, top: place.top }) }
-    }
-    follow()
-    return () => cancelAnimationFrame(frame)
-  }, [anchorRef, popRef])
-  return createPortal(
-    <div
-      ref={popRef}
-      role="dialog"
-      aria-label="Color picker"
-      data-color-picker
-      className="fixed z-[10000] bg-panel border-line-strong menu-shape shadow-2xl shadow-black/50 p-3"
-      // Out of sight until it has been measured and placed.
-      style={pos ? { left: pos.left, top: pos.top } : { left: 0, top: 0, visibility: 'hidden' }}
-      // The popup is drawn elsewhere in the page but is a child of the
-      // field for React, whose click handler below is not meant for it.
-      onClick={e => e.stopPropagation()}
-    >
+  return (
+    <BesidePopup anchorRef={anchorRef} popRef={popRef} label="Color picker" onClose={onClose} className="p-3" data-color-picker>
       <ColorCube value={rgb} onChange={onRgb} alpha={alpha} onAlphaChange={onAlpha} />
-    </div>,
-    document.body,
+    </BesidePopup>
   )
 }
 
@@ -424,30 +380,10 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
   }
 
   // A click outside the field and the picker closes the picker, and so
-  // does Escape, wherever the focus is. Escape is taken before anything
-  // else hears it (innermost overlay wins): it must not also close a
-  // dialog the field sits in, or zero the field's own inputs.
-  useEffect(() => {
-    if (!pickerOpen) return
-    const onDown = (e: MouseEvent): void => {
-      const t = e.target as Node
-      if (wrapRef.current?.contains(t) || pickerRef.current?.contains(t)) return
-      closePickerRef.current()
-    }
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key !== 'Escape') return
-      e.preventDefault()
-      e.stopPropagation()
-      closePickerRef.current()
-      swatchRef.current?.focus()
-    }
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey, true)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey, true)
-    }
-  }, [pickerOpen])
+  // does Escape, wherever the focus is; Escape must not also close a
+  // dialog the field sits in, or zero the field's own inputs
+  // (usePopupDismiss).
+  usePopupDismiss(pickerOpen, [wrapRef, pickerRef], () => closePickerRef.current(), swatchRef)
 
   // Outside-click closes the palette popover. The popover is portaled, so
   // both the field and the popover count as "inside".

@@ -32,24 +32,14 @@
   "text": {
     "strong": {
       "ramp": "accent",
-      "shade": "400"
+      "shade": "300"
     },
     "primary": {
       "ramp": "accent",
       "shade": "500"
     },
     "label": {
-      "ramp": "danger",
       "shade": "400"
-    },
-    "secondary": {
-      "ramp": "danger"
-    },
-    "muted": {
-      "ramp": "danger"
-    },
-    "faint": {
-      "ramp": "danger"
     }
   },
   "overlay": {
@@ -79,13 +69,14 @@
       "to": "#04181b"
     },
     "text": {
-      "mid": "#b8a39f",
-      "to": "#0a0607"
+      "from": "#ffe6e3",
+      "mid": "#ff5f55",
+      "to": "#7a0001"
     },
     "danger": {
       "from": "#ffe6e3",
       "mid": "#ff5f55",
-      "to": "#2a0a0b"
+      "to": "#740003"
     },
     "success": {
       "from": "#e6fff1",

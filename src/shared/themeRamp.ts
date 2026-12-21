@@ -137,6 +137,21 @@ export function isLightColor(hex: string): boolean {
   return toLch(hex)[0] >= 0.5
 }
 
+/** How light a color is, 0 to 1 (its OKLCH lightness). */
+export function lightnessOf(hex: string): number {
+  if (!HEX.test(hex)) throw new Error(`a color must be a six-digit hex value, got ${hex}`)
+  return toLch(hex)[0]
+}
+
+/** A color made lighter or darker: the same hue at another lightness, 0 to
+ *  1. It keeps its colorfulness where a screen can show that, and gives up
+ *  as much as it has to where not, as a ramp's shades do. */
+export function atLightness(hex: string, lightness: number): string {
+  if (!HEX.test(hex)) throw new Error(`a color must be a six-digit hex value, got ${hex}`)
+  const [, C, h] = toLch(hex)
+  return toHex([Math.min(1, Math.max(0, lightness)), C, h])
+}
+
 /** Whether a ramp runs from dark to light: its shade 50 is darker than its
  *  shade 950. That is how a light theme writes its ramps (APP-14,
  *  2026-12-17): every shade then keeps its job, since what was a light text

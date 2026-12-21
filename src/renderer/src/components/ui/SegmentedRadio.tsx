@@ -17,6 +17,10 @@ export interface SegmentedOption<T extends string> {
   /** The dot of something changed, in the part's corner, where it takes no
    *  room from the label (the theme editor). */
   mark?: boolean
+  /** The mark of something to look at, in the part's other upper corner:
+   *  a small triangle in the caution color (the theme editor, on a tab
+   *  that holds text that is hard to read). */
+  warn?: boolean
   /** This choice is off, and keeps its place. */
   disabled?: boolean
 }
@@ -99,6 +103,12 @@ export function SegmentedRadio<T extends string>({
                 stands out from the part (the dot alone was lost on a dark
                 chosen part). */}
             {o.mark && <span className="absolute top-[3px] right-[3px] w-[5px] h-[5px] status-dot bg-info-dot" />}
+            {/* Outlined the same way, for the same reason. */}
+            {o.warn && (
+              <svg className="absolute top-[1px] left-[2px]" width="8" height="7" viewBox="0 0 8 7" aria-hidden>
+                <path d="M4 1 7.2 6H0.8Z" fill="rgb(var(--c-caution-dot))" stroke="currentColor" strokeWidth="0.8" strokeLinejoin="round" />
+              </svg>
+            )}
           </button>
         )
         // What holds a part is the flex item, with a tooltip or without, so

@@ -18,6 +18,8 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - The border around the app's window takes the theme's line color.
 - A theme can draw a faint grid on the background of the thumbnail editor and of the Player's video (Overlays, Canvas grid). The Player's video area has the theme's page color, like the thumbnail editor.
 - Light is the second new theme. (In progress: a first draft.)
+- Dim text is easier to read: file details, hints and the placeholders of empty fields now meet the accessibility guideline's contrast (4.5 to 1) in every built-in theme.
+- The theme editor says when text is hard to read: a strength of text or a button's label that falls short of that contrast gets a mark, and its note shows where it falls short and offers two ways to fix it. It is advice, and a theme can be saved as it is.
 - Cyberstream 2077 is the third new theme: a red and cyan look with cut corners and its own typeface, which comes with the app.
 - Buttons and text that lie over a picture or a video sit on a plate in the theme's page color, so they stay readable in a light theme: in the picture viewer, on the Player's video and on the asset tiles of the thumbnail editor.
 - Buttons no longer cast a shadow.

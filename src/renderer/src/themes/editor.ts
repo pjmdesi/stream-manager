@@ -16,6 +16,7 @@ import { STEPPED_SURFACES, SURFACE_MAX } from '../../../shared/themeSurfaces'
 import { buttonVariables, chipVariables, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
 import { FONT_AXES, FONT_KINDS, FONT_SIZE, FONT_SPACING, FONT_WEIGHT, OWN_AXES, PLAIN_FONT, fontVariables, isAxisTag, isAxisValue, isFontName, isFontSize, isFontSpacing, isFontWeight, readFont, roundAxis, roundSpacing, type FontKind, type FontValue } from '../../../shared/themeFonts'
 import { CORNERS, CORNER_SHAPES, SHAPED, radiusMax, resolveCorners, shapeVariables, shapeValueOf, cornersAlike, SIDES, borderMax, resolveBorder, borderVariables, borderValueOf, sidesAlike, resolveMark, markVariables, isCheckMark, type CheckMark, type Corners, type CornerKey, type CornerShape, type ShapedName, type Sides, type SideKey } from '../../../shared/themeShapes'
+import type { ContrastTheme, RampFix } from '../../../shared/themeContrast'
 import { SLATE, themeFileOf, isRampPick, type RampPick, type SurfaceValue, type ThemeFile } from './files'
 import { syncWindowBorder } from './windowBorder'
 import { themeColorsChanged } from './liveColors'
@@ -950,6 +951,24 @@ export function rampShades(themeId: string, family: string, draft: Draft = getDr
 /** One shade of a family right now, draft included. */
 export function shadeHex(themeId: string, family: string, shade: string, draft: Draft = getDraft(themeId)): string | undefined {
   return TOKENS.some(t => t.ramp === family) ? rampShades(themeId, family, draft)[shade] : undefined
+}
+
+/** What a theme's contrast depends on, as it stands right now, draft
+ *  included (src/shared/themeContrast.ts). */
+export function contrastTheme(themeId: string, draft: Draft = getDraft(themeId)): ContrastTheme {
+  const pick = ({ ramp, shade }: RampPick): RampPick => ({ ramp, shade })
+  return {
+    colors: Object.fromEntries(PICK_RAMPS.map(family => [family, rampHandles(themeId, family, draft)])),
+    surfaces: Object.fromEntries(SURFACE_NAMES.map(name => { const value = surfaceValue(themeId, name, draft); return [name, { ...pick(value), alpha: value.alpha }] })),
+    text: Object.fromEntries(TEXT_NAMES.map(name => [name, pick(surfaceValue(themeId, name, draft))])),
+    buttons: Object.fromEntries(BUTTON_KINDS.map(kind => { const { look, ramp, shade, opacity } = buttonValue(themeId, kind, draft); return [kind, { look, ramp, shade, opacity }] })),
+  }
+}
+
+/** Gives one of a ramp's three colors the value that mends a contrast. */
+export function applyRampFix(themeId: string, fix: RampFix): void {
+  const token = TOKENS.find(t => t.ramp === fix.family && t.label === fix.handle)
+  if (token) setToken(themeId, token, { hex: fix.hex })
 }
 
 export function resetToken(themeId: string, token: ThemeToken): void {

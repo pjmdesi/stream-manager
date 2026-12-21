@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import ReactDOM from 'react-dom'
-import { Palette, X, RotateCcw, Copy, Check, ChevronRight, Info, LayoutGrid, Undo2, ArrowUpToLine, ArrowRightToLine, ArrowDownToLine, ArrowLeftToLine } from 'lucide-react'
+import { Palette, X, RotateCcw, Copy, Check, ChevronRight, Info, LayoutGrid, Undo2, ArrowUpToLine, ArrowRightToLine, ArrowDownToLine, ArrowLeftToLine, AlertTriangle } from 'lucide-react'
 import { useStore } from '../hooks/useStore'
 import { THEMES, resolveThemeId, isBuiltInTheme, useCustomThemes } from '../themes'
 import { saveTheme, saveThemeAs, RESERVED_THEME_NAMES } from '../themes/custom'
@@ -11,6 +11,7 @@ import {
   BUTTON_USES, BUTTON_KEYS, buttonValue, setButton, resetButton, buttonKindsUsing,
   cornersValue, setCorner, joinCorners, resetShape, resetCorner,
   borderValue, setBorder, joinSides, resetBorder, markValue, setMark, resetMark, fontValue, setFont, setFontNumber, setFontAxis, resetFont,
+  contrastTheme, applyRampFix, rampHandles,
 } from '../themes/editor'
 import { Button } from './ui/Button'
 import { ColorAlphaField, joinColorAlpha, splitColorAlpha } from './ui/ColorField'
@@ -20,6 +21,7 @@ import { cssGradientPreview } from '../lib/gradient'
 import { RAMP_POSITIONS } from '../../../shared/themeRamp'
 import { BUTTON_KINDS, BUTTON_SHADES, type ButtonKind } from '../../../shared/themeButtons'
 import { STEPPED_SURFACES } from '../../../shared/themeSurfaces'
+import { CONTRAST_TARGET, JUDGED_TEXT, themeContrast, shortRows, fallsShort, shownRatio, shadeFix, rampFix, type ContrastLayer, type ContrastRow, type ContrastRowId } from '../../../shared/themeContrast'
 import { CORNERS, CORNER_SHAPES, CORNER_TITLES, SHAPED, radiusMax, SIDES, SIDE_TITLES, borderMax, type CheckMark, type Corner, type CornerShape, type ShapedName, type SideKey } from '../../../shared/themeShapes'
 import { SegmentedRadio } from './ui/SegmentedRadio'
 import { THEME_NAME_MAX } from '../../../shared/themeFile'
@@ -31,6 +33,7 @@ import { useFontInfo, useInstalledFonts, type InstalledFonts } from '../hooks/us
 import { nearestWeight, type FontAxis, type FontInfo } from '../lib/fontInfo'
 import { APP_FONT, BUNDLED_FONTS, FONT_KINDS, FONT_SIZE, FONT_SPACING, FONT_WEIGHT, OWN_AXES, kindAxes, type FontKind } from '../../../shared/themeFonts'
 import { FontPicker } from './ui/FontPicker'
+import { BesidePopup, usePopupDismiss } from './ui/BesidePopup'
 
 // The theme editor (Settings, Appearance): a floating panel that changes the
 // current theme's colors while the app stays usable behind it. Every change
@@ -371,7 +374,7 @@ const RAMP_OPTIONS = PICK_RAMPS.map(family => ({ value: family, label: tokenTitl
  *  with: label inside, field joined to it). The reset sits beside the
  *  dropdowns. The lines are low, and an item has a little room above and
  *  below it for the divider between items (PickList). */
-function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ramp, shade, onRamp, onShade, onReset, amount, controls }: {
+function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ramp, shade, onRamp, onShade, onReset, amount, controls, warning }: {
   themeId: string
   draft: Draft
   /** The name on the row, and what is being set, for the labels a screen
@@ -395,6 +398,11 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
   /** Pointer handlers for the column of controls (the Hover row shows its
    *  tint in place while the pointer is on them). */
   controls?: Pick<React.HTMLAttributes<HTMLDivElement>, 'onMouseEnter' | 'onMouseLeave' | 'onMouseDown'>
+  /** What says the color is hard to read (ContrastWarning). It sits under
+   *  the reset, at the end of the line of shades, where nothing was: so it
+   *  takes no room from the controls and moves none of them when it comes
+   *  or goes. */
+  warning?: ReactNode
 }) {
   const name = (
     <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => onName(true)} onMouseLeave={() => onName(false)}>
@@ -445,20 +453,149 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
           </div>
         )}
       </div>
-      <div className="flex items-center h-6 shrink-0">
-        <Tooltip content={RESET_TIP} side="left">
-          <button
-            type="button"
-            disabled={!changed}
-            onClick={onReset}
-            aria-label={`Reset ${what}`}
-            className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
-          >
-            <RotateCcw size={11} />
-          </button>
-        </Tooltip>
+      <div className="flex flex-col shrink-0">
+        <div className="flex items-center h-6">
+          <Tooltip content={RESET_TIP} side="left">
+            <button
+              type="button"
+              disabled={!changed}
+              onClick={onReset}
+              aria-label={`Reset ${what}`}
+              className="p-1 btn-shape text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-25 disabled:hover:text-secondary disabled:hover:bg-transparent"
+            >
+              <RotateCcw size={11} />
+            </button>
+          </Tooltip>
+        </div>
+        {warning && <div className="flex items-center h-5">{warning}</div>}
       </div>
     </div>
+  )
+}
+
+/** What a pile of surfaces is called: its top surface and the one under
+ *  it, by the names the Surfaces tab has ("Fill on Well"). A fainter step
+ *  goes by its surface's name, since it has no opacity of its own to set.
+ *  An empty pile is a Solid button's own fill. */
+function stackTitle(stack: readonly ContrastLayer[]): string {
+  if (stack.length === 0) return 'Its own fill'
+  const name = (layer: ContrastLayer): string => tokenTitle(layer.replace(/-soft$/, ''))
+  const top = name(stack[stack.length - 1])
+  return stack.length === 1 ? top : `${top} on ${name(stack[stack.length - 2])}`
+}
+
+/** The key the panel keeps an open contrast note under. */
+const warnKey = (id: ContrastRowId): string => `${id.kind}-${id.name}`
+
+/** How many piles a contrast note lists before it counts the rest. */
+const NOTE_ROWS = 4
+
+/** What one row's contrast note needs from the panel: the row's readings,
+ *  and whether its note is open (one is at a time). `jump` is set when the
+ *  footer opened it, and brings the row into view first. */
+interface RowWarning {
+  row: ContrastRow
+  open: boolean
+  jump: boolean
+  onOpen: (open: boolean) => void
+}
+
+/** The mark on a text or a button whose contrast falls short of what the
+ *  accessibility guidelines recommend (src/shared/themeContrast.ts), and
+ *  the note it opens: where it falls short and by how much, and two ways
+ *  to mend it. The next shade of the ramp that passes changes this one
+ *  color; a change of one of the ramp's three colors lets it pass where it
+ *  is, and moves the shades around it too. Both are ordinary changes: the
+ *  row's reset, or the ramp's, takes them back.
+ *  It is advice. Nothing stops a theme that falls short from being saved. */
+function ContrastWarning({ themeId, draft, id, title, what, warning }: { themeId: string; draft: Draft; id: ContrastRowId; title: string; what: string; warning: RowWarning }) {
+  const { row, open, jump, onOpen } = warning
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const popRef = useRef<HTMLDivElement>(null)
+  const short = fallsShort(row.worst)
+  usePopupDismiss(open && short, [buttonRef, popRef], () => onOpen(false), buttonRef)
+  // A note whose color passes again is done with: it does not come back by
+  // itself when the color falls short a second time.
+  useEffect(() => { if (open && !short) onOpen(false) }, [open, short, onOpen])
+  useLayoutEffect(() => { if (open && jump) buttonRef.current?.scrollIntoView({ block: 'center' }) }, [open, jump])
+  // Worked out while the note is open only: the ramp's change is a search.
+  const fixes = useMemo(() => {
+    if (!open || !short) return null
+    const theme = contrastTheme(themeId, draft)
+    return { pick: id.kind === 'text' ? theme.text[id.name] : theme.buttons[id.name], shade: shadeFix(theme, id), ramp: rampFix(theme, id) }
+    // The row's id is two plain values; the object is made anew each time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, short, themeId, draft, id.kind, id.name])
+  if (!short) return null
+  // The piles it falls short on, weakest first. Two piles can go by one
+  // name (a Fill and its fainter step): the weaker one stands for both.
+  const failing = row.on.filter(on => fallsShort(on.ratio)).map(on => ({ title: stackTitle(on.stack), ratio: on.ratio })).filter((on, i, all) => all.findIndex(other => other.title === on.title) === i)
+  const useShade = (): void => {
+    if (!fixes?.shade) return
+    if (id.kind === 'text') setSurface(themeId, id.name, 'shade', fixes.shade)
+    else setButton(themeId, id.name, 'shade', fixes.shade)
+  }
+  const rampName = fixes ? tokenTitle(fixes.pick.ramp) : ''
+  return (
+    <>
+      <Tooltip content={`Hard to read: ${shownRatio(row.worst)} to 1 where it is weakest. ${shownRatio(CONTRAST_TARGET)} to 1 is recommended. Click for where, and for two ways to mend it.`} side="left" maxWidth="max-w-[240px]">
+        <button
+          ref={buttonRef}
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-label={`${what} is hard to read`}
+          onClick={() => onOpen(!open)}
+          className="p-1 btn-shape text-caution-400 hover:text-caution-300 hover:bg-hover transition-colors"
+        >
+          <AlertTriangle size={11} />
+        </button>
+      </Tooltip>
+      {open && fixes && (
+        <BesidePopup anchorRef={buttonRef} popRef={popRef} label={`${what}: contrast`} onClose={() => onOpen(false)} className="w-[268px] p-3 flex flex-col gap-2.5 text-xs text-primary">
+          <span className="font-heading text-sm font-semibold leading-snug">{id.kind === 'text' ? `${title} is hard to read` : `The label of the ${title} button is hard to read`}</span>
+          <div className="flex flex-col gap-0.5">
+            {failing.slice(0, NOTE_ROWS).map(on => (
+              <div key={on.title} className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0 truncate text-secondary">{on.title}</span>
+                <span className="shrink-0 font-mono text-caution-400">{shownRatio(on.ratio)} to 1</span>
+              </div>
+            ))}
+            {failing.length > NOTE_ROWS && <span className="text-secondary">and {failing.length - NOTE_ROWS} more</span>}
+            <div className="flex items-baseline justify-between gap-3 mt-1 pt-1 border-t border-line">
+              <span className="text-secondary">Recommended</span>
+              <span className="shrink-0 font-mono">{shownRatio(CONTRAST_TARGET)} to 1</span>
+            </div>
+          </div>
+          {/* Both stay where they are: one that has nothing to offer is
+              switched off and says why. */}
+          <div className="flex flex-col gap-1.5">
+            <Tooltip
+              content={fixes.shade
+                ? <span>{id.kind === 'text' ? title : `The ${title} button`} takes {rampName} {fixes.shade} <span className="font-mono">{shadeHex(themeId, fixes.pick.ramp, fixes.shade, draft)}</span>. Nothing else changes.</span>
+                : `No shade of ${rampName} passes everywhere. Another ramp may, or a change of the surface it falls short on.`}
+              side="left"
+              maxWidth="max-w-[240px]"
+              triggerClassName="flex"
+            >
+              <Button variant="secondary" size="sm" disabled={!fixes.shade} onClick={useShade} className="flex-1 disabled:pointer-events-none">Use the next shade that passes</Button>
+            </Tooltip>
+            <Tooltip
+              content={fixes.ramp
+                ? <span>The {RAMP_LABELS[fixes.ramp.handle]} color of {tokenTitle(fixes.ramp.family)} goes from <span className="font-mono">{rampHandles(themeId, fixes.ramp.family, draft)[fixes.ramp.handle]}</span> to <span className="font-mono">{fixes.ramp.hex}</span>, just far enough. The shades around it follow, and so does everything drawn with them.</span>
+                : `No change of one of ${rampName}'s three colors lets it pass without another text or button falling short.`}
+              side="left"
+              maxWidth="max-w-[240px]"
+              triggerClassName="flex"
+            >
+              <Button variant="secondary" size="sm" disabled={!fixes.ramp} onClick={() => { if (fixes.ramp) applyRampFix(themeId, fixes.ramp) }} className="flex-1 disabled:pointer-events-none">
+                {fixes.ramp ? `${fixes.ramp.lighter ? 'Lighten' : 'Darken'} the ramp's ${RAMP_LABELS[fixes.ramp.handle]} color` : 'Change the ramp'}
+              </Button>
+            </Tooltip>
+          </div>
+        </BesidePopup>
+      )}
+    </>
   )
 }
 
@@ -470,7 +607,7 @@ function PickList({ children }: { children: ReactNode }) {
 /** One named color, a surface or a strength of text: the ramp its color
  *  comes from and the shade of it, and an opacity for the surfaces that
  *  are see-through. */
-function NamedRows({ themeId, name, draft }: { themeId: string; name: string; draft: Draft }) {
+function NamedRows({ themeId, name, draft, warning }: { themeId: string; name: string; draft: Draft; warning?: RowWarning }) {
   const v = surfaceValue(themeId, name, draft)
   const title = tokenTitle(name)
   return (
@@ -488,6 +625,7 @@ function NamedRows({ themeId, name, draft }: { themeId: string; name: string; dr
       onShade={shade => setSurface(themeId, name, 'shade', shade)}
       onReset={() => resetSurface(themeId, name)}
       amount={SEE_THROUGH.has(name) ? { label: 'Opacity', value: v.alpha, onChange: alpha => setSurface(themeId, name, 'alpha', alpha), tooltip: 'How much of the color this surface has.', max: surfaceMax(name) } : undefined}
+      warning={warning && <ContrastWarning themeId={themeId} draft={draft} id={{ kind: 'text', name }} title={title} what={`${title} text`} warning={warning} />}
     />
   )
 }
@@ -1035,7 +1173,7 @@ function MarkRows({ themeId, draft }: { themeId: string; draft: Draft }) {
 
 /** One kind of button: Solid or Glass, then its color, and for Glass the
  *  opacity of its fill. */
-function ButtonRows({ themeId, kind, draft }: { themeId: string; kind: ButtonKind; draft: Draft }) {
+function ButtonRows({ themeId, kind, draft, warning }: { themeId: string; kind: ButtonKind; draft: Draft; warning: RowWarning }) {
   const v = buttonValue(themeId, kind, draft)
   const title = tokenTitle(kind)
   const what = `${title} button`
@@ -1055,6 +1193,7 @@ function ButtonRows({ themeId, kind, draft }: { themeId: string; kind: ButtonKin
       onShade={shade => setButton(themeId, kind, 'shade', shade)}
       onReset={() => resetButton(themeId, kind)}
       amount={{ label: 'Opacity', value: v.opacity, onChange: opacity => setButton(themeId, kind, 'opacity', opacity), tooltip: "How much of the color a Glass button's fill has.", off: v.look !== 'glass' }}
+      warning={<ContrastWarning themeId={themeId} draft={draft} id={{ kind: 'button', name: kind }} title={title} what={`The label of the ${what}`} warning={warning} />}
     />
   )
 }
@@ -1309,7 +1448,11 @@ export function ThemeEditorPanel({ onOpenElements }: {
   const [copied, setCopied] = useState(false)
   const [tab, setTab] = useState(loadTab)
   const [section, setSection] = useState(loadSection)
+  // The one contrast note that is open, by its row's key. It closes with
+  // its tab: left open, it would come back by itself with the tab.
+  const [warnOpen, setWarnOpen] = useState<{ key: string; jump: boolean } | null>(null)
   const showSection = (id: SectionId): void => {
+    setWarnOpen(null)
     setSection(id)
     try { localStorage.setItem(SECTION_KEY, id) } catch { /* the choice then lasts for this session only */ }
   }
@@ -1322,6 +1465,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
     onOpenElements()
   }
   const showTab = (id: TabId): void => {
+    setWarnOpen(null)
     setTab(id)
     try { localStorage.setItem(TAB_KEY, id) } catch { /* the choice then lasts for this session only */ }
   }
@@ -1336,12 +1480,17 @@ export function ThemeEditorPanel({ onOpenElements }: {
   const [saved, setSaved] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const drag = useRef<{ dx: number; dy: number } | null>(null)
+  // How well the theme's text reads as it stands, for the marks on what
+  // falls short (src/shared/themeContrast.ts). The saved themes are named
+  // so that a save, which empties the draft into the file, counts as a
+  // change too.
+  const contrast = useMemo(() => (open ? themeContrast(contrastTheme(themeId, draft)) : null), [open, themeId, draft, customThemes])
 
   useEffect(() => { if (!copied) return; const t = setTimeout(() => setCopied(false), 1500); return () => clearTimeout(t) }, [copied])
   useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(false), 1500); return () => clearTimeout(t) }, [saved])
   // A question or a name field left open does not wait for the next time
   // the editor opens, or outlast the theme or the changes it was about.
-  useEffect(() => { setNaming(false); setCloseAsk(null); setConfirmReset(false); setSaveError(null) }, [open, themeId])
+  useEffect(() => { setNaming(false); setCloseAsk(null); setConfirmReset(false); setSaveError(null); setWarnOpen(null) }, [open, themeId])
   useEffect(() => { setCloseAsk(ask => (ask && themesWithDrafts().length === 0 ? null : ask)); setSaveError(null) }, [draft])
   useEffect(() => { if (!open) { highlightUses(null); separated.clear(); advancedShown.clear() } }, [open])
   useEffect(() => {
@@ -1355,7 +1504,29 @@ export function ThemeEditorPanel({ onOpenElements }: {
     return () => window.removeEventListener('resize', fit)
   }, [open])
 
-  if (!open) return null
+  if (!open || !contrast) return null
+
+  // What falls short, text first, and what each row's mark needs.
+  const short = shortRows(contrast)
+  const rowWarning = (id: ContrastRowId): RowWarning => {
+    const key = warnKey(id)
+    return {
+      row: id.kind === 'text' ? contrast.text[id.name] : contrast.buttons[id.name],
+      open: warnOpen?.key === key,
+      jump: warnOpen?.key === key && warnOpen.jump,
+      onOpen: next => setWarnOpen(now => (next ? { key, jump: false } : now?.key === key ? null : now)),
+    }
+  }
+  // The footer's count goes to the first of them: its half, its tab, and
+  // its note, opened.
+  const showFirstShort = (): void => {
+    const first = short[0]
+    if (!first) return
+    showSection('color')
+    showTab(first.kind === 'text' ? 'text' : 'buttons')
+    setWarnOpen({ key: warnKey(first), jump: true })
+  }
+  const tabShort: Partial<Record<TabId, boolean>> = { text: short.some(id => id.kind === 'text'), buttons: short.some(id => id.kind === 'button') }
 
   // Which tabs hold a change of the draft, for the mark on the tab.
   const pickChanged = (name: string): boolean => { const changed = surfaceValue(themeId, name, draft).changed; return SURFACE_KEYS.some(key => changed[key]) }
@@ -1519,7 +1690,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
           value={section}
           onChange={showSection}
           options={[
-            { value: 'color', label: 'Color', tooltip: 'The theme\'s colors: the ramps, and what draws with them', mark: colorsChanged },
+            { value: 'color', label: 'Color', tooltip: 'The theme\'s colors: the ramps, and what draws with them', mark: colorsChanged, warn: short.length > 0 },
             { value: 'style', label: 'Style', tooltip: 'Everything else a theme sets: the corners and the border of buttons, cards, dialogs and more', mark: styleChanged },
           ]}
         />
@@ -1569,7 +1740,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
                 aria-label="What draws with the ramps"
                 value={tab}
                 onChange={showTab}
-                options={TABS.map(({ id, title, tooltip }) => ({ value: id, label: title, tooltip, mark: tabChanged[id] }))}
+                options={TABS.map(({ id, title, tooltip }) => ({ value: id, label: title, tooltip, mark: tabChanged[id], warn: tabShort[id] }))}
               />
             </div>
             {tab === 'surfaces' && <PickList>{SURFACE_TAB_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}</PickList>}
@@ -1582,10 +1753,12 @@ export function ThemeEditorPanel({ onOpenElements }: {
                 <OverlayRows themeId={themeId} part="grid" draft={draft} />
               </PickList>
             )}
-            {tab === 'text' && <PickList>{TEXT_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}</PickList>}
+            {/* A strength that is read carries a mark when it is hard to read;
+                Faint is for marks and is not judged. */}
+            {tab === 'text' && <PickList>{TEXT_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} warning={(JUDGED_TEXT as readonly string[]).includes(name) ? rowWarning({ kind: 'text', name }) : undefined} />)}</PickList>}
             {/* A kind of button takes one shade of a ramp as its color; the text,
                 the outline and the hover follow from that (themeButtons.ts). */}
-            {tab === 'buttons' && <PickList>{BUTTON_KINDS.map(kind => <ButtonRows key={kind} themeId={themeId} kind={kind} draft={draft} />)}</PickList>}
+            {tab === 'buttons' && <PickList>{BUTTON_KINDS.map(kind => <ButtonRows key={kind} themeId={themeId} kind={kind} draft={draft} warning={rowWarning({ kind: 'button', name: kind })} />)}</PickList>}
             {/* The user's own tags take any color of the palette; the other
                 small tags share one, set like a surface. */}
             {tab === 'tags' && <PickList><TagColors themeId={themeId} draft={draft} /><NamedRows themeId={themeId} name={CHIP} draft={draft} /></PickList>}
@@ -1635,11 +1808,24 @@ export function ThemeEditorPanel({ onOpenElements }: {
           </>
         ) : (
           <>
-            <Tooltip content={saveError ?? 'Changes show right away. Saving keeps them, and closing the editor clears them.'} side="top" maxWidth="max-w-[240px]" triggerClassName="flex-1 min-w-0 flex">
-              <span className={`truncate text-[11px] ${saveError ? 'text-danger-400' : 'text-secondary'}`}>
-                {saveError ? `Could not save: ${saveError}` : saved ? 'Saved' : changes === 0 ? 'No changes' : `${changes} changed`}
-              </span>
-            </Tooltip>
+            {/* What is hard to read is counted under the changes, in the
+                same column, so the buttons beside it stay where they are.
+                The column is narrow: the count is told by its color, with
+                no icon, which would have cut its last word off. */}
+            <div className="flex-1 min-w-0 flex flex-col">
+              <Tooltip content={saveError ?? 'Changes show right away. Saving keeps them, and closing the editor clears them.'} side="top" maxWidth="max-w-[240px]" triggerClassName="min-w-0 flex">
+                <span className={`truncate text-[11px] ${saveError ? 'text-danger-400' : 'text-secondary'}`}>
+                  {saveError ? `Could not save: ${saveError}` : saved ? 'Saved' : changes === 0 ? 'No changes' : `${changes} changed`}
+                </span>
+              </Tooltip>
+              {short.length > 0 && (
+                <Tooltip content={`Text that falls short of the contrast the accessibility guidelines recommend, ${shownRatio(CONTRAST_TARGET)} to 1. It is advice: the theme can be saved as it is. Click to see the first.`} side="top" maxWidth="max-w-[240px]" triggerClassName="min-w-0 flex">
+                  <button type="button" onClick={showFirstShort} className="min-w-0 truncate text-left text-[11px] text-caution-400 hover:text-caution-300 transition-colors">
+                    {short.length} hard to read
+                  </button>
+                </Tooltip>
+              )}
+            </div>
             <Button variant="ghost" size="sm" disabled={changes === 0} onClick={() => setConfirmReset(true)}>Reset</Button>
             <Tooltip content="Copy the JSON for this theme to the clipboard" side="top" maxWidth="max-w-[260px]">
               <Button variant="secondary" size="icon-sm" icon={copied ? <Check size={12} /> : <Copy size={12} />} onClick={() => { void copy() }} aria-label="Copy the JSON for this theme to the clipboard" />
