@@ -12,7 +12,16 @@ export const TAG_SWATCHES_WIDTH = 216
  *  shows its name on hover, and the current one carries a check mark.
  *
  *  The pick is taken on mouse down with the default prevented, so a text
- *  field that has the focus keeps it while a color is chosen. */
+ *  field that has the focus keeps it while a color is chosen.
+ *
+ *  The keyboard's focus ring is drawn outside a swatch, one pixel off it,
+ *  where every other control has its ring inside: no one ring color shows
+ *  on all sixteen colors, and outside it sits on the surface around the
+ *  swatch (measured 2026-12-20: inside, the ring was lost on 13 of the 16).
+ *  It reaches three pixels past the swatch, which the gap between the rows
+ *  (four) and the padding of whatever holds the grid leave room for, so
+ *  nothing cuts it off. Whoever puts the grid somewhere new keeps at least
+ *  that much room around it. */
 export function TagColorSwatches({ currentKey, onPick }: {
   currentKey?: string
   onPick: (colorKey: string) => void
@@ -24,7 +33,7 @@ export function TagColorSwatches({ currentKey, onPick }: {
           <button
             type="button"
             onMouseDown={e => { e.preventDefault(); onPick(c.key) }}
-            className={`w-5 h-5 rounded-full ${c.swatch} transition-transform hover:scale-110 flex items-center justify-center`}
+            className={`w-5 h-5 rounded-full ${c.swatch} transition-transform hover:scale-110 flex items-center justify-center focus-visible:outline-offset-1`}
           >
             {c.key === currentKey && <Check size={10} className={c.check ?? 'text-white drop-shadow'} />}
           </button>
