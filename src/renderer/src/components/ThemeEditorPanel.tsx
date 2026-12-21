@@ -538,7 +538,7 @@ function ContrastWarning({ themeId, draft, id, title, what, warning }: { themeId
   const rampName = fixes ? tokenTitle(fixes.pick.ramp) : ''
   return (
     <>
-      <Tooltip content={`Hard to read: ${shownRatio(row.worst)} to 1 where it is weakest. ${shownRatio(CONTRAST_TARGET)} to 1 is recommended. Click for where, and for two ways to mend it.`} side="left" maxWidth="max-w-[240px]">
+      <Tooltip content={`Hard to read: ${shownRatio(row.worst)} to 1 where it is weakest. ${shownRatio(CONTRAST_TARGET)} to 1 is recommended. Click for recommended fixes.`} side="left" maxWidth="max-w-[240px]">
         <button
           ref={buttonRef}
           type="button"
@@ -552,7 +552,9 @@ function ContrastWarning({ themeId, draft, id, title, what, warning }: { themeId
         </button>
       </Tooltip>
       {open && fixes && (
-        <BesidePopup anchorRef={buttonRef} popRef={popRef} label={`${what}: contrast`} onClose={() => onOpen(false)} className="w-[268px] p-3 flex flex-col gap-2.5 text-xs text-primary">
+        // On the panel's right where it fits, since the mark that opens it
+        // is at the panel's right edge; on the left where it does not.
+        <BesidePopup anchorRef={buttonRef} popRef={popRef} label={`${what}: contrast`} onClose={() => onOpen(false)} prefer="right" className="w-[268px] p-3 flex flex-col gap-2.5 text-xs text-primary">
           <span className="font-heading text-sm font-semibold leading-snug">{id.kind === 'text' ? `${title} is hard to read` : `The label of the ${title} button is hard to read`}</span>
           <div className="flex flex-col gap-0.5">
             {failing.slice(0, NOTE_ROWS).map(on => (
@@ -1811,8 +1813,10 @@ export function ThemeEditorPanel({ onOpenElements }: {
             {/* What is hard to read is counted under the changes, in the
                 same column, so the buttons beside it stay where they are.
                 The column is narrow: the count is told by its color, with
-                no icon, which would have cut its last word off. */}
-            <div className="flex-1 min-w-0 flex flex-col">
+                no icon, which would have cut its last word off. The two
+                lines are set close, so that together they are lower than
+                the buttons and the footer keeps its height. */}
+            <div className="flex-1 min-w-0 flex flex-col leading-[14px]">
               <Tooltip content={saveError ?? 'Changes show right away. Saving keeps them, and closing the editor clears them.'} side="top" maxWidth="max-w-[240px]" triggerClassName="min-w-0 flex">
                 <span className={`truncate text-[11px] ${saveError ? 'text-danger-400' : 'text-secondary'}`}>
                   {saveError ? `Could not save: ${saveError}` : saved ? 'Saved' : changes === 0 ? 'No changes' : `${changes} changed`}

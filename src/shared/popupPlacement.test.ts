@@ -87,3 +87,20 @@ test('boxes that only touch do not overlap', () => {
   assert.ok(!boxesOverlap({ left: 0, top: 0, right: 10, bottom: 10 }, { left: 10, top: 0, right: 20, bottom: 10 }))
   assert.ok(boxesOverlap({ left: 0, top: 0, right: 10, bottom: 10 }, { left: 9, top: 9, right: 20, bottom: 20 }))
 })
+
+test('a preferred side of the panel is taken when it fits, and the other side when not', () => {
+  // More room on the left, and the right asked for: it fits there, so it goes there.
+  const panel: Box = { left: 380, top: 56, right: 640, bottom: 617 }
+  const anchor = field(600, 280, 30)
+  assert.equal(placeBeside(anchor, W, H, VIEW_W, VIEW_H, panel).side, 'left')
+  const right = placeBeside(anchor, W, H, VIEW_W, VIEW_H, panel, 6, 8, 'right')
+  assert.equal(right.side, 'right')
+  assert.equal(right.left, panel.right + 6)
+  assert.ok(!boxesOverlap(boxOf(right), panel))
+  // A panel at the window's right edge has no room on its right: the left then.
+  const atEdge: Box = { left: 636, top: 56, right: 976, bottom: 617 }
+  assert.equal(placeBeside(field(930, 280, 20), W, H, VIEW_W, VIEW_H, atEdge, 6, 8, 'right').side, 'left')
+  // And the same the other way around.
+  const atLeft: Box = { left: 20, top: 56, right: 360, bottom: 617 }
+  assert.equal(placeBeside(field(136, 100, 178), W, H, VIEW_W, VIEW_H, atLeft, 6, 8, 'left').side, 'right')
+})

@@ -105,7 +105,7 @@ export function SegmentedRadio<T extends string>({
             {o.mark && <span className="absolute top-[3px] right-[3px] w-[5px] h-[5px] status-dot bg-info-dot" />}
             {/* Outlined the same way, for the same reason. */}
             {o.warn && (
-              <svg className="absolute top-[1px] left-[2px]" width="8" height="7" viewBox="0 0 8 7" aria-hidden>
+              <svg className="absolute top-0 left-[1px]" width="12" height="10.5" viewBox="0 0 8 7" aria-hidden>
                 <path d="M4 1 7.2 6H0.8Z" fill="rgb(var(--c-caution-dot))" stroke="currentColor" strokeWidth="0.8" strokeLinejoin="round" />
               </svg>
             )}

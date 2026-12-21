@@ -44,13 +44,16 @@ const clamp = (n: number, min: number, max: number): number => Math.max(min, Mat
  *  `avoid` is the panel the anchor sits in, if the popup should stay off
  *  all of it: the popup then goes to the left or the right of that panel,
  *  whichever has more room, and only if neither has any is it placed by the
- *  anchor alone. */
-export function placeBeside(anchor: Box, width: number, height: number, viewWidth: number, viewHeight: number, avoid?: Box, gap = 6, pad = 8): PopupPlace {
+ *  anchor alone. `prefer` names the side of the panel it takes whenever it
+ *  fits there, with more room on the other side or not: a popup opened by
+ *  something at the panel's right edge belongs on the right. */
+export function placeBeside(anchor: Box, width: number, height: number, viewWidth: number, viewHeight: number, avoid?: Box, gap = 6, pad = 8, prefer?: 'left' | 'right'): PopupPlace {
   const along = { left: clamp(anchor.right - width, pad, Math.max(pad, viewWidth - width - pad)), top: clamp(anchor.top, pad, Math.max(pad, viewHeight - height - pad)) }
   if (avoid) {
     const leftRoom = avoid.left - gap - pad - width, rightRoom = viewWidth - pad - (avoid.right + gap) - width
     if (leftRoom >= 0 || rightRoom >= 0) {
-      return leftRoom >= rightRoom ? { left: avoid.left - gap - width, top: along.top, side: 'left' } : { left: avoid.right + gap, top: along.top, side: 'right' }
+      const toLeft = prefer === 'left' && leftRoom >= 0 ? true : prefer === 'right' && rightRoom >= 0 ? false : leftRoom >= rightRoom
+      return toLeft ? { left: avoid.left - gap - width, top: along.top, side: 'left' } : { left: avoid.right + gap, top: along.top, side: 'right' }
     }
   }
   const room: Record<PopupSide, number> = {

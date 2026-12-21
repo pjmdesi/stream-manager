@@ -18,12 +18,15 @@ import { placeBeside } from '../../../../shared/popupPlacement'
  *
  * Closing on a click elsewhere and on Escape is `usePopupDismiss`, below.
  */
-export function BesidePopup({ anchorRef, popRef, label, onClose, className = '', children, ...rest }: {
+export function BesidePopup({ anchorRef, popRef, label, onClose, prefer, className = '', children, ...rest }: {
   anchorRef: RefObject<HTMLElement>
   popRef: RefObject<HTMLDivElement>
   /** What the popup is, for a screen reader. */
   label: string
   onClose: () => void
+  /** The side of a panel it avoids that the popup takes when it fits
+   *  there; without one it takes the side with more room. */
+  prefer?: 'left' | 'right'
   /** Appended to the popup's classes: its padding and its width. */
   className?: string
   children: ReactNode
@@ -39,7 +42,7 @@ export function BesidePopup({ anchorRef, popRef, label, onClose, className = '',
       const anchor = anchorRef.current, pop = popRef.current
       if (!anchor || !pop) return
       const a = anchor.getBoundingClientRect()
-      const place = placeBeside(a, pop.offsetWidth, pop.offsetHeight, window.innerWidth, window.innerHeight, anchor.closest('[data-popup-avoid]')?.getBoundingClientRect())
+      const place = placeBeside(a, pop.offsetWidth, pop.offsetHeight, window.innerWidth, window.innerHeight, anchor.closest('[data-popup-avoid]')?.getBoundingClientRect(), undefined, undefined, prefer)
       // Scrolled out of its panel or out of the window, or covered by
       // something that opened: whatever is at the anchor's middle is then
       // no part of the anchor, or nothing is. (The popup itself only ever
@@ -53,7 +56,7 @@ export function BesidePopup({ anchorRef, popRef, label, onClose, className = '',
     }
     follow()
     return () => cancelAnimationFrame(frame)
-  }, [anchorRef, popRef])
+  }, [anchorRef, popRef, prefer])
   return createPortal(
     <div
       {...rest}
