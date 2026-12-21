@@ -74,15 +74,18 @@ const BASE = 'inline-flex items-center font-medium btn-shape btn-pad btn-transit
 // every kind but Primary has always had in its size; Primary never had
 // one, and stays two pixels smaller. Ghost is the quiet button, with
 // nothing at rest, no border, and no theme setting of its own.
-// The focus ring has the color of the button's own text at part strength
-// (`--focus-ring-a`, index.css): text is picked to stand out from its fill,
-// so the ring does too, where the accent was lost on a Solid Primary button
-// of a light theme. `btn-look` gives a themed button that color; the quiet
-// button names its text color here.
+// The focus ring of a filled button has the color of the button's own label
+// at part strength (`--focus-ring-a`, index.css): a label is picked to
+// stand out from its fill, so the ring does too, where the accent was lost
+// on a Solid Primary button of a light theme. `btn-look` gives a themed
+// button that color. The quiet button has no fill, so its ring is the
+// theme's main text color, as every ring is that sits on a plain surface;
+// its own dim text color was too faint at that strength (measured
+// 2026-12-20).
 const VARIANTS = {
   primary: 'btn-look btn-primary btn-border',
   secondary: 'btn-look btn-secondary btn-border [--btn-edge:1px]',
-  ghost: 'text-secondary enabled:hover:text-primary focus:ring-secondary/[var(--focus-ring-a)]',
+  ghost: 'text-secondary enabled:hover:text-primary focus:ring-primary/[var(--focus-ring-a)]',
   danger: 'btn-look btn-danger btn-border [--btn-edge:1px]',
   success: 'btn-look btn-success btn-border [--btn-edge:1px]',
   tools: 'btn-look btn-tools btn-border [--btn-edge:1px]',

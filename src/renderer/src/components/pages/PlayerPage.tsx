@@ -471,7 +471,7 @@ function CropNumberInput({ value, onChange, min, disabled, ariaLabel }: {
   const stepBy = (dir: 1 | -1, shift: boolean) => onChange(clampMin(value + dir * (shift ? 10 : 1)))
   const spinCls = 'flex-1 flex items-center justify-center w-3 text-secondary hover:text-primary hover:bg-hover transition-colors disabled:dim-40 disabled:cursor-not-allowed disabled:hover:text-secondary'
   return (
-    <div className="input-shape input-micro bg-field border-line text-primary focus-within:border-accent-500/50 transition-colors">
+    <div className="input-shape input-micro bg-field border-line text-primary focus-within:border-primary/[var(--focus-ring-a)] transition-colors">
       <input
         // eslint-disable-next-line no-restricted-syntax -- sanctioned: CropNumberInput is the micro-scale primitive variant (see its header comment)
         type="number"

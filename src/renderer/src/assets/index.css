@@ -6,15 +6,20 @@
    that is reached with the keyboard showed the browser's ring, yellow and
    white, unless its classes drew one: about two controls in three did, the
    items of the navigation, the quiet buttons and the row actions among
-   them. This gives all of them the app's ring: two pixels in the accent,
-   drawn inside the control so that no container cuts it off (APP-87), and
-   only for the keyboard, as the browser's was.
+   them. This gives all of them the app's ring: two pixels in the theme's
+   main text color at the strength every ring has (`--focus-ring-a`), which
+   is the ring a field has, drawn inside the control so that no container
+   cuts it off (APP-87), and only for the keyboard, as the browser's was.
+   The color is the main text's and not the control's own: most of these
+   controls are drawn in a dim text color, and at that strength a dim
+   color does not stand out (measured 2026-12-20 on 364 of them: 221 under
+   3 to 1 in the light theme with their own color, none with this one).
    It is a base rule, so whatever draws its own ring (`focus:outline-none`
    with ring classes, as the shared button and the fields do) wins over it,
    and so does anything that sets an outline for another reason. */
 @layer base {
   :focus-visible {
-    outline: 2px solid rgb(var(--c-accent-500));
+    outline: 2px solid rgb(var(--c-primary) / var(--focus-ring-a));
     outline-offset: -2px;
   }
 }
@@ -95,9 +100,10 @@ h1, h2, h3, h4,
   font-variation-settings: var(--font-heading-variation, normal);
 }
 
-/* How strong the focus ring of a control is that draws its own: the ring has
-   the color of the control's text at this strength (decided 2026-12-18, from
-   a page that compared it with the accent). Classes read it as
+/* How strong a focus ring is. A ring is a text color at this strength
+   (decided 2026-12-18, from a page that compared it with the accent): the
+   theme's main text color, and on a filled button the button's own label
+   color, since that is what stands out from its fill. Classes read it as
    `focus:ring-primary/[var(--focus-ring-a)]`. */
 :root {
   --focus-ring-a: 0.6;
