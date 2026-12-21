@@ -572,9 +572,11 @@ h1, h2, h3, h4,
   font-display: swap;
 }
 
-/* Roboto (variable, latin subset) — bundled ONLY for the YouTube preview
+/* Roboto (variable, latin subset): bundled ONLY for the YouTube preview
    mockups, so badges and chrome render in YouTube's actual UI font
-   instead of the app font. Apply via the `font-roboto` utility. */
+   instead of the app font. Apply via the `font-roboto` utility.
+   Each bundled font has its license text beside its files
+   (fonts/<Name>-OFL.txt), and every such text goes out with the app. */
 @font-face {
   font-family: 'Roboto';
   src: url('./fonts/Roboto_VF_latin.woff2') format('woff2-variations');

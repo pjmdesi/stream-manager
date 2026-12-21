@@ -62,6 +62,7 @@ Build: Stream Manager <version>_DEV.exe from dev @ <commit>
 - [ ] Cloud: pin local + offload one item; statuses update everywhere
 - [ ] Launcher: run a launch group (window + tray)
 - [ ] Quit/relaunch: no orphaned processes, state restored
+- [ ] Startup in the release exe (it starts slower than a dev build): with a light theme saved and with a theme of your own saved, close and start twice. The window, the splash and the first page show the saved theme's colors, with no flash of another theme
 
 ## Docs (every release)
 - [ ] README.md reviewed against the shipped app (features, prerequisites, links, hero screenshot, layout block). Open the Discord invite in a browser: a dead invite still answers 200, so a status check proves nothing (caught 2026-10-05)
