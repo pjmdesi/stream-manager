@@ -12,6 +12,7 @@
         "start": "electron .",
         "typecheck": "tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p tsconfig.node.json",
         "test": "node --import ./src/shared/test-resolve.mjs --test \"src/shared/**/*.test.ts\"",
+        "theme:fixture": "node --import ./src/shared/test-resolve.mjs scripts/theme-fixture.mjs",
         "lint": "eslint .",
         "dist": "tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p tsconfig.node.json && electron-vite build && node scripts/dist.cjs",
         "launch:dist": "node scripts/launch-dist.cjs",

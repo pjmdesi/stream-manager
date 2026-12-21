@@ -9,6 +9,12 @@
 // holds only names the default theme has, each with a value of the kind the
 // default theme has there. That file is whole (it gives every value), so a
 // later change to the default theme does not move a saved one.
+//
+// The file says which form it has (`format`). A file from outside comes in
+// through `readThemeFile`, which refuses one of a newer form than the app
+// knows and brings an older one to today's form first (APP-91). The rules
+// for changing the form are in ~style_guide.md, "Changing the form of the
+// theme file".
 import type { RampHandles } from './themeRamp'
 import { LINE_MAX, FILL_MAX } from './themeOverlay'
 import { BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES } from './themeButtons'
@@ -35,7 +41,8 @@ export interface ThemeFile {
   id: string
   name: string
   /** Written into a theme of the user's own: which form of the file it is,
-   *  so a later version of the app can tell an old file from a new one. */
+   *  so a version of the app can tell an older file from one it does not
+   *  know yet. A file without it is of the first form. */
   format?: number
   surfaces?: Record<string, SurfaceValue>
   /** The strengths of text by name (strong, primary, label, secondary,
@@ -84,7 +91,9 @@ export const THEME_NAME_MAX = 60
 export const surfaceAlphaMax = (name: string): number =>
   name === 'fill' ? FILL_MAX : (STEPPED_SURFACES as readonly string[]).includes(name) ? SURFACE_MAX : 1
 
-export type ThemeFileResult = { ok: true; file: ThemeFile } | { ok: false; error: string }
+/** `newer` marks a file that is whole but of a form this version of the app
+ *  does not know yet, so the caller can say that an update reads it. */
+export type ThemeFileResult = { ok: true; file: ThemeFile } | { ok: false; error: string; newer?: true }
 
 const HEX = /^#[0-9a-f]{6}$/i
 const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value)
@@ -109,15 +118,68 @@ function sectionAt(input: Record<string, unknown>, name: string): Record<string,
   return value
 }
 
-/** A theme of the user's own, checked and made whole against the default
+/** One step between two forms of the file: it is given what a file of
+ *  format `n` holds and gives it back as format `n + 1`. What it is given
+ *  is an object and nothing more is known about it (the check comes after
+ *  the steps), so a step looks before it reads, and leaves alone what it
+ *  does not change. */
+export type FormatStep = (file: Record<string, unknown>) => Record<string, unknown>
+
+/** The steps from every older form of the file to today's, by the format a
+ *  step starts from. There is none yet: the first form is the only one. A
+ *  step stays for good once files of its format exist, since a file of the
+ *  first form has to pass through all of them. */
+export const FORMAT_STEPS: Readonly<Record<number, FormatStep>> = {}
+
+export const NEWER_THEME_FILE = 'The theme was made with a newer version of Stream Manager. Update the app to use it.'
+const NOT_A_THEME = 'The file does not hold a theme.'
+
+export type ThemeFormatResult = { ok: true; input: Record<string, unknown> } | { ok: false; error: string; newer?: true }
+
+/** What a file holds, brought to today's form: a file of a newer format is
+ *  refused, one of an older format goes through the steps between its
+ *  format and today's, in order. A file that names no format is of the
+ *  first one. `current` and `steps` are the app's own; the tests give
+ *  others. */
+export function toCurrentFormat(input: unknown, current: number = THEME_FILE_FORMAT, steps: Readonly<Record<number, FormatStep>> = FORMAT_STEPS): ThemeFormatResult {
+  if (!isObject(input)) return { ok: false, error: NOT_A_THEME }
+  const format = input.format === undefined ? 1 : input.format
+  if (typeof format !== 'number' || !Number.isInteger(format) || format < 1) return { ok: false, error: 'format must be a whole number, 1 or higher.' }
+  if (format > current) return { ok: false, error: NEWER_THEME_FILE, newer: true }
+  let file = input
+  for (let n = format; n < current; n++) {
+    // A step that is missing or that trips over the file: the file cannot
+    // be read. The tests see to it that every older format has its step.
+    try {
+      const next = Object.hasOwn(steps, n) ? steps[n](file) : null
+      if (!isObject(next)) return { ok: false, error: NOT_A_THEME }
+      file = next
+    } catch {
+      return { ok: false, error: NOT_A_THEME }
+    }
+  }
+  return { ok: true, input: file }
+}
+
+/** A theme file that comes from outside the running app (the themes
+ *  folder, the note of the last run, an import): brought to today's form,
+ *  then checked and made whole. */
+export function readThemeFile(slate: ThemeFile, input: unknown): ThemeFileResult {
+  const current = toCurrentFormat(input)
+  return current.ok ? completeThemeFile(slate, current.input) : current
+}
+
+/** A theme in today's form, checked and made whole against the default
  *  theme: every name the default theme has, with the file's value where it
  *  gives a valid one and the default theme's where it gives none. A value
  *  that is not valid refuses the whole file, with a sentence that says
  *  which one. Names the default theme does not have are left out. `id` is
- *  left empty: the caller knows which file this is. */
+ *  left empty: the caller knows which file this is. The format the input
+ *  names is not looked at: a file from outside goes through
+ *  `readThemeFile`. */
 export function completeThemeFile(slate: ThemeFile, input: unknown): ThemeFileResult {
   try {
-    if (!isObject(input)) return { ok: false, error: 'The file does not hold a theme.' }
+    if (!isObject(input)) return { ok: false, error: NOT_A_THEME }
 
     // The ramps a color can be picked from.
     const ramps = new Set(Object.keys(slate.colors ?? {}))

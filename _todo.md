@@ -18,8 +18,8 @@
 14. APP-88
 15. APP-93
 16. APP-89
-17. APP-90
-18. APP-91
+17. APP-91
+18. APP-90
 19. APP-92
 20. APP-70
 21. PLR-15
@@ -31,51 +31,50 @@
 27. THU-59
 28. APP-75
 29. APP-68
-30. APP-8
-31. APP-52
-32. IDEA-6
-33. APP-20
-34. APP-2
-35. INTG-1
-36. APP-31
-37. SYNC-10
-38. STR-32
-39. APP-19
-40. APP-39
-41. STR-36
-42. STR-31
-43. STR-11
-44. STR-26
-45. STR-25
-46. THU-38
-47. THU-36
-48. THU-37
-49. THU-39
-50. APP-25
-51. APP-26
-52. APP-34
-53. APP-35
-54. SYNC-7
-55. STR-44
-56. THU-41
-57. STR-48
-58. STR-49
-59. STR-50
-60. APP-58
-61. THU-44
-62. APP-60
-63. CONV-27
-64. CONV-29
-65. THU-48
-66. THU-51
-67. THU-50
-68. THU-49
-69. THU-52
-70. STR-59
-71. CONV-30
-72. THU-54
-73. CONV-32
-74. APP-76
+30. APP-52
+31. IDEA-6
+32. APP-20
+33. APP-2
+34. INTG-1
+35. APP-31
+36. SYNC-10
+37. STR-32
+38. APP-19
+39. APP-39
+40. STR-36
+41. STR-31
+42. STR-11
+43. STR-26
+44. STR-25
+45. THU-38
+46. THU-36
+47. THU-37
+48. THU-39
+49. APP-25
+50. APP-26
+51. APP-34
+52. APP-35
+53. SYNC-7
+54. STR-44
+55. THU-41
+56. STR-48
+57. STR-49
+58. STR-50
+59. APP-58
+60. THU-44
+61. APP-60
+62. CONV-27
+63. CONV-29
+64. THU-48
+65. THU-51
+66. THU-50
+67. THU-49
+68. THU-52
+69. STR-59
+70. CONV-30
+71. THU-54
+72. CONV-32
+73. APP-76
 
 ## Next up
 
@@ -87,6 +86,7 @@
 6. APP-94
 7. APP-95
 8. APP-96
+9. APP-8
 
 ## Improvement ideas
 
@@ -701,8 +701,8 @@
 - **APP-14** [ui] [impact:5]
   Themes for the UI: Slate (the design as it was), Light and Pure Black to start with, more to follow, and an editor so that users can make their own. A theme is more than a shift of hue, brightness or saturation, and each one may trade something away for its purpose (goal set 2026-12-11).
   This is the parent ticket. The work was split into tickets of its own on 2026-12-18, and the long log that stood here went with that:
-    - Done: the theme system (APP-77), the theme editor (APP-78), themes of the user's own (APP-79), shapes and borders (APP-80), buttons and inputs from the theme (APP-81), what lies over a picture and the small marks (APP-82), Light (APP-83), Pure Black (APP-84), Cyberstream 2077 as a built-in (APP-85), the startup flash (APP-86), focus rings (APP-87).
-    - Open: fonts (APP-88), one focus ring for the keyboard (APP-93), a warning for colors that are hard to read (APP-89), the editor's tooltips (APP-90), versions of the theme file (APP-91), and what a theme does not reach yet (APP-92).
+    - Done: the theme system (APP-77), the theme editor (APP-78), themes of the user's own (APP-79), shapes and borders (APP-80), buttons and inputs from the theme (APP-81), what lies over a picture and the small marks (APP-82), Light (APP-83), Pure Black (APP-84), Cyberstream 2077 as a built-in (APP-85), the startup flash (APP-86), focus rings (APP-87), fonts (APP-88), one focus ring for the keyboard (APP-93), a warning for colors that are hard to read (APP-89).
+    - Open: the editor's tooltips (APP-90), versions of the theme file (APP-91), and what a theme does not reach yet (APP-92).
     - For a later update of the theme editor: gradient backgrounds (APP-94), texture backgrounds (APP-95), the case of text (APP-96), spacing (APP-97).
   Order of work, decided 2026-12-18: the themes are tuned until all of them are approved, then comes the startup flash. Clown Vomit, the fourth theme of the first plan, was dropped the same day.
 
@@ -772,15 +772,16 @@
 - **APP-97** [ui] [impact:2]
   Spacing as a theme setting: how much room the parts of the app have (the padding of buttons, fields and cards, the gaps between rows), so that a theme can be denser or roomier. In the first plan for what a theme sets that is not a color; split off from APP-88 on 2026-12-20 and not started.
 
-- **APP-89** [ui] [impact:3]
-  Warn in the theme editor when a combination of colors is hard to read, by accessibility standards (text on its surface, a button's label on its fill). Part of the first plan for the editor and not built. Tag colors that are too close are APP-69.
-  Measured on 2026-12-20, before anything is built, where the four built-in themes stand (contrast as the accessibility guideline counts it: 4.5 to 1 for normal text, 3 to 1 for large text and the parts of a control). The four readable strengths of text, the status colors and every button label pass 4.5 on every surface in every theme (lowest 5.3), but for three status colors of Light that fall just under it on some surfaces (caution, success and defaults at 400). Muted text and placeholders sit just under it in Slate, Light and Cyberstream 2077 (4.0 to 4.4 where they are used: file details, counters, hints) and pass in Pure Black. Faint is under 3 in those three themes and is not used as text. Two tags of Light are under 4.5 (yellow at 2.4, slate at 3.8). Of 591 pieces of text on ten screens, 51 are under 4.5 in each of the three themes, all of them muted text, placeholders or the dimmed fields of a template; 4 in Pure Black. Lifted the same day, so that muted text and placeholders pass where they are used in all four themes: the dark end of Slate's Text ramp (#010101 to #333639), the middle of Light's (#64748b to #5b6a81), and Cyberstream 2077 draws secondary, muted and faint from a Text ramp of its own. Measured again: nothing on the ten screens is under 4.5 but the dimmed fields of a template, and in Light one label of the developer tools. Still short in Light: its three status colors and two tags. The warning is built (2026-12-20) and awaits review: strong to muted and each button's label are held to 4.5 (faint is left out), a mark sits on the row, on its tab and on the Color half, the footer counts what is hard to read and opens the first, and the note offers the next shade that passes or a change of one of the ramp's three colors. It is advice and does not stop a save. Not judged yet: the status colors and the tags. The note is one more popup the keyboard opens and cannot reach (APP-7).
+- **APP-89** [ui] [impact:3] [done]
+  Warn in the theme editor when a combination of colors is hard to read, by accessibility standards (text on its surface, a button's label on its fill). Part of the first plan for the editor. Tag colors that are too close are APP-69.
+  Measured on 2026-12-20, before anything is built, where the four built-in themes stand (contrast as the accessibility guideline counts it: 4.5 to 1 for normal text, 3 to 1 for large text and the parts of a control). The four readable strengths of text, the status colors and every button label pass 4.5 on every surface in every theme (lowest 5.3), but for three status colors of Light that fall just under it on some surfaces (caution, success and defaults at 400). Muted text and placeholders sit just under it in Slate, Light and Cyberstream 2077 (4.0 to 4.4 where they are used: file details, counters, hints) and pass in Pure Black. Faint is under 3 in those three themes and is not used as text. Two tags of Light are under 4.5 (yellow at 2.4, slate at 3.8). Of 591 pieces of text on ten screens, 51 are under 4.5 in each of the three themes, all of them muted text, placeholders or the dimmed fields of a template; 4 in Pure Black. Lifted the same day, so that muted text and placeholders pass where they are used in all four themes: the dark end of Slate's Text ramp (#010101 to #333639), the middle of Light's (#64748b to #5b6a81), and Cyberstream 2077 draws secondary, muted and faint from a Text ramp of its own. Measured again: nothing on the ten screens is under 4.5 but the dimmed fields of a template, and in Light one label of the developer tools. Still short in Light: its three status colors and two tags. The warning was built on 2026-12-20 and approved on 2026-12-21: strong to muted and each button's label are held to 4.5 (faint is left out), a mark sits on the row, on its tab and on the Color half, the footer counts what is hard to read and opens the first, and the note, which opens on the right of the editor's panel where it fits, offers the next shade that passes or a change of one of the ramp's three colors. It is advice and does not stop a save. Not judged: the status colors and the tags. The note is one more popup the keyboard opens and cannot reach (APP-7).
 
 - **APP-90** [ui] [impact:1]
   The tooltips of the theme editor, reviewed in one pass. They were written as the editor grew and left unreviewed on purpose (decided 2026-12-16), to be gone through once the work on the editor is finished.
 
 - **APP-91** [impact:2]
   Versions of the theme file. A saved theme carries `format: 1` and nothing reads it yet. To build before the form of the file changes: check the format on load and on import, convert an older form, refuse a newer one with a sentence that says so, and write down the rules for changing the theme system so that saved themes keep working.
+  Built 2026-12-21, awaiting review: a file from outside (the themes folder, the note of the last run, an import) is read by its format. A newer one is left out and Settings says to update the app; an older one would go through one step per format, and there is none yet, since format 1 is the only form. A file without a format counts as format 1. Reading does not rewrite a file: every copy of the app reads the same folder, an older one included. The rules are in the style guide ("Changing the form of the theme file"), and two tests hold the app to them with a saved theme of format 1 as a fixture: one fails when the form of the file changes, the other when a saved theme would draw differently.
 
 - **APP-92** [ui] [cleanup] [impact:2]
   What a theme does not reach yet, counted 2026-12-18:

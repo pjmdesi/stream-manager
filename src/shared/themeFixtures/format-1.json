@@ -1,0 +1,465 @@
+{
+  "id": "custom-format-1",
+  "name": "Format 1",
+  "format": 1,
+  "surfaces": {
+    "page": {
+      "ramp": "surface",
+      "shade": "950"
+    },
+    "sidebar": {
+      "ramp": "surface",
+      "shade": "950"
+    },
+    "panel": {
+      "ramp": "surface",
+      "shade": "900"
+    },
+    "card": {
+      "ramp": "surface",
+      "shade": "800",
+      "alpha": 1.2
+    },
+    "field": {
+      "ramp": "surface",
+      "shade": "900",
+      "alpha": 0.7
+    },
+    "well": {
+      "ramp": "surface",
+      "shade": "900",
+      "alpha": 0.45
+    },
+    "fill": {
+      "ramp": "danger",
+      "shade": "500",
+      "alpha": 0.1
+    },
+    "chip": {
+      "ramp": "accent",
+      "shade": "800",
+      "alpha": 0.3
+    },
+    "texture-ink": {
+      "color": "#ffffff",
+      "alpha": 0.2
+    }
+  },
+  "text": {
+    "strong": {
+      "ramp": "accent",
+      "shade": "300"
+    },
+    "primary": {
+      "ramp": "accent",
+      "shade": "500"
+    },
+    "label": {
+      "ramp": "text",
+      "shade": "400"
+    },
+    "secondary": {
+      "ramp": "text",
+      "shade": "500"
+    },
+    "muted": {
+      "ramp": "text",
+      "shade": "600"
+    },
+    "faint": {
+      "ramp": "text",
+      "shade": "700"
+    }
+  },
+  "overlay": {
+    "line": {
+      "ramp": "surface",
+      "shade": "500",
+      "opacity": 1.4
+    },
+    "hover": {
+      "ramp": "danger",
+      "shade": "500",
+      "opacity": 0.16
+    },
+    "grid": {
+      "ramp": "surface",
+      "shade": "500",
+      "opacity": 0.13
+    }
+  },
+  "colors": {
+    "surface": {
+      "from": "#ffdcd8",
+      "mid": "#8f2f2b",
+      "to": "#0b0708"
+    },
+    "accent": {
+      "from": "#eafeff",
+      "mid": "#5ef6ff",
+      "to": "#04181b"
+    },
+    "text": {
+      "from": "#ffe6e3",
+      "mid": "#ff5f55",
+      "to": "#7a0001"
+    },
+    "danger": {
+      "from": "#ffe6e3",
+      "mid": "#ff5f55",
+      "to": "#740003"
+    },
+    "caution": {
+      "from": "#fffbeb",
+      "mid": "#f59e0b",
+      "to": "#451a03"
+    },
+    "success": {
+      "from": "#e6fff1",
+      "mid": "#1af07a",
+      "to": "#04240f"
+    },
+    "info": {
+      "from": "#b8e3ff",
+      "mid": "#3db1ff",
+      "to": "#00406b"
+    },
+    "cloud": {
+      "from": "#eafeff",
+      "mid": "#5ef6ff",
+      "to": "#04181b"
+    },
+    "upcoming": {
+      "from": "#f0fdfa",
+      "mid": "#14b8a6",
+      "to": "#042f2e"
+    },
+    "changed": {
+      "from": "#fff7ed",
+      "mid": "#f97316",
+      "to": "#431407"
+    },
+    "defaults": {
+      "from": "#fffccf",
+      "mid": "#fcee0a",
+      "to": "#2a2700"
+    },
+    "misc": {
+      "from": "#faf5ff",
+      "mid": "#a855f7",
+      "to": "#3b0764"
+    }
+  },
+  "buttons": {
+    "primary": {
+      "look": "glass",
+      "ramp": "accent",
+      "shade": "700",
+      "opacity": 0.3
+    },
+    "secondary": {
+      "look": "glass",
+      "ramp": "danger",
+      "shade": "800",
+      "opacity": 0.25
+    },
+    "danger": {
+      "look": "solid",
+      "ramp": "danger",
+      "shade": "600",
+      "opacity": 1
+    },
+    "success": {
+      "look": "glass",
+      "ramp": "success",
+      "shade": "700",
+      "opacity": 0.3
+    },
+    "tools": {
+      "look": "glass",
+      "ramp": "info",
+      "shade": "900",
+      "opacity": 0.3
+    },
+    "caution": {
+      "look": "glass",
+      "ramp": "caution",
+      "shade": "700",
+      "opacity": 0.3
+    }
+  },
+  "shapes": {
+    "button": {
+      "corners": [
+        {
+          "shape": "bevel",
+          "radius": 0
+        },
+        {
+          "shape": "bevel",
+          "radius": 0
+        },
+        {
+          "shape": "bevel",
+          "radius": 7
+        },
+        {
+          "shape": "bevel",
+          "radius": 0
+        }
+      ],
+      "border": [
+        1,
+        1,
+        1,
+        3
+      ]
+    },
+    "input": {
+      "corners": [
+        {
+          "shape": "bevel",
+          "radius": 0
+        },
+        {
+          "shape": "bevel",
+          "radius": 0
+        },
+        {
+          "shape": "bevel",
+          "radius": 6
+        },
+        {
+          "shape": "bevel",
+          "radius": 0
+        }
+      ],
+      "border": [
+        1,
+        1,
+        1,
+        3
+      ]
+    },
+    "checkbox": {
+      "corners": [
+        {
+          "shape": "bevel",
+          "radius": 0
+        },
+        {
+          "shape": "bevel",
+          "radius": 0
+        },
+        {
+          "shape": "bevel",
+          "radius": 4
+        },
+        {
+          "shape": "bevel",
+          "radius": 0
+        }
+      ],
+      "border": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "mark": "dot"
+    },
+    "tag": {
+      "corners": [
+        {
+          "shape": "round",
+          "radius": 3
+        },
+        {
+          "shape": "scoop",
+          "radius": 5
+        },
+        {
+          "shape": "notch",
+          "radius": 4
+        },
+        {
+          "shape": "bevel",
+          "radius": 6
+        }
+      ],
+      "border": [
+        1,
+        2,
+        0,
+        3
+      ]
+    },
+    "chip": {
+      "corners": [
+        {
+          "shape": "bevel",
+          "radius": 0
+        },
+        {
+          "shape": "bevel",
+          "radius": 0
+        },
+        {
+          "shape": "bevel",
+          "radius": 5
+        },
+        {
+          "shape": "bevel",
+          "radius": 0
+        }
+      ],
+      "border": [
+        1,
+        1,
+        1,
+        2
+      ]
+    },
+    "card": {
+      "corners": [
+        {
+          "shape": "bevel",
+          "radius": 0
+        },
+        {
+          "shape": "bevel",
+          "radius": 0
+        },
+        {
+          "shape": "bevel",
+          "radius": 14
+        },
+        {
+          "shape": "bevel",
+          "radius": 0
+        }
+      ],
+      "border": [
+        1,
+        1,
+        1,
+        3
+      ]
+    },
+    "note": {
+      "corners": [
+        {
+          "shape": "bevel",
+          "radius": 0
+        },
+        {
+          "shape": "bevel",
+          "radius": 0
+        },
+        {
+          "shape": "bevel",
+          "radius": 8
+        },
+        {
+          "shape": "bevel",
+          "radius": 0
+        }
+      ],
+      "border": [
+        1,
+        1,
+        1,
+        4
+      ]
+    },
+    "dialog": {
+      "corners": [
+        {
+          "shape": "bevel",
+          "radius": 0
+        },
+        {
+          "shape": "bevel",
+          "radius": 0
+        },
+        {
+          "shape": "bevel",
+          "radius": 22
+        },
+        {
+          "shape": "bevel",
+          "radius": 0
+        }
+      ],
+      "border": [
+        1,
+        1,
+        1,
+        5
+      ]
+    },
+    "menu": {
+      "shape": "squircle",
+      "radius": 10,
+      "border": 2
+    }
+  },
+  "fonts": {
+    "heading": {
+      "family": "Recursive",
+      "size": 101,
+      "weight": 500,
+      "spacing": 0.4,
+      "axes": {
+        "CASL": 0.5,
+        "CRSV": 1
+      }
+    },
+    "body": {
+      "family": "Rajdhani",
+      "size": 109,
+      "weight": 400,
+      "spacing": 0,
+      "axes": {}
+    },
+    "data": {
+      "family": "JetBrains Mono",
+      "size": 96,
+      "weight": 500,
+      "spacing": -0.2,
+      "axes": {}
+    },
+    "input": {
+      "family": "Rajdhani",
+      "size": 102,
+      "weight": 500,
+      "spacing": 0,
+      "axes": {}
+    },
+    "tag": {
+      "family": "Rajdhani",
+      "size": 107,
+      "weight": 600,
+      "spacing": 0.1,
+      "axes": {}
+    }
+  },
+  "tags": {
+    "red": "#ff5f55",
+    "orange": "#f97316",
+    "amber": "#f59e0b",
+    "yellow": "#fcee0a",
+    "lime": "#84cc16",
+    "green": "#1af07a",
+    "teal": "#14b8a6",
+    "cyan": "#5ef6ff",
+    "blue": "#3b82f6",
+    "purple": "#c45cff",
+    "pink": "#ec4899",
+    "brown": "#8a5a3c",
+    "white": "#f3f4f6",
+    "gray": "#8fa2bc",
+    "slate": "#6b7280",
+    "black": "#030712"
+  }
+}

@@ -10,6 +10,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - The app starts in your theme: the window, the loading screen and the first page all show its colors, where a light theme used to start with a dark flash.
 - You can make your own themes. The Create/Edit Theme button under the theme picker opens the theme editor, a floating panel that changes the app's colors while you look at them. Save as keeps the result as a theme of your own, which then shows under Custom in the picker. The built-in themes stay as they are.
 - Your themes can be exported as a JSON file and imported on another PC, and deleted from Settings.
+- A theme file made with a newer version of Stream Manager is left out, and Settings says to update the app to use it.
 - A theme can also set the shape of buttons and of the switches made of them: round, squircle, bevel, scoop or notch corners, how large they are, and each corner on its own if you like. The outline of outlined buttons can be made thicker or thinner, per side too. Tags have the same settings: any corner in place of the pill, and a thicker outline. The small YouTube and Twitch tags and the template fields have their own corners, outline and color. So do checkboxes, cards, status notes, dialogs, and menus and tooltips.
 
 - A theme can pick what a checked box shows: a check, a filled block, a cross or a dot.

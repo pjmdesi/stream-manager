@@ -5,12 +5,16 @@
 // app's settings (src/main/ipc/themes.ts moves the files). Its id is
 // `custom-` and the file's name. Whatever a file holds is checked and made
 // whole first (src/shared/themeFile.ts); what does not pass is not a theme
-// and is listed as unreadable. A theme that passed gets its colors the way a
+// and is listed as unreadable, and a file of a newer form than this version
+// of the app knows is listed apart, since an update reads it. A file of an
+// older form is brought to today's in memory and takes the new form on disk
+// when it is saved: every copy of the app reads the same folder, an older
+// one included. A theme that passed gets its colors the way a
 // built-in theme has them in the stylesheet: as CSS variables under
 // `:root[data-theme="<id>"]`, worked out by the code the build uses
 // (src/shared/themeVariables.ts) and kept in a stylesheet of their own.
 import { useSyncExternalStore } from 'react'
-import { completeThemeFile, THEME_NAME_MAX, type ThemeFile, type ThemeFileResult } from '../../../shared/themeFile'
+import { completeThemeFile, readThemeFile, THEME_NAME_MAX, type ThemeFile, type ThemeFileResult } from '../../../shared/themeFile'
 import { themeRule } from '../../../shared/themeVariables'
 import { SLATE, THEME_FILES, COMING_THEME_NAMES, customThemeFiles, setCustomThemeFiles, subscribeThemeFiles, themeFileOf, isBuiltInTheme } from './files'
 import { exportThemeFile, resetDraft } from './editor'
@@ -29,6 +33,13 @@ let unreadable: string[] = []
 const NONE: string[] = []
 export function useUnreadableThemeFiles(): string[] {
   return useSyncExternalStore(subscribeThemeFiles, () => (unreadable.length ? unreadable : NONE))
+}
+
+// The files in the themes folder that a newer version of the app wrote, in
+// a form this one does not know: left out as well, with a note of their own.
+let newer: string[] = []
+export function useNewerThemeFiles(): string[] {
+  return useSyncExternalStore(subscribeThemeFiles, () => (newer.length ? newer : NONE))
 }
 
 // The stylesheet the user's themes have their variables in. It is built
@@ -70,13 +81,15 @@ export async function loadCustomThemes(): Promise<void> {
     const listed = await window.api.listThemes()
     const files: ThemeFile[] = []
     const notThemes = [...listed.unreadable]
+    const tooNew: string[] = []
     for (const { id, text } of listed.themes) {
       let result: ThemeFileResult
-      try { result = completeThemeFile(SLATE, JSON.parse(text)) } catch { result = { ok: false, error: '' } }
-      if (!result.ok) { notThemes.push(`${id}.json`); continue }
+      try { result = readThemeFile(SLATE, JSON.parse(text)) } catch { result = { ok: false, error: '' } }
+      if (!result.ok) { (result.newer ? tooNew : notThemes).push(`${id}.json`); continue }
       files.push({ ...result.file, id: PREFIX + id, name: result.file.name || id })
     }
     folderRead = true
+    newer = tooNew
     register(files, notThemes)
   } finally {
     // A folder that could not be read is done with as well: tell whoever waits.
@@ -91,7 +104,7 @@ export async function loadCustomThemes(): Promise<void> {
 export function registerRemembered(id: string, file: unknown): boolean {
   if (!id.startsWith(PREFIX) || !/^[a-z0-9-]+$/.test(id) || folderRead) return false
   let result: ThemeFileResult
-  try { result = completeThemeFile(SLATE, file) } catch { return false }
+  try { result = readThemeFile(SLATE, file) } catch { return false }
   if (!result.ok) return false
   register([{ ...result.file, id, name: result.file.name || slugOfId(id) }], [])
   return themeFileOf(id) !== undefined
@@ -116,7 +129,7 @@ function slugOf(name: string): string {
 
 /** A file name no file in the themes folder has yet. */
 function freeSlug(name: string): string {
-  const taken = new Set([...customThemeFiles().map(t => slugOfId(t.id)), ...unreadable.map(f => f.replace(/\.json$/i, '').toLowerCase())])
+  const taken = new Set([...customThemeFiles().map(t => slugOfId(t.id)), ...[...unreadable, ...newer].map(f => f.replace(/\.json$/i, '').toLowerCase())])
   const base = slugOf(name)
   let slug = base
   for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`
@@ -189,8 +202,8 @@ export async function importTheme(): Promise<{ canceled: true } | ThemeSaved> {
   if ('error' in picked) return notATheme(picked.error)
   let parsed: unknown
   try { parsed = JSON.parse(picked.text) } catch { return notATheme('it is not a JSON file.') }
-  const made = completeThemeFile(SLATE, parsed)
-  if (!made.ok) return notATheme(made.error)
+  const made = readThemeFile(SLATE, parsed)
+  if (!made.ok) return notATheme(made.newer ? 'it was made with a newer version of Stream Manager. Update the app to use it.' : made.error)
   const base = (made.file.name || picked.fileName.replace(/\.json$/i, '')).trim().slice(0, THEME_NAME_MAX - 6) || 'Theme'
   const taken = (name: string): boolean => isReserved(name) || customThemeFiles().some(t => sameName(t.name, name))
   let name = base

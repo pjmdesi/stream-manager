@@ -5,7 +5,7 @@ import { useStore } from '../../hooks/useStore'
 import { useIsDevBuild } from '../../hooks/useIsDevBuild'
 import { THEMES, COMING_THEME_NAMES, applyTheme, resolveThemeId, isBuiltInTheme, useCustomThemes } from '../../themes'
 import { setThemeEditorOpen, useThemeEditorOpen } from '../../themes/editor'
-import { importTheme, exportCustomTheme, deleteCustomTheme, useUnreadableThemeFiles } from '../../themes/custom'
+import { importTheme, exportCustomTheme, deleteCustomTheme, useUnreadableThemeFiles, useNewerThemeFiles } from '../../themes/custom'
 import { formatBytes } from '../../lib/formatBytes'
 import { useOnlineStatus } from '../../hooks/useOnlineStatus'
 import { Button } from '../ui/Button'
@@ -308,6 +308,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
   // change with a save, an import or a delete; the preview follows them.
   const customThemes = useCustomThemes()
   const unreadableThemes = useUnreadableThemeFiles()
+  const newerThemes = useNewerThemeFiles()
   useEffect(() => {
     applyTheme(local.theme)
     return () => applyTheme(storedThemeRef.current)
@@ -674,6 +675,12 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               <p className="text-xs text-caution-400 break-words">
                 {unreadableThemes.length === 1 ? 'A file in the themes folder could not be read as a theme and was left out: ' : `${unreadableThemes.length} files in the themes folder could not be read as themes and were left out: `}
                 {unreadableThemes.join(', ')}. To add a theme file, use Import.
+              </p>
+            )}
+            {newerThemes.length > 0 && (
+              <p className="text-xs text-caution-400 break-words">
+                {newerThemes.length === 1 ? 'A theme in the themes folder was made with a newer version of Stream Manager and was left out: ' : `${newerThemes.length} themes in the themes folder were made with a newer version of Stream Manager and were left out: `}
+                {newerThemes.join(', ')}. Update the app to use {newerThemes.length === 1 ? 'it' : 'them'}.
               </p>
             )}
           </div>

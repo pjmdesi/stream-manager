@@ -11,7 +11,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { completeThemeFile, THEME_NAME_MAX } from './themeFile.ts'
+import { completeThemeFile, readThemeFile, THEME_NAME_MAX, THEME_FILE_FORMAT } from './themeFile.ts'
 import { themeVariables, themeRule } from './themeVariables.ts'
 
 const slate = JSON.parse(readFileSync(new URL('../renderer/src/themes/slate.json', import.meta.url), 'utf8'))
@@ -34,9 +34,10 @@ const DECLARATION = new RegExp(`^(--[a-z0-9-]+):(\\d{1,3} \\d{1,3} \\d{1,3}|var\
 function fate(text: string): 'refused' | 'harmless' {
   let parsed: unknown
   try { parsed = JSON.parse(text) } catch { return 'refused' }
-  const made = completeThemeFile(slate, parsed)
+  const made = readThemeFile(slate, parsed)
   if (!made.ok) return 'refused'
   assert.equal(made.file.id, '', 'the id is never taken from the file')
+  assert.equal(made.file.format, THEME_FILE_FORMAT, 'the format is the app\'s own')
   assert.equal(typeof made.file.name, 'string')
   assert.ok(made.file.name.length <= THEME_NAME_MAX)
   const rule = themeRule(slate, 'custom-hostile', made.file)
@@ -212,11 +213,18 @@ test('a name that is markup, a path or far too long stays a short piece of text'
   }
 })
 
-test('the id and the format a file claims are not taken from it', () => {
+test('the id a file claims is not taken from it, and a format that is no format gets the file refused', () => {
   for (const id of ['slate', 'black', '../../x', 'custom-x"] body{display:none} :root[data-theme="y']) {
-    const made = completeThemeFile(slate, JSON.parse(JSON.stringify({ id, format: 999 })))
-    assert.ok(made.ok && made.file.id === '' && made.file.format === 1)
+    const made = readThemeFile(slate, JSON.parse(JSON.stringify({ id })))
+    assert.ok(made.ok && made.file.id === '' && made.file.format === THEME_FILE_FORMAT)
   }
+  for (const format of ['999', '"1"', '-1', '0.5', '1e400', 'null', '[1]', '{"valueOf":1}', '"__proto__"', '"constructor"', '"</style><script>window.__pwned=1</script>"']) {
+    assert.equal(fate(`{"format":${format}}`), 'refused', format)
+  }
+  // Checking a file in today's form does not look at the format it names.
+  const made = completeThemeFile(slate, JSON.parse('{"format":999}'))
+  assert.ok(made.ok && made.file.format === THEME_FILE_FORMAT)
+  untouched()
 })
 
 test('a file of the wrong build is refused or ignored, however large or deep', () => {
