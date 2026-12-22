@@ -431,7 +431,7 @@ export function ElementsPage() {
               <ValueBar label="Opacity %" min={0} max={100} step={1} value={bar} onChange={setBar} defaultValue={100} />
             </Spec>
             <Spec label="Value bar with an overdrive (drag past the right end; here it starts in overdrive)">
-              <ValueBar label="Opacity" min={0} max={1} step={0.01} value={over} onChange={setOver} overdriveMax={2} />
+              <ValueBar label="Intensity" min={0} max={1} step={0.01} value={over} onChange={setOver} overdriveMax={2} />
             </Spec>
           </div>
         </Group>

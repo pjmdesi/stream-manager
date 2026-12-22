@@ -364,7 +364,11 @@ const LOOK_OPTIONS = [{ value: 'solid', label: 'Solid' }, { value: 'glass', labe
 const RAMP_OPTIONS = PICK_RAMPS.map(family => ({ value: family, label: tokenTitle(family) }))
 
 /** A color picked from a ramp: the ramp, then one of its eleven shades, and
- *  a number where the thing has one (its opacity). A
+ *  a number where the thing has one. A number that ends at 1 is an opacity
+ *  and shows in percent, as "Opacity %", like the app's other opacity bars.
+ *  A number that may pass 1 (a surface with fainter steps, the lines) is
+ *  no opacity any more past that point: it is called "Intensity" and keeps
+ *  its own scale. A
  *  surface, the lines and a button are all set this way; a button's rows
  *  start with its style. A number that does not apply (a Solid button's
  *  opacity) stays in its place, switched off, so the rows do not move.
@@ -393,8 +397,9 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
   onRamp: (ramp: string) => void
   onShade: (shade: string) => void
   onReset: () => void
-  /** `max` above 1 lets the number go past 1, into overdrive (ValueBar). */
-  amount?: { label: string; value: number; onChange: (value: number) => void; tooltip: string; off?: boolean; max?: number }
+  /** A number from 0 to 1. `max` above 1 makes it an intensity, which may
+   *  go past 1, into overdrive (ValueBar). */
+  amount?: { value: number; onChange: (value: number) => void; tooltip: string; off?: boolean; max?: number }
   /** Pointer handlers for the column of controls (the Hover row shows its
    *  tint in place while the pointer is on them). */
   controls?: Pick<React.HTMLAttributes<HTMLDivElement>, 'onMouseEnter' | 'onMouseLeave' | 'onMouseDown'>
@@ -412,6 +417,7 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
   )
   const setAmount = (n: number): void => amount?.onChange(Math.round(n * 100) / 100)
   const amountMax = amount?.max ?? 1
+  const intensity = amountMax > 1
   return (
     <div className="flex gap-2 py-1">
       <div className="flex items-center h-6 shrink-0">
@@ -446,10 +452,12 @@ function PickRows({ themeId, draft, title, what, uses, changed, onName, lead, ra
           })}
         </div>
         {amount && (
-          // Dragged, typed, or stepped by 0.01 (by 0.1 with Shift). Where the
-          // number may pass 1, the bar's overdrive shows once it is used.
+          // Dragged, typed, or stepped by one hundredth (by a tenth with
+          // Shift). An intensity's overdrive shows once it is used.
           <div className="mt-0.5" aria-disabled={!!amount.off}>
-            <ValueBar label={amount.label} min={0} max={1} step={0.01} value={amount.value} onChange={setAmount} disabled={amount.off} overdriveMax={amountMax > 1 ? amountMax : undefined} tooltip={amount.tooltip} />
+            {intensity
+              ? <ValueBar label="Intensity" min={0} max={1} step={0.01} value={amount.value} onChange={setAmount} disabled={amount.off} overdriveMax={amountMax} tooltip={amount.tooltip} />
+              : <ValueBar label="Opacity %" min={0} max={100} step={1} value={Math.round(amount.value * 100)} onChange={n => setAmount(n / 100)} disabled={amount.off} tooltip={amount.tooltip} />}
           </div>
         )}
       </div>
@@ -607,8 +615,9 @@ function PickList({ children }: { children: ReactNode }) {
 }
 
 /** One named color, a surface or a strength of text: the ramp its color
- *  comes from and the shade of it, and an opacity for the surfaces that
- *  are see-through. */
+ *  comes from and the shade of it, and for the surfaces that are
+ *  see-through a number: an intensity where the surface has fainter steps,
+ *  an opacity for the plain tags, which have none. */
 function NamedRows({ themeId, name, draft, warning }: { themeId: string; name: string; draft: Draft; warning?: RowWarning }) {
   const v = surfaceValue(themeId, name, draft)
   const title = tokenTitle(name)
@@ -626,7 +635,7 @@ function NamedRows({ themeId, name, draft, warning }: { themeId: string; name: s
       onRamp={ramp => setSurface(themeId, name, 'ramp', ramp)}
       onShade={shade => setSurface(themeId, name, 'shade', shade)}
       onReset={() => resetSurface(themeId, name)}
-      amount={SEE_THROUGH.has(name) ? { label: 'Opacity', value: v.alpha, onChange: alpha => setSurface(themeId, name, 'alpha', alpha), tooltip: 'How much of the color this surface has.', max: surfaceMax(name) } : undefined}
+      amount={SEE_THROUGH.has(name) ? { value: v.alpha, onChange: alpha => setSurface(themeId, name, 'alpha', alpha), tooltip: surfaceMax(name) > 1 ? 'How much of the color this surface has.' : 'How much of the color the fill of these tags has', max: surfaceMax(name) } : undefined}
       warning={warning && <ContrastWarning themeId={themeId} draft={draft} id={{ kind: 'text', name }} title={title} what={`${title} text`} warning={warning} />}
     />
   )
@@ -663,7 +672,7 @@ function OverlayRows({ themeId, part, draft }: { themeId: string; part: OverlayP
       onRamp={ramp => setOverlay(themeId, part, 'ramp', ramp)}
       onShade={shade => setOverlay(themeId, part, 'shade', shade)}
       onReset={() => resetOverlay(themeId, part)}
-      amount={{ label: 'Opacity', value: v.amount, onChange: amount => setOverlay(themeId, part, 'amount', amount), tooltip: OVERLAY_USES[part].amount, max: OVERLAY_MAX[part] }}
+      amount={{ value: v.amount, onChange: amount => setOverlay(themeId, part, 'amount', amount), tooltip: OVERLAY_USES[part].amount, max: OVERLAY_MAX[part] }}
       controls={part === 'hover' ? {
         onMouseEnter: () => mark({ controls: true }),
         onMouseLeave: () => mark({ controls: false }),
@@ -1194,7 +1203,7 @@ function ButtonRows({ themeId, kind, draft, warning }: { themeId: string; kind: 
       onRamp={ramp => setButton(themeId, kind, 'ramp', ramp)}
       onShade={shade => setButton(themeId, kind, 'shade', shade)}
       onReset={() => resetButton(themeId, kind)}
-      amount={{ label: 'Opacity', value: v.opacity, onChange: opacity => setButton(themeId, kind, 'opacity', opacity), tooltip: "How much of the color a Glass button's fill has.", off: v.look !== 'glass' }}
+      amount={{ value: v.opacity, onChange: opacity => setButton(themeId, kind, 'opacity', opacity), tooltip: "How much of the color a Glass button's fill has.", off: v.look !== 'glass' }}
       warning={<ContrastWarning themeId={themeId} draft={draft} id={{ kind: 'button', name: kind }} title={title} what={`The label of the ${what}`} warning={warning} />}
     />
   )

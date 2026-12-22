@@ -103,11 +103,11 @@ export const OVERLAY_USES: Record<'line' | 'hover' | 'grid', { name: string; amo
   },
   hover: {
     name: 'The tint under the pointer on rows, menu items and quiet buttons. A light shade lightens what is under it, a dark shade darkens it.',
-    amount: 'How strong the tint is, from 0 (none) to 1 (solid). Buttons and colored hovers, such as Delete turning red, keep their own color and take this strength.',
+    amount: 'How strong the tint is, from 0% (none) to 100% (solid). Buttons and colored hovers, such as Delete turning red, keep their own color and take this strength.',
   },
   grid: {
     name: 'A grid on the background of the thumbnail editor and of the Player, around the artboard and around the video. Its lines are 32 px apart.',
-    amount: 'How strong the grid is, from 0 (no grid) to 1 (solid). A few percent is plenty.',
+    amount: 'How strong the grid is, from 0% (no grid) to 100% (solid). A few percent is plenty.',
   },
 }
 

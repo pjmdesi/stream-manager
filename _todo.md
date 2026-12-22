@@ -793,6 +793,7 @@
 
 - **APP-90** [ui] [impact:1]
   The tooltips of the theme editor, reviewed in one pass. They were written as the editor grew and left unreviewed on purpose (decided 2026-12-16), to be gone through once the work on the editor is finished.
+  Status 2026-12-22: the review is under way. Out of it so far: lists take the Oxford comma, and the bars that can pass 1 are labelled "Intensity" while the plain opacities show percent.
 
 - **APP-91** [impact:2] [done]
   Versions of the theme file. A saved theme carries `format: 1` and nothing reads it yet. To build before the form of the file changes: check the format on load and on import, convert an older form, refuse a newer one with a sentence that says so, and write down the rules for changing the theme system so that saved themes keep working.
