@@ -296,7 +296,7 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
                   )}
                   {matched && (
                     matched.isLivestream
-                      ? <Radio size={11} className="shrink-0 text-danger-400" />
+                      ? <Radio size={11} className="shrink-0 text-secondary" />
                       : <Film size={11} className="shrink-0 text-secondary" />
                   )}
                 </div>

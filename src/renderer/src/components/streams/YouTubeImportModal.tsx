@@ -299,7 +299,7 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
                   <TruncatedText text={v.title || '(untitled)'} className="text-xs text-primary truncate" />
                   <div className="flex items-center gap-1.5 mt-1 text-[10px] text-secondary flex-wrap">
                     {v.isLivestream
-                      ? <span className="inline-flex items-center gap-1 text-danger-400"><Radio size={10} /> Live</span>
+                      ? <span className="inline-flex items-center gap-1"><Radio size={10} /> Live</span>
                       : <span className="inline-flex items-center gap-1"><Film size={10} /> Video</span>}
                     <span className="text-faint">·</span>
                     <span className="tabular-nums">{v.date || '—'}</span>

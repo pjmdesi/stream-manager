@@ -110,7 +110,7 @@ const STATUS_DOTS: { cls: string; label: string }[] = [
 ]
 
 const STATUS_TEXT: { cls: string; label: string }[] = [
-  { cls: 'text-danger-400', label: 'danger-400: errors, live' },
+  { cls: 'text-danger-400', label: 'danger-400: errors' },
   { cls: 'text-caution-300', label: 'caution-300: warning' },
   { cls: 'text-caution-400', label: 'caution-400: paused' },
   { cls: 'text-success-400', label: 'success-400: done, connected' },

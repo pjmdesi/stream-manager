@@ -144,7 +144,7 @@ Text: `text-strong` strongest (dialog titles, a label under the pointer) · `tex
 
 | Ramp | For | Slate |
 |---|---|---|
-| `danger-*` | errors, destructive actions, a muted track, a live broadcast | red |
+| `danger-*` | errors, destructive actions, a muted track | red |
 | `caution-*` | warnings, limits, paused work, an expired sign-in, an update waiting, Dev Tools marks | amber |
 | `success-*` | done, connected, healthy, streaming, archived, recommended | green |
 | `info-*` (shown as Tools/Info) | clip mode in the Player, ready to push, the mark on a filter that is on or a setting that changed, info notes | blue |
