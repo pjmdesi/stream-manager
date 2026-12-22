@@ -804,7 +804,7 @@
 
 - **APP-90** [ui] [impact:1]
   The tooltips of the theme editor, reviewed in one pass. They were written as the editor grew and left unreviewed on purpose (decided 2026-12-16), to be gone through once the work on the editor is finished.
-  Status 2026-12-22: the review is under way. Out of it so far: lists take the Oxford comma, and the bars that can pass 1 are labelled "Intensity" while the plain opacities show percent.
+  Built 2026-12-22, awaiting review: every text was gone through in a review page, checked against the code, and put in. Out of the review also came the Oxford comma, the "Intensity" label for bars that can pass 1 with the plain opacities in percent, the floor of 1 px for a checkbox's border, and the rule for how a tooltip is worded (style guide).
 
 - **APP-99** [ui] [impact:3]
   More settings for the Canvas grid, the pattern a theme draws behind the artboard of the thumbnail editor and the video in the Player. Today it has a color and an opacity, and its lines are fixed at 1 px thick and 32 px apart. Wanted (2026-12-22):

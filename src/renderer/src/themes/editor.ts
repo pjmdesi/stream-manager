@@ -78,54 +78,54 @@ const TITLES: Record<string, string> = { info: 'Tools/Info', surface: 'Surfaces'
 /** Where a named color is used, for the editor's tooltips. Examples, not a
  *  full list. Keyed by the token's label. */
 export const TOKEN_USES: Record<string, string> = {
-  page: 'The main background behind a page\'s content, such as the streams list and the Player.',
-  sidebar: 'Bars and side panels, such as the navigation, the title bar, the stream details sidebar and toolbars.',
-  panel: 'Things that float over the app, such as dialogs, menus, dropdown lists and popovers.',
-  card: 'Boxes that sit on a page, such as the Settings and Integrations sections, Converter jobs and auto-rules.',
-  field: 'Inputs and controls drawn like them, such as text fields, dropdowns, number fields, value bars and the arrows that step through streams.',
-  well: 'Inset areas, such as file lists, previews, thumbnail placeholders and the Stream Relay strip in the navigation.',
-  fill: 'A see-through fill that sits on top of another surface, such as a chip, a quiet button, a slider\'s track, a button that is switched on and a file in a stream\'s files. The fainter and the stronger fills follow its opacity.',
-  chip: 'YouTube tags, Twitch tags, and the fields of a template, such as topic and tagline. Their outline and text follow from this color. The marks in the streams list keep their own colors, which say what they are.',
-  strong: 'The strongest text, such as dialog titles and a label under the pointer.',
-  primary: 'Primary text, such as names, titles and what you type into a field.',
-  label: 'The labels of fields.',
-  secondary: 'Secondary text and most icons, such as descriptions and details.',
-  muted: 'Muted text, such as placeholders and small captions.',
-  faint: 'The faintest text.',
+  page: 'The main background on pages',
+  sidebar: 'Bars and side panels, such as the navigation',
+  panel: 'Things that float over main content, such as dialogs, menus, dropdown lists, and popovers',
+  card: 'Boxes that sit on a page, usually containing other components',
+  field: 'Input-type controls such as text fields, dropdowns, number fields, and value bars',
+  well: 'Inset areas, such as file lists and navigation widgets',
+  fill: 'A see-through fill that sits on top of another surface, such as a chip, a quiet button, a slider\'s track, a button whose menu is open, and a file in a stream\'s files',
+  chip: 'YouTube tags, Twitch tags, and the fields of a template, such as topic and tagline',
+  strong: 'The strongest text, such as dialog titles and a label under the pointer',
+  primary: 'Primary text, such as names, titles, and what you type into a field',
+  label: 'The labels of fields',
+  secondary: 'Secondary text and most icons, such as descriptions and details',
+  muted: 'Muted text, such as placeholders and small captions',
+  faint: 'The faintest text',
 }
 
 /** What the two parts of the overlay are, shown as a tooltip on each
  *  one's name, and what the opacity of each does. */
 export const OVERLAY_USES: Record<'line' | 'hover' | 'grid', { name: string; amount: string }> = {
   line: {
-    name: 'The color of every border and divider. A light shade suits a dark theme, a dark shade a light one.',
-    amount: 'How strong the standard border is, from 0 (none) to 1 (solid). A quiet border has half of it and an emphasized one twice as much. Past 1 the quiet borders keep getting stronger until all are solid.',
+    name: 'The color of every border and divider',
+    amount: 'How strong borders are. The intensity is set dynamically based on a border\'s use.',
   },
   hover: {
-    name: 'The tint under the pointer on rows, menu items and quiet buttons. A light shade lightens what is under it, a dark shade darkens it.',
-    amount: 'How strong the tint is, from 0% (none) to 100% (solid). Buttons and colored hovers, such as Delete turning red, keep their own color and take this strength.',
+    name: 'The tint under the pointer on rows, menu items, and quiet buttons',
+    amount: 'How strong the tint is. Some buttons keep their own color and take this strength.',
   },
   grid: {
-    name: 'A grid on the background of the thumbnail editor and of the Player, around the artboard and around the video. Its lines are 32 px apart.',
-    amount: 'How strong the grid is, from 0% (no grid) to 100% (solid). A few percent is plenty.',
+    name: 'The grid pattern on the background of the thumbnail editor and the Player',
+    amount: 'How strong the grid pattern is',
   },
 }
 
 /** What each color ramp is for, shown as a tooltip on its row. The ramps
  *  are named by use, so a theme can make any of them any color. */
 export const RAMP_USES: Record<string, string> = {
-  surface: 'The neutrals most of the app is drawn in. The surfaces, the borders and the Secondary button take their colors from this ramp.',
-  accent: 'The app\'s accent, such as the primary button, the selected page in the navigation and focus rings.',
-  text: 'The shades text is drawn in. The strengths of text take their colors from this ramp.',
-  danger: 'Errors and destructive actions, such as a failed step, a Delete button, a muted audio track and a live broadcast.',
-  caution: 'Warnings and things that need attention, such as a limit reached, a paused job, an expired sign-in, an update waiting and Dev Tools sections. Also the second fill of a slider that is past its usual range.',
-  success: 'Things that went well or are healthy, such as a finished job, a connected service, a running relay and an archived recording.',
-  info: 'Tools and notes: clip mode in the Player (its regions, handles and buttons), values that are ready to push, the mark on a filter that is on or a setting that changed, and info notes.',
-  cloud: 'Cloud activity, such as a file downloading from the cloud and its progress.',
-  upcoming: 'Streams that are scheduled and have not aired yet.',
-  changed: 'Values that changed on YouTube since the last sync and can be pulled.',
-  defaults: 'The star that marks a default or a favorite: the default preset or template, the startup page, the launcher\'s widget group.',
-  misc: 'What fits no other ramp: the selected merge field in a template, the pulse on the Help link, the mark of a sync conflict, and offload.',
+  surface: 'The main color of the app\'s backgrounds and Secondary buttons',
+  accent: 'The app\'s accents, such as primary buttons and the selected page in the navigation',
+  text: 'Shades text is drawn in',
+  danger: 'Errors and actions that cannot be undone, such as failed steps and Delete buttons',
+  caution: 'Warnings and things that need attention, such as paused jobs, expired sign-ins, and updates waiting',
+  success: 'Things that went well or are healthy, such as finished jobs, connected services, the running relay, and archived streams',
+  info: 'Tools and notes, such as Clipping tools in the Player, values that are ready to push, and info notes',
+  cloud: 'Cloud activity, such as a file downloading from the cloud',
+  upcoming: 'Scheduled streams that have not aired yet',
+  changed: 'Items that changed outside of Stream Manager, such as YouTube details',
+  defaults: 'Items marking a default or a favorite, such as the stars for a default template or the startup page',
+  misc: 'Other items that need a different color, such as the selected merge field in a template, the mark of a sync conflict, and offload',
 }
 
 /** Tokens the editor does not list. A theme sets them once in its file.
@@ -337,12 +337,12 @@ export const BUTTON_KEYS: ButtonKey[] = ['look', 'ramp', 'shade', 'opacity']
 
 /** What each kind of button is for, shown as a tooltip on its row. */
 export const BUTTON_USES: Record<ButtonKind, string> = {
-  primary: 'The main action of a place, such as Save, New stream and Connect. A checked box, a toggle that is on and the chosen part of a switch take this color too.',
-  secondary: 'Every ordinary button, such as Browse, Copy and the button beside a main action.',
-  danger: 'Actions that delete something or cannot be undone, such as Delete and Disconnect, and a toggle that is on and takes something away, such as Mute.',
-  success: 'A button that says something went through, such as Saved, and the Archived checkbox of a stream.',
-  tools: 'What starts a tool or belongs to one, such as Start New Clip in the Player, and a tool\'s toggle that is on, such as Crop.',
-  caution: 'An action that works, with a catch, such as exporting a thumbnail whose images could not all be loaded, and a toggle that is on and needs care, such as Solo.',
+  primary: 'The main action of an area, checked boxes, toggled-on buttons, and the active part of a switch (radio buttons)',
+  secondary: 'Ordinary buttons, such as Browse and Copy',
+  danger: 'Actions that delete something or cannot be undone, such as Delete and Disconnect, and the mute button in the Player\'s multi-track controls',
+  success: 'A button saying something is done, such as Saved. This color is also applied to buttons that start a job, such as Start all in the Converter.',
+  tools: 'Buttons for tools, such as Clipping tools in the Player',
+  caution: 'Actions that may require extra attention, such as exporting a thumbnail with missing images, and the solo button in the Player\'s multi-track controls',
 }
 
 /** The name a draft keeps one value of a button under. Like the overlay's,

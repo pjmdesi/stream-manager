@@ -687,13 +687,13 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                   className="disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
-              <Tooltip content={onCustomTheme ? 'Delete this theme' : 'Delete a custom theme. Choose Custom first.'} side="top">
+              <Tooltip content={onCustomTheme ? 'Delete this theme.' : 'Delete a custom theme. Choose Custom first.'} side="top">
                 <Button variant="secondary" size="icon-sm" icon={<Trash2 size={13} />} disabled={!onCustomTheme} onClick={() => setThemeToDelete(chosenThemeId)} aria-label="Delete this theme" className="disabled:pointer-events-none" />
               </Tooltip>
-              <Tooltip content="Add a theme from a JSON file" side="top">
+              <Tooltip content="Add a theme from a JSON file." side="top">
                 <Button variant="secondary" size="sm" onClick={() => { void importATheme() }}>Import</Button>
               </Tooltip>
-              <Tooltip content={onCustomTheme ? 'Save a copy of this theme as a JSON file' : 'Save a copy of a custom theme as a JSON file. Choose Custom first.'} side="top" maxWidth="max-w-[260px]">
+              <Tooltip content={onCustomTheme ? 'Save a copy of this theme as a JSON file.' : 'Save a copy of a custom theme as a JSON file. Choose Custom first.'} side="top" maxWidth="max-w-[260px]">
                 <Button variant="secondary" size="sm" disabled={!onCustomTheme} onClick={() => { void exportTheTheme() }} className="disabled:pointer-events-none">Export</Button>
               </Tooltip>
               <Button variant="primary" size="sm" icon={<Palette size={13} />} onClick={openThemeEditor}>Create/Edit Theme</Button>

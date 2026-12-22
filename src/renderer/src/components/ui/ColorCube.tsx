@@ -91,8 +91,8 @@ const SPACE_OPTIONS: { value: CubeSpaceId; label: string; tooltip: string }[] = 
   { value: 'hsl', label: 'HSL', tooltip: 'HSL: hue, saturation, lightness' },
   { value: 'hsv', label: 'HSV', tooltip: 'HSV: hue, saturation, value (brightness)' },
   { value: 'rgb', label: 'RGB', tooltip: 'RGB: red, green, blue, 0 to 255 each' },
-  { value: 'lab', label: 'Lab', tooltip: 'Lab: lightness, green to red, blue to yellow. The face shows only what a screen can show' },
-  { value: 'oklch', label: 'OKLCH', tooltip: 'OKLCH: lightness, chroma, hue, in steps that look even. The face shows only what a screen can show' },
+  { value: 'lab', label: 'Lab', tooltip: 'Lab: lightness, green to red, blue to yellow. Renders only what a screen can show.' },
+  { value: 'oklch', label: 'OKLCH', tooltip: 'OKLCH: lightness, chroma, hue, in steps that look even. For the adventurous! Renders only what a screen can show.' },
 ]
 
 const DEFAULT_VIEWS = Object.fromEntries(CUBE_SPACE_IDS.map(id => [id, CUBE_SPACES[id].view])) as Record<CubeSpaceId, CubeView>
@@ -479,7 +479,7 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
     const sideways = side === 'left' || side === 'right'
     const axis = sideways ? to.across : to.up
     const where = sideways ? (axis.rising ? 'to the right' : 'to the left') : (axis.rising ? 'toward the top' : 'toward the bottom')
-    return `View ${ARROW_VIEW[side]}: ${spec.dims[axis.dim].label} rises ${where}`
+    return `View ${ARROW_VIEW[side]}: ${spec.dims[axis.dim].label} rises ${where}.`
   }
   const arrow = (side: CubeTurn, icon: React.ReactNode, cell: string): React.ReactNode => (
     <Tooltip content={arrowTip(side)} side={side === 'up' ? 'top' : side === 'down' ? 'bottom' : side} triggerClassName={`flex ${cell}`}>
@@ -497,14 +497,14 @@ export function ColorCube({ value, onChange, alpha, onAlphaChange }: {
     const name = spec.dims[dimIndex].label
     if (dimIndex === view.across.dim) {
       const Icon = view.across.rising ? MoveRight : MoveLeft
-      return <Tooltip content={`${name} runs across the face and rises to the ${view.across.rising ? 'right' : 'left'}`} side="left"><Icon size={14} className="text-accent-400" /></Tooltip>
+      return <Tooltip content={`${name} runs across the face and rises to the ${view.across.rising ? 'right' : 'left'}.`} side="left"><Icon size={14} className="text-accent-400" /></Tooltip>
     }
     if (dimIndex === view.up.dim) {
       const Icon = view.up.rising ? MoveUp : MoveDown
-      return <Tooltip content={`${name} runs up the face and rises toward the ${view.up.rising ? 'top' : 'bottom'}`} side="left"><Icon size={14} className="text-accent-400" /></Tooltip>
+      return <Tooltip content={`${name} runs up the face and rises toward the ${view.up.rising ? 'top' : 'bottom'}.`} side="left"><Icon size={14} className="text-accent-400" /></Tooltip>
     }
     const Icon = view.depth.rising ? MoveUpRight : MoveDownLeft
-    return <Tooltip content={`${name} is the depth and rises ${view.depth.rising ? 'into the screen' : 'toward you'}. Scroll over the face to move through it`} side="left"><Icon size={14} className="text-muted" /></Tooltip>
+    return <Tooltip content={`${name} is the depth and rises ${view.depth.rising ? 'into the screen' : 'toward you'}. Scroll over the face to move through it.`} side="left"><Icon size={14} className="text-muted" /></Tooltip>
   }
 
   const shown = (dimIndex: number): number => Number(pick.values[dimIndex].toFixed(spec.dims[dimIndex].decimals))

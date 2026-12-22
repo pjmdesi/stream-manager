@@ -541,7 +541,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
           />
         )}
         {showAlpha && (
-        <Tooltip content="Opacity % — Esc clears to 0" triggerClassName="flex w-11 shrink-0 border-l border-line">
+        <Tooltip content="Opacity in percent. Press Esc to clear it to 0." triggerClassName="flex w-11 shrink-0 border-l border-line">
           <NumberInput
             min={0}
             max={100}

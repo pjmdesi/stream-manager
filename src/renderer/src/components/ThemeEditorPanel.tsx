@@ -311,7 +311,7 @@ function highlightOverlay(key: OverlayPartName | null, outline = true): void {
 }
 
 /** The tooltip of every reset button. */
-const RESET_TIP = 'Reset back to the theme default'
+const RESET_TIP = 'Reset to the saved value.'
 
 /** One color of the theme: its name, the shared color field, and a reset.
  *  A token with an opacity of its own shows the field's opacity part. */
@@ -546,7 +546,7 @@ function ContrastWarning({ themeId, draft, id, title, what, warning }: { themeId
   const rampName = fixes ? tokenTitle(fixes.pick.ramp) : ''
   return (
     <>
-      <Tooltip content={`Hard to read: ${shownRatio(row.worst)} to 1 where it is weakest. ${shownRatio(CONTRAST_TARGET)} to 1 is recommended. Click for recommended fixes.`} side="left" maxWidth="max-w-[240px]">
+      <Tooltip content={`The contrast is ${shownRatio(row.worst)} to 1 where it is weakest, short of the recommended ${shownRatio(CONTRAST_TARGET)} to 1. Click for recommended fixes.`} side="left" maxWidth="max-w-[240px]">
         <button
           ref={buttonRef}
           type="button"
@@ -583,7 +583,7 @@ function ContrastWarning({ themeId, draft, id, title, what, warning }: { themeId
             <Tooltip
               content={fixes.shade
                 ? <span>{id.kind === 'text' ? title : `The ${title} button`} takes {rampName} {fixes.shade} <span className="font-mono">{shadeHex(themeId, fixes.pick.ramp, fixes.shade, draft)}</span>. Nothing else changes.</span>
-                : `No shade of ${rampName} passes everywhere. Another ramp may, or a change of the surface it falls short on.`}
+                : `No shade of ${rampName} passes everywhere. Try another ramp, or change the surface it falls short on.`}
               side="left"
               maxWidth="max-w-[240px]"
               triggerClassName="flex"
@@ -593,7 +593,7 @@ function ContrastWarning({ themeId, draft, id, title, what, warning }: { themeId
             <Tooltip
               content={fixes.ramp
                 ? <span>The {RAMP_LABELS[fixes.ramp.handle]} color of {tokenTitle(fixes.ramp.family)} goes from <span className="font-mono">{rampHandles(themeId, fixes.ramp.family, draft)[fixes.ramp.handle]}</span> to <span className="font-mono">{fixes.ramp.hex}</span>, just far enough. The shades around it follow, and so does everything drawn with them.</span>
-                : `No change of one of ${rampName}'s three colors lets it pass without another text or button falling short.`}
+                : `Changing one of ${rampName}'s three colors cannot make it pass without another text or button falling short.`}
               side="left"
               maxWidth="max-w-[240px]"
               triggerClassName="flex"
@@ -635,7 +635,7 @@ function NamedRows({ themeId, name, draft, warning }: { themeId: string; name: s
       onRamp={ramp => setSurface(themeId, name, 'ramp', ramp)}
       onShade={shade => setSurface(themeId, name, 'shade', shade)}
       onReset={() => resetSurface(themeId, name)}
-      amount={SEE_THROUGH.has(name) ? { value: v.alpha, onChange: alpha => setSurface(themeId, name, 'alpha', alpha), tooltip: surfaceMax(name) > 1 ? 'How much of the color this surface has.' : 'How much of the color the fill of these tags has', max: surfaceMax(name) } : undefined}
+      amount={SEE_THROUGH.has(name) ? { value: v.alpha, onChange: alpha => setSurface(themeId, name, 'alpha', alpha), tooltip: surfaceMax(name) > 1 ? 'How much of the color this surface has. The intensity is set dynamically based on an item\'s use.' : 'How much of the fill color these tags have', max: surfaceMax(name) } : undefined}
       warning={warning && <ContrastWarning themeId={themeId} draft={draft} id={{ kind: 'text', name }} title={title} what={`${title} text`} warning={warning} />}
     />
   )
@@ -728,9 +728,9 @@ function CornerControls({ themeId, name, corner, value, what }: { themeId: strin
         disabled={square}
         value={value.shape}
         onChange={shape => setCorner(themeId, name, key, 'shape', shape)}
-        options={CORNER_SHAPES.map(shape => ({ value: shape, label: SHAPE_TITLES[shape], tooltip: square ? 'A corner of 0 px is square. Give it a radius to choose its kind.' : SHAPE_TIPS[shape], icon: <CornerIcon shape={shape} turns={turns} /> }))}
+        options={CORNER_SHAPES.map(shape => ({ value: shape, label: SHAPE_TITLES[shape], tooltip: square ? 'A corner of 0 px is square. Give it a radius to choose a shape.' : SHAPE_TIPS[shape], icon: <CornerIcon shape={shape} turns={turns} /> }))}
       />
-      <ValueBar label="Radius px" min={0} max={radiusMax(name)} step={1} value={value.radius} onChange={radius => setCorner(themeId, name, key, 'radius', Math.round(radius))} tooltip="How large the corner is, in pixels. 0 is a square corner." />
+      <ValueBar label="Radius px" min={0} max={radiusMax(name)} step={1} value={value.radius} onChange={radius => setCorner(themeId, name, key, 'radius', Math.round(radius))} tooltip="How large the corner is, in pixels" />
     </div>
   )
 }
@@ -870,7 +870,7 @@ function BorderRows({ themeId, name, title, uses, draft }: { themeId: string; na
             </Tooltip>
           )}
           <div className="flex-1 min-w-0">
-            <ValueBar label="Thickness px" min={borderMin(name)} max={borderMax(name)} step={1} value={v.sides[i]} onChange={n => setBorder(themeId, name, key, Math.round(n))} tooltip="How thick the outline is, in pixels. 0 is no outline." />
+            <ValueBar label="Thickness px" min={borderMin(name)} max={borderMax(name)} step={1} value={v.sides[i]} onChange={n => setBorder(themeId, name, key, Math.round(n))} tooltip="How thick the outline is, in pixels" />
           </div>
         </div>
         <div className="flex items-center h-6 shrink-0">
@@ -920,7 +920,7 @@ const MARK_ICONS: Record<CheckMark, ReactNode> = {
 }
 const MARK_OPTIONS: { value: CheckMark; label: string; tooltip: string; icon: ReactNode }[] = [
   { value: 'check', label: 'Check', tooltip: 'Check: a check mark on the filled box', icon: MARK_ICONS.check },
-  { value: 'fill', label: 'Fill', tooltip: 'Fill: the box stays empty and a block fills it, one pixel inside its border, with the same corners', icon: MARK_ICONS.fill },
+  { value: 'fill', label: 'Fill', tooltip: 'Fill: a block inside the empty box, with the same corners', icon: MARK_ICONS.fill },
   { value: 'cross', label: 'Cross', tooltip: 'Cross: an x on the filled box', icon: MARK_ICONS.cross },
   { value: 'dot', label: 'Dot', tooltip: 'Dot: a dot on the filled box', icon: MARK_ICONS.dot },
 ]
@@ -929,20 +929,20 @@ const MARK_OPTIONS: { value: CheckMark; label: string; tooltip: string; icon: Re
  *  a `hint` under its name, which then has a tooltip of its own (`why`: one
  *  entry a paragraph). */
 const FONT_ROWS: Record<FontKind, { title: string; uses: string; hint?: string; why?: string[] }> = {
-  heading: { title: 'Headings', uses: 'Titles of pages, dialogs and sections, and the small uppercase labels above a group of fields.' },
-  body: { title: 'Body', uses: 'Everything that is none of the others: labels, buttons, lists, help.' },
+  heading: { title: 'Headings', uses: 'Titles of pages, dialogs, and sections, and the small uppercase labels above a group of fields' },
+  body: { title: 'Body', uses: 'All other text, such as labels, buttons, lists, and help' },
   data: {
     title: 'Data',
-    uses: 'What is set in even-width letters: dates, timecodes, file names, IDs, and the numbers of number and time fields.',
+    uses: 'Items that show values, such as dates, timecodes, file names, and IDs',
     hint: 'Monospaced font recommended',
     why: [
-      'In monospaced fonts, each character has the same width, so they are in line when shown in multiple lines, like a code editor.',
-      'Data are items that show values across the app, like times & dates, colors, numbers, etc.',
-      'When a variable font is chosen that has a MONO axis, it is automatically chosen when picked for the Data type.',
+      'In monospaced fonts, each character has the same width, so they are in line when shown across multiple lines, like a code editor.',
+      'Numeric values across the app, like times, dates, and colors',
+      'A variable font with a MONO axis picked for Data has that automatically applied.',
     ],
   },
-  input: { title: 'Inputs', uses: 'What is typed into a field or picked from a list.' },
-  tag: { title: 'Tags', uses: 'The small labels in a box of their own: your tags and topics, YouTube and Twitch tags, the fields of a template, badges such as Short and Clip, and the label under a file\u2019s thumbnail.' },
+  input: { title: 'Inputs', uses: 'Text typed into a field or picked from a list' },
+  tag: { title: 'Tags', uses: 'The small labels in a box of their own, such as Type and topics tags, YouTube and Twitch tags, and badges' },
 }
 
 /** The fonts that come with the app, which lead the list of fonts. */
@@ -956,14 +956,14 @@ const axisLabel = (tag: string): string => { const name = AXIS_NAMES[tag]; retur
 
 /** What an axis does, for the tooltip of its bar. */
 const AXIS_TIPS: Record<string, string> = {
-  wdth: 'How wide the letters are, in percent of the font\u2019s normal width.',
-  opsz: 'The size the letter shapes are made for, in points: sturdier at a low value, finer at a high one.',
-  MONO: 'From letters of their own width (0) to every letter the same width (1).',
-  CASL: 'From plain letter shapes (0) to casual ones (1).',
-  CRSV: 'Cursive letter shapes: never at 0, always at 1, and at 0.5 only in italic text.',
-  GRAD: 'How heavy the letters are without changing how wide they are.',
-  SOFT: 'How soft the corners of the letters are.',
-  WONK: 'Whether the letters lean the old-fashioned way: 0 never, 1 always.',
+  wdth: 'How wide the letters are, in percent of the font\u2019s normal width. Adjust at your own risk; many items rely on typical sizes for proper layout.',
+  opsz: 'The size the letter shapes are made for, in points: sturdier at a low value, finer at a high one',
+  MONO: 'From letters of their own width (0) to every letter the same width (1)',
+  CASL: 'From plain letter shapes (0) to casual ones (1)',
+  CRSV: 'Cursive letter shapes: never at 0, always at 1, and at 0.5 only in italic text',
+  GRAD: 'How heavy the letters are without changing how wide they are',
+  SOFT: 'How soft the corners of the letters are',
+  WONK: 'Whether the letters lean the old-fashioned way: 0 never, 1 always',
 }
 
 /** How finely an axis is set: by what its range allows. */
@@ -978,8 +978,8 @@ const axisStep = (axis: FontAxis): number => { const span = axis.max - axis.min;
  *  nothing can be said about a font that is not installed. */
 function fontFacts(family: string, info: FontInfo | null, installed: InstalledFonts): string[] {
   const bundled = BUNDLED_FONTS.includes(family)
-  if (!bundled && !installed.loaded) return ['The list of installed fonts has not come yet.']
-  if (!bundled && !installed.faces[family]) return ['Not installed on this computer. The default font is drawn in its place, so nothing more is known about it.']
+  if (!bundled && !installed.loaded) return ['The list of installed fonts has not loaded yet.']
+  if (!bundled && !installed.faces[family]) return ['Not installed on this computer. Nothing more is known about it. The default font is drawn in its place.']
   const source = bundled ? 'Comes with the app.' : 'Installed on this computer.'
   if (!info) return [source, 'Its font files could not be read.']
   const lightest = info.weights[0], heaviest = info.weights[info.weights.length - 1]
@@ -1053,7 +1053,7 @@ function FontRow({ themeId, kind, draft }: { themeId: string; kind: FontKind; dr
           value={v.size}
           defaultValue={FONT_SIZE.default}
           onChange={size => setFontNumber(themeId, kind, 'size', size)}
-          tooltip="How large this text is drawn, in percent. At 100 its small letters are as tall as the default font's, whichever font is picked. Double-click to go back to 100."
+          tooltip="How large this text is drawn, in percent. At 100 it matches the size of the default font, whichever font is picked."
         />
         <ValueBar
           label="Weight"
@@ -1066,7 +1066,7 @@ function FontRow({ themeId, kind, draft }: { themeId: string; kind: FontKind; dr
           onChange={weight => setFontNumber(themeId, kind, 'weight', nearestWeight(info, weight))}
           tooltip={oneWeight
             ? 'This font has one weight.'
-            : `How heavy the regular text of this kind is. Text the app draws bolder moves by the same amount. ${info?.variable ? `This font can be drawn at any weight from ${lightest} to ${heaviest}.` : info ? `This font has the weights ${weights.join(', ')}.` : ''} Double-click to go back to 400.`}
+            : `How heavy the regular text of this kind is. ${info?.variable ? `This font's weight ranges from ${lightest} to ${heaviest}.` : info ? `This font has the weights ${weights.join(', ')}.` : ''}`}
         />
         <ValueBar
           label="Spacing px"
@@ -1076,7 +1076,7 @@ function FontRow({ themeId, kind, draft }: { themeId: string; kind: FontKind; dr
           value={v.spacing}
           defaultValue={FONT_SPACING.default}
           onChange={spacing => setFontNumber(themeId, kind, 'spacing', spacing)}
-          tooltip="Space added between the letters, in pixels. Below 0 the letters move closer. Double-click to go back to 0."
+          tooltip="Space added between the letters, in pixels. Adjust at your own risk; many items rely on typical sizes for proper layout."
         />
         {unfolded && axes.map(axis => {
           const plain = own[axis.tag] ?? axis.default
@@ -1090,7 +1090,7 @@ function FontRow({ themeId, kind, draft }: { themeId: string; kind: FontKind; dr
               value={Math.min(axis.max, Math.max(axis.min, v.axes[axis.tag] ?? plain))}
               defaultValue={plain}
               onChange={value => setFontAxis(themeId, kind, axis.tag, value, plain)}
-              tooltip={AXIS_TIPS[axis.tag] ?? `The font\u2019s own setting \u201c${axis.tag}\u201d.`}
+              tooltip={AXIS_TIPS[axis.tag] ?? `The font\u2019s own setting \u201c${axis.tag}\u201d`}
             />
           )
         })}
@@ -1099,7 +1099,7 @@ function FontRow({ themeId, kind, draft }: { themeId: string; kind: FontKind; dr
             side="left"
             maxWidth="max-w-[240px]"
             content={axes.length
-              ? 'What else this font can vary, such as its width or how casual it is. Each font has its own.'
+              ? 'More settings of this font, such as its width or how casual it is. Each font has its own.'
               : info || BUNDLED_FONTS.includes(v.family) ? 'This font has nothing more to set.' : 'Nothing more is known about this font.'}
           >
             <button
@@ -1160,7 +1160,7 @@ function MarkRows({ themeId, draft }: { themeId: string; draft: Draft }) {
   return (
     <div className="flex gap-2 py-1">
       <div className="flex items-center h-6 shrink-0">
-        <Tooltip content="What a checked box shows." side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{label}</Tooltip>
+        <Tooltip content="The mark shown in a checked box" side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{label}</Tooltip>
       </div>
       <div className="flex-1 min-w-0">
         <SegmentedRadio aria-label="Check mark" iconOnly value={v.mark} onChange={mark => setMark(themeId, mark)} options={MARK_OPTIONS} />
@@ -1203,7 +1203,7 @@ function ButtonRows({ themeId, kind, draft, warning }: { themeId: string; kind: 
       onRamp={ramp => setButton(themeId, kind, 'ramp', ramp)}
       onShade={shade => setButton(themeId, kind, 'shade', shade)}
       onReset={() => resetButton(themeId, kind)}
-      amount={{ value: v.opacity, onChange: opacity => setButton(themeId, kind, 'opacity', opacity), tooltip: "How much of the color a Glass button's fill has.", off: v.look !== 'glass' }}
+      amount={{ value: v.opacity, onChange: opacity => setButton(themeId, kind, 'opacity', opacity), tooltip: "How much of the fill color a Glass button has", off: v.look !== 'glass' }}
       warning={<ContrastWarning themeId={themeId} draft={draft} id={{ kind: 'button', name: kind }} title={title} what={`The label of the ${what}`} warning={warning} />}
     />
   )
@@ -1214,48 +1214,48 @@ function ButtonRows({ themeId, kind, draft, warning }: { themeId: string; kind: 
 const STYLE_GROUPS: Record<ShapedName, { title: string; shape: string; border: string }> = {
   button: {
     title: 'Buttons',
-    shape: 'The corners of every button and toggle: what kind they are and how large. A switch between a few choices takes them at its ends.',
-    border: 'The outline of Glass buttons, and of a toggle that is off: how thick it is. A Solid button has no outline. A button keeps its size: a thicker border takes its room from the padding. The lines between the choices of a switch are as thick as the top.',
+    shape: 'The corners of buttons and toggle buttons. A switch (radio buttons) takes them at its ends.',
+    border: 'The outline of Glass buttons and of toggled-off buttons',
   },
   input: {
     title: 'Inputs',
-    shape: 'The corners of everything you type into or pick from: text, lists, numbers, colors, value bars, tag fields and the arrows that step through streams.',
-    border: 'The outline of inputs: how thick it is. An input keeps its size: a thicker border takes its room from the padding.',
+    shape: 'The corners of input-type controls such as text fields, dropdowns, number fields, and value bars',
+    border: 'The outline of input-type controls. A thicker border takes its room from the padding, so an input keeps its size.',
   },
   checkbox: {
     title: 'Checkboxes',
-    shape: 'The corners of every checkbox: what kind they are and how large. At 8 px a checkbox is a circle. A checked box is colored like the Primary button.',
-    border: 'The outline of a checkbox: how thick it is, 1 px at the least. A checkbox keeps its size.',
+    shape: 'The corners of checkboxes',
+    border: 'The outline of a checkbox',
   },
   tag: {
     title: 'Tags',
-    shape: 'The corners of your own tags, the colored ones: what kind they are and how large. At 12 px and more a tag is a pill.',
-    border: 'The outline of a tag: how thick it is. A tag keeps its size: a thicker border takes its room from the padding.',
+    shape: 'The corners of Type and topic tags',
+    border: 'The outline of Type and topic tags',
   },
   chip: {
     title: 'Other tags',
-    shape: 'The corners of every small tag that is not one of your own: YouTube and Twitch tags, the fields of a template, the marks in the streams list, and badges such as Short and Clip.',
-    border: 'The outline of these tags: how thick it is. A tag keeps its size: a thicker border takes its room from the padding.',
+    shape: 'The corners of tags other than Type and topic tags, such as YouTube and Twitch tags, the fields of a template, and badges',
+    border: 'The outline of tags other than Type and topic tags, such as YouTube and Twitch tags, the fields of a template, and badges',
   },
   card: {
     title: 'Cards',
-    shape: "The corners of the boxes that hold things, such as the Settings sections, Converter jobs, recent items, lists, drop zones and a stream's files.",
-    border: 'The outline of a card: how thick it is. A thicker border makes a card a little larger. Drop zones keep their dashed one.',
+    shape: "The corners of boxes that sit on a page, usually containing other components",
+    border: 'The outline of boxes that sit on a page, usually containing other components',
   },
   note: {
     title: 'Status notes',
-    shape: 'The corners of every status note, such as a warning, an error or a tip.',
-    border: 'The outline of a status note: how thick it is. A thicker border makes a note a little larger.',
+    shape: 'The corners of status notes, such as a warning, an error, or a tip',
+    border: 'The outline of status notes, such as a warning, an error, or a tip',
   },
   dialog: {
     title: 'Dialogs',
-    shape: 'The corners of every dialog, and of this editor.',
-    border: 'The outline of a dialog: how thick it is.',
+    shape: 'The corners of dialogs',
+    border: 'The outline of dialogs',
   },
   menu: {
     title: 'Menus and tooltips',
-    shape: 'The corners of what opens beside the thing it belongs to, such as menus, dropdown lists, popovers and tooltips.',
-    border: 'The outline of menus, dropdown lists, popovers and tooltips: how thick it is.',
+    shape: 'The corners of menus, dropdown lists, popovers, and tooltips',
+    border: 'The outline of menus, dropdown lists, popovers, and tooltips',
   },
 }
 
@@ -1309,7 +1309,7 @@ function Family({ themeId, name, tokens, draft }: { themeId: string; name: strin
         // the panel body's px-3. Update it if that padding changes.
         <div className="pb-1 flex">
           <GradientSpine
-            tooltip="The ramp from shade 50 to shade 950: lightest to darkest, or the other way in a light theme. The ticks mark its eleven shades."
+            tooltip="The ramp's shades, from 50 to 950. Dark theme: 50 = lightest | 950 = darkest. Light theme: 50 = darkest | 950 = lightest."
             triggerClassName="w-2 -ms-3 shrink-0 self-stretch flex"
             barClassName="w-full border border-line-strong border-s-0"
             barStyle={{ backgroundImage: cssGradientPreview(strip.map(({ hex }, i) => ({ color: hex, pos: RAMP_POSITIONS[i] })), 'oklch', 180) }}
@@ -1353,7 +1353,7 @@ function TagColors({ themeId, draft }: { themeId: string; draft: Draft }) {
   return (
     <div className="flex flex-col py-1">
       <div onClick={toggle} className="flex items-center justify-between gap-2 h-6 btn-shape hover-layer transition-colors cursor-pointer">
-        <Tooltip content="The colors your own tags can have, and the Player's markers and audio tracks with them." side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">
+        <Tooltip content="The colors Type tags can have, also the Player's markers and audio tracks (when in multi-track mode)" side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">
           <button type="button" aria-expanded={open} className="flex items-center gap-1.5 text-left text-xs text-primary whitespace-nowrap">
             <ChevronRight size={11} className={`shrink-0 text-secondary transition-transform ${open ? 'rotate-90' : ''}`} />
             Tags/Markers
@@ -1414,11 +1414,11 @@ function Section({ id, title, defaultOpen, divided, mark, tooltip, aside, childr
 /** What draws with the ramps, one kind per tab. The tabs are equal in
  *  width, which is why the tag palette's is called Tags. */
 const TABS = [
-  { id: 'surfaces', title: 'Surfaces', tooltip: undefined },
-  { id: 'overlays', title: 'Overlays', tooltip: 'What is drawn on top of the surfaces: Line is every border and divider, Hover is the tint under the pointer.' },
-  { id: 'text', title: 'Text', tooltip: undefined },
-  { id: 'buttons', title: 'Buttons', tooltip: 'How each kind of button looks: its style, Solid or Glass, its color as one shade of a ramp, and for Glass how much of that color its fill has.' },
-  { id: 'tags', title: 'Tags', tooltip: "The colors a tag can have. Each is one color: its lighter and darker shades follow it. They are kept apart from the rest of the theme, so changing another color never recolors your tags. The file classes in a stream's files (Recording, Clip, Short, Combined, the selected thumbnail) and the Short and Clip badges of videos use these colors too." },
+  { id: 'surfaces', title: 'Surfaces' },
+  { id: 'overlays', title: 'Overlays' },
+  { id: 'text', title: 'Text' },
+  { id: 'buttons', title: 'Buttons' },
+  { id: 'tags', title: 'Tags' },
 ] as const
 type TabId = (typeof TABS)[number]['id']
 const TAB_KEY = 'sm.themeEditor.tab'
@@ -1634,7 +1634,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
               {/* Closing with unsaved changes: the row asks, with the answer
                   that closes where the close button was. */}
               <TruncatedText text={closeQuestion} side="bottom" className="truncate font-heading text-sm font-semibold" triggerClassName="flex-1 min-w-0" />
-              <Tooltip content="Never mind, don't close" side="bottom">
+              <Tooltip content="Never mind, don't close." side="bottom">
                 <button
                   type="button"
                   onClick={() => setCloseAsk(null)}
@@ -1644,7 +1644,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
                   <Undo2 size={14} />
                 </button>
               </Tooltip>
-              <Tooltip content="Yes, close and clear the changes" side="bottom">
+              <Tooltip content="Yes, close and clear the changes." side="bottom">
                 <button
                   type="button"
                   onClick={closeAndClear}
@@ -1661,7 +1661,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
               {/* The Elements page shows every piece of the UI at once, which is
                   where a theme is best judged. Until the button has been used once
                   it pulses three times each time the editor opens (index.css). */}
-              <Tooltip content="Go to the Elements page" side="bottom">
+              <Tooltip content="Go to the Elements page, which shows a variety of elements for reference." side="bottom">
                 <button
                   type="button"
                   onClick={openElements}
@@ -1701,8 +1701,8 @@ export function ThemeEditorPanel({ onOpenElements }: {
           value={section}
           onChange={showSection}
           options={[
-            { value: 'color', label: 'Color', tooltip: 'The theme\'s colors: the ramps, and what draws with them', mark: colorsChanged, warn: short.length > 0 },
-            { value: 'style', label: 'Style', tooltip: 'Everything else a theme sets: the corners and the border of buttons, cards, dialogs and more', mark: styleChanged },
+            { value: 'color', label: 'Color', tooltip: 'The theme\'s colors', mark: colorsChanged, warn: short.length > 0 },
+            { value: 'style', label: 'Style', tooltip: 'The theme\'s shapes and designs', mark: styleChanged },
           ]}
         />
       </div>
@@ -1751,7 +1751,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
                 aria-label="What draws with the ramps"
                 value={tab}
                 onChange={showTab}
-                options={TABS.map(({ id, title, tooltip }) => ({ value: id, label: title, tooltip, mark: tabChanged[id], warn: tabShort[id] }))}
+                options={TABS.map(({ id, title }) => ({ value: id, label: title, mark: tabChanged[id], warn: tabShort[id] }))}
               />
             </div>
             {tab === 'surfaces' && <PickList>{SURFACE_TAB_NAMES.map(name => <NamedRows key={name} themeId={themeId} name={name} draft={draft} />)}</PickList>}
@@ -1786,8 +1786,8 @@ export function ThemeEditorPanel({ onOpenElements }: {
             suggestedName={copyName}
             existingNames={customThemes.map(th => th.name)}
             refusedNames={RESERVED_THEME_NAMES}
-            refusedTooltip="A built-in theme has this name"
-            overwriteTooltip="A theme with this name exists. Click to save over it."
+            refusedTooltip="A built-in theme already has this name."
+            overwriteTooltip="A theme with this name already exists. Click to save over it."
             placeholder="Theme name…"
             maxLength={THEME_NAME_MAX}
           />
@@ -1796,7 +1796,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
             {/* Reset with the question Close asks with: the row is the
                 question, and the answer that resets is at its end. */}
             <span className="flex-1 min-w-0 truncate text-xs font-semibold">{changes === 1 ? 'Reset 1 change?' : `Reset ${changes} changes?`}</span>
-            <Tooltip content="Never mind, don't reset" side="top">
+            <Tooltip content="Never mind, don't reset." side="top">
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
@@ -1806,7 +1806,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
                 <Undo2 size={14} />
               </button>
             </Tooltip>
-            <Tooltip content="Yes, reset the changes" side="top">
+            <Tooltip content="Yes, reset the changes." side="top">
               <button
                 type="button"
                 onClick={() => { resetDraft(themeId); setConfirmReset(false) }}
@@ -1826,13 +1826,13 @@ export function ThemeEditorPanel({ onOpenElements }: {
                 lines are set close, so that together they are lower than
                 the buttons and the footer keeps its height. */}
             <div className="flex-1 min-w-0 flex flex-col leading-[14px]">
-              <Tooltip content={saveError ?? 'Changes show right away. Saving keeps them, and closing the editor clears them.'} side="top" maxWidth="max-w-[240px]" triggerClassName="min-w-0 flex">
+              <Tooltip content={saveError ?? 'Changes show right away. Click the editor\'s Save or Save as button to keep them.'} side="top" maxWidth="max-w-[240px]" triggerClassName="min-w-0 flex">
                 <span className={`truncate text-[11px] ${saveError ? 'text-danger-400' : 'text-secondary'}`}>
                   {saveError ? `Could not save: ${saveError}` : saved ? 'Saved' : changes === 0 ? 'No changes' : `${changes} changed`}
                 </span>
               </Tooltip>
               {short.length > 0 && (
-                <Tooltip content={`Text that falls short of the contrast the accessibility guidelines recommend, ${shownRatio(CONTRAST_TARGET)} to 1. It is advice: the theme can be saved as it is. Click to see the first.`} side="top" maxWidth="max-w-[240px]" triggerClassName="min-w-0 flex">
+                <Tooltip content={`Some colors fall short of the recommended contrast, ${shownRatio(CONTRAST_TARGET)} to 1. Text colors on a background measuring under 3 to 1 may be hard to read.`} side="top" maxWidth="max-w-[240px]" triggerClassName="min-w-0 flex">
                   <button type="button" onClick={showFirstShort} className="min-w-0 truncate text-left text-[11px] text-caution-400 hover:text-caution-300 transition-colors">
                     {short.length} hard to read
                   </button>
@@ -1840,16 +1840,16 @@ export function ThemeEditorPanel({ onOpenElements }: {
               )}
             </div>
             <Button variant="ghost" size="sm" disabled={changes === 0} onClick={() => setConfirmReset(true)}>Reset</Button>
-            <Tooltip content="Copy the JSON for this theme to the clipboard" side="top" maxWidth="max-w-[260px]">
+            <Tooltip content="Copy the JSON for this theme to the clipboard." side="top" maxWidth="max-w-[260px]">
               <Button variant="secondary" size="icon-sm" icon={copied ? <Check size={12} /> : <Copy size={12} />} onClick={() => { void copy() }} aria-label="Copy the JSON for this theme to the clipboard" />
             </Tooltip>
             {/* Save as and Save keep their places whatever the theme is.
                 A built-in theme cannot be changed, so Save is switched off
                 there and Save as is the way to keep changes. */}
-            <Tooltip content={builtIn ? 'Save as a new theme. A built-in theme cannot be changed.' : 'Save as a new theme under another name'} side="top" maxWidth="max-w-[240px]">
+            <Tooltip content={builtIn ? 'Save as a new theme. A built-in theme cannot be changed.' : 'Save as a new theme under another name.'} side="top" maxWidth="max-w-[240px]">
               <Button variant="secondary" size="sm" onClick={() => setNaming(true)}>Save as</Button>
             </Tooltip>
-            <Tooltip content={builtIn ? 'A built-in theme cannot be changed. Save as keeps your changes as a new theme.' : changes === 0 ? 'No changes to save' : 'Save the changes to this theme'} side="top" maxWidth="max-w-[240px]">
+            <Tooltip content={builtIn ? 'A built-in theme cannot be changed. Click Save as to keep your changes as a new theme.' : changes === 0 ? 'No changes to save' : 'Save the changes to this theme.'} side="top" maxWidth="max-w-[240px]">
               <Button variant="primary" size="sm" disabled={builtIn || changes === 0} onClick={() => { void saveHere() }} className="disabled:pointer-events-none">Save</Button>
             </Tooltip>
           </>
