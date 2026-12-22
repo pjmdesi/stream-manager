@@ -290,8 +290,9 @@
     a. The date leaves the Reschedule button and becomes a line of its own under the title. It is also the name of the folder.
     b. The row of actions, in this order: the navigation group, Reschedule, New episode, a faint divider, Archive, Archived, a faint divider, Delete. Archive and Delete move up from the footer.
     c. All of them are quiet buttons with an icon and a label, as New episode is today: nothing at rest, and their color under the pointer. Reschedule gets a calendar icon and the Scheduling color, and keeps the calendar in its tooltip. Delete stays red at rest. The width at which the labels fold away is set again for the longer row.
-    d. Archive stays in its place and is switched off where it does not apply (no videos, or archived already). Until now it was hidden there.
-    e. Archived becomes a toggle button in place of the checkbox, with an icon that differs from Archive's, since the two stand side by side as icons. It asks before it changes, with a dialog of its own for each direction: the mark is set by hand, it touches no media files, and a finished archive run sets it by itself.
+    d. Archive stays in its place on every stream. Until now it was hidden on a stream without videos and on an archived one.
+    e. The Archived checkbox goes. The mark is set by hand from the archive dialog: a quiet button at the left of its footer, "Mark only", leads to a second page that says what the mark is (set by hand, no media file is touched, a finished archive run sets it by itself), lists the streams it will mark, several after a batch selection, and asks to confirm. On a stream that is archived the button reads "Unmark only". An archived stream shows the archive mark beside its date in the header.
+    f. The pulsing dot for a date that differs from YouTube's leaves the header. The date field in the footer, where the date is synced, already shows it.
 
 ### Player
 
@@ -810,6 +811,9 @@
     b. Pattern: a switch with a small sample icon for each choice, like the check mark switch of Checkboxes. The choices are grid lines (what the grid is today), dots in a grid, and dots in a hex pattern, where the spacing is the distance between the centers of the dots.
     c. Thickness: how thick the lines are, or the diameter of the dots, from 1 px to half of the spacing. Switched off while the spacing is 2 px. The theme file keeps the thickness that was set, and what is shown and drawn is that value held to half of the spacing. With a thickness of 12, dragging the spacing down shows 9 at 18 px and 8 at 16 px, step by step during the drag, and dragging it back up brings the thickness back until it is 12 again.
   The three values are new names in the theme file's `overlay.grid`, so the format of the file stays (the rules of APP-91), and an older file gets the grid of today: lines, 1 px thick, 32 px apart.
+
+- **APP-100** [ui] [impact:2]
+  The close buttons take the Secondary look in place of Danger. Danger means that something is deleted or cannot be undone, and closing does neither; the X, the label, and the fixed place say what the button does. All of them change together (decided 2026-12-22): Close sidebar on Streams, the Close of the Launcher's panel, Close session in the thumbnail editor, and in the Player Close Session, Stop Clipping, and Close Multi-track Audio, with the small X badge on the last two. The style guide's rule for close buttons, which names the red look, is rewritten with it.
 
 - **APP-91** [impact:2] [done]
   Versions of the theme file. A saved theme carries `format: 1` and nothing reads it yet. To build before the form of the file changes: check the format on load and on import, convert an older form, refuse a newer one with a sentence that says so, and write down the rules for changing the theme system so that saved themes keep working.
