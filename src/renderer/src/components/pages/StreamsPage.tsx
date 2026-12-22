@@ -4,7 +4,7 @@ import ReactDOM from 'react-dom'
 import { useAnimationConfig } from '../../hooks/useAnimationConfig'
 import {
   Radio, ChevronRight, ChevronLeft, ChevronUp, ChevronDown, X,
-  Film, Zap, CopyPlus, Cloud, CloudDownload, FolderOpen, Archive, Trash2, PencilLine, Plus,
+  Film, Zap, CopyPlus, Cloud, CloudDownload, FolderOpen, Archive, Trash2, PencilLine, CalendarClock, Plus,
   Image as ImageIcon, AlertTriangle, Loader2, ImageOff, Unlink2, ListFilter, GripHorizontal, Clapperboard, Square, CheckCheck, ListChecks, Scissors, Tags, SquareDashedText, RefreshCw, Settings as SettingsIcon, ListRestart, Eye, WifiOff, CloudOff, ThumbsUp, ThumbsDown,
 } from 'lucide-react'
 import { Youtube as LucideYoutube, Twitch as LucideTwitch } from '../ui/BrandIcons'
@@ -64,7 +64,6 @@ import { useFieldSuggestion } from '../../hooks/useFieldSuggestion'
 import { getTagColor, getTagTextureStyle } from '../../constants/tagColors'
 import { videoMapKey, streamMetaKey } from '../../lib/videoMapKey'
 import { streamFolderIndex } from '../../../../shared/streamKey'
-import { rowActionClass } from '../ui/rowAction'
 import { localDateString, localTimeString, localDateFromIso } from '../../lib/localDate'
 import { ThumbImage, friendlyDate } from '../streams/ThumbImage'
 import { SendToConverterModal } from '../streams/SendToConverterModal'
@@ -836,6 +835,10 @@ export function StreamsPage({
   // from select mode populates many. After the preset is picked,
   // `pendingArchiveDecision` holds the already-archived-files warning.
   const [archiveTargetKeys, setArchiveTargetKeys] = useState<string[]>([])
+  // How the archive dialog opens for them: to archive, or (on streams that
+  // are archived already) to take the mark off; and how many streams of a
+  // selection were left out.
+  const [archiveDialog, setArchiveDialog] = useState<{ mode: 'archive' | 'unmark'; leftOut: number }>({ mode: 'archive', leftOut: 0 })
   const [pendingArchiveDecision, setPendingArchiveDecision] = useState<{
     preset: ConversionPreset
     selectedFolders: StreamFolder[]
@@ -2076,9 +2079,26 @@ export function StreamsPage({
     await executeArchive(preset, selectedFolders, skipFiles)
   }, [pendingArchiveDecision, executeArchive])
 
+  // The sidebar's Archive button. On an archived stream there is nothing to
+  // convert: the dialog opens on the page that takes the mark off (STR-71).
   const handleArchive = useCallback((folder: StreamFolder) => {
+    setArchiveDialog({ mode: folder.meta?.archived ? 'unmark' : 'archive', leftOut: 0 })
     setArchiveTargetKeys([folder.relativePath])
   }, [])
+
+  /** Sets the Archived mark on the dialog's streams by hand, or takes it
+   *  off. One stream after the other: in dump mode they share a meta file.
+   *  Returns how many could not be saved, and closes the dialog when all
+   *  were. */
+  const markArchived = useCallback(async (archived: boolean): Promise<number | void> => {
+    const targets = folders.filter(f => archiveTargetKeys.includes(f.relativePath))
+    let failed = 0
+    for (const f of targets) {
+      try { await updateMeta(f.relativePath, { archived }) } catch { failed++ }
+    }
+    if (failed > 0) return failed
+    setArchiveTargetKeys([])
+  }, [archiveTargetKeys, folders, updateMeta])
 
   /** Episodes in this stream's series+season, including the stream itself —
    *  the {total_episodes} merge-field input. Shared by the editor-open path
@@ -3301,14 +3321,26 @@ export function StreamsPage({
   // shows its shortcut chip on whichever button the key would trigger, so
   // the chip is never wrong. Must mirror the keydown handler's predicate.
   const allVisibleSelected = selectableVisible.length > 0 && selectedFolderList.length === selectableVisible.length
-  const clickBulkArchive = useCallback(() => {
-    // Already-archived streams are excluded, not re-encoded — archiving
-    // is lossy, so a second pass through the preset only costs quality.
-    const targets = selectedFolderList.filter(f => !f.meta?.archived)
-    if (targets.length === 0) return
-    setArchiveTargetKeys(targets.map(f => f.relativePath))
-    setSelectedPaths(new Set())
+  // What the Archive button of a selection does. Streams that are archived
+  // already are left out, as before: archiving is lossy, and a second pass
+  // through the preset only costs quality. So are streams that have not
+  // aired yet. The dialog says how many were left out. A selection of
+  // nothing but archived streams opens on the page that takes the mark off
+  // (STR-71); one with nothing to archive and nothing to unmark does nothing.
+  const bulkArchivePlan = useMemo((): { mode: 'archive' | 'unmark'; keys: string[]; leftOut: number } | null => {
+    const today = todayStr()
+    const open = selectedFolderList.filter(f => !f.meta?.archived && !isPendingStream(f, today))
+    if (open.length > 0) return { mode: 'archive', keys: open.map(f => f.relativePath), leftOut: selectedFolderList.length - open.length }
+    const archived = selectedFolderList.filter(f => f.meta?.archived)
+    if (archived.length > 0) return { mode: 'unmark', keys: archived.map(f => f.relativePath), leftOut: selectedFolderList.length - archived.length }
+    return null
   }, [selectedFolderList])
+  const clickBulkArchive = useCallback(() => {
+    if (!bulkArchivePlan) return
+    setArchiveDialog({ mode: bulkArchivePlan.mode, leftOut: bulkArchivePlan.leftOut })
+    setArchiveTargetKeys(bulkArchivePlan.keys)
+    setSelectedPaths(new Set())
+  }, [bulkArchivePlan])
   const clickBulkOffload = useCallback(async () => {
     if (!cloudSyncActive || selectedFolderList.length === 0) return
     const allFiles: { path: string; size: number }[] = []
@@ -4027,7 +4059,8 @@ export function StreamsPage({
                 <Tooltip
                   content={
                     selectionContainsArchiving ? 'One or more selected streams are already being archived'
-                      : selectionAllArchived ? 'All selected streams are already archived'
+                      : !bulkArchivePlan ? 'None of the selected streams has aired yet'
+                      : selectionAllArchived ? 'All selected streams are archived. Click to take the mark off.'
                       : 'Archive selected streams'
                   }
                   side="bottom"
@@ -4037,7 +4070,7 @@ export function StreamsPage({
                     size="sm"
                     icon={<Archive size={14} />}
                     onClick={clickBulkArchive}
-                    disabled={selectedPaths.size === 0 || selectionContainsArchiving || selectionAllArchived}
+                    disabled={selectedPaths.size === 0 || selectionContainsArchiving || !bulkArchivePlan}
                     collapsibleLabel="@2xl:grid-cols-[1fr] @2xl:ms-0"
                     labelCollapsed={selectedStreamKey ? true : undefined}
                   >
@@ -4856,15 +4889,22 @@ export function StreamsPage({
         />
       )}
 
-      {archiveTargetKeys.length > 0 && (
-        <PresetPickerModal
-          onPick={(preset, setAsDefault) => startArchive(preset, setAsDefault)}
-          onClose={() => setArchiveTargetKeys([])}
-          isDumpMode={isDumpMode}
-          defaultPresetId={config.archivePresetId}
-          selectionCount={archiveTargetKeys.length}
-        />
-      )}
+      {archiveTargetKeys.length > 0 && (() => {
+        const targets = folders.filter(f => archiveTargetKeys.includes(f.relativePath))
+        return (
+          <PresetPickerModal
+            onPick={(preset, setAsDefault) => startArchive(preset, setAsDefault)}
+            onClose={() => setArchiveTargetKeys([])}
+            isDumpMode={isDumpMode}
+            defaultPresetId={config.archivePresetId}
+            streams={targets.map(f => ({ key: f.relativePath, date: f.date, title: renderStreamTitle(f, folders) }))}
+            archivableCount={targets.filter(f => fullVideos(f).length > 0).length}
+            mode={archiveDialog.mode}
+            leftOut={archiveDialog.leftOut}
+            onMark={markArchived}
+          />
+        )
+      })()}
 
       {showBulkTag && (() => {
         // `presentX` lists only tags actually on the selected folders so
@@ -7446,6 +7486,9 @@ function SidebarDetail({
   // user is going to stream, past-date folders are picking from VODs the
   // user has already streamed.
   const isPastStream = folder.date < todayStr()
+  // Scheduled and not aired: there is nothing to archive yet, and no
+  // reason to mark it archived by hand (STR-71).
+  const notAiredYet = isPendingStream(folder, todayStr())
   const linkedId = meta?.ytVideoId ?? ''
   const broadcastPool = isPastStream ? ytVods : ytBroadcasts
   // The link modal (STR-39), opened from the footer's Link / Change button.
@@ -7863,16 +7906,27 @@ function SidebarDetail({
           part of the metadata content and the header is for identity +
           navigation chrome. */}
       <div className="ps-4 pe-2 pt-3 pb-4 border-b border-line-soft shrink-0 flex flex-col gap-2">
-        {/* Title row — identity leads the header (sidebar cleanup,
-            2026-08-29), with the close button beside it. items-center:
-            the close button is taller than a one-line title, and
-            items-start left its extra height reading as a gap under the
-            text. The title wraps rather than truncates (full title
-            always visible, no tooltip needed); displayWrapTitle keeps a
-            wrapped line from opening with a stray space or lone pipe. */}
-        <div className="flex items-center gap-2">
-          <div className="flex-1 min-w-0 font-heading text-base font-semibold text-strong break-words leading-snug">
-            {displayWrapTitle(title)}
+        {/* Title row: the title leads the header, with the close button
+            beside it. The title wraps instead of being cut (displayWrapTitle
+            keeps a wrapped line from opening with a stray space or a lone
+            pipe). Under it, on a line of its own, stands the date, which is
+            also how the stream's folder is named, and beside the date the
+            archive mark of a stream that is archived (STR-71). items-start:
+            with two lines the block is taller than the close button, which
+            stays at the top. */}
+        <div className="flex items-start gap-2">
+          <div className="flex-1 min-w-0">
+            <div className="font-heading text-base font-semibold text-strong break-words leading-snug">
+              {displayWrapTitle(title)}
+            </div>
+            <div className="mt-0.5 flex items-center gap-1.5 text-xs text-secondary font-mono tabular-nums">
+              <span>{folder.date}</span>
+              {meta?.archived && (
+                <Tooltip content="Archived">
+                  <StreamMark tone="archived"><Archive size={12} /></StreamMark>
+                </Tooltip>
+              )}
+            </div>
           </div>
           {/* Labeled like the player/thumbnail close-session buttons
               (sentence case matches theirs); collapses to icon-only at
@@ -7889,40 +7943,15 @@ function SidebarDetail({
             </Button>
           </Tooltip>
         </div>
-        {/* Date / episode nav / New episode / Archived row. */}
-        <div className="relative flex items-center gap-2">
-          <Tooltip content={<div>Reschedule stream<DateTooltipCalendar streamDate={folder.date} /></div>} side="bottom">
-            <button
-              type="button"
-              onClick={() => onReschedule(broadcastMismatches.get('date'))}
-              className="text-xs text-secondary font-mono tabular-nums hover:text-accent-300 hover-layer btn-shape px-1.5 py-0.5 -ml-1.5 transition-colors flex items-center gap-1"
-            >
-              <span>{folder.date}</span>
-              <PencilLine size={9} />
-              {/* Direction-aware mismatch dot for the date — same
-                  color/tooltip scheme as the MetaRow dots. Sits inside
-                  the date button so a click on either still opens the
-                  reschedule modal (which becomes the venue for the
-                  pull-from-YouTube flow when the dot is 'remote'). */}
-              {broadcastMismatches.get('date') && (() => {
-                const dir = broadcastMismatches.get('date')!
-                const cls = dir === 'local' ? 'bg-info-dot'
-                  : dir === 'remote' ? 'bg-changed-dot'
-                  : dir === 'both' ? 'bg-gradient-to-br from-info-dot to-changed-dot'
-                  : 'bg-text-500'
-                const pulseColor = dir === 'local' ? 'rgb(var(--c-info-dot) / 0.7)'
-                  : dir === 'remote' ? 'rgb(var(--c-changed-dot) / 0.7)'
-                  : dir === 'both' ? 'rgb(var(--c-misc-500) / 0.7)'
-                  : 'rgb(var(--c-text-500) / 0.7)'
-                return (
-                  <span
-                    className={`inline-block w-1.5 h-1.5 status-dot mismatch-dot-pulse ${cls} ml-0.5`}
-                    style={{ ['--pulse-color' as any]: pulseColor }}
-                  />
-                )
-              })()}
-            </button>
-          </Tooltip>
+        {/* The row of actions (STR-71): everything that acts on the stream
+            as a whole, in one place. Navigation first, then what changes
+            the stream (Reschedule, New episode), then Archive, then Delete,
+            with a faint divider before each of the last two. All four are
+            quiet buttons (HEADER_ACTION): an icon and a label that folds
+            away in a narrow sidebar, and the action's color under the
+            pointer. Each keeps its place on every stream and is switched
+            off where it does not apply. */}
+        <div className="flex items-center gap-2">
           {/* Stream and episode navigation (PLR-27): the shared
               StreamNavButtons, same buttons and keys as the player's
               Selected Stream block. The stream pair walks the visible
@@ -7937,39 +7966,59 @@ function SidebarDetail({
             onPickEpisode={onPickEpisode}
             variant="sidebar"
           />
-          {/* New episode — series functionality, so it lives with the episode
-              navigation (sidebar-reorg phase a; moved up from the footer's
-              button pile). OUTSIDE the nav group above: that group is hidden
-              for a single-episode series (no prev/next, not standalone), and
-              a brand-new series is exactly when this button matters most.
-              Heavily used, so it keeps its label whenever the sidebar has
-              room (@md against the sidebar root container) and collapses to
-              icon-only on very narrow sidebars; blue hover keeps its footer
-              identity as the creation verb. */}
+          {/* Reschedule: the date itself stands under the title, and the
+              tooltip still shows the month around it. */}
+          <Tooltip content={<div>Reschedule stream<DateTooltipCalendar streamDate={folder.date} /></div>} side="bottom">
+            <button
+              type="button"
+              onClick={() => onReschedule(broadcastMismatches.get('date'))}
+              className={headerAction('upcoming')}
+            >
+              <CalendarClock size={13} />
+              <CollapsibleLabel expandClass={HEADER_LABELS} collapsedMarginStart="-ms-1">Reschedule</CollapsibleLabel>
+            </button>
+          </Tooltip>
+          {/* New episode: OUTSIDE the nav group above, which is hidden for a
+              single-episode series (no prev/next, not standalone), and a
+              brand-new series is exactly when this button matters most. */}
           <Tooltip content={isStandalone(meta) ? 'Standalone streams don’t have episodes — enable Series to use this' : 'New episode based on this stream'} side="bottom" shortcut={isStandalone(meta) ? undefined : 'Ctrl+Shift+N'}>
             <button
               type="button"
               onClick={onNewEpisode}
               disabled={isStandalone(meta)}
-              className="p-1 btn-shape flex items-center gap-1 text-xs text-secondary hover:text-info-400 hover-layer hover-tone-info transition-colors disabled:dim-30 disabled:cursor-default disabled:hover:text-secondary"
+              className={headerAction('info')}
             >
               <CopyPlus size={13} />
-              <CollapsibleLabel expandClass="@md:grid-cols-[1fr] @md:ms-0" collapsedMarginStart="-ms-1">New episode</CollapsibleLabel>
+              <CollapsibleLabel expandClass={HEADER_LABELS} collapsedMarginStart="-ms-1">New episode</CollapsibleLabel>
             </button>
           </Tooltip>
-          {/* Archived flag — marks the stream archived (excludes it from the
-              "pending" set). In normal flow after the date/nav cluster: it
-              used to be absolutely centered in the header row, but at minimum
-              window width the left cluster grew into the center and slid
-              underneath it. */}
-          <Checkbox
-            checked={meta?.archived ?? false}
-            onChange={(v) => onUpdateMeta({ archived: v })}
-            label="Archived"
-            variant="success"
-            size="sm"
-            className="shrink-0"
-          />
+          <span aria-hidden className="w-px h-4 bg-line shrink-0" />
+          {/* Archive opens the archive dialog, which is also where the
+              Archived mark is set or taken off by hand: on an archived
+              stream it opens on the page that takes the mark off. Switched
+              off while an archive of the stream runs, and on a stream that
+              has not aired yet, which has nothing to archive or to mark. */}
+          <Tooltip
+            content={
+              isArchiving ? 'An archive of this stream is running in the Converter.'
+                : notAiredYet ? 'This stream has not aired yet.'
+                : meta?.archived ? 'This stream is archived. Click to take the mark off.'
+                : 'Archive this stream.'
+            }
+            side="bottom"
+          >
+            <button type="button" onClick={onArchive} disabled={isArchiving || notAiredYet} className={headerAction('success')}>
+              <Archive size={13} />
+              <CollapsibleLabel expandClass={HEADER_LABELS} collapsedMarginStart="-ms-1">Archive</CollapsibleLabel>
+            </button>
+          </Tooltip>
+          <span aria-hidden className="w-px h-4 bg-line shrink-0" />
+          <Tooltip content={deleteBlockReason ? "Can't delete: files are currently in use" : 'Delete this stream and all its contents'} side="bottom">
+            <button type="button" onClick={onDelete} disabled={!!deleteBlockReason} className={headerAction('danger')}>
+              <Trash2 size={13} />
+              <CollapsibleLabel expandClass={HEADER_LABELS} collapsedMarginStart="-ms-1">Delete</CollapsibleLabel>
+            </button>
+          </Tooltip>
         </div>
       </div>
 
@@ -9473,36 +9522,6 @@ function SidebarDetail({
             </div>
           )
         })()}
-
-        {/* Lifecycle row — Archive / Delete, pinned to the bottom of the
-            footer so destructive verbs sit at the very end of the visual
-            flow. The old three-column send/ops/lifecycle layout emptied
-            out over the sidebar reorg: New episode → header (phase a),
-            Offload / Pin local / Open folder → files-section header
-            (phase b), Player / Converter / Thumbnails → files grid
-            per-file buttons + create-thumbnail tile (phase c), and
-            whole-stream Combine removed outright in the cleanup pass —
-            rarely used, and a combine should be a deliberate file
-            SELECTION, which the grid's select mode covers. */}
-        <div className="flex items-center justify-center gap-0.5 border-t border-line-strong pt-2">
-            {videoCount > 0 && !meta?.archived && (
-              <Tooltip content={isArchiving ? 'Already in the converter — archive in progress' : 'Archive'}>
-                {/* Permanent icon+label (no CollapsibleLabel): with only
-                    these two in the row there's room at any sidebar
-                    width, and destructive verbs deserve their names. */}
-                <button onClick={onArchive} disabled={isArchiving} className={rowActionClass('green')}>
-                  <Archive size={13} />
-                  Archive
-                </button>
-              </Tooltip>
-            )}
-            <Tooltip content={deleteBlockReason ? "Can't delete: files are currently in use" : 'Delete this stream and all its contents'}>
-              <button onClick={onDelete} disabled={!!deleteBlockReason} className={rowActionClass('red')}>
-                <Trash2 size={13} />
-                Delete
-              </button>
-            </Tooltip>
-        </div>
       </div>
 
       {/* Full-screen image viewer. Opened by clicking the active image in
@@ -10205,6 +10224,24 @@ const PRIVACY_OPTIONS: Array<{ value: PrivacyValue; label: string; Icon: typeof 
   { value: 'unlisted', label: 'Unlisted', Icon: LinkIcon },
   { value: 'private',  label: 'Private',  Icon: Lock },
 ]
+
+/** The quiet actions in the header of the stream sidebar (STR-71): an icon
+ *  and a label, nothing else at rest, and the action's color under the
+ *  pointer. Delete is red at rest too, as everything that deletes is. The
+ *  labels of all four fold away together below one width of the sidebar,
+ *  the narrowest at which the whole row still fits with them. */
+const HEADER_ACTION = 'p-1 shrink-0 btn-shape flex items-center gap-1 text-xs hover-layer transition-colors disabled:dim-30 disabled:cursor-default'
+const HEADER_ACTION_TONE = {
+  info: 'text-secondary hover:text-info-400 hover-tone-info disabled:hover:text-secondary',
+  upcoming: 'text-secondary hover:text-upcoming-400 hover-tone-upcoming disabled:hover:text-secondary',
+  success: 'text-secondary hover:text-success-400 hover-tone-success disabled:hover:text-secondary',
+  danger: 'text-danger-400 hover:text-danger-300 hover-tone-danger disabled:hover:text-danger-400',
+} as const
+const headerAction = (tone: keyof typeof HEADER_ACTION_TONE): string => `${HEADER_ACTION} ${HEADER_ACTION_TONE[tone]}`
+// Measured 2026-12-22: with all labels the row ends 514 px into the header and
+// the header needs 522 px, so the labels show from 530 px.
+const HEADER_LABELS = '@[530px]:grid-cols-[1fr] @[530px]:ms-0'
+
 /** Compact read-only month calendar rendered inside the date buttons'
  *  tooltips (sidebar-reorg phase d). Shows the STREAM's month with the
  *  item's date filled in the accent color and today outlined when it

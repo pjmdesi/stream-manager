@@ -1,6 +1,6 @@
-/** Chrome for the small action buttons that sit in rows, cards and panel
- *  footers: the Converter and Combine job rows, the Streams sidebar's
- *  Archive and Delete, the file cards' hover row and the files-grid toolbar.
+/** Chrome for the small action buttons that sit in rows and cards: the
+ *  Converter and Combine job rows, the file cards' hover row and the
+ *  files-grid toolbar.
  *  They are quiet buttons: nothing at rest, and under the pointer the label
  *  takes the tone's color and the button gets the hover tint in that color
  *  (`hover-layer` with a `hover-tone-*`), in the corners the theme gives
@@ -15,7 +15,7 @@
  *  which rendered the label outside the button's box. */
 
 export type RowActionTone = 'green' | 'red' | 'yellow' | 'blue' | 'accent' | 'gray' | 'pink' | 'cyan'
-/** `md` for row and footer buttons; `sm` for the file cards and the
+/** `md` for row buttons; `sm` for the file cards and the
  *  files-grid toolbar, whose CollapsibleLabels use `-ms-1` to match the
  *  tighter gap. */
 export type RowActionSize = 'md' | 'sm'

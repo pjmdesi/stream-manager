@@ -56,6 +56,8 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 
 - The Push to YouTube and Push to Twitch buttons are plain buttons now. Their logos keep the brand colors.
 - Edit Tags has the same Add Tags / Remove Tags switch as the rest of the app, so it follows the theme.
+- The header of the stream sidebar holds everything that acts on the stream in one row: Reschedule, New episode, Archive, and Delete, after the navigation. The date has a line of its own under the title.
+- The Archived checkbox is gone. An archived stream shows the archive mark beside its date, and the mark can be set or taken off by hand in the archive dialog (Mark only).
 
 ## Player
 

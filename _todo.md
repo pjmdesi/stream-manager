@@ -290,9 +290,10 @@
     a. The date leaves the Reschedule button and becomes a line of its own under the title. It is also the name of the folder.
     b. The row of actions, in this order: the navigation group, Reschedule, New episode, a faint divider, Archive, Archived, a faint divider, Delete. Archive and Delete move up from the footer.
     c. All of them are quiet buttons with an icon and a label, as New episode is today: nothing at rest, and their color under the pointer. Reschedule gets a calendar icon and the Scheduling color, and keeps the calendar in its tooltip. Delete stays red at rest. The width at which the labels fold away is set again for the longer row.
-    d. Archive stays in its place on every stream. Until now it was hidden on a stream without videos and on an archived one.
-    e. The Archived checkbox goes. The mark is set by hand from the archive dialog: a quiet button at the left of its footer, "Mark only", leads to a second page that says what the mark is (set by hand, no media file is touched, a finished archive run sets it by itself), lists the streams it will mark, several after a batch selection, and asks to confirm. On a stream that is archived the button reads "Unmark only". An archived stream shows the archive mark beside its date in the header.
+    d. Archive stays in its place on every stream, switched off only while an archive of the stream runs and on a stream that has not aired yet. Until now it was hidden on a stream without videos and on an archived one.
+    e. The Archived checkbox goes. The mark is set by hand from the archive dialog: a quiet button at the left of its footer, "Mark only", leads to a second page that says what the mark is (set by hand, no media file is touched, a finished archive run sets it by itself), lists the streams it will mark, several after a batch selection, and asks to confirm. On a stream that is archived there is nothing to convert, so the dialog opens on a page that takes the mark off. A selection works the same way: archived streams and streams that have not aired are left out and the dialog says how many, and a selection of archived streams alone opens on the page that takes the mark off. An archived stream shows the archive mark beside its date in the header.
     f. The pulsing dot for a date that differs from YouTube's leaves the header. The date field in the footer, where the date is synced, already shows it.
+  Built 2026-12-22, awaiting review.
 
 ### Player
 
