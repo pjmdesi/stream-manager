@@ -149,7 +149,7 @@ Text: `text-strong` strongest (dialog titles, a label under the pointer) · `tex
 | `success-*` | done, connected, healthy, streaming, archived, recommended | green |
 | `info-*` (shown as Tools/Info) | clip mode in the Player, ready to push, the mark on a filter that is on or a setting that changed, info notes | blue |
 | `cloud-*` | cloud download activity | cyan |
-| `upcoming-*` | scheduled streams that have not aired | teal |
+| `upcoming-*` (shown as Scheduling) | scheduled streams that have not aired | teal |
 | `changed-*` | changed on YouTube (the pull direction) | orange |
 | `defaults-*` | the star of a default or a favorite, and nothing else for now | yellow |
 | `misc-*` | what fits nowhere else: the selected merge field, the Help link's pulse, the sync conflict mark, offload | purple |

@@ -73,7 +73,7 @@ export const tokenTitle = (label: string): string =>
   TITLES[label] ?? label.split('-').map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ')
 
 /** Names that read better than the token's own. */
-const TITLES: Record<string, string> = { info: 'Tools/Info', surface: 'Surfaces', chip: 'Other tags', grid: 'Canvas grid' }
+const TITLES: Record<string, string> = { info: 'Tools/Info', surface: 'Surfaces', upcoming: 'Scheduling', chip: 'Other tags', grid: 'Canvas grid' }
 
 /** Where a named color is used, for the editor's tooltips. Examples, not a
  *  full list. Keyed by the token's label. */
