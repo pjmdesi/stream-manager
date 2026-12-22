@@ -7721,13 +7721,13 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   thumbnails for this stream", so they belong in the
                   same zone instead of the toolbar's canvas-ops band. */}
               {/* Close session — right-most control, mirroring the
-                  Player page's red close-session button. Set off from
+                  Player page's close-session button. Set off from
                   the canvas-ops band by a divider; collapses to
                   icon-only below ~1300px viewport (animated). */}
               <div className="w-px h-4 bg-line mx-1" />
               <Tooltip content="Close session" side="bottom">
                 <Button
-                  variant="danger"
+                  variant="secondary"
                   size="sm"
                   icon={closingSession ? <Loader2 size={14} className="animate-spin" /> : <X size={14} />}
                   onClick={() => void closeSession()}

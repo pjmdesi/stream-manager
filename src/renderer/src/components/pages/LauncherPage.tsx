@@ -1069,7 +1069,7 @@ export function LauncherPage() {
                 {/* Matches the streams detail sidebar's close control. */}
                 <Tooltip content="Close" side="left">
                   <Button
-                    variant="danger"
+                    variant="secondary"
                     size="sm"
                     icon={<X size={14} />}
                     onClick={() => setSelectedId(null)}

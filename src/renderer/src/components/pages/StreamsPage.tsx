@@ -7933,7 +7933,7 @@ function SidebarDetail({
               the same sidebar breakpoint as New episode. */}
           <Tooltip content="Close sidebar" side="bottom" triggerClassName="shrink-0">
             <Button
-              variant="danger"
+              variant="secondary"
               size="sm"
               icon={<X size={14} />}
               onClick={onClose}
