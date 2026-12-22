@@ -519,9 +519,10 @@ function CropNumberInput({ value, onChange, min, disabled, ariaLabel }: {
 /** The mode's own icon with a small X badge at its lower right. Used on the
  *  close state of a mode toggle (Stop Clipping, Close Multi-track Audio):
  *  the badge is what says "this now closes what it opened" when the sidebar
- *  is collapsed to icons and there's no label. The X takes the color of the
- *  button's label: a close button is a Secondary button since APP-100, and
- *  red is kept for what deletes. */
+ *  is collapsed to icons and there's no label. Such a button is a Caution
+ *  button (APP-100): it is the on state of a mode, which needs care while
+ *  it is on, and red is kept for what deletes. The X takes the color of
+ *  the button's label. */
 function ModeCloseIcon({ icon }: { icon: React.ReactNode }) {
   return (
     <span className="relative shrink-0 flex">
@@ -6981,7 +6982,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                           slot (style-guide rule: a mode's close button renders
                           where its open button was), so the user who just
                           clicked Start knows where the exit is. The toolbar
-                          carries no duplicate stop button. */}
+                          carries no duplicate stop button. The exit is a
+                          Caution button: the mode is on (APP-100). */}
                       {!isClipMode ? (
                         <Tooltip content={clipTooltip} side="left">
                           <button
@@ -6997,7 +6999,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         <Tooltip content="Stop Clipping (C)" side="left">
                           <button
                             onClick={exitClipMode}
-                            className={buttonClass({ variant: 'secondary', size: panelCollapsed ? 'icon-sm' : 'sm', className: panelCollapsed ? 'shrink-0' : 'w-full min-w-0' })}
+                            className={buttonClass({ variant: 'caution', size: panelCollapsed ? 'icon-sm' : 'sm', className: panelCollapsed ? 'shrink-0' : 'w-full min-w-0' })}
                           >
                             <ModeCloseIcon icon={<Scissors size={14} />} />
                             {!panelCollapsed && <span className="truncate">Stop Clipping</span>}
@@ -7032,7 +7034,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                           >
                             <button
                               onClick={disableMultiTrack}
-                              className={buttonClass({ variant: 'secondary', size: panelCollapsed ? 'icon-sm' : 'sm', className: panelCollapsed ? 'shrink-0' : 'w-full min-w-0' })}
+                              className={buttonClass({ variant: 'caution', size: panelCollapsed ? 'icon-sm' : 'sm', className: panelCollapsed ? 'shrink-0' : 'w-full min-w-0' })}
                             >
                               <ModeCloseIcon icon={<Layers size={14} />} />
                               {!panelCollapsed && <span className="truncate">Close Multi-track Audio</span>}

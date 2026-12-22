@@ -815,7 +815,7 @@
 
 - **APP-100** [ui] [impact:2]
   The close buttons take the Secondary look in place of Danger. Danger means that something is deleted or cannot be undone, and closing does neither; the X, the label, and the fixed place say what the button does. All of them change together (decided 2026-12-22): Close sidebar on Streams, the Close of the Launcher's panel, Close session in the thumbnail editor, and in the Player Close Session, Stop Clipping, and Close Multi-track Audio, with the small X badge on the last two. The style guide's rule for close buttons, which names the red look, is rewritten with it.
-  Built 2026-12-22, awaiting review.
+  Built 2026-12-22, awaiting review. Changed in review: the two exits of a mode in the Player, Stop Clipping and Close Multi-track Audio, take the Caution look, since they are the on state of a mode. In the Player, Open Video File became a quiet button with a line between it and Close Session.
 
 - **APP-91** [impact:2] [done]
   Versions of the theme file. A saved theme carries `format: 1` and nothing reads it yet. To build before the form of the file changes: check the format on load and on import, convert an older form, refuse a newer one with a sentence that says so, and write down the rules for changing the theme system so that saved themes keep working.
