@@ -6621,20 +6621,27 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                     {/* With a stream selected and nothing loaded (PLR-31),
                         Close Session leaves the player view the same way. */}
                     {(videoInfo || selectedStreamFolder) && (
-                      <Tooltip content="Close session" side="left">
-                        <button
-                          onClick={() => { if (videoInfo) closeVideo(); setSelectedStreamKey(null) }}
-                          className={buttonClass({ variant: 'secondary', size: panelCollapsed ? 'icon-sm' : 'sm', className: panelCollapsed ? 'shrink-0' : 'w-full min-w-0' })}
-                        >
-                          <X size={14} className="shrink-0" />
-                          {!panelCollapsed && <span className="truncate">Close Session</span>}
-                        </button>
-                      </Tooltip>
+                      <>
+                        <Tooltip content="Close session" side="left">
+                          <button
+                            onClick={() => { if (videoInfo) closeVideo(); setSelectedStreamKey(null) }}
+                            className={buttonClass({ variant: 'secondary', size: panelCollapsed ? 'icon-sm' : 'sm', className: panelCollapsed ? 'shrink-0' : 'w-full min-w-0' })}
+                          >
+                            <X size={14} className="shrink-0" />
+                            {!panelCollapsed && <span className="truncate">Close Session</span>}
+                          </button>
+                        </Tooltip>
+                        {/* A line between what closes the session and what
+                            opens a file, which are both plain buttons now. */}
+                        <div aria-hidden className="w-full border-t border-line-soft" />
+                      </>
                     )}
+                    {/* Quiet: with a session open it is the lesser of the
+                        two, and with none the list of recents is the way in. */}
                     <Tooltip content="Open a video file (Ctrl+O)" side="left">
                       <button
                         onClick={handleBrowse}
-                        className={buttonClass({ variant: 'secondary', size: panelCollapsed ? 'icon-sm' : 'sm', className: panelCollapsed ? 'shrink-0' : 'w-full min-w-0' })}
+                        className={buttonClass({ variant: 'ghost', size: panelCollapsed ? 'icon-sm' : 'sm', className: panelCollapsed ? 'shrink-0' : 'w-full min-w-0' })}
                       >
                         <FolderOpen size={14} className="shrink-0" />
                         {!panelCollapsed && <span className="truncate">Open Video File</span>}
