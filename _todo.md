@@ -285,6 +285,14 @@
 - **STR-70** [feature] [needs-design] [impact:2]
   A stream whose folder is missing cannot be cleared from the list. Its row has no actions, so the only way today is to make a folder of that name in Explorer and then delete the stream in the app. To decide: what the row offers (remove the stream's record, or point it at the folder's new place), and what removing does with what the record holds (the YouTube link, notes, clip drafts). Filed 2026-12-21.
 
+- **STR-71** [ui] [impact:3]
+  The header of the stream sidebar, reworked so that every action on the stream stands in one row (decided 2026-12-22):
+    a. The date leaves the Reschedule button and becomes a line of its own under the title. It is also the name of the folder.
+    b. The row of actions, in this order: the navigation group, Reschedule, New episode, a faint divider, Archive, Archived, a faint divider, Delete. Archive and Delete move up from the footer.
+    c. All of them are quiet buttons with an icon and a label, as New episode is today: nothing at rest, and their color under the pointer. Reschedule gets a calendar icon and the Scheduling color, and keeps the calendar in its tooltip. Delete stays red at rest. The width at which the labels fold away is set again for the longer row.
+    d. Archive stays in its place and is switched off where it does not apply (no videos, or archived already). Until now it was hidden there.
+    e. Archived becomes a toggle button in place of the checkbox, with an icon that differs from Archive's, since the two stand side by side as icons. It asks before it changes, with a dialog of its own for each direction: the mark is set by hand, it touches no media files, and a finished archive run sets it by itself.
+
 ### Player
 
 - **PLR-3** [perf] [maybe]
