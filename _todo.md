@@ -285,7 +285,7 @@
 - **STR-70** [feature] [needs-design] [impact:2]
   A stream whose folder is missing cannot be cleared from the list. Its row has no actions, so the only way today is to make a folder of that name in Explorer and then delete the stream in the app. To decide: what the row offers (remove the stream's record, or point it at the folder's new place), and what removing does with what the record holds (the YouTube link, notes, clip drafts). Filed 2026-12-21.
 
-- **STR-71** [ui] [impact:3]
+- **STR-71** [ui] [impact:3] [done]
   The header of the stream sidebar, reworked so that every action on the stream stands in one row (decided 2026-12-22):
     a. The date leaves the Reschedule button and becomes a line of its own under the title. It is also the name of the folder.
     b. The row of actions, in this order: the navigation group, Reschedule, New episode, a faint divider, Archive, Archived, a faint divider, Delete. Archive and Delete move up from the footer.
@@ -293,7 +293,7 @@
     d. Archive stays in its place on every stream, switched off only while an archive of the stream runs and on a stream that has not aired yet. Until now it was hidden on a stream without videos and on an archived one.
     e. The Archived checkbox goes. The mark is set by hand from the archive dialog: a quiet button at the left of its footer, "Mark only", leads to a second page that says what the mark is (set by hand, no media file is touched, a finished archive run sets it by itself), lists the streams it will mark, several after a batch selection, and asks to confirm. On a stream that is archived there is nothing to convert, so the dialog opens on a page that takes the mark off. A selection works the same way: archived streams and streams that have not aired are left out and the dialog says how many, and a selection of archived streams alone opens on the page that takes the mark off. An archived stream shows the archive mark beside its date in the header.
     f. The pulsing dot for a date that differs from YouTube's leaves the header. The date field in the footer, where the date is synced, already shows it.
-  Built 2026-12-22, awaiting review.
+  Built and verified 2026-12-22.
 
 ### Player
 

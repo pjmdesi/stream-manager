@@ -15,7 +15,7 @@ import { overlayOpacities, fillOpacities, LINE_MAX, FILL_MAX } from '../../../sh
 import { STEPPED_SURFACES, SURFACE_MAX } from '../../../shared/themeSurfaces'
 import { buttonVariables, chipVariables, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
 import { FONT_AXES, FONT_KINDS, FONT_SIZE, FONT_SPACING, FONT_WEIGHT, OWN_AXES, PLAIN_FONT, fontVariables, isAxisTag, isAxisValue, isFontName, isFontSize, isFontSpacing, isFontWeight, readFont, roundAxis, roundSpacing, type FontKind, type FontValue } from '../../../shared/themeFonts'
-import { CORNERS, CORNER_SHAPES, SHAPED, radiusMax, resolveCorners, shapeVariables, shapeValueOf, cornersAlike, SIDES, borderMax, resolveBorder, borderVariables, borderValueOf, sidesAlike, resolveMark, markVariables, isCheckMark, type CheckMark, type Corners, type CornerKey, type CornerShape, type ShapedName, type Sides, type SideKey } from '../../../shared/themeShapes'
+import { CORNERS, CORNER_SHAPES, SHAPED, radiusMax, resolveCorners, shapeVariables, shapeValueOf, cornersAlike, SIDES, borderMax, borderMin, heldBorder, resolveBorder, borderVariables, borderValueOf, sidesAlike, resolveMark, markVariables, isCheckMark, type CheckMark, type Corners, type CornerKey, type CornerShape, type ShapedName, type Sides, type SideKey } from '../../../shared/themeShapes'
 import type { ContrastTheme, RampFix } from '../../../shared/themeContrast'
 import { SLATE, themeFileOf, isRampPick, type RampPick, type SurfaceValue, type ThemeFile } from './files'
 import { syncWindowBorder } from './windowBorder'
@@ -460,7 +460,7 @@ const borderDraft = (name: ShapedName, side: SideKey): string => `--h-${name}-bo
 /** The border thickness of the four sides as a theme's file has them; what
  *  it leaves out is Slate's. */
 function fileBorder(themeId: string, name: ShapedName): Sides {
-  return resolveBorder(themeFile(themeId).shapes?.[name], resolveBorder(SLATE.shapes?.[name]))
+  return heldBorder(name, resolveBorder(themeFile(themeId).shapes?.[name], resolveBorder(SLATE.shapes?.[name])))
 }
 
 /** The four border thicknesses right now, draft included; which sides the
@@ -470,7 +470,7 @@ export function borderValue(themeId: string, name: ShapedName, draft: Draft = ge
   const sides = fileBorder(themeId, name).map((own, i) => {
     const raw = draft[borderDraft(name, SIDES[i])], n = Number(raw)
     changedSides[i] = raw !== undefined
-    return raw !== undefined && Number.isFinite(n) ? Math.min(borderMax(name), Math.max(0, n)) : own
+    return raw !== undefined && Number.isFinite(n) ? Math.min(borderMax(name), Math.max(borderMin(name), n)) : own
   }) as Sides
   return { sides, changed: changedSides.some(Boolean), changedSides, alike: sidesAlike(sides) }
 }

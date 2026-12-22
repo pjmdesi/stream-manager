@@ -20,7 +20,7 @@ import { LINE_MAX, FILL_MAX } from './themeOverlay'
 import { BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
 import { FONT_KINDS, PLAIN_FONT, readFont, type FontValue } from './themeFonts'
-import { SHAPED, CHECK_MARKS, isCheckMark, resolveMark, resolveCorners, checkCorners, radiusMax, shapeValueOf, resolveBorder, checkBorder, borderValueOf, borderMax, type ShapeValue } from './themeShapes'
+import { SHAPED, CHECK_MARKS, isCheckMark, resolveMark, resolveCorners, checkCorners, radiusMax, shapeValueOf, resolveBorder, heldBorder, checkBorder, borderValueOf, borderMax, type ShapeValue } from './themeShapes'
 
 /** A color named as one shade of a ramp (`{ ramp: 'surface', shade: '900' }`). */
 export interface RampPick {
@@ -271,7 +271,7 @@ export function completeThemeFile(slate: ThemeFile, input: unknown): ThemeFileRe
       if (isObject(own) && own.corners !== undefined && (!Array.isArray(own.corners) || own.corners.length !== 4 || !own.corners.every(isObject))) return bad(`${where}.corners`, 'four corners: top left, top right, bottom right, bottom left')
       if (isObject(own) && own.border !== undefined && typeof own.border !== 'number' && !(Array.isArray(own.border) && own.border.length === 4)) return bad(`${where}.border`, 'one thickness, or four: top, right, bottom, left')
       const corners = resolveCorners(own as ShapeValue | undefined, resolveCorners(base))
-      const sides = resolveBorder(own as ShapeValue | undefined, resolveBorder(base))
+      const sides = heldBorder(name, resolveBorder(own as ShapeValue | undefined, resolveBorder(base)))
       const problem = checkCorners(corners, radiusMax(name)) ?? checkBorder(sides, borderMax(name))
       if (problem) throw new Invalid(`${where} ${problem}`)
       shapes[name] = { ...shapeValueOf(corners), border: borderValueOf(sides) }

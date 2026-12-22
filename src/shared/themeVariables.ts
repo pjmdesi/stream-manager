@@ -30,7 +30,7 @@ import { dotShade, generateRamp, isLightColor, isRampHandles, runsDarkToLight, t
 import { overlayOpacities, fillOpacities, FILL_MAX } from './themeOverlay'
 import { buttonVariables, chipVariables, BUTTON_KINDS, type ButtonKind, type ButtonSetting } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
-import { SHAPED, resolveCorners, shapeVariables, resolveBorder, borderVariables, resolveMark, markVariables, type ShapedName } from './themeShapes'
+import { SHAPED, resolveCorners, shapeVariables, resolveBorder, heldBorder, borderVariables, resolveMark, markVariables, type ShapedName } from './themeShapes'
 import { fontVariables } from './themeFonts'
 import type { ThemeFile } from './themeFile'
 
@@ -189,7 +189,7 @@ function shapesVariables(slate: ThemeFile, theme: ThemeFile): Variables {
     if (!(SHAPED as readonly string[]).includes(name)) throw new Error(`theme ${theme.id}: ${name} is not something a theme gives a shape`)
     const base = slate.shapes?.[name]
     Object.assign(vars, shapeVariables(name as ShapedName, resolveCorners(value, base ? resolveCorners(base) : undefined)))
-    Object.assign(vars, borderVariables(name as ShapedName, resolveBorder(value, base ? resolveBorder(base) : undefined)))
+    Object.assign(vars, borderVariables(name as ShapedName, heldBorder(name as ShapedName, resolveBorder(value, base ? resolveBorder(base) : undefined))))
     if (name === 'checkbox') Object.assign(vars, markVariables(resolveMark(value, resolveMark(base))))
   }
   return vars

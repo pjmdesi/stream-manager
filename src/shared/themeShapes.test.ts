@@ -3,7 +3,7 @@
 // their extension for Node.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { shapeRule, aroundRule, BOXES, resolveCorners, checkCorners, shapeValueOf, shapeVariables, cornersAlike, CORNERS, CORNER_SHAPES, RADIUS_MAX, resolveBorder, checkBorder, borderValueOf, borderVariables, SIDES, BORDER_MAX, type Corners, type Sides } from './themeShapes.ts'
+import { shapeRule, aroundRule, BOXES, resolveCorners, checkCorners, shapeValueOf, shapeVariables, cornersAlike, CORNERS, CORNER_SHAPES, RADIUS_MAX, resolveBorder, borderMin, heldBorder, checkBorder, borderValueOf, borderVariables, SIDES, BORDER_MAX, type Corners, type Sides } from './themeShapes.ts'
 
 const all = (shape: string, radius: number): Corners => [0, 1, 2, 3].map(() => ({ shape, radius })) as Corners
 const slate = resolveCorners({ shape: 'round', radius: 8 })
@@ -78,6 +78,17 @@ test('a border thickness that is not valid is named', () => {
   assert.match(checkBorder([1, 1, BORDER_MAX + 1, 1]) ?? '', /needs a border thickness from 0 to/)
   assert.match(checkBorder([-1, 1, 1, 1]) ?? '', /needs a border thickness/)
   assert.match(checkBorder([1, '1px; }' as unknown as number, 1, 1]) ?? '', /needs a border thickness/)
+})
+
+test('a checkbox keeps a border of 1 px at the least, and nothing else is held', () => {
+  assert.equal(borderMin('checkbox'), 1)
+  assert.equal(borderMin('button'), 0)
+  assert.deepEqual(heldBorder('checkbox', [0, 2, 0, 3]), [1, 2, 1, 3])
+  assert.deepEqual(heldBorder('button', [0, 2, 0, 3]), [0, 2, 0, 3])
+  // What is no number or below 0 stays, so that the check can name it.
+  assert.match(checkBorder(heldBorder('checkbox', [1, 'x' as unknown as number, 1, 1])) ?? '', /needs a border thickness/)
+  assert.match(checkBorder(heldBorder('checkbox', [1, -1, 1, 1])) ?? '', /needs a border thickness/)
+  assert.match(checkBorder(heldBorder('button', [1, -0.1, 1, 1])) ?? '', /needs a border thickness/)
 })
 
 test('a border becomes a thickness per side', () => {

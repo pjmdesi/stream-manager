@@ -22,7 +22,7 @@ import { RAMP_POSITIONS } from '../../../shared/themeRamp'
 import { BUTTON_KINDS, BUTTON_SHADES, type ButtonKind } from '../../../shared/themeButtons'
 import { STEPPED_SURFACES } from '../../../shared/themeSurfaces'
 import { CONTRAST_TARGET, JUDGED_TEXT, themeContrast, shortRows, fallsShort, shownRatio, shadeFix, rampFix, type ContrastLayer, type ContrastRow, type ContrastRowId } from '../../../shared/themeContrast'
-import { CORNERS, CORNER_SHAPES, CORNER_TITLES, SHAPED, radiusMax, SIDES, SIDE_TITLES, borderMax, type CheckMark, type Corner, type CornerShape, type ShapedName, type SideKey } from '../../../shared/themeShapes'
+import { CORNERS, CORNER_SHAPES, CORNER_TITLES, SHAPED, radiusMax, SIDES, SIDE_TITLES, borderMax, borderMin, type CheckMark, type Corner, type CornerShape, type ShapedName, type SideKey } from '../../../shared/themeShapes'
 import { SegmentedRadio } from './ui/SegmentedRadio'
 import { THEME_NAME_MAX } from '../../../shared/themeFile'
 import { Tooltip } from './ui/Tooltip'
@@ -870,7 +870,7 @@ function BorderRows({ themeId, name, title, uses, draft }: { themeId: string; na
             </Tooltip>
           )}
           <div className="flex-1 min-w-0">
-            <ValueBar label="Thickness px" min={0} max={borderMax(name)} step={1} value={v.sides[i]} onChange={n => setBorder(themeId, name, key, Math.round(n))} tooltip="How thick the outline is, in pixels. 0 is no outline." />
+            <ValueBar label="Thickness px" min={borderMin(name)} max={borderMax(name)} step={1} value={v.sides[i]} onChange={n => setBorder(themeId, name, key, Math.round(n))} tooltip="How thick the outline is, in pixels. 0 is no outline." />
           </div>
         </div>
         <div className="flex items-center h-6 shrink-0">
@@ -1225,7 +1225,7 @@ const STYLE_GROUPS: Record<ShapedName, { title: string; shape: string; border: s
   checkbox: {
     title: 'Checkboxes',
     shape: 'The corners of every checkbox: what kind they are and how large. At 8 px a checkbox is a circle. A checked box is colored like the Primary button.',
-    border: 'The outline of a checkbox: how thick it is. A checkbox keeps its size. At 0 px an empty one has nothing to see.',
+    border: 'The outline of a checkbox: how thick it is, 1 px at the least. A checkbox keeps its size.',
   },
   tag: {
     title: 'Tags',

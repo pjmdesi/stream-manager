@@ -107,6 +107,19 @@ export const borderMax = (name: ShapedName): number => BORDER_LIMIT[name] ?? BOR
 /** Top, right, bottom, left, in pixels. */
 export type Sides = [number, number, number, number]
 
+/** The thinnest border of a shaped thing, where that is not 0. An empty
+ *  checkbox is nothing but its border: without one it cannot be seen. */
+const BORDER_FLOOR: Partial<Record<ShapedName, number>> = { checkbox: 1 }
+export const borderMin = (name: ShapedName): number => BORDER_FLOOR[name] ?? 0
+
+/** Four thicknesses, each at least the thinnest its thing may have. A file
+ *  from before a floor (a checkbox at 0) is not refused: it is read, drawn
+ *  and edited at the floor, and takes it on disk when it is saved. Only a
+ *  thickness from 0 up to the floor is lifted: what is below 0 or no number
+ *  is left as it is, for `checkBorder` to name. */
+export const heldBorder = (name: ShapedName, sides: Sides): Sides =>
+  sides.map(side => (typeof side === 'number' && side >= 0 && side < borderMin(name) ? borderMin(name) : side)) as Sides
+
 /** A shape as a theme file writes it: one corner for all four, or four;
  *  and one border thickness for all four sides, or four. */
 export interface ShapeValue {

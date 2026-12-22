@@ -150,6 +150,14 @@ test('a checkbox has lower limits for its corners and its border', () => {
   assert.ok(whole({ shapes: { card: { radius: 24, border: 6 } } }))
 })
 
+test('a checkbox border of 0 from an older file is read as 1, side by side too, and is not refused', () => {
+  assert.equal(whole({ shapes: { checkbox: { border: 0 } } }).shapes?.checkbox?.border, 1)
+  assert.deepEqual(whole({ shapes: { checkbox: { border: [0, 2, 0, 3] } } }).shapes?.checkbox?.border, [1, 2, 1, 3])
+  assert.match(refused({ shapes: { checkbox: { border: -1 } } }), /shapes\.checkbox needs a border thickness/)
+  // Nothing else has a floor.
+  assert.equal(whole({ shapes: { button: { border: 0 } } }).shapes?.button?.border, 0)
+})
+
 test('an input has a lower limit for its border than a button, since it keeps its size', () => {
   assert.deepEqual(whole({ shapes: { input: { shape: 'bevel', radius: 24, border: 4 } } }).shapes?.input, { shape: 'bevel', radius: 24, border: 4 })
   assert.match(refused({ shapes: { input: { border: 5 } } }), /shapes\.input needs a border thickness from 0 to 4/)
