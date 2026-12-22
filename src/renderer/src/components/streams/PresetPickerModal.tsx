@@ -107,7 +107,7 @@ export function PresetPickerModal({ onPick, onClose, isDumpMode, defaultPresetId
         isOpen
         onClose={onClose}
         title={unmark ? 'Take the Archived mark off' : 'Mark as archived'}
-        width="sm"
+        width="md"
         footer={
           <>
             {/* Where "Mark only" stood on the page before, so the way back
@@ -160,7 +160,7 @@ export function PresetPickerModal({ onPick, onClose, isDumpMode, defaultPresetId
         isOpen
         onClose={onClose}
         title="Before your first archive"
-        width="sm"
+        width="md"
         footer={
           <>
             <Button variant="ghost" onClick={onClose}>Cancel</Button>
@@ -188,7 +188,7 @@ export function PresetPickerModal({ onPick, onClose, isDumpMode, defaultPresetId
       isOpen
       onClose={onClose}
       title={isOverride ? 'Confirm archive preset' : 'Choose Archive Preset'}
-      width="sm"
+      width="md"
       footer={
         <>
           {/* The quiet way to the mark alone, apart from the two answers
