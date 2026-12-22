@@ -21,49 +21,50 @@
 17. APP-91
 18. APP-92
 19. APP-90
-20. APP-70
-21. PLR-15
-22. PLR-25
-23. APP-38
-24. STR-30
-25. STR-50
-26. STR-11
-27. THU-57
-28. THU-58
-29. THU-59
-30. APP-75
-31. APP-68
-32. APP-52
-33. IDEA-6
-34. APP-20
-35. APP-2
-36. INTG-1
-37. APP-31
-38. SYNC-10
-39. STR-32
-40. APP-19
-41. APP-39
-42. STR-36
-43. STR-31
-44. STR-25
-45. APP-25
-46. APP-34
-47. APP-35
-48. STR-44
-49. THU-41
-50. STR-49
-51. APP-58
-52. THU-44
-53. CONV-27
-54. CONV-29
-55. THU-48
-56. THU-51
-57. THU-50
-58. THU-49
-59. CONV-30
-60. THU-54
-61. CONV-32
-62. APP-76
+20. APP-99
+21. APP-70
+22. PLR-15
+23. PLR-25
+24. APP-38
+25. STR-30
+26. STR-50
+27. STR-11
+28. THU-57
+29. THU-58
+30. THU-59
+31. APP-75
+32. APP-68
+33. APP-52
+34. IDEA-6
+35. APP-20
+36. APP-2
+37. INTG-1
+38. APP-31
+39. SYNC-10
+40. STR-32
+41. APP-19
+42. APP-39
+43. STR-36
+44. STR-31
+45. STR-25
+46. APP-25
+47. APP-34
+48. APP-35
+49. STR-44
+50. THU-41
+51. STR-49
+52. APP-58
+53. THU-44
+54. CONV-27
+55. CONV-29
+56. THU-48
+57. THU-51
+58. THU-50
+59. THU-49
+60. CONV-30
+61. THU-54
+62. CONV-32
+63. APP-76
 
 ## Next up
 
@@ -794,6 +795,13 @@
 - **APP-90** [ui] [impact:1]
   The tooltips of the theme editor, reviewed in one pass. They were written as the editor grew and left unreviewed on purpose (decided 2026-12-16), to be gone through once the work on the editor is finished.
   Status 2026-12-22: the review is under way. Out of it so far: lists take the Oxford comma, and the bars that can pass 1 are labelled "Intensity" while the plain opacities show percent.
+
+- **APP-99** [ui] [impact:3]
+  More settings for the Canvas grid, the pattern a theme draws behind the artboard of the thumbnail editor and the video in the Player. Today it has a color and an opacity, and its lines are fixed at 1 px thick and 32 px apart. Wanted (2026-12-22):
+    a. Spacing: a bar from 2 px to 100 px that takes even values only, so 3 px or 55 px cannot be set. It is the distance between the parts of the pattern.
+    b. Pattern: a switch with a small sample icon for each choice, like the check mark switch of Checkboxes. The choices are grid lines (what the grid is today), dots in a grid, and dots in a hex pattern, where the spacing is the distance between the centers of the dots.
+    c. Thickness: how thick the lines are, or the diameter of the dots, from 1 px to half of the spacing. Switched off while the spacing is 2 px. The theme file keeps the thickness that was set, and what is shown and drawn is that value held to half of the spacing. With a thickness of 12, dragging the spacing down shows 9 at 18 px and 8 at 16 px, step by step during the drag, and dragging it back up brings the thickness back until it is 12 again.
+  The three values are new names in the theme file's `overlay.grid`, so the format of the file stays (the rules of APP-91), and an older file gets the grid of today: lines, 1 px thick, 32 px apart.
 
 - **APP-91** [impact:2] [done]
   Versions of the theme file. A saved theme carries `format: 1` and nothing reads it yet. To build before the form of the file changes: check the format on load and on import, convert an older form, refuse a newer one with a sentence that says so, and write down the rules for changing the theme system so that saved themes keep working.
