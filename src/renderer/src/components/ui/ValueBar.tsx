@@ -109,7 +109,7 @@ export function ValueBar({
   }
   return (
     <div className={`${fieldClass({ size: 'dense', form: 'frame' })} ${disabled ? 'opacity-50 pointer-events-none' : ''}`}>
-      <Tooltip content={tooltip ?? (defaultValue !== undefined ? `${label}: drag to set, double-click to reset` : `${label}: drag to set`)} triggerClassName="flex-1 min-w-0 flex">
+      <Tooltip content={tooltip ?? `${label}: drag to set`} triggerClassName="flex-1 min-w-0 flex">
         <div
           ref={barRef}
           role="slider"

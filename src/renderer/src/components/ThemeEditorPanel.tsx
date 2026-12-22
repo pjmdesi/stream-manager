@@ -1090,7 +1090,7 @@ function FontRow({ themeId, kind, draft }: { themeId: string; kind: FontKind; dr
               value={Math.min(axis.max, Math.max(axis.min, v.axes[axis.tag] ?? plain))}
               defaultValue={plain}
               onChange={value => setFontAxis(themeId, kind, axis.tag, value, plain)}
-              tooltip={`${AXIS_TIPS[axis.tag] ?? `The font\u2019s own setting \u201c${axis.tag}\u201d.`} Double-click to go back to ${plain}.`}
+              tooltip={AXIS_TIPS[axis.tag] ?? `The font\u2019s own setting \u201c${axis.tag}\u201d.`}
             />
           )
         })}
