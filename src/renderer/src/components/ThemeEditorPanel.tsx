@@ -1219,13 +1219,13 @@ const STYLE_GROUPS: Record<ShapedName, { title: string; shape: string; border: s
   },
   input: {
     title: 'Inputs',
-    shape: 'The corners of input-type controls such as text fields, dropdowns, number fields, and value bars',
+    shape: 'The corners of input-type controls, such as text fields, dropdowns, number fields, and value bars',
     border: 'The outline of input-type controls. A thicker border takes its room from the padding, so an input keeps its size.',
   },
   checkbox: {
     title: 'Checkboxes',
     shape: 'The corners of checkboxes',
-    border: 'The outline of a checkbox',
+    border: 'The outline of checkboxes',
   },
   tag: {
     title: 'Tags',

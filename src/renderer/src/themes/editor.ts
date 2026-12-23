@@ -82,7 +82,7 @@ export const TOKEN_USES: Record<string, string> = {
   sidebar: 'Bars and side panels, such as the navigation',
   panel: 'Things that float over main content, such as dialogs, menus, dropdown lists, and popovers',
   card: 'Boxes that sit on a page, usually containing other components',
-  field: 'Input-type controls such as text fields, dropdowns, number fields, and value bars',
+  field: 'Input-type controls, such as text fields, dropdowns, number fields, and value bars',
   well: 'Inset areas, such as file lists and navigation widgets',
   fill: 'A see-through fill that sits on top of another surface, such as a chip, a quiet button, a slider\'s track, a button whose menu is open, and a file in a stream\'s files',
   chip: 'YouTube tags, Twitch tags, and the fields of a template, such as topic and tagline',
@@ -122,7 +122,7 @@ export const RAMP_USES: Record<string, string> = {
   success: 'Things that went well or are healthy, such as finished jobs, connected services, the running relay, and archived streams',
   info: 'Tools and notes, such as Clipping tools in the Player, values that are ready to push, and info notes',
   cloud: 'Cloud activity, such as a file downloading from the cloud',
-  upcoming: 'Scheduled streams that have not aired yet',
+  upcoming: 'Scheduled streams that have not aired yet, and a stream\'s Reschedule button under the pointer',
   changed: 'Items that changed outside of Stream Manager, such as YouTube details',
   defaults: 'Items marking a default or a favorite, such as the stars for a default template or the startup page',
   misc: 'Other items that need a different color, such as the selected merge field in a template, the mark of a sync conflict, and offload',
@@ -342,7 +342,7 @@ export const BUTTON_USES: Record<ButtonKind, string> = {
   danger: 'Actions that delete something or cannot be undone, such as Delete and Disconnect, and the mute button in the Player\'s multi-track controls',
   success: 'A button saying something is done, such as Saved. This color is also applied to buttons that start a job, such as Start all in the Converter.',
   tools: 'Buttons for tools, such as Clipping tools in the Player',
-  caution: 'Actions that may require extra attention, such as exporting a thumbnail with missing images, and the solo button in the Player\'s multi-track controls',
+  caution: 'Actions that may require extra attention, such as exporting a thumbnail with missing images. This color is also applied to the solo button in the Player\'s multi-track controls and to buttons that turn a mode off, such as Stop Clipping.',
 }
 
 /** The name a draft keeps one value of a button under. Like the overlay's,

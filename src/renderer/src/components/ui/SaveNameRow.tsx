@@ -95,7 +95,7 @@ export function SaveNameRow({
         size={fill ? undefined : Math.max(14, name.length + 1)}
         className={`${fieldClass({ size: 'dense', tone: isDuplicate ? 'caution' : isRefused ? 'danger' : undefined })} ${fill ? 'flex-1 min-w-0' : ''}`}
       />
-      <Tooltip content={isRefused ? (refusedTooltip ?? 'This name cannot be used') : isDuplicate ? (confirmOverwrite ? 'Click to confirm overwrite' : (overwriteTooltip ?? 'A template with this name already exists. Click to save over it.')) : 'Save'}>
+      <Tooltip content={isRefused ? (refusedTooltip ?? 'This name cannot be used.') : isDuplicate ? (confirmOverwrite ? 'Click to confirm overwrite.' : (overwriteTooltip ?? 'A template with this name already exists. Click to save over it.')) : 'Save'}>
       <button
         type="button"
         onClick={() => { void save() }}
