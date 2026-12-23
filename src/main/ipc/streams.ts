@@ -2149,13 +2149,14 @@ export function registerStreamsIPC(): void {
   ): Promise<{
     cloud: boolean
     total: { count: number; bytes: number; onDisk: number }
-    videos: { count: number; bytes: number; onDisk: number }
+    recordings: { count: number; bytes: number; onDisk: number }
+    otherVideos: { count: number; bytes: number; onDisk: number }
     clips: { count: number; bytes: number; onDisk: number }
     images: { count: number; bytes: number; onDisk: number }
     other: { count: number; bytes: number; onDisk: number }
   }> => {
     const bucket = () => ({ count: 0, bytes: 0, onDisk: 0 })
-    const out = { cloud, total: bucket(), videos: bucket(), clips: bucket(), images: bucket(), other: bucket() }
+    const out = { cloud, total: bucket(), recordings: bucket(), otherVideos: bucket(), clips: bucket(), images: bucket(), other: bucket() }
     if (!dir || !fs.existsSync(dir)) return out
 
     const allMeta = readAllMeta(dir)
@@ -2209,11 +2210,16 @@ export function registerStreamsIPC(): void {
       const size = sizes[i]
       const local = localFlags[i]
       const ext = path.extname(f.path).toLowerCase()
-      let slot: 'videos' | 'clips' | 'images' | 'other'
+      let slot: 'recordings' | 'otherVideos' | 'clips' | 'images' | 'other'
       if (isVideoExtension(ext)) {
+        // Recordings, with the combined videos that stand in for them, apart
+        // from the videos that are no recording (STR-63). A file the scan
+        // has no entry for yet goes by its size, and what the size calls a
+        // recording by its name, as the scan itself would have it.
         const known = allMeta[f.key]?.videoMap?.[relativeKey(f.folderPath, f.path)]?.category
-        const category = known ?? classifyVideo(undefined, undefined, size, false)
-        slot = (category === 'clip' || category === 'short') ? 'clips' : 'videos'
+        const sized = known ?? classifyVideo(undefined, undefined, size, false)
+        const category = known ?? (sized === 'full' ? judgeLoose({ name: path.basename(f.path) }, false).category : sized)
+        slot = (category === 'clip' || category === 'short') ? 'clips' : category === 'video' ? 'otherVideos' : 'recordings'
       } else if (IMAGE_EXTS.has(ext)) {
         slot = 'images'
       } else {

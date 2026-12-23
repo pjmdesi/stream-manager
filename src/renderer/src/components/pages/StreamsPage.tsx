@@ -97,11 +97,12 @@ function formatBucketSize(b: LibrarySizeBucket, cloud: boolean): string {
 /** Header stat for the library's size (STR-2): the total beside the item
  *  count, with a per-type breakdown in the tooltip. */
 function LibrarySizeStat({ size }: { size: LibrarySize }) {
-  const rows: Array<[string, LibrarySizeBucket]> = [
-    ['Videos', size.videos],
-    ['Clips', size.clips],
-    ['Images', size.images],
-  ]
+  // Recordings apart from the videos that are none (STR-63): the first is
+  // what Archive can still shrink. Like "Other", the row of the other
+  // videos shows only when the library has some.
+  const rows: Array<[string, LibrarySizeBucket]> = [['Recordings', size.recordings]]
+  if (size.otherVideos.count > 0) rows.push(['Other videos', size.otherVideos])
+  rows.push(['Clips', size.clips], ['Images', size.images])
   if (size.other.count > 0) rows.push(['Other', size.other])
   return (
     <Tooltip

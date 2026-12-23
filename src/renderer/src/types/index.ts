@@ -568,8 +568,12 @@ export interface LibrarySize {
    *  can differ from logical ones. */
   cloud: boolean
   total: LibrarySizeBucket
-  /** Full-length videos (categories full and combined). */
-  videos: LibrarySizeBucket
+  /** Recordings, and the combined videos that stand in for them
+   *  (categories full and combined). */
+  recordings: LibrarySizeBucket
+  /** Videos that are no recording and that the app did not make: renders,
+   *  uploads, downloads (category video, STR-63). */
+  otherVideos: LibrarySizeBucket
   /** Clips and Shorts. */
   clips: LibrarySizeBucket
   /** Thumbnails and other image files. */

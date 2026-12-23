@@ -59,7 +59,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - The Push to YouTube and Push to Twitch buttons are plain buttons now. Their logos keep the brand colors.
 - Edit Tags has the same Add Tags / Remove Tags switch as the rest of the app, so it follows the theme.
 - The header of the stream sidebar holds everything that acts on the stream in one row: Reschedule, New episode, Archive, and Delete, after the navigation. The date has a line of its own under the title.
-- A stream's recording is told apart from other videos in its folder, such as a render. A recording is a file that OBS wrote, a file with a recording time in its name, or one the app archived; any other video shows as Video. Archive converts recordings only, and the video counter of a stream's row counts them only. If the app got one wrong, click the file's tag in Files to switch it. The first start after the update checks the videos of a library once and downloads nothing for it.
+- A stream's recording is told apart from other videos in its folder, such as a render. A recording is a file that OBS wrote, a file with a recording time in its name, or one the app archived; any other video shows as Video. Archive converts recordings only, and the video counter of a stream's row counts them only. If the app got one wrong, click the file's tag in Files to switch it. The first start after the update checks the videos of a library once and downloads nothing for it. The library size in the Streams header lists recordings and other videos apart.
 - The Archived checkbox is gone. An archived stream shows the archive mark beside its date, and the mark can be set or taken off by hand in the archive dialog (Mark only).
 
 ## Player
