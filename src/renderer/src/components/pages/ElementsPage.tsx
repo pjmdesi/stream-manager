@@ -29,6 +29,7 @@ import { PathList } from '../ui/PathList'
 import { RecentRow } from '../ui/RecentRow'
 import { RecycleBinNote } from '../ui/RecycleBinNote'
 import { TagComboBox } from '../ui/TagComboBox'
+import { TagSearchField } from '../ui/TagSearchField'
 import { SearchSelect } from '../ui/SearchSelect'
 import { FontPicker } from '../ui/FontPicker'
 import { useInstalledFonts } from '../../hooks/useInstalledFonts'
@@ -45,7 +46,7 @@ import { DisplayTagChip } from '../streams/DisplayTagChip'
 import { ClampedComment } from '../streams/ClampedComment'
 import { SaveAsTemplateButton } from '../streams/SaveAsTemplateButton'
 import { SaveNameRow } from '../ui/SaveNameRow'
-import { TAG_COLORS, TAG_TEXTURES, getTagTextureStyle, DEFAULT_TAG_COLOR } from '../../constants/tagColors'
+import { TAG_COLORS, TAG_TEXTURES, getTagColor, getTagTextureStyle, DEFAULT_TAG_COLOR, TOPIC_TAG_LOOK } from '../../constants/tagColors'
 import { TagColorSwatches } from '../ui/TagColorSwatches'
 
 // The Elements page (reached from the theme editor): every reusable piece of the UI on one page,
@@ -384,6 +385,7 @@ export function ElementsPage() {
             <Spec label="Tag combo box">
               <TagComboBox values={tags} onChange={setTags} allOptions={SAMPLE_TOPICS} tagColors={SAMPLE_TAG_COLORS} tagTextures={SAMPLE_TAG_TEXTURES} />
             </Spec>
+            <TagSearchSpec />
             <SearchSelectSpec />
             <FontPickerSpec />
           </div>
@@ -587,6 +589,48 @@ export function ElementsPage() {
 /** The three sizes of a field, one row each, and the quieter fill. */
 /** A select with a search, for a list too long to scroll: closed it is drawn
  *  as a select, open it is a search box over the options. */
+/** The search of the streams list, which also filters by tag: `(` asks
+ *  for a topic tag and `[` for a Type tag, and a picked one is a chip in
+ *  front of the text. Here the samples with a color stand for Type tags
+ *  and three plain names for topic tags. */
+function TagSearchSpec() {
+  const [text, setText] = useState('')
+  const [types, setTypes] = useState<string[]>(['Celeste'])
+  const [topics, setTopics] = useState<string[]>([])
+  const sampleTopics = ['Chill', 'Co-op', 'First look']
+  return (
+    <Spec label="Tag search: type ( for a topic tag, [ for a Type tag" className="max-w-xl">
+      <TagSearchField
+        aria-label="Sample tag search"
+        value={text}
+        onChange={setText}
+        onClear={() => { setText(''); setTypes([]); setTopics([]) }}
+        placeholder="Search"
+        groups={[
+          {
+            kind: 'type',
+            chosen: types,
+            options: SAMPLE_TOPICS,
+            onAdd: tag => setTypes(prev => [...prev, tag]),
+            onRemove: tag => setTypes(prev => prev.filter(t => t !== tag)),
+            chipClass: tag => `text-[11px] tag-chip tag-chip-compact ${getTagColor(SAMPLE_TAG_COLORS[tag]).chip}`,
+            chipStyle: tag => getTagTextureStyle(SAMPLE_TAG_TEXTURES[tag], SAMPLE_TAG_COLORS[tag]),
+            tagColors: SAMPLE_TAG_COLORS,
+          },
+          {
+            kind: 'topic',
+            chosen: topics,
+            options: sampleTopics,
+            onAdd: tag => setTopics(prev => [...prev, tag]),
+            onRemove: tag => setTopics(prev => prev.filter(t => t !== tag)),
+            chipClass: () => `text-[10px] leading-tight tag-chip [--tag-px:0.375rem] ${TOPIC_TAG_LOOK}`,
+          },
+        ]}
+      />
+    </Spec>
+  )
+}
+
 function SearchSelectSpec() {
   const [color, setColor] = useState('Teal')
   return (

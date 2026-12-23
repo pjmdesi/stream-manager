@@ -5,7 +5,7 @@ import { useAnimationConfig } from '../../hooks/useAnimationConfig'
 import {
   Radio, ChevronRight, ChevronLeft, ChevronUp, ChevronDown, X,
   Film, Zap, CopyPlus, Cloud, CloudDownload, FolderOpen, Archive, Trash2, PencilLine, CalendarClock, Plus,
-  Image as ImageIcon, AlertTriangle, Loader2, ImageOff, Unlink2, ListFilter, GripHorizontal, Clapperboard, Square, CheckCheck, ListChecks, Scissors, Tags, SquareDashedText, RefreshCw, Settings as SettingsIcon, ListRestart, Eye, WifiOff, CloudOff, ThumbsUp, ThumbsDown,
+  Image as ImageIcon, AlertTriangle, Loader2, ImageOff, Unlink2, GripHorizontal, Clapperboard, Square, CheckCheck, ListChecks, Scissors, Tags, SquareDashedText, RefreshCw, Settings as SettingsIcon, ListRestart, Eye, WifiOff, CloudOff, ThumbsUp, ThumbsDown,
 } from 'lucide-react'
 import { Youtube as LucideYoutube, Twitch as LucideTwitch } from '../ui/BrandIcons'
 import { Tooltip } from '../ui/Tooltip'
@@ -17,7 +17,7 @@ import { TagComboBox } from '../ui/TagComboBox'
 import { TopicSelect } from '../ui/TopicSelect'
 import { Input, Select, TimeInput } from '../ui/Input'
 import { SegmentedRadio } from '../ui/SegmentedRadio'
-import { SearchField } from '../ui/SearchField'
+import { TagSearchField, type TagSearchGroup } from '../ui/TagSearchField'
 import { fieldClass, GHOST_FIELD } from '../ui/field'
 import { Modal } from '../ui/Modal'
 import { DumpRetirementStrip } from '../DumpRetirement'
@@ -61,7 +61,7 @@ import { StreamMark } from '../streams/StreamMark'
 import { TogglePill } from '../ui/TogglePill'
 import { Globe, Lock, Link as LinkIcon, Link2, Unlink } from 'lucide-react'
 import { useFieldSuggestion } from '../../hooks/useFieldSuggestion'
-import { getTagColor, getTagTextureStyle } from '../../constants/tagColors'
+import { getTagColor, getTagTextureStyle, TOPIC_TAG_LOOK } from '../../constants/tagColors'
 import { videoMapKey, streamMetaKey } from '../../lib/videoMapKey'
 import { streamFolderIndex } from '../../../../shared/streamKey'
 import { isArchivable, awaitsKindCheck } from '../../../../shared/videoKind'
@@ -851,6 +851,9 @@ export function StreamsPage({
   // first since that's the most common workflow (today's stream at the top
   // for quick post-stream tasks).
   const [searchQuery, setSearchQuery] = useState('')
+  // What the list is searched for: the typed text without the piece of a
+  // tag that is being picked in the search bar (ui/TagSearchField.tsx).
+  const [searchText, setSearchText] = useState('')
   const searchInputRef = useRef<HTMLInputElement>(null)
   // Search-syntax hint tooltip: shown while the input is hovered OR focused
   // but only until the user starts typing (controlled `open`).
@@ -968,54 +971,25 @@ export function StreamsPage({
     window.addEventListener('mouseup', onUp)
   }, [updateConfig])
 
-  // ── Type / Games filter dropdowns ──────────────────────────────────────
+  // ── Tag filters ────────────────────────────────────────────────────────
+  // The Type tags and topic tags the list is filtered by: every one of them
+  // has to match. They are the chips in the search bar, which is the one
+  // place that sets them (STR-30): a tag is asked for there with `[` or `(`.
   const [filterTypes, setFilterTypes] = useState<Set<string>>(new Set())
   const [filterGames, setFilterGames] = useState<Set<string>>(new Set())
-  const [openFilter, setOpenFilter] = useState<'type' | 'games' | null>(null)
-  const [gameFilterSearch, setGameFilterSearch] = useState('')
-  const typeFilterAnchorRef = useRef<HTMLDivElement>(null)
-  const gameFilterAnchorRef = useRef<HTMLDivElement>(null)
-  const [typeFilterMaxHeight, setTypeFilterMaxHeight] = useState(600)
-  const [gameFilterMaxHeight, setGameFilterMaxHeight] = useState(600)
-  const updateTypeFilterMaxHeight = useCallback(() => {
-    if (typeFilterAnchorRef.current) {
-      const rect = typeFilterAnchorRef.current.getBoundingClientRect()
-      setTypeFilterMaxHeight(window.innerHeight - rect.bottom - 12)
-    }
-  }, [])
-  const updateGameFilterMaxHeight = useCallback(() => {
-    if (gameFilterAnchorRef.current) {
-      const rect = gameFilterAnchorRef.current.getBoundingClientRect()
-      setGameFilterMaxHeight(window.innerHeight - rect.bottom - 12)
-    }
-  }, [])
-  const openTypeFilter = useCallback(() => {
-    if (openFilter === 'type') { setOpenFilter(null); return }
-    updateTypeFilterMaxHeight()
-    setOpenFilter('type')
-  }, [openFilter, updateTypeFilterMaxHeight])
-  const openGameFilter = useCallback(() => {
-    if (openFilter === 'games') { setOpenFilter(null); return }
-    setGameFilterSearch('')
-    updateGameFilterMaxHeight()
-    setOpenFilter('games')
-  }, [openFilter, updateGameFilterMaxHeight])
-  useEffect(() => {
-    if (openFilter !== 'type') return
-    window.addEventListener('resize', updateTypeFilterMaxHeight)
-    return () => window.removeEventListener('resize', updateTypeFilterMaxHeight)
-  }, [openFilter, updateTypeFilterMaxHeight])
-  useEffect(() => {
-    if (openFilter !== 'games') return
-    window.addEventListener('resize', updateGameFilterMaxHeight)
-    return () => window.removeEventListener('resize', updateGameFilterMaxHeight)
-  }, [openFilter, updateGameFilterMaxHeight])
-  const toggleTypeFilter = (t: string) => setFilterTypes(prev => {
-    const next = new Set(prev); next.has(t) ? next.delete(t) : next.add(t); return next
-  })
-  const toggleGameFilter = (g: string) => setFilterGames(prev => {
-    const next = new Set(prev); next.has(g) ? next.delete(g) : next.add(g); return next
-  })
+  const setTagFilter = (kind: 'type' | 'topic', tag: string, on: boolean): void => {
+    (kind === 'type' ? setFilterTypes : setFilterGames)(prev => {
+      if (prev.has(tag) === on) return prev
+      const next = new Set(prev)
+      if (on) next.add(tag); else next.delete(tag)
+      return next
+    })
+  }
+  const clearSearch = (): void => {
+    setSearchQuery('')
+    setFilterTypes(prev => (prev.size ? new Set() : prev))
+    setFilterGames(prev => (prev.size ? new Set() : prev))
+  }
   // ── Network state ──────────────────────────────────────────────────
   // 'offline' = no usable internet (interface down, or up with no route
   // out — probe-verified). 'yt' = internet reachable but YouTube isn't
@@ -3130,7 +3104,7 @@ export function StreamsPage({
   // (multi-select chips, all-must-match within a facet, missing rows always
   // shown so the user can see broken state).
   const visibleFolders = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase()
+    const q = searchText.trim().toLowerCase()
     // Multi-term search — OR-groups of AND-terms, no parentheses needed:
     // semicolons split alternatives, commas split requirements within one
     // ("rimworld, s2; alters" = (rimworld AND s2) OR alters). Terms match
@@ -3179,7 +3153,7 @@ export function StreamsPage({
       return sortMode === 'date-asc' ? tied : -tied
     })
     return list
-  }, [folders, searchQuery, sortMode, filterTypes, filterGames])
+  }, [folders, searchText, sortMode, filterTypes, filterGames])
 
   // ── Select mode (multi-select + bulk ops) ────────────────────────────
   // Entering select mode closes the sidebar (selection + bulk actions
@@ -3542,11 +3516,31 @@ export function StreamsPage({
       })
     )
   }, [allGames, filterGames, filterTypes, folders])
-  const searchedGameOptions = useMemo(() => {
-    const q = gameFilterSearch.trim().toLowerCase()
-    if (!q) return allGames
-    return allGames.filter(g => g.toLowerCase().includes(q))
-  }, [allGames, gameFilterSearch])
+  // What the search bar offers for each kind of tag, and the tags among
+  // them that would leave the list empty, which it shows and does not let
+  // be picked.
+  const tagSearchGroups = useMemo((): TagSearchGroup[] => [
+    {
+      kind: 'type',
+      chosen: allStreamTypes.filter(t => filterTypes.has(t)),
+      options: allStreamTypes,
+      onAdd: tag => setTagFilter('type', tag, true),
+      onRemove: tag => setTagFilter('type', tag, false),
+      chipClass: tag => `text-[11px] tag-chip tag-chip-compact ${getTagColor(tagColors[tag]).chip}`,
+      chipStyle: tag => getTagTextureStyle(tagTextures[tag], tagColors[tag]),
+      tagColors,
+      dimmed: new Set(allStreamTypes.filter(t => !viableTypeOptions.has(t))),
+    },
+    {
+      kind: 'topic',
+      chosen: allGames.filter(g => filterGames.has(g)),
+      options: allGames,
+      onAdd: tag => setTagFilter('topic', tag, true),
+      onRemove: tag => setTagFilter('topic', tag, false),
+      chipClass: () => `text-[10px] leading-tight tag-chip [--tag-px:0.375rem] ${TOPIC_TAG_LOOK}`,
+      dimmed: new Set(allGames.filter(g => !viableGameOptions.has(g))),
+    },
+  ], [allStreamTypes, allGames, filterTypes, filterGames, tagColors, tagTextures, viableTypeOptions, viableGameOptions])
 
   // Series-episode navigation. Mirrors MetaModal's prev/next-in-series
   // logic: same game (case-insensitive), same season ('1' default), sorted
@@ -3987,7 +3981,7 @@ export function StreamsPage({
                     // Count what bulk actions will actually touch — the raw
                     // set can hold rows hidden by filters or gone missing.
                     ? `${selectedFolderList.length} selected`
-                    : searchQuery
+                    : searchText.trim() || filterTypes.size > 0 || filterGames.size > 0
                       ? `${visibleFolders.length} of ${folders.length} match`
                       : (
                         <>
@@ -4160,13 +4154,14 @@ export function StreamsPage({
           <div className="flex items-center gap-2">
             <Tooltip
               side="bottom"
-              open={(searchHovered || searchFocused) && searchQuery === ''}
+              open={(searchHovered || searchFocused) && searchQuery === '' && filterTypes.size === 0 && filterGames.size === 0}
               maxWidth="max-w-sm"
               triggerClassName="flex-1"
               content={
                 <div className="flex flex-col gap-1">
                   <span className="text-primary font-medium">Search titles, topics, types, dates, and notes</span>
                   <span className="text-label">Comma: every term must match. Semicolon: any group matches.</span>
+                  <span className="text-label">Type ( to filter by a topic tag, or [ by a Type tag.</span>
                   <div className="flex flex-col gap-0.5 text-secondary">
                     <span><span className="font-mono text-label">topic1, topic2</span> — both must match</span>
                     <span><span className="font-mono text-label">topic1; topic2</span> — either one matches</span>
@@ -4180,13 +4175,17 @@ export function StreamsPage({
                 onMouseEnter={() => setSearchHovered(true)}
                 onMouseLeave={() => setSearchHovered(false)}
               >
-                <SearchField
+                <TagSearchField
                   ref={searchInputRef}
                   value={searchQuery}
                   onChange={setSearchQuery}
+                  groups={tagSearchGroups}
+                  onSearchText={setSearchText}
+                  onClear={clearSearch}
                   onFocus={() => setSearchFocused(true)}
                   onBlur={() => setSearchFocused(false)}
                   placeholder="Search title, topics, notes…  /"
+                  aria-label="Search streams"
                 />
               </div>
             </Tooltip>
@@ -4273,131 +4272,8 @@ export function StreamsPage({
                   <>
                       {/* @2xl (672px): the statistics column (STR-3) took
                           the room that let Type survive down to @xl. */}
-                      <th className="text-left py-1 pl-3 pr-1 min-w-[120px] hidden @2xl:table-cell">
-                        <div ref={typeFilterAnchorRef} className="relative flex items-center gap-1">
-                          <span>Type</span>
-                          <Tooltip content="Filter by type" side="bottom">
-                            <button
-                              onClick={openTypeFilter}
-                              className={`p-0.5 btn-shape transition-colors ${filterTypes.size > 0 ? 'text-accent-400' : 'text-secondary hover:text-label'}`}
-                            >
-                              <ListFilter size={12} />
-                            </button>
-                          </Tooltip>
-                          {openFilter === 'type' && (
-                            <>
-                              <div className="fixed inset-0 z-20" onClick={() => setOpenFilter(null)} />
-                              <div className="absolute top-full left-0 mt-1 z-30 bg-panel border-line menu-shape shadow-xl overflow-hidden min-w-[160px] overflow-y-auto" style={{ maxHeight: typeFilterMaxHeight }}>
-                                {allStreamTypes.length === 0 ? (
-                                  <p className="px-3 py-2 text-xs text-secondary">No types tagged yet</p>
-                                ) : (
-                                  <>
-                                    <button
-                                      onClick={() => { setFilterTypes(new Set()); setOpenFilter(null) }}
-                                      disabled={filterTypes.size === 0}
-                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-line-soft transition-colors disabled:dim-30 disabled:cursor-default text-accent-400 hover:text-accent-300 hover-layer disabled:hover:text-accent-400"
-                                    >
-                                      <X size={11} className="shrink-0" />
-                                      Clear filters
-                                    </button>
-                                    {allStreamTypes.map(t => {
-                                      const color = getTagColor(tagColors[t])
-                                      const viable = viableTypeOptions.has(t)
-                                      return (
-                                        <button
-                                          key={t}
-                                          onClick={() => viable && toggleTypeFilter(t)}
-                                          className={`flex items-center gap-2 w-full px-3 py-1 text-left text-xs capitalize transition-colors ${
-                                            !viable && !filterTypes.has(t)
-                                              ? 'opacity-30 cursor-default'
-                                              : filterTypes.has(t)
-                                                ? `${color.text} hover-layer`
-                                                : 'text-label hover-layer'
-                                          }`}
-                                        >
-                                          <span
-                                            className={`checkbox-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center ${filterTypes.has(t) ? `${color.highlight} border-transparent` : 'border-line-strong'}`}
-                                            style={filterTypes.has(t) ? getTagTextureStyle(tagTextures[t], tagColors[t]) : undefined}
-                                          >
-                                            {filterTypes.has(t) && <span className={`text-[9px] leading-none ${color.text}`}>✓</span>}
-                                          </span>
-                                          {t}
-                                        </button>
-                                      )
-                                    })}
-                                  </>
-                                )}
-                              </div>
-                            </>
-                          )}
-                        </div>
-                      </th>
-                      <th className="text-left py-1 pl-3 pr-1 min-w-[120px] hidden @3xl:table-cell">
-                        <div ref={gameFilterAnchorRef} className="relative flex items-center gap-1">
-                          <span>Topics / Games</span>
-                          <Tooltip content="Filter by topic or game" side="bottom">
-                            <button
-                              onClick={openGameFilter}
-                              className={`p-0.5 btn-shape transition-colors ${filterGames.size > 0 ? 'text-info-400' : 'text-secondary hover:text-label'}`}
-                            >
-                              <ListFilter size={12} />
-                            </button>
-                          </Tooltip>
-                          {openFilter === 'games' && (
-                            <>
-                              <div className="fixed inset-0 z-20" onClick={() => setOpenFilter(null)} />
-                              <div className="absolute top-full left-0 mt-1 z-30 bg-panel border-line menu-shape shadow-xl overflow-hidden min-w-[160px] overflow-y-auto" style={{ maxHeight: gameFilterMaxHeight }}>
-                                {allGames.length === 0 ? (
-                                  <p className="px-3 py-2 text-xs text-secondary">No games tagged yet</p>
-                                ) : (
-                                  <>
-                                    <SearchField
-                                      ghost
-                                      autoFocus
-                                      value={gameFilterSearch}
-                                      onChange={setGameFilterSearch}
-                                      onKeyDown={e => { if (e.key === 'Escape') setOpenFilter(null) }}
-                                      placeholder="Filter topics…"
-                                      wrapperClassName="sticky top-0 bg-panel border-b border-line font-normal"
-                                    />
-                                    <button
-                                      onClick={() => { setFilterGames(new Set()); setOpenFilter(null) }}
-                                      disabled={filterGames.size === 0}
-                                      className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-xs border-b border-line-soft transition-colors disabled:dim-30 disabled:cursor-default text-info-400 hover:text-info-300 hover-layer disabled:hover:text-info-400"
-                                    >
-                                      <X size={11} className="shrink-0" />
-                                      Clear filters
-                                    </button>
-                                    {searchedGameOptions.length === 0 ? (
-                                      <p className="px-3 py-2 text-xs text-secondary italic font-normal">No matches</p>
-                                    ) : searchedGameOptions.map(g => {
-                                      const viable = viableGameOptions.has(g)
-                                      return (
-                                        <button
-                                          key={g}
-                                          onClick={() => viable && toggleGameFilter(g)}
-                                          className={`flex items-center gap-2 w-full px-3 py-1 text-left text-xs transition-colors font-normal ${
-                                            !viable && !filterGames.has(g)
-                                              ? 'opacity-30 cursor-default'
-                                              : filterGames.has(g)
-                                                ? 'text-info-300 hover-layer'
-                                                : 'text-label hover-layer'
-                                          }`}
-                                        >
-                                          <span className={`checkbox-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center ${filterGames.has(g) ? 'bg-info-500 border-info-500' : 'border-line-strong'}`}>
-                                            {filterGames.has(g) && <span className="text-white text-[9px] leading-none">✓</span>}
-                                          </span>
-                                          {g}
-                                        </button>
-                                      )
-                                    })}
-                                  </>
-                                )}
-                              </div>
-                            </>
-                          )}
-                        </div>
-                      </th>
+                      <th className="text-left py-1 pl-3 pr-1 min-w-[120px] hidden @2xl:table-cell">Type</th>
+                      <th className="text-left py-1 pl-3 pr-1 min-w-[120px] hidden @3xl:table-cell">Topics / Games</th>
                       <th className="text-left p-1 min-w-[100px] hidden @5xl:table-cell">Notes</th>
                       {/* @xl: below ~576px of list width the hover actions
                           encroach on the date/title content, so the label and
@@ -5990,7 +5866,7 @@ const StreamListItem = memo(function StreamListItem({
                   <DisplayTagChip
                     key={g}
                     text={g}
-                    className="inline-block text-[10px] leading-tight tag-chip [--tag-px:0.375rem] bg-accent-900/20 text-accent-300 border-accent-300/30 truncate max-w-full"
+                    className={`inline-block text-[10px] leading-tight tag-chip [--tag-px:0.375rem] ${TOPIC_TAG_LOOK} truncate max-w-full`}
                     onClick={selectMode ? (e) => onTagSelect('game', g, !(e.ctrlKey || e.metaKey)) : undefined}
                     actionTooltip={selectMode ? `Select all "${g}" · Ctrl-click to deselect` : undefined}
                   />

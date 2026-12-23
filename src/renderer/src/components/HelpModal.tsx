@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Radio, Film, Zap, Combine, Image as ImageIcon, Rocket, Plug, Shuffle, Scissors, Archive, Tag, Hash, MessageSquare, PencilLine, FolderOpen, CalendarClock, Keyboard, PanelRight, Layers, AlertTriangle, Upload, TrendingUpDown, LayoutGrid, Type, Braces, Star, Link2, SquareDashedText, Palette, Bookmark, CircleHelp } from 'lucide-react'
+import { Radio, Search, Film, Zap, Combine, Image as ImageIcon, Rocket, Plug, Shuffle, Scissors, Archive, Tag, Hash, MessageSquare, PencilLine, FolderOpen, CalendarClock, Keyboard, PanelRight, Layers, AlertTriangle, Upload, TrendingUpDown, LayoutGrid, Type, Braces, Star, Link2, SquareDashedText, Palette, Bookmark, CircleHelp } from 'lucide-react'
 import { Youtube, Twitch, Claude } from './ui/BrandIcons'
 import { Modal } from './ui/Modal'
 import { buttonClass } from './ui/Button'
@@ -91,6 +91,11 @@ function getItems(isDumpMode: boolean): HelpItem[] {
     body: (
       <>
         <p>Stream items are listed as rows, newest first. Teal rows are upcoming streams; blue is today's. Click a row to open the details sidebar; that's where all editing happens.</p>
+
+        <ElementSection icon={<Search size={14} />} title="Search">
+          <p>The search box above the list looks through titles, topics, types, dates, and notes. A comma between two terms means both must match; a semicolon means either one.</p>
+          <p>The same box filters by tag. Type <Kbd>(</Kbd> for a topic tag or <Kbd>[</Kbd> for a Type tag and pick one from the list that opens. The tag becomes a chip in front of the text, and every chip has to match. Remove a chip with the button on it, or with <Kbd>Backspace</Kbd> at the start of the text.</p>
+        </ElementSection>
 
         <ElementSection icon={<ImageIcon size={14} />} title="Thumbnail">
           <p>The stream's picked image (or the best image found in its folder). Change it from the <strong className="text-label">Files</strong> section in the details sidebar; click an image there to view them all full screen.</p>

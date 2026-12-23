@@ -1,10 +1,9 @@
 import React, { useState, useRef, useMemo, useEffect, useLayoutEffect, useCallback } from 'react'
-import ReactDOM from 'react-dom'
 import { X } from 'lucide-react'
 import { getTagColor, getTagTextureStyle } from '../../constants/tagColors'
 import { Tooltip } from './Tooltip'
 import { fieldClass } from './field'
-import { useAnchorRect } from '../../hooks/useAnchorRect'
+import { TagSuggestions } from './TagSuggestions'
 
 /**
  * Single chip with truncation-aware Tooltip. Detects overflow via
@@ -27,7 +26,7 @@ import { useAnchorRect } from '../../hooks/useAnchorRect'
  *     for reorder; the parent splices the array on dragenter so the row
  *     animates a live preview rather than waiting for drop.
  */
-function ComboTagChip({
+export function ComboTagChip({
   text, chipClassName, textureStyle, onRemove,
   isSelected, onSelect,
   draggable, onDragStart, onDragEnter, onDragEnd, onDragOver,
@@ -103,6 +102,7 @@ function ComboTagChip({
         // Inert during drag — HTML5 DnD on a child button can hijack
         // the parent span's drag handlers in some browsers.
         draggable={false}
+        aria-label={`Remove ${text}`}
         className="opacity-60 hover:opacity-100 transition-opacity shrink-0"
       >
         <X size={10} />
@@ -125,45 +125,6 @@ function ComboTagChip({
   return tooltipContent
     ? <Tooltip content={tooltipContent} side="top" triggerClassName="inline-block max-w-full min-w-0">{chip}</Tooltip>
     : chip
-}
-
-function HighlightMatch({ text, query }: { text: string; query: string }) {
-  const idx = text.toLowerCase().indexOf(query.toLowerCase())
-  if (idx === -1) return <>{text}</>
-  // One inline span, not a fragment: the chip is a flex box, and a fragment
-  // hands it three flex items whose edge whitespace flex layout trims, so a
-  // space next to the match disappeared ("Dead as Disco" read "Deadas
-  // Disco" while typing "dead"; found 2026-09-30).
-  return (
-    <span>
-      {text.slice(0, idx)}
-      <span className="font-semibold text-accent-300">{text.slice(idx, idx + query.length)}</span>
-      {text.slice(idx + query.length)}
-    </span>
-  )
-}
-
-function SuggestionsPortal({
-  anchorRef,
-  children,
-}: {
-  anchorRef: React.RefObject<HTMLElement | null>
-  children: React.ReactNode
-}) {
-  // Follows the field, and is gone while the field is scrolled out of
-  // view (hooks/useAnchorRect.ts says why).
-  const rect = useAnchorRect(anchorRef)
-
-  if (!rect) return null
-  return ReactDOM.createPortal(
-    <div
-      style={{ position: 'fixed', top: rect.bottom + 4, left: rect.left, width: rect.width, zIndex: 9999 }}
-      className="bg-panel border-line menu-shape shadow-xl overflow-hidden max-h-44 overflow-y-auto"
-    >
-      {children}
-    </div>,
-    document.body
-  )
 }
 
 interface TagComboBoxProps {
@@ -314,26 +275,15 @@ export function TagComboBox({
       />
 
       {open && (suggestions.length > 0 || showAddNew) && (
-        <SuggestionsPortal anchorRef={containerRef}>
-          <div className="p-2 flex flex-wrap gap-1.5">
-            {suggestions.map((o, i) => {
-              const color = getTagColor(tagColors?.[o])
-              const highlighted = i === highlightedIndex
-              return (
-                <button
-                  key={o}
-                  type="button"
-                  onMouseDown={e => { e.preventDefault(); add(o) }}
-                  onMouseEnter={() => setHighlightedIndex(i)}
-                  className={`inline-flex items-center tag-chip text-xs transition ${color.chip} ${color.text} ${
-                    highlighted ? `ring-2 ${color.ring} ring-offset-1 ring-offset-panel` : 'opacity-70 hover:opacity-100'
-                  }`}
-                >
-                  {input ? <HighlightMatch text={o} query={input} /> : o}
-                </button>
-              )
-            })}
-          </div>
+        <TagSuggestions
+          anchorRef={containerRef}
+          options={suggestions}
+          query={input}
+          highlightedIndex={highlightedIndex}
+          onHighlight={setHighlightedIndex}
+          onPick={add}
+          tagColors={tagColors}
+        >
           {showAddNew && (
             <button
               type="button"
@@ -343,7 +293,7 @@ export function TagComboBox({
               Add "{input.trim()}"
             </button>
           )}
-        </SuggestionsPortal>
+        </TagSuggestions>
       )}
     </div>
   )

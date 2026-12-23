@@ -294,6 +294,11 @@ export const TAG_COLOR_MAP: Record<string, TagColor> = Object.fromEntries(
   TAG_COLORS.map(c => [c.key, c])
 )
 
+/** The colors of a topic tag where it stands on its own: in the rows of the
+ *  streams list and among the chips of its search. A topic has no color of
+ *  its own, unlike a Type tag, so every topic tag looks the same. */
+export const TOPIC_TAG_LOOK = 'bg-accent-900/20 text-accent-300 border-accent-300/30'
+
 /** Fallback used when a tag has no recorded color yet */
 export const DEFAULT_TAG_COLOR = 'purple'
 
