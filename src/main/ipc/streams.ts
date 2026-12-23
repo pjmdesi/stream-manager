@@ -14,10 +14,11 @@ import { broadcast } from '../services/broadcast'
 import { isVideoExtension } from '../../shared/videoExts'
 import { DATE_IN_NAME_RE, isStreamFolderName, streamFolderDate, streamFolderIndex, relativeKey, streamKeyOfFolder, streamKeyOfFile, isThumbnailAssetsPath } from '../../shared/streamKey'
 import { adoptOrphanedVideoRecords, repointVideoRecords } from '../../shared/videoRecords'
+import { judgeLoose, kindNeedsCheck, isKindByHand, type VideoCategory, type KindFrom, type LooseKind } from '../../shared/videoKind'
 import { nextClipDraftId } from '../../shared/clipDraftId'
 import { consumeSelfWrite, expectSelfWrite } from '../services/selfWrites'
 
-export type VideoCategory = 'full' | 'short' | 'clip' | 'combined'
+export type { VideoCategory }
 
 export interface VideoEntry {
   size: number
@@ -28,6 +29,12 @@ export interface VideoEntry {
   fps?: number
   codec?: string
   category: VideoCategory
+  /** How a kind of `full` (a recording) or `video` (a plain video) came
+   *  about: by the rule, as a guess from the name of a file that could not
+   *  be read, or by hand (src/shared/videoKind.ts, STR-63). Undefined on
+   *  the app's own kinds, and on a `full` from before the rule, which the
+   *  next scan judges. */
+  kindFrom?: KindFrom
   // Set when this file was produced by the clip exporter. Enables "reopen in clip editor".
   clipOf?: string
   clipState?: unknown
@@ -718,6 +725,10 @@ function migrateMeta(streamsDir: string): void {
 
 const CLOUD_SIZE_THRESHOLD = 2 * 1024 * 1024 * 1024  // 2 GB
 
+/** How many streams a probe run may name in its change event before the
+ *  event goes out unscoped (one reload of the whole list). */
+const SCOPED_RELOAD_MAX = 12
+
 function classifyVideo(
   width: number | undefined,
   height: number | undefined,
@@ -753,10 +764,16 @@ function classifyVideo(
 // claiming every scanned stream as touched made the renderer fetch
 // listOne for the whole library after launch (a PowerShell hydration
 // check per stream, all timing out in parallel).
+//
+// The value of each key is the set of that stream's files (their videoMap
+// keys) whose entries this run wrote. The callers merge those entries
+// alone into the current _meta.json, so an entry this run did not touch
+// keeps whatever another writer gave it in the meantime (a kind set by
+// hand, a clip's export record).
 async function refreshVideoMaps(
   entries: Array<{ key: string; folderPath: string; date: string; videos: string[] }>,
   allMeta: Record<string, StreamMeta>,
-): Promise<Set<string>> {
+): Promise<Map<string, Set<string>>> {
   const allPaths: string[] = []
   const pathKey: Map<string, string> = new Map()
   const pathDate: Map<string, string> = new Map()
@@ -773,14 +790,25 @@ async function refreshVideoMaps(
       pathRelKey.set(v, relativeKey(folderPath, v))
     }
   }
-  if (allPaths.length === 0) return new Set()
+  if (allPaths.length === 0) return new Map()
 
   const localFlags = await checkLocalFiles(allPaths)
 
   // Stat all files for size + mtime
   const stats = allPaths.map(p => { try { return fs.statSync(p) } catch { return null } })
 
-  const changedKeys = new Set<string>()
+  const changedKeys = new Map<string, Set<string>>()
+  const touched = (key: string, relKey: string): void => {
+    const set = changedKeys.get(key) ?? new Set<string>()
+    set.add(relKey)
+    changedKeys.set(key, set)
+  }
+  // A video that is no clip, short or combined video is a recording or a
+  // plain video (src/shared/videoKind.ts). `sized` is what its size alone
+  // says, for a file that could not be read: under 2 GB it stays a clip,
+  // as before the rule.
+  const byName = (p: string, sized: VideoCategory, archived: boolean | undefined): Pick<VideoEntry, 'category' | 'kindFrom'> =>
+    sized === 'full' ? judgeLoose({ name: path.basename(p), archived }, false) : { category: sized }
   const toProbe: Array<{ p: string; idx: number }> = []
 
   for (let i = 0; i < allPaths.length; i++) {
@@ -798,7 +826,9 @@ async function refreshVideoMaps(
       // (no duration) from a previous probe failure, which gives it a chance to upgrade on retry.
       // Size is compared too so a file rewritten by a tool that restores the
       // modified time is still noticed (STR-58).
-      if (!existing || existing.mtime !== stat.mtimeMs || existing.size !== stat.size || existing.duration === undefined) {
+      // A recording or a plain video whose kind is from before the rule,
+      // or was a guess while the file was offloaded, is read too (STR-63).
+      if (!existing || existing.mtime !== stat.mtimeMs || existing.size !== stat.size || existing.duration === undefined || kindNeedsCheck(existing, true)) {
         toProbe.push({ p, idx: i })
       }
     } else if (!existing) {
@@ -806,12 +836,20 @@ async function refreshVideoMaps(
       const entry: VideoEntry = {
         size: stat.size,
         mtime: stat.mtimeMs,
-        category: classifyVideo(undefined, undefined, stat.size, false),
+        ...byName(p, classifyVideo(undefined, undefined, stat.size, false), undefined),
       }
       const meta = ensureMetaEntry(allMeta, key, pathDate.get(p)!)
       if (!meta.videoMap) meta.videoMap = {}
       meta.videoMap[relKey] = entry
-      changedKeys.add(key)
+      touched(key, relKey)
+    } else if (kindNeedsCheck(existing, false)) {
+      // A placeholder whose kind is from before the rule. It is not
+      // downloaded for this: its name decides, and the archive stamp if an
+      // earlier read found one.
+      const meta = ensureMetaEntry(allMeta, key, pathDate.get(p)!)
+      if (!meta.videoMap) meta.videoMap = {}
+      meta.videoMap[relKey] = { ...existing, ...judgeLoose({ name: path.basename(p), archived: existing.archived }, false) }
+      touched(key, relKey)
     }
   }
 
@@ -834,6 +872,7 @@ async function refreshVideoMaps(
         // App-produced clips (have clipOf) keep a hard-coded category based on their saved crop,
         // overriding the automatic classifier so 'vid' can't leak back in after a re-probe.
         let category: VideoEntry['category']
+        let kindFrom: KindFrom | undefined
         if (prev?.clipOf) {
           const cropAspect = (prev.clipState as { cropAspect?: string } | undefined)?.cropAspect
           category = cropAspect === '9:16' ? 'short' : 'clip'
@@ -842,6 +881,13 @@ async function refreshVideoMaps(
           // its folder, meta deleted) still carries an SM clip marker in its
           // container metadata — trust that over the size/aspect heuristic.
           category = parseClipProvenance(info.comment) ?? classifyVideo(info.width, info.height, stat.size, true)
+          // What the shape calls `full` is a recording or a plain video
+          // (STR-63). A kind the user set by hand stands; otherwise the
+          // rule decides, with the file's own marks now that it was read.
+          if (category === 'full') {
+            if (isKindByHand(prev)) { category = prev.category; kindFrom = 'hand' }
+            else ({ category, kindFrom } = judgeLoose({ name: path.basename(p), handlerName: info.handlerName, archived: isArchiveTag(info.encodedBy) }, true))
+          }
         }
         const entry: VideoEntry = {
           size: stat.size,
@@ -852,6 +898,7 @@ async function refreshVideoMaps(
           fps: info.fps,
           codec: info.videoCodec,
           category,
+          ...(kindFrom ? { kindFrom } : {}),
           // Preserve clip-export tagging across re-probes
           clipOf: prev?.clipOf,
           clipState: prev?.clipState,
@@ -863,7 +910,7 @@ async function refreshVideoMaps(
         const meta = ensureMetaEntry(allMeta, key, pathDate.get(p)!)
         if (!meta.videoMap) meta.videoMap = {}
         meta.videoMap[relKey] = entry
-        changedKeys.add(key)
+        touched(key, relKey)
       } catch (err) {
         // Probe failed (corrupt file, locked by another process, ffprobe timeout, etc.).
         // Record a stat-only entry so the file isn't invisible to the count and tooltip;
@@ -873,12 +920,23 @@ async function refreshVideoMaps(
           const entry: VideoEntry = {
             size: stat.size,
             mtime: stat.mtimeMs,
-            category: classifyVideo(undefined, undefined, stat.size, true),
+            ...byName(p, classifyVideo(undefined, undefined, stat.size, true), undefined),
           }
           const meta = ensureMetaEntry(allMeta, key, pathDate.get(p)!)
           if (!meta.videoMap) meta.videoMap = {}
           meta.videoMap[relKey] = entry
-          changedKeys.add(key)
+          touched(key, relKey)
+        } else if (kindNeedsCheck(prev, true)) {
+          // The file was to be read for its kind and could not be. The
+          // kind is decided all the same, by the name and by what the
+          // entry already knows, so that a recording does not wait for a
+          // check that keeps failing (Archive holds back for one that
+          // waits). A plain video found this way is a guess, and the next
+          // scan tries the read again.
+          const meta = ensureMetaEntry(allMeta, key, pathDate.get(p)!)
+          if (!meta.videoMap) meta.videoMap = {}
+          meta.videoMap[relKey] = { ...prev, ...judgeLoose({ name: path.basename(p), archived: prev.archived }, false) }
+          touched(key, relKey)
         }
       }
     }
@@ -889,6 +947,27 @@ async function refreshVideoMaps(
   }
 
   return changedKeys
+}
+
+/** Lays the entries one probe run wrote for a stream (`relKeys`, out of
+ *  the run's scratch copy `computed`) over the stream's current videoMap,
+ *  and says whether any was laid. Every other entry stays as it is now. A
+ *  kind the user set by hand while the run was under way stands: the run
+ *  judged from the entry as it was when the run began. */
+function mergeProbedEntries(target: StreamMeta, computed: Record<string, VideoEntry> | undefined, relKeys: Set<string> | undefined): boolean {
+  if (!computed || !relKeys) return false
+  const videoMap = { ...(target.videoMap ?? {}) }
+  let merged = false
+  for (const relKey of relKeys) {
+    const entry = computed[relKey]
+    if (!entry) continue
+    const current = videoMap[relKey]
+    const loose = entry.category === 'full' || entry.category === 'video'
+    videoMap[relKey] = loose && isKindByHand(current) ? { ...entry, category: current.category, kindFrom: 'hand' } : entry
+    merged = true
+  }
+  if (merged) target.videoMap = videoMap
+  return merged
 }
 
 /**
@@ -1271,7 +1350,13 @@ export function registerStreamsIPC(): void {
         const entry = cached[currentNames[i]]
         if (!entry) continue
         try {
-          if (fs.statSync(videos[i]).mtimeMs !== entry.mtime) return true
+          const st = fs.statSync(videos[i])
+          if (st.mtimeMs !== entry.mtime) return true
+          // A recording whose kind is from before the rule, or a plain
+          // video that was a guess and whose file is on this PC now, is
+          // judged once (STR-63). An offloaded placeholder has no blocks
+          // (see FileStamp), so this costs no more than the stat.
+          if (kindNeedsCheck(entry, st.blocks > 0)) return true
         } catch { /* unreadable right now — the prune/placeholder paths own it */ }
       }
       return false
@@ -1305,10 +1390,10 @@ export function registerStreamsIPC(): void {
                 if (!fs.existsSync(folderPath)) continue
                 target = ensureMetaEntry(fresh, key, date)
               }
-              // Additive per-file overlay: files that appeared after the
-              // scan (absent from `computed`) keep whatever entry a
+              // Per-file overlay of what this run wrote: every other entry,
+              // and files that appeared after the scan, keep whatever a
               // concurrent writer gave them.
-              target.videoMap = { ...(target.videoMap ?? {}), ...computed }
+              if (!mergeProbedEntries(target, computed, changedKeys.get(key))) continue
               touchedKeys.push(key)
             }
             if (touchedKeys.length === 0) return
@@ -1326,10 +1411,14 @@ export function registerStreamsIPC(): void {
           // doesn't trigger a streams:changed event automatically. Scoped to the
           // touched streams (folder mode) and quiet in either mode — new
           // files have new paths, so nothing needs a thumbnail cache-bust.
+          // A run that touched many streams at once (the first scan after
+          // an update that judges every recording again, STR-63) is
+          // announced unscoped: one reload of the list, where a scoped
+          // event would have the page fetch each of those streams.
           const win = BrowserWindow.fromWebContents(event.sender)
           if (win && !win.isDestroyed()) {
             win.webContents.send('streams:changed',
-              mode === 'folder-per-stream'
+              mode === 'folder-per-stream' && touchedKeys.length <= SCOPED_RELOAD_MAX
                 ? { quiet: true, streamKeys: touchedKeys }
                 : { quiet: true })
           }
@@ -1470,7 +1559,10 @@ export function registerStreamsIPC(): void {
               const e = cached[currentNames[i]]
               if (!e) continue
               try {
-                if (fs.statSync(entry.videos[i]).mtimeMs !== e.mtime) return true
+                const st = fs.statSync(entry.videos[i])
+                if (st.mtimeMs !== e.mtime) return true
+                // See the same check in streams:list (STR-63).
+                if (kindNeedsCheck(e, st.blocks > 0)) return true
               } catch { /* unreadable right now — the prune/placeholder paths own it */ }
             }
             return false
@@ -1488,7 +1580,7 @@ export function registerStreamsIPC(): void {
                 if (!fs.existsSync(entry.folderPath)) return
                 target = ensureMetaEntry(fresh, entry.key, entry.date)
               }
-              target.videoMap = { ...(target.videoMap ?? {}), ...computed }
+              if (!mergeProbedEntries(target, computed, changedKeys.get(entry.key))) return
               writeAllMeta(dir, fresh)
             } catch (err) {
               console.error('[streams:listOne] videoMap merge failed:', err)
@@ -1770,6 +1862,29 @@ export function registerStreamsIPC(): void {
       console.warn('[videoMap:backfillFlags] meta write skipped:', err)
     }
     return verdicts
+  })
+
+  // Sets by hand whether a video is a recording or a plain video (STR-63):
+  // the click on the tag of a file card, for a wrong guess of the rule in
+  // src/shared/videoKind.ts. Only between those two kinds: a clip, a short
+  // and a combined video are the app's own and not changed here. The entry
+  // says it was set by hand, so no later scan decides it again. Answers
+  // whether an entry was written.
+  ipcMain.handle('videoMap:setKind', async (_event, folderPath: string, videoPath: string, kind: LooseKind, metaKeyOverride?: string): Promise<boolean> => {
+    if (kind !== 'full' && kind !== 'video') return false
+    const streamsDir = getStreamsDir() || path.dirname(folderPath)
+    const key = metaKeyOverride || streamKeyOfFolder(streamsDir, folderPath)
+    const allMeta = readAllMeta(streamsDir)
+    const existing = allMeta[key]
+    const relKey = relativeKey(folderPath, videoPath)
+    const entry = existing?.videoMap?.[relKey]
+    if (!existing || !entry || (entry.category !== 'full' && entry.category !== 'video')) return false
+    allMeta[key] = { ...existing, videoMap: { ...existing.videoMap, [relKey]: { ...entry, category: kind, kindFrom: 'hand' } } }
+    writeAllMeta(streamsDir, allMeta)
+    // The watcher ignores _meta.json, so the pages are told here. Scoped to
+    // this stream in folder mode; dump mode has no per-stream key.
+    broadcast('streams:changed', getStreamMode() !== 'dump-folder' ? { streamKeys: [key] } : undefined)
+    return true
   })
 
   // Tag an exported clip's videoMap entry with clipOf + clipState so the user can reopen it

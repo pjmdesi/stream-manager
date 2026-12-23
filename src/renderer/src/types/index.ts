@@ -1,3 +1,5 @@
+import type { VideoCategory, KindFrom } from '../../../shared/videoKind'
+
 export interface AudioTrackInfo {
   index: number
   codec: string
@@ -202,7 +204,9 @@ export interface ConversionJob {
  *  renderer keeps importing them from `../types`. */
 export type { AppConfig, StreamMode } from '../../../shared/config'
 
-export type VideoCategory = 'full' | 'short' | 'clip' | 'combined'
+/** The kinds of video; `full` is a recording and `video` a plain video
+ *  (src/shared/videoKind.ts, the one declaration and the rule). */
+export type { VideoCategory, KindFrom }
 
 /**
  * Per-track audio settings remembered for a single video file. Index 0 is
@@ -238,6 +242,10 @@ export interface VideoEntry {
   fps?: number
   codec?: string
   category: VideoCategory
+  /** How a kind of `full` or `video` came about: by the rule, as a guess
+   *  from the name of an offloaded file, or by hand. Undefined on the
+   *  app's own kinds and on a `full` from before the rule (STR-63). */
+  kindFrom?: KindFrom
   // When this file was produced by the clip exporter, these capture how it was made so the
   // user can re-open the source video with the same clip state via the Session Videos panel.
   clipOf?: string       // source filename (same folder)

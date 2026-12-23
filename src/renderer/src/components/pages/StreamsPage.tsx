@@ -64,6 +64,7 @@ import { useFieldSuggestion } from '../../hooks/useFieldSuggestion'
 import { getTagColor, getTagTextureStyle } from '../../constants/tagColors'
 import { videoMapKey, streamMetaKey } from '../../lib/videoMapKey'
 import { streamFolderIndex } from '../../../../shared/streamKey'
+import { isArchivable, awaitsKindCheck } from '../../../../shared/videoKind'
 import { localDateString, localTimeString, localDateFromIso } from '../../lib/localDate'
 import { ThumbImage, friendlyDate } from '../streams/ThumbImage'
 import { SendToConverterModal } from '../streams/SendToConverterModal'
@@ -1985,12 +1986,20 @@ export function StreamsPage({
   const fullVideos = (f: StreamFolder): string[] => {
     const map = f.meta?.videoMap
     if (!map) return []
-    return f.videos.filter(v => {
-      const cat = map[videoMapKey(f.folderPath, v)]?.category
-      // Combined outputs are keystone-equivalent — archiving them is as
-      // valid as archiving the recordings they replaced.
-      return cat === 'full' || cat === 'combined'
-    })
+    // Recordings and combined videos: a combined output is
+    // keystone-equivalent, and archiving it is as valid as archiving the
+    // recordings it replaced. A plain video (a render, a file from
+    // elsewhere) is left alone, and so is a recording whose kind is from
+    // before the rule and still waits for its check (STR-63,
+    // src/shared/videoKind.ts): Archive deletes what it replaces.
+    return f.videos.filter(v => isArchivable(map[videoMapKey(f.folderPath, v)]))
+  }
+  /** Whether a stream has a recording whose kind still waits for its
+   *  check. Archive holds back for such a stream as a whole, so that it is
+   *  not archived in part. */
+  const awaitsCheck = (f: StreamFolder): boolean => {
+    const map = f.meta?.videoMap
+    return !!map && f.videos.some(v => awaitsKindCheck(map[videoMapKey(f.folderPath, v)]))
   }
 
   const executeArchive = useCallback(async (
@@ -4899,6 +4908,7 @@ export function StreamsPage({
             defaultPresetId={config.archivePresetId}
             streams={targets.map(f => ({ key: f.relativePath, date: f.date, title: renderStreamTitle(f, folders) }))}
             archivableCount={targets.filter(f => fullVideos(f).length > 0).length}
+            checkingCount={targets.filter(awaitsCheck).length}
             mode={archiveDialog.mode}
             leftOut={archiveDialog.leftOut}
             onMark={markArchived}

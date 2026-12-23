@@ -97,7 +97,7 @@ function getItems(isDumpMode: boolean): HelpItem[] {
         </ElementSection>
 
         <ElementSection icon={<Film size={14} />} title="Video Counter">
-          <p>How many videos the stream has: full recordings and clips/shorts, counted separately. Hover for a per-file breakdown.</p>
+          <p>How many videos the stream has: recordings and clips/shorts, counted separately. Other videos in the folder, such as a render, are not counted. Hover for a per-file breakdown.</p>
         </ElementSection>
 
         <ElementSection icon={<Archive size={14} />} title="Status Badges">
@@ -126,6 +126,7 @@ function getItems(isDumpMode: boolean): HelpItem[] {
 
         <ElementSection icon={<LayoutGrid size={14} />} title="Files">
           <p>The <strong className="text-label">Files</strong> section near the top of the details sidebar lays out media files in the stream's folder: recordings, clips, and images. Use the <em>Video</em> and <em>Images</em> toggles above the grid to show or hide each type.</p>
+          <p>A video's tag says what it is. A <strong className="text-label">Recording</strong> is what the stream was recorded to, and <strong className="text-label">Archive</strong> converts recordings only. Any other video that the app did not make is a plain <strong className="text-label">Video</strong>. If the app got one wrong, click the tag to switch it.</p>
           <p>Hover a card for its actions: send a video to the <strong className="text-label">Player</strong> or <strong className="text-label">Converter</strong>, set an image as the stream's <strong className="text-label">thumbnail</strong>, <strong className="text-label">edit</strong> SM-made thumbnails, <strong className="text-label">offload / pin</strong> the file (cloud sync), or <strong className="text-label">delete</strong> it. Cards are tagged by role (Clip, Short, Archived, current thumbnail) and show cloud status. An offload the sync client is not ready for (its upload unfinished, or its record of the cloud copy a different size than the file) is refused, with the reason on the file's row in the Cloud sync window, and the file stays on this PC.</p>
           <p>The section's header has the same file actions for the whole stream at once (<strong className="text-label">Offload</strong>, <strong className="text-label">Pin local</strong>, <strong className="text-label">Open folder</strong>), plus a <strong className="text-label">Select</strong> mode for bulk actions on specific files.</p>
           <p>No SM-made thumbnail yet? A <strong className="text-label">Create thumbnail</strong> tile in the grid opens the thumbnail editor.</p>

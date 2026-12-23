@@ -68,6 +68,11 @@ export interface VideoInfo {
   /** Format-level `encoded_by` container tag, if present. The archive
    *  preset stamps the SM archive marker here (see isArchiveTag). */
   encodedBy?: string
+  /** The handler name of the video track, if it has one. OBS writes "OBS
+   *  Video Handler" into an mp4, which is one of the signs of a recording
+   *  (src/shared/videoKind.ts). mp4 spells the tag `handler_name`,
+   *  Matroska `HANDLER_NAME`. */
+  handlerName?: string
   /** Chapters embedded in the container (e.g. OBS Hybrid MP4 hotkey
    *  chapters). Times in seconds from video start. Read-only — SM never
    *  writes chapters into files. */
@@ -163,6 +168,7 @@ export async function probeFile(filePath: string): Promise<VideoInfo> {
         videoBitrate,
         comment: fmtTags?.comment ?? fmtTags?.COMMENT,
         encodedBy: fmtTags?.encoded_by ?? fmtTags?.ENCODED_BY,
+        handlerName: videoStream?.tags?.handler_name ?? videoStream?.tags?.HANDLER_NAME,
         chapters: chapters.length > 0 ? chapters : undefined,
       })
     })

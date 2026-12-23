@@ -417,6 +417,11 @@ contextBridge.exposeInMainWorld('api', {
   backfillVideoFlags: (folderPath: string, videoPaths: string[], metaKey?: string): Promise<Array<{ path: string; archived: boolean; converted: boolean }>> =>
     ipcRenderer.invoke('videoMap:backfillFlags', folderPath, videoPaths, metaKey),
 
+  /** Sets by hand whether a video is a recording ('full') or a plain video
+   *  ('video'); answers whether it was written (STR-63). */
+  setVideoKind: (folderPath: string, videoPath: string, kind: 'full' | 'video', metaKey?: string): Promise<boolean> =>
+    ipcRenderer.invoke('videoMap:setKind', folderPath, videoPath, kind, metaKey),
+
   clipTagExport: (folderPath: string, outputFilename: string, sourceName: string, clipState: any, draftId?: string | null, metaKey?: string) =>
     ipcRenderer.invoke('clip:tagExport', folderPath, outputFilename, sourceName, clipState, draftId, metaKey),
 

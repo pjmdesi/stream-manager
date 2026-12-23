@@ -10,7 +10,7 @@ import { usePageActivity } from '../../context/PageActivityContext'
 import { isAnyModalOpen } from '../../lib/shortcuts'
 import { useStore } from '../../hooks/useStore'
 import { AnchoredPanel } from '../ui/AnchoredPanel'
-import type { AudioTrackSetting, BleepRegion, ClipRegion, ClipState, CropAspect, StreamMeta, StreamFolder, TimelineViewport, PlayerRecentEntry, VideoEntry, VideoMarker } from '../../types'
+import type { AudioTrackSetting, BleepRegion, ClipRegion, ClipState, CropAspect, StreamMeta, StreamFolder, TimelineViewport, PlayerRecentEntry, VideoCategory, VideoEntry, VideoMarker } from '../../types'
 import { ThumbImage } from '../streams/ThumbImage'
 import { RecentRow } from '../ui/RecentRow'
 import { CloudDownloadModal } from '../streams/CloudDownloadModal'
@@ -1023,7 +1023,7 @@ interface SiblingFile {
   /** true = on this PC, false = offloaded, undefined = not read yet (the
    *  row shows its small spinner until the background check lands). */
   isLocal: boolean | undefined
-  category?: 'full' | 'short' | 'clip' | 'combined'
+  category?: VideoCategory
   fps?: number              // frames per second (from videoMap) — used for timecode display
   clipOf?: string           // source filename if this was produced by the clip exporter
   clipState?: ClipState     // saved clip state for reopening in the editor

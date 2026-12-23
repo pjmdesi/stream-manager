@@ -21,6 +21,7 @@ import { getCachedHydration, rememberHydration, rememberHydrationOne, stalePaths
 import { videoMapKey } from '../../lib/videoMapKey'
 import { formatTimecode } from '../../lib/formatTimecode'
 import type { ClipDraft, StreamFolder, VideoEntry, VideoInfo } from '../../types'
+import type { LooseKind } from '../../../../shared/videoKind'
 
 function extOf(name: string): string {
   const e = name.includes('.') ? name.split('.').pop() ?? '' : ''
@@ -46,6 +47,8 @@ const META_SECONDARY = 'text-[11px] text-muted truncate'
 // File-class tag palette: the VIDEO class is the warm family — red
 // (Recording), pink (Clip), violet (Short), orange (Combined) — while
 // IMAGES are cool: teal (selected thumbnail) + neutral gray (alternates).
+// A plain video, one that is no recording and that the app did not make,
+// has the neutral gray too, and keeps quiet (STR-63).
 // Blue is deliberately unassigned (reserved for a future marker). Shorts
 // use Tailwind's real `violet-*`, NOT the app's `accent-*` tokens — those
 // are remapped to the slate accent and would collide with selection rings.
@@ -150,8 +153,9 @@ interface TagSpec {
   icon?: React.ReactNode
   /** Ring + tray only appear on card hover (used by the "set thumbnail" affordance). */
   hoverOnly?: boolean
-  tooltip?: string
-  /** Makes the tray a button (e.g. set-as-thumbnail). */
+  tooltip?: React.ReactNode
+  /** Makes the tray a button (set-as-thumbnail, or the switch between a
+   *  recording and a plain video). */
   onClick?: () => void
 }
 
@@ -175,7 +179,7 @@ function TaggedThumb({ thumb, tag, suppressHover }: { thumb: React.ReactNode; ta
     ? <button type="button" onClick={tag.onClick} className={trayCls}>{inner}</button>
     : <div className={trayCls}>{inner}</div>
   const tray = tag.tooltip
-    ? <Tooltip content={tag.tooltip} side="bottom" triggerClassName="block">{trayEl}</Tooltip>
+    ? <Tooltip content={tag.tooltip} side="bottom" maxWidth="max-w-[240px]" triggerClassName="block">{trayEl}</Tooltip>
     : trayEl
   return (
     <div className="w-fit">
@@ -240,7 +244,7 @@ function timeAgo(ms: number): string {
   return `${Math.floor(s / 86400)}d ago`
 }
 
-function VideoCard({ path, entry, probed, isLocal, cloudSyncActive, busy, archived, converted, selectMode, selected, highlighted, onSelectToggle, onDragStart, onDragEnter, onSendToPlayer, onSendToConverter, onOffload, onPin, onDeleteRequest, blockReason, drafts, onModifierSelect }: {
+function VideoCard({ path, entry, probed, isLocal, cloudSyncActive, busy, archived, converted, selectMode, selected, highlighted, onSelectToggle, onDragStart, onDragEnter, onSetKind, onSendToPlayer, onSendToConverter, onOffload, onPin, onDeleteRequest, blockReason, drafts, onModifierSelect }: {
   path: string
   entry: VideoEntry | undefined
   /** Fresh ffprobe result after a hydration — fills what the placeholder lacked. */
@@ -261,6 +265,9 @@ function VideoCard({ path, entry, probed, isLocal, cloudSyncActive, busy, archiv
   onSelectToggle: (shiftKey: boolean) => void
   onDragStart: () => void
   onDragEnter: () => void
+  /** The tag of a recording or a plain video was clicked: it becomes the
+   *  other kind, by hand (STR-63). */
+  onSetKind: (path: string, kind: LooseKind) => void
   onSendToPlayer: (path: string) => void
   onSendToConverter: (path: string) => void
   onOffload: (path: string) => void
@@ -287,6 +294,9 @@ function VideoCard({ path, entry, probed, isLocal, cloudSyncActive, busy, archiv
   // 'full' is what the stream row's video counter counts — the keystone
   // recording file(s) of the stream item.
   const isRecording = !isShort && !isClip && !isCombined && entry?.category === 'full'
+  // A video the app did not make and that is no recording (STR-63). It is
+  // left out of the row's counter and of Archive.
+  const isVideo = !isShort && !isClip && !isCombined && entry?.category === 'video'
   // Prefer the scanned entry, fall back to a fresh probe (offloaded files had
   // no duration/resolution/codec until they were hydrated).
   const width = entry?.width ?? probed?.width
@@ -315,7 +325,7 @@ function VideoCard({ path, entry, probed, isLocal, cloudSyncActive, busy, archiv
       {selectMode && (<><SelectOverlay onDragStart={onDragStart} onDragEnter={onDragEnter} onClick={onSelectToggle} /><SelectBox checked={selected} onToggle={onSelectToggle} /></>)}
       <div className="shrink-0">
         <TaggedThumb
-          thumb={<VideoThumb path={path} width={104} height={58} checker rounded={isShort || isClip || isCombined || isRecording ? 'rounded-t-md' : 'rounded-md'} />}
+          thumb={<VideoThumb path={path} width={104} height={58} checker rounded={isShort || isClip || isCombined || isRecording || isVideo ? 'rounded-t-md' : 'rounded-md'} />}
           tag={(() => {
             // The archived marker lives in the tag tray for every kind of
             // video (same layout as the thumbnail tag's bookmark), never
@@ -331,10 +341,26 @@ function VideoCard({ path, entry, probed, isLocal, cloudSyncActive, busy, archiv
               : converted
                 ? { icon: <Zap size={9} strokeWidth={3} />, tooltip: 'Converted by Stream Manager' }
                 : {}
+            // The tag of a recording or of a plain video is also the switch
+            // between the two, for a wrong guess of the rule
+            // (src/shared/videoKind.ts). Its tooltip says what the click
+            // does, after the mark's own line, and for a plain video whose
+            // file was never read, that its kind is a guess.
+            const flip = (to: LooseKind): Pick<TagSpec, 'onClick' | 'tooltip'> => ({
+              onClick: () => onSetKind(path, to),
+              tooltip: (
+                <span className="block">
+                  {markTag.tooltip && <span className="block">{markTag.tooltip}</span>}
+                  {to === 'full' && entry?.kindFrom === 'guess' && <span className="block">Guessed from the file name. The file is offloaded, so its contents were not checked.</span>}
+                  <span className="block">{to === 'full' ? 'Click to mark as a recording.' : 'Click to mark as a video.'}</span>
+                </span>
+              ),
+            })
             return isShort ? { color: 'violet' as const, label: 'Short', ...markTag }
               : isClip ? { color: 'pink' as const, label: 'Clip', ...markTag }
               : isCombined ? { color: 'orange' as const, label: 'Combined', ...markTag }
-              : isRecording ? { color: 'red' as const, label: 'Recording', ...markTag }
+              : isRecording ? { color: 'red' as const, label: 'Recording', ...markTag, ...flip('video') }
+              : isVideo ? { color: 'neutral' as const, label: 'Video', ...markTag, ...flip('full') }
               : null
           })()}
         />
@@ -1083,6 +1109,44 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
   // grid; successes surface via the watcher's normal refresh.
   const [importBusy, setImportBusy] = useState(false)
   const [importErrors, setImportErrors] = useState<{ path: string; reason: string }[]>([])
+
+  // ── Recording or plain video, set by hand (STR-63) ─────────────────────
+  // The click on a video's tag. The new kind shows at once (`kindPending`)
+  // and is written to the stream's data, which no later scan takes back.
+  // The entry of the reload replaces the pending one; a failed write takes
+  // it back and says so under the grid.
+  const [kindPending, setKindPending] = useState<Record<string, LooseKind>>({})
+  const [kindError, setKindError] = useState<string | null>(null)
+  const dropPending = useCallback((path: string) => setKindPending(prev => {
+    if (!(path in prev)) return prev
+    const next = { ...prev }
+    delete next[path]
+    return next
+  }), [])
+  const setKind = useCallback((path: string, kind: LooseKind) => {
+    const name = path.split(/[\\/]/).pop() ?? path
+    setKindError(null)
+    setKindPending(prev => ({ ...prev, [path]: kind }))
+    window.api.setVideoKind(folder.folderPath, path, kind, metaKey)
+      .then(written => {
+        if (written) return
+        dropPending(path)
+        setKindError(`${name}: its kind could not be changed, because the app has no record of this file yet. Try again in a moment.`)
+      })
+      .catch((err: unknown) => {
+        dropPending(path)
+        setKindError(`${name}: its kind could not be saved (${err instanceof Error ? err.message : String(err)}).`)
+      })
+  }, [folder.folderPath, metaKey, dropPending])
+  useEffect(() => {
+    // The reload brought the entry that was written: the pending one goes.
+    setKindPending(prev => {
+      const map = folder.meta?.videoMap ?? {}
+      const left = Object.entries(prev).filter(([path, kind]) => map[videoMapKey(folder.folderPath, path)]?.category !== kind)
+      return left.length === Object.keys(prev).length ? prev : Object.fromEntries(left)
+    })
+  }, [folder.meta?.videoMap, folder.folderPath])
+  useEffect(() => { setKindPending({}); setKindError(null) }, [folder.folderPath])
   const handleImportFiles = async (paths: string[], opts?: { ctrlKey: boolean }) => {
     if (!allowImport || importBusy || paths.length === 0) return
     setImportBusy(true)
@@ -1305,7 +1369,9 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
           otherwise overflows its labeled buttons over the thumbnail. */}
       <div className="@container grid gap-3 max-h-[318px] overflow-y-auto p-1 pt-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))' }}>
         {showVideo && folder.videos.map(path => {
-          const entry = videoMap[videoMapKey(folder.folderPath, path)]
+          const saved = videoMap[videoMapKey(folder.folderPath, path)]
+          // A kind just set by hand shows at once, ahead of the reload.
+          const entry = saved && kindPending[path] ? { ...saved, category: kindPending[path], kindFrom: 'hand' as const } : saved
           return (
             <VideoCard
               key={`${path}:${thumbVersion[path] ?? 0}`}
@@ -1323,6 +1389,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
               onSelectToggle={(shiftKey) => handleCardClick(path, shiftKey)}
               onDragStart={() => startDrag(path)}
               onDragEnter={() => updateDrag(path)}
+              onSetKind={setKind}
               onSendToPlayer={onSendToPlayer}
               onSendToConverter={onSendToConverter}
               onOffload={offloadFile}
@@ -1416,6 +1483,12 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
       {/* Per-file import failures — inline and persistent until the next
           import attempt (no toasts). Inside the container: they're this
           section's feedback. */}
+      {kindError && (
+        <p className="text-[11px] text-danger-300 flex items-start gap-1.5 px-1 pt-1">
+          <AlertTriangle size={11} className="shrink-0 mt-0.5" />
+          <span className="min-w-0 break-all">{kindError}</span>
+        </p>
+      )}
       {importErrors.length > 0 && (
         <div className="flex flex-col gap-1 px-1 pt-1">
           {importErrors.map((f, i) => (

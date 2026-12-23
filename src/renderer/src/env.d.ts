@@ -153,6 +153,7 @@ declare global {
        *  record the verdict on their videoMap entries. Returns one verdict
        *  per probed path (placeholders and failed probes are omitted). */
       backfillVideoFlags(folderPath: string, videoPaths: string[], metaKey?: string): Promise<Array<{ path: string; archived: boolean; converted: boolean }>>
+      setVideoKind(folderPath: string, videoPath: string, kind: 'full' | 'video', metaKey?: string): Promise<boolean>
       detectAvailableEncoders(): Promise<string[]>
       importPreset(filePath: string): Promise<ConversionPreset>
       getImportedPresets(): Promise<ConversionPreset[]>

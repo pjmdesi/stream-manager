@@ -758,6 +758,7 @@ function OtherTagsSpecs() {
           <CategoryBadge category="short" />
           <CategoryBadge category="clip" />
           <CategoryBadge category="combined" />
+          <CategoryBadge category="video" />
           <RowChip tone="accent">Linked</RowChip>
           <RowChip tone="amber">Draft</RowChip>
           <RowChip tone="gray">Public</RowChip>

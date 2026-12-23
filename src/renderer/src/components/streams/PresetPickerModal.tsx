@@ -24,6 +24,11 @@ interface PresetPickerProps {
   /** How many of them have a recording to archive. With none there is
    *  nothing to convert, and only the mark can be set. */
   archivableCount: number
+  /** How many of them have a recording whose kind is still being checked
+   *  (the first scan after an update judges every recording again,
+   *  STR-63). Archive waits for that: a render that still counts as a
+   *  recording must not be converted. */
+  checkingCount?: number
   /** 'unmark': the streams are archived already. A second pass would only
    *  cost quality, so there is no preset to pick and the dialog opens on
    *  the page that takes the mark off. */
@@ -44,7 +49,7 @@ interface PresetPickerProps {
  *  streams that are archived already the dialog opens on that page and
  *  takes the mark off. The mark is something a user should rarely need to
  *  set by hand, which is why it sits a step away. */
-export function PresetPickerModal({ onPick, onClose, isDumpMode, defaultPresetId, streams, archivableCount, mode, leftOut = 0, onMark }: PresetPickerProps) {
+export function PresetPickerModal({ onPick, onClose, isDumpMode, defaultPresetId, streams, archivableCount, checkingCount = 0, mode, leftOut = 0, onMark }: PresetPickerProps) {
   const [presets, setPresets] = useState<ConversionPreset[]>([])
   const [selected, setSelected] = useState<string>('')
   // When there's an existing default the user is overriding for one run, don't
@@ -195,7 +200,7 @@ export function PresetPickerModal({ onPick, onClose, isDumpMode, defaultPresetId
               of this page. */}
           <Button variant="ghost" className="mr-auto" onClick={() => setPage('mark')}>Mark only</Button>
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button variant="primary" onClick={confirm} disabled={!selected || loading || archivableCount === 0}>
+          <Button variant="primary" onClick={confirm} disabled={!selected || loading || archivableCount === 0 || checkingCount > 0}>
             Archive {count} {noun}
           </Button>
         </>
@@ -207,7 +212,14 @@ export function PresetPickerModal({ onPick, onClose, isDumpMode, defaultPresetId
             ? 'Confirm the preset to use, or pick a different one for this run.'
             : 'No default archive preset is set. Choose which converter preset to use for compression.'}
         </p>
-        {archivableCount === 0 && (
+        {checkingCount > 0 && (
+          <p className="text-sm text-caution-400">
+            {count === 1
+              ? 'The videos of this stream are still being checked. Try again in a moment.'
+              : 'The videos of some of these streams are still being checked. Try again in a moment.'}
+          </p>
+        )}
+        {archivableCount === 0 && checkingCount === 0 && (
           <p className="text-sm text-caution-400">
             {count === 1
               ? 'This stream has no recording to archive. It can still be marked as archived.'
