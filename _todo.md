@@ -806,7 +806,7 @@
   The tooltips of the theme editor, reviewed in one pass. They were written as the editor grew and left unreviewed on purpose (decided 2026-12-16), to be gone through once the work on the editor is finished.
   Built 2026-12-22, awaiting review: every text was gone through in a review page, checked against the code, and put in. Out of the review also came the Oxford comma, the "Intensity" label for bars that can pass 1 with the plain opacities in percent, the floor of 1 px for a checkbox's border, and the rule for how a tooltip is worded (style guide).
 
-- **APP-99** [ui] [impact:3]
+- **APP-99** [ui] [impact:3] [done]
   More settings for the Canvas grid, the pattern a theme draws behind the artboard of the thumbnail editor and the video in the Player. Today it has a color and an opacity, and its lines are fixed at 1 px thick and 32 px apart. Wanted (2026-12-22):
     a. Spacing: a bar from 2 px to 100 px that takes even values only, so 3 px or 55 px cannot be set. It is the distance between the parts of the pattern.
     b. Pattern: a switch with a small sample icon for each choice, like the check mark switch of Checkboxes. The choices are grid lines (what the grid is today), dots in a grid, and dots in a hex pattern, where the spacing is the distance between the centers of the dots.
