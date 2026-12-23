@@ -54,7 +54,10 @@
     },
     "grid": {
       "shade": "500",
-      "opacity": 0.13
+      "opacity": 0.13,
+      "pattern": "lines",
+      "spacing": 32,
+      "thickness": 1
     }
   },
   "colors": {

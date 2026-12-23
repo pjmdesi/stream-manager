@@ -33,8 +33,9 @@ export interface GridValue {
 export type GridKey = keyof GridValue
 export const GRID_KEYS: GridKey[] = ['pattern', 'spacing', 'thickness']
 
-/** The grid as it was before a theme could set these, which is what a file
- *  from that time gets. */
+/** The grid as it was before a theme could set these. It stands in only if
+ *  the default theme's own file gives none: a file that leaves one out gets
+ *  the default theme's value. */
 export const GRID_DEFAULT: GridValue = { pattern: 'lines', spacing: 32, thickness: 1 }
 
 const whole = (value: unknown, min: number, max: number): value is number => typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max

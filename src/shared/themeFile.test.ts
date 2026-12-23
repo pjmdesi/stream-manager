@@ -236,11 +236,12 @@ test('the mark of a checked box is a theme setting, and only one of the four', (
   assert.equal(whole({ shapes: { button: { mark: 'dot' } } }).shapes?.button?.mark, undefined)
 })
 
-test('the canvas grid is a third part of the overlay, and off unless a theme turns it on', () => {
-  assert.deepEqual(whole({}).overlay?.grid, { ramp: 'surface', shade: '50', opacity: 0, pattern: 'lines', spacing: 32, thickness: 1 })
-  assert.equal(themeVariables(slate, slate)['--c-grid-a'], '0')
+test('the canvas grid is a third part of the overlay, and at opacity 0 there is none', () => {
+  assert.deepEqual(whole({}).overlay?.grid, slate.overlay.grid)
+  assert.equal(themeVariables(slate, slate)['--c-grid-a'], String(slate.overlay.grid.opacity))
+  assert.equal(themeVariables(slate, whole({ overlay: { grid: { opacity: 0 } } }))['--c-grid-a'], '0')
   const file = whole({ overlay: { grid: { ramp: 'danger', shade: '500', opacity: 0.04 } } })
-  assert.deepEqual(file.overlay?.grid, { ramp: 'danger', shade: '500', opacity: 0.04, pattern: 'lines', spacing: 32, thickness: 1 })
+  assert.deepEqual(file.overlay?.grid, { ...slate.overlay.grid, ramp: 'danger', shade: '500', opacity: 0.04 })
   const vars = themeVariables(slate, file)
   assert.equal(vars['--c-grid'], 'var(--c-danger-500)')
   assert.equal(vars['--c-grid-a'], '0.04')
@@ -255,13 +256,17 @@ const gridOf = (grid: Record<string, unknown>): string => {
   return GRID_VARS.map(name => vars[name]).join(' ')
 }
 
-test('a file from before the grid had a pattern gets the grid as it was: lines, 1 px thick, 32 px apart', () => {
-  // The built-in themes other than Slate give none of the three.
-  for (const theme of [black, light, cyberstream]) {
+test("a file that gives the grid no pattern, spacing, or thickness gets the default theme's", () => {
+  const { pattern, spacing, thickness } = slate.overlay.grid
+  assert.equal(gridOf({ opacity: 0.1 }), gridOf({ pattern, spacing, thickness }))
+  // Light and Pure Black give none of the three.
+  for (const theme of [black, light]) {
     const grid = whole(theme).overlay?.grid
-    assert.deepEqual([grid?.pattern, grid?.spacing, grid?.thickness], ['lines', 32, 1], theme.id)
+    assert.deepEqual([grid?.pattern, grid?.spacing, grid?.thickness], [pattern, spacing, thickness], theme.id)
   }
-  assert.equal(gridOf({ opacity: 0.1 }), '32px 1px 28px 32px 1 0 0')
+  // One of them alone leaves the other two as the default theme has them.
+  assert.deepEqual(whole({ overlay: { grid: { pattern: 'hex' } } }).overlay?.grid, { ...slate.overlay.grid, pattern: 'hex' })
+  assert.equal(gridOf({ pattern: 'lines', spacing: 32, thickness: 1 }), '32px 1px 28px 32px 1 0 0')
 })
 
 test('the grid is drawn as lines, as dots, or as dots in a hex pattern', () => {

@@ -40,9 +40,6 @@
     "hover": {
       "shade": "300",
       "opacity": 0.12
-    },
-    "grid": {
-      "shade": "950"
     }
   },
   "colors": {

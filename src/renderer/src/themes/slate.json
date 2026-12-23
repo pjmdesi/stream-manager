@@ -84,10 +84,10 @@
     "grid": {
       "ramp": "surface",
       "shade": "50",
-      "opacity": 0,
-      "pattern": "lines",
-      "spacing": 32,
-      "thickness": 1
+      "opacity": 0.08,
+      "pattern": "dots",
+      "spacing": 40,
+      "thickness": 2
     }
   },
   "colors": {

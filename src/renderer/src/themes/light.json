@@ -84,7 +84,7 @@
     "grid": {
       "ramp": "surface",
       "shade": "50",
-      "opacity": 0
+      "opacity": 0.12
     }
   },
   "colors": {
