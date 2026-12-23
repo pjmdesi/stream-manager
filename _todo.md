@@ -26,45 +26,46 @@
 22. PLR-15
 23. PLR-25
 24. APP-38
-25. STR-30
-26. STR-50
-27. STR-11
-28. THU-57
-29. THU-58
-30. THU-59
-31. APP-75
-32. APP-68
-33. APP-52
-34. IDEA-6
-35. APP-20
-36. APP-2
-37. INTG-1
-38. APP-31
-39. SYNC-10
-40. STR-32
-41. APP-19
-42. APP-39
-43. STR-36
-44. STR-31
-45. STR-25
-46. APP-25
-47. APP-34
-48. APP-35
-49. STR-44
-50. THU-41
-51. STR-49
-52. APP-58
-53. THU-44
-54. CONV-27
-55. CONV-29
-56. THU-48
-57. THU-51
-58. THU-50
-59. THU-49
-60. CONV-30
-61. THU-54
-62. CONV-32
-63. APP-76
+25. STR-63
+26. STR-30
+27. STR-50
+28. STR-11
+29. THU-57
+30. THU-58
+31. THU-59
+32. APP-75
+33. APP-68
+34. APP-52
+35. IDEA-6
+36. APP-20
+37. APP-2
+38. INTG-1
+39. APP-31
+40. SYNC-10
+41. STR-32
+42. APP-19
+43. APP-39
+44. STR-36
+45. STR-31
+46. STR-25
+47. APP-25
+48. APP-34
+49. APP-35
+50. STR-44
+51. THU-41
+52. STR-49
+53. APP-58
+54. THU-44
+55. CONV-27
+56. CONV-29
+57. THU-48
+58. THU-51
+59. THU-50
+60. THU-49
+61. CONV-30
+62. THU-54
+63. CONV-32
+64. APP-76
 
 ## Next up
 
@@ -259,6 +260,7 @@
   Every landscape or square video that SM did not make itself is labelled a Recording, whatever made it. Seen 2026-11-28 on a stream whose folder also holds 22 other videos (renders and a .mov): all show as recordings. The label is more than a badge: Archive takes every video labelled Recording (it would re-encode those files and replace the originals), and the Player and "send to Player" prefer one when opening a stream.
   Proposal: a video is a Recording when its video track carries OBS's mark (handler name "OBS Video Handler", which SM's archive output keeps) or its name starts with a recording timestamp (shared/streamKey already reads those; this covers other recording software and files without the mark). Any other video SM did not make gets a neutral label such as "Video", with a manual switch on the file card for a wrong guess. Read on real files 2026-11-28: an OBS mp4 and two archived mkv files carry the mark, the renders and the .mov do not. Not checked: recordings OBS wrote straight to mkv.
   Open, the tray color of the neutral label: the existing neutral tone (the hover tray of unpicked thumbnail candidates), perhaps a little lighter, or blue, the one tag color still unassigned. It should stay quiet: such files matter to some users and not to others, and here they have little to do with the stream.
+  First step built 2026-12-23, awaiting review: the kind badge in lists of videos reads REC in the Recording color where it was a gray VID, and a combined video has a COMBINED badge in its orange. Gray is kept for the neutral kind of this ticket.
 
 - **STR-64** [bug] [ui] [impact:1]
   Deleting a whole stream always says "This action can be undone from the Recycle Bin.", also when files of the stream are offloaded and may never reach the local Recycle Bin. The file delete in the files grid already warns about this. Reported 2026-11-28 while the website's cloud page was written.

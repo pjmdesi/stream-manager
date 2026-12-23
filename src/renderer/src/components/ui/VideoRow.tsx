@@ -27,14 +27,23 @@ function probeOnce(path: string): Promise<VideoInfo | null> {
   return p
 }
 
-const CAT_LABEL: Record<string, string> = { full: 'VID', short: 'SHORT', clip: 'CLIP' }
+// What each kind of video is called on its badge, and its color. The color
+// is the one of its class, as on the tags of the files grid: the tag
+// palette's red for a recording, purple for a short, pink for a clip, and
+// orange for a combined video (~style_guide.md, "File-class colors"). Gray
+// is kept for a video that is no recording, once the app tells the two
+// apart (STR-63).
+const CAT_LABEL: Record<string, string> = { full: 'REC', short: 'SHORT', clip: 'CLIP', combined: 'COMBINED' }
 const CAT_STYLE: Record<string, string> = {
-  full: 'text-label border-text-600/40',
+  full: 'text-tag-red-300 border-tag-red-400/40',
   short: 'text-tag-purple-300 border-tag-purple-400/40',
   clip: 'text-tag-pink-300 border-tag-pink-400/40',
+  combined: 'text-tag-orange-300 border-tag-orange-400/40',
 }
 
-/** The kind of a video as a small badge: VID, SHORT, CLIP. */
+/** The kind of a video as a small badge: REC, SHORT, CLIP, COMBINED. It is
+ *  the one home of that badge: the Player's Session Videos and every other
+ *  list of videos draw it through `VideoRow`. */
 export function CategoryBadge({ category }: { category: string }) {
   return <span className={`${BADGE} ${CAT_STYLE[category] ?? ''}`}>{CAT_LABEL[category] ?? category}</span>
 }

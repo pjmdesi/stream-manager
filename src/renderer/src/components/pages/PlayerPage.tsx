@@ -1017,13 +1017,6 @@ interface PendingFile { path: string; token: number }
 
 // ── Session Videos panel ─────────────────────────────────────────────────────
 
-const SESSION_CATEGORY_LABEL: Record<string, string> = { full: 'vid', short: 'short', clip: 'clip' }
-const SESSION_CATEGORY_STYLES: Record<string, string> = {
-  full:  'text-accent-400 border-accent-400/50',
-  short: 'text-tag-purple-400 border-tag-purple-400/50',
-  clip:  'text-tag-pink-400 border-tag-pink-400/50',
-}
-
 interface SiblingFile {
   path: string
   name: string
