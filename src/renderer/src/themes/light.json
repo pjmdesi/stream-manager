@@ -82,8 +82,6 @@
       "opacity": 0.15
     },
     "grid": {
-      "ramp": "surface",
-      "shade": "50",
       "opacity": 0.12
     }
   },

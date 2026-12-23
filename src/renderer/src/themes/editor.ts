@@ -12,7 +12,7 @@
 import { useSyncExternalStore } from 'react'
 import { dotShade, generateRamp, isLightColor, runsDarkToLight, tagRamp, type RampHandles } from '../../../shared/themeRamp'
 import { overlayOpacities, fillOpacities, LINE_MAX, FILL_MAX } from '../../../shared/themeOverlay'
-import { GRID_DEFAULT, GRID_KEYS, GRID_SPACING, GRID_THICKNESS, gridVariables, heldThickness, isGridPattern, readGrid, type GridKey, type GridPattern, type GridValue } from '../../../shared/themeGrid'
+import { GRID_DEFAULT, GRID_KEYS, GRID_OPACITY, GRID_SPACING, GRID_THICKNESS, gridOfFile, gridVariables, heldThickness, isGridPattern, readGrid, type GridKey, type GridPattern, type GridValue } from '../../../shared/themeGrid'
 import { STEPPED_SURFACES, SURFACE_MAX } from '../../../shared/themeSurfaces'
 import { buttonVariables, chipVariables, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
 import { FONT_AXES, FONT_KINDS, FONT_SIZE, FONT_SPACING, FONT_WEIGHT, OWN_AXES, PLAIN_FONT, fontVariables, isAxisTag, isAxisValue, isFontName, isFontSize, isFontSpacing, isFontWeight, readFont, roundAxis, roundSpacing, type FontKind, type FontValue } from '../../../shared/themeFonts'
@@ -74,7 +74,7 @@ export const tokenTitle = (label: string): string =>
   TITLES[label] ?? label.split('-').map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ')
 
 /** Names that read better than the token's own. */
-const TITLES: Record<string, string> = { info: 'Tools/Info', surface: 'Surfaces', upcoming: 'Scheduling', chip: 'Other tags', grid: 'Canvas grid' }
+const TITLES: Record<string, string> = { info: 'Tools/Info', surface: 'Surfaces', upcoming: 'Scheduling', chip: 'Other tags' }
 
 /** Where a named color is used, for the editor's tooltips. Examples, not a
  *  full list. Keyed by the token's label. */
@@ -97,18 +97,14 @@ export const TOKEN_USES: Record<string, string> = {
 
 /** What the two parts of the overlay are, shown as a tooltip on each
  *  one's name, and what the opacity of each does. */
-export const OVERLAY_USES: Record<'line' | 'hover' | 'grid', { name: string; amount: string }> = {
+export const OVERLAY_USES: Record<'line' | 'hover', { name: string; amount: string }> = {
   line: {
-    name: 'The color of every border and divider',
+    name: 'The color of every border and divider, and of the canvas grid',
     amount: 'How strong borders are. The intensity is set dynamically based on a border\'s use.',
   },
   hover: {
     name: 'The tint under the pointer on rows, menu items, and quiet buttons',
     amount: 'How strong the tint is. Some buttons keep their own color and take this strength.',
-  },
-  grid: {
-    name: 'The grid pattern on the background of the thumbnail editor and the Player. Its design is in Style, under Canvas grid.',
-    amount: 'How strong the grid pattern is',
   },
 }
 
@@ -166,13 +162,14 @@ const isShade = (shade: string): boolean => (BUTTON_SHADES as readonly string[])
 
 // ── the overlay ─────────────────────────────────────────────────────────────
 
-/** The parts of the overlay: the lines, the hover tint and the grid of the
- *  thumbnail editor's canvas. Each is the shade of a ramp it is drawn in,
- *  and an amount, its opacity: that of the standard border for the lines,
- *  which may go past 1 (themeOverlay.ts), and from 0 to 1 for the hover and
- *  for the grid, which at 0 is not drawn. */
-export type OverlayPartName = 'line' | 'hover' | 'grid'
-export const OVERLAY_PARTS: OverlayPartName[] = ['line', 'hover', 'grid']
+/** The parts of the overlay that have a color: the lines and the hover
+ *  tint. Each is the shade of a ramp it is drawn in, and an amount, its
+ *  opacity: that of the standard border for the lines, which may go past 1
+ *  (themeOverlay.ts), and from 0 to 1 for the hover. (The canvas grid, the
+ *  overlay's third part, is drawn in the color of the lines and is set
+ *  below.) */
+export type OverlayPartName = 'line' | 'hover'
+export const OVERLAY_PARTS: OverlayPartName[] = ['line', 'hover']
 export interface OverlayPart extends RampPick {
   amount: number
 }
@@ -181,7 +178,7 @@ export const OVERLAY_KEYS: OverlayKey[] = ['ramp', 'shade', 'amount']
 /** What a part's amount is called in a theme file and in a draft. */
 const AMOUNT_NAME = 'opacity'
 /** How far each part's amount can go. */
-export const OVERLAY_MAX: Record<OverlayPartName, number> = { line: LINE_MAX, hover: 1, grid: 1 }
+export const OVERLAY_MAX: Record<OverlayPartName, number> = { line: LINE_MAX, hover: 1 }
 /** The name a draft keeps one value of the overlay under. They are not CSS
  *  variables: the variables the app reads are worked out from them. */
 const overlayDraft = (part: OverlayPartName, key: OverlayKey): string => `--o-${part}-${key === 'amount' ? AMOUNT_NAME : key}`
@@ -221,42 +218,43 @@ export function resetOverlay(themeId: string, part: OverlayPartName): void {
   changeDraft(themeId, draft => { for (const key of OVERLAY_KEYS) delete draft[overlayDraft(part, key)] })
 }
 
-// ── the canvas grid's pattern ───────────────────────────────────────────────
+// ── the canvas grid ─────────────────────────────────────────────────────────
 
-/** The name a draft keeps one value of the grid's pattern under. The grid's
- *  color and opacity are a part of the overlay, above; its pattern, its
- *  spacing and its thickness belong to the Style half, so their names carry
- *  its mark (`--h-`). */
+/** The name a draft keeps one value of the grid under. The grid is set in
+ *  the Style half, all of it (its color is the lines'), so the names carry
+ *  that half's mark (`--h-`). */
 const gridDraft = (key: GridKey): string => `--h-grid-${key}`
 
-/** The grid's pattern as a theme's file has it; what it leaves out is Slate's. */
+/** The grid as a theme's file has it; what it leaves out is Slate's. */
 function fileGrid(themeId: string): GridValue {
-  const grid = readGrid({ ...SLATE.overlay?.grid, ...themeFile(themeId).overlay?.grid }, GRID_DEFAULT)
+  const slate = gridOfFile(SLATE.overlay?.grid, GRID_DEFAULT)
+  const grid = gridOfFile(themeFile(themeId).overlay?.grid, typeof slate === 'string' ? GRID_DEFAULT : slate)
   return typeof grid === 'string' ? GRID_DEFAULT : grid
 }
 
-/** The grid's pattern right now, draft included, and which of its values
- *  the draft changed. `thickness` is the one that was set, and `held` what
- *  is drawn and shown: that value, held to half of the spacing. */
+/** The grid right now, draft included, and which of its values the draft
+ *  changed. `thickness` is the one that was set, and `held` what is drawn
+ *  and shown: that value, held to half of the spacing. */
 export function gridValue(themeId: string, draft: Draft = getDraft(themeId)): GridValue & { held: number; changed: Record<GridKey, boolean> } {
   const base = fileGrid(themeId)
   const raw = (key: GridKey): string | undefined => draft[gridDraft(key)]
   const number = (key: GridKey): number | undefined => (raw(key) === undefined ? undefined : Number(raw(key)))
-  const made = readGrid({ pattern: raw('pattern'), spacing: number('spacing'), thickness: number('thickness') }, base)
+  const made = readGrid({ pattern: raw('pattern'), spacing: number('spacing'), thickness: number('thickness'), opacity: number('opacity') }, base)
   // A draft value that is not valid counts as none.
   const value = typeof made === 'string' ? base : made
-  return { ...value, held: heldThickness(value), changed: { pattern: raw('pattern') !== undefined, spacing: raw('spacing') !== undefined, thickness: raw('thickness') !== undefined } }
+  return { ...value, held: heldThickness(value), changed: { pattern: raw('pattern') !== undefined, spacing: raw('spacing') !== undefined, thickness: raw('thickness') !== undefined, opacity: raw('opacity') !== undefined } }
 }
 
-/** Changes one value of the grid's pattern. A spacing lands on the nearest
- *  even value. A value equal to the theme file's takes the change back out
- *  of the draft. */
+/** Changes one value of the grid. A spacing lands on the nearest even
+ *  value, and an opacity on a whole percent. A value equal to the theme
+ *  file's takes the change back out of the draft. */
 export function setGrid(themeId: string, key: GridKey, value: GridPattern | number): void {
   const base = fileGrid(themeId)
   const within = (n: number, range: { min: number; max: number }): number => Math.min(range.max, Math.max(range.min, n))
   const next = key === 'pattern' ? value
     : key === 'spacing' ? within(Math.round(Number(value) / GRID_SPACING.step) * GRID_SPACING.step, GRID_SPACING)
-      : within(Math.round(Number(value)), GRID_THICKNESS)
+      : key === 'opacity' ? within(Math.round(Number(value) * 100) / 100, GRID_OPACITY)
+        : within(Math.round(Number(value)), GRID_THICKNESS)
   if (key === 'pattern' ? !isGridPattern(next) : !Number.isFinite(next)) return
   changeDraft(themeId, draft => {
     if (next === base[key]) delete draft[gridDraft(key)]
@@ -366,15 +364,13 @@ export function resetSurface(themeId: string, name: string): void {
 
 /** The named colors that draw with a ramp right now, as the names their
  *  classes carry (`page`, `secondary`, `line`, `hover`): every surface
- *  and strength of text on the family, and the overlay's lines and hover. */
+ *  and strength of text on the family, the overlay's lines and hover, and
+ *  the canvas grid (`grid`), which is drawn in the color of the lines. */
 export function namesDrawnFrom(themeId: string, family: string): string[] {
   const on = (pick: RampPick): boolean => pick.ramp === family
   const names = NAMED.filter(name => on(surfaceValue(themeId, name)))
-  for (const part of OVERLAY_PARTS) {
-    const value = overlayValue(themeId, part)
-    // A grid at 0 is not drawn, so it draws with no ramp.
-    if (on(value) && (part !== 'grid' || value.amount > 0)) names.push(part)
-  }
+  for (const part of OVERLAY_PARTS) if (on(overlayValue(themeId, part))) names.push(part)
+  if (on(overlayValue(themeId, 'line')) && gridValue(themeId).pattern !== 'none') names.push('grid')
   return names
 }
 
@@ -913,12 +909,9 @@ export function applyDraft(themeId: string): void {
       vars[`--c-${name}`] = shadeVar(name === 'hover' ? hover : line)
       vars[`--c-${name}-a`] = String(alpha)
     }
-    const grid = overlayValue(themeId, 'grid', draft)
-    vars['--c-grid'] = shadeVar(grid)
-    vars['--c-grid-a'] = String(grid.amount)
   }
-  // A changed pattern, spacing or thickness of the grid changes the images
-  // it is drawn with (themeGrid.ts).
+  // A changed value of the grid changes the variables it is drawn with
+  // (themeGrid.ts). Its color is the lines', which it follows by itself.
   if (gridChanged) Object.assign(vars, gridVariables(gridValue(themeId, draft)))
   // A changed ramp or shade of a surface or a strength of text changes its
   // color variable. (A surface's opacity is a variable of its own and went

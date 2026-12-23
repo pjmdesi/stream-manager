@@ -284,7 +284,7 @@ export function ElementsPage() {
         </Group>
 
         <Group title="Canvas grid">
-          <Spec label="the background of the thumbnail editor and of the Player's video (Color, Overlays: Canvas grid, at 0 there is none; Style, Canvas grid: its pattern)">
+          <Spec label="the background of the thumbnail editor and of the Player's video (Style, Canvas grid; its color is the Line color in Color, Overlays)">
             <div className="canvas-grid bg-page w-72 h-28 border border-line" />
           </Spec>
         </Group>

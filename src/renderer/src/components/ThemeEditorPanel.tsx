@@ -21,7 +21,7 @@ import { cssGradientPreview } from '../lib/gradient'
 import { RAMP_POSITIONS } from '../../../shared/themeRamp'
 import { BUTTON_KINDS, BUTTON_SHADES, type ButtonKind } from '../../../shared/themeButtons'
 import { STEPPED_SURFACES } from '../../../shared/themeSurfaces'
-import { GRID_KEYS, GRID_SPACING, GRID_THICKNESS, thicknessMax, type GridPattern } from '../../../shared/themeGrid'
+import { GRID_KEYS, GRID_OPACITY, GRID_SPACING, GRID_THICKNESS, thicknessMax, type GridPattern } from '../../../shared/themeGrid'
 import { CONTRAST_TARGET, JUDGED_TEXT, themeContrast, shortRows, fallsShort, shownRatio, shadeFix, rampFix, type ContrastLayer, type ContrastRow, type ContrastRowId } from '../../../shared/themeContrast'
 import { CORNERS, CORNER_SHAPES, CORNER_TITLES, SHAPED, radiusMax, SIDES, SIDE_TITLES, borderMax, borderMin, type CheckMark, type Corner, type CornerShape, type ShapedName, type SideKey } from '../../../shared/themeShapes'
 import { SegmentedRadio } from './ui/SegmentedRadio'
@@ -258,9 +258,8 @@ function highlightFont(kind: FontKind | null): void {
 const OVERLAY_CLASSES: Record<OverlayPartName, string[]> = {
   line: ['line-soft', 'line', 'line-strong'],
   hover: ['hover'],
-  // The grid has one class of its own (`canvas-grid`), found by that name.
-  grid: [],
 }
+/** The canvas grid has one class of its own, found by that name. */
 const CANVAS_GRID = '.canvas-grid'
 const canvasGrids = (): Element[] => [...document.querySelectorAll(CANVAS_GRID)].filter(el => !el.closest('[data-theme-editor]'))
 
@@ -297,7 +296,6 @@ function pointerTint(el: Element, cls: string): string | null {
 function highlightOverlay(key: OverlayPartName | null, outline = true): void {
   clearMarks()
   if (!key) return
-  if (key === 'grid') { setMarks(canvasGrids().map(el => ({ el })), outline); return }
   const names = OVERLAY_CLASSES[key]
   const uses = new RegExp(`(^|[\\s:])!?(bg|text|border(-[trblxyse])?|ring|ring-offset|from|via|to|fill|stroke|divide|outline|shadow)-(${names.join('|')})(?=$|[\\s/])`)
   const found: { el: Element; tint?: string | null }[] = []
@@ -1210,25 +1208,31 @@ function ButtonRows({ themeId, kind, draft, warning }: { themeId: string; kind: 
   )
 }
 
+/** Marks every canvas grid on screen while the grid's name is hovered. */
+function highlightGrid(on: boolean): void {
+  clearMarks()
+  if (on) setMarks(canvasGrids().map(el => ({ el })), true)
+}
+
 /** Each pattern of the canvas grid as a small drawing of it. */
 const PATTERN_ICONS: Record<GridPattern, ReactNode> = {
+  none: <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden><circle cx="8" cy="8" r="5.5" /><path d="M4.2 11.8 11.8 4.2" /></svg>,
   lines: <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden><path d="M5.5 2v12M10.5 2v12M2 5.5h12M2 10.5h12" /></svg>,
   dots: <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden>{[3, 8, 13].flatMap(y => [3, 8, 13].map(x => <circle key={`${x} ${y}`} cx={x} cy={y} r="1.3" />))}</svg>,
   hex: <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden>{[[3, 3.7], [8, 3.7], [13, 3.7], [5.5, 8], [10.5, 8], [3, 12.3], [8, 12.3], [13, 12.3]].map(([x, y]) => <circle key={`${x} ${y}`} cx={x} cy={y} r="1.3" />)}</svg>,
 }
 const PATTERN_OPTIONS: { value: GridPattern; label: string; tooltip: string; icon: ReactNode }[] = [
+  { value: 'none', label: 'No grid', tooltip: 'No grid', icon: PATTERN_ICONS.none },
   { value: 'lines', label: 'Grid lines', tooltip: 'Grid lines', icon: PATTERN_ICONS.lines },
   { value: 'dots', label: 'Dots in a grid', tooltip: 'Dots in a grid', icon: PATTERN_ICONS.dots },
   { value: 'hex', label: 'Dots in a hex pattern', tooltip: 'Dots in a hex pattern', icon: PATTERN_ICONS.hex },
 ]
-/** What the grid's controls say while there is no grid to set. */
-const GRID_OFF_TIP = 'The canvas grid is off. To turn it on, raise its opacity in Color, under Overlays.'
-
-/** The pattern of the canvas grid, the one item of its group in the Style
- *  half: which pattern it is, how far apart its parts are, and how thick
- *  they are. Its color and its opacity are set with the overlay, in the
- *  Color half. At an opacity of 0 there is no grid, and the controls here
- *  stay in their place, switched off, and say where to turn it on.
+/** The canvas grid, the one item of its group in the Style half: which
+ *  pattern it is, or none, how far apart its parts are, how thick they
+ *  are, and how strong it is. It has no color of its own: it is drawn in
+ *  the color of the lines, set with the overlay in the Color half. With
+ *  no pattern there is nothing to set, and the three bars stay in their
+ *  place, switched off, under the switch that turns the grid on.
  *
  *  The thickness bar ends at half of the spacing and shows the value that
  *  was set held to that (themeGrid.ts): it follows a spacing that is
@@ -1236,11 +1240,11 @@ const GRID_OFF_TIP = 'The canvas grid is off. To turn it on, raise its opacity i
  *  spacing of 2 px there is nothing to choose, and the bar is off. */
 function GridRows({ themeId, draft }: { themeId: string; draft: Draft }) {
   const v = gridValue(themeId, draft)
-  const off = overlayValue(themeId, 'grid', draft).amount === 0
+  const off = v.pattern === 'none'
   const changed = GRID_KEYS.some(key => v.changed[key])
   const thickest = thicknessMax(v.spacing)
   const label = (
-    <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => highlightOverlay('grid')} onMouseLeave={() => highlightOverlay(null)}>
+    <span className="w-[84px] shrink-0 truncate text-xs text-primary" onMouseEnter={() => highlightGrid(true)} onMouseLeave={() => highlightGrid(false)}>
       Pattern
       {changed && <span className="inline-block w-1.5 h-1.5 status-dot bg-info-dot ml-1.5 align-middle" />}
     </span>
@@ -1248,16 +1252,15 @@ function GridRows({ themeId, draft }: { themeId: string; draft: Draft }) {
   return (
     <div className="flex gap-2 py-1">
       <div className="flex items-center h-6 shrink-0">
-        <Tooltip content={off ? GRID_OFF_TIP : 'The pattern on the background of the thumbnail editor and the Player'} side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{label}</Tooltip>
+        <Tooltip content="The pattern on the background of the thumbnail editor and the Player. Its color is the Line color, in Color, under Overlays." side="left" maxWidth="max-w-[240px]" triggerClassName="flex shrink-0">{label}</Tooltip>
       </div>
       <div className="flex-1 min-w-0 flex flex-col gap-0.5">
         <SegmentedRadio
           aria-label="Canvas grid pattern"
           iconOnly
-          disabled={off}
           value={v.pattern}
           onChange={pattern => setGrid(themeId, 'pattern', pattern)}
-          options={off ? PATTERN_OPTIONS.map(option => ({ ...option, tooltip: GRID_OFF_TIP })) : PATTERN_OPTIONS}
+          options={PATTERN_OPTIONS}
         />
         <ValueBar
           label="Spacing px"
@@ -1282,6 +1285,16 @@ function GridRows({ themeId, draft }: { themeId: string; draft: Draft }) {
           disabled={off || thickest <= GRID_THICKNESS.min}
           tooltip="How thick the lines are, or how large the dots, in pixels"
         />
+        <ValueBar
+          label="Opacity %"
+          min={GRID_OPACITY.min * 100}
+          max={GRID_OPACITY.max * 100}
+          step={1}
+          value={Math.round(v.opacity * 100)}
+          onChange={percent => setGrid(themeId, 'opacity', percent / 100)}
+          disabled={off}
+          tooltip="How strong the grid pattern is"
+        />
       </div>
       <div className="flex items-center h-6 shrink-0">
         <Tooltip content={RESET_TIP} side="left">
@@ -1289,7 +1302,7 @@ function GridRows({ themeId, draft }: { themeId: string; draft: Draft }) {
             type="button"
             disabled={!changed}
             onClick={() => resetGrid(themeId)}
-            aria-label="Reset the canvas grid's pattern"
+            aria-label="Reset the canvas grid"
             className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors disabled:dim-25 disabled:hover:text-secondary"
           >
             <RotateCcw size={11} />
@@ -1861,7 +1874,6 @@ export function ThemeEditorPanel({ onOpenElements }: {
               <PickList>
                 <OverlayRows themeId={themeId} part="line" draft={draft} />
                 <OverlayRows themeId={themeId} part="hover" draft={draft} />
-                <OverlayRows themeId={themeId} part="grid" draft={draft} />
               </PickList>
             )}
             {/* A strength that is read carries a mark when it is hard to read;

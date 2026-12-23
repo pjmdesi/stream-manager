@@ -83,8 +83,6 @@
       "opacity": 0.16
     },
     "grid": {
-      "ramp": "surface",
-      "shade": "500",
       "opacity": 0.13,
       "pattern": "hex",
       "spacing": 24,

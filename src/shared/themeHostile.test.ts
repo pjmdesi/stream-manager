@@ -121,7 +121,11 @@ test('a number that is no number, or out of range, refuses the file', () => {
     assert.equal(fate(`{"shapes":{"button":{"border":[1,1,1,${v}]}}}`), 'refused', `one side of a border: ${v}`)
     assert.equal(fate(`{"overlay":{"grid":{"spacing":${v}}}}`), 'refused', `the grid's spacing: ${v}`)
     assert.equal(fate(`{"overlay":{"grid":{"thickness":${v}}}}`), v === '7' ? 'harmless' : 'refused', `the grid's thickness: ${v}`)
+    assert.equal(fate(`{"overlay":{"grid":{"opacity":${v}}}}`), 'refused', `the grid's opacity: ${v}`)
   }
+  // The grid has no color of its own: a ramp, a shade or a color for it are
+  // names the file does not have, left out whatever they hold.
+  assert.equal(fate('{"overlay":{"grid":{"ramp":"surface;} body{display:none","shade":"50;}","color":"red;} body{display:none"}}}'), 'harmless')
   for (const v of ['"8px"', '"8px;}"', '1e999', '-3', '9999', '[8]']) assert.equal(fate(`{"shapes":{"button":{"radius":${v}}}}`), 'refused', `a radius: ${v}`)
   for (const v of ['"2px"', '99', '-1', '[1,2]', '[1,2,3,4,5]', '{"length":4}']) assert.equal(fate(`{"shapes":{"button":{"border":${v}}}}`), 'refused', `a border: ${v}`)
   for (const v of ['{"length":4}', '[1,2,3,4]', '[{},{},{}]', '"round"']) assert.equal(fate(`{"shapes":{"button":{"corners":${v}}}}`), 'refused', `corners: ${v}`)

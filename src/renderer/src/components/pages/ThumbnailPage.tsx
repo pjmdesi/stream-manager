@@ -8230,7 +8230,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               {/* The theme's canvas grid (`canvas-grid` in index.css; a theme's
                   `overlay.grid`), laid over the matte with a hole where the
                   artboard is. It lets every click through, and a theme
-                  without a grid draws nothing here. */}
+                  whose grid has no pattern draws nothing here. */}
               <div
                 aria-hidden
                 className="absolute inset-0 pointer-events-none canvas-grid"

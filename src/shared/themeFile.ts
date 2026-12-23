@@ -17,7 +17,7 @@
 // theme file".
 import type { RampHandles } from './themeRamp'
 import { LINE_MAX, FILL_MAX } from './themeOverlay'
-import { GRID_DEFAULT, readGrid } from './themeGrid'
+import { GRID_DEFAULT, gridOfFile } from './themeGrid'
 import { BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
 import { FONT_KINDS, PLAIN_FONT, readFont, type FontValue } from './themeFonts'
@@ -63,9 +63,10 @@ export interface ThemeFile {
    *  its own) and an `opacity`: that of the standard border for the lines
    *  (it may go past 1), and from 0 to 1 for the hover. See
    *  src/shared/themeOverlay.ts. The faint fills are a surface, `fill`.
-   *  The canvas grid is set the same way, and has a pattern, a spacing and
-   *  a thickness besides (src/shared/themeGrid.ts). */
-  overlay?: Partial<Record<'line' | 'hover', OverlayValue>> & { grid?: OverlayValue & { pattern?: string; spacing?: number; thickness?: number } }
+   *  The canvas grid is drawn in the color of the lines, and has an
+   *  opacity of its own, a pattern, a spacing and a thickness
+   *  (src/shared/themeGrid.ts). */
+  overlay?: Partial<Record<'line' | 'hover', OverlayValue>> & { grid?: { opacity?: number; pattern?: string; spacing?: number; thickness?: number } }
   /** The tag palette: one color per tag color, apart from `colors` so that
    *  changing a color ramp does not recolor every tag. A tag's shades are
    *  worked out from its one color and used as `tag-<name>-<shade>`. */
@@ -234,22 +235,24 @@ export function completeThemeFile(slate: ThemeFile, input: unknown): ThemeFileRe
 
     const overlay: NonNullable<ThemeFile['overlay']> = {}
     const givenOverlay = sectionAt(input, 'overlay')
-    for (const part of ['line', 'hover', 'grid'] as const) {
+    for (const part of ['line', 'hover'] as const) {
       const own = givenOverlay?.[part]
       if (own !== undefined && !isObject(own)) return bad(`overlay.${part}`, 'a ramp, a shade and an opacity')
       if (isObject(own) && own.color !== undefined) return bad(`overlay.${part}`, 'a ramp and a shade, not a color of its own')
       const merged: Record<string, unknown> = { ...slate.overlay?.[part], ...own }
       overlay[part] = { ...pickAt(merged, `overlay.${part}`), opacity: numberAt(merged.opacity, `overlay.${part}.opacity`, part === 'line' ? LINE_MAX : 1) }
     }
-    // The grid's pattern, its spacing and its thickness (themeGrid.ts). A
-    // file from before a theme could set them gets the default theme's,
-    // which is the grid as it was.
-    const slateGrid = readGrid(slate.overlay?.grid, GRID_DEFAULT)
+    // The canvas grid (themeGrid.ts): its opacity, its pattern, its spacing
+    // and its thickness. What a file leaves out is the default theme's. A
+    // ramp and a shade, which the grid had of its own until 2026-12-23, are
+    // names the file no longer has: they are left out like any other.
+    const slateGrid = gridOfFile(slate.overlay?.grid, GRID_DEFAULT)
     if (typeof slateGrid === 'string') throw new Error(`the default theme's grid is not valid: ${slateGrid}`)
     const ownGrid = givenOverlay?.grid
-    const grid = readGrid(isObject(ownGrid) ? ownGrid : undefined, slateGrid)
+    if (ownGrid !== undefined && !isObject(ownGrid)) return bad('overlay.grid', 'an opacity, a pattern, a spacing and a thickness')
+    const grid = gridOfFile(ownGrid, slateGrid)
     if (typeof grid === 'string') throw new Invalid(`overlay.grid.${grid}`)
-    overlay.grid = { ...overlay.grid, ...grid }
+    overlay.grid = grid
 
     const colors: NonNullable<ThemeFile['colors']> = {}
     const givenColors = sectionAt(input, 'colors')

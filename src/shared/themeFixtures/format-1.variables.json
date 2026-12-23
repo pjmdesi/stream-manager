@@ -353,7 +353,6 @@
   "--c-line-strong-a": "1",
   "--c-hover": "var(--c-danger-500)",
   "--c-hover-a": "0.16",
-  "--c-grid": "var(--c-surface-500)",
   "--c-grid-a": "0.13",
   "--grid-step": "24px",
   "--grid-thick": "12px",

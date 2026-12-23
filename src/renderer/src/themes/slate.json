@@ -82,8 +82,6 @@
       "opacity": 0.1
     },
     "grid": {
-      "ramp": "surface",
-      "shade": "50",
       "opacity": 0.08,
       "pattern": "dots",
       "spacing": 40,
