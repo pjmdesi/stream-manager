@@ -719,11 +719,11 @@
   Catalog colors across SM. Find and record all uses of color in the app and catalog based on how they are used. Background variants, accents, borders, warnings, text variants. Only need to exclude things that are already UI customization elements such as the tag color picker and various thumbnail editor items. This will be used to build the themes in the APP-14 task.
   Built 2026-12-09: the catalog is `_color-catalog.md`. Marked done 2026-12-17.
 
-- **APP-14** [ui] [impact:5]
+- **APP-14** [ui] [impact:5] [done]
   Themes for the UI: Slate (the design as it was), Light and Pure Black to start with, more to follow, and an editor so that users can make their own. A theme is more than a shift of hue, brightness or saturation, and each one may trade something away for its purpose (goal set 2026-12-11).
   This is the parent ticket. The work was split into tickets of its own on 2026-12-18, and the long log that stood here went with that:
-    - Done: the theme system (APP-77), the theme editor (APP-78), themes of the user's own (APP-79), shapes and borders (APP-80), buttons and inputs from the theme (APP-81), what lies over a picture and the small marks (APP-82), Light (APP-83), Pure Black (APP-84), Cyberstream 2077 as a built-in (APP-85), the startup flash (APP-86), focus rings (APP-87), fonts (APP-88), one focus ring for the keyboard (APP-93), a warning for colors that are hard to read (APP-89), versions of the theme file (APP-91).
-    - Open: the editor's tooltips (APP-90) and what a theme does not reach yet (APP-92).
+    - Done: the theme system (APP-77), the theme editor (APP-78), themes of the user's own (APP-79), shapes and borders (APP-80), buttons and inputs from the theme (APP-81), what lies over a picture and the small marks (APP-82), Light (APP-83), Pure Black (APP-84), Cyberstream 2077 as a built-in (APP-85), the startup flash (APP-86), focus rings (APP-87), fonts (APP-88), one focus ring for the keyboard (APP-93), a warning for colors that are hard to read (APP-89), versions of the theme file (APP-91), what a theme does not reach yet (APP-92), the editor's tooltips (APP-90), text smoothing, looked into and left as it is (APP-98), the canvas grid's settings (APP-99), close buttons (APP-100).
+    - Open: none.
     - For a later update of the theme editor: gradient backgrounds (APP-94), texture backgrounds (APP-95), the case of text (APP-96), spacing (APP-97).
   Order of work, decided 2026-12-18: the themes are tuned until all of them are approved, then comes the startup flash. Clown Vomit, the fourth theme of the first plan, was dropped the same day.
   Slate and Light have squircle corners since 2026-12-21 (24 px, a checkbox 8 px), where Slate had round ones of 8 and 12 px: the difference is small and the app looks softer. Light takes Slate's shapes and gives one value of its own: a checked box is a filled box (2026-12-21).
@@ -794,7 +794,7 @@
 - **APP-97** [ui] [impact:2]
   Spacing as a theme setting: how much room the parts of the app have (the padding of buttons, fields and cards, the gaps between rows), so that a theme can be denser or roomier. In the first plan for what a theme sets that is not a color; split off from APP-88 on 2026-12-20 and not started.
 
-- **APP-98** [ui] [investigate] [impact:2]
+- **APP-98** [ui] [investigate] [impact:2] [done]
   Text is smoothed in two ways. On a page it gets subpixel smoothing (thin, with color fringes); inside a dialog, a menu or a tooltip it is smoothed in gray, which reads heavier, so the same tag looks bolder in Manage Tags than in the streams list. Found 2026-12-21: a floating box with shaped corners and a shadow is a layer that Chromium gives no subpixel text. A dialog made square and shadowless drew its text exactly like the page; either change alone did not. It holds in every theme and is older than the theme work.
   Decided 2026-12-21: it stays as it is. A Dev Tools setting that started the app with Chromium's `disable-lcd-text` was tried for a day and removed: with one kind of smoothing everywhere the difference was too small to see. Measured on one tag in Cyberstream 2077: the text in the dialog has the same size and about 5 percent more ink than in the list (172 against 164 pixels), and the same ink with that switch on.
 
@@ -814,7 +814,7 @@
   The three values are new names in the theme file's `overlay.grid`, so the format of the file stays (the rules of APP-91), and a file that leaves one out gets the default theme's value for it.
   Built 2026-12-23, awaiting review: one group, Canvas grid, in the Style half of the theme editor holds all of it: the pattern switch with No grid first, and under it Spacing, Thickness, and Opacity, switched off while there is no grid. The grid takes the color of the lines and has no row in Overlays (decided the same day, after a first build in which the opacity in Overlays switched the group off). Slate, Light, and Pure Black have a grid of dots (2 px, 40 px apart), folded in from tuned copies.
 
-- **APP-100** [ui] [impact:2]
+- **APP-100** [ui] [impact:2] [done]
   The close buttons take the Secondary look in place of Danger. Danger means that something is deleted or cannot be undone, and closing does neither; the X, the label, and the fixed place say what the button does. All of them change together (decided 2026-12-22): Close sidebar on Streams, the Close of the Launcher's panel, Close session in the thumbnail editor, and in the Player Close Session, Stop Clipping, and Close Multi-track Audio, with the small X badge on the last two. The style guide's rule for close buttons, which names the red look, is rewritten with it.
   Built 2026-12-22, awaiting review. Changed in review: the two exits of a mode in the Player, Stop Clipping and Close Multi-track Audio, take the Caution look, since they are the on state of a mode. In the Player, Open Video File became a quiet button with a line between it and Close Session.
 
