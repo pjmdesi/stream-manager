@@ -17,6 +17,7 @@
 // theme file".
 import type { RampHandles } from './themeRamp'
 import { LINE_MAX, FILL_MAX } from './themeOverlay'
+import { GRID_DEFAULT, readGrid } from './themeGrid'
 import { BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
 import { FONT_KINDS, PLAIN_FONT, readFont, type FontValue } from './themeFonts'
@@ -36,6 +37,10 @@ export type SurfaceValue = string | { color: string; alpha: number } | (Partial<
 
 export const isRampPick = (value: unknown): value is Partial<RampPick> & { alpha?: number } =>
   !!value && typeof value === 'object' && !('color' in value)
+
+/** A part of the overlay: a shade of a ramp (or a color of its own) and an
+ *  opacity. */
+export type OverlayValue = Partial<RampPick> & { color?: string; opacity?: number }
 
 export interface ThemeFile {
   id: string
@@ -57,8 +62,10 @@ export interface ThemeFile {
   /** The lines and the hover tint: each a shade of a ramp (or a `color` of
    *  its own) and an `opacity`: that of the standard border for the lines
    *  (it may go past 1), and from 0 to 1 for the hover. See
-   *  src/shared/themeOverlay.ts. The faint fills are a surface, `fill`. */
-  overlay?: Partial<Record<'line' | 'hover' | 'grid', Partial<RampPick> & { color?: string; opacity?: number }>>
+   *  src/shared/themeOverlay.ts. The faint fills are a surface, `fill`.
+   *  The canvas grid is set the same way, and has a pattern, a spacing and
+   *  a thickness besides (src/shared/themeGrid.ts). */
+  overlay?: Partial<Record<'line' | 'hover', OverlayValue>> & { grid?: OverlayValue & { pattern?: string; spacing?: number; thickness?: number } }
   /** The tag palette: one color per tag color, apart from `colors` so that
    *  changing a color ramp does not recolor every tag. A tag's shades are
    *  worked out from its one color and used as `tag-<name>-<shade>`. */
@@ -234,6 +241,15 @@ export function completeThemeFile(slate: ThemeFile, input: unknown): ThemeFileRe
       const merged: Record<string, unknown> = { ...slate.overlay?.[part], ...own }
       overlay[part] = { ...pickAt(merged, `overlay.${part}`), opacity: numberAt(merged.opacity, `overlay.${part}.opacity`, part === 'line' ? LINE_MAX : 1) }
     }
+    // The grid's pattern, its spacing and its thickness (themeGrid.ts). A
+    // file from before a theme could set them gets the default theme's,
+    // which is the grid as it was.
+    const slateGrid = readGrid(slate.overlay?.grid, GRID_DEFAULT)
+    if (typeof slateGrid === 'string') throw new Error(`the default theme's grid is not valid: ${slateGrid}`)
+    const ownGrid = givenOverlay?.grid
+    const grid = readGrid(isObject(ownGrid) ? ownGrid : undefined, slateGrid)
+    if (typeof grid === 'string') throw new Invalid(`overlay.grid.${grid}`)
+    overlay.grid = { ...overlay.grid, ...grid }
 
     const colors: NonNullable<ThemeFile['colors']> = {}
     const givenColors = sectionAt(input, 'colors')

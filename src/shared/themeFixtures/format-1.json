@@ -85,7 +85,10 @@
     "grid": {
       "ramp": "surface",
       "shade": "500",
-      "opacity": 0.13
+      "opacity": 0.13,
+      "pattern": "hex",
+      "spacing": 24,
+      "thickness": 20
     }
   },
   "colors": {

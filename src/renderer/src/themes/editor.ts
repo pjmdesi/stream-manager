@@ -12,6 +12,7 @@
 import { useSyncExternalStore } from 'react'
 import { dotShade, generateRamp, isLightColor, runsDarkToLight, tagRamp, type RampHandles } from '../../../shared/themeRamp'
 import { overlayOpacities, fillOpacities, LINE_MAX, FILL_MAX } from '../../../shared/themeOverlay'
+import { GRID_DEFAULT, GRID_KEYS, GRID_SPACING, GRID_THICKNESS, gridVariables, heldThickness, isGridPattern, readGrid, type GridKey, type GridPattern, type GridValue } from '../../../shared/themeGrid'
 import { STEPPED_SURFACES, SURFACE_MAX } from '../../../shared/themeSurfaces'
 import { buttonVariables, chipVariables, BUTTON_KINDS, BUTTON_LOOKS, BUTTON_SHADES, type ButtonKind, type ButtonLook, type ButtonSetting } from '../../../shared/themeButtons'
 import { FONT_AXES, FONT_KINDS, FONT_SIZE, FONT_SPACING, FONT_WEIGHT, OWN_AXES, PLAIN_FONT, fontVariables, isAxisTag, isAxisValue, isFontName, isFontSize, isFontSpacing, isFontWeight, readFont, roundAxis, roundSpacing, type FontKind, type FontValue } from '../../../shared/themeFonts'
@@ -106,7 +107,7 @@ export const OVERLAY_USES: Record<'line' | 'hover' | 'grid', { name: string; amo
     amount: 'How strong the tint is. Some buttons keep their own color and take this strength.',
   },
   grid: {
-    name: 'The grid pattern on the background of the thumbnail editor and the Player',
+    name: 'The grid pattern on the background of the thumbnail editor and the Player. Its design is in Style, under Canvas grid.',
     amount: 'How strong the grid pattern is',
   },
 }
@@ -218,6 +219,53 @@ export function setOverlay(themeId: string, part: OverlayPartName, key: OverlayK
 
 export function resetOverlay(themeId: string, part: OverlayPartName): void {
   changeDraft(themeId, draft => { for (const key of OVERLAY_KEYS) delete draft[overlayDraft(part, key)] })
+}
+
+// ── the canvas grid's pattern ───────────────────────────────────────────────
+
+/** The name a draft keeps one value of the grid's pattern under. The grid's
+ *  color and opacity are a part of the overlay, above; its pattern, its
+ *  spacing and its thickness belong to the Style half, so their names carry
+ *  its mark (`--h-`). */
+const gridDraft = (key: GridKey): string => `--h-grid-${key}`
+
+/** The grid's pattern as a theme's file has it; what it leaves out is Slate's. */
+function fileGrid(themeId: string): GridValue {
+  const grid = readGrid({ ...SLATE.overlay?.grid, ...themeFile(themeId).overlay?.grid }, GRID_DEFAULT)
+  return typeof grid === 'string' ? GRID_DEFAULT : grid
+}
+
+/** The grid's pattern right now, draft included, and which of its values
+ *  the draft changed. `thickness` is the one that was set, and `held` what
+ *  is drawn and shown: that value, held to half of the spacing. */
+export function gridValue(themeId: string, draft: Draft = getDraft(themeId)): GridValue & { held: number; changed: Record<GridKey, boolean> } {
+  const base = fileGrid(themeId)
+  const raw = (key: GridKey): string | undefined => draft[gridDraft(key)]
+  const number = (key: GridKey): number | undefined => (raw(key) === undefined ? undefined : Number(raw(key)))
+  const made = readGrid({ pattern: raw('pattern'), spacing: number('spacing'), thickness: number('thickness') }, base)
+  // A draft value that is not valid counts as none.
+  const value = typeof made === 'string' ? base : made
+  return { ...value, held: heldThickness(value), changed: { pattern: raw('pattern') !== undefined, spacing: raw('spacing') !== undefined, thickness: raw('thickness') !== undefined } }
+}
+
+/** Changes one value of the grid's pattern. A spacing lands on the nearest
+ *  even value. A value equal to the theme file's takes the change back out
+ *  of the draft. */
+export function setGrid(themeId: string, key: GridKey, value: GridPattern | number): void {
+  const base = fileGrid(themeId)
+  const within = (n: number, range: { min: number; max: number }): number => Math.min(range.max, Math.max(range.min, n))
+  const next = key === 'pattern' ? value
+    : key === 'spacing' ? within(Math.round(Number(value) / GRID_SPACING.step) * GRID_SPACING.step, GRID_SPACING)
+      : within(Math.round(Number(value)), GRID_THICKNESS)
+  if (key === 'pattern' ? !isGridPattern(next) : !Number.isFinite(next)) return
+  changeDraft(themeId, draft => {
+    if (next === base[key]) delete draft[gridDraft(key)]
+    else draft[gridDraft(key)] = String(next)
+  })
+}
+
+export function resetGrid(themeId: string): void {
+  changeDraft(themeId, draft => { for (const key of GRID_KEYS) delete draft[gridDraft(key)] })
 }
 
 /** The names the overlay's values had in a draft until 2026-12-13, when
@@ -679,6 +727,7 @@ const DRAFT_NAMES = new Set<string>([
   ...SHAPED.flatMap(name => CORNERS.flatMap(corner => CORNER_PROPS.map(prop => shapeDraft(name, corner, prop)))),
   ...SHAPED.flatMap(name => SIDES.map(side => borderDraft(name, side))),
   MARK_DRAFT,
+  ...GRID_KEYS.map(gridDraft),
 ])
 
 /** Where a draft is kept once, whole, before values it holds are dropped
@@ -759,6 +808,12 @@ function withoutSettled(themeId: string, draft: Draft): Draft {
     if (out === draft) out = { ...draft }
     delete out[MARK_DRAFT]
   }
+  const grid = fileGrid(themeId)
+  for (const key of GRID_KEYS) {
+    if (out[gridDraft(key)] === undefined || out[gridDraft(key)] !== String(grid[key])) continue
+    if (out === draft) out = { ...draft }
+    delete out[gridDraft(key)]
+  }
   for (const kind of FONT_KINDS) {
     const file = fileFont(themeId, kind)
     for (const [name, saved] of FONT_PROPS.map(prop => [fontDraft(kind, prop), String(file[prop])])) {
@@ -809,10 +864,12 @@ export function applyDraft(themeId: string): void {
   const shapes = new Set<ShapedName>()
   const fonts = new Set<FontKind>()
   let overlayChanged = false
+  let gridChanged = false
   for (const [name, value] of Object.entries(draft)) {
     const ramp = RAMP_OF.get(name)
     if (ramp) ramps.add(ramp)
     else if (name.startsWith('--o-')) overlayChanged = true
+    else if (name.startsWith('--h-grid-')) gridChanged = true
     else if (name.startsWith('--s-')) { const surface = NAMED.find(s => name === `--s-${s}-ramp` || name === `--s-${s}-shade`); if (surface) surfaces.add(surface) }
     else if (name.startsWith('--b-')) { const kind = BUTTON_KINDS.find(k => name.startsWith(`--b-${k}-`)); if (kind) buttons.add(kind) }
     else if (name.startsWith('--h-font-')) { const kind = FONT_KINDS.find(k => name.startsWith(axisPrefix(k)) || FONT_PROPS.some(prop => name === fontDraft(k, prop))); if (kind) fonts.add(kind) }
@@ -860,6 +917,9 @@ export function applyDraft(themeId: string): void {
     vars['--c-grid'] = shadeVar(grid)
     vars['--c-grid-a'] = String(grid.amount)
   }
+  // A changed pattern, spacing or thickness of the grid changes the images
+  // it is drawn with (themeGrid.ts).
+  if (gridChanged) Object.assign(vars, gridVariables(gridValue(themeId, draft)))
   // A changed ramp or shade of a surface or a strength of text changes its
   // color variable. (A surface's opacity is a variable of its own and went
   // into the list above.)
@@ -1024,6 +1084,7 @@ export function draftSize(themeId: string, draft: Draft = getDraft(themeId)): nu
   const shapes = SHAPED.reduce((n, name) => n
     + CORNER_PROPS.reduce((m, prop) => m + asOne(CORNERS.map(corner => draft[shapeDraft(name, corner, prop)])), 0)
     + asOne(SIDES.map(side => draft[borderDraft(name, side)])), 0) + (draft[MARK_DRAFT] !== undefined ? 1 : 0)
+    + GRID_KEYS.filter(key => draft[gridDraft(key)] !== undefined).length
     + FONT_KINDS.reduce((n, kind) => n + FONT_PROPS.filter(prop => draft[fontDraft(kind, prop)] !== undefined).length + axisEntries(kind, draft).length, 0)
   return TOKENS.filter(t => tokenValue(themeId, t, draft).changed).length + overlay + buttons + surfaces + shapes
 }
@@ -1047,6 +1108,11 @@ export function exportThemeFile(themeId: string): string {
     for (const key of OVERLAY_KEYS) {
       if (overlay.changed[key]) out.overlay = { ...out.overlay, [part]: { ...out.overlay?.[part], [key === 'amount' ? AMOUNT_NAME : key]: overlay[key] } }
     }
+  }
+  // The grid's thickness goes in as it was set, not as it is held.
+  const grid = gridValue(themeId, draft)
+  for (const key of GRID_KEYS) {
+    if (grid.changed[key]) out.overlay = { ...out.overlay, grid: { ...out.overlay?.grid, [key]: grid[key] } }
   }
   for (const name of NAMED) {
     const surface = surfaceValue(themeId, name, draft)

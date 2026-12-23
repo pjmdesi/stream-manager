@@ -237,15 +237,57 @@ test('the mark of a checked box is a theme setting, and only one of the four', (
 })
 
 test('the canvas grid is a third part of the overlay, and off unless a theme turns it on', () => {
-  assert.deepEqual(whole({}).overlay?.grid, { ramp: 'surface', shade: '50', opacity: 0 })
+  assert.deepEqual(whole({}).overlay?.grid, { ramp: 'surface', shade: '50', opacity: 0, pattern: 'lines', spacing: 32, thickness: 1 })
   assert.equal(themeVariables(slate, slate)['--c-grid-a'], '0')
   const file = whole({ overlay: { grid: { ramp: 'danger', shade: '500', opacity: 0.04 } } })
-  assert.deepEqual(file.overlay?.grid, { ramp: 'danger', shade: '500', opacity: 0.04 })
+  assert.deepEqual(file.overlay?.grid, { ramp: 'danger', shade: '500', opacity: 0.04, pattern: 'lines', spacing: 32, thickness: 1 })
   const vars = themeVariables(slate, file)
   assert.equal(vars['--c-grid'], 'var(--c-danger-500)')
   assert.equal(vars['--c-grid-a'], '0.04')
   assert.match(refused({ overlay: { grid: { opacity: 1.5 } } }), /overlay\.grid\.opacity must be a number from 0 to 1/)
   assert.match(refused({ overlay: { grid: { color: '#ff0000' } } }), /overlay\.grid must be a ramp and a shade/)
+})
+
+// The grid's pattern, its spacing and its thickness (APP-99, themeGrid.ts).
+const GRID_VARS = ['--grid-step', '--grid-thick', '--grid-row', '--grid-piece', '--grid-is-lines', '--grid-is-dots', '--grid-is-hex']
+const gridOf = (grid: Record<string, unknown>): string => {
+  const vars = themeVariables(slate, whole({ overlay: { grid } }))
+  return GRID_VARS.map(name => vars[name]).join(' ')
+}
+
+test('a file from before the grid had a pattern gets the grid as it was: lines, 1 px thick, 32 px apart', () => {
+  // The built-in themes other than Slate give none of the three.
+  for (const theme of [black, light, cyberstream]) {
+    const grid = whole(theme).overlay?.grid
+    assert.deepEqual([grid?.pattern, grid?.spacing, grid?.thickness], ['lines', 32, 1], theme.id)
+  }
+  assert.equal(gridOf({ opacity: 0.1 }), '32px 1px 28px 32px 1 0 0')
+})
+
+test('the grid is drawn as lines, as dots, or as dots in a hex pattern', () => {
+  assert.equal(gridOf({ pattern: 'lines', spacing: 20, thickness: 3 }), '20px 3px 17px 20px 1 0 0')
+  assert.equal(gridOf({ pattern: 'dots', spacing: 20, thickness: 4 }), '20px 4px 17px 20px 0 1 0')
+  // The hex pattern is the dots and a second dot: its rows are a whole
+  // number of pixels apart (17 for a spacing of 20, where six equal
+  // neighbors would take 17.32), and its piece is two rows high.
+  assert.equal(gridOf({ pattern: 'hex', spacing: 20, thickness: 4 }), '20px 4px 17px 34px 0 1 1')
+  assert.equal(gridOf({ pattern: 'hex', spacing: 2, thickness: 1 }), '2px 1px 2px 4px 0 1 1')
+  assert.equal(gridOf({ pattern: 'hex', spacing: 100, thickness: 50 }), '100px 50px 87px 174px 0 1 1')
+})
+
+test('the thickness is drawn at half of the spacing at the most, and the file keeps what was set', () => {
+  const file = whole({ overlay: { grid: { spacing: 16, thickness: 12 } } })
+  assert.equal(file.overlay?.grid?.thickness, 12)
+  const at = (spacing: number): string => themeVariables(slate, whole({ overlay: { grid: { spacing, thickness: 12 } } }))['--grid-thick']
+  assert.deepEqual([2, 16, 18, 22, 24, 26, 100].map(at), ['1px', '8px', '9px', '11px', '12px', '12px', '12px'])
+})
+
+test('a spacing that is odd or out of range, a thickness that is no whole number, or a pattern that is none refuses the file', () => {
+  for (const spacing of [0, 1, 3, 55, 101, 102, 2.5, -2, '32', null]) assert.match(refused({ overlay: { grid: { spacing } } }), /overlay\.grid\.spacing must be an even whole number from 2 to 100/, String(spacing))
+  for (const thickness of [0, 51, 1.5, -1, '1', null]) assert.match(refused({ overlay: { grid: { thickness } } }), /overlay\.grid\.thickness must be a whole number from 1 to 50/, String(thickness))
+  for (const pattern of ['', 'Lines', 'squares', 3, null]) assert.match(refused({ overlay: { grid: { pattern } } }), /overlay\.grid\.pattern must be one of the patterns \(lines, dots, hex\)/, String(pattern))
+  // Only the grid has them.
+  assert.equal((whole({ overlay: { line: { pattern: 'dots', spacing: 3 } } }).overlay?.line as Record<string, unknown>).pattern, undefined)
 })
 
 test('the light theme is a theme like any other, with ramps that run from dark to light', () => {

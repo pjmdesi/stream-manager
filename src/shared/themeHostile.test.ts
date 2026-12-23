@@ -106,6 +106,7 @@ test('a name where one of a fixed list belongs refuses the file', () => {
     assert.equal(fate(`{"shapes":{"button":{"shape":${v}}}}`), 'refused', `a corner shape: ${value}`)
     assert.equal(fate(`{"shapes":{"button":{"corners":[{"shape":${v}},{},{},{}]}}}`), 'refused', `one corner's shape: ${value}`)
     assert.equal(fate(`{"shapes":{"checkbox":{"mark":${v}}}}`), 'refused', `the check mark: ${value}`)
+    assert.equal(fate(`{"overlay":{"grid":{"pattern":${v}}}}`), 'refused', `the grid's pattern: ${value}`)
   }
   untouched()
 })
@@ -118,6 +119,8 @@ test('a number that is no number, or out of range, refuses the file', () => {
     assert.equal(fate(`{"buttons":{"primary":{"opacity":${v}}}}`), 'refused', `a button's opacity: ${v}`)
     assert.equal(fate(`{"shapes":{"button":{"radius":${v}}}}`), v === '7' ? 'harmless' : 'refused', `a radius: ${v}`)
     assert.equal(fate(`{"shapes":{"button":{"border":[1,1,1,${v}]}}}`), 'refused', `one side of a border: ${v}`)
+    assert.equal(fate(`{"overlay":{"grid":{"spacing":${v}}}}`), 'refused', `the grid's spacing: ${v}`)
+    assert.equal(fate(`{"overlay":{"grid":{"thickness":${v}}}}`), v === '7' ? 'harmless' : 'refused', `the grid's thickness: ${v}`)
   }
   for (const v of ['"8px"', '"8px;}"', '1e999', '-3', '9999', '[8]']) assert.equal(fate(`{"shapes":{"button":{"radius":${v}}}}`), 'refused', `a radius: ${v}`)
   for (const v of ['"2px"', '99', '-1', '[1,2]', '[1,2,3,4,5]', '{"length":4}']) assert.equal(fate(`{"shapes":{"button":{"border":${v}}}}`), 'refused', `a border: ${v}`)

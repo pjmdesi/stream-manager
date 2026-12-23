@@ -467,18 +467,38 @@ h1, h2, h3, h4,
 /* The grid of the thumbnail editor's canvas, around the artboard, and of
    the Player's stage, around the video: a third part of a theme's overlay
    (`overlay.grid`), a shade of a ramp at an opacity of its own. At 0, which
-   is Slate's, there is no grid. The lines are one pixel wide and 32 px
-   apart, and stay where they are when the view is panned or zoomed: they
-   are a background, not a ruler. The class draws the lines alone: the
-   thumbnail editor lays them over its matte, with a hole where the artboard
-   is (ThumbnailPage.tsx), and the Player's stage has them on its own black,
+   is Slate's, there is no grid. The theme also gives it a pattern (lines,
+   dots, or dots in a hex pattern), a spacing and a thickness, which reach
+   this class as plain numbers (src/shared/themeGrid.ts). Slate's is lines
+   one pixel wide and 32 px apart.
+
+   All three patterns are always here, one image each, and the two that
+   are not the theme's are drawn at an opacity of 0 (`--grid-is-*`).
+   - Lines are one image for both directions, so a crossing is no stronger
+     than the lines that cross: everything but the square that is left
+     between them.
+   - A dot sits in the corner of its piece, where the lines would cross,
+     and so on whole pixels whatever its size. Its edge is half a pixel
+     soft on either side, which is what makes it round.
+   - The hex pattern is the dots in a piece two rows high, with a second
+     dot half a spacing over and one row down.
+
+   The pattern stays where it is when the view is panned or zoomed: it is
+   a background, not a ruler. The class draws the pattern alone: the
+   thumbnail editor lays it over its matte, with a hole where the artboard
+   is (ThumbnailPage.tsx), and the Player's stage has it on its own black,
    under the video. */
 @layer components {
   .canvas-grid {
+    --grid-dot: calc(var(--grid-thick) / 2);
     background-image:
-      linear-gradient(rgb(var(--c-grid) / var(--c-grid-a)) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(var(--c-grid) / var(--c-grid-a)) 1px, transparent 1px);
-    background-size: 32px 32px;
+      conic-gradient(from 90deg at var(--grid-thick) var(--grid-thick), transparent 90deg, rgb(var(--c-grid) / calc(var(--c-grid-a) * var(--grid-is-lines))) 0),
+      radial-gradient(circle at var(--grid-dot) var(--grid-dot), rgb(var(--c-grid) / calc(var(--c-grid-a) * var(--grid-is-dots))) calc(var(--grid-dot) - 0.5px), transparent calc(var(--grid-dot) + 0.5px)),
+      radial-gradient(circle at calc(var(--grid-dot) + var(--grid-step) / 2) calc(var(--grid-dot) + var(--grid-row)), rgb(var(--c-grid) / calc(var(--c-grid-a) * var(--grid-is-hex))) calc(var(--grid-dot) - 0.5px), transparent calc(var(--grid-dot) + 0.5px));
+    background-size:
+      var(--grid-step) var(--grid-step),
+      var(--grid-step) var(--grid-piece),
+      var(--grid-step) var(--grid-piece);
   }
 }
 

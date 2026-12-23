@@ -28,6 +28,7 @@
 // shades until 2026-12-16.)
 import { dotShade, generateRamp, isLightColor, isRampHandles, runsDarkToLight, tagRamp, RAMP_STOPS, type RampHandles } from './themeRamp'
 import { overlayOpacities, fillOpacities, FILL_MAX } from './themeOverlay'
+import { GRID_DEFAULT, gridVariables, readGrid } from './themeGrid'
 import { buttonVariables, chipVariables, BUTTON_KINDS, type ButtonKind, type ButtonSetting } from './themeButtons'
 import { STEPPED_SURFACES, SURFACE_MAX } from './themeSurfaces'
 import { SHAPED, resolveCorners, shapeVariables, resolveBorder, heldBorder, borderVariables, resolveMark, markVariables, type ShapedName } from './themeShapes'
@@ -126,12 +127,16 @@ function overlayVariables(slate: ThemeFile, theme: ThemeFile): Variables {
     vars[`--c-${name}-a`] = String(alpha)
   }
   // The canvas grid is drawn by one class (`canvas-grid`, index.css), in its
-  // own shade at its own opacity.
+  // own shade at its own opacity, as the pattern the theme gives it
+  // (themeGrid.ts).
   const grid = part('grid').opacity
   if (grid !== undefined) {
     if (typeof grid !== 'number' || !(grid >= 0 && grid <= 1)) throw new Error(`the grid's opacity must be a number from 0 to 1, got ${String(grid)}`)
     vars['--c-grid'] = colorOf(slate, pick('grid'), `${theme.id} overlay grid`)
     vars['--c-grid-a'] = String(grid)
+    const pattern = readGrid({ ...slate.overlay?.grid, ...overlay.grid }, GRID_DEFAULT)
+    if (typeof pattern === 'string') throw new Error(`the grid's ${pattern}`)
+    Object.assign(vars, gridVariables(pattern))
   }
   return vars
 }
