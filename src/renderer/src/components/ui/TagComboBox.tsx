@@ -25,9 +25,14 @@ import { TagSuggestions } from './TagSuggestions'
  *   - `draggable` + `onDragStart/Enter/End` make the chip a drag source
  *     for reorder; the parent splices the array on dragenter so the row
  *     animates a live preview rather than waiting for drop.
+ *
+ * `sign` is drawn in front of the name (the search bar's mark on a tag
+ * that leaves streams out), and `note` is what the tooltip then says
+ * about it, under the name when that is cut off.
  */
 export function ComboTagChip({
   text, chipClassName, textureStyle, onRemove,
+  sign, note,
   isSelected, onSelect,
   draggable, onDragStart, onDragEnter, onDragEnd, onDragOver,
 }: {
@@ -35,6 +40,8 @@ export function ComboTagChip({
   chipClassName: string
   textureStyle?: React.CSSProperties
   onRemove: () => void
+  sign?: React.ReactNode
+  note?: string
   isSelected?: boolean
   onSelect?: () => void
   draggable?: boolean
@@ -92,6 +99,7 @@ export function ComboTagChip({
       onDragEnd={draggable ? (() => onDragEnd?.()) : undefined}
       onClick={onSelect ? (() => onSelect()) : undefined}
     >
+      {sign}
       <span ref={setTextRef} className="truncate min-w-0">{text}</span>
       <button
         type="button"
@@ -116,7 +124,9 @@ export function ComboTagChip({
     ? (isSelected
         ? 'Active topic / game — push YouTube + Twitch to apply'
         : 'Click to set as active topic / game · Drag to reorder')
-    : (truncated ? text : null)
+    : note
+      ? (truncated ? <span className="flex flex-col gap-0.5"><span>{text}</span><span>{note}</span></span> : note)
+      : (truncated ? text : null)
   // inline-block + max-w-full + min-w-0 on the Tooltip wrapper — see
   // streams/DisplayTagChip.tsx for the long version. Default
   // inline-flex wrapper would collapse to chip natural width and break

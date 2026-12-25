@@ -65,6 +65,7 @@ import { getTagColor, getTagTextureStyle, TOPIC_TAG_LOOK } from '../../constants
 import { videoMapKey, streamMetaKey } from '../../lib/videoMapKey'
 import { streamFolderIndex } from '../../../../shared/streamKey'
 import { isArchivable, awaitsKindCheck } from '../../../../shared/videoKind'
+import { parseSearch, searchMatches } from '../../../../shared/searchTerms'
 import { localDateString, localTimeString, localDateFromIso } from '../../lib/localDate'
 import { ThumbImage, friendlyDate } from '../streams/ThumbImage'
 import { SendToConverterModal } from '../streams/SendToConverterModal'
@@ -972,24 +973,42 @@ export function StreamsPage({
   }, [updateConfig])
 
   // ── Tag filters ────────────────────────────────────────────────────────
-  // The Type tags and topic tags the list is filtered by: every one of them
-  // has to match. They are the chips in the search bar, which is the one
-  // place that sets them (STR-30): a tag is asked for there with `[` or `(`.
+  // The Type tags and topic tags the list is filtered by: a stream has to
+  // have every one of the first two sets, and none of the other two
+  // (STR-50). They are the chips in the search bar, which is the one place
+  // that sets them (STR-30): a tag is asked for there with `(` or `[`, and
+  // with a `!` in front as one to leave out.
   const [filterTypes, setFilterTypes] = useState<Set<string>>(new Set())
   const [filterGames, setFilterGames] = useState<Set<string>>(new Set())
-  const setTagFilter = (kind: 'type' | 'topic', tag: string, on: boolean): void => {
-    (kind === 'type' ? setFilterTypes : setFilterGames)(prev => {
+  const [excludeTypes, setExcludeTypes] = useState<Set<string>>(new Set())
+  const [excludeGames, setExcludeGames] = useState<Set<string>>(new Set())
+  const tagFiltersOn = filterTypes.size + filterGames.size + excludeTypes.size + excludeGames.size > 0
+  /** What a tag does to the list: a stream has to have it ('with'), must
+   *  not have it ('without'), or it does not filter (null). */
+  const setTagFilter = (kind: 'type' | 'topic', tag: string, mode: 'with' | 'without' | null): void => {
+    const put = (set: React.Dispatch<React.SetStateAction<Set<string>>>, on: boolean): void => set(prev => {
       if (prev.has(tag) === on) return prev
       const next = new Set(prev)
       if (on) next.add(tag); else next.delete(tag)
       return next
     })
+    put(kind === 'type' ? setFilterTypes : setFilterGames, mode === 'with')
+    put(kind === 'type' ? setExcludeTypes : setExcludeGames, mode === 'without')
   }
   const clearSearch = (): void => {
     setSearchQuery('')
-    setFilterTypes(prev => (prev.size ? new Set() : prev))
-    setFilterGames(prev => (prev.size ? new Set() : prev))
+    for (const set of [setFilterTypes, setFilterGames, setExcludeTypes, setExcludeGames]) set(prev => (prev.size ? new Set() : prev))
   }
+  /** Whether a stream passes the tag chips. */
+  const passesTagFilters = useCallback((f: StreamFolder): boolean => {
+    const types = normalizeStreamTypes(f.meta?.streamType)
+    const games = f.meta?.games?.length ? f.meta.games : f.detectedGames
+    for (const t of filterTypes) if (!types.includes(t)) return false
+    for (const g of filterGames) if (!games.includes(g)) return false
+    for (const t of excludeTypes) if (types.includes(t)) return false
+    for (const g of excludeGames) if (games.includes(g)) return false
+    return true
+  }, [filterTypes, filterGames, excludeTypes, excludeGames])
   // ── Network state ──────────────────────────────────────────────────
   // 'offline' = no usable internet (interface down, or up with no route
   // out — probe-verified). 'yt' = internet reachable but YouTube isn't
@@ -3099,20 +3118,14 @@ export function StreamsPage({
     return Array.from(set).sort((a, b) => a.localeCompare(b))
   }, [folders, tagColors])
 
-  // Visible folders = base folders → text-search → type filter → games
-  // filter → sort. Type/games filters mirror the old page's logic
-  // (multi-select chips, all-must-match within a facet, missing rows always
-  // shown so the user can see broken state).
+  // Visible folders = base folders → text search → tag chips → sort.
+  // Missing rows are always shown so the user can see broken state.
   const visibleFolders = useMemo(() => {
-    const q = searchText.trim().toLowerCase()
-    // Multi-term search — OR-groups of AND-terms, no parentheses needed:
-    // semicolons split alternatives, commas split requirements within one
-    // ("rimworld, s2; alters" = (rimworld AND s2) OR alters). Terms match
-    // independently anywhere across the fields. Stray/empty separators are
-    // ignored; a query of only separators matches everything.
-    const searchGroups = q
-      ? q.split(';').map(g => g.split(',').map(t => t.trim()).filter(Boolean)).filter(g => g.length > 0)
-      : []
+    // The typed text: alternatives split at semicolons, each a list of
+    // terms split at commas that all have to hold, and a term with a `!`
+    // in front holds for a stream without it (src/shared/searchTerms.ts).
+    // Terms are looked for anywhere across the fields.
+    const searchGroups = parseSearch(searchText)
     // Resolved display title per folder — used for both search and the
     // title sort so users match/order by what they see, not the raw
     // `{game} … {tagline}` template body stored in meta.
@@ -3130,18 +3143,9 @@ export function StreamsPage({
         (f.detectedGames ?? []).join(' '),
         normalizeStreamTypes(f.meta?.streamType).join(' '),
       ].join(' ').toLowerCase()
-      return searchGroups.some(group => group.every(term => fields.includes(term)))
+      return searchMatches(searchGroups, fields)
     }
-    const list = folders.filter(f => {
-      if (f.isMissing) return true
-      if (!matches(f)) return false
-      if (filterTypes.size > 0 && !Array.from(filterTypes).every(t => normalizeStreamTypes(f.meta?.streamType).includes(t))) return false
-      if (filterGames.size > 0) {
-        const fGames = f.meta?.games?.length ? f.meta.games : f.detectedGames
-        if (!Array.from(filterGames).every(g => fGames.includes(g))) return false
-      }
-      return true
-    })
+    const list = folders.filter(f => f.isMissing || (matches(f) && passesTagFilters(f)))
     list.sort((a, b) => {
       if (sortMode === 'title-asc') {
         const at = (titleByPath.get(a.folderPath) || a.folderName).toLowerCase()
@@ -3153,7 +3157,7 @@ export function StreamsPage({
       return sortMode === 'date-asc' ? tied : -tied
     })
     return list
-  }, [folders, searchText, sortMode, filterTypes, filterGames])
+  }, [folders, searchText, sortMode, passesTagFilters])
 
   // ── Select mode (multi-select + bulk ops) ────────────────────────────
   // Entering select mode closes the sidebar (selection + bulk actions
@@ -3482,40 +3486,23 @@ export function StreamsPage({
     window.api.setStreamTypeTextures(updated)
   }, [])
 
-  // Viable options — chips that would still produce ≥1 result if added on
-  // top of the current filter set. The old page greys-out non-viable chips
-  // in the dropdown so users don't pick filter combinations that yield zero.
-  const viableTypeOptions = useMemo(() => {
-    return new Set(
-      allStreamTypes.filter(t => {
-        if (filterTypes.has(t)) return true
-        const candidate = new Set([...filterTypes, t])
-        return folders.some(f => {
-          if (f.isMissing) return false
-          if (!Array.from(candidate).every(c => normalizeStreamTypes(f.meta?.streamType).includes(c))) return false
-          if (filterGames.size > 0) {
-            const fGames = f.meta?.games?.length ? f.meta.games : f.detectedGames
-            if (!Array.from(filterGames).every(g => fGames.includes(g))) return false
-          }
-          return true
-        })
-      })
-    )
-  }, [allStreamTypes, filterTypes, filterGames, folders])
-  const viableGameOptions = useMemo(() => {
-    return new Set(
-      allGames.filter(g => {
-        if (filterGames.has(g)) return true
-        const candidate = new Set([...filterGames, g])
-        return folders.some(f => {
-          if (f.isMissing) return false
-          if (filterTypes.size > 0 && !Array.from(filterTypes).every(t => normalizeStreamTypes(f.meta?.streamType).includes(t))) return false
-          const fGames = f.meta?.games?.length ? f.meta.games : f.detectedGames
-          return Array.from(candidate).every(c => fGames.includes(c))
-        })
-      })
-    )
-  }, [allGames, filterGames, filterTypes, folders])
+  // The tags that cannot be picked in the search bar, because the list
+  // would be empty with them: to have, a tag that none of the streams the
+  // chips leave has; to leave out, a tag that every one of them has. The
+  // typed text is not part of it, as before.
+  const dimmedTags = useMemo(() => {
+    const left = folders.filter(f => !f.isMissing && passesTagFilters(f))
+    const count = (tags: string[], tagsOf: (f: StreamFolder) => string[]): Map<string, number> => {
+      const counts = new Map(tags.map(tag => [tag, 0]))
+      for (const f of left) for (const tag of new Set(tagsOf(f))) { const n = counts.get(tag); if (n !== undefined) counts.set(tag, n + 1) }
+      return counts
+    }
+    const types = count(allStreamTypes, f => normalizeStreamTypes(f.meta?.streamType))
+    const games = count(allGames, f => (f.meta?.games?.length ? f.meta.games : f.detectedGames))
+    const none = (counts: Map<string, number>): Set<string> => new Set([...counts].filter(([, n]) => n === 0).map(([tag]) => tag))
+    const all = (counts: Map<string, number>): Set<string> => new Set([...counts].filter(([, n]) => n === left.length).map(([tag]) => tag))
+    return { types: none(types), games: none(games), typesOut: all(types), gamesOut: all(games) }
+  }, [allStreamTypes, allGames, folders, passesTagFilters])
   // What the search bar offers for each kind of tag, and the tags among
   // them that would leave the list empty, which it shows and does not let
   // be picked.
@@ -3523,24 +3510,28 @@ export function StreamsPage({
     {
       kind: 'type',
       chosen: allStreamTypes.filter(t => filterTypes.has(t)),
+      excluded: allStreamTypes.filter(t => excludeTypes.has(t)),
       options: allStreamTypes,
-      onAdd: tag => setTagFilter('type', tag, true),
-      onRemove: tag => setTagFilter('type', tag, false),
+      onAdd: (tag, negated) => setTagFilter('type', tag, negated ? 'without' : 'with'),
+      onRemove: tag => setTagFilter('type', tag, null),
       chipClass: tag => `text-[11px] tag-chip tag-chip-compact ${getTagColor(tagColors[tag]).chip}`,
       chipStyle: tag => getTagTextureStyle(tagTextures[tag], tagColors[tag]),
       tagColors,
-      dimmed: new Set(allStreamTypes.filter(t => !viableTypeOptions.has(t))),
+      dimmed: dimmedTags.types,
+      dimmedExcluded: dimmedTags.typesOut,
     },
     {
       kind: 'topic',
       chosen: allGames.filter(g => filterGames.has(g)),
+      excluded: allGames.filter(g => excludeGames.has(g)),
       options: allGames,
-      onAdd: tag => setTagFilter('topic', tag, true),
-      onRemove: tag => setTagFilter('topic', tag, false),
+      onAdd: (tag, negated) => setTagFilter('topic', tag, negated ? 'without' : 'with'),
+      onRemove: tag => setTagFilter('topic', tag, null),
       chipClass: () => `text-[10px] leading-tight tag-chip [--tag-px:0.375rem] ${TOPIC_TAG_LOOK}`,
-      dimmed: new Set(allGames.filter(g => !viableGameOptions.has(g))),
+      dimmed: dimmedTags.games,
+      dimmedExcluded: dimmedTags.gamesOut,
     },
-  ], [allStreamTypes, allGames, filterTypes, filterGames, tagColors, tagTextures, viableTypeOptions, viableGameOptions])
+  ], [allStreamTypes, allGames, filterTypes, filterGames, excludeTypes, excludeGames, tagColors, tagTextures, dimmedTags])
 
   // Series-episode navigation. Mirrors MetaModal's prev/next-in-series
   // logic: same game (case-insensitive), same season ('1' default), sorted
@@ -3981,7 +3972,7 @@ export function StreamsPage({
                     // Count what bulk actions will actually touch — the raw
                     // set can hold rows hidden by filters or gone missing.
                     ? `${selectedFolderList.length} selected`
-                    : searchText.trim() || filterTypes.size > 0 || filterGames.size > 0
+                    : searchText.trim() || tagFiltersOn
                       ? `${visibleFolders.length} of ${folders.length} match`
                       : (
                         <>
@@ -4154,7 +4145,7 @@ export function StreamsPage({
           <div className="flex items-center gap-2">
             <Tooltip
               side="bottom"
-              open={(searchHovered || searchFocused) && searchQuery === '' && filterTypes.size === 0 && filterGames.size === 0}
+              open={(searchHovered || searchFocused) && searchQuery === '' && !tagFiltersOn}
               maxWidth="max-w-sm"
               triggerClassName="flex-1"
               content={
@@ -4162,6 +4153,7 @@ export function StreamsPage({
                   <span className="text-primary font-medium">Search titles, topics, types, dates, and notes</span>
                   <span className="text-label">Comma: every term must match. Semicolon: any group matches.</span>
                   <span className="text-label">Use ( to filter by a Type tag, or [ by a topic tag.</span>
+                  <span className="text-label">Put ! in front of a word or a tag to hide the streams that match.</span>
                   <div className="flex flex-col gap-0.5 text-secondary">
                     <span><span className="font-mono text-label">topic1, topic2</span> — both must match</span>
                     <span><span className="font-mono text-label">topic1; topic2</span> — either one matches</span>
@@ -4206,7 +4198,7 @@ export function StreamsPage({
               <Loader2 size={14} className="animate-spin" /> Loading…
             </div>
           ) : visibleFolders.length === 0 ? (
-            searchQuery || filterTypes.size > 0 || filterGames.size > 0 ? (
+            searchQuery || tagFiltersOn ? (
               <div className="flex items-center justify-center h-32 text-secondary text-sm">
                 No streams match the current filters.
               </div>

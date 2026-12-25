@@ -1,5 +1,5 @@
 import React, { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Search, X } from 'lucide-react'
+import { Ban, Search, X } from 'lucide-react'
 import { fieldClass, GHOST_FIELD } from './field'
 import { ComboTagChip } from './TagComboBox'
 import { TagSuggestions } from './TagSuggestions'
@@ -8,11 +8,17 @@ import { TAG_WRAPPERS, openTagsAt, withoutOpenTag, closedTagAt, tagsOffered, typ
 /** One kind of tag the field filters by. */
 export interface TagSearchGroup {
   kind: TagKind
-  /** The tags of this kind that are chips now, in the order they show. */
+  /** The tags of this kind that are chips now, in the order they show: a
+   *  stream has to have each of them. */
   chosen: string[]
+  /** The tags of this kind that are chips turned around: a stream that
+   *  has one of them is left out. */
+  excluded?: string[]
   /** Every tag of this kind there is. */
   options: string[]
-  onAdd: (tag: string) => void
+  /** A tag was asked for, as one to have or (`negated`) one to leave out.
+   *  It may be a chip of the other sort already: then it changes sides. */
+  onAdd: (tag: string, negated: boolean) => void
   onRemove: (tag: string) => void
   /** The look of this kind's chip in the field: its color classes. */
   chipClass: (tag: string) => string
@@ -22,6 +28,8 @@ export interface TagSearchGroup {
   /** Tags that are offered and cannot be picked, because picking one
    *  would leave nothing to show. */
   dimmed?: ReadonlySet<string>
+  /** The same for a tag to leave out. */
+  dimmedExcluded?: ReadonlySet<string>
 }
 
 interface TagSearchFieldProps {
@@ -48,6 +56,12 @@ const CLOSERS = new Set(Object.values(TAG_WRAPPERS).map(w => w.close))
 /** What the popup calls each kind, above its tags. */
 const KIND_LABEL: Record<TagKind, string> = { type: 'Type tags', topic: 'Topic tags' }
 
+/** The tags of a group that are chips, of either sort. */
+const chipsOf = (g: TagSearchGroup): Set<string> => new Set([...g.chosen, ...(g.excluded ?? [])])
+/** The tags of a group that cannot be picked, for the sort asked for. */
+const dimmedOf = (g: TagSearchGroup | undefined, negated: boolean): ReadonlySet<string> | undefined =>
+  (negated ? g?.dimmedExcluded : g?.dimmed)
+
 /** A search that also filters by tag (STR-30): a `SearchField` to look at,
  *  with the tags that filter as chips in front of the typed text.
  *
@@ -59,6 +73,10 @@ const KIND_LABEL: Record<TagKind, string> = { type: 'Type tags', topic: 'Topic t
  *  the typed piece out of the text. Escape closes the popup and leaves the
  *  piece as plain text, and so does a wrapper that names no tag: a title
  *  may hold brackets of its own.
+ *
+ *  A `!` right in front of the wrapper asks for a tag to leave out
+ *  (STR-50): its chip has a slashed circle in front of the name, and the
+ *  streams that have the tag are hidden.
  *
  *  A chip goes by its own button, or by Backspace at the start of the
  *  text. The field stays one line: when the chips need more room than it
@@ -88,16 +106,17 @@ export const TagSearchField = React.forwardRef<HTMLInputElement, TagSearchFieldP
       for (const at of [...openAtCaret].reverse()) {
         const g = groupOf(at.kind)
         if (!g || dismissed.includes(at.start)) continue
-        const tags = tagsOffered(g.options, new Set(g.chosen), at.query)
+        const tags = tagsOffered(g.options, chipsOf(g), at.query)
         if (tags.length > 0) return { open: at, group: g, offered: tags }
       }
     }
     return { open: null, group: undefined, offered: [] }
   }, [focused, openAtCaret, dismissed, groups])
-  const pickable = (i: number): boolean => i >= 0 && i < offered.length && !group?.dimmed?.has(offered[i])
+  const dimmed = dimmedOf(group, open?.negated ?? false)
+  const pickable = (i: number): boolean => i >= 0 && i < offered.length && !dimmed?.has(offered[i])
   const showing = !!open && !!group
 
-  const searched = showing && open ? value.slice(0, open.start) + value.slice(caret) : value
+  const searched = showing && open ? value.slice(0, open.from) + value.slice(caret) : value
   useEffect(() => { onSearchText?.(searched) }, [searched])
 
   // The first tag that can be picked is the one Enter takes.
@@ -105,7 +124,7 @@ export const TagSearchField = React.forwardRef<HTMLInputElement, TagSearchFieldP
   useEffect(() => {
     const first = offered.findIndex((_, i) => pickable(i))
     setHighlight(first === -1 ? 0 : first)
-  }, [offeredKey, open?.kind])
+  }, [offeredKey, open?.kind, open?.negated])
 
   // A wrapper that Escape closed stays closed while it is open at the
   // caret. Once the caret has left it, or it is gone, its mark goes too.
@@ -123,9 +142,9 @@ export const TagSearchField = React.forwardRef<HTMLInputElement, TagSearchFieldP
     setCaret(at)
   }, [value])
 
-  const makeChip = (kind: TagKind, tag: string, text: string, at: number): void => {
+  const makeChip = (kind: TagKind, tag: string, negated: boolean, text: string, at: number): void => {
     const g = groupOf(kind)
-    if (g && !g.chosen.includes(tag)) g.onAdd(tag)
+    if (g && !(negated ? g.excluded ?? [] : g.chosen).includes(tag)) g.onAdd(tag, negated)
     caretAfter.current = at
     onChange(text)
     // The text may come out the same (the wrapper was all of it and the
@@ -136,27 +155,37 @@ export const TagSearchField = React.forwardRef<HTMLInputElement, TagSearchFieldP
   const pick = (tag: string): void => {
     if (!open) return
     const next = withoutOpenTag(value, open, caret)
-    makeChip(open.kind, tag, next.text, next.caret)
+    makeChip(open.kind, tag, open.negated, next.text, next.caret)
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const text = e.target.value
     const at = e.target.selectionStart ?? text.length
     // A closing character typed right after a tag's exact name makes the
-    // chip. A tag that cannot be picked stays text, as in the popup.
+    // chip. A tag that cannot be picked stays text, as in the popup. One
+    // that is a chip of the other sort changes sides: the popup does not
+    // offer it, and what was typed says plainly what is wanted.
     const typed = (e.nativeEvent as InputEvent).data
     if (typed && CLOSERS.has(typed) && text[at - 1] === typed) {
       const made = closedTagAt(text, at, kind => groupOf(kind)?.options ?? [])
-      if (made && !groupOf(made.kind)?.dimmed?.has(made.tag)) {
-        makeChip(made.kind, made.tag, made.text, made.caret)
-        return
+      const g = made ? groupOf(made.kind) : undefined
+      if (made && g) {
+        const otherSort = (made.negated ? g.chosen : g.excluded ?? []).includes(made.tag)
+        if (otherSort || !dimmedOf(g, made.negated)?.has(made.tag)) {
+          makeChip(made.kind, made.tag, made.negated, made.text, made.caret)
+          return
+        }
       }
     }
     setCaret(at)
     onChange(text)
   }
 
-  const chips = groups.flatMap(g => g.chosen.map(tag => ({ g, tag })))
+  // The tags to have come first, then the ones to leave out.
+  const chips = [
+    ...groups.flatMap(g => g.chosen.map(tag => ({ g, tag, negated: false }))),
+    ...groups.flatMap(g => (g.excluded ?? []).map(tag => ({ g, tag, negated: true }))),
+  ]
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>): void => {
     if (showing) {
@@ -204,12 +233,14 @@ export const TagSearchField = React.forwardRef<HTMLInputElement, TagSearchFieldP
         </span>
         {chips.length > 0 && (
           <div className="flex items-center justify-end gap-1 shrink-0 max-w-[60%] overflow-hidden mr-1.5">
-            {chips.map(({ g, tag }) => (
+            {chips.map(({ g, tag, negated }) => (
               <ComboTagChip
-                key={`${g.kind}:${tag}`}
+                key={`${negated ? 'without' : 'with'}:${g.kind}:${tag}`}
                 text={tag}
                 chipClassName={`inline-flex items-center gap-1 shrink-0 max-w-[12rem] ${g.chipClass(tag)}`}
                 textureStyle={g.chipStyle?.(tag)}
+                sign={negated ? <><Ban size={10} className="shrink-0" aria-hidden /><span className="sr-only">Without</span></> : undefined}
+                note={negated ? 'Streams with this tag are hidden.' : undefined}
                 onRemove={() => { g.onRemove(tag); inputRef.current?.focus() }}
               />
             ))}
@@ -256,8 +287,8 @@ export const TagSearchField = React.forwardRef<HTMLInputElement, TagSearchFieldP
           onPick={pick}
           tagColors={group.tagColors}
           topics={group.kind === 'topic'}
-          label={KIND_LABEL[group.kind]}
-          dimmed={group.dimmed}
+          label={open.negated ? `${KIND_LABEL[group.kind]} to exclude` : KIND_LABEL[group.kind]}
+          dimmed={dimmed}
         />
       )}
     </div>

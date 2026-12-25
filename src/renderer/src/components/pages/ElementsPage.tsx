@@ -597,38 +597,46 @@ export function ElementsPage() {
  *  as a select, open it is a search box over the options. */
 /** The search of the streams list, which also filters by tag: `(` asks
  *  for a Type tag and `[` for a topic tag, and a picked one is a chip in
- *  front of the text. Here the samples with a color stand for Type tags
- *  and three plain names for topic tags. */
+ *  front of the text. With a `!` in front it is a tag to leave out, and
+ *  its chip has the slashed circle. Here the samples with a color stand
+ *  for Type tags and three plain names for topic tags. */
 function TagSearchSpec() {
   const [text, setText] = useState('')
-  const [types, setTypes] = useState<string[]>(['Celeste'])
-  const [topics, setTopics] = useState<string[]>([])
+  // Each sample tag that is a chip, and whether it is one to leave out.
+  const [types, setTypes] = useState<Record<string, boolean>>({ Celeste: false, Factorio: true })
+  const [topics, setTopics] = useState<Record<string, boolean>>({ 'First look': true })
   const sampleTopics = SAMPLE_PLAIN_TOPICS
+  const without = (chips: Record<string, boolean>, tag: string): Record<string, boolean> =>
+    Object.fromEntries(Object.entries(chips).filter(([name]) => name !== tag))
+  const chosen = (chips: Record<string, boolean>, negated: boolean): string[] =>
+    Object.keys(chips).filter(tag => chips[tag] === negated)
   return (
-    <Spec label="Tag search: type ( for a Type tag, [ for a topic tag" className="max-w-xl">
+    <Spec label="Tag search: type ( for a Type tag, [ for a topic tag, with ! in front for one to leave out" className="max-w-xl">
       <TagSearchField
         aria-label="Sample tag search"
         value={text}
         onChange={setText}
-        onClear={() => { setText(''); setTypes([]); setTopics([]) }}
+        onClear={() => { setText(''); setTypes({}); setTopics({}) }}
         placeholder="Search"
         groups={[
           {
             kind: 'type',
-            chosen: types,
+            chosen: chosen(types, false),
+            excluded: chosen(types, true),
             options: SAMPLE_TOPICS,
-            onAdd: tag => setTypes(prev => [...prev, tag]),
-            onRemove: tag => setTypes(prev => prev.filter(t => t !== tag)),
+            onAdd: (tag, negated) => setTypes(prev => ({ ...prev, [tag]: negated })),
+            onRemove: tag => setTypes(prev => without(prev, tag)),
             chipClass: tag => `text-[11px] tag-chip tag-chip-compact ${getTagColor(SAMPLE_TAG_COLORS[tag]).chip}`,
             chipStyle: tag => getTagTextureStyle(SAMPLE_TAG_TEXTURES[tag], SAMPLE_TAG_COLORS[tag]),
             tagColors: SAMPLE_TAG_COLORS,
           },
           {
             kind: 'topic',
-            chosen: topics,
+            chosen: chosen(topics, false),
+            excluded: chosen(topics, true),
             options: sampleTopics,
-            onAdd: tag => setTopics(prev => [...prev, tag]),
-            onRemove: tag => setTopics(prev => prev.filter(t => t !== tag)),
+            onAdd: (tag, negated) => setTopics(prev => ({ ...prev, [tag]: negated })),
+            onRemove: tag => setTopics(prev => without(prev, tag)),
             chipClass: () => `text-[10px] leading-tight tag-chip [--tag-px:0.375rem] ${TOPIC_TAG_LOOK}`,
           },
         ]}

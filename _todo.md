@@ -241,6 +241,7 @@
 
 - **STR-50** [impact:1]
   Add ability to negate tags and keywords with "!" in the search
+  Built 2026-12-25, awaiting review. Decided that day: the `!` stands in front, of a word (`!boss`) and of a tag's wrapper (`!(`, `![`); it counts at the start only, so a title's own `!` is text, and alone it does nothing yet; a tag to leave out is the tag's chip with a slashed circle in front of the name; a tag whose leaving out would empty the list is dimmed in the popup. A minus was weighed and dropped: it would collide with dates typed from their hyphen.
 
 - **STR-57** [impact:1] [ui]
   Allow the user to change the timing of the relay auto go live with a simple timeline editor. It should allow them to change the timing of the various steps from detecting the stream to actually forwarding the stream to pressing the go live buttons. With minmax values that make sense.
