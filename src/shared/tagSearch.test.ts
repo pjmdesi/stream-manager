@@ -6,13 +6,16 @@ import { openTagsAt, withoutPiece, withoutOpenTag, tagNamed, closedTagAt, tagsOf
 const topics = ['Beat Saber', 'Chill', 'Zelda (BOTW)', 'Factorio']
 const types = ['games', 'Just Chatting', 'IRL', 'Co-op [2P]']
 const optionsOf = (kind: 'topic' | 'type'): string[] => (kind === 'topic' ? topics : types)
+/** A wrapper that is open, as `openTagsAt` reports it. */
+const open = (kind: 'topic' | 'type', start: number, query: string, negated = false) =>
+  ({ kind, start, query, negated, from: negated ? start - 1 : start })
 
 test('a wrapper is open from its opening character to the caret', () => {
-  assert.deepEqual(openTagsAt('[', 1), [{ kind: 'topic', start: 0, query: '' }])
-  assert.deepEqual(openTagsAt('[Beat', 5), [{ kind: 'topic', start: 0, query: 'Beat' }])
-  assert.deepEqual(openTagsAt('boss fight, (Just', 17), [{ kind: 'type', start: 12, query: 'Just' }])
+  assert.deepEqual(openTagsAt('[', 1), [open('topic', 0, '')])
+  assert.deepEqual(openTagsAt('[Beat', 5), [open('topic', 0, 'Beat')])
+  assert.deepEqual(openTagsAt('boss fight, (Just', 17), [open('type', 12, 'Just')])
   // Only what stands before the caret counts.
-  assert.deepEqual(openTagsAt('[Beat Saber', 3), [{ kind: 'topic', start: 0, query: 'Be' }])
+  assert.deepEqual(openTagsAt('[Beat Saber', 3), [open('topic', 0, 'Be')])
   assert.deepEqual(openTagsAt('[Beat', 0), [])
   assert.deepEqual(openTagsAt('boss fight', 10), [])
   assert.deepEqual(openTagsAt('', 0), [])
@@ -22,29 +25,29 @@ test('a wrapper that was closed is no longer open', () => {
   assert.deepEqual(openTagsAt('[Chill]', 7), [])
   assert.deepEqual(openTagsAt('[S4E9] finale', 13), [])
   // After a closed one, a new one opens.
-  assert.deepEqual(openTagsAt('[S4E9] (IR', 10), [{ kind: 'type', start: 7, query: 'IR' }])
+  assert.deepEqual(openTagsAt('[S4E9] (IR', 10), [open('type', 7, 'IR')])
   // Only its own closing character closes it.
-  assert.deepEqual(openTagsAt('[Chill) more', 12), [{ kind: 'topic', start: 0, query: 'Chill) more' }])
+  assert.deepEqual(openTagsAt('[Chill) more', 12), [open('topic', 0, 'Chill) more')])
 })
 
 test('a whole pair inside a wrapper is part of what was typed', () => {
-  assert.deepEqual(openTagsAt('[Zelda (BOTW)', 13), [{ kind: 'topic', start: 0, query: 'Zelda (BOTW)' }])
-  assert.deepEqual(openTagsAt('(Co-op [2P]', 11), [{ kind: 'type', start: 0, query: 'Co-op [2P]' }])
+  assert.deepEqual(openTagsAt('[Zelda (BOTW)', 13), [open('topic', 0, 'Zelda (BOTW)')])
+  assert.deepEqual(openTagsAt('(Co-op [2P]', 11), [open('type', 0, 'Co-op [2P]')])
   // The same kind of pair too.
-  assert.deepEqual(openTagsAt('[a [b] c', 8), [{ kind: 'topic', start: 0, query: 'a [b] c' }])
+  assert.deepEqual(openTagsAt('[a [b] c', 8), [open('topic', 0, 'a [b] c')])
 })
 
 test('more than one wrapper can be open, the innermost first', () => {
   // A topic's name with a parenthesis in it, half typed: the parenthesis
   // opens the Type wrapper, and the topic wrapper around it stays open.
-  const open = openTagsAt('[Zelda (BO', 10)
-  assert.deepEqual(open, [
-    { kind: 'type', start: 7, query: 'BO' },
-    { kind: 'topic', start: 0, query: 'Zelda (BO' },
+  const both = openTagsAt('[Zelda (BO', 10)
+  assert.deepEqual(both, [
+    open('type', 7, 'BO'),
+    open('topic', 0, 'Zelda (BO'),
   ])
   // The search bar shows the outermost one that has a tag to offer: here
   // the topic wrapper, whose piece fits the topic with the parenthesis.
-  assert.deepEqual(tagsOffered(topics, new Set(), open[1].query), ['Zelda (BOTW)'])
+  assert.deepEqual(tagsOffered(topics, new Set(), both[1].query), ['Zelda (BOTW)'])
   // Right after the parenthesis the inner one would offer every Type tag,
   // and the outer one still has its topic.
   const atParen = openTagsAt('[Zelda (', 8)
@@ -66,9 +69,9 @@ test('the piece that became a chip leaves the text, and two spaces that meet bec
 
 test('a pick takes the open piece out, with a closing character that already follows the caret', () => {
   const text = 'boss [Bea] fight'
-  const [open] = openTagsAt(text, 9)
-  assert.deepEqual(open, { kind: 'topic', start: 5, query: 'Bea' })
-  assert.deepEqual(withoutOpenTag(text, open, 9), { text: 'boss fight', caret: 5 })
+  const [open1] = openTagsAt(text, 9)
+  assert.deepEqual(open1, open('topic', 5, 'Bea'))
+  assert.deepEqual(withoutOpenTag(text, open1, 9), { text: 'boss fight', caret: 5 })
   // Without one, only up to the caret: what follows was not part of it.
   const [open2] = openTagsAt('boss [Bea fight', 9)
   assert.deepEqual(withoutOpenTag('boss [Bea fight', open2, 9), { text: 'boss fight', caret: 5 })
@@ -78,17 +81,17 @@ test('a pick takes the open piece out, with a closing character that already fol
 })
 
 test('the closing character after a tag\'s exact name makes the chip, whatever the case', () => {
-  assert.deepEqual(closedTagAt('[beat saber]', 12, optionsOf), { kind: 'topic', tag: 'Beat Saber', text: '', caret: 0 })
-  assert.deepEqual(closedTagAt('boss, (irl) fight', 11, optionsOf), { kind: 'type', tag: 'IRL', text: 'boss, fight', caret: 6 })
-  assert.deepEqual(closedTagAt('[ Chill ]', 9, optionsOf), { kind: 'topic', tag: 'Chill', text: '', caret: 0 })
+  assert.deepEqual(closedTagAt('[beat saber]', 12, optionsOf), { kind: 'topic', tag: 'Beat Saber', negated: false, text: '', caret: 0 })
+  assert.deepEqual(closedTagAt('boss, (irl) fight', 11, optionsOf), { kind: 'type', tag: 'IRL', negated: false, text: 'boss, fight', caret: 6 })
+  assert.deepEqual(closedTagAt('[ Chill ]', 9, optionsOf), { kind: 'topic', tag: 'Chill', negated: false, text: '', caret: 0 })
 })
 
 test('a name with brackets of its own is closed by the last one', () => {
   // The name's own closing character names no tag and stays text.
   assert.equal(closedTagAt('[Zelda (BOTW)', 13, optionsOf), null)
-  assert.deepEqual(closedTagAt('[Zelda (BOTW)]', 14, optionsOf), { kind: 'topic', tag: 'Zelda (BOTW)', text: '', caret: 0 })
+  assert.deepEqual(closedTagAt('[Zelda (BOTW)]', 14, optionsOf), { kind: 'topic', tag: 'Zelda (BOTW)', negated: false, text: '', caret: 0 })
   assert.equal(closedTagAt('(Co-op [2P]', 11, optionsOf), null)
-  assert.deepEqual(closedTagAt('boss (co-op [2p])', 17, optionsOf), { kind: 'type', tag: 'Co-op [2P]', text: 'boss ', caret: 5 })
+  assert.deepEqual(closedTagAt('boss (co-op [2p])', 17, optionsOf), { kind: 'type', tag: 'Co-op [2P]', negated: false, text: 'boss ', caret: 5 })
 })
 
 test('a wrapper around anything else stays plain text', () => {
@@ -103,6 +106,33 @@ test('a wrapper around anything else stays plain text', () => {
   assert.equal(closedTagAt('[Chill)', 7, optionsOf), null)
   assert.equal(closedTagAt('[]', 2, optionsOf), null)
   assert.equal(closedTagAt('Chill]', 6, optionsOf), null)
+})
+
+test('a ! right in front of a wrapper asks for a tag to leave out', () => {
+  assert.deepEqual(openTagsAt('![', 2), [open('topic', 1, '', true)])
+  assert.deepEqual(openTagsAt('!(Just', 6), [open('type', 1, 'Just', true)])
+  // After a space, a comma, or a semicolon it counts too.
+  assert.deepEqual(openTagsAt('boss ![Fac', 10), [open('topic', 6, 'Fac', true)])
+  assert.deepEqual(openTagsAt('boss,!(IR', 9), [open('type', 6, 'IR', true)])
+  assert.deepEqual(openTagsAt('boss;![Fac', 10), [open('topic', 6, 'Fac', true)])
+  // The ! that ends a word is text, and so is one with a space after it.
+  assert.deepEqual(openTagsAt('wow![Fac', 8), [open('topic', 4, 'Fac')])
+  assert.deepEqual(openTagsAt('! [Fac', 6), [open('topic', 2, 'Fac')])
+  assert.deepEqual(openTagsAt('!![Fac', 6), [open('topic', 2, 'Fac')])
+  // A name with a parenthesis of its own: the outer wrapper is the turned one.
+  assert.deepEqual(openTagsAt('![Zelda (BO', 11), [open('type', 8, 'BO'), open('topic', 1, 'Zelda (BO', true)])
+})
+
+test('the ! leaves the text with the piece that became a chip', () => {
+  const [picked] = openTagsAt('boss ![Fac fight', 10)
+  assert.deepEqual(withoutOpenTag('boss ![Fac fight', picked, 10), { text: 'boss fight', caret: 5 })
+  assert.deepEqual(closedTagAt('![factorio]', 11, optionsOf), { kind: 'topic', tag: 'Factorio', negated: true, text: '', caret: 0 })
+  assert.deepEqual(closedTagAt('boss, !(irl) fight', 12, optionsOf), { kind: 'type', tag: 'IRL', negated: true, text: 'boss, fight', caret: 6 })
+  assert.deepEqual(closedTagAt('![Zelda (BOTW)]', 15, optionsOf), { kind: 'topic', tag: 'Zelda (BOTW)', negated: true, text: '', caret: 0 })
+  // No tag by that name: it stays text, and the ! with it.
+  assert.equal(closedTagAt('![S4E9]', 7, optionsOf), null)
+  // A ! that does not count leaves a plain chip and stays in the text.
+  assert.deepEqual(closedTagAt('wow![chill]', 11, optionsOf), { kind: 'topic', tag: 'Chill', negated: false, text: 'wow!', caret: 4 })
 })
 
 test('a tag is named by its whole name only', () => {
