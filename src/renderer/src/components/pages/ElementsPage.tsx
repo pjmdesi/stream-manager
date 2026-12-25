@@ -152,6 +152,8 @@ const FIELD_SIZES: { size: FieldSize; label: string }[] = [
 ]
 
 const SAMPLE_TOPICS = ['Hollow Knight', 'Celeste', 'Factorio', 'Outer Wilds']
+/** Names without a color, for the samples of topic tags. */
+const SAMPLE_PLAIN_TOPICS = ['Chill', 'Co-op', 'First look']
 const SAMPLE_TAG_COLORS: Record<string, string> = { 'Hollow Knight': 'blue', Celeste: 'pink', Factorio: 'orange', 'Outer Wilds': 'teal' }
 const SAMPLE_TAG_TEXTURES: Record<string, string> = { 'Hollow Knight': 'solid', Celeste: 'diagonal', Factorio: 'dots', 'Outer Wilds': 'crosshatch' }
 const LONG_TEXT = 'A long line of sample text that does not fit in the space it is given, so it has to be cut off somewhere and show the rest another way.'
@@ -207,6 +209,7 @@ export function ElementsPage() {
   const [over, setOver] = useState(1.4)
   const [bar, setBar] = useState(35)
   const [tags, setTags] = useState(['Hollow Knight', 'Celeste'])
+  const [topicTags, setTopicTags] = useState(['Chill', 'Co-op'])
   const [modal, setModal] = useState(false)
 
   return (
@@ -384,6 +387,9 @@ export function ElementsPage() {
             </Spec>
             <Spec label="Tag combo box">
               <TagComboBox values={tags} onChange={setTags} allOptions={SAMPLE_TOPICS} tagColors={SAMPLE_TAG_COLORS} tagTextures={SAMPLE_TAG_TEXTURES} />
+            </Spec>
+            <Spec label="Tag combo box, topic tags">
+              <TagComboBox topics values={topicTags} onChange={setTopicTags} allOptions={SAMPLE_PLAIN_TOPICS} />
             </Spec>
             <TagSearchSpec />
             <SearchSelectSpec />
@@ -590,16 +596,16 @@ export function ElementsPage() {
 /** A select with a search, for a list too long to scroll: closed it is drawn
  *  as a select, open it is a search box over the options. */
 /** The search of the streams list, which also filters by tag: `(` asks
- *  for a topic tag and `[` for a Type tag, and a picked one is a chip in
+ *  for a Type tag and `[` for a topic tag, and a picked one is a chip in
  *  front of the text. Here the samples with a color stand for Type tags
  *  and three plain names for topic tags. */
 function TagSearchSpec() {
   const [text, setText] = useState('')
   const [types, setTypes] = useState<string[]>(['Celeste'])
   const [topics, setTopics] = useState<string[]>([])
-  const sampleTopics = ['Chill', 'Co-op', 'First look']
+  const sampleTopics = SAMPLE_PLAIN_TOPICS
   return (
-    <Spec label="Tag search: type ( for a topic tag, [ for a Type tag" className="max-w-xl">
+    <Spec label="Tag search: type ( for a Type tag, [ for a topic tag" className="max-w-xl">
       <TagSearchField
         aria-label="Sample tag search"
         value={text}

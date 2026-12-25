@@ -1,10 +1,10 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
-import { getTagColor } from '../../constants/tagColors'
+import { getTagColor, TOPIC_TAG_COLOR } from '../../constants/tagColors'
 import { useAnchorRect } from '../../hooks/useAnchorRect'
 
-/** A tag's name with the typed part of it set off. */
-function HighlightMatch({ text, query }: { text: string; query: string }) {
+/** A tag's name with the typed part of it set off: bold, and in `tone`. */
+function HighlightMatch({ text, query, tone }: { text: string; query: string; tone: string }) {
   const idx = text.toLowerCase().indexOf(query.toLowerCase())
   if (idx === -1) return <>{text}</>
   // One inline span, not a fragment: the chip is a flex box, and a fragment
@@ -14,7 +14,7 @@ function HighlightMatch({ text, query }: { text: string; query: string }) {
   return (
     <span>
       {text.slice(0, idx)}
-      <span className="font-semibold text-accent-300">{text.slice(idx, idx + query.length)}</span>
+      <span className={`font-semibold ${tone}`}>{text.slice(idx, idx + query.length)}</span>
       {text.slice(idx + query.length)}
     </span>
   )
@@ -49,6 +49,11 @@ interface TagSuggestionsProps {
   onPick: (tag: string) => void
   /** The color of each tag that has one of its own (Type tags). */
   tagColors?: Record<string, string>
+  /** These are topic tags: every one has the topic look. */
+  topics?: boolean
+  /** A line above the tags that says what they are ("Topic tags"), for a
+   *  field that offers more than one kind. */
+  label?: string
   /** Tags that are shown and cannot be picked: picking one would leave
    *  nothing to show. */
   dimmed?: ReadonlySet<string>
@@ -60,13 +65,16 @@ interface TagSuggestionsProps {
  *  stream sidebar (`TagComboBox`) and the search of the streams list
  *  (`TagSearchField`). Each tag is a chip to click; the highlighted one,
  *  which Enter picks, has a ring. A click keeps the focus in the field. */
-export function TagSuggestions({ anchorRef, options, query, highlightedIndex, onHighlight, onPick, tagColors, dimmed, children }: TagSuggestionsProps) {
+export function TagSuggestions({ anchorRef, options, query, highlightedIndex, onHighlight, onPick, tagColors, topics, label, dimmed, children }: TagSuggestionsProps) {
   return (
     <SuggestionsPortal anchorRef={anchorRef}>
+      {label && options.length > 0 && (
+        <p className="px-2 pt-1.5 text-[10px] uppercase tracking-wider text-muted">{label}</p>
+      )}
       {options.length > 0 && (
-        <div className="p-2 flex flex-wrap gap-1.5" role="listbox">
+        <div className="p-2 flex flex-wrap gap-1.5" role="listbox" aria-label={label}>
           {options.map((option, i) => {
-            const color = getTagColor(tagColors?.[option])
+            const color = topics ? TOPIC_TAG_COLOR : getTagColor(tagColors?.[option])
             const off = dimmed?.has(option) ?? false
             const highlighted = i === highlightedIndex && !off
             return (
@@ -83,7 +91,7 @@ export function TagSuggestions({ anchorRef, options, query, highlightedIndex, on
                     : highlighted ? `ring-2 ${color.ring} ring-offset-1 ring-offset-panel` : 'opacity-70 hover:opacity-100'
                 }`}
               >
-                {query ? <HighlightMatch text={option} query={query} /> : option}
+                {query ? <HighlightMatch text={option} query={query} tone={topics ? 'text-strong' : 'text-accent-300'} /> : option}
               </button>
             )
           })}

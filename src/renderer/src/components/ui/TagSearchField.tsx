@@ -3,7 +3,7 @@ import { Search, X } from 'lucide-react'
 import { fieldClass, GHOST_FIELD } from './field'
 import { ComboTagChip } from './TagComboBox'
 import { TagSuggestions } from './TagSuggestions'
-import { TAG_WRAPPERS, openTagAt, withoutOpenTag, closedTagAt, tagsOffered, type TagKind } from '../../../../shared/tagSearch'
+import { TAG_WRAPPERS, openTagsAt, withoutOpenTag, closedTagAt, tagsOffered, type TagKind, type OpenTag } from '../../../../shared/tagSearch'
 
 /** One kind of tag the field filters by. */
 export interface TagSearchGroup {
@@ -45,16 +45,20 @@ interface TagSearchFieldProps {
 
 const CLOSERS = new Set(Object.values(TAG_WRAPPERS).map(w => w.close))
 
+/** What the popup calls each kind, above its tags. */
+const KIND_LABEL: Record<TagKind, string> = { type: 'Type tags', topic: 'Topic tags' }
+
 /** A search that also filters by tag (STR-30): a `SearchField` to look at,
  *  with the tags that filter as chips in front of the typed text.
  *
- *  A tag is asked for by typing its wrapper, `(` for a topic tag and `[`
- *  for a Type tag (src/shared/tagSearch.ts). While a wrapper is open the
- *  popup of the tag fields (`TagSuggestions`) offers the tags that fit. A
- *  click or Enter on one, or the closing character after a tag's exact
- *  name, makes the chip and takes the typed piece out of the text. Escape
- *  closes the popup and leaves the piece as plain text, and so does a
- *  wrapper that names no tag: a title may hold brackets of its own.
+ *  A tag is asked for by typing its wrapper, `(` for a Type tag and `[`
+ *  for a topic tag (src/shared/tagSearch.ts). While a wrapper is open the
+ *  popup of the tag fields (`TagSuggestions`) offers the tags that fit,
+ *  under a line that names their kind. A click or Enter on one, or the
+ *  closing character after a tag's exact name, makes the chip and takes
+ *  the typed piece out of the text. Escape closes the popup and leaves the
+ *  piece as plain text, and so does a wrapper that names no tag: a title
+ *  may hold brackets of its own.
  *
  *  A chip goes by its own button, or by Backspace at the start of the
  *  text. The field stays one line: when the chips need more room than it
@@ -67,24 +71,31 @@ export const TagSearchField = React.forwardRef<HTMLInputElement, TagSearchFieldP
   const frameRef = useRef<HTMLDivElement>(null)
   const [caret, setCaret] = useState(0)
   const [focused, setFocused] = useState(false)
-  /** Where a wrapper stands that Escape closed: it stays plain text. */
-  const [dismissed, setDismissed] = useState<number | null>(null)
+  /** Where the wrappers stand that Escape closed: they stay plain text. */
+  const [dismissed, setDismissed] = useState<number[]>([])
   const [highlight, setHighlight] = useState(0)
   /** Where the caret goes once a change of the text made here has landed. */
   const caretAfter = useRef<number | null>(null)
 
   const groupOf = (kind: TagKind): TagSearchGroup | undefined => groups.find(g => g.kind === kind)
-  const open = useMemo(() => {
-    const at = focused ? openTagAt(value, caret) : null
-    return at && at.start !== dismissed ? at : null
-  }, [focused, value, caret, dismissed])
-  const group = open ? groupOf(open.kind) : undefined
-  const offered = useMemo(
-    () => (group && open ? tagsOffered(group.options, new Set(group.chosen), open.query) : []),
-    [group?.options, group?.chosen, open?.query, open?.kind],
-  )
+  // The wrapper the popup is for: the outermost one at the caret that has
+  // a tag to offer. A name may hold the other kind's opening character
+  // ("Zelda (BOTW)" typed after `[`): then two wrappers are open, and a tag
+  // that fits the outer one's piece has that character in its name.
+  const openAtCaret = useMemo(() => openTagsAt(value, caret), [value, caret])
+  const { open, group, offered } = useMemo((): { open: OpenTag | null; group: TagSearchGroup | undefined; offered: string[] } => {
+    if (focused) {
+      for (const at of [...openAtCaret].reverse()) {
+        const g = groupOf(at.kind)
+        if (!g || dismissed.includes(at.start)) continue
+        const tags = tagsOffered(g.options, new Set(g.chosen), at.query)
+        if (tags.length > 0) return { open: at, group: g, offered: tags }
+      }
+    }
+    return { open: null, group: undefined, offered: [] }
+  }, [focused, openAtCaret, dismissed, groups])
   const pickable = (i: number): boolean => i >= 0 && i < offered.length && !group?.dimmed?.has(offered[i])
-  const showing = !!open && !!group && offered.length > 0
+  const showing = !!open && !!group
 
   const searched = showing && open ? value.slice(0, open.start) + value.slice(caret) : value
   useEffect(() => { onSearchText?.(searched) }, [searched])
@@ -96,11 +107,13 @@ export const TagSearchField = React.forwardRef<HTMLInputElement, TagSearchFieldP
     setHighlight(first === -1 ? 0 : first)
   }, [offeredKey, open?.kind])
 
-  // A wrapper that Escape closed stays closed while it is the one at the
-  // caret. Once the caret has left it, or it is gone, the mark goes too.
+  // A wrapper that Escape closed stays closed while it is open at the
+  // caret. Once the caret has left it, or it is gone, its mark goes too.
   useEffect(() => {
-    if (dismissed !== null && openTagAt(value, caret)?.start !== dismissed) setDismissed(null)
-  }, [value, caret, dismissed])
+    if (dismissed.length === 0) return
+    const still = dismissed.filter(start => openAtCaret.some(at => at.start === start))
+    if (still.length !== dismissed.length) setDismissed(still)
+  }, [openAtCaret, dismissed])
 
   useLayoutEffect(() => {
     if (caretAfter.current === null) return
@@ -165,7 +178,7 @@ export const TagSearchField = React.forwardRef<HTMLInputElement, TagSearchFieldP
         // the field) is for the next press.
         e.preventDefault()
         e.stopPropagation()
-        if (open) setDismissed(open.start)
+        setDismissed(openAtCaret.map(at => at.start))
         return
       }
     }
@@ -242,6 +255,8 @@ export const TagSearchField = React.forwardRef<HTMLInputElement, TagSearchFieldP
           onHighlight={setHighlight}
           onPick={pick}
           tagColors={group.tagColors}
+          topics={group.kind === 'topic'}
+          label={KIND_LABEL[group.kind]}
           dimmed={group.dimmed}
         />
       )}

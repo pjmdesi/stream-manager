@@ -94,7 +94,7 @@ function getItems(isDumpMode: boolean): HelpItem[] {
 
         <ElementSection icon={<Search size={14} />} title="Search">
           <p>The search box above the list looks through titles, topics, types, dates, and notes. A comma between two terms means both must match; a semicolon means either one.</p>
-          <p>The same box filters by tag. Type <Kbd>(</Kbd> for a topic tag or <Kbd>[</Kbd> for a Type tag and pick one from the list that opens. The tag becomes a chip in front of the text, and every chip has to match. Remove a chip with the button on it, or with <Kbd>Backspace</Kbd> at the start of the text.</p>
+          <p>The same box filters by tag. Type <Kbd>(</Kbd> for a Type tag or <Kbd>[</Kbd> for a topic tag and pick one from the list that opens. The tag becomes a chip in front of the text, and every chip has to match. Remove a chip with the button on it, or with <Kbd>Backspace</Kbd> at the start of the text.</p>
         </ElementSection>
 
         <ElementSection icon={<ImageIcon size={14} />} title="Thumbnail">

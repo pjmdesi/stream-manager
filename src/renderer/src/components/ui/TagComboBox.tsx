@@ -1,6 +1,6 @@
 import React, { useState, useRef, useMemo, useEffect, useLayoutEffect, useCallback } from 'react'
 import { X } from 'lucide-react'
-import { getTagColor, getTagTextureStyle } from '../../constants/tagColors'
+import { getTagColor, getTagTextureStyle, TOPIC_TAG_COLOR } from '../../constants/tagColors'
 import { Tooltip } from './Tooltip'
 import { fieldClass } from './field'
 import { TagSuggestions } from './TagSuggestions'
@@ -135,6 +135,9 @@ interface TagComboBoxProps {
   emptyLabel?: string
   tagColors?: Record<string, string>
   tagTextures?: Record<string, string>
+  /** These are topic tags: every chip, and every tag of the popup, has the
+   *  topic look, since a topic has no color of its own. */
+  topics?: boolean
   /** Called when a tag is added that didn't previously exist in allOptions */
   onNewTag?: (tag: string) => void
   /** Renders chips at a slightly smaller size — for high-volume lists like Topics/Games */
@@ -160,6 +163,7 @@ export function TagComboBox({
   emptyLabel,
   tagColors,
   tagTextures,
+  topics,
   onNewTag,
   compact,
   selectedValue,
@@ -223,7 +227,7 @@ export function TagComboBox({
       onClick={() => inputRef.current?.focus()}
     >
       {values.map((v, idx) => {
-        const color = getTagColor(tagColors?.[v])
+        const color = topics ? TOPIC_TAG_COLOR : getTagColor(tagColors?.[v])
         return (
           <ComboTagChip
             key={v}
@@ -283,6 +287,7 @@ export function TagComboBox({
           onHighlight={setHighlightedIndex}
           onPick={add}
           tagColors={tagColors}
+          topics={topics}
         >
           {showAddNew && (
             <button

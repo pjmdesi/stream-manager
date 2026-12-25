@@ -4161,7 +4161,7 @@ export function StreamsPage({
                 <div className="flex flex-col gap-1">
                   <span className="text-primary font-medium">Search titles, topics, types, dates, and notes</span>
                   <span className="text-label">Comma: every term must match. Semicolon: any group matches.</span>
-                  <span className="text-label">Type ( to filter by a topic tag, or [ by a Type tag.</span>
+                  <span className="text-label">Use ( to filter by a Type tag, or [ by a topic tag.</span>
                   <div className="flex flex-col gap-0.5 text-secondary">
                     <span><span className="font-mono text-label">topic1, topic2</span> — both must match</span>
                     <span><span className="font-mono text-label">topic1; topic2</span> — either one matches</span>
@@ -8006,6 +8006,7 @@ function SidebarDetail({
                       allOptions={allGames}
                       placeholder="Add topic or game…"
                       emptyLabel="No topics added"
+                      topics
                       compact
                       // Selection drives `meta.primaryGame` — the value
                       // used by both the YT title's {game} merge field and

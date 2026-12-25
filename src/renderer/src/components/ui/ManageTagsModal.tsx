@@ -7,13 +7,9 @@ import { SegmentedRadio } from './SegmentedRadio'
 import { Tooltip } from './Tooltip'
 import { RenameField } from './RenameField'
 import { TagColorSwatches, TAG_SWATCHES_WIDTH } from './TagColorSwatches'
-import { getTagColor, pickColorForNewTag, TAG_TEXTURES, getTagTextureStyle, pickTextureForNewTag, DEFAULT_TAG_TEXTURE } from '../../constants/tagColors'
+import { getTagColor, pickColorForNewTag, TAG_TEXTURES, getTagTextureStyle, pickTextureForNewTag, DEFAULT_TAG_TEXTURE, TOPIC_TAG_LOOK } from '../../constants/tagColors'
 import { normalizeStreamTypes } from '../../lib/streamTitle'
 import type { StreamFolder } from '../../types'
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-const TOPIC_CHIP = 'bg-accent-900/40 text-accent-300 border-accent-300/40'
 
 // ─── Swatch picker portal ─────────────────────────────────────────────────────
 
@@ -1002,7 +998,7 @@ export function ManageTagsModal({
           onConfirmDelete={handleConfirmDelete}
           onSetCombineMode={v => { setCombineMode(v); if (!v) setSelected([]) }}
           onConfirmCombine={handleConfirmCombine}
-          chipClass={TOPIC_CHIP}
+          chipClass={TOPIC_TAG_LOOK}
           onRenameItem={onRenameGame}
           itemLinks={gameTagsLinks}
           tagTemplates={tagTemplates}

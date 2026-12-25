@@ -139,6 +139,7 @@ export function BulkTagModal({
             allOptions={isRemoving ? presentGames : allGames}
             placeholder={isRemoving ? 'Select topics to remove…' : 'Type to search or add…'}
             emptyLabel="No topics selected"
+            topics
             compact
           />
         </div>
