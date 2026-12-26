@@ -135,27 +135,29 @@ interface PendingConverterFile {
  *  ever spins most of the strip. */
 /** Third-party libraries listed in the About modal (APP-17) — the set
  *  that actually SHIPS in the product (build-time tooling excluded).
- *  Update alongside dependency changes. */
-const THIRD_PARTY_LIBS: { name: string; url: string; role: string }[] = [
-  { name: 'Electron', url: 'https://www.electronjs.org', role: 'Desktop app framework' },
-  { name: 'React', url: 'https://react.dev', role: 'UI framework' },
-  { name: 'FFmpeg', url: 'https://ffmpeg.org', role: 'All video processing: conversion, probing, and the stream relay (bundled build)' },
-  { name: 'Konva', url: 'https://konvajs.org', role: 'The thumbnail editor canvas (with react-konva)' },
-  { name: 'Tailwind CSS', url: 'https://tailwindcss.com', role: 'Styling' },
-  { name: 'Lucide', url: 'https://lucide.dev', role: 'Icons' },
-  { name: 'Motion', url: 'https://motion.dev', role: 'Animation' },
-  { name: 'Recursive', url: 'https://www.recursive.design', role: 'The app typeface (bundled, SIL Open Font License)' },
-  { name: 'Rajdhani', url: 'http://www.indiantypefoundry.com', role: 'The typeface of the Cyberstream 2077 theme (bundled, SIL Open Font License)' },
-  { name: 'Roboto', url: 'https://github.com/googlefonts/roboto-classic', role: 'The typeface of the YouTube previews in the thumbnail editor (bundled, SIL Open Font License)' },
-  { name: 'chokidar', url: 'https://github.com/paulmillr/chokidar', role: 'File watching for auto-rules and the streams library' },
-  { name: 'electron-store', url: 'https://github.com/sindresorhus/electron-store', role: 'Settings storage' },
-  { name: 'fluent-ffmpeg', url: 'https://github.com/fluent-ffmpeg/node-fluent-ffmpeg', role: 'ffmpeg command plumbing' },
-  { name: 'micromatch', url: 'https://github.com/micromatch/micromatch', role: 'Glob pattern matching for auto-rules' },
+ *  Update alongside dependency changes. The modal lists them by what they
+ *  are for, one group under the other, in the order of `LIB_GROUPS`. */
+const LIB_GROUPS = ['Framework', 'Interface', 'Video', 'Fonts', 'Files and data'] as const
+const THIRD_PARTY_LIBS: { name: string; url: string; role: string; group: (typeof LIB_GROUPS)[number] }[] = [
+  { group: 'Framework', name: 'Electron', url: 'https://www.electronjs.org', role: 'Desktop app framework' },
+  { group: 'Framework', name: 'React', url: 'https://react.dev', role: 'UI framework' },
+  { group: 'Interface', name: 'Tailwind CSS', url: 'https://tailwindcss.com', role: 'Styling' },
+  { group: 'Interface', name: 'Lucide', url: 'https://lucide.dev', role: 'Icons' },
+  { group: 'Interface', name: 'Motion', url: 'https://motion.dev', role: 'Animation' },
+  { group: 'Interface', name: 'Konva', url: 'https://konvajs.org', role: 'The thumbnail editor canvas (with react-konva)' },
+  { group: 'Interface', name: 'use-image', url: 'https://github.com/konvajs/use-image', role: 'Canvas image loading' },
+  { group: 'Video', name: 'FFmpeg', url: 'https://ffmpeg.org', role: 'All video processing: conversion, probing, and the stream relay (bundled build)' },
+  { group: 'Video', name: 'fluent-ffmpeg', url: 'https://github.com/fluent-ffmpeg/node-fluent-ffmpeg', role: 'ffmpeg command plumbing' },
+  { group: 'Fonts', name: 'Recursive', url: 'https://www.recursive.design', role: 'The app typeface (bundled, SIL Open Font License)' },
+  { group: 'Fonts', name: 'Rajdhani', url: 'http://www.indiantypefoundry.com', role: 'The typeface of the Cyberstream 2077 theme (bundled, SIL Open Font License)' },
+  { group: 'Fonts', name: 'Roboto', url: 'https://github.com/googlefonts/roboto-classic', role: 'The typeface of the YouTube previews in the thumbnail editor (bundled, SIL Open Font License)' },
+  { group: 'Files and data', name: 'chokidar', url: 'https://github.com/paulmillr/chokidar', role: 'File watching for auto-rules and the streams library' },
+  { group: 'Files and data', name: 'micromatch', url: 'https://github.com/micromatch/micromatch', role: 'Glob pattern matching for auto-rules' },
   // image-size's GitHub repo is archived-in-spirit; the README says the
   // project's future home is Codeberg, so link there.
-  { name: 'image-size', url: 'https://codeberg.org/image-size/image-size', role: 'Image dimension probing' },
-  { name: 'use-image', url: 'https://github.com/konvajs/use-image', role: 'Canvas image loading' },
-  { name: 'uuid', url: 'https://github.com/uuidjs/uuid', role: 'Unique ids' },
+  { group: 'Files and data', name: 'image-size', url: 'https://codeberg.org/image-size/image-size', role: 'Image dimension probing' },
+  { group: 'Files and data', name: 'electron-store', url: 'https://github.com/sindresorhus/electron-store', role: 'Settings storage' },
+  { group: 'Files and data', name: 'uuid', url: 'https://github.com/uuidjs/uuid', role: 'Unique ids' },
 ]
 
 /** One odometer transition: from/to strip positions per column plus the
@@ -1589,7 +1591,16 @@ function AppInner() {
               </button>
             </Tooltip>
             {!sidebarCollapsed && <span className="text-[10px] text-secondary">·</span>}
-            <Tooltip content={updateInfo ? `Update available: v${updateInfo.latest.replace(/^v/, '')} — click for details` : `Stream Manager v${appVersion}`} side="top">
+            <Tooltip
+              side="top"
+              content={
+                <span className="flex flex-col">
+                  <span>About Stream Manager</span>
+                  <span>Version v{appVersion}</span>
+                  {updateInfo && <span className="text-caution-300">Update available: v{updateInfo.latest.replace(/^v/, '')}</span>}
+                </span>
+              }
+            >
               <button
                 onClick={() => setAboutOpen(true)}
                 className={`text-[10px] transition-colors flex items-center gap-1 ${sidebarCollapsed ? 'flex-col gap-0.5' : ''} ${updateInfo ? 'text-caution-400 hover:text-caution-300' : 'text-secondary hover:text-label'}`}
@@ -1846,7 +1857,7 @@ function AppInner() {
         </div>
       )}
 
-      <Modal isOpen={aboutOpen} onClose={() => setAboutOpen(false)} title="About Stream Manager" width="sm">
+      <Modal isOpen={aboutOpen} onClose={() => setAboutOpen(false)} title="About Stream Manager" width="md">
         <div className="flex flex-col items-center gap-4 py-2 text-center">
           <img src={logoUrl} alt="" className="w-12 h-12 opacity-90" />
           <div className="flex flex-col gap-1">
@@ -1874,22 +1885,28 @@ function AppInner() {
             github.com/pjmdesi/stream-manager
           </a>
           {/* Third-party libraries (APP-17): what ships in the product,
-              each chip opening the project's own page. */}
-          <div className="w-full flex flex-col gap-2">
-            <p className="text-[10px] uppercase tracking-wide text-secondary">Built with open source</p>
-            <div className="flex flex-wrap justify-center gap-1.5">
-              {THIRD_PARTY_LIBS.map(lib => (
-                <Tooltip key={lib.name} content={lib.role} side="top">
-                  <button
-                    type="button"
-                    onClick={() => window.api.openUrl(lib.url)}
-                    className="px-2 py-0.5 btn-shape btn-border bg-field border-line text-[11px] text-label hover:text-accent-200 hover:border-line-strong hover-layer transition-colors"
-                  >
-                    {lib.name}
-                  </button>
-                </Tooltip>
-              ))}
-            </div>
+              each chip opening the project's own page. One group under the
+              other, each under its name. */}
+          <div className="w-full flex flex-col gap-3">
+            <p className="text-xs uppercase tracking-wide text-secondary">Built with open source</p>
+            {LIB_GROUPS.map(group => (
+              <div key={group} className="flex flex-col gap-1.5">
+                <p className="text-[10px] uppercase tracking-wide text-secondary">{group}</p>
+                <div className="flex flex-wrap justify-center gap-1.5">
+                  {THIRD_PARTY_LIBS.filter(lib => lib.group === group).map(lib => (
+                    <Tooltip key={lib.name} content={lib.role} side="top">
+                      <button
+                        type="button"
+                        onClick={() => window.api.openUrl(lib.url)}
+                        className="px-2 py-0.5 btn-shape btn-border bg-field border-line text-[11px] text-label hover:text-accent-200 hover:border-line-strong hover-layer transition-colors"
+                      >
+                        {lib.name}
+                      </button>
+                    </Tooltip>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
           <a
             href="https://buymeacoffee.com/pjm"

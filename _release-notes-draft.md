@@ -82,6 +82,10 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - The Integrations page keeps its content to the same width as Settings.
 - In a narrow window the row of tabs in Settings scrolls along with the page, so the tab of the section you are in stays in view.
 
+## About
+
+- The About dialog lists its open source libraries by what they are for, and is a little wider. The tooltip of the version link in the sidebar names the dialog it opens.
+
 ## Questions and bug reports
 
 - Ask in the Discord server at https://discord.gg/MMjuHe6ZM2, or open an issue at https://github.com/pjmdesi/stream-manager/issues. A bug report is most useful with the Stream Manager version, your Windows version, and the steps that led to it.
