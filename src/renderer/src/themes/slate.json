@@ -211,8 +211,8 @@
       "border": 1
     },
     "chip": {
-      "shape": "round",
-      "radius": 4,
+      "shape": "squircle",
+      "radius": 24,
       "border": 1
     },
     "card": {

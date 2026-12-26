@@ -401,7 +401,7 @@
 - **THU-5**
   Layer locking. A lock toggle on layer rows (and maybe the canvas context menu) that makes a layer immovable/unselectable on the canvas — for anchor elements that live in the same spot in every thumbnail and must never be nudged (e.g. a standing logo/frame). Locked layers still render normally and stay editable from the layers panel (unlock to move). Needs: lock state persisted in the canvas JSON, canvas hit-testing disabled while locked (listening off), Transformer refuses to attach, and a subtle lock icon on the layer row. Decide whether locked layers should still hover-highlight (probably yes — knowing what a thing is matters even when you can't move it).
 
-- **THU-57** [ui]
+- **THU-57** [ui] [done]
   A rectangle of the thumbnail editor can have beveled corners: a switch between Round and Bevel above the corner radius in the Shape card, with the icons of the theme editor's corners (`ui/CornerIcon`). The radius is the size of the cut. Asked for 2026-12-17 as all five kinds of corner for every shape, and cut down 2026-12-26 to this: a squircle cannot be told from a round corner at the size of a thumbnail, a scoop and a notch are rare there, and polygons and arrows stay round. Related: THU-3 (a handle for the radius on the canvas) and THU-12 (the corners of a stroke, which are another thing).
   Built 2026-12-26, awaiting review.
 
