@@ -1,6 +1,35 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
-import { Ban, Filter, FilterX } from 'lucide-react'
+import { Ban, Filter } from 'lucide-react'
 import { Tooltip } from '../ui/Tooltip'
+
+/** The clear sign of a tag that filters: a funnel with an x beside it. A
+ *  drawing of our own, because the icon set's (a full-size funnel with an
+ *  x of a fifth of its width in the corner) shows the x as a dot at the
+ *  size of a tag's text. Here the funnel is the set's own at seven tenths,
+ *  and the x is a third of the width with a heavier line. Otherwise it is
+ *  drawn as the set draws: 24 units, round ends, the color of the text. */
+function FilterClearSign({ className }: { className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="1em"
+      height="1em"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden
+    >
+      <g transform="translate(0 6.5) scale(0.7)">
+        <path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" />
+      </g>
+      <path d="M14 2l8 8M22 2l-8 8" strokeWidth={2.6} />
+    </svg>
+  )
+}
 
 /**
  * DisplayTagChip — single non-editable tag chip with truncation-aware
@@ -90,7 +119,7 @@ export function DisplayTagChip({
             aria-hidden
             className={`absolute inset-y-0 right-[var(--tag-px)] flex items-center transition-opacity ${filterSign === 'clear' ? '' : 'opacity-0 group-hover/tag:opacity-100'}`}
           >
-            {filterSign === 'clear' ? <FilterX size="1em" className={signClass} /> : <Filter size="1em" className={signClass} />}
+            {filterSign === 'clear' ? <FilterClearSign className={signClass} /> : <Filter size="1em" className={signClass} />}
             <Ban size="1em" className="shrink-0 hidden group-data-[exclude]/list:block" />
           </span>
         </>
