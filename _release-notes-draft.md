@@ -74,6 +74,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 
 ## Thumbnail editor
 
+- A rectangle can have beveled corners: a switch above its corner radius chooses between round corners and corners cut straight.
 - The selection tools under a selected layer keep clear of the zoom control in the lower left corner. They could cover it.
 
 ## Settings

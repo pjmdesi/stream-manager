@@ -23,8 +23,9 @@ import { BUTTON_KINDS, BUTTON_SHADES, type ButtonKind } from '../../../shared/th
 import { STEPPED_SURFACES } from '../../../shared/themeSurfaces'
 import { GRID_KEYS, GRID_OPACITY, GRID_SPACING, GRID_THICKNESS, thicknessMax, type GridPattern } from '../../../shared/themeGrid'
 import { CONTRAST_TARGET, JUDGED_TEXT, themeContrast, shortRows, fallsShort, shownRatio, shadeFix, rampFix, type ContrastLayer, type ContrastRow, type ContrastRowId } from '../../../shared/themeContrast'
-import { CORNERS, CORNER_SHAPES, CORNER_TITLES, SHAPED, radiusMax, SIDES, SIDE_TITLES, borderMax, borderMin, type CheckMark, type Corner, type CornerShape, type ShapedName, type SideKey } from '../../../shared/themeShapes'
+import { CORNERS, CORNER_SHAPES, CORNER_TITLES, SHAPED, radiusMax, SIDES, SIDE_TITLES, borderMax, borderMin, type CheckMark, type Corner, type ShapedName, type SideKey } from '../../../shared/themeShapes'
 import { SegmentedRadio } from './ui/SegmentedRadio'
+import { CornerIcon, CORNER_SHAPE_TITLES, CORNER_SHAPE_TIPS, CORNER_SQUARE_TIP } from './ui/CornerIcon'
 import { THEME_NAME_MAX } from '../../../shared/themeFile'
 import { Tooltip } from './ui/Tooltip'
 import { TruncatedText } from './ui/TruncatedText'
@@ -683,33 +684,6 @@ function OverlayRows({ themeId, part, draft }: { themeId: string; part: OverlayP
 
 // ── Shape: corners and borders ──────────────────────────────────────────────
 
-/** Each kind of corner as a line: the top left corner of a box, from its
- *  left edge up and around to its top edge. Turned by quarters, the same
- *  drawing stands for the other three corners. */
-const CORNER_PATHS: Record<CornerShape, string> = {
-  round: 'M3 14V9a6 6 0 0 1 6-6h5',
-  squircle: 'M3 14v-3.5C3 4.5 4.5 3 10.5 3H14',
-  bevel: 'M3 14V9l6-6h5',
-  scoop: 'M3 14V9a6 6 0 0 0 6-6h5',
-  notch: 'M3 14V9h6V3h5',
-}
-const SHAPE_TITLES: Record<CornerShape, string> = { round: 'Round', squircle: 'Squircle', bevel: 'Bevel', scoop: 'Scoop', notch: 'Notch' }
-const SHAPE_TIPS: Record<CornerShape, string> = {
-  round: 'Round: the usual rounded corner',
-  squircle: 'Squircle: a rounded corner that eases into the edges',
-  bevel: 'Bevel: a straight cut across the corner',
-  scoop: 'Scoop: a curve cut into the corner',
-  notch: 'Notch: a square step cut into the corner',
-}
-
-function CornerIcon({ shape, turns }: { shape: CornerShape; turns: number }) {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ transform: `rotate(${turns * 90}deg)` }} aria-hidden>
-      <path d={CORNER_PATHS[shape]} />
-    </svg>
-  )
-}
-
 /** The two controls of a corner: the kind of corner, as a radio of icons
  *  that are drawn as that corner, and its size. `corner` is which of the
  *  four it sets, or all of them. */
@@ -727,7 +701,7 @@ function CornerControls({ themeId, name, corner, value, what }: { themeId: strin
         disabled={square}
         value={value.shape}
         onChange={shape => setCorner(themeId, name, key, 'shape', shape)}
-        options={CORNER_SHAPES.map(shape => ({ value: shape, label: SHAPE_TITLES[shape], tooltip: square ? 'A corner of 0 px is square. Give it a radius to choose a shape.' : SHAPE_TIPS[shape], icon: <CornerIcon shape={shape} turns={turns} /> }))}
+        options={CORNER_SHAPES.map(shape => ({ value: shape, label: CORNER_SHAPE_TITLES[shape], tooltip: square ? CORNER_SQUARE_TIP : CORNER_SHAPE_TIPS[shape], icon: <CornerIcon shape={shape} turns={turns} /> }))}
       />
       <ValueBar label="Radius px" min={0} max={radiusMax(name)} step={1} value={value.radius} onChange={radius => setCorner(themeId, name, key, 'radius', Math.round(radius))} tooltip="How large the corner is, in pixels" />
     </div>

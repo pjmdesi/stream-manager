@@ -55,6 +55,7 @@ import {
   moveLayersTo, moveSelectionAmongSiblings,
 } from '../../lib/layerTree'
 import { traceMaskPath, traceShapeOutlineLocal } from '../../lib/groupMask'
+import { rectCornerShapeOf, rectMaxCornerRadius, traceRectPath, type RectCornerShape } from '../../lib/rect'
 import type { PanelRow } from '../../lib/layerTree'
 import { seedNameCounters, takeLayerName, type NameCounters } from '../../lib/layerNames'
 import { setLiveTransform, useLiveTransform, normalizeAngle } from '../../lib/liveTransform'
@@ -75,6 +76,7 @@ import { Modal } from '../ui/Modal'
 import type { ThumbnailLayer, ThumbnailShadow, ThumbnailTemplate, ThumbnailCanvasFile, ThumbnailRecentEntry, StreamMeta, StreamFolder, PaletteSwatch, GradientSwatchData } from '../../types'
 import { GradientSpine } from '../ui/GradientSpine'
 import { SegmentedRadio } from '../ui/SegmentedRadio'
+import { CornerIcon, CORNER_SHAPE_TITLES, CORNER_SHAPE_TIPS, CORNER_SQUARE_TIP } from '../ui/CornerIcon'
 import { ZoomControl } from '../ui/ZoomControl'
 import { snapZoom } from '../../../../shared/zoomSnap'
 import { TogglePill, toggleClass } from '../ui/TogglePill'
@@ -1245,7 +1247,25 @@ function ShapeNode(props: KonvaLayerNodeProps) {
   const renderShape = (shadow: ThumbnailShadow | null, key?: string) => {
     const props = { ...baseInnerProps, ...shadowPropsFor(shadow) }
     if (shapeType === 'rect') {
-      return <KonvaRect key={key} {...props} width={w} height={h} cornerRadius={layer.cornerRadius ?? 0} />
+      const radius = layer.cornerRadius ?? 0
+      // Beveled corners (THU-57): Konva's own rectangle rounds only, so a
+      // bevel is traced by hand, in the same top-left space, and takes the
+      // fill, the stroke, and the shadows as the rectangle does.
+      if (rectCornerShapeOf(layer) === 'bevel' && radius > 0) {
+        return (
+          <KonvaShape
+            key={key}
+            {...props}
+            width={w}
+            height={h}
+            sceneFunc={(ctx: Konva.Context, shape: Konva.Shape) => {
+              traceRectPath(ctx, w, h, radius, 'bevel')
+              ctx.fillStrokeShape(shape)
+            }}
+          />
+        )
+      }
+      return <KonvaRect key={key} {...props} width={w} height={h} cornerRadius={radius} />
     }
     if (shapeType === 'ellipse') {
       return <KonvaEllipse key={key} {...props} radiusX={w / 2} radiusY={h / 2} />
@@ -3672,6 +3692,10 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
   const hasSides = layer.type === 'shape' && layer.shapeType === 'polygon'
   const isArrow = layer.type === 'shape' && layer.shapeType === 'arrow'
   const hasRadius = layer.type === 'shape' && (layer.shapeType === 'rect' || layer.shapeType === 'polygon' || isArrow)
+  // The kind of corner is a rectangle's alone (THU-57); a corner of no size
+  // is square whatever its kind.
+  const hasCornerShape = layer.type === 'shape' && layer.shapeType === 'rect'
+  const beveled = hasCornerShape && rectCornerShapeOf(layer) === 'bevel' && (layer.cornerRadius ?? 0) > 0
   const arrow = isArrow ? arrowParamsOf(layer) : null
   const shadowsCount = resolveShadows(layer).length
 
@@ -3771,7 +3795,7 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
           summary={[
             hasSides ? `${polygonSidesOf(layer)} sides` : '',
             arrow ? `${arrow.head === 'none' ? 'No head' : arrow.head === 'notched' ? 'Notched head' : 'Triangle head'}${arrow.bend ? `, bend ${arrow.bend}` : ''}` : '',
-            hasRadius ? `radius ${layer.cornerRadius ?? 0}` : '',
+            hasRadius ? `${beveled ? 'bevel' : 'radius'} ${layer.cornerRadius ?? 0}` : '',
           ].filter(Boolean).join(' · ')}
           {...cardState('shape')}
         >
@@ -3830,20 +3854,34 @@ function PropertiesPanel({ layer, onChange, onLiveChange, onScaleGroup, systemFo
                 ? polygonMaxCornerRadius(polygonPoints(polygonSidesOf(layer), sw, sh))
                 : layer.shapeType === 'arrow'
                 ? arrowMaxCornerRadius(arrowOutline(layer, sw, sh))
-                : Math.min(sw, sh) / 2
+                : rectMaxCornerRadius(sw, sh)
               const entered = layer.cornerRadius ?? 0
+              const kinds: RectCornerShape[] = ['round', 'bevel']
               return (
-                <ValueBar
-                  label="Corner radius"
-                  min={0}
-                  max={Math.max(1, Math.ceil(maxR))}
-                  step={1}
-                  value={entered}
-                  onChange={cornerRadius => update({ cornerRadius })}
-                  softMax
-                  defaultValue={0}
-                  inlineNote={entered > maxR ? (maxR % 1 === 0 ? String(maxR) : maxR.toFixed(1)) : undefined}
-                />
+                <>
+                  {/* The kind of corner, above its size, as in the theme editor.
+                      It keeps its place and is off while the corner is square. */}
+                  {hasCornerShape && (
+                    <SegmentedRadio
+                      aria-label="Kind of corner"
+                      disabled={entered === 0}
+                      value={rectCornerShapeOf(layer)}
+                      onChange={cornerShape => update({ cornerShape })}
+                      options={kinds.map(kind => ({ value: kind, label: CORNER_SHAPE_TITLES[kind], tooltip: entered === 0 ? CORNER_SQUARE_TIP : CORNER_SHAPE_TIPS[kind], icon: <CornerIcon shape={kind} /> }))}
+                    />
+                  )}
+                  <ValueBar
+                    label="Corner radius"
+                    min={0}
+                    max={Math.max(1, Math.ceil(maxR))}
+                    step={1}
+                    value={entered}
+                    onChange={cornerRadius => update({ cornerRadius })}
+                    softMax
+                    defaultValue={0}
+                    inlineNote={entered > maxR ? (maxR % 1 === 0 ? String(maxR) : maxR.toFixed(1)) : undefined}
+                  />
+                </>
               )
             })()}
             {arrow && arrow.head !== 'none' && (

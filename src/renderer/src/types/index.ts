@@ -805,6 +805,10 @@ export interface ThumbnailLayer {
   /** Polygon side count, 3 to 12; new polygons start at 3. */
   sides?: number
   cornerRadius?: number
+  /** A rectangle's corners (THU-57, lib/rect.ts): round when absent, or cut
+   *  straight. The corner radius is the size of both. Other shapes ignore
+   *  it, and so does an older app version, which draws the corner round. */
+  cornerShape?: 'round' | 'bevel'
   /** Arrow shape (THU-20, lib/arrow.ts). The arrow fills its box and points
    *  left to right; rotation gives direction. Proportions are relative to
    *  the box: head length as a percent of the length, stem thickness as a

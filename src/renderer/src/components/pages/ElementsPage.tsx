@@ -12,6 +12,8 @@ import { SearchField } from '../ui/SearchField'
 import { Checkbox } from '../ui/Checkbox'
 import { TogglePill } from '../ui/TogglePill'
 import { SegmentedRadio } from '../ui/SegmentedRadio'
+import { CornerIcon, CORNER_SHAPE_TITLES, CORNER_SHAPE_TIPS } from '../ui/CornerIcon'
+import { CORNER_SHAPES, type CornerShape } from '../../../../shared/themeShapes'
 import { ZoomControl } from '../ui/ZoomControl'
 import { AnchoredPanel } from '../ui/AnchoredPanel'
 import { PLATE_BOX } from '../ui/plate'
@@ -774,6 +776,7 @@ function AnchoredPanelSpec() {
 function SwitchesSpec() {
   const [day, setDay] = useState('sunday')
   const [who, setWho] = useState('public')
+  const [corner, setCorner] = useState<CornerShape>('round')
   return (
     <div className="flex flex-col gap-3">
       {FIELD_SIZES.map(({ size, label }) => (
@@ -789,6 +792,12 @@ function SwitchesSpec() {
       ))}
       <Spec label="Micro, for the header of a panel or a card">
         <SegmentedRadio aria-label="Sample switch, for a header" size="micro" fit value={day} onChange={setDay} options={[{ value: 'sunday', label: 'Solid' }, { value: 'monday', label: 'Gradient' }]} />
+      </Spec>
+      <Spec label="the kinds of corner, each drawn as that corner (CornerIcon): every kind in the theme editor, two with their names for a rectangle of the thumbnail editor">
+        <div className="flex flex-wrap items-center gap-2">
+          <SegmentedRadio aria-label="Sample kinds of corner" className="w-48" iconOnly value={corner} onChange={setCorner} options={CORNER_SHAPES.map(shape => ({ value: shape, label: CORNER_SHAPE_TITLES[shape], tooltip: CORNER_SHAPE_TIPS[shape], icon: <CornerIcon shape={shape} /> }))} />
+          <SegmentedRadio aria-label="Sample kinds of corner, for a rectangle" className="w-48" value={corner === 'bevel' ? 'bevel' : 'round'} onChange={setCorner} options={(['round', 'bevel'] as const).map(shape => ({ value: shape, label: CORNER_SHAPE_TITLES[shape], tooltip: CORNER_SHAPE_TIPS[shape], icon: <CornerIcon shape={shape} /> }))} />
+        </div>
       </Spec>
     </div>
   )

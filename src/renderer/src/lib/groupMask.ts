@@ -1,6 +1,7 @@
 import type { ThumbnailLayer } from '../types'
 import { polygonPoints, polygonSidesOf, tracePolygonPath } from './polygon'
 import { arrowOutline, traceArrowPath } from './arrow'
+import { rectCornerShapeOf, traceRectPath } from './rect'
 
 /**
  * Group mask geometry (THU-21). A mask is a shape layer whose OUTLINE clips
@@ -25,21 +26,6 @@ export interface PathContext {
   scale(x: number, y: number): void
 }
 
-function traceRoundedRect(ctx: PathContext, w: number, h: number, radius: number): void {
-  const r = Math.max(0, Math.min(radius, w / 2, h / 2))
-  ctx.beginPath()
-  if (r <= 0) {
-    ctx.moveTo(0, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h); ctx.lineTo(0, h)
-  } else {
-    ctx.moveTo(r, 0)
-    ctx.arcTo(w, 0, w, h, r)
-    ctx.arcTo(w, h, 0, h, r)
-    ctx.arcTo(0, h, 0, 0, r)
-    ctx.arcTo(0, 0, w, 0, r)
-  }
-  ctx.closePath()
-}
-
 /** Trace the shape's outline in its own local space (0..width, 0..height,
  *  before position and rotation). Flips mirror about the box center, as the
  *  rendered shape does. */
@@ -54,7 +40,7 @@ export function traceShapeOutlineLocal(ctx: PathContext, layer: ThumbnailLayer):
     ctx.translate(-w / 2, -h / 2)
   }
   if (type === 'rect') {
-    traceRoundedRect(ctx, w, h, layer.cornerRadius ?? 0)
+    traceRectPath(ctx, w, h, layer.cornerRadius ?? 0, rectCornerShapeOf(layer))
   } else if (type === 'ellipse') {
     ctx.beginPath()
     ctx.ellipse(w / 2, h / 2, w / 2, h / 2, 0, 0, Math.PI * 2)
