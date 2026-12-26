@@ -741,8 +741,8 @@ function useAdvanced(id: string, hasSome: boolean): [boolean, (on: boolean) => v
   return [advancedShown.get(id) ?? hasSome, set]
 }
 
-/** The shape of one thing, an item of its group in the Style half of the
- *  editor (STYLE_GROUPS). One
+/** The shape of one thing, an item of its group in the Shapes part of the
+ *  editor (SHAPE_GROUPS). One
  *  set of controls for all four corners, and under "Separate corners" a set for
  *  each, in the order CSS lists corners (top left, top right, bottom right,
  *  bottom left), the icons turned to the corner they set. The link sits
@@ -1201,10 +1201,10 @@ const PATTERN_OPTIONS: { value: GridPattern; label: string; tooltip: string; ico
   { value: 'dots', label: 'Dots in a grid', tooltip: 'Dots in a grid', icon: PATTERN_ICONS.dots },
   { value: 'hex', label: 'Dots in a hex pattern', tooltip: 'Dots in a hex pattern', icon: PATTERN_ICONS.hex },
 ]
-/** The canvas grid, the one item of its group in the Style half: which
+/** The canvas grid, the one item of its group in the Style part: which
  *  pattern it is, or none, how far apart its parts are, how thick they
  *  are, and how strong it is. It has no color of its own: it is drawn in
- *  the color of the lines, set with the overlay in the Color half. With
+ *  the color of the lines, set with the overlay in the Color part. With
  *  no pattern there is nothing to set, and the three bars stay in their
  *  place, switched off, under the switch that turns the grid on.
  *
@@ -1287,9 +1287,9 @@ function GridRows({ themeId, draft }: { themeId: string; draft: Draft }) {
   )
 }
 
-/** The groups of the Style half, one per thing a theme gives a shape, in
+/** The groups of the Shapes part, one per thing a theme gives a shape, in
  *  the order of SHAPED: its name, and what its Shape and its Border reach. */
-const STYLE_GROUPS: Record<ShapedName, { title: string; shape: string; border: string }> = {
+const SHAPE_GROUPS: Record<ShapedName, { title: string; shape: string; border: string }> = {
   button: {
     title: 'Buttons',
     shape: 'The corners of buttons and toggle buttons. A switch (radio buttons) takes them at its ends.',
@@ -1500,13 +1500,16 @@ const TABS = [
 ] as const
 type TabId = (typeof TABS)[number]['id']
 const TAB_KEY = 'sm.themeEditor.tab'
-/** The two halves of the editor: everything that is a color, and everything
- *  else a theme sets: the corners and the border of buttons, cards and so on. */
-type SectionId = 'color' | 'style'
+/** The three parts of the editor: everything that is a color; the shapes,
+ *  which are the corners and the border of buttons, cards and so on; and the
+ *  style, which is everything else a theme sets (the fonts, the canvas grid).
+ *  Shapes and Style were one part, called Style, until 2026-12-26: a choice
+ *  kept as 'style' from before then opens what is Style now. */
+const SECTIONS = ['color', 'shapes', 'style'] as const
+type SectionId = (typeof SECTIONS)[number]
 const SECTION_KEY = 'sm.themeEditor.section'
 function loadSection(): SectionId {
-  // 'shapes' is what the second half was kept as for a few hours of 2026-12-14.
-  try { const kept = localStorage.getItem(SECTION_KEY); if (kept === 'style' || kept === 'shapes') return 'style' } catch { /* the colors then */ }
+  try { const kept = localStorage.getItem(SECTION_KEY); const id = SECTIONS.find(s => s === kept); if (id) return id } catch { /* the colors then */ }
   return 'color'
 }
 /** Set once the button to the Elements page has been used: it then stops
@@ -1606,7 +1609,7 @@ export function ThemeEditorPanel({ onOpenElements }: {
       onOpen: next => setWarnOpen(now => (next ? { key, jump: false } : now?.key === key ? null : now)),
     }
   }
-  // The footer's count goes to the first of them: its half, its tab, and
+  // The footer's count goes to the first of them: its part, its tab, and
   // its note, opened.
   const showFirstShort = (): void => {
     const first = short[0]
@@ -1627,9 +1630,12 @@ export function ThemeEditorPanel({ onOpenElements }: {
     tags: pickChanged(CHIP) || TAGS.some(token => tokenValue(themeId, token, draft).changed),
   }
 
-  // Which half holds a change of the draft, for the mark on its segment. A
-  // shape's values are kept under names of their own (`--h-`, editor.ts).
-  const styleChanged = Object.keys(draft).some(key => key.startsWith('--h-'))
+  // Which part holds a change of the draft, for the mark on its segment.
+  // What is no color is kept under names of its own (`--h-`, editor.ts), and
+  // of those the fonts and the grid are the Style part's.
+  const isStyleKey = (key: string): boolean => key.startsWith('--h-font-') || key.startsWith('--h-grid-')
+  const styleChanged = Object.keys(draft).some(isStyleKey)
+  const shapesChanged = Object.keys(draft).some(key => key.startsWith('--h-') && !isStyleKey(key))
   const colorsChanged = Object.keys(draft).some(key => !key.startsWith('--h-'))
 
   const onHeaderDown = (e: React.PointerEvent<HTMLDivElement>): void => {
@@ -1770,9 +1776,10 @@ export function ThemeEditorPanel({ onOpenElements }: {
         <Select size="dense" value={themeId} onChange={e => { void updateConfig({ theme: e.target.value }) }} options={[...THEMES, ...customThemes].map(th => ({ value: th.id, label: th.name }))} aria-label="Theme to edit" wrapperClassName="mr-1.5 min-w-0" />
       </div>
 
-      {/* The editor has two halves: what is a color, and everything else a
-          theme sets. The switch stays put above the list while it scrolls;
-          a half with a change in the draft carries the mark. */}
+      {/* The editor has three parts: what is a color, the shapes, and
+          everything else a theme sets. The switch stays put above the list
+          while it scrolls; a part with a change in the draft carries the
+          mark. */}
       <div className="px-3 pt-2">
         <SegmentedRadio
           aria-label="What to edit"
@@ -1780,7 +1787,8 @@ export function ThemeEditorPanel({ onOpenElements }: {
           onChange={showSection}
           options={[
             { value: 'color', label: 'Color', tooltip: 'The theme\'s colors', mark: colorsChanged, warn: short.length > 0 },
-            { value: 'style', label: 'Style', tooltip: 'The theme\'s shapes and designs', mark: styleChanged },
+            { value: 'shapes', label: 'Shapes', tooltip: 'The theme\'s corners and borders', mark: shapesChanged },
+            { value: 'style', label: 'Style', tooltip: 'The theme\'s fonts and canvas grid', mark: styleChanged },
           ]}
         />
       </div>
@@ -1788,8 +1796,10 @@ export function ThemeEditorPanel({ onOpenElements }: {
       <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2 flex flex-col gap-3">
         {/* One group per thing a theme gives a shape: its corners, and its
             border. The first is open, the rest show as a list of names. */}
-        {section === 'style' && SHAPED.map((name, i) => {
-          const { title, shape, border } = STYLE_GROUPS[name]
+        {/* The groups keep the ids they had while they were under Style,
+            so each stays open or closed as the user left it. */}
+        {section === 'shapes' && SHAPED.map((name, i) => {
+          const { title, shape, border } = SHAPE_GROUPS[name]
           return (
             <Section key={name} id={`style-${name}s`} title={title} defaultOpen={i === 0} divided={i > 0} mark={cornersValue(themeId, name, draft).changed || borderValue(themeId, name, draft).changed || (name === 'checkbox' && markValue(themeId, draft).changed)}>
               <PickList>
@@ -1800,17 +1810,18 @@ export function ThemeEditorPanel({ onOpenElements }: {
             </Section>
           )
         })}
+        {/* Two groups, so both start open. */}
         {section === 'style' && (
-          <Section id="style-fonts" title="Fonts" defaultOpen={false} divided mark={FONT_KINDS.some(kind => fontValue(themeId, kind, draft).changed)}>
+          <Section id="style-fonts" title="Fonts" defaultOpen mark={FONT_KINDS.some(kind => fontValue(themeId, kind, draft).changed)}>
             <PickList>
               <FontRows themeId={themeId} draft={draft} />
             </PickList>
           </Section>
         )}
         {/* The canvas grid's pattern. Its color and opacity are with the
-            overlay, in the Color half. */}
+            overlay, in the Color part. */}
         {section === 'style' && (
-          <Section id="style-grid" title="Canvas grid" defaultOpen={false} divided mark={GRID_KEYS.some(key => gridValue(themeId, draft).changed[key])}>
+          <Section id="style-grid" title="Canvas grid" defaultOpen divided mark={GRID_KEYS.some(key => gridValue(themeId, draft).changed[key])}>
             <PickList>
               <GridRows themeId={themeId} draft={draft} />
             </PickList>

@@ -221,8 +221,8 @@ export function resetOverlay(themeId: string, part: OverlayPartName): void {
 // ── the canvas grid ─────────────────────────────────────────────────────────
 
 /** The name a draft keeps one value of the grid under. The grid is set in
- *  the Style half, all of it (its color is the lines'), so the names carry
- *  that half's mark (`--h-`). */
+ *  the Style part, all of it (its color is the lines'), so the names carry
+ *  the mark of what is no color (`--h-`). */
 const gridDraft = (key: GridKey): string => `--h-grid-${key}`
 
 /** The grid as a theme's file has it; what it leaves out is Slate's. */
@@ -570,8 +570,8 @@ export function resetMark(themeId: string): void {
 
 // The fonts (the theme file's `fonts`, src/shared/themeFonts.ts): for each
 // kind of text a family name, a size, a weight and a spacing, and the other
-// axes of a variable font. They belong to the Style half, so a draft keeps
-// them under the Style half's prefix, the numbers as text; an axis has an
+// axes of a variable font. They belong to the Style part, so a draft keeps
+// them under the prefix of what is no color, the numbers as text; an axis has an
 // entry of its own, by its tag.
 type FontProp = Exclude<keyof FontValue, 'axes'>
 const FONT_PROPS: FontProp[] = ['family', 'size', 'weight', 'spacing']
