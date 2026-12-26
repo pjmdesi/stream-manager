@@ -96,6 +96,7 @@ function getItems(isDumpMode: boolean): HelpItem[] {
           <p>The search box above the list looks through titles, topics, types, dates, and notes. A comma between two terms means both must match; a semicolon means either one.</p>
           <p>The same box filters by tag. Type <Kbd>(</Kbd> for a Type tag or <Kbd>[</Kbd> for a topic tag and pick one from the list that opens. The tag becomes a chip in front of the text, and every chip has to match. Remove a chip with the button on it, or with <Kbd>Backspace</Kbd> at the start of the text.</p>
           <p>Put <Kbd>!</Kbd> in front of a word or a tag to hide what matches: <Kbd>!boss</Kbd> hides every stream with "boss" in it, and <Kbd>![</Kbd> picks a topic tag whose streams are hidden. Such a tag's chip has a slashed circle.</p>
+          <p>The tags in the list do the same with a click: click a tag to filter by it, and click it again to clear it. Hold <Kbd>Alt</Kbd> and click a tag to hide the streams with it.</p>
         </ElementSection>
 
         <ElementSection icon={<ImageIcon size={14} />} title="Thumbnail">

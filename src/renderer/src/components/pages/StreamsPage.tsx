@@ -987,14 +987,20 @@ export function StreamsPage({
   }, [tagChips])
   /** A tag is asked for. One that is a chip of the other sort changes
    *  sides where it stands; a new one goes to the end. */
-  const addTagChip = (chip: TagSearchChip): void => setTagChips(prev => {
+  const addTagChip = useCallback((chip: TagSearchChip): void => setTagChips(prev => {
     const at = prev.findIndex(c => c.kind === chip.kind && c.tag === chip.tag)
     if (at === -1) return [...prev, chip]
     if (prev[at].negated === chip.negated) return prev
     return prev.map((c, i) => (i === at ? chip : c))
-  })
-  const removeTagChip = (chip: TagSearchChip): void =>
-    setTagChips(prev => prev.filter(c => !(c.kind === chip.kind && c.tag === chip.tag)))
+  }), [])
+  const removeTagChip = useCallback((chip: TagSearchChip): void =>
+    setTagChips(prev => prev.filter(c => !(c.kind === chip.kind && c.tag === chip.tag))), [])
+  /** A tag in a row of the list was clicked (STR-11): it becomes a chip of
+   *  the search bar, to have or to leave out, or its chip goes. */
+  const handleTagFilter = useCallback((kind: TagSearchChip['kind'], tag: string, mode: 'with' | 'without' | null): void => {
+    if (mode === null) removeTagChip({ kind, tag, negated: false })
+    else addTagChip({ kind, tag, negated: mode === 'without' })
+  }, [addTagChip, removeTagChip])
   const clearSearch = (): void => {
     setSearchQuery('')
     setTagChips(prev => (prev.length ? [] : prev))
@@ -3550,6 +3556,29 @@ export function StreamsPage({
     }
   }, [visibleFolders, selectedStreamKey])
 
+  // While Alt is held, the tags in the rows show the sign of a tag to leave
+  // out, since an Alt-click on one does that (STR-11). The list carries a
+  // mark for it and the stylesheet swaps the signs: no row is drawn again
+  // for a key press. The mark goes when the window loses the keyboard, as
+  // the key's release is not heard then (Alt+Tab).
+  // The pointer coming onto the list sets the mark too, for a key that
+  // went down while another window had the keyboard.
+  useEffect(() => {
+    if (!isVisible) return
+    const mark = (on: boolean): void => { listScrollRef.current?.toggleAttribute('data-exclude', on) }
+    const onKey = (e: KeyboardEvent): void => mark(excludeClick(e))
+    const off = (): void => mark(false)
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('keyup', onKey)
+    window.addEventListener('blur', off)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('keyup', onKey)
+      window.removeEventListener('blur', off)
+      off()
+    }
+  }, [isVisible])
+
   // ── Streams-page keyboard shortcuts ────────────────────────────────────────
   // Active only while the streams page is visible and no modal is open. Esc is
   // special-cased so it still clears the focused search box; everything else
@@ -4189,7 +4218,11 @@ export function StreamsPage({
             </Tooltip>
           </div>
         </div>
-        <div className="flex-1 overflow-y-auto" ref={listScrollRef}>
+        <div
+          className="flex-1 overflow-y-auto group/list"
+          ref={listScrollRef}
+          onPointerEnter={e => e.currentTarget.toggleAttribute('data-exclude', excludeClick(e))}
+        >
           {loading && folders.length === 0 ? (
             <div className="flex items-center justify-center h-32 text-secondary text-sm gap-2">
               <Loader2 size={14} className="animate-spin" /> Loading…
@@ -4338,6 +4371,9 @@ export function StreamsPage({
                         isProcessing={isProcessing}
                         linkMissing={status?.missing === true}
                         onTagSelect={handleTagSelect}
+                        filterTypes={filterTypes}
+                        filterGames={filterGames}
+                        onTagFilter={handleTagFilter}
                         sameDayIndex={sameDayIndexMap.get(f.folderPath)}
                         thumbsKey={thumbsKeyFor(f)}
                         thumbWidth={thumbWidth}
@@ -5274,6 +5310,13 @@ export function StreamsPage({
  * just shows the archived flag, a linked-to-YT button when a video id is
  * present, and an unlinked icon when it isn't.
  */
+// A tag in a row of the list is a filter button (STR-11): a click filters
+// by it or clears it, and Alt-click leaves its streams out. AltGr is Ctrl
+// and Alt together and is no Alt-click.
+const TAG_FILTER_TIP = 'Click to filter by this tag. Alt-click to hide streams with it.'
+const TAG_CLEAR_TIP = 'Click to clear this tag from the filters. Alt-click to hide streams with it.'
+const excludeClick = (e: { altKey: boolean; ctrlKey: boolean }): boolean => e.altKey && !e.ctrlKey
+
 const StreamListItem = memo(function StreamListItem({
   folder, folders, selected, compact, selectMode, multiSelected, index, onToggleMultiSelect, onModifierEnterSelect,
   onDragStart, onDragEnter, dragMovedRef,
@@ -5281,7 +5324,7 @@ const StreamListItem = memo(function StreamListItem({
   leaving, onLeaveEnd,
   sameDayIndex, thumbsKey, thumbWidth, tagColors, tagTextures, cloudSyncActive,
   isSendingToPlayer, onClick, onSendToPlayer, onSendToConverter, onOpenThumbnails, onThumbResizeStart,
-  animDurationMs, onTagSelect, onVideoFileClick,
+  animDurationMs, onTagSelect, filterTypes, filterGames, onTagFilter, onVideoFileClick,
 }: {
   folder: StreamFolder
   /** Full folder list — needed to render the title template ({total_episodes}
@@ -5377,6 +5420,13 @@ const StreamListItem = memo(function StreamListItem({
   /** Select-mode tag shortcut — select (additive=true) or deselect every
    *  visible row carrying this type/game tag. */
   onTagSelect: (kind: 'type' | 'game', value: string, additive: boolean) => void
+  /** The Type tags and the topic tags the list is filtered by: a row's tag
+   *  that is one of them shows the clear sign. */
+  filterTypes: string[]
+  filterGames: string[]
+  /** A click on a row's tag outside select mode (STR-11): filter by it
+   *  ('with'), leave its streams out ('without', Alt-click), or clear it. */
+  onTagFilter: (kind: 'type' | 'topic', tag: string, mode: 'with' | 'without' | null) => void
 }) {
   // Selected-row indicator timing — drives the accent bar on the date
   // cell. Lags behind `selected` on open (waits for the sidebar to
@@ -5831,14 +5881,18 @@ const StreamListItem = memo(function StreamListItem({
               <div className="flex flex-wrap gap-1">
                 {normalizeStreamTypes(meta.streamType).map(t => {
                   const color = getTagColor(tagColors[t])
+                  const filters = filterTypes.includes(t)
                   return (
                     <DisplayTagChip
                       key={t}
                       text={t}
                       className={`inline-block text-xs leading-tight tag-chip truncate max-w-full ${color.chip}`}
                       style={getTagTextureStyle(tagTextures[t], tagColors[t])}
-                      onClick={selectMode ? (e) => onTagSelect('type', t, !(e.ctrlKey || e.metaKey)) : undefined}
-                      actionTooltip={selectMode ? `Select all "${t}" · Ctrl-click to deselect` : undefined}
+                      filterSign={selectMode ? undefined : filters ? 'clear' : 'add'}
+                      onClick={selectMode
+                        ? (e) => onTagSelect('type', t, !(e.ctrlKey || e.metaKey))
+                        : (e) => onTagFilter('type', t, excludeClick(e) ? 'without' : filters ? null : 'with')}
+                      actionTooltip={selectMode ? `Select all "${t}" · Ctrl-click to deselect` : filters ? TAG_CLEAR_TIP : TAG_FILTER_TIP}
                     />
                   )
                 })}
@@ -5851,15 +5905,21 @@ const StreamListItem = memo(function StreamListItem({
           <td className="px-2 py-2 align-middle max-w-[240px] hidden @3xl:table-cell">
             {displayGames.length > 0 ? (
               <div className="flex flex-wrap gap-1">
-                {displayGames.map(g => (
-                  <DisplayTagChip
-                    key={g}
-                    text={g}
-                    className={`inline-block text-[10px] leading-tight tag-chip [--tag-px:0.375rem] ${TOPIC_TAG_LOOK} truncate max-w-full`}
-                    onClick={selectMode ? (e) => onTagSelect('game', g, !(e.ctrlKey || e.metaKey)) : undefined}
-                    actionTooltip={selectMode ? `Select all "${g}" · Ctrl-click to deselect` : undefined}
-                  />
-                ))}
+                {displayGames.map(g => {
+                  const filters = filterGames.includes(g)
+                  return (
+                    <DisplayTagChip
+                      key={g}
+                      text={g}
+                      className={`inline-block text-[10px] leading-tight tag-chip [--tag-px:0.375rem] ${TOPIC_TAG_LOOK} truncate max-w-full`}
+                      filterSign={selectMode ? undefined : filters ? 'clear' : 'add'}
+                      onClick={selectMode
+                        ? (e) => onTagSelect('game', g, !(e.ctrlKey || e.metaKey))
+                        : (e) => onTagFilter('topic', g, excludeClick(e) ? 'without' : filters ? null : 'with')}
+                      actionTooltip={selectMode ? `Select all "${g}" · Ctrl-click to deselect` : filters ? TAG_CLEAR_TIP : TAG_FILTER_TIP}
+                    />
+                  )
+                })}
               </div>
             ) : (
               <span className="text-xs text-secondary">—</span>

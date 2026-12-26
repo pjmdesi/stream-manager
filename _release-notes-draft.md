@@ -57,6 +57,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 ## Streams
 
 - The search bar of the Streams page filters by tag too. Type ( for a Type tag or [ for a topic tag and pick one: it becomes a chip in the bar, and every chip has to match. The bar grows up to three lines when chips and text need the room. The filter menus in the headers of the Type and Topics / Games columns are gone; the search bar is the one place to filter.
+- The tags in the list of streams are filter buttons. Click a tag to filter by it and click it again to clear it; Alt-click hides the streams with that tag. Each click adds or removes a chip in the search bar.
 - The search of the Streams page can leave things out. Put ! in front of a word or a tag to hide the streams that match, as in !boss, !( for a Type tag, or ![ for a topic tag.
 - A topic tag looks the same everywhere now: in the list, in a stream's sidebar, in Edit Tags, and in Manage Tags.
 - The Push to YouTube and Push to Twitch buttons are plain buttons now. Their logos keep the brand colors.

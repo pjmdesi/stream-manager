@@ -475,6 +475,21 @@ export function ElementsPage() {
               )))}
             </div>
           </div>
+          {/* The tags in the rows of the streams list are filter buttons
+              (STR-11). The sign shows over the end of the name while the
+              pointer is on the tag; a tag that filters has the clear sign
+              in room of its own; with Alt held both show the slashed
+              circle, which the last pair shows for good. */}
+          <Spec label="Tags of a stream row: point at the first, the second filters already, the last two as with Alt held">
+            <div className="flex flex-wrap items-center gap-1">
+              <DisplayTagChip text="Playthrough" filterSign="add" onClick={() => {}} className={`inline-block text-xs leading-tight tag-chip truncate max-w-full ${getTagColor('teal').chip}`} />
+              <DisplayTagChip text="Factorio" filterSign="clear" onClick={() => {}} className={`inline-block text-[10px] leading-tight tag-chip [--tag-px:0.375rem] ${TOPIC_TAG_LOOK} truncate max-w-full`} />
+              <span className="group/list contents" data-exclude="">
+                <DisplayTagChip text="Playthrough" filterSign="clear" onClick={() => {}} className={`inline-block text-xs leading-tight tag-chip truncate max-w-full ${getTagColor('teal').chip}`} />
+                <DisplayTagChip text="Factorio" filterSign="clear" onClick={() => {}} className={`inline-block text-[10px] leading-tight tag-chip [--tag-px:0.375rem] ${TOPIC_TAG_LOOK} truncate max-w-full`} />
+              </span>
+            </div>
+          </Spec>
         </Group>
 
         <Group title="Other tags">
