@@ -178,7 +178,7 @@
 - **STR-28**
   MAYBE... Allow AI suggestion to use the built in merge fields. This will probably invove editing the behind-the-scenes prompt. We need to pass the available merge fields for the input from which the suggestion request comes to the AI ingest and describe what they're basically for.
 
-- **STR-30** [impact:4]
+- **STR-30** [impact:4] [done]
   Extend/Marry the tag filtering functionality by adding the appropriate text which would achieve the same filtering into the search bar in the header of the streams page. I think the best way to do this would be to use some sort of wrapper, maybe brackets or parentheses? So for example: Typing (Beat Saber) into the search bar would filter the streams list to show only streams with the Beat Saber tag in the topics/games field. So then when a person clicks the column filter for the topics/games field, instead of filtering the list directly, it would add the appropriate text into the search bar. Checking multiple would add them with commas between, since that matches the current functionality ("both must match"). Maybe brackets would be the category field and do the same thing? Then we could wean the users off of the column filter popup (I'm not a fan of the design or functionality).
 
   We then need to add the abillity for the app to present options for tags when the user types a "(" or "[" into the search bar. It should show a popup that matches the popups used for the tag fields in the stream detail sidebar. When the user closes the tag search key (either by typing ")" or "]" or by clicking a presented tag option in the popup), it should then render as a chip element matching the design of the respective tag (colored/textured correctly for category).
@@ -239,7 +239,7 @@
 - **STR-49** [impact:2]
   When bulk pushing content to YouTube via the push all button in the sync panel on the streams page, there's no indication that anything is happening after the user confirms, only the items disappearing in the panel behind the blurred backdrop of the modal. We need to use the list in the modal, show a spinner for the ones currently being pushed (which would be all if the user chooses the all option), and then once it's confirmed to be updated, replace the spinner with a done indicator (like green text which says done in the same style as the push button originally had).
 
-- **STR-50** [impact:1]
+- **STR-50** [impact:1] [done]
   Add ability to negate tags and keywords with "!" in the search
   Built 2026-12-25, awaiting review. Decided that day: the `!` stands in front, of a word (`!boss`) and of a tag's wrapper (`!(`, `![`); it counts at the start only, so a title's own `!` is text, and alone it does nothing yet; a tag to leave out is the tag's chip with a slashed circle in front of the name; a tag whose leaving out would empty the list is dimmed in the popup; the chips stand in the order they were typed, whatever their kind and sort (2026-12-26); the chips and the text wrap, the bar and the page header grow with them up to three lines, and the bar scrolls from there (2026-12-26). A minus was weighed and dropped: it would collide with dates typed from their hyphen.
 
@@ -302,6 +302,10 @@
 - **STR-72** [cleanup] [impact:1]
   Remove what is left of topic detection from file names: a topic read from a recording named `... (Game).mkv`, which takes an OBS plugin that puts the game into the file's name. For 3.0.0 and not before (decided 2026-12-23): the feature is no longer used, was buggy, and depends on that plugin.
   Found 2026-12-23: the stream list has detected nothing since v2.0.7, where every stream's `detectedGames` became an empty list. What is left: the topics shown for the five sample streams in the library setup's structure preview (`detectGamesFromFiles` and `detectGamesFromFolderRecursive` in `src/main/ipc/streams.ts`), the empty `detectedGames` field with its fallbacks in the pages (about 35 places), and the `detectedTooltip` of `DisplayTagChip`.
+
+- **STR-73** [impact:2]
+  The streams search ignores accents and punctuation, so a title written with special characters is found without typing them: "pokemon" finds "Pokémon", and "yugioh" finds "Yu-Gi-Oh!". A title may carry such characters to be exact or for a brand, and nobody remembers the alt code when searching. Both sides are folded, the typed text and what a stream is searched by, after the text is split into its terms, so the search's own signs (`,` `;` `!` and the tag wrappers) keep their meaning. A term with a `!` in front folds the same way. The tag popup of the search bar folds the same way too.
+  Decided 2026-12-26: no typo tolerance and no loose second try when nothing matches; dates and numbers stay exact; a letter is not taken for a digit that looks like it (I or l for 1). Open: whether O and 0 count as the same, since the two keys sit side by side.
 
 ### Player
 
