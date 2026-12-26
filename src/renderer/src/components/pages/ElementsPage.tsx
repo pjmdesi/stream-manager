@@ -29,7 +29,7 @@ import { PathList } from '../ui/PathList'
 import { RecentRow } from '../ui/RecentRow'
 import { RecycleBinNote } from '../ui/RecycleBinNote'
 import { TagComboBox } from '../ui/TagComboBox'
-import { TagSearchField } from '../ui/TagSearchField'
+import { TagSearchField, type TagSearchChip } from '../ui/TagSearchField'
 import { SearchSelect } from '../ui/SearchSelect'
 import { FontPicker } from '../ui/FontPicker'
 import { useInstalledFonts } from '../../hooks/useInstalledFonts'
@@ -602,41 +602,35 @@ export function ElementsPage() {
  *  for Type tags and three plain names for topic tags. */
 function TagSearchSpec() {
   const [text, setText] = useState('')
-  // Each sample tag that is a chip, and whether it is one to leave out.
-  const [types, setTypes] = useState<Record<string, boolean>>({ Celeste: false, Factorio: true })
-  const [topics, setTopics] = useState<Record<string, boolean>>({ 'First look': true })
-  const sampleTopics = SAMPLE_PLAIN_TOPICS
-  const without = (chips: Record<string, boolean>, tag: string): Record<string, boolean> =>
-    Object.fromEntries(Object.entries(chips).filter(([name]) => name !== tag))
-  const chosen = (chips: Record<string, boolean>, negated: boolean): string[] =>
-    Object.keys(chips).filter(tag => chips[tag] === negated)
+  // In the order they were made: a tag to leave out stands between two to have.
+  const [chips, setChips] = useState<TagSearchChip[]>([
+    { kind: 'type', tag: 'Celeste', negated: false },
+    { kind: 'topic', tag: 'First look', negated: true },
+    { kind: 'type', tag: 'Factorio', negated: true },
+  ])
+  const same = (a: TagSearchChip, b: TagSearchChip): boolean => a.kind === b.kind && a.tag === b.tag
   return (
     <Spec label="Tag search: type ( for a Type tag, [ for a topic tag, with ! in front for one to leave out" className="max-w-xl">
       <TagSearchField
         aria-label="Sample tag search"
         value={text}
         onChange={setText}
-        onClear={() => { setText(''); setTypes({}); setTopics({}) }}
+        onClear={() => { setText(''); setChips([]) }}
         placeholder="Search"
+        chips={chips}
+        onAddChip={chip => setChips(prev => (prev.some(c => same(c, chip)) ? prev.map(c => (same(c, chip) ? chip : c)) : [...prev, chip]))}
+        onRemoveChip={chip => setChips(prev => prev.filter(c => !same(c, chip)))}
         groups={[
           {
             kind: 'type',
-            chosen: chosen(types, false),
-            excluded: chosen(types, true),
             options: SAMPLE_TOPICS,
-            onAdd: (tag, negated) => setTypes(prev => ({ ...prev, [tag]: negated })),
-            onRemove: tag => setTypes(prev => without(prev, tag)),
             chipClass: tag => `text-[11px] tag-chip tag-chip-compact ${getTagColor(SAMPLE_TAG_COLORS[tag]).chip}`,
             chipStyle: tag => getTagTextureStyle(SAMPLE_TAG_TEXTURES[tag], SAMPLE_TAG_COLORS[tag]),
             tagColors: SAMPLE_TAG_COLORS,
           },
           {
             kind: 'topic',
-            chosen: chosen(topics, false),
-            excluded: chosen(topics, true),
-            options: sampleTopics,
-            onAdd: (tag, negated) => setTopics(prev => ({ ...prev, [tag]: negated })),
-            onRemove: tag => setTopics(prev => without(prev, tag)),
+            options: SAMPLE_PLAIN_TOPICS,
             chipClass: () => `text-[10px] leading-tight tag-chip [--tag-px:0.375rem] ${TOPIC_TAG_LOOK}`,
           },
         ]}

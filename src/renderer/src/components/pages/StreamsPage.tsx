@@ -17,7 +17,7 @@ import { TagComboBox } from '../ui/TagComboBox'
 import { TopicSelect } from '../ui/TopicSelect'
 import { Input, Select, TimeInput } from '../ui/Input'
 import { SegmentedRadio } from '../ui/SegmentedRadio'
-import { TagSearchField, type TagSearchGroup } from '../ui/TagSearchField'
+import { TagSearchField, type TagSearchGroup, type TagSearchChip } from '../ui/TagSearchField'
 import { fieldClass, GHOST_FIELD } from '../ui/field'
 import { Modal } from '../ui/Modal'
 import { DumpRetirementStrip } from '../DumpRetirement'
@@ -855,7 +855,7 @@ export function StreamsPage({
   // What the list is searched for: the typed text without the piece of a
   // tag that is being picked in the search bar (ui/TagSearchField.tsx).
   const [searchText, setSearchText] = useState('')
-  const searchInputRef = useRef<HTMLInputElement>(null)
+  const searchInputRef = useRef<HTMLTextAreaElement>(null)
   // Search-syntax hint tooltip: shown while the input is hovered OR focused
   // but only until the user starts typing (controlled `open`).
   const [searchHovered, setSearchHovered] = useState(false)
@@ -973,31 +973,31 @@ export function StreamsPage({
   }, [updateConfig])
 
   // ── Tag filters ────────────────────────────────────────────────────────
-  // The Type tags and topic tags the list is filtered by: a stream has to
-  // have every one of the first two sets, and none of the other two
-  // (STR-50). They are the chips in the search bar, which is the one place
-  // that sets them (STR-30): a tag is asked for there with `(` or `[`, and
-  // with a `!` in front as one to leave out.
-  const [filterTypes, setFilterTypes] = useState<Set<string>>(new Set())
-  const [filterGames, setFilterGames] = useState<Set<string>>(new Set())
-  const [excludeTypes, setExcludeTypes] = useState<Set<string>>(new Set())
-  const [excludeGames, setExcludeGames] = useState<Set<string>>(new Set())
-  const tagFiltersOn = filterTypes.size + filterGames.size + excludeTypes.size + excludeGames.size > 0
-  /** What a tag does to the list: a stream has to have it ('with'), must
-   *  not have it ('without'), or it does not filter (null). */
-  const setTagFilter = (kind: 'type' | 'topic', tag: string, mode: 'with' | 'without' | null): void => {
-    const put = (set: React.Dispatch<React.SetStateAction<Set<string>>>, on: boolean): void => set(prev => {
-      if (prev.has(tag) === on) return prev
-      const next = new Set(prev)
-      if (on) next.add(tag); else next.delete(tag)
-      return next
-    })
-    put(kind === 'type' ? setFilterTypes : setFilterGames, mode === 'with')
-    put(kind === 'type' ? setExcludeTypes : setExcludeGames, mode === 'without')
-  }
+  // The Type tags and topic tags the list is filtered by, in the order
+  // they were made: a stream has to have each one, or with `negated`
+  // (STR-50) must not have it. They are the chips in the search bar, which
+  // is the one place that sets them (STR-30): a tag is asked for there with
+  // `(` or `[`, and with a `!` in front as one to leave out.
+  const [tagChips, setTagChips] = useState<TagSearchChip[]>([])
+  const tagFiltersOn = tagChips.length > 0
+  const { filterTypes, filterGames, excludeTypes, excludeGames } = useMemo(() => {
+    const tags = (kind: TagSearchChip['kind'], negated: boolean): string[] =>
+      tagChips.filter(c => c.kind === kind && c.negated === negated).map(c => c.tag)
+    return { filterTypes: tags('type', false), filterGames: tags('topic', false), excludeTypes: tags('type', true), excludeGames: tags('topic', true) }
+  }, [tagChips])
+  /** A tag is asked for. One that is a chip of the other sort changes
+   *  sides where it stands; a new one goes to the end. */
+  const addTagChip = (chip: TagSearchChip): void => setTagChips(prev => {
+    const at = prev.findIndex(c => c.kind === chip.kind && c.tag === chip.tag)
+    if (at === -1) return [...prev, chip]
+    if (prev[at].negated === chip.negated) return prev
+    return prev.map((c, i) => (i === at ? chip : c))
+  })
+  const removeTagChip = (chip: TagSearchChip): void =>
+    setTagChips(prev => prev.filter(c => !(c.kind === chip.kind && c.tag === chip.tag)))
   const clearSearch = (): void => {
     setSearchQuery('')
-    for (const set of [setFilterTypes, setFilterGames, setExcludeTypes, setExcludeGames]) set(prev => (prev.size ? new Set() : prev))
+    setTagChips(prev => (prev.length ? [] : prev))
   }
   /** Whether a stream passes the tag chips. */
   const passesTagFilters = useCallback((f: StreamFolder): boolean => {
@@ -3509,11 +3509,7 @@ export function StreamsPage({
   const tagSearchGroups = useMemo((): TagSearchGroup[] => [
     {
       kind: 'type',
-      chosen: allStreamTypes.filter(t => filterTypes.has(t)),
-      excluded: allStreamTypes.filter(t => excludeTypes.has(t)),
       options: allStreamTypes,
-      onAdd: (tag, negated) => setTagFilter('type', tag, negated ? 'without' : 'with'),
-      onRemove: tag => setTagFilter('type', tag, null),
       chipClass: tag => `text-[11px] tag-chip tag-chip-compact ${getTagColor(tagColors[tag]).chip}`,
       chipStyle: tag => getTagTextureStyle(tagTextures[tag], tagColors[tag]),
       tagColors,
@@ -3522,16 +3518,12 @@ export function StreamsPage({
     },
     {
       kind: 'topic',
-      chosen: allGames.filter(g => filterGames.has(g)),
-      excluded: allGames.filter(g => excludeGames.has(g)),
       options: allGames,
-      onAdd: (tag, negated) => setTagFilter('topic', tag, negated ? 'without' : 'with'),
-      onRemove: tag => setTagFilter('topic', tag, null),
       chipClass: () => `text-[10px] leading-tight tag-chip [--tag-px:0.375rem] ${TOPIC_TAG_LOOK}`,
       dimmed: dimmedTags.games,
       dimmedExcluded: dimmedTags.gamesOut,
     },
-  ], [allStreamTypes, allGames, filterTypes, filterGames, excludeTypes, excludeGames, tagColors, tagTextures, dimmedTags])
+  ], [allStreamTypes, allGames, tagColors, tagTextures, dimmedTags])
 
   // Series-episode navigation. Mirrors MetaModal's prev/next-in-series
   // logic: same game (case-insensitive), same season ('1' default), sorted
@@ -4142,7 +4134,9 @@ export function StreamsPage({
               </div>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          {/* From the top: the search bar grows to three lines, and the
+              sort stays beside its first one. */}
+          <div className="flex items-start gap-2">
             <Tooltip
               side="bottom"
               open={(searchHovered || searchFocused) && searchQuery === '' && !tagFiltersOn}
@@ -4171,6 +4165,9 @@ export function StreamsPage({
                   ref={searchInputRef}
                   value={searchQuery}
                   onChange={setSearchQuery}
+                  chips={tagChips}
+                  onAddChip={addTagChip}
+                  onRemoveChip={removeTagChip}
                   groups={tagSearchGroups}
                   onSearchText={setSearchText}
                   onClear={clearSearch}

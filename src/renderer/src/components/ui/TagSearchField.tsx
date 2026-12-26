@@ -5,21 +5,19 @@ import { ComboTagChip } from './TagComboBox'
 import { TagSuggestions } from './TagSuggestions'
 import { TAG_WRAPPERS, openTagsAt, withoutOpenTag, closedTagAt, tagsOffered, type TagKind, type OpenTag } from '../../../../shared/tagSearch'
 
+/** A tag the list is filtered by, which the field shows as a chip: a tag
+ *  a stream has to have, or with `negated`, one whose streams are left out. */
+export interface TagSearchChip {
+  kind: TagKind
+  tag: string
+  negated: boolean
+}
+
 /** One kind of tag the field filters by. */
 export interface TagSearchGroup {
   kind: TagKind
-  /** The tags of this kind that are chips now, in the order they show: a
-   *  stream has to have each of them. */
-  chosen: string[]
-  /** The tags of this kind that are chips turned around: a stream that
-   *  has one of them is left out. */
-  excluded?: string[]
   /** Every tag of this kind there is. */
   options: string[]
-  /** A tag was asked for, as one to have or (`negated`) one to leave out.
-   *  It may be a chip of the other sort already: then it changes sides. */
-  onAdd: (tag: string, negated: boolean) => void
-  onRemove: (tag: string) => void
   /** The look of this kind's chip in the field: its color classes. */
   chipClass: (tag: string) => string
   chipStyle?: (tag: string) => React.CSSProperties | undefined
@@ -33,9 +31,15 @@ export interface TagSearchGroup {
 }
 
 interface TagSearchFieldProps {
-  /** The typed text. The chips are the groups' own. */
+  /** The typed text. */
   value: string
   onChange: (value: string) => void
+  /** The chips, in the order they were made, which is the order they show. */
+  chips: TagSearchChip[]
+  /** A tag was asked for. It may be a chip of the other sort already: then
+   *  that chip changes sides where it stands. */
+  onAddChip: (chip: TagSearchChip) => void
+  onRemoveChip: (chip: TagSearchChip) => void
   groups: TagSearchGroup[]
   /** The text to search for, told whenever it changes: the typed text,
    *  without the piece of an open wrapper while its popup is showing. That
@@ -56,8 +60,6 @@ const CLOSERS = new Set(Object.values(TAG_WRAPPERS).map(w => w.close))
 /** What the popup calls each kind, above its tags. */
 const KIND_LABEL: Record<TagKind, string> = { type: 'Type tags', topic: 'Topic tags' }
 
-/** The tags of a group that are chips, of either sort. */
-const chipsOf = (g: TagSearchGroup): Set<string> => new Set([...g.chosen, ...(g.excluded ?? [])])
 /** The tags of a group that cannot be picked, for the sort asked for. */
 const dimmedOf = (g: TagSearchGroup | undefined, negated: boolean): ReadonlySet<string> | undefined =>
   (negated ? g?.dimmedExcluded : g?.dimmed)
@@ -78,15 +80,24 @@ const dimmedOf = (g: TagSearchGroup | undefined, negated: boolean): ReadonlySet<
  *  (STR-50): its chip has a slashed circle in front of the name, and the
  *  streams that have the tag are hidden.
  *
- *  A chip goes by its own button, or by Backspace at the start of the
- *  text. The field stays one line: when the chips need more room than it
- *  has, the oldest ones slide out of sight on the left. */
-export const TagSearchField = React.forwardRef<HTMLInputElement, TagSearchFieldProps>(function TagSearchField({
-  value, onChange, groups, onSearchText, onClear, placeholder, onFocus, onBlur, wrapperClassName = '', 'aria-label': ariaLabel = 'Search',
+ *  The chips stand in the order they were made, whatever their kind and
+ *  sort. A chip goes by its own button, or by Backspace at the start of
+ *  the text.
+ *
+ *  The chips and the text wrap: the field grows with them up to three
+ *  lines, and scrolls from there. Every line is 1.5rem high, a line of
+ *  chips as much as a line of text, so three lines end on a whole line.
+ *  The text is a textarea that is as large as what it holds (a hidden copy
+ *  of the text in the same grid cell sizes it): it stands after the last
+ *  chip while it fits there, moves to a line of its own when it does not,
+ *  and wraps when it is longer than a line. It never holds a line break. */
+export const TagSearchField = React.forwardRef<HTMLTextAreaElement, TagSearchFieldProps>(function TagSearchField({
+  value, onChange, chips, onAddChip, onRemoveChip, groups, onSearchText, onClear, placeholder, onFocus, onBlur, wrapperClassName = '', 'aria-label': ariaLabel = 'Search',
 }, ref) {
-  const inputRef = useRef<HTMLInputElement>(null)
-  useImperativeHandle(ref, () => inputRef.current as HTMLInputElement)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+  useImperativeHandle(ref, () => inputRef.current as HTMLTextAreaElement)
   const frameRef = useRef<HTMLDivElement>(null)
+  const linesRef = useRef<HTMLDivElement>(null)
   const [caret, setCaret] = useState(0)
   const [focused, setFocused] = useState(false)
   /** Where the wrappers stand that Escape closed: they stay plain text. */
@@ -96,6 +107,8 @@ export const TagSearchField = React.forwardRef<HTMLInputElement, TagSearchFieldP
   const caretAfter = useRef<number | null>(null)
 
   const groupOf = (kind: TagKind): TagSearchGroup | undefined => groups.find(g => g.kind === kind)
+  /** The chip of this tag, of either sort. */
+  const chipOf = (kind: TagKind, tag: string): TagSearchChip | undefined => chips.find(c => c.kind === kind && c.tag === tag)
   // The wrapper the popup is for: the outermost one at the caret that has
   // a tag to offer. A name may hold the other kind's opening character
   // ("Zelda (BOTW)" typed after `[`): then two wrappers are open, and a tag
@@ -106,12 +119,12 @@ export const TagSearchField = React.forwardRef<HTMLInputElement, TagSearchFieldP
       for (const at of [...openAtCaret].reverse()) {
         const g = groupOf(at.kind)
         if (!g || dismissed.includes(at.start)) continue
-        const tags = tagsOffered(g.options, chipsOf(g), at.query)
+        const tags = tagsOffered(g.options, new Set(chips.filter(c => c.kind === at.kind).map(c => c.tag)), at.query)
         if (tags.length > 0) return { open: at, group: g, offered: tags }
       }
     }
     return { open: null, group: undefined, offered: [] }
-  }, [focused, openAtCaret, dismissed, groups])
+  }, [focused, openAtCaret, dismissed, groups, chips])
   const dimmed = dimmedOf(group, open?.negated ?? false)
   const pickable = (i: number): boolean => i >= 0 && i < offered.length && !dimmed?.has(offered[i])
   const showing = !!open && !!group
@@ -143,8 +156,7 @@ export const TagSearchField = React.forwardRef<HTMLInputElement, TagSearchFieldP
   }, [value])
 
   const makeChip = (kind: TagKind, tag: string, negated: boolean, text: string, at: number): void => {
-    const g = groupOf(kind)
-    if (g && !(negated ? g.excluded ?? [] : g.chosen).includes(tag)) g.onAdd(tag, negated)
+    if (chipOf(kind, tag)?.negated !== negated) onAddChip({ kind, tag, negated })
     caretAfter.current = at
     onChange(text)
     // The text may come out the same (the wrapper was all of it and the
@@ -158,9 +170,13 @@ export const TagSearchField = React.forwardRef<HTMLInputElement, TagSearchFieldP
     makeChip(open.kind, tag, open.negated, next.text, next.caret)
   }
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    const text = e.target.value
-    const at = e.target.selectionStart ?? text.length
+  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>): void => {
+    // A pasted line break becomes a space: the search is one line of text,
+    // however many lines it takes to show.
+    const oneLine = (raw: string): string => raw.replace(/\s*[\r\n]+\s*/g, ' ')
+    const text = oneLine(e.target.value)
+    const at = oneLine(e.target.value.slice(0, e.target.selectionStart ?? e.target.value.length)).length
+    if (text !== e.target.value && text !== value) caretAfter.current = at
     // A closing character typed right after a tag's exact name makes the
     // chip. A tag that cannot be picked stays text, as in the popup. One
     // that is a chip of the other sort changes sides: the popup does not
@@ -170,7 +186,8 @@ export const TagSearchField = React.forwardRef<HTMLInputElement, TagSearchFieldP
       const made = closedTagAt(text, at, kind => groupOf(kind)?.options ?? [])
       const g = made ? groupOf(made.kind) : undefined
       if (made && g) {
-        const otherSort = (made.negated ? g.chosen : g.excluded ?? []).includes(made.tag)
+        const has = chipOf(made.kind, made.tag)
+        const otherSort = !!has && has.negated !== made.negated
         if (otherSort || !dimmedOf(g, made.negated)?.has(made.tag)) {
           makeChip(made.kind, made.tag, made.negated, made.text, made.caret)
           return
@@ -181,13 +198,7 @@ export const TagSearchField = React.forwardRef<HTMLInputElement, TagSearchFieldP
     onChange(text)
   }
 
-  // The tags to have come first, then the ones to leave out.
-  const chips = [
-    ...groups.flatMap(g => g.chosen.map(tag => ({ g, tag, negated: false }))),
-    ...groups.flatMap(g => (g.excluded ?? []).map(tag => ({ g, tag, negated: true }))),
-  ]
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>): void => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>): void => {
     if (showing) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault()
@@ -211,59 +222,102 @@ export const TagSearchField = React.forwardRef<HTMLInputElement, TagSearchFieldP
         return
       }
     }
+    // No line break is typed into the text.
+    if (e.key === 'Enter') { e.preventDefault(); return }
     if (e.key === 'Backspace' && chips.length > 0 && e.currentTarget.selectionStart === 0 && e.currentTarget.selectionEnd === 0) {
       e.preventDefault()
-      const last = chips[chips.length - 1]
-      last.g.onRemove(last.tag)
+      onRemoveChip(chips[chips.length - 1])
     }
   }
+
+  // Past three lines the view rests on whole lines. A scroll can end
+  // between two: the wheel, or the browser bringing the caret into view,
+  // which stops as soon as the caret itself shows. Once it has ended, the
+  // view settles on the nearest line (1.5rem each, see the markup).
+  useEffect(() => {
+    const lines = linesRef.current
+    if (!lines) return
+    const settle = (): void => {
+      const line = 1.5 * parseFloat(getComputedStyle(document.documentElement).fontSize)
+      const to = Math.min(lines.scrollHeight - lines.clientHeight, Math.round(lines.scrollTop / line) * line)
+      if (Math.abs(to - lines.scrollTop) > 0.5) lines.scrollTop = to
+    }
+    lines.addEventListener('scrollend', settle)
+    return () => lines.removeEventListener('scrollend', settle)
+  }, [])
+
+  // A new chip stands at the end, right in front of the text: with more
+  // than three lines, that end is brought into view.
+  const chipCount = chips.length
+  const chipCountBefore = useRef(chipCount)
+  useLayoutEffect(() => {
+    if (chipCount > chipCountBefore.current && linesRef.current) linesRef.current.scrollTop = linesRef.current.scrollHeight
+    chipCountBefore.current = chipCount
+  }, [chipCount])
 
   return (
     <div className={wrapperClassName}>
       <div
         ref={frameRef}
-        className={`${fieldClass({ size: 'sm', form: 'frame' })} items-center cursor-text`}
+        className={`${fieldClass({ size: 'sm', form: 'lines', within: true })} [--input-py:0.125rem] flex items-start cursor-text`}
         onMouseDown={e => {
-          // A click on the frame's own room goes to the input.
+          // A click on the frame's own room goes to the text.
           if (e.target === e.currentTarget) { e.preventDefault(); inputRef.current?.focus() }
         }}
       >
-        <span className="pl-2.5 pr-[9px] flex items-center text-secondary shrink-0 pointer-events-none">
+        <span className="h-6 pl-0.5 pr-[9px] flex items-center text-secondary shrink-0 pointer-events-none">
           <Search size={13} />
         </span>
-        {chips.length > 0 && (
-          <div className="flex items-center justify-end gap-1 shrink-0 max-w-[60%] overflow-hidden mr-1.5">
-            {chips.map(({ g, tag, negated }) => (
-              <ComboTagChip
-                key={`${negated ? 'without' : 'with'}:${g.kind}:${tag}`}
-                text={tag}
-                chipClassName={`inline-flex items-center gap-1 shrink-0 max-w-[12rem] ${g.chipClass(tag)}`}
-                textureStyle={g.chipStyle?.(tag)}
-                sign={negated ? <><Ban size={10} className="shrink-0" aria-hidden /><span className="sr-only">Without</span></> : undefined}
-                note={negated ? 'Streams with this tag are hidden.' : undefined}
-                onRemove={() => { g.onRemove(tag); inputRef.current?.focus() }}
-              />
-            ))}
+        <div
+          ref={linesRef}
+          className="flex-1 min-w-0 max-h-[4.5rem] overflow-y-auto flex flex-wrap items-center gap-x-1"
+          onMouseDown={e => {
+            if (e.target === e.currentTarget) { e.preventDefault(); inputRef.current?.focus() }
+          }}
+        >
+          {chips.map(chip => {
+            const g = groupOf(chip.kind)
+            return (
+              // The cell is what gives a line of chips its height.
+              <span key={`${chip.kind}:${chip.tag}`} className="h-6 inline-flex items-center min-w-0 max-w-full">
+                <ComboTagChip
+                  text={chip.tag}
+                  chipClassName={`inline-flex items-center gap-1 min-w-0 max-w-[min(12rem,100%)] ${g?.chipClass(chip.tag) ?? ''}`}
+                  textureStyle={g?.chipStyle?.(chip.tag)}
+                  sign={chip.negated ? <><Ban size={10} className="shrink-0" aria-hidden /><span className="sr-only">Without</span></> : undefined}
+                  note={chip.negated ? 'Streams with this tag are hidden.' : undefined}
+                  onRemove={() => { onRemoveChip(chip); inputRef.current?.focus() }}
+                />
+              </span>
+            )
+          })}
+          {/* The text and its hidden copy share one grid cell, so the cell,
+              and the textarea in it, is as large as the text. The textarea
+              itself asks for no width (`w-0`) and takes the cell's. */}
+          <div
+            data-value={`${value} `}
+            className="grid flex-auto min-w-[4rem] max-w-full font-input leading-6 after:invisible after:content-[attr(data-value)] after:[grid-area:1/1] after:whitespace-pre-wrap after:[overflow-wrap:anywhere]"
+          >
+            <textarea
+              ref={inputRef}
+              rows={1}
+              value={value}
+              onChange={handleChange}
+              onKeyDown={handleKeyDown}
+              onSelect={e => setCaret(e.currentTarget.selectionStart ?? 0)}
+              onFocus={() => { setFocused(true); onFocus?.() }}
+              onBlur={() => { setFocused(false); onBlur?.() }}
+              placeholder={chips.length === 0 ? placeholder : ''}
+              aria-label={ariaLabel}
+              aria-autocomplete="list"
+              aria-expanded={showing}
+              autoComplete="off"
+              spellCheck={false}
+              className={`[grid-area:1/1] w-0 min-w-full resize-none overflow-hidden whitespace-pre-wrap [overflow-wrap:anywhere] p-0 ${GHOST_FIELD}`}
+            />
           </div>
-        )}
-        <input
-          ref={inputRef}
-          type="text"
-          value={value}
-          onChange={handleChange}
-          onKeyDown={handleKeyDown}
-          onSelect={e => setCaret(e.currentTarget.selectionStart ?? 0)}
-          onFocus={() => { setFocused(true); onFocus?.() }}
-          onBlur={() => { setFocused(false); onBlur?.() }}
-          placeholder={chips.length === 0 ? placeholder : ''}
-          aria-label={ariaLabel}
-          aria-autocomplete="list"
-          aria-expanded={showing}
-          autoComplete="off"
-          spellCheck={false}
-          className={`flex-1 min-w-[4rem] h-full text-ellipsis ${GHOST_FIELD}`}
-        />
-        <span className="pl-1 pr-2 flex items-center shrink-0">
+        </div>
+        <span className="h-6 pl-1 flex items-center shrink-0">
           {(value || chips.length > 0) && (
             <button
               type="button"
