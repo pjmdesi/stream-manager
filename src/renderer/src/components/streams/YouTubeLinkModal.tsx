@@ -4,6 +4,7 @@ import type { YouTubeImportVideo, StreamFolder } from '../../types'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
 import { Checkbox } from '../ui/Checkbox'
+import { TogglePill } from '../ui/TogglePill'
 import { Select } from '../ui/Input'
 import { TruncatedText } from '../ui/TruncatedText'
 import { ThumbImage } from './ThumbImage'
@@ -216,11 +217,14 @@ export function YouTubeLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose
             Pairs your existing folders to videos by date. Folders with no same-date video link manually from the stream's sidebar.
           </p>
           <div className="flex items-center gap-3 shrink-0">
-            <Checkbox
-              size="sm"
+            {/* A list filter is a toggle button, as in the Link video dialog. */}
+            <TogglePill
               checked={showUnmatched}
               onChange={setShowUnmatched}
-              label={<span className="text-[11px] text-secondary">Show unmatched</span>}
+              tooltip={showUnmatched
+                ? 'Leave out the folders with no video of the same date'
+                : 'Also list the folders with no video of the same date'}
+              label="Show unmatched"
             />
             <Checkbox
               size="sm"

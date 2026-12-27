@@ -4,7 +4,7 @@ import type { RelayStatus, RelayStats, OrchestratorEvent } from '../../types'
 import { Youtube, Twitch, Claude } from '../ui/BrandIcons'
 import { Button } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
-import { Checkbox } from '../ui/Checkbox'
+import { Switch } from '../ui/Switch'
 import { Input, Select, Textarea, NumberInput } from '../ui/Input'
 import { Modal } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
@@ -656,7 +656,7 @@ export function IntegrationsPage({ initialStatus }: {
                       ? undefined : false
                   }
                 >
-                  <Checkbox
+                  <Switch
                     size="sm"
                     checked={config.streamRelayEnabled}
                     onChange={srToggleEnabled}
@@ -772,7 +772,7 @@ export function IntegrationsPage({ initialStatus }: {
                   if the user toggles a custom port, the URL preview above
                   is the next thing they look at for confirmation. */}
               <div className="flex flex-col gap-1.5">
-                <Checkbox
+                <Switch
                   size="sm"
                   checked={srUseCustomPort}
                   onChange={srTogglePortMode}

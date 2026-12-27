@@ -13,6 +13,7 @@ import { TruncatedText } from '../ui/TruncatedText'
 import { Button, buttonClass } from '../ui/Button'
 import { CollapsibleLabel } from '../ui/CollapsibleLabel'
 import { Checkbox, CheckMark } from '../ui/Checkbox'
+import { Switch } from '../ui/Switch'
 import { TagComboBox } from '../ui/TagComboBox'
 import { TopicSelect } from '../ui/TopicSelect'
 import { Input, Select, TimeInput } from '../ui/Input'
@@ -6451,12 +6452,12 @@ function SidebarMonthCalendar({
                 options={[{ value: 'sunday', label: 'Sunday' }, { value: 'monday', label: 'Monday' }]}
               />
             </div>
-            <Checkbox
+            <Switch
               checked={showWeekNumbers}
               onChange={v => updateConfig({ calendarShowWeekNumbers: v })}
               label="Show week numbers"
             />
-            <Checkbox
+            <Switch
               checked={showAdjacent}
               onChange={v => updateConfig({ calendarShowAdjacentMonthDays: v })}
               label="Show days from adjacent months"

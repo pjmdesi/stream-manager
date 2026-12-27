@@ -300,11 +300,21 @@ CSS vars in `index.css` (`--color-bg`, `--color-bg-elevated`, `--color-panel`, `
 
 ### Checkbox (`Checkbox.tsx`)
 
-Custom `role="checkbox"` button (not native). A checked box is colored like a button of its `variant`: `primary` (**default**) · `danger` (a choice that deletes something) · `success` (marks work done); an empty one is outlined in `line-strong`. Its corners and border are the theme's for checkboxes. Sizes `sm`/`md`; `align="start"` for a label of several lines. Single check icon, `strokeWidth=3`. This is the checkbox for settings, lists, and forms: a box with a label beside it. No native `<input type="checkbox">`: a theme cannot reach it (the last seven went 2026-12-16).
+Custom `role="checkbox"` button (not native). A checked box is colored like a button of its `variant`: `primary` (**default**) · `danger` (a choice that deletes something) · `success` (marks work done); an empty one is outlined in `line-strong`. Its corners and border are the theme's for checkboxes. Sizes `sm`/`md`; `align="start"` for a label of several lines. Single check icon, `strokeWidth=3`. This is the control for picking the items an action applies to and for a choice made once in a dialog (which yes/no takes which control is under Switch): a box with a label beside it. No native `<input type="checkbox">`: a theme cannot reach it (the last seven went 2026-12-16).
 
 `CheckMark`, from the same file, is the box on its own, for a row that is the control itself (a selectable stream, a track to export). It is the one place that draws the box.
 
 - **The mark of a checked box is the theme's (2026-12-17):** `shapes.checkbox.mark` is `check`, `fill`, `cross` or `dot`. `CheckMark` holds all four and the theme's variables show one (`check-mark` in `index.css`), so a box never draws a mark of its own. No checkbox has a half-checked state.
+
+### Switch (`Switch.tsx`)
+
+**An option that is on or off and stays that way is a switch (APP-75, 2026-12-26).** Which control a yes/no takes:
+
+- `Switch`: a stored option of the app, a rule, a preset, or a layer. Every option of Settings, the calendar's settings, the Enable of a section in the thumbnail editor, a rule that is on. It reads as "this is turned on".
+- `Checkbox`: picking the items an action applies to (rows in select mode, the tracks to export), and a choice made once in a dialog for the action it is about to run ("Also delete the linked YouTube video", "Don't show this again"). It reads as "this one" or "this is true".
+- `TogglePill`: a toggle that owns the field beside it, a tool's toggle in a toolbar, and a list filter.
+
+The switch is a checkbox's box drawn wider, with a knob that slides from its left to its right: `role="switch"`, the props and the heights of `Checkbox` (`sm` 24 by 14 px, `md` 28 by 16 px), so the two swap in a row without moving anything. It has no text of its own; the label stands beside it. It follows the theme through the settings of checkboxes (`checkbox-shape`, `checkbox-on`): their corners, their border, and switched on the colors of a checked box. Where the theme's mark is Fill the track stays empty and the knob is the block, as in Light. The slide takes `useAnimationConfig`. `SwitchMark` is the switch alone, for a row that is the control itself (the Asset sources menu of the thumbnail editor). The text beside a switch says "on" and "off", since nothing is checked.
 
 ### TogglePill (second checkbox type; `TogglePill.tsx`)
 
@@ -314,8 +324,8 @@ The other checkbox. Used when the toggle OWNS an adjacent field or push behavior
 - **Sizes and icons (2026-12-17).** `size` is `sm` (30 px), `dense` (24 px) or `micro` (20 px). `icon` replaces the check mark; without a label the toggle is a square around it. Every toggle of the app is this one: the snap toggles of the thumbnail editor, the file filters, Mute and Solo. `toggleClass` gives the classes to the few that stay a `<button>` of their own.
 - **Focus:** a focus-VISIBLE inset ring in the app's ring color (`focus-visible:ring-primary/[var(--focus-ring-a)]` while it is off, its button look's ring while it is on), never a background swap: a focus background outranked the checked state and a just-clicked pill read as unchecked.
 - **Two variants.** *Standalone*: its own box, with the corners and the border the theme gives buttons (`btn-shape btn-border`, outlined in `line` when off), as high as a small button; used by the link modal's list filters and the thumbnail preview (Watched, Light). *Segment* (`segment` prop): the LEFT segment of a bordered lockup, no box of its own, full height, a hairline on the right, squared corners; the host group supplies the border, background and rounding. Live instances: the Series lockup [toggle | S | E] (pill + two `NumberStepperField`s), the Twitch title override (pill attached to a `TemplateBodyEditor` via its `attachLeft` prop), and the Twitch category override.
-- **Choosing between the two checkboxes:** a plain yes/no setting gets `Checkbox`; a switch that enables, seeds, or takes over the field next to it gets `TogglePill` in the segment form. Do not put a square checkbox inside a field lockup.
-- Moved to `components/ui/TogglePill.tsx` on 2026-10-24, when the link modal became its second user: a list filter that reads as a pressed or unpressed button (the modal's "Show already linked videos (N)") takes the standalone form; a plain yes/no setting still gets `Checkbox`.
+- **Choosing between the three** is under Switch. A toggle that enables, seeds, or takes over the field next to it gets `TogglePill` in the segment form. Do not put a square checkbox or a switch inside a field lockup.
+- Moved to `components/ui/TogglePill.tsx` on 2026-10-24, when the link modal became its second user: a list filter that reads as a pressed or unpressed button (the modal's "Show already linked videos (N)") takes the standalone form, and since 2026-12-26 so do the filters of the two YouTube dialogs (Hide imported, Show unmatched); a stored yes/no setting gets `Switch`.
 
 ### Value bar (`ValueBar.tsx`)
 

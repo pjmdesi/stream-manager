@@ -27,7 +27,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Button, buttonClass } from '../ui/Button'
-import { Checkbox, CheckMark } from '../ui/Checkbox'
+import { Switch, SwitchMark } from '../ui/Switch'
 import { Tooltip } from '../ui/Tooltip'
 import { RecentRow, SmoothThumb } from '../ui/RecentRow'
 import { ValueBar } from '../ui/ValueBar'
@@ -3100,7 +3100,7 @@ function FilterToggle({ label, checked, onChange }: {
   label: string; checked: boolean; onChange: (v: boolean) => void
 }) {
   return (
-    <Checkbox size="sm" checked={checked} onChange={onChange} label={<span className="text-[10px]">{label}</span>} />
+    <Switch size="sm" checked={checked} onChange={onChange} label={<span className="text-[10px]">{label}</span>} />
   )
 }
 
@@ -3379,7 +3379,7 @@ function OutlineCard({ layer, update, muted, state }: {
       summary={on ? `${width} px` : 'Off'}
       mutedReason={muted}
       control={(
-        <Checkbox size="sm" checked={on} onChange={v => update({ outlineEnabled: v })} label={<span className="text-[10px] text-secondary">Enable</span>} />
+        <Switch size="sm" checked={on} onChange={v => update({ outlineEnabled: v })} label={<span className="text-[10px] text-secondary">Enable</span>} />
       )}
       {...state}
     >
@@ -3442,7 +3442,7 @@ function FiltersCard({ layer, update, state }: {
       title="Filters"
       summary={summary}
       control={(
-        <Checkbox size="sm" checked={on} onChange={v => update({ filtersEnabled: v })} label={<span className="text-[10px] text-secondary">Enable</span>} />
+        <Switch size="sm" checked={on} onChange={v => update({ filtersEnabled: v })} label={<span className="text-[10px] text-secondary">Enable</span>} />
       )}
       {...state}
     >
@@ -9429,7 +9429,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                     </button>
                     </Tooltip>
                     {assetOptionsOpen && (
-                      <div ref={assetOptionsMenuRef} className={`absolute right-0 z-30 w-56 bg-panel border-line menu-shape shadow-xl p-1 ${assetOptionsPlacement === 'above' ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
+                      <div ref={assetOptionsMenuRef} className={`absolute right-0 z-30 w-60 bg-panel border-line menu-shape shadow-xl p-1 ${assetOptionsPlacement === 'above' ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
                         {(() => {
                           // Topic/Game implies season — when it's on, the
                           // season row is forced-checked + disabled.
@@ -9438,11 +9438,13 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                           const Row = ({ checked, disabled, onToggle, label }: { checked: boolean; disabled?: boolean; onToggle: () => void; label: string }) => (
                             <button
                               type="button"
+                              role="switch"
+                              aria-checked={checked}
                               disabled={disabled}
                               onClick={onToggle}
                               className={`w-full flex items-center gap-2 px-2 py-1.5 btn-shape text-left text-[11px] transition-colors ${disabled ? 'cursor-default opacity-60' : 'hover-layer'}`}
                             >
-                              <CheckMark size="sm" checked={checked} />
+                              <SwitchMark size="sm" checked={checked} />
                               <span className="text-primary">{label}</span>
                             </button>
                           )

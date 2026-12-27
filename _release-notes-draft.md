@@ -81,6 +81,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 
 ## Settings
 
+- Options that are turned on or off are switches now: every option in Settings, the calendar's settings, the Enable of a section in the thumbnail editor, and a rule that is on, among others. Checkboxes stay where you pick items or confirm a choice in a dialog. A theme shapes the switches with its settings for checkboxes.
 - Each Settings section is now a card, like the Integrations page, so the sections are easy to tell apart while scrolling. Appearance moved up to second place, right after Profile.
 - The Integrations page keeps its content to the same width as Settings.
 - In a narrow window the row of tabs in Settings scrolls along with the page, so the tab of the section you are in stays in view.

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { Button } from '../ui/Button'
-import { Checkbox } from '../ui/Checkbox'
+import { Switch } from '../ui/Switch'
 import { ValueBar } from '../ui/ValueBar'
 import { Input, Select, useAutoGrowTextarea } from '../ui/Input'
 import { fieldClass } from '../ui/field'
@@ -331,7 +331,7 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
         )}
 
         {form.audio.codec !== 'none' && (
-          <Checkbox
+          <Switch
             size="sm"
             align="start"
             checked={!!form.audio.keepAllTracks}
@@ -375,7 +375,7 @@ export function PresetEditorForm({ onSave, onCancel, editing }: Props) {
               rows={3}
               className={`w-full font-mono text-xs ${fieldClass({ form: 'lines', quiet: !advancedMode })} ${advancedMode ? '' : 'text-secondary cursor-default'}`}
             />
-            <Checkbox size="sm" checked={advancedMode} onChange={setAdvancedMode} label={<span className="text-secondary">Edit raw args (disables form)</span>} className="self-start" />
+            <Switch size="sm" checked={advancedMode} onChange={setAdvancedMode} label={<span className="text-secondary">Edit raw args (disables form)</span>} className="self-start" />
           </div>
         )}
       </div>

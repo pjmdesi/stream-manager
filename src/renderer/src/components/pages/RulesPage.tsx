@@ -4,7 +4,7 @@ import { v4 as uuidv4 } from 'uuid'
 import type { WatchRule, WatchEvent, ConversionPreset } from '../../types'
 import { Button } from '../ui/Button'
 import { PathField } from '../ui/PathField'
-import { Checkbox } from '../ui/Checkbox'
+import { Switch } from '../ui/Switch'
 import { Input, Select } from '../ui/Input'
 import { Modal } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
@@ -120,7 +120,7 @@ function RuleModal({
                 ...presets.map(p => ({ value: p.id, label: p.name })),
               ]}
             />
-            <Checkbox
+            <Switch
               checked={startImmediately}
               onChange={setStartImmediately}
               label="Start conversion immediately"
@@ -157,7 +157,7 @@ function RuleModal({
 
             {destinationMode === 'auto' && (
               <div className="flex flex-col gap-2 pl-1">
-                <Checkbox checked={autoMatchDate} onChange={setAutoMatchDate} label="Match date in filename" />
+                <Switch checked={autoMatchDate} onChange={setAutoMatchDate} label="Match date in filename" />
                 {autoMatchDate && (
                   <p className="text-xs text-secondary pl-6">
                     Looks for a <span className="font-mono text-secondary">YYYY-MM-DD</span> date in the filename and moves the file to the matching stream folder. The watcher will wait for the recording to finish writing before moving.
@@ -183,7 +183,7 @@ function RuleModal({
         />
 
         <div className="border-t border-line-soft pt-4 flex flex-col gap-1.5">
-          <Checkbox checked={onlyNewFiles} onChange={setOnlyNewFiles} label="Only apply to new files" />
+          <Switch checked={onlyNewFiles} onChange={setOnlyNewFiles} label="Only apply to new files" />
           {onlyNewFiles && (
             <p className="text-xs text-secondary pl-6">The rule will only apply to files created when the watcher is active.</p>
           )}
@@ -246,7 +246,7 @@ export function RulesPage() {
           <h1 className="text-lg font-semibold">Auto-Rules</h1>
           <p className="text-xs text-secondary mt-0.5 truncate">Watch folders and automatically move, copy, or rename files</p>
         </div>
-        <Checkbox checked={autoStart} onChange={toggleAutoStart} label="Start on launch" className="whitespace-nowrap shrink-0" />
+        <Switch checked={autoStart} onChange={toggleAutoStart} label="Start on launch" className="whitespace-nowrap shrink-0" />
         <Button
           variant="primary"
           size="sm"
@@ -268,7 +268,7 @@ export function RulesPage() {
               key={rule.id}
               className={`bg-card card-shape p-4 flex items-center gap-3 ${rule.enabled ? 'border-line-soft' : 'border-line-soft opacity-50'}`}
             >
-              <Checkbox checked={rule.enabled} onChange={() => toggleRule(rule.id)} />
+              <Switch checked={rule.enabled} onChange={() => toggleRule(rule.id)} aria-label={rule.name ? `${rule.name}, on` : 'Rule on'} />
               <div className="flex-1 min-w-0">
                 {rule.name && (
                   <div className="text-sm font-medium text-primary truncate mb-1">{rule.name}</div>

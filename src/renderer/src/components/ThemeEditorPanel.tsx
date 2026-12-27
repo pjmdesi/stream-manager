@@ -1302,8 +1302,8 @@ const SHAPE_GROUPS: Record<ShapedName, { title: string; shape: string; border: s
   },
   checkbox: {
     title: 'Checkboxes',
-    shape: 'The corners of checkboxes',
-    border: 'The outline of checkboxes',
+    shape: 'The corners of checkboxes and switches',
+    border: 'The outline of checkboxes and switches',
   },
   tag: {
     title: 'Tags',

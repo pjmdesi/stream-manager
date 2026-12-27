@@ -10,6 +10,7 @@ import { PathField } from '../ui/PathField'
 import { RenameField } from '../ui/RenameField'
 import { SearchField } from '../ui/SearchField'
 import { Checkbox } from '../ui/Checkbox'
+import { Switch } from '../ui/Switch'
 import { TogglePill } from '../ui/TogglePill'
 import { SegmentedRadio } from '../ui/SegmentedRadio'
 import { CornerIcon, CORNER_SHAPE_TITLES, CORNER_SHAPE_TIPS } from '../ui/CornerIcon'
@@ -207,6 +208,7 @@ export function ElementsPage() {
   const [spineEnd, setSpineEnd] = useState('#6366f1')
   const [topic, setTopic] = useState(SAMPLE_TOPICS[0])
   const [checks, setChecks] = useState({ a: true, b: false })
+  const [switches, setSwitches] = useState({ a: true, b: false, c: true, d: false })
   const [pill, setPill] = useState(true)
   const [over, setOver] = useState(1.4)
   const [bar, setBar] = useState(35)
@@ -416,6 +418,15 @@ export function ElementsPage() {
                 <Checkbox checked onChange={() => {}} label="primary" size="sm" />
                 <Checkbox checked onChange={() => {}} variant="danger" label="danger" size="sm" />
                 <Checkbox checked onChange={() => {}} variant="success" label="success" size="sm" />
+              </div>
+            </Spec>
+            <Spec label="Switch">
+              <Switch checked={switches.a} onChange={v => setSwitches(c => ({ ...c, a: v }))} label="On" />
+              <Switch checked={switches.b} onChange={v => setSwitches(c => ({ ...c, b: v }))} label="Off" />
+              <Switch checked onChange={() => {}} label="Disabled" disabled />
+              <div className="flex items-center gap-4">
+                <Switch checked={switches.c} onChange={v => setSwitches(c => ({ ...c, c: v }))} label="small" size="sm" />
+                <Switch checked={switches.d} onChange={v => setSwitches(c => ({ ...c, d: v }))} aria-label="A sample switch without a label" />
               </div>
             </Spec>
             <Spec label="Toggle">

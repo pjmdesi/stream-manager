@@ -462,6 +462,45 @@ h1, h2, h3, h4,
     background-color: rgb(var(--btn-fill) / calc(var(--btn-a) * (1 - var(--shape-checkbox-mark-fill))));
     border-color: color-mix(in srgb, var(--btn-glass-line, rgb(var(--btn-fill))) calc(var(--shape-checkbox-mark-fill) * 100%), rgb(var(--btn-line) / var(--btn-line-a)));
   }
+
+  /* The switch (ui/Switch.tsx): a checkbox's box drawn wider, with a knob
+     that slides from its left to its right. The track is a `checkbox-shape`,
+     so its corners, its border and, switched on, its colors are those of a
+     checked box. The knob sits one pixel inside the border and has the box's
+     corners a size smaller, as the Fill mark does. Off, it has the color of
+     the track's outline. On, it has the checked box's text color where the
+     box is filled, and where the theme's mark is Fill, so that the box stays
+     empty, it is that mark's block. The component gives the track its size
+     (--switch-w, --switch-h) and the slide its duration. */
+  .switch-track {
+    --switch-knob: calc(var(--switch-h) - var(--shape-checkbox-border-t) - var(--shape-checkbox-border-b) - 2px);
+    position: relative;
+    display: block;
+    flex-shrink: 0;
+    width: var(--switch-w);
+    height: var(--switch-h);
+  }
+  .switch-knob {
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    width: var(--switch-knob);
+    height: var(--switch-knob);
+    pointer-events: none;
+    background-color: currentColor;
+    border-radius:
+      max(0px, calc(var(--shape-checkbox-radius-tl) - var(--shape-checkbox-border-t) - 1px))
+      max(0px, calc(var(--shape-checkbox-radius-tr) - var(--shape-checkbox-border-t) - 1px))
+      max(0px, calc(var(--shape-checkbox-radius-br) - var(--shape-checkbox-border-b) - 1px))
+      max(0px, calc(var(--shape-checkbox-radius-bl) - var(--shape-checkbox-border-b) - 1px));
+    corner-shape: var(--shape-checkbox-corner-tl) var(--shape-checkbox-corner-tr) var(--shape-checkbox-corner-br) var(--shape-checkbox-corner-bl);
+    transition-property: transform, background-color;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+  .switch-track.checkbox-on .switch-knob {
+    transform: translateX(calc(var(--switch-w) - var(--shape-checkbox-border-l) - var(--shape-checkbox-border-r) - var(--switch-knob) - 2px));
+    background-color: color-mix(in srgb, var(--btn-glass-line, rgb(var(--btn-fill))) calc(var(--shape-checkbox-mark-fill) * 100%), currentColor);
+  }
 }
 
 /* The grid of the thumbnail editor's canvas, around the artboard, and of

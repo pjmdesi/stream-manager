@@ -3,7 +3,8 @@ import { Radio, Film, Check, Loader2, AlertCircle, AlertTriangle, Globe, Link as
 import type { YouTubeImportVideo } from '../../types'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
-import { Checkbox, CheckMark } from '../ui/Checkbox'
+import { CheckMark } from '../ui/Checkbox'
+import { TogglePill } from '../ui/TogglePill'
 import { Select } from '../ui/Input'
 import { SearchField } from '../ui/SearchField'
 import { Tooltip } from '../ui/Tooltip'
@@ -243,8 +244,16 @@ export function YouTubeImportModal({ isOpen, onClose }: { isOpen: boolean; onClo
             <option value="unlisted">Unlisted</option>
             <option value="private">Private</option>
           </Select>
+          {/* A list filter is a toggle button, as in the Link video dialog. */}
           {importedCount > 0 && (
-            <Checkbox size="sm" checked={hideImported} onChange={setHideImported} label={<span className="text-[11px] text-secondary">Hide imported</span>} />
+            <TogglePill
+              checked={hideImported}
+              onChange={setHideImported}
+              tooltip={hideImported
+                ? `Also list the ${importedCount} ${importedCount === 1 ? 'video' : 'videos'} already imported`
+                : `Leave out the ${importedCount} ${importedCount === 1 ? 'video' : 'videos'} already imported`}
+              label="Hide imported"
+            />
           )}
         </div>
 

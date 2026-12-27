@@ -10,7 +10,7 @@ import { formatBytes } from '../../lib/formatBytes'
 import { useOnlineStatus } from '../../hooks/useOnlineStatus'
 import { Button } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
-import { Checkbox } from '../ui/Checkbox'
+import { Switch } from '../ui/Switch'
 import { Input, NumberInput, Select, TimeInput } from '../ui/Input'
 import { SegmentedRadio } from '../ui/SegmentedRadio'
 import { ValueBar } from '../ui/ValueBar'
@@ -46,7 +46,7 @@ function DirInput({
 }
 
 /**
- * ForceQuotaToggle — dev-only checkbox surfaced inside the Settings
+ * ForceQuotaToggle — dev-only switch surfaced inside the Settings
  * form. Stages into `local` like every other setting; the parent's
  * save handler persists the field AND fires the IPC so the main-side
  * `ytQuotaState.forcedExceeded` matches the just-saved config. On app
@@ -60,7 +60,7 @@ function ForceQuotaToggle({
   labelSuffix?: React.ReactNode
 }) {
   return (
-    <Checkbox
+    <Switch
       checked={checked}
       onChange={onChange}
       label={<div><div className="text-sm font-medium text-primary">Force YouTube quota-exceeded {labelSuffix}</div><div className="text-xs text-secondary">Pretends the YouTube Data API returned a quota 403 for every call. All push/pull, auto-refresh, and relay broadcast lifecycle operations will fail with the same banner + gating as a real outage — useful for exercising the offline-cache fallbacks. Applied on Save; persists across restarts until you toggle it back off.</div></div>}
@@ -731,7 +731,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               <RecycleBinNote total={1} offloaded={0} />
             </Modal>
           )}
-          <Checkbox
+          <Switch
             checked={!!local.disableAnimations}
             onChange={v => set('disableAnimations', v)}
             label={<div><div className="text-sm font-medium text-primary">Disable animations {dirtyDot('disableAnimations')}</div><div className="text-xs text-secondary">Turn off motion animations throughout the app. Also applies automatically if your OS has "Reduce motion" enabled.</div></div>}
@@ -812,7 +812,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             <p className="text-xs text-secondary">Converter preset used when archiving stream folders from the Streams page. Compresses MKVs in-place and marks them as archived.</p>
           </div>
 
-          <Checkbox
+          <Switch
             checked={local.checkEpisodeIteration ?? true}
             onChange={v => set('checkEpisodeIteration', v)}
             label={<div><div className="text-sm font-medium text-primary">Number episodes automatically {dirtyDot('checkEpisodeIteration')}</div><div className="text-xs text-secondary">When a stream joins a series, its episode number is filled in as the next one for that topic and season. Turn this off to leave the number empty and enter it yourself; the season still carries over.</div></div>}
@@ -845,10 +845,10 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             <p className="text-xs text-secondary">Pre-fills the YouTube category field on newly-created streams (both "New stream" and "New episode"). YouTube requires a category on every video — picking a default here means the Push to YouTube button won't soft-block on new streams. Existing streams need to have a category picked manually before they can push to YouTube. {!ytStatus?.connected && <span className="text-caution-400">Connect YouTube to populate this list.</span>}</p>
           </div>
 
-          <Checkbox
+          <Switch
             checked={local.twitchSkipCategoryRenamePrompt ?? false}
             onChange={v => set('twitchSkipCategoryRenamePrompt', v)}
-            label={<div><div className="text-sm font-medium text-primary">Skip "rename category" prompt after Twitch pushes {dirtyDot('twitchSkipCategoryRenamePrompt')}</div><div className="text-xs text-secondary">Twitch fuzzy-matches the pushed game name through its search → game_id round-trip, so a typed "Black Flag" may come back as "Assassin's Creed IV Black Flag." When this is unchecked and the canonical name differs from what you sent, a modal asks whether to rename your local game tag to match. The modal also has its own "Don't ask again" button that sets this option.</div></div>}
+            label={<div><div className="text-sm font-medium text-primary">Skip "rename category" prompt after Twitch pushes {dirtyDot('twitchSkipCategoryRenamePrompt')}</div><div className="text-xs text-secondary">Twitch fuzzy-matches the pushed game name through its search → game_id round-trip, so a typed "Black Flag" may come back as "Assassin's Creed IV Black Flag." When this is off and the canonical name differs from what you sent, a modal asks whether to rename your local game tag to match. The modal also has its own "Don't ask again" button that sets this option.</div></div>}
           />
         </Section>
 
@@ -888,7 +888,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             <p className="text-xs text-secondary">Starting volume for bleep markers in clip mode. Can be adjusted per-session by dragging the line on a marker.</p>
           </div>
 
-          <Checkbox
+          <Switch
             checked={local.skipClipMergeWarning ?? false}
             onChange={v => set('skipClipMergeWarning', v)}
             label={<div><div className="text-sm font-medium text-primary">Skip multi-track confirmation on entering clip mode {dirtyDot('skipClipMergeWarning')}</div><div className="text-xs text-secondary">Enter clip mode immediately on videos with multiple audio tracks instead of prompting to enable multi-track mode. You can still enable multi-track mode when clip mode is active.</div></div>}
@@ -942,10 +942,10 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             />
             <p className="text-xs text-secondary">How many conversions run at once — every start waits for a free slot, including manual starts and clip exports. 2 is usually fastest on a GPU — one encode often leaves the encoder half-idle and a second fills it; higher can hit GPU encoder-session limits, and CPU-only presets don't benefit from running in parallel.</p>
           </div>
-          <Checkbox
+          <Switch
             checked={!!local.autoDeletePartialOnCancel}
             onChange={v => set('autoDeletePartialOnCancel', v)}
-            label={<div><div className="text-sm font-medium text-primary">Automatically delete partial files on cancel {dirtyDot('autoDeletePartialOnCancel')}</div><div className="text-xs text-secondary">When unchecked, you'll be asked each time a conversion is cancelled.</div></div>}
+            label={<div><div className="text-sm font-medium text-primary">Automatically delete partial files on cancel {dirtyDot('autoDeletePartialOnCancel')}</div><div className="text-xs text-secondary">When off, you'll be asked each time a conversion is cancelled.</div></div>}
           />
         </Section>
 
@@ -957,7 +957,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             onChange={v => set('defaultWatchDir', v)}
             hint="Fills in the watch folder when you add a new auto-rule"
           />
-          <Checkbox
+          <Switch
             checked={local.autoStartWatcher}
             onChange={v => set('autoStartWatcher', v)}
             label={<div><div className="text-sm font-medium text-primary">Auto-start file watcher on launch {dirtyDot('autoStartWatcher')}</div><div className="text-xs text-secondary">Automatically activate all enabled rules when the app opens.</div></div>}
@@ -968,7 +968,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             is connected through Integrations. */}
         {aiConnected && (
           <Section id="ai" icon={<Bot size={14} />} title="AI Suggestions" registerRef={registerSection}>
-            <Checkbox
+            <Switch
               checked={local.aiPreventRepeatSuggestions !== false}
               onChange={v => set('aiPreventRepeatSuggestions', v)}
               label={<div><div className="text-sm font-medium text-primary">Prevent repeat suggestions per stream item {dirtyDot('aiPreventRepeatSuggestions')}</div><div className="text-xs text-secondary">When a suggestion is dismissed with Esc, it’s remembered for that field on that stream item, and future requests tell the AI to avoid suggesting the same thing again.</div></div>}
@@ -1074,12 +1074,12 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
 
         {/* System */}
         <Section id="system" icon={<MonitorCog size={14} />} title="System" registerRef={registerSection}>
-          <Checkbox
+          <Switch
             checked={local.checkForUpdates ?? true}
             onChange={v => set('checkForUpdates', v)}
             label={<div><div className="text-sm font-medium text-primary">Check for app updates {dirtyDot('checkForUpdates')}</div><div className="text-xs text-secondary">On launch and every six hours after, check the GitHub releases page for a newer version of Stream Manager.</div></div>}
           />
-          <Checkbox
+          <Switch
             checked={!!local.startWithWindows}
             onChange={v => set('startWithWindows', v)}
             disabled={import.meta.env.DEV}
@@ -1093,7 +1093,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               </div>
             }
           />
-          <Checkbox
+          <Switch
             checked={!!local.startMinimized}
             onChange={v => set('startMinimized', v)}
             disabled={import.meta.env.DEV || !local.startWithWindows}
@@ -1102,7 +1102,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
           {/* Sub-option: indented under Start Minimized, disabled (but
               remembered) whenever its parent is off. */}
           <div className="pl-6">
-            <Checkbox
+            <Switch
               checked={!!local.startMinimizedOnlyAtStartup}
               onChange={v => set('startMinimizedOnlyAtStartup', v)}
               disabled={import.meta.env.DEV || !local.startWithWindows || !local.startMinimized}
@@ -1169,7 +1169,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               </Button>
               <p className="text-xs text-secondary">Brings back the notice before the first archive and the Help nudge, as a fresh install would see them.</p>
             </div>
-            <Checkbox
+            <Switch
               checked={!!local.slowAnimations}
               onChange={v => setLocal(prev => ({ ...prev, slowAnimations: v }))}
               label={<div><div className="text-sm font-medium text-primary">Slow down animations (5×) {dirtyDot('slowAnimations')}</div><div className="text-xs text-secondary">Multiplies all motion animation durations by 5 to make transitions easier to inspect.</div></div>}

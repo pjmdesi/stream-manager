@@ -34,38 +34,40 @@
 30. THU-58
 31. THU-59
 32. APP-75
-33. APP-68
-34. APP-52
-35. IDEA-6
-36. APP-20
-37. APP-2
-38. INTG-1
-39. APP-31
-40. SYNC-10
-41. STR-32
-42. APP-19
-43. APP-39
-44. STR-36
-45. STR-31
-46. STR-25
-47. APP-25
-48. APP-34
-49. APP-35
-50. STR-44
-51. THU-41
-52. STR-49
-53. APP-58
-54. THU-44
-55. CONV-27
-56. CONV-29
-57. THU-48
-58. THU-51
-59. THU-50
-60. THU-49
-61. CONV-30
-62. THU-54
-63. CONV-32
-64. APP-76
+33. PLR-43
+34. STR-74
+35. APP-68
+36. APP-52
+37. IDEA-6
+38. APP-20
+39. APP-2
+40. INTG-1
+41. APP-31
+42. SYNC-10
+43. STR-32
+44. APP-19
+45. APP-39
+46. STR-36
+47. STR-31
+48. STR-25
+49. APP-25
+50. APP-34
+51. APP-35
+52. STR-44
+53. THU-41
+54. STR-49
+55. APP-58
+56. THU-44
+57. CONV-27
+58. CONV-29
+59. THU-48
+60. THU-51
+61. THU-50
+62. THU-49
+63. CONV-30
+64. THU-54
+65. CONV-32
+66. APP-76
 
 ## Next up
 
@@ -308,6 +310,9 @@
   The streams search ignores accents and punctuation, so a title written with special characters is found without typing them: "pokemon" finds "Pokémon", and "yugioh" finds "Yu-Gi-Oh!". A title may carry such characters to be exact or for a brand, and nobody remembers the alt code when searching. Both sides are folded, the typed text and what a stream is searched by, after the text is split into its terms, so the search's own signs (`,` `;` `!` and the tag wrappers) keep their meaning. A term with a `!` in front folds the same way. The tag popup of the search bar folds the same way too.
   Decided 2026-12-26: the folding is the one built into the engine (Unicode normalization, then the marks are dropped), with a small table of our own for the letters it leaves alone, such as ø and ß, and no search library; no typo tolerance and no loose second try when nothing matches; dates and numbers stay exact; a letter is not taken for a digit that looks like it (I or l for 1). Open: whether O and 0 count as the same, since the two keys sit side by side.
 
+- **STR-74** [ui]
+  The Video and Images filter buttons of the files grid in the stream sidebar show the check of a toggle button, as the filters of the Link video dialog do. Today they carry their icon and count alone, and only their color says whether they are on. Asked for 2026-12-26, in the review of the app's checkboxes for APP-75. To settle when it is built: whether the check stands beside the Film and Image icons or takes their place.
+
 ### Player
 
 - **PLR-3** [perf] [maybe]
@@ -389,6 +394,9 @@
 - **PLR-42** [bug] [ui] [impact:1]
   The crop controls on the video and the two panels in the lower corners of the stage (the zoom control, the frame grab and pop-out buttons) could land on each other: the zoom control covered the crop controls, and the crop controls covered the buttons.
   Built 2026-12-21, awaiting review. The crop controls keep clear of both: where one of them is in their way they sit above it, inside the crop region when that is where the room is. On a stage too low for both, the two corner panels are the ones on top. The thumbnail editor's selection tools are the same panel (`ui/AnchoredPanel`) and could cover its zoom control: they keep clear of it the same way since that day.
+
+- **PLR-43** [ui]
+  The audio track rows of the Export Clip dialog become toggle buttons: a row that is included shows a check at its left without a box, as the filters of the Link video dialog do, in place of a row with a checkbox in it. Asked for 2026-12-26, in the review of the app's checkboxes for APP-75.
 
 ### Thumbnail editor
 
@@ -1006,6 +1014,7 @@
 
 - **APP-75** [ui]
   A switch for options that are turned on or off, in place of the checkboxes that do that job. A checkbox reads as "yes, this is true", as in a form; a setting such as Disable animations is something that is on or off. The switch is a new shared component without a label of its own (the label stays beside it, as a checkbox's does), and what is inside it moves smoothly from one side to the other. It follows the theme like the other controls, and the settings for animations (off, slow). To do: build it with a specimen on the Elements page, then go through the checkboxes of the app one at a time and decide which are options (Settings, the calendar's settings, Integrations) and which stay checkboxes (a row that is selected, a choice in a dialog, Archived).
+  Built 2026-12-26, awaiting review. The rule as decided in the review of all 50 checkboxes: a stored option of the app, a rule, a preset, or a layer is a switch; picking items for an action, and a choice made once in a dialog, stay checkboxes. 33 became switches (`ui/Switch.tsx`): every option of Settings, the calendar's settings, the thumbnail editor's Enable switches, its filter options, Sharp tip and the Asset sources menu, the Auto-Rules page and its rule dialog, the Stream Relay card, and the preset editor. Two list filters of the YouTube dialogs (Hide imported, Show unmatched) became toggle buttons, as in the Link video dialog. The switch takes the theme's settings for checkboxes. Follow-ups: PLR-43 (the track rows of Export Clip) and STR-74 (the files grid's filter buttons).
 
 - **APP-74** [ui]
   Soft and hard ends for the value bar (`ui/ValueBar.tsx`). A drag stops at the bar's ends today, also where the value could go further: the number can only be typed past them. A bar that can take it gets soft ends, which are its 0% and its 100%, and hard ends, which are the value's own, or none. Dragging on past a soft end keeps changing the value while the bar stays full (or empty). Only for some bars: a shadow's X and Y offset are the example, both ways; its blur, the font size and the line height are candidates, upward. Others keep a hard end, such as the thickness of a border in the theme editor. Two options of today say part of this and should be folded in: `softMax` (the field may go past the maximum) and `fieldUnbounded` (it may go past both ends). The theme editor's overdrive is another thing, since it shows a second fill. Not for this release.
