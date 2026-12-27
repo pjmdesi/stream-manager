@@ -68,6 +68,7 @@
 64. THU-54
 65. CONV-32
 66. APP-76
+67. APP-101
 
 ## Next up
 
@@ -842,6 +843,11 @@
 - **APP-100** [ui] [impact:2] [done]
   The close buttons take the Secondary look in place of Danger. Danger means that something is deleted or cannot be undone, and closing does neither; the X, the label, and the fixed place say what the button does. All of them change together (decided 2026-12-22): Close sidebar on Streams, the Close of the Launcher's panel, Close session in the thumbnail editor, and in the Player Close Session, Stop Clipping, and Close Multi-track Audio, with the small X badge on the last two. The style guide's rule for close buttons, which names the red look, is rewritten with it.
   Built 2026-12-22, awaiting review. Changed in review: the two exits of a mode in the Player, Stop Clipping and Close Multi-track Audio, take the Caution look, since they are the on state of a mode. In the Player, Open Video File became a quiet button with a line between it and Close Session.
+
+- **APP-101** [ui] [impact:3]
+  Paths shown in the app hide the user folder. `C:\Users\<name>` carries the name of the Windows account, which is often a real name, and the app is often on screen during a stream. A path under the user folder is shown with `%USERPROFILE%` in its place (`%USERPROFILE%\AppData\Local\...`), which still works when pasted into Explorer. Only what is shown changes: the stored path, the click on it, and what a copy button copies stay as they are.
+  Where: every place that shows a path, through one shared helper. Known so far: the item rows of the Launcher (the main one, since that page is open around going live), the Cloud download dialog, and the path tooltips of the cloud activity list, Combine, and the Player. The work starts with a full list, since a library kept under the user folder shows the name on most pages. A field a path can be typed into keeps the real path.
+  The app gets no control that shows the full path again (decided 2026-12-27): only the name of the account is hidden, the short path opens and pastes as the full one does, and Explorer shows the full path. To settle when it is built: error text that carries a path. Out of reach: Windows' own file dialogs.
 
 - **APP-91** [impact:2] [done]
   Versions of the theme file. A saved theme carries `format: 1` and nothing reads it yet. To build before the form of the file changes: check the format on load and on import, convert an older form, refuse a newer one with a sentence that says so, and write down the rules for changing the theme system so that saved themes keep working.
