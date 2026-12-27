@@ -71,6 +71,7 @@ import { useDragAutoScroll } from '../../hooks/useDragAutoScroll'
 import { formatBytes } from '../../lib/formatBytes'
 import { accentColor, usePageColor, usePageIsLight } from '../../themes/liveColors'
 import { renderStreamTitle, renderTitleFromMeta, resolvePrimaryGame, detectTotalEpisodes } from '../../lib/streamTitle'
+import { cleanIpcError } from '../../lib/ipcError'
 import { streamMetaKey } from '../../lib/videoMapKey'
 import { Modal } from '../ui/Modal'
 import type { ThumbnailLayer, ThumbnailShadow, ThumbnailTemplate, ThumbnailCanvasFile, ThumbnailRecentEntry, StreamMeta, StreamFolder, PaletteSwatch, GradientSwatchData } from '../../types'
@@ -4458,6 +4459,11 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
   // visuals from previous episodes when designing a new thumbnail.
   type SeasonAssetGroup = { folderPath: string; date: string; episode?: string; title?: string; images: string[] }
   const [seasonAssets, setSeasonAssets] = useState<{ current: SeasonAssetGroup | null; related: SeasonAssetGroup[] } | null>(null)
+  // Why there is no list, while there is none (THU-59). Only `loading` is a
+  // wait. The others are states of their own, each with its line in the
+  // panel: before, all of them showed the spinner for good.
+  type AssetsGap = { why: 'loading' | 'no-stream' | 'no-folder' | 'gone' | 'no-streams' } | { why: 'failed'; error: string }
+  const [assetsGap, setAssetsGap] = useState<AssetsGap>({ why: 'loading' })
   // Bumped by the paste-image handler so the asset panel re-fetches and
   // shows the newly-written file. listStreams is the only way to discover
   // the change since no streams:changed event fires for ad-hoc file writes.
@@ -4949,10 +4955,15 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
   // A monotonic token gates stale results: rapid file events queueing
   // multiple loads only let the latest one apply.
   useEffect(() => {
-    if (!currentStream || !config.streamsDir) {
-      setSeasonAssets(null)
-      return
-    }
+    const noList = (gap: AssetsGap): void => { setSeasonAssets(null); setAssetsGap(gap) }
+    // A canvas with no stream (a new blank one, a template) and a missing
+    // streams folder have nothing to load.
+    if (!currentStream) { noList({ why: 'no-stream' }); return }
+    if (!config.streamsDir) { noList({ why: 'no-folder' }); return }
+    // Loading shows only while there is no list. A reload by the watcher
+    // does not come through here, so it leaves the panel as it is until it
+    // has an answer.
+    setAssetsGap({ why: 'loading' })
     let cancelled = false
     let token = 0
 
@@ -4965,7 +4976,10 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
         // navigation (THU-19), so it stays current with the watcher too.
         setAllStreamFolders(all)
         const cur = all.find(s => s.folderPath === currentStream.folderPath)
-        if (!cur) { setSeasonAssets(null); return }
+        // The stream left the listing, or is listed without its files. An
+        // empty listing is also what a streams folder that cannot be
+        // reached gives, so that case says so.
+        if (!cur || cur.isMissing) { noList({ why: all.length === 0 ? 'no-streams' : 'gone' }); return }
         // Related-episode sources are user-controlled via the Assets
         // panel options dropdown. Both require the SAME series (same
         // Topic/Game) — matching on a bare season number would pull in
@@ -5016,8 +5030,8 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
           current: toGroup(cur),
           related: related.map(toGroup),
         })
-      } catch {
-        if (!cancelled && myToken === token) setSeasonAssets(null)
+      } catch (err) {
+        if (!cancelled && myToken === token) noList({ why: 'failed', error: cleanIpcError(err) })
       }
     }
 
@@ -9370,7 +9384,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   to size against — without the explicit height the panel
                   collapsed to zero and the header sat at the sidebar's bottom.
                   Reserve the default height and show a spinner instead. */}
-              <div className="flex flex-col" style={{ minHeight: 0, flex: '0 0 auto', maxHeight: '35%', ...(!assetsCollapsed && !seasonAssets ? { height: '35%' } : {}) }}>
+              <div className="flex flex-col" style={{ minHeight: 0, flex: '0 0 auto', maxHeight: '35%', ...(!assetsCollapsed && !seasonAssets && assetsGap.why === 'loading' ? { height: '35%' } : {}) }}>
                 {/* Fixed h-8 (not padding-derived): the options button's box is
                     1px taller than the text line, so a padded row grew when it
                     rendered and shrank when collapse hid it. */}
@@ -9457,11 +9471,38 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                 <div className={`overflow-y-auto flex-1${assetsCollapsed ? ' hidden' : ''}`}>
                   {(() => {
                     if (!seasonAssets) {
-                      return (
-                        <div className="h-full flex items-center justify-center gap-2 text-[11px] text-secondary">
-                          <Loader2 size={14} className="animate-spin" /> Loading assets…
-                        </div>
-                      )
+                      if (assetsGap.why === 'loading') {
+                        return (
+                          <div className="h-full flex items-center justify-center gap-2 text-[11px] text-secondary">
+                            <Loader2 size={14} className="animate-spin" /> Loading assets…
+                          </div>
+                        )
+                      }
+                      // A listing that failed says so, with the reason it
+                      // gave, and can be tried again.
+                      if (assetsGap.why === 'failed') {
+                        return (
+                          <div className="px-3 py-3 flex flex-col items-start gap-2">
+                            <div className="flex items-start gap-2 text-[11px] bg-danger-500/10 border-danger-500/30 text-danger-300 note-shape px-3 py-2">
+                              <AlertTriangle size={12} className="shrink-0 mt-0.5" />
+                              <span className="min-w-0 break-words">The assets could not be listed: {assetsGap.error}</span>
+                            </div>
+                            <Tooltip content="List the assets again" triggerClassName="flex">
+                              <Button type="button" size="dense" icon={<RotateCcw size={11} />} onClick={() => setAssetRefreshTrigger(n => n + 1)}>Try again</Button>
+                            </Tooltip>
+                          </div>
+                        )
+                      }
+                      // Nothing to wait for: the line says why there are no
+                      // assets, in the place of "No images in this stream."
+                      const line = assetsGap.why === 'no-stream'
+                        ? `${currentTemplateId ? 'A template' : 'This canvas'} is not part of a stream, so it has no assets.`
+                        : assetsGap.why === 'no-folder'
+                        ? 'No streams folder is set. Choose one in Settings.'
+                        : assetsGap.why === 'no-streams'
+                        ? 'No streams were found. The streams folder may be missing or disconnected.'
+                        : "This stream's files are no longer in the streams folder."
+                      return <div className="px-3 py-3 text-[11px] text-secondary">{line}</div>
                     }
                     const groups: Array<{ key: string; label: string; sublabel?: string; date?: string; images: string[] }> = []
                     if (seasonAssets.current && seasonAssets.current.images.length > 0) {
