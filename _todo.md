@@ -409,7 +409,7 @@
   In the thumbnail editor's sidebar, with a layer that has a gradient fill: collapsing and expanding the editor sidebar panels, gradient's color fields animate to their new position over the elements around them, because this collapse/expand of the panels is immediate. Seen 2026-12-17; not looked into yet.
   Fixed 2026-12-26, awaiting review. Cause: the glide that moves two stops' rows when they swap compared each row's place counted from the editor's body, so a card opening or closing above the gradient looked like a move of every row. A row's place is now counted inside its own list, and a row that is hidden is not measured.
 
-- **THU-59** [bug] [ui]
+- **THU-59** [bug] [ui] [done]
   In the thumbnail editor, the Assets panel shows "Loading assets…" for good on a canvas that belongs to no stream (New blank). Seen 2026-12-18. Cause, read from the code: the panel takes "no list" for "still loading", and there is no list in four cases that are not loading: no stream, no streams folder, a stream that is no longer in the listing, and a listing that failed. Each needs its own line in place of the spinner, and a failure has to say that it is one.
   Fixed 2026-12-26, awaiting review. The panel keeps why it has no list, and only loading shows the spinner. The other cases each have a line where "No images in this stream." stands: a canvas or a template that is not part of a stream, no streams folder set, a stream whose files are no longer in the streams folder (also when it is still listed, as missing), and an empty listing, which is what a streams folder that cannot be reached gives. A listing that failed shows a red note with the reason and a Try again button.
 
