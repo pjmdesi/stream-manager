@@ -74,6 +74,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 
 ## Thumbnail editor
 
+- The color rows of a gradient stay with their card when a card above it in the editor's sidebar is opened or closed. They used to glide to their new place on their own.
 - A rectangle can have beveled corners: a switch above its corner radius chooses between round corners and corners cut straight.
 - The selection tools under a selected layer keep clear of the zoom control in the lower left corner. They could cover it.
 

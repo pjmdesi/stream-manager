@@ -2421,17 +2421,24 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill' }: {
     stopIdsRef.current = { layerId: layer.id, ids: stops.map(() => nextStopIdRef.current++) }
   }
   const stopIds = stopIdsRef.current.ids
-  // FLIP the rows: any row whose offsetTop changed since the last render
-  // glides to its new slot. Measured every render — a handful of rows.
+  // FLIP the rows: any row whose place among the rows changed since the
+  // last render glides to its new slot. Measured every render, a handful of
+  // rows. The place is measured inside the rows' own column (THU-58): a
+  // row's bare offsetTop counts from the editor's body, so a card opening
+  // or closing above the gradient moved every row's "previous" place and
+  // the rows glided after the card, which had jumped at once. A row that
+  // is not laid out (its page or card is hidden) is left alone, or it
+  // would be noted at 0 and glide in from there when it shows again.
   const rowElsRef = useRef(new Map<number, HTMLDivElement>())
   const rowTopsRef = useRef(new Map<number, number>())
   const rowsSeenRef = useRef(false)
   useLayoutEffect(() => {
     const tops = rowTopsRef.current
     const firstRender = !rowsSeenRef.current
-    rowsSeenRef.current = true
     rowElsRef.current.forEach((el, key) => {
-      const top = el.offsetTop
+      if (el.offsetParent === null) return
+      rowsSeenRef.current = true
+      const top = el.offsetTop - (el.parentElement?.offsetTop ?? 0)
       const prev = tops.get(key)
       if (!anim.noAnimation) {
         if (prev === undefined && !firstRender) {

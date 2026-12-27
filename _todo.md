@@ -406,7 +406,8 @@
   Built 2026-12-26, awaiting review.
 
 - **THU-58** [bug] [ui]
-  In the thumbnail editor's sidebar, with a layer that has a gradient fill: collapsing and expanding the sidebar makes the gradient's color fields slide downward over the elements above them. Seen 2026-12-17; not looked into yet.
+  In the thumbnail editor's sidebar, with a layer that has a gradient fill: collapsing and expanding the editor sidebar panels, gradient's color fields animate to their new position over the elements around them, because this collapse/expand of the panels is immediate. Seen 2026-12-17; not looked into yet.
+  Fixed 2026-12-26, awaiting review. Cause: the glide that moves two stops' rows when they swap compared each row's place counted from the editor's body, so a card opening or closing above the gradient looked like a move of every row. A row's place is now counted inside its own list, and a row that is hidden is not measured.
 
 - **THU-59** [bug] [ui]
   In the thumbnail editor, the Assets panel shows "Loading assets…" for good on a canvas that belongs to no stream (New blank). Seen 2026-12-18. Cause, read from the code: the panel takes "no list" for "still loading", and there is no list in four cases that are not loading: no stream, no streams folder, a stream that is no longer in the listing, and a listing that failed. Each needs its own line in place of the spinner, and a failure has to say that it is one.
