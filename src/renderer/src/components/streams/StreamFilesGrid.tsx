@@ -93,16 +93,21 @@ const TRAY_CLS = 'flex w-full items-center justify-center gap-1 px-1.5 rounded-b
 const FILE_KINDS = ['recording', 'clip', 'short', 'combined', 'thumbnail', 'other'] as const
 type FileKind = typeof FILE_KINDS[number]
 /** `noun` is for a tooltip ("Hide clips"), `one` and `many` for a count
- *  ("1 clip", "2 combined"), and `dot` the kind's tag color as the files
- *  carry it (TAG_BORDER_STATIC above). */
-const KIND_INFO: Record<FileKind, { label: string; noun: string; one: string; many: string; dot: string }> = {
-  recording: { label: 'Recordings', noun: 'recordings', one: 'recording', many: 'recordings', dot: 'bg-tag-red-400' },
-  clip: { label: 'Clips', noun: 'clips', one: 'clip', many: 'clips', dot: 'bg-tag-pink-400' },
-  short: { label: 'Shorts', noun: 'shorts', one: 'short', many: 'shorts', dot: 'bg-tag-purple-400' },
+ *  ("1 clip", "2 combined"), and `edge` the outline of the kind's filter
+ *  button in its tag color, the one the files' cards are outlined in
+ *  (TAG_BORDER_STATIC above). `edge` colors the button's border whether the
+ *  filter is on or off, and the line of a button look that draws one
+ *  (`--btn-line`, index.css). "Other" has no tag color and keeps the plain
+ *  outline of a toggle. A small dot in the color was tried first and was
+ *  too hard to tell apart across the row (2026-12-28). */
+const KIND_INFO: Record<FileKind, { label: string; noun: string; one: string; many: string; edge: string }> = {
+  recording: { label: 'Recordings', noun: 'recordings', one: 'recording', many: 'recordings', edge: '!border-tag-red-400 [--btn-line:var(--c-tag-red-400)] [--btn-line-a:1]' },
+  clip: { label: 'Clips', noun: 'clips', one: 'clip', many: 'clips', edge: '!border-tag-pink-400 [--btn-line:var(--c-tag-pink-400)] [--btn-line-a:1]' },
+  short: { label: 'Shorts', noun: 'shorts', one: 'short', many: 'shorts', edge: '!border-tag-purple-400 [--btn-line:var(--c-tag-purple-400)] [--btn-line-a:1]' },
   // "combined" reads as its own plural ("2 combined").
-  combined: { label: 'Combined', noun: 'combined videos', one: 'combined', many: 'combined', dot: 'bg-tag-orange-400' },
-  thumbnail: { label: 'Thumbnails', noun: 'thumbnails', one: 'thumbnail', many: 'thumbnails', dot: 'bg-tag-teal-400' },
-  other: { label: 'Other files', noun: 'other files', one: 'other file', many: 'other files', dot: 'bg-text-500' },
+  combined: { label: 'Combined', noun: 'combined videos', one: 'combined', many: 'combined', edge: '!border-tag-orange-400 [--btn-line:var(--c-tag-orange-400)] [--btn-line-a:1]' },
+  thumbnail: { label: 'Thumbnails', noun: 'thumbnails', one: 'thumbnail', many: 'thumbnails', edge: '!border-tag-teal-400 [--btn-line:var(--c-tag-teal-400)] [--btn-line-a:1]' },
+  other: { label: 'Other files', noun: 'other files', one: 'other file', many: 'other files', edge: '' },
 }
 
 // Which kinds the filters hide. Kept outside the component, so the choice
@@ -1425,19 +1430,21 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
           read as part of the files and not of the header's actions. Always
           the same six toggles in the same places, whatever the stream holds:
           a filter is then a habit of the hand. A kind the stream has none of
-          is disabled and keeps its place. The gap sets the two kinds that
-          are no video of the app's making apart from the four that are. */}
+          is disabled and keeps its place. A thin line sets the four kinds
+          of video the app knows apart from the two that follow (a gap alone
+          looked like a mistake). The counts are in the footer. */}
       <div className="flex items-center gap-1.5 flex-wrap px-1 pt-2">
         {FILE_KINDS.map(kind => (
-          <KindFilter
-            key={kind}
-            kind={kind}
-            count={kindCounts[kind]}
-            shown={!hidden.has(kind)}
-            alone={!hidden.has(kind) && hidden.size === FILE_KINDS.length - 1}
-            gapBefore={kind === 'thumbnail'}
-            onToggle={alone => toggleKind(kind, alone)}
-          />
+          <React.Fragment key={kind}>
+            {kind === 'thumbnail' && <div className="w-px h-4 bg-line mx-0.5 self-center" aria-hidden />}
+            <KindFilter
+              kind={kind}
+              none={kindCounts[kind] === 0}
+              shown={!hidden.has(kind)}
+              alone={!hidden.has(kind) && hidden.size === FILE_KINDS.length - 1}
+              onToggle={alone => toggleKind(kind, alone)}
+            />
+          </React.Fragment>
         ))}
       </div>
       {/* The container chrome notes: fields' bg/border with concentric
@@ -1661,39 +1668,35 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
 })
 
 /** One of the six filters of the files grid (STR-75): a toggle that shows or
- *  hides a kind of file. It carries the toggle's check, a dot in the kind's
- *  tag color (outlined, as every dot is), the kind's name and how many of
- *  it the stream has. The name folds away in a narrow sidebar; check, dot
- *  and count stay, and the place in the row says the rest. */
-function KindFilter({ kind, count, shown, alone, gapBefore, onToggle }: {
+ *  hides a kind of file. It carries the toggle's check and the kind's name,
+ *  inside an outline in the kind's tag color. The name folds away in a
+ *  narrow sidebar; the check stays, and the outline and the place in the
+ *  row say the rest. */
+function KindFilter({ kind, none, shown, alone, onToggle }: {
   kind: FileKind
-  count: number
+  /** The stream has no file of this kind: the filter is disabled. */
+  none: boolean
   shown: boolean
   /** It is the only kind shown: an Alt-click then brings every kind back. */
   alone: boolean
-  gapBefore: boolean
   /** `alone` is an Alt-click. AltGr is Ctrl and Alt together and is none. */
   onToggle: (alone: boolean) => void
 }) {
-  const { label, noun, dot } = KIND_INFO[kind]
-  const tooltip = count === 0
+  const { label, noun, edge } = KIND_INFO[kind]
+  const tooltip = none
     ? `This stream has no ${noun}`
     : `${shown ? 'Hide' : 'Show'} ${noun}. ${alone ? 'Alt-click to show every kind again.' : `Alt-click to show only ${noun}.`}`
   return (
-    <Tooltip content={tooltip} side="top" triggerClassName={gapBefore ? 'flex ms-2' : undefined}>
+    <Tooltip content={tooltip} side="top">
       <button
         onClick={e => onToggle(e.altKey && !e.ctrlKey)}
-        disabled={count === 0}
-        className={toggleClass({ checked: shown, size: 'dense' })} aria-pressed={shown}
+        disabled={none}
+        className={toggleClass({ checked: shown, size: 'dense', className: edge })} aria-pressed={shown}
       >
         <ToggleCheck checked={shown} />
-        <span className={`w-1.5 h-1.5 status-dot shrink-0 ${dot}`} />
         {/* The name folds against the sidebar container, before the row of
-            six would have to wrap: with their names the six measured 673 px
-            at one-digit counts, in a row 64 px narrower than that
-            container, and two-digit counts add about 40 px. */}
-        <CollapsibleLabel expandClass="@[780px]:grid-cols-[1fr] @[780px]:ms-0" collapsedMarginStart="-ms-1">{label}</CollapsibleLabel>
-        <span className="tabular-nums">{count}</span>
+            six would have to wrap. */}
+        <CollapsibleLabel expandClass="@[660px]:grid-cols-[1fr] @[660px]:ms-0" collapsedMarginStart="-ms-1">{label}</CollapsibleLabel>
       </button>
     </Tooltip>
   )
