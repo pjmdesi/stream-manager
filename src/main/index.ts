@@ -1,6 +1,6 @@
 // First, before anything else is loaded: from here on what the app prints
 // is kept in the app log (IDEA-6), the lines of the modules below included.
-import { flushAppLog, openAppLogFile, setLogSecretSource } from './services/appConsole'
+import { flushAppLog, logRuntimeFacts, openAppLogFile, setLogSecretSource } from './services/appConsole'
 import { app, BrowserWindow, shell, ipcMain, screen, Tray, Menu, MenuItem, nativeImage } from 'electron'
 import { join } from 'path'
 import fs from 'fs'
@@ -479,6 +479,11 @@ app.whenReady().then(() => {
   // exit ever be deferred past ready, the redundant instance must still
   // never build a window, tray or relay.
   if (!gotLock) return
+
+  // What the app runs on, and from here on every process of its own that
+  // dies and every window that stops responding (APP-33). Before the first
+  // window exists, so that it is watched too.
+  logRuntimeFacts()
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)

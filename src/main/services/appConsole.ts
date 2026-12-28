@@ -227,3 +227,59 @@ function capture(): void {
 }
 
 capture()
+
+// ── What a later look at a problem needs (APP-33) ───────────────────────────
+
+/** The file a page was loaded from, without its folder. */
+function pageOf(url: string): string {
+  try { return path.basename(new URL(url).pathname) || url } catch { return url || 'a page' }
+}
+
+/** Puts into the log what the app runs on and, from then on, every process
+ *  of its own that dies and every window that stops responding. A window
+ *  once painted black with no error anywhere, no crash event, and every
+ *  process alive (APP-33): nothing was left to go by. These lines are what
+ *  the next such episode leaves behind. Called once, when the app is ready
+ *  and before its first window exists. */
+export function logRuntimeFacts(): void {
+  addLogLine('info', 'log', `Electron ${process.versions.electron}, Chromium ${process.versions.chrome}, Node ${process.versions.node}`)
+
+  // The state of the graphics features, once the graphics process has
+  // reported it and whenever it changes after that. Asked before the first
+  // report, every feature reads as running in software, which says nothing
+  // of the machine (seen 2026-12-28); so the first line waits for a report,
+  // and for five seconds at most, after which what is known is written.
+  let lastGraphics = ''
+  const graphics = (): void => {
+    let text: string
+    try {
+      text = Object.entries(app.getGPUFeatureStatus()).map(([feature, state]) => `${feature} ${state}`).join(', ')
+    } catch (err) {
+      text = `not readable (${err instanceof Error ? err.message : String(err)})`
+    }
+    if (text === lastGraphics) return
+    lastGraphics = text
+    addLogLine('info', 'log', `Graphics features: ${text}`)
+  }
+  app.on('gpu-info-update', graphics)
+  setTimeout(graphics, 5000)
+
+  // A helper process of the app that is gone (the graphics process, the
+  // network service, a utility). One that left in order is no finding.
+  app.on('child-process-gone', (_event, details) => {
+    const level: LogLevel = details.reason === 'clean-exit' ? 'info' : details.reason === 'killed' ? 'warn' : 'error'
+    const name = details.name ?? details.serviceName
+    addLogLine(level, 'log', `A helper process is gone: ${details.type}${name ? ` (${name})` : ''}, reason ${details.reason}, exit code ${details.exitCode}`)
+  })
+  // The process of a page: the app's window, the pop-out video, the log.
+  app.on('render-process-gone', (_event, contents, details) => {
+    const level: LogLevel = details.reason === 'clean-exit' ? 'info' : details.reason === 'killed' ? 'warn' : 'error'
+    addLogLine(level, 'log', `The process of ${pageOf(contents.getURL())} is gone: reason ${details.reason}, exit code ${details.exitCode}`)
+    writePending()
+  })
+  // A window whose page no longer answers, and its coming back.
+  app.on('browser-window-created', (_event, win) => {
+    win.on('unresponsive', () => addLogLine('warn', 'log', `The window of ${pageOf(win.webContents.getURL())} stopped responding`))
+    win.on('responsive', () => addLogLine('info', 'log', `The window of ${pageOf(win.webContents.getURL())} responds again`))
+  })
+}
