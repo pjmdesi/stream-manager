@@ -1,5 +1,5 @@
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { Zap, Play, Trash2, Bookmark, FileImage, Image as ImageIcon, Film, Scissors, Cloud, CloudCheck, CloudDownload, FolderOpen, Loader2, Maximize2, Archive, CheckCheck, Square, ListChecks, X, Combine, ChevronDown, ChevronRight, Upload, AlertTriangle } from 'lucide-react'
+import { Zap, Play, Trash2, Bookmark, File as FileIcon, FileImage, Image as ImageIcon, Film, Scissors, Smartphone, Cloud, CloudCheck, CloudDownload, FolderOpen, Loader2, Maximize2, Archive, CheckCheck, Square, ListChecks, X, Combine, ChevronDown, ChevronRight, Upload, AlertTriangle } from 'lucide-react'
 import { VideoThumb, CHECKER, releaseThumbDecodes } from '../ui/VideoThumb'
 import { CollapsibleLabel } from '../ui/CollapsibleLabel'
 import { ThumbImage } from './ThumbImage'
@@ -99,15 +99,20 @@ type FileKind = typeof FILE_KINDS[number]
  *  filter is on or off, and the line of a button look that draws one
  *  (`--btn-line`, index.css). "Other" has no tag color and keeps the plain
  *  outline of a toggle. A small dot in the color was tried first and was
- *  too hard to tell apart across the row (2026-12-28). */
-const KIND_INFO: Record<FileKind, { label: string; noun: string; one: string; many: string; edge: string }> = {
-  recording: { label: 'Recordings', noun: 'recordings', one: 'recording', many: 'recordings', edge: '!border-tag-red-400 [--btn-line:var(--c-tag-red-400)] [--btn-line-a:1]' },
-  clip: { label: 'Clips', noun: 'clips', one: 'clip', many: 'clips', edge: '!border-tag-pink-400 [--btn-line:var(--c-tag-pink-400)] [--btn-line-a:1]' },
-  short: { label: 'Shorts', noun: 'shorts', one: 'short', many: 'shorts', edge: '!border-tag-purple-400 [--btn-line:var(--c-tag-purple-400)] [--btn-line-a:1]' },
+ *  too hard to tell apart across the row (2026-12-28).
+ *  `Icon` is what tells the kinds apart without color, which is all there
+ *  is to go by for some eyes and some screens once the names have folded.
+ *  They are the icons of the files' cards, but for shorts: a card gives a
+ *  short the scissors of a clip, and two buttons cannot share an icon, so
+ *  the short's button has a phone, the screen a short is made for. */
+const KIND_INFO: Record<FileKind, { label: string; noun: string; one: string; many: string; edge: string; Icon: typeof Film }> = {
+  recording: { label: 'Recordings', noun: 'recordings', one: 'recording', many: 'recordings', edge: '!border-tag-red-400 [--btn-line:var(--c-tag-red-400)] [--btn-line-a:1]', Icon: Film },
+  clip: { label: 'Clips', noun: 'clips', one: 'clip', many: 'clips', edge: '!border-tag-pink-400 [--btn-line:var(--c-tag-pink-400)] [--btn-line-a:1]', Icon: Scissors },
+  short: { label: 'Shorts', noun: 'shorts', one: 'short', many: 'shorts', edge: '!border-tag-purple-400 [--btn-line:var(--c-tag-purple-400)] [--btn-line-a:1]', Icon: Smartphone },
   // "combined" reads as its own plural ("2 combined").
-  combined: { label: 'Combined', noun: 'combined videos', one: 'combined', many: 'combined', edge: '!border-tag-orange-400 [--btn-line:var(--c-tag-orange-400)] [--btn-line-a:1]' },
-  thumbnail: { label: 'Thumbnails', noun: 'thumbnails', one: 'thumbnail', many: 'thumbnails', edge: '!border-tag-teal-400 [--btn-line:var(--c-tag-teal-400)] [--btn-line-a:1]' },
-  other: { label: 'Other files', noun: 'other files', one: 'other file', many: 'other files', edge: '' },
+  combined: { label: 'Combined', noun: 'combined videos', one: 'combined', many: 'combined', edge: '!border-tag-orange-400 [--btn-line:var(--c-tag-orange-400)] [--btn-line-a:1]', Icon: Combine },
+  thumbnail: { label: 'Thumbnails', noun: 'thumbnails', one: 'thumbnail', many: 'thumbnails', edge: '!border-tag-teal-400 [--btn-line:var(--c-tag-teal-400)] [--btn-line-a:1]', Icon: ImageIcon },
+  other: { label: 'Other files', noun: 'other files', one: 'other file', many: 'other files', edge: '', Icon: FileIcon },
 }
 
 // Which kinds the filters hide. Kept outside the component, so the choice
@@ -1668,10 +1673,10 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
 })
 
 /** One of the six filters of the files grid (STR-75): a toggle that shows or
- *  hides a kind of file. It carries the toggle's check and the kind's name,
- *  inside an outline in the kind's tag color. The name folds away in a
- *  narrow sidebar; the check stays, and the outline and the place in the
- *  row say the rest. */
+ *  hides a kind of file. It carries the toggle's check, the kind's icon and
+ *  its name, inside an outline in the kind's tag color. The name folds away
+ *  in a narrow sidebar; check and icon stay, so a filter can be told
+ *  without its color. */
 function KindFilter({ kind, none, shown, alone, onToggle }: {
   kind: FileKind
   /** The stream has no file of this kind: the filter is disabled. */
@@ -1682,7 +1687,7 @@ function KindFilter({ kind, none, shown, alone, onToggle }: {
   /** `alone` is an Alt-click. AltGr is Ctrl and Alt together and is none. */
   onToggle: (alone: boolean) => void
 }) {
-  const { label, noun, edge } = KIND_INFO[kind]
+  const { label, noun, edge, Icon } = KIND_INFO[kind]
   const tooltip = none
     ? `This stream has no ${noun}`
     : `${shown ? 'Hide' : 'Show'} ${noun}. ${alone ? 'Alt-click to show every kind again.' : `Alt-click to show only ${noun}.`}`
@@ -1694,9 +1699,10 @@ function KindFilter({ kind, none, shown, alone, onToggle }: {
         className={toggleClass({ checked: shown, size: 'dense', className: edge })} aria-pressed={shown}
       >
         <ToggleCheck checked={shown} />
+        <Icon size={12} className="shrink-0" />
         {/* The name folds against the sidebar container, before the row of
             six would have to wrap. */}
-        <CollapsibleLabel expandClass="@[660px]:grid-cols-[1fr] @[660px]:ms-0" collapsedMarginStart="-ms-1">{label}</CollapsibleLabel>
+        <CollapsibleLabel expandClass="@[760px]:grid-cols-[1fr] @[760px]:ms-0" collapsedMarginStart="-ms-1">{label}</CollapsibleLabel>
       </button>
     </Tooltip>
   )
