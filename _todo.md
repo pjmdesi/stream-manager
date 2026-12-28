@@ -36,39 +36,38 @@
 32. APP-75
 33. PLR-43
 34. STR-74
-35. APP-68
-36. APP-52
-37. IDEA-6
-38. APP-20
-39. APP-2
-40. INTG-1
-41. APP-31
-42. SYNC-10
-43. STR-32
-44. APP-19
-45. APP-39
-46. STR-36
-47. STR-31
-48. STR-25
-49. APP-25
-50. APP-34
-51. APP-35
-52. STR-44
-53. THU-41
-54. STR-49
-55. APP-58
-56. THU-44
-57. CONV-27
-58. CONV-29
-59. THU-48
-60. THU-51
-61. THU-50
-62. THU-49
-63. CONV-30
-64. THU-54
-65. CONV-32
-66. APP-76
-67. APP-101
+35. APP-52
+36. IDEA-6
+37. APP-20
+38. APP-2
+39. INTG-1
+40. APP-31
+41. SYNC-10
+42. STR-32
+43. APP-19
+44. APP-39
+45. STR-36
+46. STR-31
+47. STR-25
+48. APP-25
+49. APP-34
+50. APP-35
+51. STR-44
+52. THU-41
+53. STR-49
+54. APP-58
+55. THU-44
+56. CONV-27
+57. CONV-29
+58. THU-48
+59. THU-51
+60. THU-50
+61. THU-49
+62. CONV-30
+63. THU-54
+64. CONV-32
+65. APP-76
+66. APP-101
 
 ## Next up
 
@@ -849,6 +848,14 @@
   Where: every place that shows a path, through one shared helper. Known so far: the item rows of the Launcher (the main one, since that page is open around going live), the Cloud download dialog, and the path tooltips of the cloud activity list, Combine, and the Player. The work starts with a full list, since a library kept under the user folder shows the name on most pages. A field a path can be typed into keeps the real path.
   The app gets no control that shows the full path again (decided 2026-12-27): only the name of the account is hidden, the short path opens and pastes as the full one does, and Explorer shows the full path. To settle when it is built: error text that carries a path. Out of reach: Windows' own file dialogs.
 
+- **APP-102** [impact:3]
+  Protect users from a copy of the app that passes itself off as the real one. The code is open and free to reuse, so a copy with harmful code added is easy to make. What such a copy cannot have is the real download places, a proof of where a file was built, and the name. For 3.0.0, the release that gives the app its new name (decided 2026-12-27).
+    a. One official source, said everywhere: the website, the README, and the About dialog name the only places the app is downloaded from.
+    b. Proof of origin: the release exe is signed through Microsoft's signing service (decided 2026-12-27; the options are in the findings of APP-68). A signature puts the publisher's name on the file, which a copy cannot carry, lets the app run where Smart App Control is on, and gives the updater of APP-68 something to check. The warning on a first download stays until the signature has a reputation. The service is set up once the new name is picked. To mind when it is built: the launcher of the portable build and the app inside it both need the signature, and the launcher's patch for the firewall (APP-32) has to run before the signing. The release workflow also attests each exe, so that anyone can check that a file was built from this repo.
+    c. The name: the license covers the code and leaves the name and the logo out. The README says that a fork takes a name and a logo of its own. The new name is a distinctive one, and it stays out of this repo until its domain, its GitHub name, and its handles are taken. No trademark is filed for now (decided 2026-12-27, for the cost): the first public use of a name gives the claim to it, and a filing is looked at again if the app grows. Before the name is settled, a search that nobody else holds it.
+    d. The release channel: the accounts and settings that a release depends on get a review. What it finds stays out of this file.
+  The updater's part is in APP-68. To check before it is built: what GitHub offers today for attestations and for releases that cannot be changed afterwards.
+
 - **APP-91** [impact:2] [done]
   Versions of the theme file. A saved theme carries `format: 1` and nothing reads it yet. To build before the form of the file changes: check the format on load and on import, convert an older form, refuse a newer one with a sentence that says so, and write down the rules for changing the theme system so that saved themes keep working.
   Built 2026-12-21, awaiting review: a file from outside (the themes folder, the note of the last run, an import) is read by its format. A newer one is left out and Settings says to update the app; an older one would go through one step per format, and there is none yet, since format 1 is the only form. A file without a format counts as format 1. Reading does not rewrite a file: every copy of the app reads the same folder, an older one included. The rules are in the style guide ("Changing the form of the theme file"), and two tests hold the app to them with a saved theme of format 1 as a fixture: one fails when the form of the file changes, the other when a saved theme would draw differently.
@@ -996,6 +1003,7 @@
   Decided 2026-12-09: the app stays portable, so the route is an updater of our own. Tested the same day on copies of two builds: Windows refuses to rename or overwrite the portable exe while the app runs (a plain program can be renamed while it runs, so the refusal comes from the portable launcher), but a new exe can be written beside it, and 0.3 seconds after the app quit the old file could be moved away and the new one given its name. The new copy then started normally from the same path. So an update is: download the new exe beside the running one, check it against the published SHA-256, and have a small helper that outlives the app swap the two files and start the result.
   Also decided 2026-12-09: the release exe is named `stream-manager.exe`, without the version and without a space, so the file on disk and the GitHub download carry one name and `releases/latest/download/stream-manager.exe` becomes a permanent download link. Dev builds keep their versioned `_DEV` names. The updater replaces the file it was started from, whatever that file is called, and keeps the replaced exe as a fallback. The name is set by the electron-builder config (`artifactName`, which `scripts/dist.cjs` already sets for dev builds); CI uploads `dist/*.exe`, and the README and the website link to the release page, so nothing else refers to it.
   Open: what that helper is (a hidden script or a small program of our own); what the kept copy is called and when it is removed; and how the app offers the update (APP-8).
+  For 3.0.0, together with APP-102 (decided 2026-12-27). Added the same day: the updater checks where an update comes from, and not only that the download is whole. The SHA-256 that GitHub publishes sits beside the file, so whoever could swap the one could swap the other; the check is the code signature of the release (APP-102), whose key the signing service holds. An update that is unsigned, or signed by another publisher, is refused.
 
 - **APP-70** [impact:3] [done]
   Crazy idea for a custom color picker: a cube that the user can rotate 90 degrees, which would show 2 dimensions at a time. As the user rotates the cube, different pairs of dimensions would show. The default would be the HSL Saturation (x-axis) vs Lightness (y-axis) square. If the user turns it 90 degrees (there would be arrows on all 4 sides of the cube's exposed side) to the left over the central y-axis of the cube, it would then show a new square with y still saturation and the newly exposed z would be hue.
