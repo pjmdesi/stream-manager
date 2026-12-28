@@ -3,14 +3,22 @@ import fs from 'fs'
 import path from 'path'
 
 // The one place the app writes logs (APP-20): `logs` under the config
-// directory, one `.log` file per log. A log opens with a few `#` lines
-// that say what it is, then holds a run of JSON records, each printed over
-// several lines with a two-space indent and followed by a blank line, so
-// the file reads in any text editor and still parses: a record opens with
-// `{` at the start of a line and closes with `}` at the start of a line,
-// and the indent gives nothing else that shape. Every record is stamped
-// with `time` and the app version here, so pruning can read any log the
-// same way. Local only: nothing in this folder is sent anywhere.
+// directory, one `.log` file per log, and nothing writes into that folder
+// but this module. A log opens with a few `#` lines that say what it is,
+// for whoever finds the file without the app. After them it takes one of
+// two forms, each with its own rule for what is kept:
+//
+// - A log of records (`initLog`, `appendLogRecord`): a history. A run of
+//   JSON records, each printed over several lines with a two-space indent
+//   and followed by a blank line, so the file reads in any text editor and
+//   still parses: a record opens with `{` at the start of a line and closes
+//   with `}` at the start of a line, and the indent gives nothing else that
+//   shape. Every record is stamped with `time` and the app version here, so
+//   pruning can read any log the same way. Kept by age.
+// - A log of lines (`appendLogLines`): a console, many short lines read by
+//   eye. Kept by size.
+//
+// Local only: nothing in this folder is sent anywhere.
 
 export function logsDir(): string {
   const dir = path.join(app.getPath('userData'), 'logs')
@@ -87,6 +95,32 @@ export function appendLogRecord(name: string, record: Record<string, unknown>): 
   } catch (err) {
     console.warn(`[logs] could not write ${name}.log:`, err)
   }
+}
+
+/** The file a log of lines becomes when it is full. */
+export function previousLogFilePath(name: string): string {
+  return logFilePath(`${name}.previous`)
+}
+
+/** Appends whole lines to a log of lines. A file that this write would
+ *  take past maxBytes becomes `<name>.previous.log` first, in place of the
+ *  one before it, so a log holds twice maxBytes at most; a file that is
+ *  begun gets the header. The size is read from the disk each time, so a
+ *  file the user has deleted while the app runs begins again as a new one.
+ *  THROWS when the write fails and prints nothing: the app log is what the
+ *  console prints, so a warning from here would be written into the log
+ *  that just failed. The caller says it, in its own way. */
+export function appendLogLines(name: string, text: string, opts: { header: string[]; maxBytes: number }): void {
+  const file = logFilePath(name)
+  let size = 0
+  try { size = fs.statSync(file).size } catch { /* a new log */ }
+  if (size > 0 && size + Buffer.byteLength(text, 'utf-8') > opts.maxBytes) {
+    const previous = previousLogFilePath(name)
+    try { fs.rmSync(previous, { force: true }) } catch { /* the rename then reports */ }
+    fs.renameSync(file, previous)
+    size = 0
+  }
+  fs.appendFileSync(file, (size === 0 ? formatHeader(opts.header) : '') + text, 'utf-8')
 }
 
 /** Reads a log back as records. A record the file cuts off (a write the

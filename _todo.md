@@ -894,6 +894,7 @@
 - **APP-20** [impact:3]
   One shared logs location for everything SM ever writes as a log, plus an "Open logs folder" button in Settings (and possibly About) that opens it in Explorer. A `logs` folder under the app's config directory, owned by one small shared helper that also handles rotation (size or date based) so individual logs never reinvent it. Known consumers: the main-process log from IDEA-6, the API interaction logs from APP-2 (which already names this location), and future logs like relay session records. Local-only forever; nothing here transmits, consistent with the published principles. Not blocking either consumer: whichever ships first brings the helper with it, this ticket is the convention plus the Settings button.
   The helper and the Settings button were built with CONV-4, 2026-10-23.
+  Built 2026-12-28, awaiting review: the helper also holds the app log's size rule and gives its file the opening lines that say what it is, the style guide's rule names the two forms of a log, and Open logs folder has a tooltip. No button in About: Settings has it.
 
 - **APP-25** [impact:3]
   Extend _meta.json's corruption recovery to the app-config and templates stores (from the website-side audit, 2026-09-06). Writes are already safe (electron-store 8.2.0 writes through conf 10.2.0's atomic writer) and a corrupt store correctly throws instead of silently resetting (clearInvalidConfig stays false); the gap is recovery: a damaged app-config.json has no backup to restore from, and since getStore() throws, the likely user experience is an app that will not start with no explanation.
@@ -1124,7 +1125,7 @@
   - Hard boundaries (firmed up 2026-09-02): templates can be built of snippets, never the other way around. Snippets are reusable blocks (with some smarts); templates are the build instructions. So: no snippet-inside-snippet, no template tags or built-in merge fields inside snippet content, and no condition builder (game-keying is the only automatic resolution).
   - The "Fill from Steam" enhancer is split out to IDEA-13: SM stays agnostic about what a snippet is for, so the helper needs a shape that is not snippet-specific.
 
-- **IDEA-6**
+- **IDEA-6** [done]
   Add a main process console viewer for the production version of the app, accessible with a keyboard shortcut.
   2026-09-03 triage notes: feasible, with a shape correction. Real devtools cannot attach to the main process in a packaged app (external debugger only), so this is a LOG viewer, which is more useful anyway.
   - A tiny logger tee in main: wrap console methods at startup so everything lands in a ring buffer (last few thousand lines) plus a small rotating log file, timestamped with level and scope. Dev console behavior unchanged. No new dependency at this size.

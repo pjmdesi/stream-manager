@@ -1120,14 +1120,16 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             <span className="text-sm font-medium text-primary">Logs</span>
             <p className="text-xs text-secondary">Stream Manager logs the details of all conversion jobs, which are removed after 1 year, and keeps an app log of what it prints while it runs, about 2 MB of it. Keys, tokens, and the name of your user folder are left out of the app log. Nothing in this folder is sent anywhere.</p>
             <div className="flex items-center gap-3 min-w-0">
-              <Button
-                size="sm"
-                icon={<FolderOpen size={13} />}
-                onClick={() => { if (logsDir) window.api.openInExplorer(logsDir) }}
-                disabled={!logsDir}
-              >
-                Open logs folder
-              </Button>
+              <Tooltip content="Open the logs folder in Explorer" side="top">
+                <Button
+                  size="sm"
+                  icon={<FolderOpen size={13} />}
+                  onClick={() => { if (logsDir) window.api.openInExplorer(logsDir) }}
+                  disabled={!logsDir}
+                >
+                  Open logs folder
+                </Button>
+              </Tooltip>
               <Tooltip content="Show what the app has printed, live" shortcut="Ctrl+Shift+`" side="top">
                 <Button size="sm" icon={<ScrollText size={13} />} onClick={() => window.api.openAppLog()}>
                   Open app log

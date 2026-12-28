@@ -1,11 +1,10 @@
 import { app } from 'electron'
-import fs from 'fs'
 import os from 'os'
 import path from 'path'
 import util from 'util'
 import { scrubLine } from '../../shared/logScrub'
 import { formatLogLine, type LogLevel, type LogLine } from '../../shared/logLine'
-import { localIsoTime, logsDir } from './appLogs'
+import { appendLogLines, localIsoTime, logFilePath } from './appLogs'
 
 // The app log (IDEA-6): everything the app prints, kept.
 //
@@ -25,7 +24,8 @@ import { localIsoTime, logsDir } from './appLogs'
 // flushed each time, and this is a console, many short lines that are read
 // by eye. It is kept small: at about 1 MB the file becomes the previous one
 // (`sm-app.previous.log`, which replaces the one before it) and a new one
-// is begun.
+// is begun. That rule and the file's opening lines are the helper's
+// (`appendLogLines`); this module hands it the lines.
 //
 // Imported first by `index.ts`, and it starts capturing as it loads, so the
 // lines other modules print while they load are in the log too. The FILE is
@@ -33,9 +33,17 @@ import { localIsoTime, logsDir } from './appLogs'
 // the app runs all of its module code before it learns that it is one and
 // exits, and it must not write into the log of the copy that stays.
 
-const LOG_NAME = 'sm-app.log'
-const PREVIOUS_NAME = 'sm-app.previous.log'
+const LOG_NAME = 'sm-app'
 const MAX_FILE_BYTES = 1024 * 1024
+const HEADER = [
+  'Stream Manager app log (https://stream-manager.app)',
+  'What the app printed while it ran, one line per message: the time (local,',
+  'with its UTC offset), the level, where the line came from, and the text.',
+  'Stream keys, secrets, and tokens are taken out before a line is written,',
+  'and the user folder is written as %USERPROFILE%. At about 1 MB this file',
+  'becomes sm-app.previous.log, in place of the one before it, and a new',
+  'one begins.',
+]
 const MAX_LINES_IN_MEMORY = 3000
 const FLUSH_MS = 100
 
@@ -114,35 +122,18 @@ export function scrubForLog(text: string): string {
 // ── The file ────────────────────────────────────────────────────────────────
 
 let pending: string[] = []
-let pendingBytes = 0
-let fileBytes = -1
 let timer: ReturnType<typeof setTimeout> | null = null
 let fileFailed = false
 // False until this copy of the app is known to be the one that stays.
 let fileOpen = false
 
-const filePath = (name: string): string => path.join(logsDir(), name)
-
 function writePending(): void {
   if (timer) { clearTimeout(timer); timer = null }
   if (!fileOpen || pending.length === 0) return
   const text = pending.join('')
-  const bytes = pendingBytes
   pending = []
-  pendingBytes = 0
   try {
-    const file = filePath(LOG_NAME)
-    if (fileBytes < 0) {
-      try { fileBytes = fs.statSync(file).size } catch { fileBytes = 0 }
-    }
-    if (fileBytes > 0 && fileBytes + bytes > MAX_FILE_BYTES) {
-      // The file that was full becomes the previous one.
-      try { fs.rmSync(filePath(PREVIOUS_NAME), { force: true }) } catch { /* the rename then reports */ }
-      fs.renameSync(file, filePath(PREVIOUS_NAME))
-      fileBytes = 0
-    }
-    fs.appendFileSync(file, text, 'utf-8')
-    fileBytes += bytes
+    appendLogLines(LOG_NAME, text, { header: HEADER, maxBytes: MAX_FILE_BYTES })
     fileFailed = false
   } catch (err) {
     // Said once, on the console as it was: the list in memory still has
@@ -155,7 +146,6 @@ function writePending(): void {
 function queueForFile(line: LogLine): void {
   const text = formatLogLine(line) + '\n'
   pending.push(text)
-  pendingBytes += Buffer.byteLength(text, 'utf-8')
   if (fileOpen && !timer) timer = setTimeout(writePending, FLUSH_MS)
 }
 
@@ -189,7 +179,7 @@ export function addLogLine(level: LogLevel, from: string, text: string): void {
 
 /** The lines in memory, oldest first, and whether the file is being written. */
 export function getLogLines(): { lines: LogLine[]; fileFailed: boolean; file: string } {
-  return { lines: [...lines], fileFailed, file: filePath(LOG_NAME) }
+  return { lines: [...lines], fileFailed, file: logFilePath(LOG_NAME) }
 }
 
 export function onLogLine(listener: (line: LogLine) => void): () => void {
