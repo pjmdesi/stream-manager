@@ -68,6 +68,7 @@
 64. CONV-32
 65. APP-76
 66. APP-101
+67. PLR-44
 
 ## Next up
 
@@ -311,7 +312,7 @@
   Decided 2026-12-26: the folding is the one built into the engine (Unicode normalization, then the marks are dropped), with a small table of our own for the letters it leaves alone, such as ø and ß, and no search library; no typo tolerance and no loose second try when nothing matches; dates and numbers stay exact; a letter is not taken for a digit that looks like it (I or l for 1). Open: whether O and 0 count as the same, since the two keys sit side by side.
 
 - **STR-74** [ui]
-  The Video and Images filter buttons of the files grid in the stream sidebar show the check of a toggle button, as the filters of the Link video dialog do. Today they carry their icon and count alone, and only their color says whether they are on. Asked for 2026-12-26, in the review of the app's checkboxes for APP-75. To settle when it is built: whether the check stands beside the Film and Image icons or takes their place.
+  The Video and Images filter buttons of the files grid in the stream sidebar show the check of a toggle button, as the filters of the Link video dialog do. Today they carry their icon and count alone, and only their color says whether they are on. Asked for 2026-12-26, in the review of the app's checkboxes for APP-75. To settle when it is built: whether the check stands beside the Film and Image icons or takes their place. Built 2026-12-28, awaiting review: the check stands beside the icon, which is all that tells the two buttons apart once their labels have folded.
 
 ### Player
 
@@ -395,8 +396,19 @@
   The crop controls on the video and the two panels in the lower corners of the stage (the zoom control, the frame grab and pop-out buttons) could land on each other: the zoom control covered the crop controls, and the crop controls covered the buttons.
   Built 2026-12-21, awaiting review. The crop controls keep clear of both: where one of them is in their way they sit above it, inside the crop region when that is where the room is. On a stage too low for both, the two corner panels are the ones on top. The thumbnail editor's selection tools are the same panel (`ui/AnchoredPanel`) and could cover its zoom control: they keep clear of it the same way since that day.
 
-- **PLR-43** [ui]
+- **PLR-43** [ui] [done]
   The audio track rows of the Export Clip dialog become toggle buttons: a row that is included shows a check at its left without a box, as the filters of the Link video dialog do, in place of a row with a checkbox in it. Asked for 2026-12-26, in the review of the app's checkboxes for APP-75. Built 2026-12-28, awaiting review.
+
+- **PLR-44** [impact:2]
+  Add an icon-only radio switch next to the split segment button in the clipper tool on the player page. This will have 3 options:
+  - Add new segments starting at the playhead
+  - Add new segments centered at the playhead (default)
+  - Add new segments ending at the playhead
+
+  The icons should be like this:
+  - Starting: <-|
+  - Centered: <-|->
+  - Ending: |->
 
 ### Thumbnail editor
 

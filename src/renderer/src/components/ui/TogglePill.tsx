@@ -43,6 +43,14 @@ const SIZES = {
  *  about 3 to 1 against the row, too faint for text of 11 px. */
 export const QUIET = 'font-normal opacity-[0.85] [[aria-pressed=true]_&]:opacity-70'
 
+/** The check of a toggle: full when it is on, faint when it is off, and in
+ *  the same spot both ways. For the toggles that stay a `<button>` of their
+ *  own (`toggleClass`) and show the check beside an icon of theirs, as the
+ *  Video and Images filters of the files grid do (STR-74). */
+export function ToggleCheck({ checked }: { checked: boolean }): React.JSX.Element {
+  return <Check size={12} strokeWidth={3} className={`shrink-0 ${checked ? '' : 'opacity-30'}`} />
+}
+
 /** The classes of a toggle with its own box, for the few that have to stay
  *  a `<button>` of their own. `square` is for one around an icon alone. */
 export function toggleClass({ checked, tone = 'primary', size = 'sm', square = false, className = '' }: { checked: boolean; tone?: keyof typeof ON; size?: keyof typeof SIZES; square?: boolean; className?: string }): string {
@@ -81,7 +89,7 @@ export function TogglePill({ checked, onChange, tooltip, label, detail, trailing
     ? ON[tone]
     : `text-muted hover-layer enabled:hover:text-label focus-visible:ring-primary/[var(--focus-ring-a)]${segment ? '' : ' bg-field-soft'}`
   const mark = icon === undefined
-    ? <Check size={12} strokeWidth={3} className={`shrink-0 ${checked ? '' : 'opacity-30'}`} />
+    ? <ToggleCheck checked={checked} />
     : icon === false ? null : <span className="shrink-0 flex">{icon}</span>
   const square = label == null && !segment
   const row = detail != null || trailing != null

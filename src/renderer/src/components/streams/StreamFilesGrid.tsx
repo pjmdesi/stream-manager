@@ -4,7 +4,7 @@ import { VideoThumb, CHECKER, releaseThumbDecodes } from '../ui/VideoThumb'
 import { CollapsibleLabel } from '../ui/CollapsibleLabel'
 import { ThumbImage } from './ThumbImage'
 import { Tooltip } from '../ui/Tooltip'
-import { toggleClass } from '../ui/TogglePill'
+import { toggleClass, ToggleCheck } from '../ui/TogglePill'
 import { TruncatedText } from '../ui/TruncatedText'
 import { FileDropZone } from '../ui/FileDropZone'
 import { rowActionClass } from '../ui/rowAction'
@@ -1571,6 +1571,10 @@ function FilterToggle({ active, onClick, icon, label }: { active: boolean; onCli
       onClick={onClick}
       className={toggleClass({ checked: active, size: 'dense' })} aria-pressed={active}
     >
+      {/* The check of a toggle stands BESIDE the icon (STR-74): once the
+          label has folded, the icon is all that tells Video from Images,
+          so the check cannot take its place. */}
+      <ToggleCheck checked={active} />
       {/* Label folds with the rest of the files-header row (@[600px] vs
           the sidebar container) so the row goes fully icon-only before
           it has to wrap at the smallest sidebar widths. */}
