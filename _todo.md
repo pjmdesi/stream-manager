@@ -396,7 +396,7 @@
   Built 2026-12-21, awaiting review. The crop controls keep clear of both: where one of them is in their way they sit above it, inside the crop region when that is where the room is. On a stage too low for both, the two corner panels are the ones on top. The thumbnail editor's selection tools are the same panel (`ui/AnchoredPanel`) and could cover its zoom control: they keep clear of it the same way since that day.
 
 - **PLR-43** [ui]
-  The audio track rows of the Export Clip dialog become toggle buttons: a row that is included shows a check at its left without a box, as the filters of the Link video dialog do, in place of a row with a checkbox in it. Asked for 2026-12-26, in the review of the app's checkboxes for APP-75.
+  The audio track rows of the Export Clip dialog become toggle buttons: a row that is included shows a check at its left without a box, as the filters of the Link video dialog do, in place of a row with a checkbox in it. Asked for 2026-12-26, in the review of the app's checkboxes for APP-75. Built 2026-12-28, awaiting review.
 
 ### Thumbnail editor
 

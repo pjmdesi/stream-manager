@@ -17,7 +17,13 @@ import { Tooltip } from './Tooltip'
  *  toggle whose color says something when it is on: Mute is `danger`, Solo
  *  `caution`, a tool's switch `tools`. `size` is `sm` (30 px), `dense`
  *  (24 px) or `micro` (20 px). `icon` replaces the check mark, and without
- *  a label the toggle is a square around it. */
+ *  a label the toggle is a square around it.
+ *  A toggle that is a row of a list (the audio tracks of the Export Clip
+ *  dialog, PLR-43) takes `detail`, a second and quieter line under the
+ *  label, and `trailing`, what stands at its right end; the label then
+ *  takes the width that is left, and `className="w-full"` makes the toggle
+ *  fill its row. Their text takes the toggle's own color at less strength,
+ *  so it reads on every button look a theme gives the toggle that is on. */
 const ON = {
   primary: 'btn-look btn-primary shadow-none hover-layer',
   danger: 'btn-look btn-danger shadow-none hover-layer',
@@ -30,6 +36,13 @@ const SIZES = {
   micro: { box: 'btn-size-micro gap-1 text-[9px] leading-3', square: 'w-5' },
 } as const
 
+/** The second line and the right end of a toggle that is a row: the
+ *  toggle's own text color at less strength, in a regular weight. A caller
+ *  uses it for a quiet part of the label as well. A toggle that is off is
+ *  muted already, so its quiet parts give up less: at 70% they measured
+ *  about 3 to 1 against the row, too faint for text of 11 px. */
+export const QUIET = 'font-normal opacity-[0.85] [[aria-pressed=true]_&]:opacity-70'
+
 /** The classes of a toggle with its own box, for the few that have to stay
  *  a `<button>` of their own. `square` is for one around an icon alone. */
 export function toggleClass({ checked, tone = 'primary', size = 'sm', square = false, className = '' }: { checked: boolean; tone?: keyof typeof ON; size?: keyof typeof SIZES; square?: boolean; className?: string }): string {
@@ -39,7 +52,7 @@ export function toggleClass({ checked, tone = 'primary', size = 'sm', square = f
   return `flex items-center max-w-full font-medium btn-shape btn-border ${SIZES[size].box} ${square ? `${SIZES[size].square} justify-center [--btn-px:0px]` : 'text-left'} [--btn-edge:1px] btn-pad btn-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset disabled:dim-40 disabled:cursor-not-allowed ${state} ${className}`
 }
 
-export function TogglePill({ checked, onChange, tooltip, label, segment, tone = 'primary', size = 'sm', icon, disabled, tooltipSide = 'top', className = '' }: {
+export function TogglePill({ checked, onChange, tooltip, label, detail, trailing, segment, tone = 'primary', size = 'sm', icon, disabled, tooltipSide = 'top', className = '' }: {
   checked: boolean
   onChange: (v: boolean) => void
   /** Describes what the click does NOW (per the tooltip rule). */
@@ -47,6 +60,10 @@ export function TogglePill({ checked, onChange, tooltip, label, segment, tone = 
   /** Omit for an icon-only pill (segment lockups) — the tooltip then
    *  carries the whole explanation. */
   label?: React.ReactNode
+  /** A second, quieter line under the label. */
+  detail?: React.ReactNode
+  /** What stands at the right end of the toggle, after the label. */
+  trailing?: React.ReactNode
   /** Render as the LEFT SEGMENT of a bordered lockup (the series /
    *  Twitch-override groups): no own border box — full-height, a
    *  hairline on the right, squared corners; the host group supplies
@@ -67,6 +84,7 @@ export function TogglePill({ checked, onChange, tooltip, label, segment, tone = 
     ? <Check size={12} strokeWidth={3} className={`shrink-0 ${checked ? '' : 'opacity-30'}`} />
     : icon === false ? null : <span className="shrink-0 flex">{icon}</span>
   const square = label == null && !segment
+  const row = detail != null || trailing != null
   return (
     <Tooltip content={tooltip} side={tooltipSide} triggerClassName={segment ? 'self-stretch flex' : undefined}>
       <button
@@ -83,7 +101,15 @@ export function TogglePill({ checked, onChange, tooltip, label, segment, tone = 
           : toggleClass({ checked, tone, size, square, className })}
       >
         {mark}
-        {label != null && <span className="min-w-0">{label}</span>}
+        {label != null && (row
+          ? (
+            <span className="min-w-0 flex-1 flex flex-col">
+              <span className="leading-tight">{label}</span>
+              {detail != null && <span className={`mt-0.5 text-[11px] leading-tight ${QUIET}`}>{detail}</span>}
+            </span>
+          )
+          : <span className="min-w-0">{label}</span>)}
+        {trailing != null && <span className={`shrink-0 flex items-center gap-2 text-[11px] ${QUIET}`}>{trailing}</span>}
       </button>
     </Tooltip>
   )

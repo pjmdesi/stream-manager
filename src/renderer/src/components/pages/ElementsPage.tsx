@@ -210,6 +210,7 @@ export function ElementsPage() {
   const [checks, setChecks] = useState({ a: true, b: false })
   const [switches, setSwitches] = useState({ a: true, b: false, c: true, d: false })
   const [pill, setPill] = useState(true)
+  const [pillRow, setPillRow] = useState(true)
   const [over, setOver] = useState(1.4)
   const [bar, setBar] = useState(35)
   const [tags, setTags] = useState(['Hollow Knight', 'Celeste'])
@@ -446,6 +447,12 @@ export function ElementsPage() {
                 <TogglePill checked onChange={() => {}} tone="danger" size="micro" icon={false} tooltip="Muted" label="M" className="w-5 justify-center [--btn-px:0px]" />
                 <TogglePill checked onChange={() => {}} tone="caution" size="micro" icon={false} tooltip="Solo" label="S" className="w-5 justify-center [--btn-px:0px]" />
                 <TogglePill checked={false} onChange={() => {}} size="micro" icon={false} tooltip="Not muted" label="M" className="w-5 justify-center [--btn-px:0px]" />
+              </div>
+            </Spec>
+            <Spec label="A toggle that is a row of a list: a second line and a right end">
+              <div className="flex flex-col gap-1 w-80">
+                <TogglePill checked={pillRow} onChange={setPillRow} className="w-full" tooltip={pillRow ? 'Click to turn off' : 'Click to turn on'} label="Game audio" detail="aac · 2ch" trailing="85%" />
+                <TogglePill checked={false} onChange={() => {}} className="w-full" tooltip="Off" label="Microphone" detail="aac · 1ch" trailing="100%" />
               </div>
             </Spec>
             <Spec label="Value bar (drag, type, arrow keys; double-click resets)">

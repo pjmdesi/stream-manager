@@ -20,7 +20,7 @@ import { useThumbnailStrip } from '../../hooks/useThumbnailStrip'
 import { useWaveform } from '../../hooks/useWaveform'
 import { FileDropZone } from '../ui/FileDropZone'
 import { Button, buttonClass } from '../ui/Button'
-import { toggleClass } from '../ui/TogglePill'
+import { TogglePill, toggleClass, QUIET } from '../ui/TogglePill'
 import { ValueBar } from '../ui/ValueBar'
 import { ZoomControl } from '../ui/ZoomControl'
 import { PLATE_BOX } from '../ui/plate'
@@ -33,7 +33,7 @@ import { Modal } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
 import { TagColorSwatches, TAG_SWATCHES_WIDTH } from '../ui/TagColorSwatches'
 import { TruncatedText } from '../ui/TruncatedText'
-import { Checkbox, CheckMark } from '../ui/Checkbox'
+import { Checkbox } from '../ui/Checkbox'
 import { VideoRow } from '../ui/VideoRow'
 import { BADGE } from '../ui/chip'
 import { isClipExportCompatible } from '../../lib/clipExport'
@@ -806,8 +806,8 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
   // Per-track export selection. Initial value follows the rule the user
   // wrote up: pristine state = include every track; otherwise honor the
   // current audio settings — extracted-and-not-muted tracks start
-  // checked, unextracted tracks start unchecked (the user can still add
-  // any of those by ticking the box — main process pulls them straight
+  // on, unextracted tracks start off (the user can still add any of
+  // those by turning its row on: the main process pulls them straight
   // from the source on export). Solo is deliberately ignored here; it
   // only affects monitoring, not what ends up in the file.
   const [selectedTrackIndices, setSelectedTrackIndices] = useState<Set<number>>(() => {
@@ -930,9 +930,10 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
         </div>
 
         {/* Audio tracks to include. Shown only for multi-track sources;
-            single-track files have nothing to choose. Checked tracks are
-            mixed into the exported clip's audio; un-checked tracks are
-            dropped. Track 0 always comes from the video file directly,
+            single-track files have nothing to choose. Each track is a
+            toggle: the ones that are on are mixed into the exported
+            clip's audio, the others are dropped. Track 0 always comes
+            from the video file directly,
             tracks 1+ can be added even if they haven't been played
             during this session — main process reads them straight from
             the source on export. */}
@@ -950,36 +951,25 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
                 // user never touched default to 100% (they'd be exported
                 // at unity gain anyway).
                 const volPct = Math.round((st?.volume ?? 1) * 100)
+                // A row is the shared toggle (PLR-43). A toggle has one
+                // tooltip, so the row's says what the click does and where
+                // the volume at its right end comes from.
                 return (
-                  <button
+                  <TogglePill
                     key={i}
-                    type="button"
-                    onClick={() => toggleTrack(i)}
-                    className={`w-full text-left px-3 py-1.5 card-shape transition-colors ${
-                      checked
-                        ? 'bg-accent-600/20 border-accent-600/40'
-                        : 'bg-fill-soft border-line-soft hover-layer'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <CheckMark size="sm" checked={checked} />
-                      <div className="flex flex-col min-w-0 flex-1">
-                        <span className={`text-xs font-medium leading-tight ${checked ? 'text-accent-200' : 'text-label'}`}>
-                          {label}
-                          <span className="text-secondary font-normal"> · Track {i + 1}</span>
-                        </span>
-                        <span className="text-[11px] text-secondary leading-tight mt-0.5">{detail}</span>
-                      </div>
-                      {isUnextracted && (
-                        <span className="text-[10px] text-secondary shrink-0 italic">not playing</span>
-                      )}
-                      <Tooltip content="Volume from the audio controls row — adjust there to change it for the export." triggerClassName="shrink-0">
-                        <span className={`text-[11px] tabular-nums ${checked ? 'text-accent-200' : 'text-secondary'}`}>
-                          {volPct}%
-                        </span>
-                      </Tooltip>
-                    </div>
-                  </button>
+                    checked={checked}
+                    onChange={() => toggleTrack(i)}
+                    className="w-full"
+                    tooltip={`${checked ? 'Leave this track out of the clip.' : 'Include this track in the clip.'} The volume is set in the audio controls.`}
+                    label={<>{label}<span className={QUIET}> · Track {i + 1}</span></>}
+                    detail={detail}
+                    trailing={
+                      <>
+                        {isUnextracted && <span className="text-[10px] italic">not playing</span>}
+                        <span className="tabular-nums">{volPct}%</span>
+                      </>
+                    }
+                  />
                 )
               })}
             </div>
