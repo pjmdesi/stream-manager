@@ -1161,13 +1161,17 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                 onClick={() => {
                   // Every flag a one-time notice sets once the user has
                   // seen it (APP-55); the store follows config:changed, so
-                  // the notices arm again without a reload.
-                  void window.api.setConfig({ archiveNoticeAcknowledged: false, hasOpenedHelp: false })
+                  // the notices arm again without a reload. The Player's
+                  // multi-track prompt is in the list as well: its "Don't
+                  // show this again" turns on a setting of the Video Player
+                  // section, and a reset that left it on did not bring the
+                  // prompt back.
+                  void window.api.setConfig({ archiveNoticeAcknowledged: false, hasOpenedHelp: false, skipClipMergeWarning: false })
                 }}
               >
                 Reset one-time notices
               </Button>
-              <p className="text-xs text-secondary">Brings back the notice before the first archive and the Help nudge, as a fresh install would see them.</p>
+              <p className="text-xs text-secondary">Brings back the notice before the first archive, the Help nudge, and the Player's multi-track prompt, as a fresh install would see them.</p>
             </div>
             <Switch
               checked={!!local.slowAnimations}

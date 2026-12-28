@@ -7189,7 +7189,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
         isOpen={clipModeModal === 'warn'}
         onClose={() => setClipModeModal(null)}
         title="Multiple audio tracks detected"
-        width="sm"
+        // `md`: at `sm` the two footer buttons broke onto two lines each.
+        width="md"
         footer={
           <>
             <Button
@@ -7227,7 +7228,10 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
             </span>
           </div>
           <p className="text-xs text-secondary leading-relaxed pl-[23px]">
-            Multi-track playback splits each track into its own timeline row with mute, solo, and volume controls. Individual tracks are decoded on demand when you click "Play this track". Exported clips always include every source audio track regardless.
+            {/* The last three sentences follow the defaults of the Export
+                Clip dialog: every track while multi-track audio was never
+                opened, else the tracks that play and are not muted. */}
+            Multi-track playback splits each track into its own timeline row with mute, solo, and volume controls. Individual tracks are decoded on demand when you click "Play this track". Exported clips include every source audio track by default. With multi-track audio open, they start from the tracks that are playing and not muted. You can change the tracks in the Export Clip dialog.
           </p>
           <div className="pl-[23px] pt-1">
             <Checkbox

@@ -72,6 +72,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - The pop-out video window can zoom: the mouse wheel zooms at the pointer, a middle-click drag moves the zoomed picture, and a double middle-click shows the whole picture again. Handy for showing a detail on stream.
 - The crop controls on the video keep clear of the zoom control and of the frame grab and pop-out buttons in the lower corners. They used to land on each other.
 - In the Export Clip dialog, the audio tracks to include are toggle buttons now: a track that is on is filled and shows a check.
+- The prompt for a video with more than one audio track says correctly which tracks an exported clip gets, and its buttons no longer wrap.
 
 ## Thumbnail editor
 
