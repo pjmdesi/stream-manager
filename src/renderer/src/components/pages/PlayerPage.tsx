@@ -7224,15 +7224,17 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
             <Layers size={15} className="text-accent-400 mt-0.5 shrink-0" />
             <span>
               This video has <strong className="text-strong">{videoInfo?.audioTracks.length} audio tracks</strong>.
-              You'll only hear <strong className="text-strong">Track 1</strong> unless you enable multi-track playback.
+              You'll only hear <strong className="text-strong">Track 1</strong> unless you open Multi-track Audio.
             </span>
           </div>
           <p className="text-xs text-secondary leading-relaxed pl-[23px]">
-            {/* The last three sentences follow the defaults of the Export
-                Clip dialog: every track while multi-track audio was never
-                opened, else the tracks that play and are not muted. An
-                export mixes the chosen tracks into one. */}
-            Multi-track playback splits each track into its own timeline row with mute, solo, and volume controls. Individual tracks are decoded on demand when you click "Play this track". If you continue with a single track, you hear only Track 1, but an exported clip still gets every track mixed together. With multi-track audio open, it gets the tracks that are playing and not muted. You can change this in the Export Clip dialog.
+            {/* The sentences on exports follow the defaults of the Export
+                Clip dialog: every track while Multi-track Audio was never
+                opened; once it is open, the tracks that are in playback
+                (Track 1 always is) and not muted. An export mixes the
+                chosen tracks into one, and the dialog lets the user change
+                them in both cases. */}
+            Multi-track Audio adds each of the video's audio tracks as a row in the timeline. To hear other tracks in addition to Track 1, click "Add track to playback" on each one's row. If you continue with a single track, you hear only Track 1, but an exported clip still includes every track, mixed into one, by default. You can change this when exporting. While Multi-track Audio is open, the exported clip includes Track 1 and the tracks you have added, except any that are muted.
           </p>
           <div className="pl-[23px] pt-1">
             <Checkbox
