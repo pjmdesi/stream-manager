@@ -36,39 +36,39 @@
 32. APP-75
 33. PLR-43
 34. STR-74
-35. APP-52
-36. IDEA-6
-37. APP-20
-38. APP-2
-39. INTG-1
-40. APP-31
-41. SYNC-10
-42. STR-32
-43. APP-19
-44. APP-39
-45. STR-36
-46. STR-31
-47. STR-25
-48. APP-25
-49. APP-34
-50. APP-35
-51. STR-44
-52. THU-41
-53. STR-49
-54. APP-58
-55. THU-44
-56. CONV-27
-57. CONV-29
-58. THU-48
-59. THU-51
-60. THU-50
-61. THU-49
-62. CONV-30
-63. THU-54
-64. CONV-32
-65. APP-76
-66. APP-101
-67. PLR-44
+35. IDEA-6
+36. APP-20
+37. APP-2
+38. INTG-1
+39. APP-31
+40. SYNC-10
+41. STR-32
+42. APP-19
+43. APP-39
+44. STR-36
+45. STR-31
+46. STR-25
+47. APP-25
+48. APP-34
+49. APP-35
+50. STR-44
+51. THU-41
+52. STR-49
+53. APP-58
+54. THU-44
+55. CONV-27
+56. CONV-29
+57. THU-48
+58. THU-51
+59. THU-50
+60. THU-49
+61. CONV-30
+62. THU-54
+63. CONV-32
+64. APP-76
+65. APP-101
+66. PLR-44
+67. APP-52
 
 ## Next up
 
@@ -1130,6 +1130,7 @@
   - Viewer: in-app surface showing the live buffer (level filter, copy button). The rotating FILE is the fallback when the app is too broken for the viewer; also the future "send me your log" support path. The file lands in the shared logs location and the "Open logs folder" Settings button is APP-20's. Local-only forever, consistent with the published principles.
   - Shortcut Ctrl+Shift+backtick as the pair to Ctrl+backtick (renderer devtools), bound via before-input-event on the physical Backquote key code with Ctrl+Shift, NOT a menu accelerator (the Ctrl+Plus zoom lesson: accelerators only match US layouts).
   - Renderer half (added 2026-10-27, after a page error during the v2.8.0 sweep left only a minified stack in the devtools console, THU-47): the renderer forwards its errors to main's log over IPC so they land in the same file and viewer: the page error boundary's catch with React's component stack, the window's error and unhandledrejection events, and console.error and console.warn teed the way main's are. Each line carries the page and, when one is open, the stream. The file is then the record a user can paste from the logs folder when the app shows "Something went wrong on this page", in place of a console that only a dev build shows in full.
+  Built 2026-12-28, awaiting review: the log is a window of its own, the file is `sm-app.log` in the logs folder, and every line is scrubbed of secrets and of the user folder before it is kept.
 
 - **IDEA-10**
   If possible, we should attempt to measure and store the time it takes for files to hydrate from the cloud. After enough samples, we could use that data to estimate how long it will take to hydrate a file based on its size and the user's connection speed. We could then add this estimate to the various tooltips, & modals where hydration is involved. This would give the user a good idea of how long it will take to hydrate a file before they start the process, and they can plan accordingly. Since it's not possible to actually track the connection speed or the actual rate of download while its happening, we would make it clear that this is a rough estimate somehow. If multiple files are being downloaded at once, the estimates would probably be very inaccurate (for instance when pinning several items local at the same time).

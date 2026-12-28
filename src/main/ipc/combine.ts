@@ -138,6 +138,8 @@ export function registerCombineIPC(): void {
         // The log's end line for everything that is not a cancel.
         const fail = (err: Error) => {
           endJobLog(logId, 'error', { error: err.message })
+          // Into the app log (IDEA-6), with ffmpeg's last lines.
+          console.error(`[combine] failed: ${err.message}`)
           reject(err)
         }
         const runState = {

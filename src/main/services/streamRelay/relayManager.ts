@@ -22,6 +22,7 @@ import { EventEmitter } from 'events'
 import os from 'os'
 import { requireFfmpegBin } from '../ffmpegService'
 import { trackChild } from '../ffmpegChildren'
+import { scrubForLog } from '../appConsole'
 
 export interface RelayConfig {
   port: number
@@ -269,8 +270,15 @@ export class RelayManager extends EventEmitter {
         // error can say WHY (nothing subscribes to the 'error' event, so
         // without this the user only ever saw the generic message while
         // e.g. YouTube was rejecting a mistyped outbound key).
-        this.lastErrorLine = line.trim()
-        this.emit('error', line.trim())
+        // ffmpeg names the address it streams to in its errors, and that
+        // address ends in the channel's stream key. This line is shown in
+        // the app (the relay's status) and sent to every window, so the
+        // key is taken out of it here, as it is out of the app log
+        // (IDEA-6). The same line goes into that log.
+        const shown = scrubForLog(line.trim())
+        this.lastErrorLine = shown
+        console.error(`[relay] ffmpeg: ${shown}`)
+        this.emit('error', shown)
       }
     }
   }

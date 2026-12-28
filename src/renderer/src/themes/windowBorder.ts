@@ -38,6 +38,8 @@ export function syncWindowBorder(): void {
     const color = read()
     if (!color || color === sent) return
     sent = color
-    window.api.setWindowBorderColor(color)
+    // The log window has a page of the app's look and none of the app's
+    // bridge: its border is given by the main process when it opens.
+    ;(window as { api?: Pick<Window['api'], 'setWindowBorderColor'> }).api?.setWindowBorderColor(color)
   }, 60)
 }

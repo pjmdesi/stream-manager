@@ -101,6 +101,12 @@ contextBridge.exposeInMainWorld('api', {
 
   getLogsDir: () =>
     ipcRenderer.invoke('logs:getDir'),
+  // The app log (IDEA-6): a page adds its errors and warnings to it, and
+  // Settings opens the window that shows it.
+  logToMain: (level: 'debug' | 'info' | 'warn' | 'error', text: string) =>
+    ipcRenderer.send('log:fromPage', { level, text }),
+  openAppLog: () =>
+    ipcRenderer.send('log:open'),
 
   readFile: (filePath: string) =>
     ipcRenderer.invoke('files:readFile', filePath),

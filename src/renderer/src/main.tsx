@@ -7,6 +7,7 @@ import { ConversionProvider } from './context/ConversionContext'
 import { OpenItemsProvider } from './context/OpenItemsContext'
 import './assets/index.css'
 import { restoreStartupTheme } from './themes/startup'
+import { installPageLog, logPageCrash } from './lib/pageLog'
 
 // The theme of the last run, before anything is rendered (APP-86).
 restoreStartupTheme()
@@ -19,6 +20,8 @@ class AppErrorBoundary extends Component<{ children: React.ReactNode }, { error:
     this.state = { error: null }
   }
   static getDerivedStateFromError(error: Error) { return { error } }
+  // Into the app log, with the component stack (IDEA-6).
+  componentDidCatch(error: Error, info: React.ErrorInfo) { logPageCrash('The app crashed', error, info.componentStack) }
   render() {
     if (this.state.error) {
       return (
@@ -72,6 +75,10 @@ window.addEventListener('error', (e) => {
     e.preventDefault()
   }
 })
+
+// The page's errors and warnings join the app log (IDEA-6). After the
+// listener above, so the ResizeObserver noise is stopped before it.
+installPageLog()
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>

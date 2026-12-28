@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>App log</title>
+    <script>
+      /* The saved theme, before the page is drawn, as index.html does it
+         (APP-86): the note the last run of the app left gives the theme's id
+         and the color of the page. Only an id of lowercase letters, digits
+         and hyphens and a color as '#rrggbb' are taken from it. No class of
+         the stylesheet is written in this file: it is not among the files
+         the stylesheet is built from. */
+      (function () {
+        try {
+          var note = JSON.parse(localStorage.getItem('sm.startupTheme') || 'null')
+          if (!note || typeof note !== 'object') return
+          var root = document.documentElement
+          var bg = note.splash && note.splash.bg
+          if (typeof bg === 'string' && /^#[0-9a-f]{6}$/i.test(bg)) root.style.backgroundColor = bg
+          if (typeof note.id === 'string' && /^[a-z0-9-]{1,80}$/.test(note.id)) root.dataset.theme = note.id
+        } catch (e) { /* no note: the default theme */ }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./src/logWindow.tsx"></script>
+  </body>
+</html>

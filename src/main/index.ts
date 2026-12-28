@@ -1,3 +1,6 @@
+// First, before anything else is loaded: from here on what the app prints
+// is kept in the app log (IDEA-6), the lines of the modules below included.
+import { flushAppLog, openAppLogFile, setLogSecretSource } from './services/appConsole'
 import { app, BrowserWindow, shell, ipcMain, screen, Tray, Menu, MenuItem, nativeImage } from 'electron'
 import { join } from 'path'
 import fs from 'fs'
@@ -101,7 +104,7 @@ if (!app.isPackaged) {
     app.quit()
   } else {
     app.on('second-instance', () => {
-      const win = BrowserWindow.getAllWindows()[0]
+      const win = BrowserWindow.getAllWindows().find(w => !isLogWindow(w))
       if (!win || win.isDestroyed()) return
       if (win.isMinimized()) win.restore()
       win.show()
@@ -115,7 +118,8 @@ import { registerFilesIPC } from './ipc/files'
 import { registerTemplatesIPC } from './ipc/templates'
 import { registerThemesIPC } from './ipc/themes'
 import { registerConverterIPC, getConverterStatus, getActiveConversionCounts, prepareConverterForQuit, discardKeptOutputsForQuit } from './ipc/converter'
-import { registerStoreIPC, getConfig, setConfigPartial, applyLoginItem, applyUiZoomToWindows, migrateConfigSecrets } from './ipc/store'
+import { registerStoreIPC, getConfig, getConfigDecrypted, setConfigPartial, applyLoginItem, applyUiZoomToWindows, migrateConfigSecrets } from './ipc/store'
+import { registerAppLogIPC, toggleLogWindow, destroyLogWindow, isLogWindow } from './ipc/logWindow'
 import { getTokens as getYouTubeTokens } from './services/youtubeAuth'
 import { getTokens as getTwitchTokens } from './services/twitchAuth'
 import { registerStreamsIPC, backupMetaOnQuit } from './ipc/streams'
@@ -289,7 +293,22 @@ function createWindow(): BrowserWindow {
       event.preventDefault()
       mainWindow.webContents.toggleDevTools()
     }
+    // Its pair, with Shift: the app log, what the main process and the
+    // pages have printed (IDEA-6). By the key's place on the keyboard and
+    // not by an accelerator, which matches US layouts only (the lesson of
+    // the zoom keys).
+    if (
+      input.type === 'keyDown' && input.code === 'Backquote' &&
+      (input.control || input.meta) && !input.alt && input.shift
+    ) {
+      event.preventDefault()
+      toggleLogWindow()
+    }
   })
+  // The log window goes with this one: left open, it would keep the app
+  // running with nothing else on screen. On `closed` and not on `close`,
+  // which the quit confirmation can still call off.
+  mainWindow.on('closed', () => destroyLogWindow())
 
   // Window control IPC
   ipcMain.on('window:minimize', () => mainWindow.minimize())
@@ -326,6 +345,9 @@ function createWindow(): BrowserWindow {
 }
 
 const gotLock = app.requestSingleInstanceLock()
+// This copy of the app is the one that stays: its lines go into the log
+// file from here. A second copy never gets this far in the file's regard.
+if (gotLock) openAppLogFile()
 if (!gotLock) {
   // Hard exit, not app.quit(): quit is asynchronous and the module keeps
   // executing, so the redundant instance reached the ready handler and
@@ -339,7 +361,8 @@ if (!gotLock) {
 }
 
 app.on('second-instance', () => {
-  const win = BrowserWindow.getAllWindows()[0]
+  // The app's own window: the log window may be the first in the list.
+  const win = BrowserWindow.getAllWindows().find(w => !isLogWindow(w))
   if (win) {
     if (win.isMinimized()) win.restore()
     if (!win.isVisible()) win.show()
@@ -476,6 +499,24 @@ app.whenReady().then(() => {
   } catch (e) {
     console.error('[main] Secret-at-rest migration failed (non-fatal):', e)
   }
+  // What the app log must never hold (IDEA-6): the secrets the app has,
+  // read from the stores now that they can be decrypted, and read again as
+  // they change (a token is refreshed, a key is entered). The relay's
+  // inbound key is left out when it is the default word, which is no secret
+  // and would be cut out of ordinary text.
+  setLogSecretSource(() => {
+    const config = getConfigDecrypted()
+    const youtube = getYouTubeTokens()
+    const twitch = getTwitchTokens()
+    return [
+      config.youtubeClientSecret, config.twitchClientSecret, config.claudeApiKey,
+      config.streamRelayOutboundKey, config.streamRelayInboundKey,
+      youtube?.accessToken, youtube?.refreshToken, twitch?.accessToken, twitch?.refreshToken,
+    ].filter((value): value is string => typeof value === 'string' && value.length > 0)
+  })
+  // The log's own handlers are needed from the first render: a page sends
+  // its errors here as soon as it has one.
+  registerAppLogIPC(() => ({ backgroundColor: backgroundColor ?? DEFAULT_BACKGROUND, ...(borderColor ? { borderColor } : {}) }))
   registerStreamsIPC()  // default page — calls listStreams + watchStreamsDir on first render
   registerFilesIPC()   // WatcherContext may autostart the watcher on mount
   registerCloudSyncIPC()  // streams page probes cloud-sync:is-active on mount
@@ -661,4 +702,4 @@ app.on('window-all-closed', () => {
 
 // Last guard for quits that skip window-all-closed. Idempotent: children
 // already gone are no longer registered.
-app.on('will-quit', () => { endOpenJobLogs('app closed'); killAllChildren('quit') })
+app.on('will-quit', () => { endOpenJobLogs('app closed'); killAllChildren('quit'); flushAppLog() })

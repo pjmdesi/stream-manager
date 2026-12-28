@@ -101,7 +101,11 @@ Outputs a single portable `.exe` to `dist/`. Builds from any branch other than `
 
 ### Open dev tools in a production build
 
-While the app is running, press **Ctrl+`** to open the Chromium dev tools.
+While the app is running, press **Ctrl+\`** to open the Chromium dev tools.
+
+### Read the app log
+
+Press **Ctrl+Shift+\`** to open the app log: what the app's main process and its pages have printed since it started, live, with a filter for warnings and errors and a Copy button. The same lines are in `sm-app.log` in the logs folder (Settings has a button that opens it). Keys, tokens, and the name of the user folder are taken out of every line before it is kept, so a copied log is safe to post in an issue.
 
 ### Project docs
 

@@ -21,6 +21,7 @@ export default defineConfig({
         input: {
           index: resolve('src/preload/index.ts'),
           popup: resolve('src/preload/popup.ts'),
+          log: resolve('src/preload/log.ts'),
         }
       }
     }
@@ -42,6 +43,7 @@ export default defineConfig({
         input: {
           index: resolve('src/renderer/index.html'),
           popup: resolve('src/renderer/popup.html'),
+          log: resolve('src/renderer/log.html'),
         }
       }
     }

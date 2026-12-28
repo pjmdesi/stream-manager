@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react'
-import { FolderOpen, Save, AlertTriangle, Trash2, AlertCircle, Bot, FolderTree, User, HardDrive, Radio, Film, Zap, Palette, MonitorCog, Shuffle, FlaskConical, ArrowRight } from 'lucide-react'
+import { FolderOpen, Save, AlertTriangle, Trash2, AlertCircle, Bot, FolderTree, User, HardDrive, Radio, Film, Zap, Palette, MonitorCog, Shuffle, FlaskConical, ArrowRight, ScrollText } from 'lucide-react'
 import { Youtube, Twitch, Claude } from '../ui/BrandIcons'
 import { useStore } from '../../hooks/useStore'
 import { useIsDevBuild } from '../../hooks/useIsDevBuild'
@@ -1114,10 +1114,11 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             />
           </div>
           {/* The shared logs folder (APP-20, CONV-4): what is recorded, the
-              button that opens the folder, and where it is. */}
+              button that opens the folder, and where it is. The app log
+              (IDEA-6) has a window of its own, opened from here too. */}
           <div className="flex flex-col gap-1">
             <span className="text-sm font-medium text-primary">Logs</span>
-            <p className="text-xs text-secondary">Stream Manager logs details of all conversion jobs. Records are removed after 1 year.</p>
+            <p className="text-xs text-secondary">Stream Manager logs the details of all conversion jobs, which are removed after 1 year, and keeps an app log of what it prints while it runs, about 2 MB of it. Keys, tokens, and the name of your user folder are left out of the app log. Nothing in this folder is sent anywhere.</p>
             <div className="flex items-center gap-3 min-w-0">
               <Button
                 size="sm"
@@ -1127,6 +1128,11 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               >
                 Open logs folder
               </Button>
+              <Tooltip content="Show what the app has printed, live" shortcut="Ctrl+Shift+`" side="top">
+                <Button size="sm" icon={<ScrollText size={13} />} onClick={() => window.api.openAppLog()}>
+                  Open app log
+                </Button>
+              </Tooltip>
               <TruncatedText text={logsDir || '…'} className="truncate text-xs font-mono text-secondary" triggerClassName="flex-1 min-w-0" />
             </div>
           </div>

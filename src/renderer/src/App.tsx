@@ -37,6 +37,7 @@ import { HelpModal, type HelpTarget } from './components/HelpModal'
 import { ThemeEditorPanel } from './components/ThemeEditorPanel'
 import { ElementsPage } from './components/pages/ElementsPage'
 import { isAnyModalOpen, isTypingTarget } from './lib/shortcuts'
+import { logPageCrash, setLogContext } from './lib/pageLog'
 import { PostStreamTwitchModal } from './components/PostStreamTwitchModal'
 import { ThumbnailEditorProvider, useThumbnailEditor } from './context/ThumbnailEditorContext'
 import { PageActivityProvider, usePageActivity } from './context/PageActivityContext'
@@ -82,6 +83,9 @@ class PageErrorBoundary extends Component<{ children: React.ReactNode }, { error
     this.state = { error: null }
   }
   static getDerivedStateFromError(error: Error) { return { error } }
+  // Into the app log, with the component stack: the message on screen is
+  // one line of a minified error (IDEA-6).
+  componentDidCatch(error: Error, info: React.ErrorInfo) { logPageCrash('A page crashed', error, info.componentStack) }
   render() {
     if (this.state.error) {
       return (
@@ -799,6 +803,8 @@ const NAV_SHORTCUTS: Partial<Record<Page, string>> = {
 
 function AppInner() {
   const [page, setPageRaw] = useState<Page>('streams')
+  // The lines this page sends to the app log say which page was showing.
+  useEffect(() => { setLogContext({ page }) }, [page])
   // Tracks whether SettingsPage has unsaved changes — reported up via its
   // onDirtyChange callback. When true and the user attempts to navigate
   // anywhere, the wrapped setPage below intercepts and stashes the target

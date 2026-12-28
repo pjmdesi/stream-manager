@@ -90,6 +90,11 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - The Integrations page keeps its content to the same width as Settings.
 - In a narrow window the row of tabs in Settings scrolls along with the page, so the tab of the section you are in stays in view.
 
+## Troubleshooting
+
+- The app keeps a log of what it prints while it runs, and Ctrl+Shift+` opens it in a window of its own: live, with a filter for warnings and errors and a Copy button. Settings has a button for it beside Open logs folder. Errors on a page, and the last lines of a conversion that failed, are in it too. Keys, tokens, and the name of your user folder are taken out of every line, so a copied log is safe to share when you report a problem.
+- Fixed: when the stream relay failed, the error shown in the app could include the stream address with your stream key. The key is now taken out of it.
+
 ## About
 
 - The About dialog lists its open source libraries by what they are for, and is a little wider. The tooltip of the version link in the sidebar names the dialog it opens.

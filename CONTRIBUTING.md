@@ -10,7 +10,7 @@ Open an issue using the **Bug report** template. Please include:
 - Windows version
 - Steps to reproduce
 - What you expected vs. what happened
-- Anything printed in the dev tools console if you can get it: press **Ctrl+`** in the running app, then copy the Console tab. The app keeps one log, of the jobs its converter ran (Settings, under System, has an Open logs folder button); for a problem with a conversion, archive, clip export or combine, the records around the failure help.
+- The app log, if you can get it: press **Ctrl+Shift+\`** in the running app, choose Warnings, and press Copy. It holds what the app printed while it ran, and keys, tokens, and the name of your user folder are taken out of it before it is kept. What the dev tools console shows can add to it (**Ctrl+\`**, then the Console tab). The app also logs the jobs its converter ran (Settings, under System, has an Open logs folder button); for a problem with a conversion, archive, clip export or combine, the records around the failure help.
 
 ## Requesting features
 

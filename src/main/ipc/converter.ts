@@ -1090,6 +1090,9 @@ export async function startConversionJob(
     const handleError = (err: Error, opts?: { keepOutput?: boolean }) => {
       jobs.set(id, { ...jobs.get(id)!, status: 'error', error: err.message })
       endJobLog(id, 'error', { error: err.message })
+      // Into the app log (IDEA-6): the message carries the last lines of
+      // ffmpeg's own output.
+      console.error(`[converter] job ${id} failed: ${err.message}`)
       cancellers.delete(id)
       pausers.delete(id)
       resumers.delete(id)
@@ -2016,6 +2019,8 @@ export function registerConverterIPC(): void {
     const onError = (err: Error) => {
       jobs.set(id, { ...jobs.get(id)!, status: 'error', error: err.message })
       endJobLog(id, 'error', { error: err.message })
+      // Into the app log (IDEA-6), as a failed conversion is.
+      console.error(`[converter] clip export ${id} failed: ${err.message}`)
       cancellers.delete(id); pausers.delete(id); resumers.delete(id)
       if (win && !win.isDestroyed()) win.webContents.send('converter:jobError', { jobId: id, error: err.message })
       scheduleNext()

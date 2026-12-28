@@ -26,6 +26,7 @@ import { PathList } from '../ui/PathList'
 import { RecycleBinNote } from '../ui/RecycleBinNote'
 import { getCachedHydration, rememberHydration, stalePaths } from '../../lib/hydrationCache'
 import { inertWhen } from '../../lib/inert'
+import { setLogContext } from '../../lib/pageLog'
 import { IMPORT_PROMPT_DISMISSED_KEY, NOTICES_RESET_EVENT } from '../../lib/oneTimeNotices'
 import { useStore } from '../../hooks/useStore'
 import { formatBytes } from '../../lib/formatBytes'
@@ -526,6 +527,8 @@ export function StreamsPage({
   // mode every stream shares folderPath (the dump dir), which collapsed
   // selection/edits/archive onto the first row.
   const [selectedStreamKey, setSelectedStreamKey] = useState<string | null>(null)
+  // The lines this page sends to the app log say which stream was open.
+  useEffect(() => { setLogContext({ stream: selectedStreamKey }) }, [selectedStreamKey])
   // Nav subtext (nav redesign Pass C): the open stream's rendered title
   // (or its date when the title renders empty) under the Streams nav
   // item; cleared when nothing is selected. The setter ignores identical

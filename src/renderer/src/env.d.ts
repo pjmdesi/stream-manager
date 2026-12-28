@@ -78,6 +78,10 @@ declare global {
       openUrl(url: string): Promise<void>
       openInExplorer(filePath: string): Promise<void>
       getLogsDir(): Promise<string>
+      /** Adds a line of this page to the app log (IDEA-6). */
+      logToMain(level: 'debug' | 'info' | 'warn' | 'error', text: string): void
+      /** Opens the window that shows the app log. */
+      openAppLog(): void
       readFile(filePath: string): Promise<string>
       saveScreenshot(destPath: string, base64Data: string): Promise<string>
       trashFile(filePath: string): Promise<void>

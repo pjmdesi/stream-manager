@@ -205,6 +205,7 @@ function getItems(isDumpMode: boolean): HelpItem[] {
           ]} />
           <ShortcutGroup title="Actions" rows={[
             { keys: ['Ctrl', 'L'], label: 'Launch the pinned launch group (the Launcher nav item’s button)' },
+            { keys: ['Ctrl', 'Shift', '`'], label: 'Open the app log: what the app has printed while running, for when something goes wrong' },
           ]} />
         </ElementSection>
 
