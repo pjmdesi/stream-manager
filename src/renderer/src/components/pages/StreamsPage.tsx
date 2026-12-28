@@ -26,6 +26,7 @@ import { PathList } from '../ui/PathList'
 import { RecycleBinNote } from '../ui/RecycleBinNote'
 import { getCachedHydration, rememberHydration, stalePaths } from '../../lib/hydrationCache'
 import { inertWhen } from '../../lib/inert'
+import { IMPORT_PROMPT_DISMISSED_KEY, NOTICES_RESET_EVENT } from '../../lib/oneTimeNotices'
 import { useStore } from '../../hooks/useStore'
 import { formatBytes } from '../../lib/formatBytes'
 import { useThumbnailEditor } from '../../context/ThumbnailEditorContext'
@@ -507,7 +508,14 @@ export function StreamsPage({
   // Empty-library onboarding nudges: the YouTube import prompt can be
   // dismissed permanently ("Start fresh") — localStorage, matching the
   // other UI-only prefs.
-  const [importPromptDismissed, setImportPromptDismissed] = useState(() => localStorage.getItem('importPromptDismissed') === 'true')
+  const [importPromptDismissed, setImportPromptDismissed] = useState(() => localStorage.getItem(IMPORT_PROMPT_DISMISSED_KEY) === 'true')
+  // The dev tools' reset of the one-time notices brings it back at once:
+  // this page stays mounted, so it would not read the key again by itself.
+  useEffect(() => {
+    const rearm = (): void => setImportPromptDismissed(false)
+    window.addEventListener(NOTICES_RESET_EVENT, rearm)
+    return () => window.removeEventListener(NOTICES_RESET_EVENT, rearm)
+  }, [])
   const [emptyImportOpen, setEmptyImportOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   // ID-based selection so a refresh of `folders` (e.g. streams:changed) never
@@ -4264,7 +4272,7 @@ export function StreamsPage({
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => { setImportPromptDismissed(true); localStorage.setItem('importPromptDismissed', 'true') }}
+                    onClick={() => { setImportPromptDismissed(true); localStorage.setItem(IMPORT_PROMPT_DISMISSED_KEY, 'true') }}
                   >
                     Start fresh
                   </Button>

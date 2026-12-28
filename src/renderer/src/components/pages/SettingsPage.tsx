@@ -23,6 +23,7 @@ import { DumpConvertModal } from '../DumpRetirement'
 import type { ConversionPreset, Page } from '../../types'
 import { isClipExportCompatible } from '../../lib/clipExport'
 import { DEFAULT_TRACK_NAME_SLOTS } from '../../lib/trackNames'
+import { resetOneTimeNotices } from '../../lib/oneTimeNotices'
 
 function DirInput({
   label,
@@ -404,6 +405,9 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
   // Dev Tools show on the dev server and in a packaged _DEV build alike (APP-55).
   const isDev = useIsDevBuild()
   const [resetOnboardingError, setResetOnboardingError] = useState<string | null>(null)
+  // What the last press of "Reset one-time notices" came to: the button
+  // changes nothing on this page, so without a line it looked dead.
+  const [resetNoticesState, setResetNoticesState] = useState<'done' | { error: string } | null>(null)
   const aiConnected = !!(config.claudeApiKey ?? '').trim()
   const sections = SETTINGS_SECTIONS.filter(s => (!s.dev || isDev) && (s.id !== 'ai' || aiConnected))
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -1158,20 +1162,29 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => {
-                  // Every flag a one-time notice sets once the user has
-                  // seen it (APP-55); the store follows config:changed, so
-                  // the notices arm again without a reload. The Player's
-                  // multi-track prompt is in the list as well: its "Don't
-                  // show this again" turns on a setting of the Video Player
-                  // section, and a reset that left it on did not bring the
-                  // prompt back.
-                  void window.api.setConfig({ archiveNoticeAcknowledged: false, hasOpenedHelp: false, skipClipMergeWarning: false })
+                onClick={async () => {
+                  // Everything that shows once or can be told not to show
+                  // again (APP-55), from the one list in
+                  // `lib/oneTimeNotices`. They arm again without a reload.
+                  setResetNoticesState(null)
+                  try {
+                    await resetOneTimeNotices()
+                  } catch (err) {
+                    setResetNoticesState({ error: err instanceof Error ? err.message : String(err) })
+                    return
+                  }
+                  setResetNoticesState('done')
                 }}
               >
                 Reset one-time notices
               </Button>
-              <p className="text-xs text-secondary">Brings back the notice before the first archive, the Help nudge, and the Player's multi-track prompt, as a fresh install would see them.</p>
+              <p className="text-xs text-secondary">Brings back everything that shows once or can be told not to show again, as a fresh install would see it: the notice before the first archive, the Help nudge, the Player's multi-track prompt, the two Twitch prompts (after a stream ends, and the game tag rename after a push), the YouTube import prompt of an empty library, and the pulse on the theme editor's Elements button. This sets "After a stream ends" on the Integrations page back to Ask.</p>
+              {resetNoticesState === 'done' && (
+                <p className="text-xs text-success-400">Reset. They show again from now on.</p>
+              )}
+              {resetNoticesState && resetNoticesState !== 'done' && (
+                <p className="text-xs text-danger-400">Could not reset the notices: {resetNoticesState.error}</p>
+              )}
             </div>
             <Switch
               checked={!!local.slowAnimations}

@@ -33,6 +33,7 @@ import { SaveNameRow } from './ui/SaveNameRow'
 import { Select } from './ui/Input'
 import { useFontInfo, useInstalledFonts, type InstalledFonts } from '../hooks/useInstalledFonts'
 import { nearestWeight, type FontAxis, type FontInfo } from '../lib/fontInfo'
+import { ELEMENTS_SEEN_KEY, NOTICES_RESET_EVENT } from '../lib/oneTimeNotices'
 import { APP_FONT, BUNDLED_FONTS, FONT_KINDS, FONT_SIZE, FONT_SPACING, FONT_WEIGHT, OWN_AXES, kindAxes, type FontKind } from '../../../shared/themeFonts'
 import { FontPicker } from './ui/FontPicker'
 import { BesidePopup, usePopupDismiss } from './ui/BesidePopup'
@@ -1512,10 +1513,6 @@ function loadSection(): SectionId {
   try { const kept = localStorage.getItem(SECTION_KEY); const id = SECTIONS.find(s => s === kept); if (id) return id } catch { /* the colors then */ }
   return 'color'
 }
-/** Set once the button to the Elements page has been used: it then stops
- *  drawing attention to itself. */
-const ELEMENTS_SEEN_KEY = 'sm.themeEditor.elementsSeen'
-
 function loadTab(): TabId {
   try { const id = localStorage.getItem(TAB_KEY); if (TABS.some(tab => tab.id === id)) return id as TabId } catch { /* the first tab then */ }
   return 'surfaces'
@@ -1548,7 +1545,15 @@ export function ThemeEditorPanel({ onOpenElements }: {
     setSection(id)
     try { localStorage.setItem(SECTION_KEY, id) } catch { /* the choice then lasts for this session only */ }
   }
+  // Set once the button to the Elements page has been used: it then stops
+  // drawing attention to itself. The dev tools' reset of the one-time
+  // notices starts the pulse again at once: this panel stays mounted.
   const [elementsSeen, setElementsSeen] = useState(() => { try { return localStorage.getItem(ELEMENTS_SEEN_KEY) === '1' } catch { return true } })
+  useEffect(() => {
+    const rearm = (): void => setElementsSeen(false)
+    window.addEventListener(NOTICES_RESET_EVENT, rearm)
+    return () => window.removeEventListener(NOTICES_RESET_EVENT, rearm)
+  }, [])
   const openElements = (): void => {
     if (!elementsSeen) {
       setElementsSeen(true)

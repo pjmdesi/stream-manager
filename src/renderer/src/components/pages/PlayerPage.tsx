@@ -7230,8 +7230,9 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
           <p className="text-xs text-secondary leading-relaxed pl-[23px]">
             {/* The last three sentences follow the defaults of the Export
                 Clip dialog: every track while multi-track audio was never
-                opened, else the tracks that play and are not muted. */}
-            Multi-track playback splits each track into its own timeline row with mute, solo, and volume controls. Individual tracks are decoded on demand when you click "Play this track". Exported clips include every source audio track by default. With multi-track audio open, they start from the tracks that are playing and not muted. You can change the tracks in the Export Clip dialog.
+                opened, else the tracks that play and are not muted. An
+                export mixes the chosen tracks into one. */}
+            Multi-track playback splits each track into its own timeline row with mute, solo, and volume controls. Individual tracks are decoded on demand when you click "Play this track". If you continue with a single track, you hear only Track 1, but an exported clip still gets every track mixed together. With multi-track audio open, it gets the tracks that are playing and not muted. You can change this in the Export Clip dialog.
           </p>
           <div className="pl-[23px] pt-1">
             <Checkbox
