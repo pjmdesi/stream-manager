@@ -73,7 +73,7 @@ import { ThumbImage, friendlyDate } from '../streams/ThumbImage'
 import { SendToConverterModal } from '../streams/SendToConverterModal'
 import { isAnyModalOpen, isTypingTarget } from '../../lib/shortcuts'
 import { releaseThumbDecodes } from '../ui/VideoThumb'
-import { StreamFilesGrid, parseSmThumbnailOrdinal, type FilesGridHandle } from '../streams/StreamFilesGrid'
+import { StreamFilesGrid, parseSmThumbnailOrdinal, resetFileKindFilters, type FilesGridHandle } from '../streams/StreamFilesGrid'
 import { toTwitchCompatibleTags, TWITCH_TAG_MAX_COUNT } from '../../lib/twitchTags'
 import { YT_TAG_CHAR_LIMIT } from '../../lib/ytTagCount'
 import { renderStreamTitle, displayWrapTitle, isPrimaryGameOf, detectTotalEpisodes, highestEpisodeNumber, TITLE_MERGE_KEYS, TITLE_KNOWN_KEYS, isStandalone, resolvePrimaryGame, applyMergeFields, normalizeStreamTypes } from '../../lib/streamTitle'
@@ -6671,6 +6671,11 @@ function SidebarDetail({
   gameTagsLinks: Record<string, string>
 }) {
   const meta = folder.meta
+
+  // The filters of the files grid hold from one stream to the next while
+  // this sidebar is open, and closing it shows every kind again (STR-75):
+  // this component unmounts once the close has faded out.
+  useEffect(() => resetFileKindFilters, [])
 
   // ── Undo/redo for the sidebar's editable fields ───────────────────────────
   // One linear history shared across every input in the detail sidebar (tags,

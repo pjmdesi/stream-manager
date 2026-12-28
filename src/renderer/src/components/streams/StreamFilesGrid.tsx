@@ -1,4 +1,4 @@
-import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Zap, Play, Trash2, Bookmark, FileImage, Image as ImageIcon, Film, Scissors, Cloud, CloudCheck, CloudDownload, FolderOpen, Loader2, Maximize2, Archive, CheckCheck, Square, ListChecks, X, Combine, ChevronDown, ChevronRight, Upload, AlertTriangle } from 'lucide-react'
 import { VideoThumb, CHECKER, releaseThumbDecodes } from '../ui/VideoThumb'
 import { CollapsibleLabel } from '../ui/CollapsibleLabel'
@@ -83,6 +83,48 @@ const TAG_TRAY_BG: Record<TagColor, string> = {
   neutral: 'bg-card text-primary',
 }
 const TRAY_CLS = 'flex w-full items-center justify-center gap-1 px-1.5 rounded-b-md border border-t-0 font-tag text-[9px] uppercase tracking-wide leading-[15px] whitespace-nowrap'
+
+// ── The kinds of files and their filters (STR-75) ───────────────────────────
+// The six kinds the grid tells apart, in the order of their filter buttons.
+// A video is a recording, a clip, a short or a combined video; an image is a
+// thumbnail (one the app made, or the one the stream shows). Everything else
+// is "other": a plain video, an image that is no thumbnail, and whatever kind
+// of file the grid learns to show later, with no new color to find for it.
+const FILE_KINDS = ['recording', 'clip', 'short', 'combined', 'thumbnail', 'other'] as const
+type FileKind = typeof FILE_KINDS[number]
+/** `noun` is for a tooltip ("Hide clips"), `one` and `many` for a count
+ *  ("1 clip", "2 combined"), and `dot` the kind's tag color as the files
+ *  carry it (TAG_BORDER_STATIC above). */
+const KIND_INFO: Record<FileKind, { label: string; noun: string; one: string; many: string; dot: string }> = {
+  recording: { label: 'Recordings', noun: 'recordings', one: 'recording', many: 'recordings', dot: 'bg-tag-red-400' },
+  clip: { label: 'Clips', noun: 'clips', one: 'clip', many: 'clips', dot: 'bg-tag-pink-400' },
+  short: { label: 'Shorts', noun: 'shorts', one: 'short', many: 'shorts', dot: 'bg-tag-purple-400' },
+  // "combined" reads as its own plural ("2 combined").
+  combined: { label: 'Combined', noun: 'combined videos', one: 'combined', many: 'combined', dot: 'bg-tag-orange-400' },
+  thumbnail: { label: 'Thumbnails', noun: 'thumbnails', one: 'thumbnail', many: 'thumbnails', dot: 'bg-tag-teal-400' },
+  other: { label: 'Other files', noun: 'other files', one: 'other file', many: 'other files', dot: 'bg-text-500' },
+}
+
+// Which kinds the filters hide. Kept outside the component, so the choice
+// holds from one stream to the next whatever the grid does in between (it
+// unmounts on a stream that has nothing to show), and the stream sidebar
+// puts every kind back when it closes: a filter left on from an earlier
+// visit would hide files with nothing on screen to explain it. Not stored.
+let hiddenKinds: ReadonlySet<FileKind> = new Set()
+const kindListeners = new Set<() => void>()
+const subscribeKinds = (listener: () => void): (() => void) => {
+  kindListeners.add(listener)
+  return () => { kindListeners.delete(listener) }
+}
+const getHiddenKinds = (): ReadonlySet<FileKind> => hiddenKinds
+function setHiddenKinds(next: ReadonlySet<FileKind>): void {
+  hiddenKinds = next
+  for (const listener of kindListeners) listener()
+}
+/** Shows every kind of file again. The stream sidebar calls it on closing. */
+export function resetFileKindFilters(): void {
+  if (hiddenKinds.size > 0) setHiddenKinds(new Set())
+}
 
 // Files-grid collapse chevron — the ROW-HEIGHT ANCHOR. Exact FilterToggle
 // box recipe (py-1 + 1px border + text-[11px] line metrics via the ZWSP
@@ -680,8 +722,54 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
   // rare just-started-job race.
   const { fileReason } = useInUse()
 
-  const [showVideo, setShowVideo] = useState(true)
-  const [showImage, setShowImage] = useState(true)
+  // ── The kind of every file, and the kinds the filters hide (STR-75) ─────
+  const hidden = useSyncExternalStore(subscribeKinds, getHiddenKinds)
+  // A kind set by hand shows at once, ahead of the reload (STR-63). Declared
+  // up here because the kinds below read it; what sets it is further down,
+  // under "Recording or plain video, set by hand".
+  const [kindPending, setKindPending] = useState<Record<string, LooseKind>>({})
+  // By the same tests as the tags on the cards, so a filter and a tag never
+  // disagree about a file.
+  const savedVideoMap = folder.meta?.videoMap
+  const kindByPath = useMemo(() => {
+    const kinds = new Map<string, FileKind>()
+    for (const path of folder.videos) {
+      const entry = savedVideoMap?.[videoMapKey(folder.folderPath, path)]
+      const category = (entry && kindPending[path]) || entry?.category
+      kinds.set(path, category === 'short' ? 'short'
+        : category === 'clip' || entry?.clipOf ? 'clip'
+        : category === 'combined' ? 'combined'
+        : category === 'full' ? 'recording'
+        : 'other')
+    }
+    // The stream's own thumbnail is the preferred image, or the first one
+    // when that names no file (as the image cards below work it out).
+    const names = folder.thumbnails.map(p => p.split(/[\\/]/).pop() ?? '')
+    const preferredAt = preferredThumbnail ? names.indexOf(preferredThumbnail) : -1
+    folder.thumbnails.forEach((path, i) => {
+      const shown = preferredAt === -1 ? i === 0 : i === preferredAt
+      kinds.set(path, shown || parseSmThumbnailOrdinal(path) != null ? 'thumbnail' : 'other')
+    })
+    return kinds
+  }, [folder.videos, folder.thumbnails, folder.folderPath, savedVideoMap, kindPending, preferredThumbnail])
+  const kindCounts = useMemo(() => {
+    const counts: Record<FileKind, number> = { recording: 0, clip: 0, short: 0, combined: 0, thumbnail: 0, other: 0 }
+    for (const kind of kindByPath.values()) counts[kind]++
+    return counts
+  }, [kindByPath])
+  const kindShown = (path: string): boolean => !hidden.has(kindByPath.get(path) ?? 'other')
+  // A click shows or hides one kind. An Alt-click shows that kind alone, and
+  // on the kind that already stands alone it brings every kind back.
+  const toggleKind = (kind: FileKind, alone: boolean): void => {
+    if (alone) {
+      const standsAlone = !hidden.has(kind) && FILE_KINDS.every(k => k === kind || hidden.has(k))
+      setHiddenKinds(standsAlone ? new Set() : new Set(FILE_KINDS.filter(k => k !== kind)))
+      return
+    }
+    const next = new Set(hidden)
+    if (next.has(kind)) next.delete(kind); else next.add(kind)
+    setHiddenKinds(next)
+  }
 
   // STR-10: only images that meet the YouTube thumbnail bar offer the
   // set-as-thumbnail affordance. Reuses the old picker's categorizer:
@@ -900,8 +988,8 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
   // Visible files in display order (videos then images, honoring the filters) —
   // the order a shift-click range walks.
   const visiblePaths = useMemo(
-    () => [...(showVideo ? folder.videos : []), ...(showImage ? folder.thumbnails : [])],
-    [showVideo, showImage, folder.videos, folder.thumbnails],
+    () => [...folder.videos, ...folder.thumbnails].filter(path => !hidden.has(kindByPath.get(path) ?? 'other')),
+    [hidden, kindByPath, folder.videos, folder.thumbnails],
   )
   useEffect(() => { setSelectMode(false); setSelected(new Set()); lastClickedRef.current = null }, [folder.folderPath])
   const toggleSelect = (path: string, shiftKey: boolean) => {
@@ -1114,8 +1202,8 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
   // The click on a video's tag. The new kind shows at once (`kindPending`)
   // and is written to the stream's data, which no later scan takes back.
   // The entry of the reload replaces the pending one; a failed write takes
-  // it back and says so under the grid.
-  const [kindPending, setKindPending] = useState<Record<string, LooseKind>>({})
+  // it back and says so under the grid. (`kindPending` itself is declared
+  // with the kinds, near the top.)
   const [kindError, setKindError] = useState<string | null>(null)
   const dropPending = useCallback((path: string) => setKindPending(prev => {
     if (!(path in prev)) return prev
@@ -1173,34 +1261,21 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
   // from a YouTube import) — the add-files tile is the empty state.
   if (!hasVideos && !hasImages && !allowImport) return null
 
-  // Collapsed: a single constant-height line — chevron + file-count summary —
-  // so the fields below sit in the same place on every stream item. Counts
-  // mirror the tag-border classes: recordings ('full'), clips, shorts, SM
-  // thumbnails vs other images, plus unexported clip drafts.
-  const plural = (n: number, word: string) => `${n} ${word}${n !== 1 ? 's' : ''}`
+  // The count of each kind of file the stream has, plus its unexported clip
+  // drafts. Collapsed, the grid is a single constant-height line of chevron
+  // and this summary, so the fields below sit in the same place on every
+  // stream item; open, the same summary is the grid's footer (STR-75). The
+  // kinds are the six of the filters, so the numbers match the buttons.
   const draftCount = Object.keys(folder.meta?.clipDrafts ?? {}).length
-  let recordings = 0, clips = 0, shorts = 0, combinedFiles = 0, unknownVideos = 0
-  for (const p of folder.videos) {
-    const entry = videoMap[videoMapKey(folder.folderPath, p)]
-    if (entry?.category === 'short') shorts++
-    else if (entry?.category === 'clip' || entry?.clipOf) clips++
-    else if (entry?.category === 'combined') combinedFiles++
-    else if (entry?.category === 'full') recordings++
-    else unknownVideos++
-  }
-  const smThumbs = folder.thumbnails.filter(p => parseSmThumbnailOrdinal(p) != null).length
-  const otherImages = folder.thumbnails.length - smThumbs
-  const collapsedSummary = [
-    recordings > 0 ? plural(recordings, 'recording') : null,
-    clips > 0 ? plural(clips, 'clip') : null,
-    shorts > 0 ? plural(shorts, 'short') : null,
-    // "combined" reads as its own plural ("2 combined").
-    combinedFiles > 0 ? `${combinedFiles} combined` : null,
-    unknownVideos > 0 ? plural(unknownVideos, 'video') : null,
-    smThumbs > 0 ? plural(smThumbs, 'thumbnail') : null,
-    otherImages > 0 ? plural(otherImages, 'image') : null,
-    draftCount > 0 ? plural(draftCount, 'clip draft') : null,
+  const filesSummary = [
+    ...FILE_KINDS.filter(kind => kindCounts[kind] > 0)
+      .map(kind => `${kindCounts[kind]} ${kindCounts[kind] === 1 ? KIND_INFO[kind].one : KIND_INFO[kind].many}`),
+    draftCount > 0 ? `${draftCount} clip draft${draftCount !== 1 ? 's' : ''}` : null,
   ].filter(Boolean).join(' · ') || 'No files yet'
+  // What the filters keep out of sight. The footer says so: a filter stays
+  // on from one stream to the next, and a file that is not there otherwise
+  // looks lost.
+  const hiddenCount = folder.videos.length + folder.thumbnails.length - visiblePaths.length
 
   // Stream-level ops — one JSX cluster rendered in BOTH header variants
   // (collapsed and expanded) so collapsing the grid never hides them.
@@ -1240,7 +1315,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
             <ChevronRight size={14} />{ZWSP}
           </button>
         </Tooltip>
-        <span className="text-[11px] text-secondary">{collapsedSummary}</span>
+        <span className="text-[11px] text-secondary">{filesSummary}</span>
         <div className="ml-auto">{streamOps}</div>
       </div>
     )
@@ -1257,16 +1332,6 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
             <ChevronDown size={14} />{ZWSP}
           </button>
         </Tooltip>
-        {hasVideos && hasImages && (
-          <>
-            <Tooltip content={showVideo ? 'Hide video files' : 'Show video files'} side="top">
-              <FilterToggle active={showVideo} onClick={() => setShowVideo(v => !v)} icon={<Film size={12} />} label={`Video ${folder.videos.length}`} />
-            </Tooltip>
-            <Tooltip content={showImage ? 'Hide image files' : 'Show image files'} side="top">
-              <FilterToggle active={showImage} onClick={() => setShowImage(v => !v)} icon={<ImageIcon size={12} />} label={`Images ${folder.thumbnails.length}`} />
-            </Tooltip>
-          </>
-        )}
         <div className="ml-auto flex items-center gap-0.5 flex-wrap">
           {/* Stream ops hide during select mode — the selection cluster
               brings its own bulk versions of offload/pin. */}
@@ -1356,6 +1421,25 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
           ))}
         </div>
       </div>
+      {/* The filters (STR-75): a row of their own under the header, so they
+          read as part of the files and not of the header's actions. Always
+          the same six toggles in the same places, whatever the stream holds:
+          a filter is then a habit of the hand. A kind the stream has none of
+          is disabled and keeps its place. The gap sets the two kinds that
+          are no video of the app's making apart from the four that are. */}
+      <div className="flex items-center gap-1.5 flex-wrap px-1 pt-2">
+        {FILE_KINDS.map(kind => (
+          <KindFilter
+            key={kind}
+            kind={kind}
+            count={kindCounts[kind]}
+            shown={!hidden.has(kind)}
+            alone={!hidden.has(kind) && hidden.size === FILE_KINDS.length - 1}
+            gapBefore={kind === 'thumbnail'}
+            onToggle={alone => toggleKind(kind, alone)}
+          />
+        ))}
+      </div>
       {/* The container chrome notes: fields' bg/border with concentric
           corners: `card-shape-around` is a card's corner plus the 12px
           inset (themeShapes.ts), 20px in Slate;
@@ -1368,7 +1452,8 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
           threshold of this auto-fill template) — a narrow one-column card
           otherwise overflows its labeled buttons over the thumbnail. */}
       <div className="@container grid gap-3 max-h-[318px] overflow-y-auto p-1 pt-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))' }}>
-        {showVideo && folder.videos.map(path => {
+        {folder.videos.map(path => {
+          if (!kindShown(path)) return null
           const saved = videoMap[videoMapKey(folder.folderPath, path)]
           // A kind just set by hand shows at once, ahead of the reload.
           const entry = saved && kindPending[path] ? { ...saved, category: kindPending[path], kindFrom: 'hand' as const } : saved
@@ -1407,7 +1492,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
             handled). Keyed on SM-CREATED thumbnails only: an imported or
             preferred image doesn't dismiss the offer. Self-labeling like the
             add-files tile, so no tooltip; Ctrl+Shift+T still works. */}
-        {showImage && !selectMode && !folder.thumbnails.some(p => parseSmThumbnailOrdinal(p) != null) && (
+        {!hidden.has('thumbnail') && !selectMode && !folder.thumbnails.some(p => parseSmThumbnailOrdinal(p) != null) && (
           <button
             type="button"
             onClick={() => onEditThumbnail()}
@@ -1418,7 +1503,8 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
             <span className="text-[10px] text-muted">Design one in the thumbnail editor</span>
           </button>
         )}
-        {showImage && folder.thumbnails.map((path, i) => {
+        {folder.thumbnails.map((path, i) => {
+          if (!kindShown(path)) return null
           const name = path.split(/[\\/]/).pop() ?? ''
           // Match main-side pickDisplayed: a preferredThumbnail that no longer
           // names an existing file falls back to the first thumbnail, which is
@@ -1480,6 +1566,15 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
           </button>
         )}
       </div>
+      {/* The footer (STR-75): what the stream holds, kind by kind, which the
+          grid showed only while it was collapsed. When a filter is on, it
+          also says how many files that keeps out of sight. */}
+      <p className="flex items-center gap-x-1.5 flex-wrap px-1 pt-2 mt-1 border-t border-line-soft text-[11px] text-secondary">
+        <span>{filesSummary}</span>
+        {hiddenCount > 0 && (
+          <span className="text-caution-400">· {hiddenCount} hidden by the filters</span>
+        )}
+      </p>
       {/* Per-file import failures — inline and persistent until the next
           import attempt (no toasts). Inside the container: they're this
           section's feedback. */}
@@ -1565,20 +1660,41 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
   ) : gridBody
 })
 
-function FilterToggle({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
+/** One of the six filters of the files grid (STR-75): a toggle that shows or
+ *  hides a kind of file. It carries the toggle's check, a dot in the kind's
+ *  tag color (outlined, as every dot is), the kind's name and how many of
+ *  it the stream has. The name folds away in a narrow sidebar; check, dot
+ *  and count stay, and the place in the row says the rest. */
+function KindFilter({ kind, count, shown, alone, gapBefore, onToggle }: {
+  kind: FileKind
+  count: number
+  shown: boolean
+  /** It is the only kind shown: an Alt-click then brings every kind back. */
+  alone: boolean
+  gapBefore: boolean
+  /** `alone` is an Alt-click. AltGr is Ctrl and Alt together and is none. */
+  onToggle: (alone: boolean) => void
+}) {
+  const { label, noun, dot } = KIND_INFO[kind]
+  const tooltip = count === 0
+    ? `This stream has no ${noun}`
+    : `${shown ? 'Hide' : 'Show'} ${noun}. ${alone ? 'Alt-click to show every kind again.' : `Alt-click to show only ${noun}.`}`
   return (
-    <button
-      onClick={onClick}
-      className={toggleClass({ checked: active, size: 'dense' })} aria-pressed={active}
-    >
-      {/* The check of a toggle stands BESIDE the icon (STR-74): once the
-          label has folded, the icon is all that tells Video from Images,
-          so the check cannot take its place. */}
-      <ToggleCheck checked={active} />
-      {/* Label folds with the rest of the files-header row (@[600px] vs
-          the sidebar container) so the row goes fully icon-only before
-          it has to wrap at the smallest sidebar widths. */}
-      {icon}<CollapsibleLabel expandClass="@[600px]:grid-cols-[1fr] @[600px]:ms-0" collapsedMarginStart="-ms-1">{label}</CollapsibleLabel>
-    </button>
+    <Tooltip content={tooltip} side="top" triggerClassName={gapBefore ? 'flex ms-2' : undefined}>
+      <button
+        onClick={e => onToggle(e.altKey && !e.ctrlKey)}
+        disabled={count === 0}
+        className={toggleClass({ checked: shown, size: 'dense' })} aria-pressed={shown}
+      >
+        <ToggleCheck checked={shown} />
+        <span className={`w-1.5 h-1.5 status-dot shrink-0 ${dot}`} />
+        {/* The name folds against the sidebar container, before the row of
+            six would have to wrap: with their names the six measured 673 px
+            at one-digit counts, in a row 64 px narrower than that
+            container, and two-digit counts add about 40 px. */}
+        <CollapsibleLabel expandClass="@[780px]:grid-cols-[1fr] @[780px]:ms-0" collapsedMarginStart="-ms-1">{label}</CollapsibleLabel>
+        <span className="tabular-nums">{count}</span>
+      </button>
+    </Tooltip>
   )
 }

@@ -312,7 +312,10 @@
   Decided 2026-12-26: the folding is the one built into the engine (Unicode normalization, then the marks are dropped), with a small table of our own for the letters it leaves alone, such as ø and ß, and no search library; no typo tolerance and no loose second try when nothing matches; dates and numbers stay exact; a letter is not taken for a digit that looks like it (I or l for 1). Open: whether O and 0 count as the same, since the two keys sit side by side.
 
 - **STR-74** [ui]
-  The Video and Images filter buttons of the files grid in the stream sidebar show the check of a toggle button, as the filters of the Link video dialog do. Today they carry their icon and count alone, and only their color says whether they are on. Asked for 2026-12-26, in the review of the app's checkboxes for APP-75. To settle when it is built: whether the check stands beside the Film and Image icons or takes their place. Built 2026-12-28, awaiting review: the check stands beside the icon, which is all that tells the two buttons apart once their labels have folded.
+  The Video and Images filter buttons of the files grid in the stream sidebar show the check of a toggle button, as the filters of the Link video dialog do. Today they carry their icon and count alone, and only their color says whether they are on. Asked for 2026-12-26, in the review of the app's checkboxes for APP-75. To settle when it is built: whether the check stands beside the Film and Image icons or takes their place. Built 2026-12-28, awaiting review: the check stands beside the icon, which is all that tells the two buttons apart once their labels have folded. The same day the two buttons became the six filters of STR-75.
+
+- **STR-75** [ui] [impact:3]
+  The files grid of the stream sidebar filters by kind of file, in a row of its own under the header: Recordings, Clips, Shorts, Combined, Thumbnails, and Other files (plain videos, images that are no thumbnail, and kinds of file added later). The six buttons are always there in the same places, disabled where a stream has none of a kind, each with a dot in the kind's tag color and a count. A click shows or hides a kind, and an Alt-click shows that kind alone. The filters hold from one stream to the next and reset when the sidebar closes. A footer under the files lists what the stream holds and says how many files the filters hide. Asked for 2026-12-28, in place of the Video and Images buttons of STR-74. Built 2026-12-28, awaiting review.
 
 ### Player
 
@@ -405,7 +408,7 @@
   - Add new segments centered at the playhead (default)
   - Add new segments ending at the playhead
 
-  The icons should be like this:
+  The icons should be like this, if lucide versions of these are not available, try to match what we already are using like the border side icons in the theme editor, but with the arrows flipped and the centered one based on those:
   - Starting: <-|
   - Centered: <-|->
   - Ending: |->
