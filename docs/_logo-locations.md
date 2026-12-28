@@ -21,7 +21,6 @@ Last full inventory: 2026-10-15.
 | `resources/icon-dev.png` | `scripts/dist.cjs` swaps it in for `_DEV` builds | Dev icon, so dev builds are told apart at a glance. Needs its own redraw. 2026-07-24. |
 | `src/renderer/src/assets/stream-manager-dev-logo.svg` | nothing (no reference in `src/`) | Exported dev variant, currently unused. Delete or wire up at the next change. |
 | `resources/stream-manager-logo.svg` | nothing (no reference in code or config) | Stray copy of the in-app SVG, same bytes. Delete at the next change. |
-| `favicon.zip` (repo root) | nothing | The favicon generator package behind the website's `public/` icons (dated 2026-05-02, same day as those files). Belongs with the website; move or delete at the next change. |
 | `resources/_Archive/` | nothing | Older assets kept for reference (currently one old hero screenshot). |
 
 ## Website repo (`d:\GitHub\stream-manager-website`)

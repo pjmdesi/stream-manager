@@ -28,6 +28,7 @@
   "accent": "#d400ff",
   "checklists": [
     "*checklist*.md",
-    "archive/*checklist*.md"
+    "docs/*checklist*.md",
+    "docs/archive/*checklist*.md"
   ]
 }

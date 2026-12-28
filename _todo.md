@@ -36,39 +36,40 @@
 32. APP-75
 33. PLR-43
 34. STR-74
-35. IDEA-6
-36. APP-20
-37. APP-2
-38. INTG-1
-39. APP-31
-40. SYNC-10
-41. STR-32
-42. APP-19
-43. APP-39
-44. STR-36
-45. STR-31
-46. STR-25
-47. APP-25
-48. APP-34
-49. APP-35
-50. STR-44
-51. THU-41
-52. STR-49
-53. APP-58
-54. THU-44
-55. CONV-27
-56. CONV-29
-57. THU-48
-58. THU-51
-59. THU-50
-60. THU-49
-61. CONV-30
-62. THU-54
-63. CONV-32
-64. APP-76
-65. APP-101
-66. PLR-44
-67. APP-52
+35. APP-33
+36. IDEA-6
+37. APP-20
+38. APP-2
+39. INTG-1
+40. APP-31
+41. SYNC-10
+42. STR-32
+43. APP-19
+44. APP-39
+45. STR-36
+46. STR-31
+47. STR-25
+48. APP-25
+49. APP-34
+50. APP-35
+51. STR-44
+52. THU-41
+53. STR-49
+54. APP-58
+55. THU-44
+56. CONV-27
+57. CONV-29
+58. THU-48
+59. THU-51
+60. THU-50
+61. THU-49
+62. CONV-30
+63. THU-54
+64. CONV-32
+65. APP-76
+66. APP-101
+67. PLR-44
+68. APP-52
 
 ## Next up
 
@@ -915,7 +916,7 @@
   Tried and reverted 2026-09-08: `portable.unpackDirName: true` (private per-process folder per launch, so the second launcher only deletes its own). It works, but Windows Firewall keys rules by executable path, so the relay's ffmpeg listener prompted on EVERY launch instead of once per build. Unacceptable for relay users.
   Direction, revised the same day: APP-32 (a running-instance check inside the launcher, before it touches the unpack folder) fixes the second-launch destruction outright and keeps the fixed per-build folder, so it is the preferred fix and this item is effectively blocked on trying it first. The stable-binaries idea stays here as an optional follow-up on its own merits: copy ffmpeg/ffprobe once into a per-user location keyed by the ffmpeg-static version and resolve every spawn from there (centralized in ffmpegService's ffmpegBin/ffprobeBin, plus relayManager's and combine's own imports), which would move the firewall prompt from once per BUILD to once per ffmpeg VERSION. INTG-1 (loopback bind by default) removes the prompt entirely for same-machine setups. Longer-term the installed (non-portable) distribution would remove the whole class.
 
-- **APP-33** [bug] [investigate]
+- **APP-33** [bug] [investigate] [done]
   WATCHING, seen once (2026-09-09), on the first packaged Electron 44 build: after running a conversion, opening the output in Explorer over the app, and coming back, the whole window painted black. Elements still responded to clicks; resizing repainted the UI, and the next click blanked it again; it recovered on its own a minute or so later. No renderer errors, no terminal output, no Windows crash events, and the process table showed every process (main, renderer, GPU, network) alive with original start times, so nothing crashed or restarted. Not reproduced since, including a normal session on the dev server.
   Read: compositor-level, not app code. The trigger and the repaint-on-resize match Chromium's native window occlusion tracking on Windows misjudging an un-covered window, which multi-adapter machines are prone to (this one has an RTX 5080, an integrated Radeon, and the Meta virtual monitor adapter). Chromium 132 to 152 is a big enough jump for that heuristic to change; falling back to Electron 43 (Chromium 150) would very likely not help.
   If it recurs: (1) note what was on screen just before and whether another window covered SM; (2) try relaunching with `--disable-features=CalculateNativeWinOcclusion` (the portable launcher forwards arguments) and see whether it stops; if that switch cures it, bake it into the main process (mind Electron 36's lowercasing of `app.commandLine` values; `process.argv` or the switch in package scripts avoids that); if not, next suspect is DirectComposition on the multi-GPU setup (`--disable-direct-composition`). (3) Ship the APP-20 log helper with a `main.log` that records Electron/Chromium/Node versions and `app.getGPUFeatureStatus()` at startup plus `child-process-gone`, `render-process-gone` and window `unresponsive`/`responsive`, so the next episode leaves evidence: today `%APPDATA%\stream-manager\logs` does not exist even though CONTRIBUTING points bug reporters there.

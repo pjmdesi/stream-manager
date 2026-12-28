@@ -69,7 +69,7 @@ Stream Manager keeps everything about your stream sessions in one place: the rec
 
 **Launcher.** Launch your full streaming setup (OBS, chat apps, Discord, game launchers, browser profiles) with a single click via named launch groups, each with its own icon and an optional pinned sidebar widget.
 
-**Integrations.** YouTube (metadata sync, import, Stream Relay) through your own Google Cloud credentials, set up by an in-app guided walkthrough; Twitch (title, category, tags); and Claude, with your own Anthropic API key, for inline suggestions in YouTube title, description, and tag fields (**Ctrl+Space**, Tab to accept). All credentials are stored encrypted on your PC and sent only to the service they belong to. What each platform's API can and can't sync is covered in the [FAQ](https://stream-manager.app/faq); what the app does and doesn't do with your data is in the [design principles](https://stream-manager.app/principles) (canonical copy: [PRINCIPLES.md](PRINCIPLES.md)).
+**Integrations.** YouTube (metadata sync, import, Stream Relay) through your own Google Cloud credentials, set up by an in-app guided walkthrough; Twitch (title, category, tags); and Claude, with your own Anthropic API key, for inline suggestions in YouTube title, description, and tag fields (**Ctrl+Space**, Tab to accept). All credentials are stored encrypted on your PC and sent only to the service they belong to. What each platform's API can and can't sync is covered in the [FAQ](https://stream-manager.app/faq); what the app does and doesn't do with your data is in the [design principles](https://stream-manager.app/principles) (canonical copy: [PRINCIPLES.md](docs/PRINCIPLES.md)).
 
 ---
 
@@ -97,7 +97,7 @@ On Windows, `npm ci` also downloads ffmpeg (gyan.dev's full 6.1.1 build, about 1
 npm run dist
 ```
 
-Outputs a single portable `.exe` to `dist/`. Builds from any branch other than `master` are marked `_DEV` (name, icon, and an in-app branch badge) so test builds can't be mistaken for releases. Published releases are built by GitHub Actions from version tags; see [`_release-process.md`](_release-process.md).
+Outputs a single portable `.exe` to `dist/`. Builds from any branch other than `master` are marked `_DEV` (name, icon, and an in-app branch badge) so test builds can't be mistaken for releases. Published releases are built by GitHub Actions from version tags; see [`_release-process.md`](docs/_release-process.md).
 
 ### Open dev tools in a production build
 
@@ -109,9 +109,9 @@ Press **Ctrl+Shift+\`** to open the app log: what the app's main process and its
 
 ### Project docs
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): how to report bugs and submit changes.
-- [PRINCIPLES.md](PRINCIPLES.md): the design principles, each with where it lives in the code and what would break it.
-- [`~style_guide.md`](~style_guide.md): UI conventions and app-level rules.
+- [CONTRIBUTING.md](.github/CONTRIBUTING.md): how to report bugs and submit changes.
+- [PRINCIPLES.md](docs/PRINCIPLES.md): the design principles, each with where it lives in the code and what would break it.
+- [`~style_guide.md`](docs/~style_guide.md): UI conventions and app-level rules.
 - [`_todo.md`](_todo.md): the backlog and the current release queue.
 
 ---

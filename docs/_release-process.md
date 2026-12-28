@@ -29,7 +29,7 @@ On Windows the shipped ffmpeg is gyan.dev's FULL build, not the "essentials" bui
 
 ## Themed batches
 
-[`_todo.md`](./_todo.md)'s improvement list is grouped by app area. A release batch = one theme (or a small set of related themes) worked to completion. Small themed batches are easier to regression-test, produce coherent release notes ("the thumbnail editor release"), and keep the suspect list short when something breaks. Avoid letting dev drift too many commits past master.
+[`_todo.md`](../_todo.md)'s improvement list is grouped by app area. A release batch = one theme (or a small set of related themes) worked to completion. Small themed batches are easier to regression-test, produce coherent release notes ("the thumbnail editor release"), and keep the suspect list short when something breaks. Avoid letting dev drift too many commits past master.
 
 ## Dogfooding
 
@@ -37,7 +37,7 @@ Between releases, periodically `npm run dist` on dev and use the `_DEV` exe as t
 
 ## Stabilization sweep (before promoting)
 
-When the batch is done: stop adding features, build a fresh `_DEV` exe, and run a checklist against **the packaged build** (not the dev server). Keep the checklist as a repo-root working file (`_release-test-checklist-<date>.md`), archive to `archive/` when done — same convention as v2.
+When the batch is done: stop adding features, build a fresh `_DEV` exe, and run a checklist against **the packaged build** (not the dev server). Keep the checklist as a working file in `docs` (`_release-test-checklist-<date>.md`), archive to `docs/archive/` when done — same convention as v2.
 
 The sweep also reviews the public docs, because they rot silently between releases (the v2.6.0 review found a README two months stale: wrong Node requirement, an obsolete build note, a project tree missing whole modules, legacy merge-field names, and screenshots from before a redesign). Check `README.md` against the shipped app: the feature paragraphs (add one sentence for a new headline feature, never a list), prerequisites and versions, every link, the single hero screenshot (take it from the website's current shoot; the website owns screenshots), and the project-layout block. Give `CONTRIBUTING.md` and `PRINCIPLES.md` the same pass (the principles file has code citations that must still point at real files).
 
@@ -74,7 +74,7 @@ Build: Stream Manager <version>_DEV.exe from dev @ <commit>
 
 Since v2.5.0 the SHIPPED exe is built by CI (`.github/workflows/release.yml`): pushing the release tag triggers a clean-environment build that attaches the exe to a draft GitHub release. The local build that `release:minor` produces is no longer what ships (the dist folder carries a marker saying so); it only exists as a byproduct of the version script.
 
-**Docs-only exception.** GitHub renders `README.md` and the rest of the repo page from `master`, so public-facing doc changes (README, CONTRIBUTING, PRINCIPLES, LICENSE) do not have to wait for the next release. When every commit on dev since the last tag is documentation (check with `git diff --stat v<last>..dev`: no `src/`, `scripts/`, `.github/`, or `package*.json` changes), fast-forward master to dev and push it. No version bump, no tag, no CI run, and master stays identical to the released code. The moment dev carries a code change, this door closes until the next promotion.
+**Docs-only exception.** GitHub renders `README.md` and the rest of the repo page from `master`, so public-facing doc changes (README, CONTRIBUTING, PRINCIPLES, LICENSE) do not have to wait for the next release. When every commit on dev since the last tag is documentation (check with `git diff --stat v<last>..dev`: no `src/`, `scripts/`, `.github/workflows/`, or `package*.json` changes), fast-forward master to dev and push it. No version bump, no tag, no CI run, and master stays identical to the released code. The moment dev carries a code change, this door closes until the next promotion.
 
 If `.github/workflows/release.yml` changed since the last release, run it once by hand on `dev` before tagging (GitHub, Actions, release, Run workflow, branch `dev`). A manual run builds and uploads the exe as a run artifact and creates no release, so a step that fails on the runner shows up before the tag exists.
 

@@ -19,7 +19,7 @@
 # naming, anything else = _DEV markers).
 #
 # The Linux port slots in here later as a `matrix.os` entry (see
-# _cross-platform-analysis.md — ubuntu-latest joins windows-latest).
+# docs/_cross-platform-analysis.md — ubuntu-latest joins windows-latest).
 name: release
 
 on:
