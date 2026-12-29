@@ -120,6 +120,7 @@
 23. LNCH-5
 24. STR-32
 25. PLR-49
+26. APP-105
 
 ## Improvement ideas
 
@@ -1148,6 +1149,9 @@
 
 - **APP-103** [impact:3]
   A title/thumbnail analysis for stream items. Basically a way to fine-tune the AI suggestions for titles. It would need to be a way to ask the connected AI service not just for a title (and thumbnail if APP-104 is built) suggestion, but also for title/thumbnail modification so that current titles can be change to perform better.
+
+- **APP-105** [investigate] [impact:3]
+  An independent security review of the app, by a reviewer that did not write the code: a separate AI session, another AI service, or a person. Planned for 2.10.0, so that it comes before 3.0.0 and its updater (APP-68). The question to answer: what could let someone take over a user's channel or files through the app. To go after: where the tokens and keys sit and what can read them; what can make the app run code or hand out a token (the windows' settings of APP-76, imported theme and preset files, the library's own data in a synced folder, raw ffmpeg arguments in a preset); everything the app opens or sends on the network (the relay, the sign-in, and the pop-out video were closed in 2026-12: INTG-1, INTG-6, PLR-48); the release channel (APP-102); and the packages the app ships. A review by an AI finds classes of mistakes and is no proof that nothing is left. Its result is a list of findings, each with how it was shown, and each becomes a ticket. A finding stays out of this file until it is fixed. Asked for 2026-12-29.
 
 ### Onboarding & Setup
 
