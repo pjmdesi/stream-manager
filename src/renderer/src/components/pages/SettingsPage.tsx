@@ -24,6 +24,7 @@ import type { ConversionPreset, Page } from '../../types'
 import { isClipExportCompatible } from '../../lib/clipExport'
 import { DEFAULT_TRACK_NAME_SLOTS } from '../../lib/trackNames'
 import { resetOneTimeNotices } from '../../lib/oneTimeNotices'
+import { apiServiceNames } from '../../../../shared/apiLogRecord'
 
 function DirInput({
   label,
@@ -1119,7 +1120,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
               (IDEA-6) has a window of its own, opened from here too. */}
           <div className="flex flex-col gap-1">
             <span className="text-sm font-medium text-primary">Logs</span>
-            <p className="text-xs text-secondary">Stream Manager logs the details of all conversion jobs, which are removed after 1 year. It keeps an app log of what it prints while it runs, about 2 MB of it, and a record of its calls to YouTube, Twitch, Claude, and GitHub with what was sent and received (video titles, descriptions, the text sent to Claude), about 20 MB of it. Keys, tokens, and the name of your user folder are left out of both. Nothing in this folder is sent anywhere.</p>
+            <p className="text-xs text-secondary">Stream Manager logs the details of all conversion jobs, which are removed after 1 year. It keeps an app log of what it prints while it runs, about 2 MB of it, and a record of its calls to {apiServiceNames('and')} with what was sent and received (video titles, descriptions, the text sent to Claude), about 20 MB of it. Keys, tokens, and the name of your user folder are left out of both. Nothing in this folder is sent anywhere.</p>
             <div className="flex items-center gap-3 min-w-0">
               <Tooltip content="Open the logs folder in Explorer" side="top">
                 <Button

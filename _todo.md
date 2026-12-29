@@ -93,6 +93,7 @@
 18. THU-36
 19. THU-38
 20. STR-26
+21. INTG-4
 
 ## Improvement ideas
 
@@ -633,6 +634,9 @@
   It follows the log rule in the style guide: a plain file in the logs folder, readable in a text editor, that stays on the PC. It covers every host PRINCIPLES.md lists (YouTube, Twitch, Claude, the update check, the connection probes, image and icon fetches, and the relay's connection: its start and end, not the stream), so a user can check that list against it.
   Open: what one record holds (the time, the service, what was asked, the answer's status and size, how long it took), and whether request and response bodies are kept, which is where the 10 MB would go and where titles, descriptions and AI prompts would land. Credentials are never written, whatever else is: API keys, OAuth tokens, client secrets, stream keys. Requests start in two places, the main process and the window, and the log needs one point that sees both.
 
+- **INTG-4** [investigate]
+  If possible, download the auto-generated transcript from YouTube for uploaded/streamed videos connected to a stream item and allow it to show in the player, timed correctly to the speech in the video.
+
 ### YouTube & Twitch sync
 
 - **SYNC-1**
@@ -728,7 +732,7 @@
 - **APP-2** [impact:2]
   Add proper logging for the YouTube, Twitch, and Claude API calls. These will be log files located in the config directory in a logs folder. The logs should record every interaction with the APIs, including the request and response data, timestamps, and any errors that occur. Not sure what the best timeframe is for log rotation, perhaps monthly? We don't need to expose these in the UI, it's purely for advanced troubleshooting.
   Note (2026-09-03): the logs folder location and rotation live in the shared logging infrastructure, APP-20; this item's files go there like every other SM log.
-  Built 2026-12-28, awaiting review: one file, `sm-api-calls.log`, with a record per call to YouTube, Twitch, Claude, and GitHub (the update check), kept by size at about 20 MB and always on. Sign-in headers are not recorded, and tokens, secrets, API keys, and the stream key are replaced. Not run against a connected YouTube or Twitch account yet.
+  Built 2026-12-28, awaiting review: one file, `sm-api-calls.log`, with a record per call to YouTube, Twitch, Claude, and GitHub (the update check), kept by size at about 20 MB and always on. Sign-in headers are not recorded, and tokens, secrets, API keys, and the stream key are replaced. Added 2026-12-29: three checks keep a new service in the log (lint fails on a network call outside the wrapper, a service needs its entry in a list with its hosts and credential fields, and a test fails on a package nobody has looked at). Not run against a connected YouTube or Twitch account yet.
 
 - **APP-4**
   Add the ability to move and hide menu items in the main nav. This would help users customize the app to their liking and remove clutter (items they don't use) from the main nav. We can add a small, subtle "edit" button to the main nav that opens an "edit" modal where the user can drag and drop the menu items to reorder them, and click on a small "eye" icon to hide/show items. The changes would be saved in the user's settings so that they persist across sessions. The edit button would only be visible when the user hovers over the main nav, and the edit modal would have a "reset to default" button to restore the default order and visibility of the menu items. Note (2026-08-08): this item is the accepted answer to nav crowding from niche pages. Merging Combine into the Converter behind a mode checkbox was considered and rejected (the tools have opposite data models: one-input-one-output rows vs ordered many-input sets), so Combine stays its own page and users who rarely combine can hide it here instead.
@@ -1060,8 +1064,14 @@
   A switch for options that are turned on or off, in place of the checkboxes that do that job. A checkbox reads as "yes, this is true", as in a form; a setting such as Disable animations is something that is on or off. The switch is a new shared component without a label of its own (the label stays beside it, as a checkbox's does), and what is inside it moves smoothly from one side to the other. It follows the theme like the other controls, and the settings for animations (off, slow). To do: build it with a specimen on the Elements page, then go through the checkboxes of the app one at a time and decide which are options (Settings, the calendar's settings, Integrations) and which stay checkboxes (a row that is selected, a choice in a dialog, Archived).
   Built 2026-12-26, awaiting review. The rule as decided in the review of all 50 checkboxes: a stored option of the app, a rule, a preset, or a layer is a switch; picking items for an action, and a choice made once in a dialog, stay checkboxes. 33 became switches (`ui/Switch.tsx`): every option of Settings, the calendar's settings, the thumbnail editor's Enable switches, its filter options, Sharp tip and the Asset sources menu, the Auto-Rules page and its rule dialog, the Stream Relay card, and the preset editor. Two list filters of the YouTube dialogs (Hide imported, Show unmatched) became toggle buttons, as in the Link video dialog. The switch takes the theme's settings for checkboxes. Follow-ups: PLR-43 (the track rows of Export Clip) and STR-74 (the files grid's filter buttons).
 
-- **APP-74** [ui]
+- **APP-74** [ui] [impact:1]
   Soft and hard ends for the value bar (`ui/ValueBar.tsx`). A drag stops at the bar's ends today, also where the value could go further: the number can only be typed past them. A bar that can take it gets soft ends, which are its 0% and its 100%, and hard ends, which are the value's own, or none. Dragging on past a soft end keeps changing the value while the bar stays full (or empty). Only for some bars: a shadow's X and Y offset are the example, both ways; its blur, the font size and the line height are candidates, upward. Others keep a hard end, such as the thickness of a border in the theme editor. Two options of today say part of this and should be folded in: `softMax` (the field may go past the maximum) and `fieldUnbounded` (it may go past both ends). The theme editor's overdrive is another thing, since it shows a second fill. Not for this release.
+
+- **APP-104** [impact:3]
+  AI thumbnail suggestions. This would be a way for SM to read the thumbnail a user creates and make suggestions based on establish norms and standards and perhaps even video performance. This will not include any attempt to actually modify the thumbnail using AI. It would only be a helper which will provide feedback via text. I'd like to avoid the typical chat-bot text thread design.
+
+- **APP-103** [impact:3]
+  A title/thumbnail analysis for stream items. Basically a way to fine-tune the AI suggestions for titles. It would need to be a way to ask the connected AI service not just for a title (and thumbnail if APP-104 is built) suggestion, but also for title/thumbnail modification so that current titles can be change to perform better.
 
 ### Onboarding & Setup
 

@@ -21,17 +21,102 @@
  *  A body that is no text (the bytes of a thumbnail upload) is noted by
  *  kind and size only.
  *
+ *  The services themselves are listed here too (`API_SERVICES`): the log
+ *  takes a call only under a name from that list, and only to that
+ *  service's own hosts.
+ *
  *  Pure: no Electron, no Node. The main process gives it the scrubber. */
 
 import { SECRET_MARK } from './logScrub'
 
 export type Scrub = (text: string) => string
 
-/** Fields that hold a credential wherever they stand in a body. */
-const SECRET_FIELDS = /^(access_token|refresh_token|id_token|client_secret|device_code|api[_-]?key|x-api-key|authorization|streamName|stream[_-]?key)$/i
-/** The same for a sign-in form, where `code` is the one-time sign-in code.
- *  In an answer `code` is the number of an error and has to stay. */
-const FORM_SECRET_FIELDS = /^(access_token|refresh_token|id_token|client_secret|device_code|api[_-]?key|x-api-key|authorization|streamName|stream[_-]?key|code|code_verifier)$/i
+/** What the log has to know about one outside service. */
+export interface ApiServiceRules {
+  /** Its name as a sentence holds it. The opening lines of the log file and
+   *  the Logs text in Settings are built from these. */
+  label: string
+  /** The hosts its calls go to. `apiFetch` sends nothing to another host
+   *  under this name, so a new service cannot ride on an old entry. */
+  hosts: readonly string[]
+  /** The fields of its requests and answers that hold a credential and are
+   *  not in `COMMON_SECRET_FIELDS`. Written out for every service, empty
+   *  when it has none: this is where the question is asked. A name listed
+   *  here is replaced in the records of every service. */
+  secretFields: readonly string[]
+}
+
+/** Every outside service the app calls (rule, APP-2).
+ *
+ *  A new service (another AI provider, another streaming platform) starts
+ *  with its entry here. `apiFetch` takes no name that is not a key of this
+ *  list, and refuses a host that its entry does not name. Before the entry
+ *  is written, read the service's answers for credentials: a stream key, a
+ *  token, a signed address. Each such field goes into `secretFields`, with a
+ *  test in `apiLogRecord.test.ts`. */
+export const API_SERVICES = {
+  youtube: {
+    label: 'YouTube',
+    hosts: ['www.googleapis.com', 'oauth2.googleapis.com'],
+    // The stream key, in the answer about the ingest stream.
+    secretFields: ['streamName'],
+  },
+  twitch: {
+    label: 'Twitch',
+    hosts: ['api.twitch.tv', 'id.twitch.tv'],
+    // Its stream key field, `stream_key`, is one of the common names.
+    secretFields: [],
+  },
+  claude: {
+    label: 'Claude',
+    hosts: ['api.anthropic.com'],
+    secretFields: [],
+  },
+  github: {
+    label: 'GitHub',
+    hosts: ['api.github.com'],
+    secretFields: [],
+  },
+} as const satisfies Record<string, ApiServiceRules>
+
+export type ApiService = keyof typeof API_SERVICES
+
+/** Whether a call to this address may go out under this service's name. */
+export function isServiceHost(service: string, url: string): boolean {
+  if (!Object.prototype.hasOwnProperty.call(API_SERVICES, service)) return false
+  const rules: ApiServiceRules = API_SERVICES[service as ApiService]
+  try {
+    return rules.hosts.includes(new URL(url).hostname.toLowerCase())
+  } catch {
+    return false
+  }
+}
+
+/** Names as a sentence lists them: "A", "A and B", "A, B, and C". */
+export function nameList(names: readonly string[], joiner: 'and' | 'or'): string {
+  if (names.length <= 2) return names.join(` ${joiner} `)
+  return `${names.slice(0, -1).join(', ')}, ${joiner} ${names[names.length - 1]}`
+}
+
+/** The services of the list, as a sentence names them. */
+export function apiServiceNames(joiner: 'and' | 'or'): string {
+  return nameList(Object.values(API_SERVICES).map(rules => rules.label), joiner)
+}
+
+/** Fields that hold a credential wherever they stand in a body, whatever
+ *  the service. */
+const COMMON_SECRET_FIELDS = /^(access_token|refresh_token|id_token|client_secret|device_code|api[_-]?key|x-api-key|authorization|stream[_-]?key)$/i
+/** More of them in a sign-in form, where `code` is the one-time sign-in
+ *  code. In an answer `code` is the number of an error and has to stay. */
+const FORM_ONLY_SECRET_FIELDS = /^(code|code_verifier)$/i
+/** The fields the services name for themselves, in lower case. */
+const SERVICE_SECRET_FIELDS: ReadonlySet<string> = new Set(
+  Object.values(API_SERVICES).flatMap((rules: ApiServiceRules) => rules.secretFields.map(name => name.toLowerCase()))
+)
+
+type IsSecretField = (name: string) => boolean
+const isSecretField: IsSecretField = name => COMMON_SECRET_FIELDS.test(name) || SERVICE_SECRET_FIELDS.has(name.toLowerCase())
+const isFormSecretField: IsSecretField = name => isSecretField(name) || FORM_ONLY_SECRET_FIELDS.test(name)
 
 /** The answer's headers worth keeping: none of them carries a credential. */
 const KEPT_HEADERS = /^(request-id|x-request-id|x-github-request-id|retry-after|ratelimit-|x-ratelimit-|anthropic-ratelimit-)/i
@@ -41,14 +126,14 @@ const KEPT_HEADERS = /^(request-id|x-request-id|x-github-request-id|retry-after|
 export const MAX_BODY_CHARS = 2_000_000
 
 /** A body with its credentials replaced and every string scrubbed. */
-export function cleanForApiLog(value: unknown, scrub: Scrub, secretFields: RegExp = SECRET_FIELDS): unknown {
+export function cleanForApiLog(value: unknown, scrub: Scrub, isSecret: IsSecretField = isSecretField): unknown {
   if (typeof value === 'string') return scrub(value)
-  if (Array.isArray(value)) return value.map(item => cleanForApiLog(item, scrub, secretFields))
+  if (Array.isArray(value)) return value.map(item => cleanForApiLog(item, scrub, isSecret))
   if (value !== null && typeof value === 'object') {
     const out: Record<string, unknown> = {}
     for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
       const empty = item === null || item === undefined || item === ''
-      out[key] = secretFields.test(key) && !empty ? SECRET_MARK : cleanForApiLog(item, scrub, secretFields)
+      out[key] = isSecret(key) && !empty ? SECRET_MARK : cleanForApiLog(item, scrub, isSecret)
     }
     return out
   }
@@ -71,7 +156,7 @@ export function describeTextBody(text: string, type: string | null, scrub: Scrub
   if (text.length > MAX_BODY_CHARS) {
     return `${scrub(text.slice(0, MAX_BODY_CHARS))}\n[cut here: ${text.length} characters in all]`
   }
-  if (isFormType(type)) return cleanForApiLog(formFields(new URLSearchParams(text)), scrub, FORM_SECRET_FIELDS)
+  if (isFormType(type)) return cleanForApiLog(formFields(new URLSearchParams(text)), scrub, isFormSecretField)
   const trimmed = text.trimStart()
   if (isJsonType(type) || trimmed.startsWith('{') || trimmed.startsWith('[')) {
     try { return cleanForApiLog(JSON.parse(text), scrub) } catch { /* no JSON after all */ }
@@ -89,7 +174,7 @@ function formFields(params: URLSearchParams): Record<string, string> {
 export function describeRequestBody(body: unknown, type: string | null, scrub: Scrub): unknown {
   if (body === null || body === undefined) return undefined
   if (typeof body === 'string') return describeTextBody(body, type, scrub)
-  if (body instanceof URLSearchParams) return cleanForApiLog(formFields(body), scrub, FORM_SECRET_FIELDS)
+  if (body instanceof URLSearchParams) return cleanForApiLog(formFields(body), scrub, isFormSecretField)
   if (body instanceof ArrayBuffer) return `<${type ?? 'bytes'}, ${body.byteLength} bytes>`
   if (ArrayBuffer.isView(body)) return `<${type ?? 'bytes'}, ${body.byteLength} bytes>`
   return '<a body that is not recorded>'
@@ -105,8 +190,8 @@ export function keptHeaders(headers: Iterable<[string, string]>): Record<string,
 }
 
 export interface ApiCall {
-  /** `youtube`, `twitch`, `claude`, `github`. */
-  service: string
+  /** A key of `API_SERVICES`. */
+  service: ApiService
   method: string
   url: string
   /** When the request left, as local time with its offset. */

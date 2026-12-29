@@ -7,19 +7,92 @@ import reactHooks from 'eslint-plugin-react-hooks'
  * make the project's hard UI/architecture rules machine-enforced so they
  * can't regress. Add new rules here as they're ratified (see the todo).
  */
+
+// App rule (APP-2): every call to an outside service goes through `apiFetch`
+// (src/main/services/apiLog.ts), which writes the call to the log of API
+// calls. A network call made any other way would be missing from that log,
+// so none may stand anywhere in `src`: the main process, the preload
+// scripts, the shared modules, and the pages. The wrapper itself and the few
+// calls that are no service call (the internet check, favicons, an image
+// download) carry an inline eslint-disable comment and a line that says why.
+// A package that makes its own calls is out of lint's sight: the test in
+// src/shared/appPackages.test.ts holds that side.
+const NETWORK_MESSAGE = 'A direct network call is banned (app rule, APP-2). Call an outside service through apiFetch (src/main/services/apiLog.ts), so that the call is in the log of API calls.'
+
+const networkGlobals = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'].map(name => ({ name, message: NETWORK_MESSAGE }))
+
+// Node's own network modules. `http` stays importable for the local server
+// that takes the sign-in answer; its ways out are banned below.
+const NETWORK_MODULES = '/^(node:)?(https|http2|net|tls|dgram)$/'
+
+const networkSyntax = [
+  // net.fetch, session.fetch, and any other `.fetch(...)`.
+  { selector: "CallExpression[callee.type='MemberExpression'][callee.property.name='fetch']", message: NETWORK_MESSAGE },
+  // net.request, http.request, http.get, https.request, https.get.
+  { selector: "CallExpression[callee.type='MemberExpression'][callee.object.name=/^(net|https?|http2)$/][callee.property.name=/^(request|get|connect)$/]", message: NETWORK_MESSAGE },
+  { selector: "CallExpression[callee.property.name='sendBeacon']", message: NETWORK_MESSAGE },
+  { selector: `ImportDeclaration[source.value=${NETWORK_MODULES}]`, message: NETWORK_MESSAGE },
+  { selector: `ImportExpression[source.value=${NETWORK_MODULES}]`, message: NETWORK_MESSAGE },
+  { selector: `CallExpression[callee.name='require'][arguments.0.value=${NETWORK_MODULES}]`, message: NETWORK_MESSAGE },
+  { selector: "ImportDeclaration[source.value=/^(node:)?http$/] > ImportSpecifier[imported.name=/^(request|get)$/]", message: NETWORK_MESSAGE },
+]
+
+const uiSyntax = [
+  {
+    // App rule: ALL tooltips go through the custom <Tooltip> component,
+    // never the native title attribute (slow to appear, unstylable).
+    // Targets lowercase (DOM) elements only, so component props like
+    // <Modal title="…"> (a dialog header, not a tooltip) stay legal.
+    selector: "JSXOpeningElement[name.name=/^[a-z]/] > JSXAttribute[name.name='title']",
+    message: 'Native title= tooltips are banned (app rule). Use <Tooltip content={…}> — or <TruncatedText> for truncated one-line labels.',
+  },
+  {
+    // App rule (APP-3): ALL number fields go through the NumberInput
+    // primitive (ui/Input.tsx) — consistent spinners, Shift = ×10,
+    // clamping, canonical display — never a raw native number input.
+    // The two sanctioned raw inputs (inside NumberInput itself, and
+    // the deliberately-compact CropNumberInput in PlayerPage) carry
+    // inline eslint-disable comments naming this rule.
+    selector: "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='number']",
+    message: 'Raw <input type="number"> is banned (app rule). Use the NumberInput primitive (ui/Input.tsx); for the player crop toolbar use CropNumberInput.',
+  },
+  {
+    // App rule (APP-92): a pointer hover is the hover layer. The plain
+    // form replaces a background where the layer lies over it, and it
+    // would be a second way to draw a hover that a later change could
+    // miss. A tint in another state (`focus:bg-hover`,
+    // `group-hover/nav:bg-hover`) stays a color class.
+    selector: "Literal[value=/(^|\\s)hover:bg-hover(\\s|$)/]",
+    message: 'hover:bg-hover is banned (app rule). Use the class hover-layer.',
+  },
+  {
+    selector: "TemplateElement[value.raw=/(^|\\s)hover:bg-hover(\\s|$)/]",
+    message: 'hover:bg-hover is banned (app rule). Use the class hover-layer.',
+  },
+]
+
 export default [
   {
-    files: ['src/renderer/**/*.{ts,tsx}'],
+    // Everything the app is built from.
+    files: ['src/**/*.{ts,tsx}'],
     languageOptions: {
       parser: tseslint.parser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    // An unused directive is not reported: see the pages' block below.
+    linterOptions: { reportUnusedDisableDirectives: 'off' },
+    rules: {
+      'no-restricted-globals': ['error', { globals: networkGlobals, checkGlobalObject: true, globalObjects: ['globalThis', 'window', 'self', 'global'] }],
+      'no-restricted-syntax': ['error', ...networkSyntax],
+    },
+  },
+  {
+    files: ['src/renderer/**/*.{ts,tsx}'],
     // Registered (but off) so the codebase's existing
     // `eslint-disable-line react-hooks/exhaustive-deps` comments — written for
     // editor tooling — don't error as references to an unknown rule. Unused
     // directives aren't reported for the same reason: those comments are
     // intentional documentation of deliberate dependency choices.
-    linterOptions: { reportUnusedDisableDirectives: 'off' },
     plugins: { 'react-hooks': reactHooks },
     rules: {
       'react-hooks/exhaustive-deps': 'off',
@@ -28,40 +101,9 @@ export default [
       // whatever render happens to take the early path. Lint catches it at
       // the desk instead (enabled 2026-09-19 after ThumbImage shipped one).
       'react-hooks/rules-of-hooks': 'error',
-      'no-restricted-syntax': [
-        'error',
-        {
-          // App rule: ALL tooltips go through the custom <Tooltip> component,
-          // never the native title attribute (slow to appear, unstylable).
-          // Targets lowercase (DOM) elements only, so component props like
-          // <Modal title="…"> (a dialog header, not a tooltip) stay legal.
-          selector: "JSXOpeningElement[name.name=/^[a-z]/] > JSXAttribute[name.name='title']",
-          message: 'Native title= tooltips are banned (app rule). Use <Tooltip content={…}> — or <TruncatedText> for truncated one-line labels.',
-        },
-        {
-          // App rule (APP-3): ALL number fields go through the NumberInput
-          // primitive (ui/Input.tsx) — consistent spinners, Shift = ×10,
-          // clamping, canonical display — never a raw native number input.
-          // The two sanctioned raw inputs (inside NumberInput itself, and
-          // the deliberately-compact CropNumberInput in PlayerPage) carry
-          // inline eslint-disable comments naming this rule.
-          selector: "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='number']",
-          message: 'Raw <input type="number"> is banned (app rule). Use the NumberInput primitive (ui/Input.tsx); for the player crop toolbar use CropNumberInput.',
-        },
-        {
-          // App rule (APP-92): a pointer hover is the hover layer. The plain
-          // form replaces a background where the layer lies over it, and it
-          // would be a second way to draw a hover that a later change could
-          // miss. A tint in another state (`focus:bg-hover`,
-          // `group-hover/nav:bg-hover`) stays a color class.
-          selector: "Literal[value=/(^|\\s)hover:bg-hover(\\s|$)/]",
-          message: 'hover:bg-hover is banned (app rule). Use the class hover-layer.',
-        },
-        {
-          selector: "TemplateElement[value.raw=/(^|\\s)hover:bg-hover(\\s|$)/]",
-          message: 'hover:bg-hover is banned (app rule). Use the class hover-layer.',
-        },
-      ],
+      // A block's list replaces the one before it, so the network selectors
+      // are named again here beside the pages' own.
+      'no-restricted-syntax': ['error', ...networkSyntax, ...uiSyntax],
     },
   },
 ]

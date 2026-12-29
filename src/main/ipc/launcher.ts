@@ -73,6 +73,9 @@ async function fetchFaviconDataUrl(url: string, timeoutMs = 8000): Promise<strin
   try {
     // net.fetch uses Chromium's network stack (browser-equivalent TLS + proxy),
     // so bot-protected hosts that block Node's undici fetch still resolve.
+    // No service call: the icon of a site in the Launcher, an image download
+    // with no sign-in.
+    // eslint-disable-next-line no-restricted-syntax
     const res = await net.fetch(url, { signal: ctrl.signal, redirect: 'follow', headers: { 'User-Agent': FAVICON_UA } })
     const ct = (res.headers.get('content-type') ?? '').toLowerCase()
     // Cheap up-front reject for SPA catch-alls that serve their app HTML for

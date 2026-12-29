@@ -184,6 +184,9 @@ export function registerYouTubeIPC(): void {
     try {
       if (!targetDir || !url) return null
       const { net } = await import('electron')
+      // No service call: the download of a thumbnail image from its public
+      // address, with no sign-in.
+      // eslint-disable-next-line no-restricted-syntax
       const res = await net.fetch(url)
       if (!res.ok) return null
       const buf = Buffer.from(await res.arrayBuffer())

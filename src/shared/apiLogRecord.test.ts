@@ -2,7 +2,7 @@
 // Run with `npm test`. Every value here is made up for the test.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildApiRecord, cleanForApiLog, describeRequestBody, describeTextBody, isTextType, keptHeaders, MAX_BODY_CHARS } from './apiLogRecord.ts'
+import { API_SERVICES, apiServiceNames, buildApiRecord, cleanForApiLog, describeRequestBody, describeTextBody, isServiceHost, isTextType, keptHeaders, MAX_BODY_CHARS, nameList, type ApiServiceRules } from './apiLogRecord.ts'
 import { scrubLine, SECRET_MARK, HOME_MARK } from './logScrub.ts'
 
 const STREAM_KEY = 'abcd-efgh-ijkl-mnop-qrst'
@@ -184,4 +184,68 @@ test('a whole record: the facts first, nothing secret, empty fields left out', (
   // A key in an address goes too.
   const keyed = buildApiRecord({ service: 'youtube', method: 'GET', url: 'https://www.googleapis.com/youtube/v3/videos?part=id&key=made-up-api-key-0001', sent: 'x', ms: 1 }, scrub)
   assert.equal(keyed.url, `https://www.googleapis.com/youtube/v3/videos?part=id&key=${SECRET_MARK}`)
+})
+
+// The list of services (`API_SERVICES`): a call goes out under a service's
+// name only to that service's own hosts.
+
+test('every address the app calls today belongs to its service', () => {
+  const calls: [string, string][] = [
+    ['youtube', 'https://www.googleapis.com/youtube/v3/channels?part=id&mine=true'],
+    ['youtube', 'https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=video-id-1&uploadType=media'],
+    ['youtube', 'https://oauth2.googleapis.com/token'],
+    ['twitch', 'https://api.twitch.tv/helix/channels?broadcaster_id=1'],
+    ['twitch', 'https://id.twitch.tv/oauth2/token'],
+    ['claude', 'https://api.anthropic.com/v1/messages'],
+    ['claude', 'https://api.anthropic.com/v1/models?limit=1000'],
+    ['github', 'https://api.github.com/repos/some-owner/some-repo/releases/latest'],
+  ]
+  for (const [service, url] of calls) assert.equal(isServiceHost(service, url), true, `${service}: ${url}`)
+})
+
+test('a service\'s name does not carry a call to another host', () => {
+  // A service the app does not know, sent under a name it does know.
+  assert.equal(isServiceHost('claude', 'https://api.another-ai.example/v1/chat'), false)
+  assert.equal(isServiceHost('twitch', 'https://api.another-platform.example/v1/streams'), false)
+  // One known service under the name of another.
+  assert.equal(isServiceHost('twitch', 'https://www.googleapis.com/youtube/v3/videos'), false)
+  // A host that only looks like the right one.
+  assert.equal(isServiceHost('twitch', 'https://api.twitch.tv.example.com/helix/streams'), false)
+  assert.equal(isServiceHost('twitch', 'https://example.com/api.twitch.tv/helix'), false)
+  assert.equal(isServiceHost('twitch', 'https://api.twitch.tv@example.com/helix'), false)
+  assert.equal(isServiceHost('youtube', 'https://googleapis.com/youtube/v3/videos'), false)
+  // The host is compared without regard to case, as hosts are.
+  assert.equal(isServiceHost('github', 'https://API.GitHub.com/repos/a/b/releases/latest'), true)
+  // A name that is not on the list, and an address that is none.
+  assert.equal(isServiceHost('another-ai', 'https://api.anthropic.com/v1/messages'), false)
+  assert.equal(isServiceHost('toString', 'https://api.anthropic.com/v1/messages'), false)
+  assert.equal(isServiceHost('claude', 'not an address'), false)
+})
+
+test('every service names its hosts, and its credential fields are replaced', () => {
+  const entries = Object.entries(API_SERVICES) as [string, ApiServiceRules][]
+  for (const [name, rules] of entries) {
+    assert.ok(rules.label.length > 0, `${name} has no label`)
+    assert.ok(rules.hosts.length > 0, `${name} names no host`)
+    for (const host of rules.hosts) assert.match(host, /^[a-z0-9.-]+$/, `${name}: a host is a bare name in lower case, not ${host}`)
+    // A field one service names is replaced wherever it stands.
+    for (const field of rules.secretFields) {
+      const cleaned = cleanForApiLog({ outer: { [field]: 'a value of no known shape' } }, blind) as any
+      assert.equal(cleaned.outer[field], SECRET_MARK, `${name}: ${field} is not replaced`)
+    }
+  }
+  // No host stands under two names: a record then says which service it was.
+  const hosts = entries.flatMap(([, rules]) => rules.hosts)
+  assert.equal(new Set(hosts).size, hosts.length)
+})
+
+test('the services are named as a sentence lists them', () => {
+  assert.equal(nameList(['A'], 'and'), 'A')
+  assert.equal(nameList(['A', 'B'], 'and'), 'A and B')
+  assert.equal(nameList(['A', 'B', 'C'], 'and'), 'A, B, and C')
+  assert.equal(nameList(['A', 'B', 'C', 'D'], 'or'), 'A, B, C, or D')
+  // The log file's opening lines and the Logs text in Settings say this.
+  const labels = Object.values(API_SERVICES).map(rules => rules.label)
+  assert.equal(apiServiceNames('and'), nameList(labels, 'and'))
+  for (const label of labels) assert.ok(apiServiceNames('or').includes(label))
 })
