@@ -76,6 +76,7 @@
 72. GIT-1
 73. THU-62
 74. PLR-45
+75. THU-37
 
 ## Next up
 
@@ -95,12 +96,11 @@
 14. SYNC-7
 15. APP-26
 16. THU-39
-17. THU-37
-18. THU-36
-19. THU-38
-20. STR-26
-21. INTG-4
-22. CONV-5
+17. THU-36
+18. THU-38
+19. STR-26
+20. INTG-4
+21. CONV-5
 
 ## Improvement ideas
 
@@ -549,8 +549,8 @@
 - **THU-61** [impact:2]
   Add a button just for screenshot files that are created by SM via the player page. This button will take the user directly to that frame in the player. This button should be available in the files grid file items and the thumbnail editor asset panel items. It would open the video file in the player and seek to the location of the frame. If something is already open in the player, it would replace it unless one of the tools is open such as the clipping tool or the multi-track audio tool, in which case, it should ask the user if they still want to replace it.
 
-- **THU-62** [impact:2]
-  Clicking a swatch in the thumbnail editor swatch panel should automatically apply the color to the fill of all selected shapes. Observed a user struggling to understand how to assign colors to an object in the thumbnail editor.
+- **THU-62** [impact:2] [ui]
+  Clicking a swatch in the thumbnail editor swatch panel should automatically apply the color to the fill of all selected shapes. Observed a user struggling to understand how to assign colors to an object in the thumbnail editor. Dragging a swatch onto a blank canvas should create a basic rectangle shape with the swatch applied to its fill centered at the location the user released the drag. Dragging a swatch onto a shape should allow 2 options: replacing the fill or the stroke. If the user carefully positions the dragged swatch over the outline of the object (not sure how this will work for text), and the outline is not set to 0px, then the shape should get temporarily outlined and show a tooltip at the cursor saying "Replace shape stroke with color: [swatch color]". If they drag anywhere else inside the shape, it will replace the shapes fill color with a similar tooltip.
 
 ### Converter
 
@@ -661,6 +661,11 @@
 
 - **INTG-4** [investigate]
   If possible, download the auto-generated transcript from YouTube for uploaded/streamed videos connected to a stream item and allow it to show in the player, timed correctly to the speech in the video.
+
+- **INTG-5** [impact:2]
+  Send the relay's stream to YouTube over RTMPS. Today the relay sends plain RTMP to a fixed address, so the YouTube stream key and the stream cross the network and the internet unencrypted, and anyone on the way who reads the traffic can take the key. YouTube takes RTMPS on port 443, and its API gives that address with the stream (`cdn.ingestionInfo.rtmpsIngestionAddress`). The ffmpeg that ships with the app lists `rtmps`.
+  Nothing changes for the streaming software: it keeps sending plain RTMP to the relay on this PC, and the relay does the encrypted leg. So a user gets the encrypted link with nothing to set up. RTMPS into the relay is not part of this (it would need a certificate on the user's PC that streaming software does not trust).
+  Open: (a) on for everyone or a setting; (b) what a failed RTMPS connection does, since a quiet fallback to plain RTMP would undo the point; (c) the certificate check: ffmpeg leaves it off unless told (`tls_verify` is 0 by default in the bundled build), and without it the link is encrypted but could end at someone in the middle, so find where the build (GnuTLS) gets Windows' root certificates; (d) the fixed address or the one the API gives. The proof needs a real stream, and a private one will do.
 
 ### YouTube & Twitch sync
 
