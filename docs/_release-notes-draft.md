@@ -94,6 +94,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 ## Integrations
 
 - The sign-in for YouTube and Twitch can be reached from this PC only. Before, another device on your network could reach it for the few minutes a sign-in was open. Windows Firewall no longer asks about Stream Manager during a sign-in.
+- The YouTube setup guide describes Google's new "Google hasn't verified this app" screen, where the way on is a link in a red box that ends in "(unsafe)".
 
 ## Stream Relay
 

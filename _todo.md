@@ -36,52 +36,55 @@
 32. APP-75
 33. PLR-43
 34. STR-74
-35. APP-33
-36. IDEA-6
-37. APP-20
-38. APP-2
-39. INTG-1
-40. INTG-6
-41. INTG-3
-42. RULE-4
-43. CONV-6
-44. APP-31
-45. SYNC-10
-46. APP-19
-47. APP-39
-48. STR-36
-49. STR-31
-50. STR-25
-51. APP-25
-52. APP-34
-53. APP-35
-54. STR-44
-55. THU-41
-56. STR-49
-57. APP-58
-58. THU-44
-59. CONV-27
-60. CONV-29
-61. THU-48
-62. THU-51
-63. THU-50
-64. THU-49
-65. CONV-30
-66. THU-54
-67. CONV-32
-68. APP-76
-69. APP-101
-70. PLR-44
-71. APP-52
-72. GIT-1
-73. THU-62
-74. PLR-45
-75. THU-37
-76. LNCH-4
-77. STR-76
-78. PLR-47
-79. PLR-46
-80. GIT-2
+35. STR-75
+36. APP-33
+37. IDEA-6
+38. APP-20
+39. APP-2
+40. INTG-1
+41. INTG-6
+42. PLR-48
+43. INTG-3
+44. RULE-4
+45. CONV-6
+46. APP-31
+47. SYNC-10
+48. APP-19
+49. APP-39
+50. STR-36
+51. STR-31
+52. STR-25
+53. APP-25
+54. APP-34
+55. APP-35
+56. STR-44
+57. THU-41
+58. STR-49
+59. APP-58
+60. THU-44
+61. CONV-27
+62. CONV-29
+63. THU-48
+64. THU-51
+65. THU-50
+66. THU-49
+67. CONV-30
+68. THU-54
+69. CONV-32
+70. APP-76
+71. APP-101
+72. PLR-44
+73. APP-52
+74. GIT-1
+75. THU-62
+76. PLR-45
+77. THU-37
+78. LNCH-4
+79. STR-76
+80. PLR-47
+81. PLR-46
+82. GIT-2
+83. APP-67
 
 ## Next up
 
@@ -286,7 +289,7 @@
   Decided 2026-12-23: the neutral kind is called Video and stays quiet: a gray VID badge in lists, and in the files grid a tray in the neutral tone (the one of unpicked thumbnail candidates) that is always shown; blue stays unassigned. Archive takes Recordings and combined videos only. Send to Player, the Player's stream navigation, and the YouTube link dialog prefer a Recording and fall back to any video, and today's stream counts as aired once it has a Recording or a combined video. The manual switch is a click on the card's tray, and the choice is kept through later scans. A timestamp counts anywhere in a name, an OBS replay is a Recording, and so is a file the app archived. Files already in a library are judged once in the background, and none is downloaded for it: an offloaded video goes by its name, and one without a timestamp is a Video until it is downloaded and read, which its tooltip says. A plain Video is left out of the two counts in a stream's row. The rule moves into shared code with tests.
   Built 2026-12-23, awaiting review: the rule is in `src/shared/videoKind.ts` with tests, the scan judges every video by it (once for a library from before, without a download), and the tag of a file's card switches Recording and Video by hand. Lists show REC, SHORT, CLIP, COMBINED, and a gray VID, and the library size in the Streams header lists Recordings and Other videos apart. A dry run on a real library of 274 streams (its data file only): 313 of 436 recordings stay recordings and 123 become plain videos, 101 of them beside a recording (uploads, downloads, renders) and 22 in 20 older streams that are left without any recording. Decided the same day: those 20 stay as they are and can be switched by hand; a stream's largest video does not count as its recording by itself.
 
-- **STR-64** [bug] [ui] [impact:1]
+- **STR-64** [bug] [ui] [impact:1] [needs-review]
   Deleting a whole stream always says "This action can be undone from the Recycle Bin.", also when files of the stream are offloaded and may never reach the local Recycle Bin. The file delete in the files grid already warns about this. Reported 2026-11-28 while the website's cloud page was written.
   Built 2026-11-28, awaiting review.
 
@@ -332,7 +335,7 @@
 - **STR-74** [ui] [done]
   The Video and Images filter buttons of the files grid in the stream sidebar show the check of a toggle button, as the filters of the Link video dialog do. Today they carry their icon and count alone, and only their color says whether they are on. Asked for 2026-12-26, in the review of the app's checkboxes for APP-75. To settle when it is built: whether the check stands beside the Film and Image icons or takes their place. Built 2026-12-28, awaiting review: the check stands beside the icon, which is all that tells the two buttons apart once their labels have folded. The same day the two buttons became the six filters of STR-75.
 
-- **STR-75** [ui] [impact:3]
+- **STR-75** [ui] [impact:3] [done]
   The files grid of the stream sidebar filters by kind of file, in a row of its own under the header: Recordings, Clips, Shorts, Combined, Thumbnails, and Other files (plain videos, images that are no thumbnail, and kinds of file added later). The six buttons are always there in the same places, disabled where a stream has none of a kind, each with the kind's icon and an outline in its tag color. A click shows or hides a kind, and an Alt-click shows that kind alone. The filters hold from one stream to the next and reset when the sidebar closes. A footer under the files lists what the stream holds and says how many files the filters hide. Asked for 2026-12-28, in place of the Video and Images buttons of STR-74. Built 2026-12-28, awaiting review.
 
 - **STR-76** [impact:1]
@@ -406,7 +409,7 @@
 - **PLR-37** [impact:2] [blocked:PLR-9]
   Boost a track's volume above 100 percent. Today a track's volume is set on its media element, which the browser caps at 100, so widening the slider alone would do nothing; export already applies track volume through ffmpeg (mix weights with normalization off, or a volume filter for a single track), which take values above one. Waits on PLR-9 phase 2, which puts every track through a Web Audio gain node, where gain is not capped. Then: the slider to 0 to 150 with a notch at 100, the stored track volume widened from its 0 to 1 range, and a limiter on the export mix since a boosted loud passage clips. If PLR-9 stalls, the same can be done on the elements the player has today by routing each through a gain node, with one check first: media routed through the audio graph must be same-origin, and the player loads local files by file URL with web security off, so confirm a file-URL track still sounds through a gain node in this setup (Chromium silences such a source rather than refusing it). Filed 2026-10-26.
 
-- **PLR-38** [ui] [impact:2]
+- **PLR-38** [ui] [impact:2] [needs-review]
   Built 2026-10-26, awaiting review. The timecode and the playheads advance once per presented frame during playback. Cause of the old cadence: the media element's timeupdate event fires about four times a second, so the readouts moved in steps of several frames. The player hook now takes the time from requestVideoFrameCallback while playing (every presented frame, with its exact media time), with an animation-frame loop sampling currentTime where the callback is missing; paused updates keep coming from the seek paths, and a frame landing mid-seek is skipped so the display never steps back. ClpChk does the same (its media container). Follow-up 2026-10-26: at a high playback rate the playhead hopped between two spots drifting apart, since two writers fed the time, the frame loop with the presented frame's media time and the old timeupdate handler with the element's clock, and at speed the picture falls behind the clock and catches up in bursts. The loop now reads the clock, which the audio follows and every seek path writes, and timeupdate stands down while the loop runs. Cost to judge on a dist: the player page re-renders per frame while playing where it re-rendered four times a second; if that stutters on a weaker machine, the fallback is to drive the playheads and the timecode from refs and keep the page's state at a lower rate. Requested 2026-10-26.
 
 - **PLR-39** [impact:3]
@@ -416,7 +419,7 @@
 - **PLR-41** [impact:4] [differentiator]
   Explore the ability to analyze a video for content based on thumbnails: It would be incredibly helpful to be able to detect text and objects in a video by having some sort of algorithm or AI service scan through thumbnails of a video, return keywords, and save them in _meta.JSON so that the user can search for and find things in their videos. Perhaps using the AI connection already built into SM, or maybe it could be possible to build a small, tailored LLM (perhaps a fork of an existing one?) that SM could be bundled with that could do the analysis on-device (that would be my preference). We could include it as an optional addon to keep the SM exe download small. This would be an incredible differentiator. Depending on an investigation into what it would take, we may need to limit the analysis to only a portion of a video (like maybe 10 minutes or an hour or something). This may be something to auto-rules as well, so that videos can be auto analyzed immediately after they're moved or for some other trigger.
 
-- **PLR-42** [bug] [ui] [impact:1]
+- **PLR-42** [bug] [ui] [impact:1] [needs-review]
   The crop controls on the video and the two panels in the lower corners of the stage (the zoom control, the frame grab and pop-out buttons) could land on each other: the zoom control covered the crop controls, and the crop controls covered the buttons.
   Built 2026-12-21, awaiting review. The crop controls keep clear of both: where one of them is in their way they sit above it, inside the crop region when that is where the room is. On a stage too low for both, the two corner panels are the ones on top. The thumbnail editor's selection tools are the same panel (`ui/AnchoredPanel`) and could cover its zoom control: they keep clear of it the same way since that day.
 
@@ -445,7 +448,7 @@
 - **PLR-47** [impact:1] [bug]
   When in clipping mode, with a crop applied and the pop-out window open, moving the crop handles caused the pop-out window to move across the screen while continuing to hold the mouse button down, and it did not stop moving until the mouse button was released.
 
-- **PLR-48** [bug] [impact:3]
+- **PLR-48** [bug] [impact:3] [done]
   The pop-out video made Windows Firewall ask about the app. The picture reached the pop-out window over a WebRTC connection, and WebRTC opens sockets on every network address of the PC, also when both ends are windows of this app (measured 2026-12-29: six sockets in the app's own program while a connection was open). That also broke the style guide's rule on what the app listens on, and no setting keeps WebRTC to this PC. Found while checking the firewall prompt (INTG-1, INTG-6).
   Built 2026-12-29, awaiting review: the pop-out is a child window of the main window now and gets the player's picture handed over directly, with no connection and without being compressed again. Checked in the built app with a test video: the picture while playing and while paused, closing and reopening, the 9:16 crop, the saved place, and no socket beyond this PC at any point. Lint bans a WebRTC connection in `src`. Not run: the dev server, a capture in OBS, and a new build that Windows has not seen.
 
@@ -496,8 +499,9 @@
 - **THU-22** [maybe]
   Stars in the thumbnail editor. A star is a polygon whose side midpoints are pulled inward, so it is a small addition to the polygon's properties: a checkbox that turns on an inner radius, shown as a handle at the midpoint of one side on the canvas with a matching percentage input in the panel (how far inward the midpoints sit; zero is the plain polygon). Rides on the THU-2 geometry (flat bottom, fills its box, corner radius), and the corner-radius clamp has to account for the inner vertices. Filed 2026-09-13 from the THU-2 discussion; not queued.
 
-- **THU-32**
+- **THU-32** [partial]
   Filters section rework in the thumbnail editor's properties panel (not queued; filed 2026-09-15 while reviewing THU-31). 1. Move the Grayscale, Invert, and Emboss checkboxes to the top of the section. 2. Replace Sepia with Colorize: sepia is colorize with one fixed color, and colorize is what it would be used for. 3. Emboss gets its options when checked (Konva exposes strength, white level, direction, and blend). 4. Drop the second value label from the slider input groups; it repeats the field (done 2026-09-16 in the THU-33 review). 5. Drop shadows and some filters do not render together as expected; work out which combinations are incompatible and either resolve them or account for them (for instance, pixelate, blur, and similar disabled while a layer has a drop shadow, with the reason in a tooltip).
+  Left: points 1, 2, 3, and 5. Point 4 is done.
 
 - **THU-36** [bug] [investigate] [impact:2]
   I seem unable to paste certain images from the clipboard into the thumbnail editor. It worked in the past, but for some reason when I copy an image from my web browser and ctrl+v it into the thumbnail canvas, the last copied item from SM (in this case an image layer from another thumbnail file) keeps getting pasted in.
@@ -559,7 +563,7 @@
 - **THU-53** [bug] [impact:2]
   A thumbnail design stores each image layer as a full path into the library's `_thumbnail-assets` folder. A library that is moved, or opened on another PC under a different path, loses the images of every design made before the move: 94 of 95 designs in the library where this was found (2026-12-02). The image files themselves move with the library, so a stored path that is gone can be resolved against the current library's assets folder, and saved relative to it from then on. Templates with image layers are affected the same way. Until this is fixed, THU-54 keeps such a design from overwriting its saved image.
 
-- **THU-54** [bug] [impact:2]
+- **THU-54** [bug] [impact:2] [needs-review]
   The editor saves a design while an image layer's file cannot be loaded, and writes a new thumbnail image without that layer over the good one. A missing font already pauses the image; a missing image file does not. Found 2026-12-02 on a moved library (THU-53), where every design lost its image files at once.
   Built 2026-12-02, awaiting review.
 
@@ -624,7 +628,7 @@
 - **CONV-30** [impact:1]
   Converter needs to show active state when anything is in the queue, it can say simple "[N] Items queued" in the nav button subtitle when nothing has been started or finished.
 
-- **CONV-32** [bug] [ui] [impact:1]
+- **CONV-32** [bug] [ui] [impact:1] [done]
   A clip export's row shows "Final size: estimating…" for the whole run and no size beside the output name, while it runs or once it is done. The clip export never reported how much it had written. Its percentage also stood still and then jumped, because it was read from an old line of the encoder's output. Reported 2026-12-03.
   Built and verified 2026-12-03.
 
@@ -676,10 +680,10 @@
 - **INTG-2** [bug] [ui] [impact:1]
   The Integrations nav item can show Claude's dot orange while the Integrations page says connected. The dot comes from one request made at launch: any failure of it, a network error included, counts as a broken key, and it is not asked again until the app restarts or the key changes. The page asks afresh when it opens. Seen 2026-12-02; a restart turned the dot green. Wanted: a network failure keeps the previous verdict, as the comment on that check already intends, and the Claude check runs again when the Integrations page opens, as the YouTube and Twitch checks do.
 
-- **INTG-3** [impact:3]
+- **INTG-3** [impact:3] [needs-review]
   The rest of the log of everything the app sends to and receives from outside. Decided 2026-12-02: the log is complete, every communication and not only the failures, because this is the app talking to third parties on the user's behalf. What it is for (2026-12-29): a user can hand over what a diagnosis needs, and anyone can see what the app does on the network with no tool from outside. A user can check the list of hosts in PRINCIPLES.md against it.
   Done with APP-2 (2026-12-29): every call to YouTube, Twitch, Claude, and GitHub with what was sent and what came back, in `sm-api-calls.log`, kept by size at about 20 MB, credentials left out.
-  Left: (1) the two internet probes; (2) the favicon fetches for Launcher items; (3) the thumbnail downloads into the library; (4) the thumbnails a window loads straight from YouTube's image servers; (5) the relay's connection to YouTube's ingest server, its start and end and not the stream; (6) a log of the relay's runs, from LIVE-4, where a refused request left no trace: the stages of a run with their times, what YouTube refused, and how ffmpeg ended.
+  What APP-2 left open: (1) the two internet probes; (2) the favicon fetches for Launcher items; (3) the thumbnail downloads into the library; (4) the thumbnails a window loads straight from YouTube's image servers; (5) the relay's connection to YouTube's ingest server, its start and end and not the stream; (6) a log of the relay's runs, from LIVE-4, where a refused request left no trace: the stages of a run with their times, what YouTube refused, and how ffmpeg ended.
   Found 2026-12-29: no one point sees all of it. In a test on the built app, Electron's request hook on the session saw 2 to 4 (what a window loads, and what the main process fetches through Chromium). It did not see Node's `fetch` (the service calls and the probes), and nothing in the app sees ffmpeg's connection. So the wrapper of APP-2 takes the probes, the hook takes 2 to 4, and the relay writes its own records. For 1 to 5 no body is kept (a probe's answer holds the user's IP address), and an image address is kept without its query, which can be a signature.
   Decided 2026-12-29: one file for all of it, `sm-network.log`, in place of `sm-api-calls.log` (that name was in no release); a file of its own for the relay's runs, `sm-relay.log`; ffmpeg's own lines are kept, with the stream keys taken out and one progress line a minute.
   Built 2026-12-29, awaiting review: all six parts. Checked in the built app: a record each for the internet check, a favicon, a thumbnail download, an image a window loads, and a call to GitHub, none with a query or a key, and the relay log through a refused sender. Not run: a stream through the relay (its lines, the steps asked of YouTube, and the stream's two records in the network log), which needs a real stream.
@@ -777,7 +781,7 @@
 - **LIVE-3** [needs-design] [differentiator] [investigate]
   A twitch extension profile switcher to enable/disable extensions for certain stream items. This would be an area that lists the twitch extensions applied to the user's account and enables/disables then based on the profile picked for the specific stream item. This would be a new field in the twitch section of the stream item details and would be pushed along with the normal twitch pushes. This would be a bit similar to the launcher page, but would need to live somewhere less prominent (maybe a new modal in the streams page header). Why?: several extensions I use only fit with certain games or streams. For instance, when I stream RimWorld, there's an extensions that allows chat to interact with that game, but it's hard for me to remember to turn it on or off and the location/process is not very good on Twitch's side. This would automatically enable/disable the extensions on a user's twitch account with a push. Preferrably one could assign the different profiles to a specific topic/game tag like we do with the youtube tag templates. I know this is possible because there is an app I use for Beat Saber that does this kind of thing (but only for its own extension, it turns it on when the app runs and off when it closes). I have not used very many extensions (specifically because of the usability issues with them), so there's probably some details I don't know about or how they work. This would not be a way for the user to add or remove extensions from their account, that would be way too much to build since many extensions require setup. It would merely get the list and allow the user to add them to a profile to either enable, disable, or leave alone (which should be the default). It should probably update the list regularly, warning the user if an extension assigned a specific action in one of SM's profile is missing or something about it changed on Twitch's side.
 
-- **LIVE-4** [bug] [investigate] [impact:2]
+- **LIVE-4** [bug] [investigate] [impact:2] [needs-review]
   After a stream ends, the relay widget can show "Couldn't finalize broadcast cleanly (YouTube will auto-finalize within ~60s): Invalid transition". Seen 2026-11-19 after a 30 second test push to the channel's default stream that was ended with YouTube's End stream button, and remembered from an earlier stream.
   Cause: thirty seconds after the stream stops, SM asks YouTube to end the broadcast it took live (relayOrchestrator, the grace timer). That request is a safety net, so that a broadcast does not go on presenting as live once the stream is over. When the broadcast was ended first, YouTube refuses the request with "Invalid transition" (its reference documents "Redundant transition" for that case), and SM reported the refusal as an error.
   Consequence while it lasted: the error stage took the place of completed, so the post-stream Twitch update or prompt did not run for that stream (StreamsPage listens for completed and cancels on error), and the red line stayed in the widget until the next session.
@@ -805,7 +809,7 @@
 - **APP-6** [perf] [investigate]
   Look into improving the performance of the app as a whole. Is there any styling or other visuals that would tax the user's hardware unnecessarily for not much actual UI/UX gain? Is there a way to optimize the current visuals so the calculations are less taxing on the user's hardware? Are there any other ways to improve performance without sacrificing the current design and functionality of the app? Would it be useful to add a "performance mode" option in the settings page that would reduce the visual effects and other taxing features of the app to improve performance on lower-end hardware? Would allowing the user to disable hardware acceleration in the settings page improve the experience of some users?
 
-- **APP-7** [a11y]
+- **APP-7** [a11y] [partial]
   Need to work on keyboard navigation / accessibility stuff. Tabbing through the app needs to be refined. There's many instances of items not having a focused style or invisible items being focused. Additionally, when an item is focused, we should make sure the user is actually able to activate it with enter or space. We also need to refine the styling of focused items. Currently, it's a yellow/orange outline. It sort of works, but it doesn't match the app's design. We also need to make sure that the focus styling never gets lost behind other elements or cut off by element containers. Spotted items:
     Measured 2026-12-18 on seven screens: 330 of 483 controls have no focus style of their own and show the browser's outline on keyboard focus (nav items, quiet buttons, row actions, tabs, rows). The ring for all of them is APP-93, and rings that a container cut off are APP-87. Tabbed through the Streams page the same day: 17 of its 54 stops could not be seen when they had the focus, all of them controls that only show under the pointer (the stars of the navigation, the actions of a stream's row). One rule shows such a control while it has the keyboard focus (built 2026-12-18, awaiting review). A panel that is covered or fading out is taken out of use with the `inert` attribute, which reaches everything inside it without hiding or laying out anything (`inertWhen`, `lib/inert.ts`): the calendar's layer while a stream is open, and the stream's layer while it fades out (built 2026-12-18, awaiting review; the opening of a stream measured the same with and without it). Still open: other panels of that kind, to be found by tabbing through each page. The rows of the streams list are STR-68.
     a. Asset panel in thumbnail editor: image items are focusable, but there's no indication of focus (no outline, no hover highlight, no tooltip). The individual buttons that appear on hover do not show on focus and I can't tell if those are being focused individually or if the whole item is being focused.
@@ -814,6 +818,7 @@
     d. Color grids (added 2026-09-07): the marker popup's swatches and the tag color picker should support arrow keys to move through the grid, with Enter or Space selecting the focused color.
     e. Menus that open from a button (added 2026-12-20): a focused dropdown opens on Enter or Space, but its menu cannot be reached with Tab, and Escape closes the whole panel behind it where it should close the menu alone. Seen on the template dropdowns of the stream panel ("Assign template"). The tag color popup cannot be tabbed into either, and the other menus and popups that open from a button are probably the same: to be checked together.
     f. Tags in the rows of the streams list (added 2026-12-26, STR-11): a click filters by the tag and Alt-click hides its streams, by mouse only. The tags are no tab stops on purpose, and the search bar does the same by keyboard. To be decided with the rest: how a row and its tags are reached.
+  Left: points a to f, and the other panels that are covered or fading out (to be found by tabbing through each page). Built and awaiting review: the rule that shows a control while it has the keyboard focus, and `inert` on the calendar's layer and the stream's layer.
 
 - **APP-8** [big] [investigate]
   Add the ability for the app to update on its own without having to send the user to the GitHub releases page to download the new version. This would be a big improvement for user experience. Maybe there's a library that can handle this. We would need to set up a system for hosting the updates, and then the app would need to check for updates on startup and prompt the user to download and install (or skip) the new version if one is available (would show the release notes for the new version and any versions in between the newest, suggested version and their current version).
@@ -1081,13 +1086,14 @@
 - **APP-65** [investigate] [impact:1]
   The bundled ffprobe is version 4.0.2 from 2018 (ffprobe-static 3.1.0), while the bundled ffmpeg is 6.1.1 from 2023. Every duration, codec and track reading in the app comes from the older tool. Nothing wrong has been traced to it; check what a five-year gap means for the containers and codecs the app writes (AV1 in MKV, Opus, chapters), and whether the ffprobe that ships with the ffmpeg build can replace it. Noticed 2026-11-27 in an error message.
 
-- **APP-66** [bug] [impact:1]
+- **APP-66** [bug] [impact:1] [needs-review]
   The Reset onboarding button in Settings, Dev Tools, does nothing in a _DEV build. The section shows there since APP-55, but the button's handler was registered for unpackaged runs only, and the failed call ended in silence. Found 2026-11-30 during the dump-mode checks.
   Built 2026-11-30, awaiting review.
 
-- **APP-67** [cleanup] [impact:2]
+- **APP-67** [cleanup] [impact:2] [partial]
   Advisories left for after 2.8.0, read from `npm audit` on 2026-12-07. In the shipped packages, one moderate: `fast-uri`, reached through electron-store, conf and ajv. conf only builds its ajv validator when a store is given a schema, and the app's store has none, so the code is never run; `npm audit fix` clears it without a breaking change. In build tooling, which never runs on a user's machine, 26 more (undici, vite, zod and others), one of them critical, in `cross-spawn`; `npm audit fix` covers those that need no breaking change. After the fix: typecheck, lint, tests, a `_DEV` dist and the two-launch check.
   Done 2026-12-07, before the release: `glob`, a leftover dependency nothing imported, is removed from the package, the Vite externals and the About list. It had brought `cross-spawn` into the shipped packages, where the critical advisory appeared that week, beside two moderate ones in glob itself.
+  Left: `npm audit fix` for `fast-uri` and for the build tooling, then typecheck, lint, tests, a `_DEV` dist, and the two-launch check. The removal of `glob` is done.
 
 - **APP-68** [investigate] [impact:3]
   Windows shows a security warning when a downloaded copy of the app is first opened, and again for every new version, since each update is a fresh download through the browser. The app is unsigned, so the warning on the very first download stays unless the app gets a signing identity. The warning on updates might not have to: if the app fetched and installed its own update (APP-8), the new copy would not arrive through the browser. Investigate what exactly triggers the warning, whether a copy the app downloads itself escapes it, and what an update in place would take for the portable build. Filed 2026-12-09.
@@ -1110,12 +1116,12 @@
 
   Closing out, 2026-12-14, awaiting review: the thumbnail editor's blend, gradient kind and case switches are the shared `SegmentedRadio`, which gained a compact form with a leading swatch for the gradient kinds; all three look the same pixel for pixel. The OKLab math has one home, `src/shared/oklab.ts`, used by the theme ramps, the picker and the gradients; old and new code gave the same result bit for bit on 6,000 ramps, 72,000 gradient values, 40,000 picker values and 60 whole faces, and the built stylesheet did not change. Decided the same day: no help entry (it is a familiar color picker, with more to find for those who look), and Dev Tools not showing in an unpackaged run from a worktree is left alone until it gets in the way.
 
-- **APP-71** [ui] [investigate] [impact:2]
+- **APP-71** [ui] [investigate] [impact:2] [needs-review]
   Built 2026-12-17, awaiting review, on the word that consistency matters more here: all three that were left are value bars, the volume of a track in the Player (its row is 27 px), Default Bleep Volume in Settings and Quality in the preset editor. The old `ui/Slider.tsx` is gone. This replaces the note below that volume sliders stay as they are.
   Sweep the app for sliders and decide, one by one, whether each should become the value bar (`ui/ValueBar.tsx`: label inside the bar, number field joined to it, drag, type or step). The theme editor took it over from the thumbnail editor on 2026-12-13, which raised the question for the rest of the app. The volume sliders stay as they are: they have little room, and a volume control is expected to look like one. Everything else is a case-by-case call. Found that day: `ui/Slider.tsx` is used once outside the Elements page (the preset editor), and there is one native range input each in the Player and in Settings; sliders built by hand inside a page are not counted yet.
 - **APP-72** [ui] [investigate] [impact:1]
   Should the color picker remember the last color space used or always open to HSL? And should it also remember which face was selected? Decided 2026-12-14 for now: it always opens in HSL, on the face it starts with, so that it stays simple for someone the choices would put off. To be looked at again after some time of use; it could become a setting. Other parts of the app do keep their last state, so this goes against what they do.
-- **APP-73** [ui] [impact:1]
+- **APP-73** [ui] [impact:1] [needs-review]
   Fold the remaining segmented switches into the shared radio (`ui/SegmentedRadio.tsx`). The thumbnail editor's blend, gradient kind and case switches moved to it on 2026-12-14. Three more in the thumbnail editor were left as they are, because they have a smaller form of their own with segments as wide as their text: the badge switch in the preview bar (none, duration, LIVE, Upcoming), Solid / Gradient in a fill's header, and Edit / Preview in the Layers header. The shared radio needs a form for them (segments as wide as their content, and the smaller size) before they can move without changing how they look. Worth a look in the same pass: other switches of this look outside the thumbnail editor, such as the first day of the week and the theme picker in Settings and the theme editor's tabs.
   Built 2026-12-17, awaiting review: all thirteen that were made by hand use the shared one, which is drawn as joined buttons now: the chosen part Primary, the others Secondary, one line between neighbors, the corners and side borders of buttons at the two ends. It has the three sizes of inputs, parts as wide as their words, icons beside words, and choices that are off. Watched and Light in the thumbnail preview, two toggles that were missed when toggles became buttons, are the shared toggle.
 

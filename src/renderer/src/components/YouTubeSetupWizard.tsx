@@ -200,7 +200,7 @@ export function explainYtConnectError(raw: string): string {
     return 'Google rejected the connection address. This usually means the OAuth client was created as a "Web application" instead of "Desktop app" (step 5). Recreate it as Desktop app and re-import the JSON, or add http://localhost:42813/oauth2callback to the web client\'s authorized redirect URIs.'
   }
   if (m.includes('access_denied')) {
-    return 'The sign-in was cancelled or blocked by Google. If Google said "access blocked" without an Advanced link, the app is still in Testing without you as a test user: publish it (step 4), or add your account under Test users.'
+    return 'The sign-in was cancelled or blocked by Google. If Google said "access blocked" and offered no way to go on, the app is still in Testing without you as a test user: publish it (step 4), or add your account under Test users.'
   }
   if (m.includes('invalid_client') || m.includes('unauthorized_client')) {
     return 'Google didn\'t recognize these credentials. The client ID or secret is wrong: re-import the JSON downloaded in step 5.'
@@ -499,7 +499,9 @@ export function YouTubeSetupWizard({
               </p>
               <p className="text-xs text-secondary leading-relaxed">
                 Google shows a one-time &ldquo;Google hasn&rsquo;t verified this app&rdquo; screen: expected
-                for a personal app. Click <span className="text-label">Advanced</span>, then continue.
+                for a personal app. In its red box, click the link <span className="text-label">Go to (your app&rsquo;s name) (unsafe)</span>.
+                &ldquo;Unsafe&rdquo; only means that Google has not reviewed the app, and the app is your own.
+                If the screen shows <span className="text-label">Advanced</span> instead, click that first.
                 Back in SM, one tiny API call proves the whole chain works.
               </p>
               <div className="flex items-center gap-2">
