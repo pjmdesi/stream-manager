@@ -1,6 +1,7 @@
 /**
  * The browser page shown at the end of an OAuth flow (the localhost
- * callback both youtubeAuth and twitchAuth serve). Styled to match the
+ * callback of the YouTube and Twitch sign-in, served by oauthSignIn.ts).
+ * Styled to match the
  * app's modal design: dark stage, surface-700 card, white/10 border,
  * rounded-xl. Colors are the style guide's hex tokens written literally
  * since no Tailwind exists in a served page.
@@ -9,8 +10,14 @@
  * mark rendered as mojibake ("âœ“"); the icons are inline SVG now and the
  * charset is declared anyway.
  */
-export function oauthResultPage(opts: { ok: boolean; service: 'YouTube' | 'Twitch' }): string {
-  const { ok, service } = opts
+export function oauthResultPage(opts: {
+  ok: boolean
+  service: 'YouTube' | 'Twitch'
+  /** The request reached the sign-in address without the value of the
+   *  sign-in that is waiting (an old tab, for one). Shown with `ok: false`. */
+  notThisSignIn?: boolean
+}): string {
+  const { ok, service, notThisSignIn } = opts
   const icon = ok
     ? `<div style="width:3rem;height:3rem;margin:0 auto 1.25rem;border-radius:9999px;display:flex;align-items:center;justify-content:center;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.35)">
          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
@@ -18,8 +25,10 @@ export function oauthResultPage(opts: { ok: boolean; service: 'YouTube' | 'Twitc
     : `<div style="width:3rem;height:3rem;margin:0 auto 1.25rem;border-radius:9999px;display:flex;align-items:center;justify-content:center;background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.35)">
          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
        </div>`
-  const title = ok ? `Connected to ${service}` : 'Connection failed'
-  const body = ok
+  const title = notThisSignIn ? 'Not the current sign-in' : ok ? `Connected to ${service}` : 'Connection failed'
+  const body = notThisSignIn
+    ? `This page is not part of the sign-in Stream Manager is waiting for. Close this tab. If you were connecting ${service}, start again from the app.`
+    : ok
     ? `You&rsquo;re all set. Stream Manager finishes the connection automatically &mdash; close this tab and head back to the app.`
     : `${service} reported an error during sign-in. Close this tab and return to Stream Manager, where the details are shown &mdash; you can try connecting again from there.`
   return `<!doctype html>

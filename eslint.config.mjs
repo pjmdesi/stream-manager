@@ -25,7 +25,16 @@ const networkGlobals = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'].m
 // that takes the sign-in answer; its ways out are banned below.
 const NETWORK_MODULES = '/^(node:)?(https|http2|net|tls|dgram)$/'
 
+// App rule (INTG-6): what the app listens on is for this PC only unless the
+// user opens it. A listener started without an address takes every network
+// interface. So a port is opened in one place, listenOnThisPc, which names
+// the two addresses of this PC, and a `.listen(` call anywhere else in `src`
+// is an error. (The Stream Relay's listener belongs to ffmpeg; the tests of
+// src/shared/relayGate.ts hold its address.)
+const LISTEN_MESSAGE = 'Opening a port here is banned (app rule, INTG-6). Start a listener through listenOnThisPc (src/main/services/localListener.ts), so that only this PC can reach it.'
+
 const networkSyntax = [
+  { selector: "CallExpression[callee.type='MemberExpression'][callee.property.name='listen']", message: LISTEN_MESSAGE },
   // net.fetch, session.fetch, and any other `.fetch(...)`.
   { selector: "CallExpression[callee.type='MemberExpression'][callee.property.name='fetch']", message: NETWORK_MESSAGE },
   // net.request, http.request, http.get, https.request, https.get.

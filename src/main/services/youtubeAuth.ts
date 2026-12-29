@@ -1,8 +1,6 @@
-import http from 'http'
-import { shell } from 'electron'
 import Store from 'electron-store'
 import { canEncryptSecrets, encryptSecret, readSecret } from './secretStorage'
-import { oauthResultPage } from './oauthCallbackPage'
+import { signInThroughBrowser } from './oauthSignIn'
 import { apiFetch } from './apiLog'
 
 const REDIRECT_PORT = 42813
@@ -60,7 +58,9 @@ export function isConnected(): boolean {
   return !!(t?.refreshToken)
 }
 
-export function buildAuthUrl(clientId: string): string {
+/** `state` is this sign-in's one-time value: Google hands it back with the
+ *  code, and the listener takes no return without it. */
+export function buildAuthUrl(clientId: string, state: string): string {
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: REDIRECT_URI,
@@ -68,42 +68,18 @@ export function buildAuthUrl(clientId: string): string {
     scope: SCOPE,
     access_type: 'offline',
     prompt: 'consent',
+    state,
   })
   return `https://accounts.google.com/o/oauth2/v2/auth?${params}`
 }
 
-/** Opens the system browser and waits for the OAuth callback on localhost. */
-export async function startOAuthFlow(clientId: string): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const server = http.createServer((req, res) => {
-      if (!req.url) return
-      const url = new URL(req.url, `http://localhost:${REDIRECT_PORT}`)
-      const code = url.searchParams.get('code')
-      const error = url.searchParams.get('error')
-
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
-      if (code) {
-        res.end(oauthResultPage({ ok: true, service: 'YouTube' }))
-        server.close()
-        resolve(code)
-      } else {
-        res.end(oauthResultPage({ ok: false, service: 'YouTube' }))
-        server.close()
-        reject(new Error(error || 'Authentication failed'))
-      }
-    })
-
-    server.listen(REDIRECT_PORT, () => {
-      shell.openExternal(buildAuthUrl(clientId))
-    })
-
-    server.on('error', reject)
-
-    // 5-minute timeout
-    setTimeout(() => {
-      server.close()
-      reject(new Error('OAuth timed out'))
-    }, 5 * 60 * 1000)
+/** Opens the system browser on Google's sign-in page and waits for the
+ *  browser to come back to this PC with the code (see oauthSignIn.ts). */
+export function startOAuthFlow(clientId: string): Promise<string> {
+  return signInThroughBrowser({
+    service: 'YouTube',
+    redirectUri: REDIRECT_URI,
+    authUrl: state => buildAuthUrl(clientId, state),
   })
 }
 

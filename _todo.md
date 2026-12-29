@@ -41,42 +41,45 @@
 37. APP-20
 38. APP-2
 39. INTG-1
-40. INTG-3
-41. RULE-4
-42. CONV-6
-43. APP-31
-44. SYNC-10
-45. STR-32
-46. APP-19
-47. APP-39
-48. STR-36
-49. STR-31
-50. STR-25
-51. APP-25
-52. APP-34
-53. APP-35
-54. STR-44
-55. THU-41
-56. STR-49
-57. APP-58
-58. THU-44
-59. CONV-27
-60. CONV-29
-61. THU-48
-62. THU-51
-63. THU-50
-64. THU-49
-65. CONV-30
-66. THU-54
-67. CONV-32
-68. APP-76
-69. APP-101
-70. PLR-44
-71. APP-52
-72. GIT-1
-73. THU-62
-74. PLR-45
-75. THU-37
+40. INTG-6
+41. INTG-3
+42. RULE-4
+43. CONV-6
+44. APP-31
+45. SYNC-10
+46. STR-32
+47. APP-19
+48. APP-39
+49. STR-36
+50. STR-31
+51. STR-25
+52. APP-25
+53. APP-34
+54. APP-35
+55. STR-44
+56. THU-41
+57. STR-49
+58. APP-58
+59. THU-44
+60. CONV-27
+61. CONV-29
+62. THU-48
+63. THU-51
+64. THU-50
+65. THU-49
+66. CONV-30
+67. THU-54
+68. CONV-32
+69. APP-76
+70. APP-101
+71. PLR-44
+72. APP-52
+73. GIT-1
+74. THU-62
+75. PLR-45
+76. THU-37
+77. LNCH-4
+78. STR-76
 
 ## Next up
 
@@ -101,6 +104,8 @@
 19. STR-26
 20. INTG-4
 21. CONV-5
+22. RULE-5
+23. LNCH-5
 
 ## Improvement ideas
 
@@ -325,6 +330,9 @@
 
 - **STR-75** [ui] [impact:3]
   The files grid of the stream sidebar filters by kind of file, in a row of its own under the header: Recordings, Clips, Shorts, Combined, Thumbnails, and Other files (plain videos, images that are no thumbnail, and kinds of file added later). The six buttons are always there in the same places, disabled where a stream has none of a kind, each with the kind's icon and an outline in its tag color. A click shows or hides a kind, and an Alt-click shows that kind alone. The filters hold from one stream to the next and reset when the sidebar closes. A footer under the files lists what the stream holds and says how many files the filters hide. Asked for 2026-12-28, in place of the Video and Images buttons of STR-74. Built 2026-12-28, awaiting review.
+
+- **STR-76** [impact:1]
+  The privacy switch in the sidebar footer should remember the last option the user picked so that they don't have to recheck that it is set correctly when they're ready to push. Currently, if the user sets without pushing, closes then repones the same stream item, the selection is reset to the default (Public).
 
 ### Player
 
@@ -637,17 +645,17 @@
 - **LNCH-1** [needs-design] [investigate]
   Add the ability for the launcher to track which of the apps in each launch group are still open and allow the user to quit them from the launcher. Need to discuss design. We could also add more options to the launcher group items after this such as 2 boolean options: Close with group (checked by default, unchecked means it won't quit when the user clicks the "Quit Group", for example, an app that the user would like to keep open after streaming), and Allow multiple instances (unchecked by default, checked means the app could be attempted to be launched multiple times when the group or individual launch buttons are clicked. Might need to check if it's possible to know if an app can have multiple instances so there's a smaller chance of conflict. If we can, the checkbox would not appear for those apps).
 
-- **LNCH-3**
-  Launch all button is not showing the tooltip with the shortcut key.
-
 - **LNCH-4**
   When the user first sets up a new launch group, and that launch group is the only launch group in the list, it should automatically be set as the default and get the star pin checked.
 
+- **LNCH-5**
+  Launcher layout update: add a permanent sidebar listing activity like the auto-rules currently has. This will bring it more in line with the streams page layout design (adaptive sidebar).
+
 ### Integrations
 
-- **INTG-1** [investigate] [impact:3]
+- **INTG-1** [investigate] [impact:3] [done]
   Investigate binding the stream relay's listener to 127.0.0.1 by default instead of 0.0.0.0. A loopback-only listener does not trigger the Windows Firewall allow prompt, which currently appears for ffmpeg.exe on the first launch of every new version while the relay is enabled. The any-interface bind only matters when the streaming software runs on a different machine and sends to SM over the LAN, so that case should become an explicit toggle (something like "Allow connections from other devices") that switches the bind back. Needs a migration path: anyone who set up the relay under the old bind must get a warning modal on update explaining the change, since a LAN-based setup would otherwise silently stop receiving; offer the toggle right in that modal. Also confirm what Server URL the integrations card displays for same-machine setups (localhost vs LAN IP) to be sure those are unaffected.
-  Built 2026-12-29, awaiting review: the relay listens on 127.0.0.1 by default, so it takes a stream from this PC only. The reason grew on the way: on every interface any device on the network could send a stream into it, and ffmpeg does not check the stream key (a sender with another key is taken with a warning). The switch is in the Stream Relay card, "Allow a stream from another device on my network": it makes a stream key of its own, shows the address for a second PC, listens on every interface, and stops ffmpeg on a sender without the key before anything goes on to YouTube. The notice on update is built for a user who had the relay on; it points to Integrations in place of holding the switch, since the second PC needs the new key. Checked: the listening address in both modes and a refused sender in the built app, and the stop in time with test processes (no connection out in eight runs of eight). Seen 2026-12-29 with a tablet as the second device: a mistyped key was refused and the right one went through to YouTube. That typo (an l read as a 1) changed the key to three random words from EFF's long word list. The firewall prompt, tested 2026-12-29: a copy of ffmpeg in a new folder, which had no firewall rule, listened on 127.0.0.1 for nine seconds, and Windows Firewall asked nothing and added no rule. Not run: a real stream from OBS on this PC.
+  Built 2026-12-29, awaiting review: the relay listens on 127.0.0.1 by default, so it takes a stream from this PC only. The reason grew on the way: on every interface any device on the network could send a stream into it, and ffmpeg does not check the stream key (a sender with another key is taken with a warning). The switch is in the Stream Relay card, "Allow a stream from another device on my network": it makes a stream key of its own, shows the address for a second PC, listens on every interface, and stops ffmpeg on a sender without the key before anything goes on to YouTube. The notice on update is built for a user who had the relay on; it points to Integrations in place of holding the switch, since the second PC needs the new key. Checked: the listening address in both modes and a refused sender in the built app, and the stop in time with test processes (no connection out in eight runs of eight). Seen 2026-12-29 with a tablet as the second device: a mistyped key was refused and the right one went through to YouTube. That typo (an l read as a 1) changed the key to three random words from EFF's long word list. The firewall prompt, tested 2026-12-29: a copy of ffmpeg in a new folder, which had no firewall rule, listened on 127.0.0.1 for nine seconds, and Windows Firewall asked nothing and added no rule. Seen 2026-12-29: a real stream from OBS on this PC to a private YouTube broadcast, with the switch off, went through with no issues.
 
 - **INTG-2** [bug] [ui] [impact:1]
   The Integrations nav item can show Claude's dot orange while the Integrations page says connected. The dot comes from one request made at launch: any failure of it, a network error included, counts as a broken key, and it is not asked again until the app restarts or the key changes. The page asks afresh when it opens. Seen 2026-12-02; a restart turned the dot green. Wanted: a network failure keeps the previous verdict, as the comment on that check already intends, and the Claude check runs again when the Integrations page opens, as the YouTube and Twitch checks do.
@@ -669,6 +677,7 @@
 
 - **INTG-6** [bug] [impact:1]
   The sign-in for YouTube and Twitch waits for the browser's return on every network interface (for up to five minutes per sign-in). It should listen for this PC only, as the style guide's rule on what the app listens on says: nothing but the user's own browser has a reason to reach it, and Windows Firewall can ask about the app during a sign-in because of it. The return address (`http://localhost:<port>/oauth2callback`) is registered in each user's own Google project and Twitch app, so it stays as it is. The proof needs a real sign-in on both services. Found 2026-12-29 while checking the relay's listener (INTG-1); the notes on it are kept outside the repository.
+  Built 2026-12-29, awaiting review: both sign-ins share one listener that takes this PC only (`listenOnThisPc`, the one place the app opens a port, held by lint), and a return is taken only when it carries the one-time value of the sign-in that is waiting. Checked in the built app without a browser: the listening addresses, a refused connection by the network address, and that a stray request neither finishes nor ends a sign-in. Not run: a real sign-in on either service.
 
 ### YouTube & Twitch sync
 
@@ -717,6 +726,9 @@
 
 - **RULE-4** [impact:2]
   Auto-rules activity is not logged. What a rule matched, where it sent the file and why it failed exist only in the Activity list on the Auto-rules page, which is held in memory and is gone when the app closes. Write it to the same place as the other logs (the logs folder under the config directory, through services/appLogs, as the conversion history is): one record per rule event with the time, the rule, the file, the action, the destination chosen and the outcome or error. Raised 2026-11-27 with RULE-2, where the only trace of the failed move was a row in a running app.
+
+- **RULE-5**
+  UI overhaul for auto-rules. It should match the same general layout design as the streams and launcher page: a list of items on the left with an adaptive sidebar on the right. Clicking an item opens the options (which are currently in a modal), in the adaptive sidebar.
 
 ### AI assistance
 
@@ -949,7 +961,7 @@
 - **APP-26** [ui] [impact:3]
   Let the Help modal pop out into its own window (2026-09-06). The modal is the default, but a modal covering the exact UI the user is trying to understand defeats the purpose: add a button (footer candidate) that breaks the Help content out into a separate window the user can place beside the app. No state passes between Help and the rest of the app, so the content is fully self-contained. Implementation notes: the player's pop-out video window is the precedent (own BrowserWindow + dedicated preload, see out/preload/popup.js); the pop-out should preserve the section the user was reading, remember its size/position, and reopening Help while the window is open should focus the window instead of showing the modal. Close buttons follow the style guide's same-slot rule.
 
-- **APP-31** [bug] [blocked:INTG-1] [impact:2]
+- **APP-31** [bug] [impact:2] [done]
   2026-09-08 update: the destruction described here is FIXED by APP-32 (shipped in v2.6.0). What remains of this item is the optional stable-binaries follow-up in the last paragraph (firewall prompt once per ffmpeg version instead of once per build); re-tag or drop at the next triage.
   A second launch of the portable exe destroys the running instance's files. Found 2026-09-08 during the v2.6.0 sweep: the portable launcher (electron-builder's NSIS portable script) unpacks every launch of the same build into ONE fixed Temp folder (name = a per-build id) and runs `RMDir /r` on it both before unpacking and after its app instance exits. Double-clicking the exe while SM sits in the tray therefore hits the single-instance lock, exits, and its launcher deletes everything the running instance has not locked; ffprobe goes first (it is not held open), and the symptom is "video:probe ... ENOENT" hours later. Present in every portable build to date. The v2.6.0 sweep only fixed the redundant instance running its full startup (window flash, second tray icon, relay respawn); the deletion remains, and the checklist documents the workaround (bring SM back via the tray; quit before relaunching).
   Tried and reverted 2026-09-08: `portable.unpackDirName: true` (private per-process folder per launch, so the second launcher only deletes its own). It works, but Windows Firewall keys rules by executable path, so the relay's ffmpeg listener prompted on EVERY launch instead of once per build. Unacceptable for relay users.

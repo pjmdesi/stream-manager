@@ -90,6 +90,10 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - The Integrations page keeps its content to the same width as Settings.
 - In a narrow window the row of tabs in Settings scrolls along with the page, so the tab of the section you are in stays in view.
 
+## Integrations
+
+- The sign-in for YouTube and Twitch can be reached from this PC only. Before, another device on your network could reach it for the few minutes a sign-in was open.
+
 ## Stream Relay
 
 - The Stream Relay takes a stream from this PC only. Before, any device on your network could send one to it, and the Stream Key shown in the card was not checked. If your streaming software runs on this PC, nothing changes.
