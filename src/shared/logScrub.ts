@@ -29,6 +29,13 @@ export interface ScrubRules {
   /** The user's folder, in every spelling it can be printed in (the long
    *  path and, where Windows has one, the short 8.3 path). */
   homes: readonly string[]
+  /** For a history of files (the conversion history, the auto-rules log):
+   *  a name is kept as it stands, also where it has the shape of a stream
+   *  key. `clip-0001-take-0002.mp4` is four groups of four, and a history
+   *  that wrote it as [secret].mp4 could no longer say which file it was.
+   *  Everything else is scrubbed as always: a key the app holds, a stream
+   *  address, a token. */
+  keepNames?: boolean
 }
 
 /** Below this length a value is not looked for: too likely to be a word. */
@@ -85,7 +92,7 @@ export function scrubLine(text: string, rules: ScrubRules): string {
     .replace(QUERY_VALUE, `$1${SECRET_MARK}`)
     .replace(BEARER, `$1${SECRET_MARK}`)
     .replace(KNOWN_PREFIX, SECRET_MARK)
-    .replace(STREAM_KEY_SHAPE, SECRET_MARK)
+  if (!rules.keepNames) out = out.replace(STREAM_KEY_SHAPE, SECRET_MARK)
   // The longest spelling first: the short path is no part of the long one,
   // but a folder inside the other would otherwise be cut in two.
   const homes = [...new Set(rules.homes.filter(Boolean))].sort((a, b) => b.length - a.length)
@@ -94,4 +101,17 @@ export function scrubLine(text: string, rules: ScrubRules): string {
     if (pattern) out = out.replace(pattern, HOME_MARK)
   }
   return out
+}
+
+/** A record with every string in it scrubbed: the values of its fields, at
+ *  any depth. Field names, numbers, and everything else stay as they are. */
+export function scrubDeep<T>(value: T, scrub: (text: string) => string): T {
+  if (typeof value === 'string') return scrub(value) as T
+  if (Array.isArray(value)) return value.map(item => scrubDeep(item, scrub)) as T
+  if (value !== null && typeof value === 'object') {
+    const out: Record<string, unknown> = {}
+    for (const [key, item] of Object.entries(value as Record<string, unknown>)) out[key] = scrubDeep(item, scrub)
+    return out as T
+  }
+  return value
 }

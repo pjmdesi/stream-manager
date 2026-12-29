@@ -2,7 +2,7 @@
 // Every value here is made up for the test.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { scrubLine, SECRET_MARK, HOME_MARK } from './logScrub.ts'
+import { scrubDeep, scrubLine, SECRET_MARK, HOME_MARK } from './logScrub.ts'
 import { formatLogLine } from './logLine.ts'
 
 const none = { secrets: [], homes: [] }
@@ -93,4 +93,46 @@ test('a key the app holds, inside a stream address, leaves one mark and no stray
   assert.equal(scrubLine("Input #0, flv, from 'rtmp://0.0.0.0:1935/sm/maple-rocket-violin':", rules), `Input #0, flv, from 'rtmp://0.0.0.0:1935/sm/${SECRET_MARK}':`)
   // What stands behind a held key in the same part of the address goes too.
   assert.equal(scrubLine(`rtmp://a.rtmp.youtube.com/live2/${KEY}extra)`, rules), `rtmp://a.rtmp.youtube.com/live2/${SECRET_MARK})`)
+})
+
+// A history of files (the conversion history, the auto-rules log).
+
+test('in a history of files a name is kept, also where it looks like a stream key', () => {
+  const name = 'D:\\Clips\\clip-0001-take-0002.mp4'
+  // Everywhere else four groups of four go: that is the shape of a stream key.
+  assert.equal(scrubLine(name, none), `D:\\Clips\\${SECRET_MARK}.mp4`)
+  assert.equal(scrubLine(name, { ...none, keepNames: true }), name)
+})
+
+test('a history of files still loses every real secret and the user folder', () => {
+  const rules = { secrets: [KEY, 'made-up-client-secret-0001'], homes: ['C:\\Users\\somebody'], keepNames: true }
+  // A key the app holds goes by value, whatever its shape.
+  assert.equal(scrubLine(`D:\\Clips\\${KEY}.mp4`, rules), `D:\\Clips\\${SECRET_MARK}.mp4`)
+  // A custom preset that sends to a stream address.
+  assert.equal(scrubLine('-c copy -f flv rtmp://a.rtmp.youtube.com/live2/wxyz-wxyz-wxyz-wxyz', rules), `-c copy -f flv rtmp://a.rtmp.youtube.com/live2/${SECRET_MARK}`)
+  assert.equal(scrubLine('failed for made-up-client-secret-0001', rules), `failed for ${SECRET_MARK}`)
+  assert.equal(scrubLine('C:\\Users\\somebody\\Videos\\a.mp4', rules), `${HOME_MARK}\\Videos\\a.mp4`)
+})
+
+test('every string of a record is scrubbed, and nothing else is touched', () => {
+  const rules = { secrets: [], homes: ['C:\\Users\\somebody'], keepNames: true }
+  const scrub = (text: string): string => scrubLine(text, rules)
+  const record = {
+    event: 'end', id: 'job-17', outcome: 'done', percent: undefined, encodeSec: 12.5, keptOriginal: true, stream: null,
+    inputs: [{ path: 'C:\\Users\\somebody\\Videos\\in.mkv', bytes: 1000, width: 1920 }],
+    output: 'C:\\Users\\somebody\\Videos\\out.mp4',
+    encode: { args: '-i "C:/Users/somebody/Videos/in.mkv" -c:v libx264 "C:\\Users\\somebody\\Videos\\out.mp4.tmp"', videoEncoder: 'libx264', audioEncoder: null },
+  }
+  const cleaned = scrubDeep(record, scrub)
+  assert.deepEqual(cleaned, {
+    event: 'end', id: 'job-17', outcome: 'done', percent: undefined, encodeSec: 12.5, keptOriginal: true, stream: null,
+    inputs: [{ path: `${HOME_MARK}\\Videos\\in.mkv`, bytes: 1000, width: 1920 }],
+    output: `${HOME_MARK}\\Videos\\out.mp4`,
+    encode: { args: `-i "${HOME_MARK}/Videos/in.mkv" -c:v libx264 "${HOME_MARK}\\Videos\\out.mp4.tmp"`, videoEncoder: 'libx264', audioEncoder: null },
+  })
+  assert.ok(!JSON.stringify(cleaned).includes('somebody'))
+  // Cleaning a cleaned record changes nothing: the rewrite at launch runs once.
+  assert.deepEqual(scrubDeep(cleaned, scrub), cleaned)
+  // The record handed in is left as it was.
+  assert.equal(record.output, 'C:\\Users\\somebody\\Videos\\out.mp4')
 })

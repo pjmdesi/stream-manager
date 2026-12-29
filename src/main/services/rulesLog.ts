@@ -1,5 +1,5 @@
 import { appendLogRecord, initLog } from './appLogs'
-import { scrubForLog } from './appConsole'
+import { scrubPathsForLog } from './appConsole'
 import { buildRuleRecord, type RuleLogFields } from '../../shared/ruleLogRecord'
 
 // The auto-rules log (RULE-4): `logs/sm-auto-rules.log`, the history of
@@ -40,7 +40,7 @@ export function initRulesLog(): void {
  *  itself, and a record that cannot be built must not stop a rule. */
 export function logRule(fields: RuleLogFields): void {
   try {
-    appendLogRecord(LOG_NAME, buildRuleRecord(fields, scrubForLog))
+    appendLogRecord(LOG_NAME, buildRuleRecord(fields, scrubPathsForLog))
   } catch (err) {
     console.warn('[auto-rules log] a record could not be written:', err instanceof Error ? err.message : String(err))
   }

@@ -48,23 +48,40 @@ export function localIsoTime(ms = Date.now()): string {
 /** Launch-time care for one log: the file exists with the current header
  *  (so the folder is never empty and a reader knows what the file is),
  *  records older than maxAgeDays are gone, and so is any text that is
- *  not a whole record (a write the app did not live to finish). A rewrite
+ *  not a whole record (a write the app did not live to finish). With
+ *  `clean`, every record that stays is brought to the form new records
+ *  are written in (a rule about what a record may hold that came later
+ *  than the record); the file is rewritten only when that changed one. A rewrite
  *  goes through a temp sibling that is flushed and then renamed over the
  *  log (the shape of the _meta.json write), so a crash mid-rewrite leaves
  *  either the old file or the new one. Synchronous and meant for launch,
  *  before anything can append to the log. */
-export function initLog(name: string, opts: { header: string[]; maxAgeDays: number }): void {
+export function initLog(
+  name: string,
+  opts: { header: string[]; maxAgeDays: number; clean?: (record: Record<string, unknown>) => Record<string, unknown> }
+): void {
   const file = logFilePath(name)
   let text = ''
   try { text = fs.readFileSync(file, 'utf-8') } catch { /* a new log */ }
   const { header, records, dropped } = parseLogRecords(text)
   const cutoff = Date.now() - opts.maxAgeDays * 86_400_000
-  const kept = records.filter(r => {
+  let kept = records.filter(r => {
     const t = typeof r.time === 'string' ? Date.parse(r.time) : NaN
     return !Number.isFinite(t) || t >= cutoff
   })
+  let cleaned = false
+  if (opts.clean) {
+    const clean = opts.clean
+    kept = kept.map(record => {
+      // A record that cannot be cleaned stays as it is: the log is kept.
+      let next = record
+      try { next = clean(record) } catch { return record }
+      if (JSON.stringify(next) !== JSON.stringify(record)) cleaned = true
+      return next
+    })
+  }
   const headerCurrent = header.join('\n') === opts.header.join('\n')
-  if (text && headerCurrent && dropped === 0 && kept.length === records.length) return
+  if (text && headerCurrent && dropped === 0 && kept.length === records.length && !cleaned) return
   const tmp = `${file}.tmp`
   try {
     const fd = fs.openSync(tmp, 'w')

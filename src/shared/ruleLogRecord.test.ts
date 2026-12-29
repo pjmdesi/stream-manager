@@ -73,3 +73,9 @@ test('a fault of the watcher itself names the rule when there is one', () => {
   assert.deepEqual(buildRuleRecord({ event: 'watch error', error: 'EPERM: watch D:\\OBS' }, scrub), { event: 'watch error', error: 'EPERM: watch D:\\OBS' })
   assert.deepEqual(buildRuleRecord({ event: 'watch error', rule: RULE, error: `the watch folder could not be read: ${HOME}\\Videos` }, scrub), { event: 'watch error', rule: RULE, error: `the watch folder could not be read: ${HOME_MARK}\\Videos` })
 })
+
+test('a file whose name looks like a stream key keeps its name, as the app hands the scrubber over', () => {
+  const paths = (text: string): string => scrubLine(text, { secrets: [], homes: [HOME], keepNames: true })
+  const record = buildRuleRecord({ event: 'matched', id: 'a9', rule: RULE, action: 'move', file: `${HOME}\\Videos\\clip-0001-take-0002.mp4` }, paths)
+  assert.equal(record.file, `${HOME_MARK}\\Videos\\clip-0001-take-0002.mp4`)
+})

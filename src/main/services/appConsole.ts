@@ -119,6 +119,13 @@ export function scrubForLog(text: string): string {
   return scrubLine(text, { secrets: currentSecrets(), homes })
 }
 
+/** The same for a history of files (the conversion history, the auto-rules
+ *  log): a file's name is kept as it stands, also where it has the shape of
+ *  a stream key (`keepNames` in `shared/logScrub`). */
+export function scrubPathsForLog(text: string): string {
+  return scrubLine(text, { secrets: currentSecrets(), homes, keepNames: true })
+}
+
 // ── The file ────────────────────────────────────────────────────────────────
 
 let pending: string[] = []
