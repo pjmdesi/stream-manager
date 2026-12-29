@@ -85,6 +85,13 @@
 81. PLR-46
 82. GIT-2
 83. APP-67
+84. STR-64
+85. PLR-38
+86. PLR-42
+87. LIVE-4
+88. APP-66
+89. APP-71
+90. APP-73
 
 ## Next up
 
@@ -563,7 +570,7 @@
 - **THU-53** [bug] [impact:2]
   A thumbnail design stores each image layer as a full path into the library's `_thumbnail-assets` folder. A library that is moved, or opened on another PC under a different path, loses the images of every design made before the move: 94 of 95 designs in the library where this was found (2026-12-02). The image files themselves move with the library, so a stored path that is gone can be resolved against the current library's assets folder, and saved relative to it from then on. Templates with image layers are affected the same way. Until this is fixed, THU-54 keeps such a design from overwriting its saved image.
 
-- **THU-54** [bug] [impact:2] [needs-review]
+- **THU-54** [bug] [impact:2] [done]
   The editor saves a design while an image layer's file cannot be loaded, and writes a new thumbnail image without that layer over the good one. A missing font already pauses the image; a missing image file does not. Found 2026-12-02 on a moved library (THU-53), where every design lost its image files at once.
   Built 2026-12-02, awaiting review.
 
