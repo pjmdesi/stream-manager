@@ -29,7 +29,7 @@ const REVIEWED: Record<string, string> = {
   'electron-store': 'No network. Reads and writes the settings files.',
   'ffmpeg-static': 'No network while the app runs: it is the path of the ffmpeg program. (Installing it downloads that program.)',
   'ffprobe-static': 'No network. The path of the ffprobe program.',
-  'fluent-ffmpeg': 'No network of its own. Starts ffmpeg, which sends the stream of a relay to its address: that is no API call.',
+  'fluent-ffmpeg': 'No network. Starts ffmpeg for conversions, clips, and combines, on files. (The relay starts ffmpeg itself, without this package.)',
   'image-size': 'No network. Reads the size of an image from its bytes.',
   'konva': 'No network. Draws the thumbnail canvas.',
   'lucide-react': 'No network. Icons.',

@@ -23,10 +23,18 @@ import os from 'os'
 import { requireFfmpegBin } from '../ffmpegService'
 import { trackChild } from '../ffmpegChildren'
 import { scrubForLog } from '../appConsole'
+import { sentWithWrongKey } from '../../../shared/relayGate'
 
 export interface RelayConfig {
   port: number
-  inboundKey: string       // identifier Aitum sends; just for matching the listen URL
+  /** The address ffmpeg listens on: this PC only, or every interface when
+   *  the user has opened the relay to the network (`shared/relayGate`). */
+  listenHost: string
+  inboundKey: string       // the stream key the sender uses; part of the listen URL
+  /** A sender that does not carry `inboundKey` is refused. ffmpeg itself
+   *  takes any sender, so this is the manager's own check. Set while the
+   *  relay is open to the network. */
+  requireKey: boolean
   youtubeBase: string      // 'rtmp://a.rtmp.youtube.com/live2'
   outboundKey: string      // channel's persistent YouTube stream key
 }
@@ -45,6 +53,9 @@ export interface RelayStatus {
   error?: string
   /** Wall-clock ms when the current streaming session started. */
   streamStartedAt?: number
+  /** Wall-clock ms when a sender was last refused for not carrying the
+   *  stream key. Cleared when a stream is taken, and when the relay stops. */
+  refusedAt?: number
 }
 
 export interface RelayStats {
@@ -80,6 +91,12 @@ export class RelayManager extends EventEmitter {
   // crashed-repeatedly message so the root cause (wrong key, port in use)
   // reaches the user instead of only the generic text.
   private lastErrorLine: string | null = null
+  // What the current ffmpeg has printed before its stream began: the lines
+  // that tell a sender without the key are looked for in all of it, since a
+  // line can arrive in two chunks.
+  private outputBeforeStream = ''
+  // The current ffmpeg was stopped by the key check. Its exit is no crash.
+  private refusing = false
 
   /** Start (or restart) the relay with the given config. Idempotent — calling
    *  with the same config while running is a no-op; calling with a different
@@ -124,7 +141,7 @@ export class RelayManager extends EventEmitter {
       this.child = null
     }
     this.streamingNow = false
-    this.updateStatus({ state: 'idle', error: undefined, streamStartedAt: undefined })
+    this.updateStatus({ state: 'idle', error: undefined, streamStartedAt: undefined, refusedAt: undefined })
   }
 
   /** stop() and start()'s config-change branch null `this.child` before its
@@ -153,7 +170,9 @@ export class RelayManager extends EventEmitter {
 
   private configEquals(a: RelayConfig, b: RelayConfig): boolean {
     return a.port === b.port
+      && a.listenHost === b.listenHost
       && a.inboundKey === b.inboundKey
+      && a.requireKey === b.requireKey
       && a.youtubeBase === b.youtubeBase
       && a.outboundKey === b.outboundKey
   }
@@ -161,12 +180,19 @@ export class RelayManager extends EventEmitter {
   private buildArgs(cfg: RelayConfig): string[] {
     // -listen 1 makes ffmpeg a one-shot RTMP server. -c copy forwards bytes
     // with zero re-encode — minimal CPU regardless of inbound bitrate.
+    //
+    // The listener takes a stream from this PC only unless the user has
+    // opened it to the network (INTG-1, 2026-12-29; `cfg.listenHost`). It
+    // listened on every network interface for everyone before, so another
+    // device on the network could send a stream into it, and what the relay
+    // receives goes out under the user's own stream key. Listening on the
+    // loopback address also means Windows Firewall has nothing to ask about.
     return [
       '-hide_banner',
       '-loglevel', 'info',
       '-listen', '1',
       '-f', 'flv',
-      '-i', `rtmp://0.0.0.0:${cfg.port}/sm/${cfg.inboundKey}`,
+      '-i', `rtmp://${cfg.listenHost}:${cfg.port}/sm/${cfg.inboundKey}`,
       '-c', 'copy',
       '-f', 'flv',
       `${cfg.youtubeBase}/${cfg.outboundKey}`,
@@ -194,6 +220,8 @@ export class RelayManager extends EventEmitter {
 
     this.child = child
     this.streamingNow = false
+    this.outputBeforeStream = ''
+    this.refusing = false
     // Registered so quit kills it (a relay ffmpeg used to outlive the app
     // and hold the port) and so a replaced child that ignored SIGTERM is
     // swept (ffmpegChildren.ts).
@@ -206,7 +234,11 @@ export class RelayManager extends EventEmitter {
     // a phantom restart loop while the new child runs fine in the background.
     child.stderr?.on('data', (chunk: Buffer) => {
       if (this.child !== child) return
-      this.handleStderr(chunk.toString())
+      const text = chunk.toString()
+      // The key check comes before anything else reads the chunk: a sender
+      // that is refused must never count as a stream that has started.
+      if (cfg.requireKey && !this.streamingNow && this.refuseWithoutKey(child, text)) return
+      this.handleStderr(text)
     })
     child.on('error', (err) => {
       if (this.child !== child) return
@@ -230,13 +262,30 @@ export class RelayManager extends EventEmitter {
     }, 500)
   }
 
+  /** The key check of a relay that is open to the network. ffmpeg's
+   *  listener takes a sender whatever key it carries and only prints a line
+   *  about it, so the manager reads that line and stops ffmpeg at once. The
+   *  line comes with the sender's first exchange, well before ffmpeg has
+   *  read enough of the stream to connect to YouTube (`shared/relayGate`
+   *  has the test). True when the sender was refused. */
+  private refuseWithoutKey(child: ChildProcess, text: string): boolean {
+    if (this.refusing) return true
+    this.outputBeforeStream = (this.outputBeforeStream + text).slice(-8000)
+    if (!sentWithWrongKey(this.outputBeforeStream)) return false
+    this.refusing = true
+    try { child.kill('SIGKILL') } catch { /* already gone */ }
+    console.warn('[relay] refused a stream that did not carry the stream key')
+    this.updateStatus({ refusedAt: Date.now() })
+    return true
+  }
+
   private handleStderr(text: string): void {
 
     // First sign of actual stream ingestion. ffmpeg prints "Stream mapping:"
     // once it's negotiated codecs with the inbound stream and is ready to mux.
     if (text.includes('Stream mapping:') && !this.streamingNow) {
       this.streamingNow = true
-      this.updateStatus({ state: 'streaming', streamStartedAt: Date.now() })
+      this.updateStatus({ state: 'streaming', streamStartedAt: Date.now(), refusedAt: undefined })
       this.emit('stream-started')
     }
 
@@ -298,6 +347,19 @@ export class RelayManager extends EventEmitter {
     }
     if (!this.config) {
       this.updateStatus({ state: 'idle', streamStartedAt: undefined })
+      return
+    }
+    // A sender refused by the key check: ffmpeg was stopped on purpose, so
+    // this exit does not count toward the crash budget. A device that keeps
+    // trying could otherwise push the relay into its error state. The
+    // listener is back after a short pause.
+    if (this.refusing) {
+      this.refusing = false
+      this.updateStatus({ state: 'restarting' })
+      this.respawnTimer = setTimeout(() => {
+        this.respawnTimer = null
+        this.spawn()
+      }, 1000)
       return
     }
 

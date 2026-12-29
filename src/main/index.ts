@@ -515,7 +515,7 @@ app.whenReady().then(() => {
     const twitch = getTwitchTokens()
     return [
       config.youtubeClientSecret, config.twitchClientSecret, config.claudeApiKey,
-      config.streamRelayOutboundKey, config.streamRelayInboundKey,
+      config.streamRelayOutboundKey, config.streamRelayInboundKey, config.streamRelayNetworkKey,
       youtube?.accessToken, youtube?.refreshToken, twitch?.accessToken, twitch?.refreshToken,
     ].filter((value): value is string => typeof value === 'string' && value.length > 0)
   })

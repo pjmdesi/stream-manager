@@ -871,6 +871,8 @@ contextBridge.exposeInMainWorld('api', {
     ipcRenderer.invoke('stream-relay:disable'),
   streamRelayReapplyConfig: () =>
     ipcRenderer.invoke('stream-relay:reapply-config'),
+  streamRelayNetworkAddresses: () =>
+    ipcRenderer.invoke('stream-relay:network-addresses'),
   onRelayStatus: (cb: (status: any) => void) => {
     const listener = (_: unknown, payload: any) => cb(payload)
     ipcRenderer.on('stream-relay:status', listener)

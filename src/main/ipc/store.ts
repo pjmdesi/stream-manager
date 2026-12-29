@@ -109,7 +109,7 @@ export function applyUiZoomToWindows(percent: number, announce: boolean): void {
 // The config fields holding secrets — encrypted at rest via safeStorage
 // (see services/secretStorage). Only these fields are touched: the rest of
 // app-config stays readable, hand-editable JSON.
-const SECRET_CONFIG_KEYS = ['youtubeClientSecret', 'twitchClientSecret', 'claudeApiKey'] as const
+const SECRET_CONFIG_KEYS = ['youtubeClientSecret', 'twitchClientSecret', 'claudeApiKey', 'streamRelayNetworkKey'] as const
 
 export function setConfigPartial(partial: Partial<AppConfig>): void {
   const s = getStore()

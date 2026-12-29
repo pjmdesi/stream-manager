@@ -11,6 +11,7 @@ import { Tooltip } from '../ui/Tooltip'
 import { SegmentedRadio } from '../ui/SegmentedRadio'
 import { useStore } from '../../hooks/useStore'
 import { useOnlineStatus } from '../../hooks/useOnlineStatus'
+import { isRelayKey, makeRelayKey, relayListen } from '../../../../shared/relayGate'
 import { quotaColor } from '../../lib/quotaColor'
 import { cleanIpcError } from '../../lib/ipcError'
 import { YouTubeImportModal } from '../streams/YouTubeImportModal'
@@ -95,7 +96,10 @@ export function IntegrationsPage({ initialStatus }: {
   const [srOutboundKey, setSrOutboundKey] = useState<string>(config.streamRelayOutboundKey ?? '')
   const [srFetchingKey, setSrFetchingKey] = useState(false)
   const [srFetchError, setSrFetchError] = useState<string | null>(null)
-  const [srCopied, setSrCopied] = useState<'server' | 'key' | null>(null)
+  // Which copyable row was just copied: 'server', 'key', or a network address.
+  const [srCopied, setSrCopied] = useState<string | null>(null)
+  // This PC's addresses on its networks, for the row a second PC copies.
+  const [srAddresses, setSrAddresses] = useState<string[]>([])
   const [srStatus, setSrStatus] = useState<RelayStatus>({ state: 'idle' })
   const [srStats, setSrStats] = useState<RelayStats | null>(null)
   const [srLifecycle, setSrLifecycle] = useState<OrchestratorEvent | null>(null)
@@ -227,7 +231,37 @@ export function IntegrationsPage({ initialStatus }: {
     }
   }
 
-  const srCopyToClipboard = async (text: string, kind: 'server' | 'key') => {
+  // Where the relay listens and which key a sender needs, from the saved
+  // settings (the same rule the main process applies, `shared/relayGate`).
+  const srListen = relayListen({
+    allowNetwork: config.streamRelayAllowNetwork,
+    networkKey: config.streamRelayNetworkKey,
+    localKey: config.streamRelayInboundKey,
+  })
+  const srNewKey = (): string => makeRelayKey(count => crypto.getRandomValues(new Uint8Array(count)))
+
+  // The relay open to the network (INTG-1). Turning it on makes the key a
+  // sender has to carry, the first time; turning it off keeps that key, so
+  // a second PC that was set up once works again when it comes back on.
+  const srToggleNetwork = async (next: boolean) => {
+    if (next) {
+      const kept = config.streamRelayNetworkKey ?? ''
+      await updateConfig({ streamRelayAllowNetwork: true, streamRelayNetworkKey: isRelayKey(kept) ? kept : srNewKey() })
+    } else {
+      await updateConfig({ streamRelayAllowNetwork: false })
+    }
+    if (config.streamRelayEnabled) await window.api.streamRelayReapplyConfig()
+  }
+  const srReplaceNetworkKey = async () => {
+    await updateConfig({ streamRelayNetworkKey: srNewKey() })
+    if (config.streamRelayEnabled) await window.api.streamRelayReapplyConfig()
+  }
+  useEffect(() => {
+    if (!config.streamRelayAllowNetwork) return
+    window.api.streamRelayNetworkAddresses().then(setSrAddresses).catch(() => {})
+  }, [config.streamRelayAllowNetwork])
+
+  const srCopyToClipboard = async (text: string, kind: string) => {
     try {
       await navigator.clipboard.writeText(text)
       setSrCopied(kind)
@@ -279,8 +313,8 @@ export function IntegrationsPage({ initialStatus }: {
   const [ytWizardOpen, setYtWizardOpen] = useState(false)
 
   // ── Secret reveal ─────────────────────────────────────────────────────────
-  type RevealField = 'yt-secret' | 'tw-secret' | 'claude-key' | 'sr-key'
-  const ALL_REVEAL_FIELDS: RevealField[] = ['yt-secret', 'tw-secret', 'claude-key', 'sr-key']
+  type RevealField = 'yt-secret' | 'tw-secret' | 'claude-key' | 'sr-key' | 'sr-net-key'
+  const ALL_REVEAL_FIELDS: RevealField[] = ['yt-secret', 'tw-secret', 'claude-key', 'sr-key', 'sr-net-key']
   const [revealed, setRevealed] = useState<Set<RevealField>>(new Set())
   // 'all' is the sentinel for the header "Reveal all" action — the
   // confirmation modal is shared with the per-field reveal.
@@ -743,20 +777,64 @@ export function IntegrationsPage({ initialStatus }: {
                       : <Copy size={12} className="text-secondary group-hover:text-primary transition-colors shrink-0" />}
                   </button>
                   </Tooltip>
-                  <Tooltip content="Click to copy" triggerClassName="self-start">
-                  <button
-                    onClick={() => srCopyToClipboard(config.streamRelayInboundKey || 'live', 'key')}
-                    className="group flex items-center gap-3 px-2 py-1 btn-shape hover-layer transition-colors text-left"
-                  >
-                    <span className="text-xs text-secondary w-20 shrink-0">Stream Key</span>
-                    <code className="font-mono text-xs font-semibold text-primary select-all">
-                      {config.streamRelayInboundKey || 'live'}
-                    </code>
-                    {srCopied === 'key'
-                      ? <Check size={12} className="text-success-400 shrink-0" />
-                      : <Copy size={12} className="text-secondary group-hover:text-primary transition-colors shrink-0" />}
-                  </button>
-                  </Tooltip>
+                  {/* The same server, as a second PC has to name it: this
+                      PC's address on the network. Only while the relay is
+                      open to the network. */}
+                  {srListen.requireKey && srAddresses.map(address => (
+                    <Tooltip key={address} content="Click to copy" triggerClassName="self-start">
+                    <button
+                      onClick={() => srCopyToClipboard(`rtmp://${address}:${srPort || 1935}/sm`, `net-${address}`)}
+                      className="group flex items-center gap-3 px-2 py-1 btn-shape hover-layer transition-colors text-left"
+                    >
+                      <span className="text-xs text-secondary w-20 shrink-0">Second PC</span>
+                      <code className="font-mono text-xs font-semibold text-primary select-all">
+                        rtmp://{address}:{srPort || 1935}/sm
+                      </code>
+                      {srCopied === `net-${address}`
+                        ? <Check size={12} className="text-success-400 shrink-0" />
+                        : <Copy size={12} className="text-secondary group-hover:text-primary transition-colors shrink-0" />}
+                    </button>
+                    </Tooltip>
+                  ))}
+                  {/* The key of a relay on this PC is the same word for
+                      everyone and is shown. The key of a relay that is open
+                      to the network keeps other devices out: dots until it
+                      is revealed, and the click copies the key itself. */}
+                  <div className="flex items-center gap-1 self-start">
+                    <Tooltip content="Click to copy">
+                    <button
+                      onClick={() => srCopyToClipboard(srListen.key, 'key')}
+                      className="group flex items-center gap-3 px-2 py-1 btn-shape hover-layer transition-colors text-left"
+                    >
+                      <span className="text-xs text-secondary w-20 shrink-0">Stream Key</span>
+                      <code className="font-mono text-xs font-semibold text-primary select-all">
+                        {srListen.requireKey && !revealed.has('sr-net-key') ? '••••-••••-••••-••••-••••' : srListen.key}
+                      </code>
+                      {srCopied === 'key'
+                        ? <Check size={12} className="text-success-400 shrink-0" />
+                        : <Copy size={12} className="text-secondary group-hover:text-primary transition-colors shrink-0" />}
+                    </button>
+                    </Tooltip>
+                    {srListen.requireKey && (
+                      <>
+                        <Tooltip content={revealed.has('sr-net-key') ? 'Hide the key' : 'Show the key'}>
+                          <button
+                            type="button"
+                            onClick={() => requestReveal('sr-net-key')}
+                            aria-label={revealed.has('sr-net-key') ? 'Hide the key' : 'Show the key'}
+                            className="p-1.5 btn-shape hover-layer text-secondary hover:text-primary transition-colors"
+                          >
+                            {revealed.has('sr-net-key') ? <EyeOff size={13} /> : <Eye size={13} />}
+                          </button>
+                        </Tooltip>
+                        <Tooltip content="Replace the key. The old one stops working.">
+                          <Button variant="secondary" size="sm" onClick={srReplaceNetworkKey} disabled={srFieldsLocked}>
+                            New key
+                          </Button>
+                        </Tooltip>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -800,6 +878,28 @@ export function IntegrationsPage({ initialStatus }: {
                     />
                     <p className="text-xs text-secondary">RTMP's default is 1935. Change only if it conflicts with something else on your machine.</p>
                   </div>
+                )}
+              </div>
+
+              {/* The relay open to the network (INTG-1), for streaming
+                  software on a second PC. Off, the relay listens on this PC
+                  only. On, it listens on every interface and refuses a
+                  sender that does not carry the key above. */}
+              <div className="flex flex-col gap-1.5">
+                <Switch
+                  size="sm"
+                  checked={!!config.streamRelayAllowNetwork}
+                  onChange={srToggleNetwork}
+                  disabled={srFieldsLocked}
+                  label="Allow a stream from another device on my network"
+                />
+                {config.streamRelayAllowNetwork ? (
+                  <div className="flex items-start gap-2 px-3 py-2 note-shape bg-caution-500/10 border-caution-500/30 text-xs text-caution-300">
+                    <AlertCircle size={12} className="shrink-0 mt-0.5" />
+                    <span>Any device on your network can reach the relay now. It only takes a stream that carries the Stream Key above, so keep that key to yourself. Every sender needs it, your streaming software on this PC included. Windows Firewall may ask about ffmpeg: allow it for your network.</span>
+                  </div>
+                ) : (
+                  <p className="text-xs text-secondary pl-6">The relay takes a stream from this PC only. Turn this on if your streaming software runs on a second PC.</p>
                 )}
               </div>
 
@@ -860,6 +960,16 @@ export function IntegrationsPage({ initialStatus }: {
                   </p>
                 )}
               </div>
+
+              {/* A sender the key check turned away. Without this line a
+                  second PC with a mistyped key only sees its own software
+                  fail to connect. */}
+              {config.streamRelayEnabled && srListen.requireKey && srStatus.refusedAt && (
+                <div className="flex items-start gap-2 px-3 py-2 note-shape bg-caution-500/10 border-caution-500/30 text-xs text-caution-300">
+                  <AlertCircle size={12} className="shrink-0 mt-0.5" />
+                  <span>A stream without this relay's Stream Key was refused at {new Date(srStatus.refusedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. If it was yours, copy the Stream Key above into your streaming software.</span>
+                </div>
+              )}
 
               {/* Live error from manager */}
               {srStatus.state === 'error' && srStatus.error && (

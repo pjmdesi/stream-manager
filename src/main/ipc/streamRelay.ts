@@ -10,7 +10,10 @@
  * renderer can later call `relay:enable`/`relay:disable` to toggle.
  */
 import { ipcMain } from 'electron'
-import { getConfig } from './store'
+import os from 'os'
+import { getConfig, getConfigDecrypted, getStore, setConfigPartial } from './store'
+import type { AppConfig } from '../../shared/config'
+import { relayListen } from '../../shared/relayGate'
 import { broadcast } from '../services/broadcast'
 import { relayManager, RelayConfig, RelayStatus, RelayStats } from '../services/streamRelay/relayManager'
 import { activeBroadcastService, ActivePickResult } from '../services/streamRelay/activeBroadcast'
@@ -19,14 +22,49 @@ import { relayOrchestrator, OrchestratorEvent } from '../services/streamRelay/re
 const YT_RTMP_BASE = 'rtmp://a.rtmp.youtube.com/live2'
 
 function buildConfigFromStore(): RelayConfig | null {
-  const cfg = getConfig()
+  // Decrypted: the key of a relay that is open to the network is stored as
+  // a secret.
+  const cfg = getConfigDecrypted()
   if (!cfg.streamRelayOutboundKey) return null
+  // This PC only, unless the user has opened the relay to the network and
+  // there is a key to ask a sender for (INTG-1).
+  const listen = relayListen({
+    allowNetwork: cfg.streamRelayAllowNetwork,
+    networkKey: cfg.streamRelayNetworkKey,
+    localKey: cfg.streamRelayInboundKey,
+  })
   return {
     port: cfg.streamRelayPort || 1935,
-    inboundKey: cfg.streamRelayInboundKey || 'live',
+    listenHost: listen.host,
+    inboundKey: listen.key,
+    requireKey: listen.requireKey,
     youtubeBase: YT_RTMP_BASE,
     outboundKey: cfg.streamRelayOutboundKey,
   }
+}
+
+/** Whether the notice "the relay takes a stream from this PC only now" is
+ *  due (INTG-1). Before 2026-12-29 the relay listened on every interface
+ *  for everyone, so a user who had it on may have sent to it from a second
+ *  PC and has to hear that this stopped. Decided once, at the first launch
+ *  of a version that knows the setting: the stored settings do not hold the
+ *  key yet then. A new install has it from its defaults and is never told. */
+function decideLocalNotice(): void {
+  const stored = getStore().get('config', {} as AppConfig) as Partial<AppConfig>
+  if ('streamRelayLocalNoticeDue' in stored) return
+  setConfigPartial({ streamRelayLocalNoticeDue: stored.streamRelayEnabled === true })
+}
+
+/** This PC's addresses on its networks, for the server address a second PC
+ *  has to use. IPv4 only: the relay listens on IPv4. */
+function networkAddresses(): string[] {
+  const found: string[] = []
+  for (const list of Object.values(os.networkInterfaces())) {
+    for (const entry of list ?? []) {
+      if (entry.family === 'IPv4' && !entry.internal && !found.includes(entry.address)) found.push(entry.address)
+    }
+  }
+  return found
 }
 
 /** Broadcast a payload to every open BrowserWindow. Mirrors how the converter
@@ -52,6 +90,8 @@ export function registerStreamRelayIPC(): void {
   // ─── Handlers ──────────────────────────────────────────────────────────
 
   ipcMain.handle('stream-relay:get-status', () => relayManager.getStatus())
+
+  ipcMain.handle('stream-relay:network-addresses', () => networkAddresses())
 
   // Enable / disable just start/stop the manager — the renderer is responsible
   // for persisting `streamRelayEnabled` via setConfig BEFORE calling these,
@@ -114,6 +154,7 @@ export function registerStreamRelayIPC(): void {
   // ─── Auto-start on registration ────────────────────────────────────────
   // If the user had the relay enabled when SM last quit, bring it back up.
   // No-op if config is incomplete (no outbound key yet).
+  decideLocalNotice()
   startRelayIfEnabled()
 }
 

@@ -373,6 +373,8 @@ declare global {
       streamRelayEnable(): Promise<RelayStatus>
       streamRelayDisable(): Promise<RelayStatus>
       streamRelayReapplyConfig(): Promise<RelayStatus>
+      /** This PC's IPv4 addresses on its networks, for a second PC. */
+      streamRelayNetworkAddresses(): Promise<string[]>
       onRelayStatus(cb: (status: RelayStatus) => void): () => void
       onRelayStats(cb: (stats: RelayStats) => void): () => void
       onRelayStreamStarted(cb: () => void): () => void

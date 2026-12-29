@@ -90,6 +90,11 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - The Integrations page keeps its content to the same width as Settings.
 - In a narrow window the row of tabs in Settings scrolls along with the page, so the tab of the section you are in stays in view.
 
+## Stream Relay
+
+- The Stream Relay takes a stream from this PC only. Before, any device on your network could send one to it, and the Stream Key shown in the card was not checked. If your streaming software runs on this PC, nothing changes.
+- For streaming software on a second PC, the Stream Relay card has a new switch, "Allow a stream from another device on my network". It gives the relay a stream key of its own, shows the address the second PC has to use, and refuses a stream that does not carry the key. If you had the relay on before this version, a notice at the first launch tells you about the change.
+
 ## Troubleshooting
 
 - The app keeps a log of what it prints while it runs, and Ctrl+Shift+` opens it in a window of its own: live, with a filter for warnings and errors and a Copy button. Settings has a button for it beside Open logs folder. Errors on a page, and the last lines of a conversion that failed, are in it too. Keys, tokens, and the name of your user folder are taken out of every line, so a copied log is safe to share when you report a problem.

@@ -22,6 +22,11 @@ export const NOTICE_SETTINGS_RESET = {
   /** The prompt after a stream ends: its Always and its Never both stop it
    *  from asking. */
   autoUpdateTwitchAfterStream: 'ask',
+  /** The notice that the relay takes a stream from this PC only (INTG-1).
+   *  The one flag here that a fresh install does not have at this value: a
+   *  new user is never told, since nothing changed for them. The reset
+   *  brings the notice back all the same, so that it can be looked at. */
+  streamRelayLocalNoticeDue: true,
 } satisfies Partial<AppConfig>
 
 /** The YouTube import prompt of an empty library, once "Start fresh" has

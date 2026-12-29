@@ -694,6 +694,8 @@ export interface RelayStatus {
   state: RelayState
   error?: string
   streamStartedAt?: number
+  /** When a sender was last refused for not carrying the stream key. */
+  refusedAt?: number
 }
 
 export interface RelayStats {

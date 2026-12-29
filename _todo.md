@@ -41,35 +41,39 @@
 37. APP-20
 38. APP-2
 39. INTG-1
-40. APP-31
-41. SYNC-10
-42. STR-32
-43. APP-19
-44. APP-39
-45. STR-36
-46. STR-31
-47. STR-25
-48. APP-25
-49. APP-34
-50. APP-35
-51. STR-44
-52. THU-41
-53. STR-49
-54. APP-58
-55. THU-44
-56. CONV-27
-57. CONV-29
-58. THU-48
-59. THU-51
-60. THU-50
-61. THU-49
-62. CONV-30
-63. THU-54
-64. CONV-32
-65. APP-76
-66. APP-101
-67. PLR-44
-68. APP-52
+40. INTG-3
+41. RULE-4
+42. CONV-6
+43. APP-31
+44. SYNC-10
+45. STR-32
+46. APP-19
+47. APP-39
+48. STR-36
+49. STR-31
+50. STR-25
+51. APP-25
+52. APP-34
+53. APP-35
+54. STR-44
+55. THU-41
+56. STR-49
+57. APP-58
+58. THU-44
+59. CONV-27
+60. CONV-29
+61. THU-48
+62. THU-51
+63. THU-50
+64. THU-49
+65. CONV-30
+66. THU-54
+67. CONV-32
+68. APP-76
+69. APP-101
+70. PLR-44
+71. APP-52
+72. GIT-1
 
 ## Next up
 
@@ -94,6 +98,7 @@
 19. THU-38
 20. STR-26
 21. INTG-4
+22. CONV-5
 
 ## Improvement ideas
 
@@ -605,9 +610,9 @@
 
 - **COMB-2** [bug]
   UNREPRODUCED, watching (2026-08-05): a combine run sat at 0% for 60+ seconds and was cancelled; retrying the same job (plus one more file) worked fine. Setup: a job with 2 files from one stream item plus a file dragged in from another job/stream item. NOT cloud hydration (all files were hydrated and repeatedly used for testing). Candidate causes, undistinguishable without evidence: antivirus scanning a multi-GB source on first open, disk contention, a file whose structure makes the concat demuxer grind before its first packet, or progress reporting failing while work proceeded. Instrumentation added the same day so a recurrence yields evidence:
-    a. Main keeps ffmpeg's stderr tail: surfaced in failure messages, console-logged on cancel (dev-server visible only, until the main-console-viewer item ships).
+    a. Main keeps ffmpeg's stderr tail: surfaced in failure messages, printed on cancel into the app log (IDEA-6), which a built app keeps too: `sm-app.log` in the logs folder, or the log window (Ctrl+Shift+Backquote) set to All.
     b. The in-progress row flips to an amber "No progress from ffmpeg yet" notice after 15 seconds at 0%.
-    If it recurs: BEFORE cancelling, check Task Manager. ffmpeg.exe at ~0% CPU with no disk reads means blocked I/O; busy CPU/disk means the progress math is lying. Then cancel and grab the stderr tail.
+    If it recurs: BEFORE cancelling, check Task Manager. ffmpeg.exe at ~0% CPU with no disk reads means blocked I/O; busy CPU/disk means the progress math is lying. Then cancel and take the stderr tail from the app log.
 
 - **COMB-5** [investigate]
   Check sources for timeline damage while combining, and decide whether conversions should too. Combining the 2024-10-09 recordings copied the two-second hole from 16-47-30 (see PLR-28) straight into the combined file, so the output fails in the player at the same spot and nothing warned about it. The combine already reads every source packet, so the detection is cheapest here: watch for a video timestamp jump far above one frame or an audio packet duration far above one AAC frame (ffmpeg's own stderr may already report the discontinuity; check what it logs on that file), then either warn in the completed row with the timecode (the output is still a faithful copy) or, as an option, repair in passing (re-time with a fill of the last frame plus silence, which a copy cannot do and a re-encode can). The converter's lossless copy would carry the same hole; a re-encode may heal it by accident. Decide per path, and share one detector with PLR-28 rather than three copies. Not queued; filed 2026-10-01.
@@ -625,14 +630,17 @@
 
 - **INTG-1** [investigate] [impact:3]
   Investigate binding the stream relay's listener to 127.0.0.1 by default instead of 0.0.0.0. A loopback-only listener does not trigger the Windows Firewall allow prompt, which currently appears for ffmpeg.exe on the first launch of every new version while the relay is enabled. The any-interface bind only matters when the streaming software runs on a different machine and sends to SM over the LAN, so that case should become an explicit toggle (something like "Allow connections from other devices") that switches the bind back. Needs a migration path: anyone who set up the relay under the old bind must get a warning modal on update explaining the change, since a LAN-based setup would otherwise silently stop receiving; offer the toggle right in that modal. Also confirm what Server URL the integrations card displays for same-machine setups (localhost vs LAN IP) to be sure those are unaffected.
+  Built 2026-12-29, awaiting review: the relay listens on 127.0.0.1 by default, so it takes a stream from this PC only. The reason grew on the way: on every interface any device on the network could send a stream into it, and ffmpeg does not check the stream key (a sender with another key is taken with a warning). The switch is in the Stream Relay card, "Allow a stream from another device on my network": it makes a stream key of its own, shows the address for a second PC, listens on every interface, and stops ffmpeg on a sender without the key before anything goes on to YouTube. The notice on update is built for a user who had the relay on; it points to Integrations in place of holding the switch, since the second PC needs the new key. Checked: the listening address in both modes and a refused sender in the built app, and the stop in time with test processes (no connection out in eight runs of eight). Not run: a real stream from OBS, and one with the right key through the app in network mode. Not observed: that the firewall prompt is gone for a relay on this PC.
 
 - **INTG-2** [bug] [ui] [impact:1]
   The Integrations nav item can show Claude's dot orange while the Integrations page says connected. The dot comes from one request made at launch: any failure of it, a network error included, counts as a broken key, and it is not asked again until the app restarts or the key changes. The page asks afresh when it opens. Seen 2026-12-02; a restart turned the dot green. Wanted: a network failure keeps the previous verdict, as the comment on that check already intends, and the Claude check runs again when the Integrations page opens, as the YouTube and Twitch checks do.
 
 - **INTG-3** [needs-design] [impact:3]
-  A log of everything the app sends to and receives from outside services. Today a failed request to YouTube, Twitch or Claude shows on screen at best and leaves no record, so a one-off failure cannot be looked up afterwards (the orange dot of INTG-2, the relay's finalize error, the Google timeouts of 2026-08-28). Decided 2026-12-02: the log is complete, every communication and not only the failures, because this is the app talking to third parties on the user's behalf; it is capped by size, about 10 MB, with the oldest records dropped first.
-  It follows the log rule in the style guide: a plain file in the logs folder, readable in a text editor, that stays on the PC. It covers every host PRINCIPLES.md lists (YouTube, Twitch, Claude, the update check, the connection probes, image and icon fetches, and the relay's connection: its start and end, not the stream), so a user can check that list against it.
-  Open: what one record holds (the time, the service, what was asked, the answer's status and size, how long it took), and whether request and response bodies are kept, which is where the 10 MB would go and where titles, descriptions and AI prompts would land. Credentials are never written, whatever else is: API keys, OAuth tokens, client secrets, stream keys. Requests start in two places, the main process and the window, and the log needs one point that sees both.
+  The rest of the log of everything the app sends to and receives from outside. Decided 2026-12-02: the log is complete, every communication and not only the failures, because this is the app talking to third parties on the user's behalf. What it is for (2026-12-29): a user can hand over what a diagnosis needs, and anyone can see what the app does on the network with no tool from outside. A user can check the list of hosts in PRINCIPLES.md against it.
+  Done with APP-2 (2026-12-29): every call to YouTube, Twitch, Claude, and GitHub with what was sent and what came back, in `sm-api-calls.log`, kept by size at about 20 MB, credentials left out.
+  Left: (1) the two internet probes; (2) the favicon fetches for Launcher items; (3) the thumbnail downloads into the library; (4) the thumbnails a window loads straight from YouTube's image servers; (5) the relay's connection to YouTube's ingest server, its start and end and not the stream; (6) a log of the relay's runs, from LIVE-4, where a refused request left no trace: the stages of a run with their times, what YouTube refused, and how ffmpeg ended.
+  Found 2026-12-29: no one point sees all of it. In a test on the built app, Electron's request hook on the session saw 2 to 4 (what a window loads, and what the main process fetches through Chromium). It did not see Node's `fetch` (the service calls and the probes), and nothing in the app sees ffmpeg's connection. So the wrapper of APP-2 takes the probes, the hook takes 2 to 4, and the relay writes its own records. For 1 to 5 no body is kept (a probe's answer holds the user's IP address), and an image address is kept without its query, which can be a signature.
+  Open: one file for all of it or a second one beside `sm-api-calls.log`; a file of its own for the relay's runs or lines in the app log; whether ffmpeg's own lines are kept, since ffmpeg prints the address it sends to and the stream key is part of it.
 
 - **INTG-4** [investigate]
   If possible, download the auto-generated transcript from YouTube for uploaded/streamed videos connected to a stream item and allow it to show in the player, timed correctly to the speech in the video.
@@ -729,7 +737,7 @@
 
 ### App-wide & foundation
 
-- **APP-2** [impact:2]
+- **APP-2** [impact:2] [done]
   Add proper logging for the YouTube, Twitch, and Claude API calls. These will be log files located in the config directory in a logs folder. The logs should record every interaction with the APIs, including the request and response data, timestamps, and any errors that occur. Not sure what the best timeframe is for log rotation, perhaps monthly? We don't need to expose these in the UI, it's purely for advanced troubleshooting.
   Note (2026-09-03): the logs folder location and rotation live in the shared logging infrastructure, APP-20; this item's files go there like every other SM log.
   Built 2026-12-28, awaiting review: one file, `sm-api-calls.log`, with a record per call to YouTube, Twitch, Claude, and GitHub (the update check), kept by size at about 20 MB and always on. Sign-in headers are not recorded, and tokens, secrets, API keys, and the stream key are replaced. Added 2026-12-29: three checks keep a new service in the log (lint fails on a network call outside the wrapper, a service needs its entry in a list with its hosts and credential fields, and a test fails on a package nobody has looked at). Not run against a connected YouTube or Twitch account yet.
@@ -1115,6 +1123,9 @@
 ### Navigation
 
 ## GitHub
+
+- **GIT-1** [impact:2]
+  Release notes formatting update: Put specific items in a summary detail element with a short summary per category. This will keep the release notes section short on a specific release page, but still contain all the information for users if they want to dive into them.
 
 ## Other ideas (small)
 

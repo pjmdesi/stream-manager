@@ -98,6 +98,19 @@ export interface AppConfig {
   streamRelayStreamId: string
   streamRelayActiveBroadcastId: string
   streamRelayActivePickedAt: number
+  /** The relay takes a stream from another device on the network too
+   *  (INTG-1). Off by default: it then listens on this PC only. On, it
+   *  listens on every interface and refuses a sender that does not carry
+   *  `streamRelayNetworkKey` (`shared/relayGate`). */
+  streamRelayAllowNetwork: boolean
+  /** The stream key a sender has to carry while the relay is open to the
+   *  network. Made when the switch is first turned on, kept when it is
+   *  turned off again, and stored encrypted like the other secrets. */
+  streamRelayNetworkKey: string
+  /** The one-time notice that the relay takes a stream from this PC only
+   *  now is still to be shown. Set at the first launch of a version that
+   *  has the switch, for a user who had the relay on before it. */
+  streamRelayLocalNoticeDue: boolean
   /** Post-stream Twitch push behavior:
    *  - 'always': silently push the next-upcoming item's Twitch details
    *  - 'ask': show the post-stream modal (default, so users discover the
@@ -211,6 +224,9 @@ export const CONFIG_DEFAULTS: AppConfig = {
   streamRelayStreamId: '',
   streamRelayActiveBroadcastId: '',
   streamRelayActivePickedAt: 0,
+  streamRelayAllowNetwork: false,
+  streamRelayNetworkKey: '',
+  streamRelayLocalNoticeDue: false,
   autoUpdateTwitchAfterStream: 'ask',
   streamsNewSidebarCollapsed: false,
   startupPage: 'streams',

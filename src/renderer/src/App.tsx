@@ -1841,6 +1841,39 @@ function AppInner() {
         </p>
       </Modal>
 
+      {/* One-time notice (INTG-1): the relay takes a stream from this PC
+          only now. Due for a user who had the relay on before that change;
+          the main process decides it at the first launch of a version that
+          has the switch (`ipc/streamRelay.ts`). */}
+      <Modal
+        isOpen={!loading && !!config.streamRelayLocalNoticeDue}
+        onClose={() => { void updateConfig({ streamRelayLocalNoticeDue: false }) }}
+        title="A change to the Stream Relay"
+        width="md"
+        footer={
+          <>
+            <Button variant="ghost" size="sm" onClick={() => { void updateConfig({ streamRelayLocalNoticeDue: false }); setPage('integrations') }}>
+              Open Integrations
+            </Button>
+            <Button variant="primary" size="sm" onClick={() => { void updateConfig({ streamRelayLocalNoticeDue: false }) }}>
+              Got it
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3 text-sm text-label leading-relaxed">
+          <p>
+            The Stream Relay takes a stream from this PC only now. Until this version it also took one from
+            other devices on your network, and any device there could have sent a stream to your channel.
+          </p>
+          <p>If your streaming software runs on this PC, nothing changes.</p>
+          <p>
+            If it runs on a second PC, open Integrations, turn on "Allow a stream from another device on my
+            network" in the Stream Relay card, and copy the new Stream Key into your streaming software.
+          </p>
+        </div>
+      </Modal>
+
       <CloudOpsModal />
 
       <PostStreamTwitchModal />
