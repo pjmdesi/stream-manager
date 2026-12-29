@@ -1,6 +1,8 @@
 import { app } from 'electron'
 import fs from 'fs'
 import path from 'path'
+import { scrubDeep } from '../../shared/logScrub'
+import { scrubForLog, scrubPathsForLog } from './logScrubber'
 
 // The one place the app writes logs (APP-20): `logs` under the config
 // directory, one `.log` file per log, and nothing writes into that folder
@@ -20,7 +22,27 @@ import path from 'path'
 // - A log of lines (`appendLogLines`): a console, many short lines read by
 //   eye. Kept by size.
 //
+// Everything written here is scrubbed here (rule, 2026-12-29): every string
+// of a record and every line goes through the scrubber before it reaches
+// the file, so no log can hold a stream key, a token, or the user's folder
+// because its own code forgot to ask. There is no way to write a log
+// unscrubbed. A history of files says `keepFileNames`, which keeps a file's
+// name as it stands where it happens to look like a stream key; everything
+// else is taken out all the same.
+//
 // Local only: nothing in this folder is sent anywhere.
+
+/** How a log is scrubbed. Every log is; this only picks the kind. */
+export interface LogScrub {
+  /** For a history of files (the conversion history, the auto-rules log):
+   *  a file's name is kept as it stands, also where it has the shape of a
+   *  stream key (`keepNames` in `shared/logScrub`). */
+  keepFileNames?: boolean
+}
+
+function scrubberOf(opts?: LogScrub): (text: string) => string {
+  return opts?.keepFileNames ? scrubPathsForLog : scrubForLog
+}
 
 export function logsDir(): string {
   const dir = path.join(app.getPath('userData'), 'logs')
@@ -48,17 +70,17 @@ export function localIsoTime(ms = Date.now()): string {
 /** Launch-time care for one log: the file exists with the current header
  *  (so the folder is never empty and a reader knows what the file is),
  *  records older than maxAgeDays are gone, and so is any text that is
- *  not a whole record (a write the app did not live to finish). With
- *  `clean`, every record that stays is brought to the form new records
- *  are written in (a rule about what a record may hold that came later
- *  than the record); the file is rewritten only when that changed one. A rewrite
+ *  not a whole record (a write the app did not live to finish). Every
+ *  record that stays goes through the log's scrubber, so one written
+ *  before a rule about what a record may hold is brought to today's form;
+ *  the file is rewritten only when that changed a record. A rewrite
  *  goes through a temp sibling that is flushed and then renamed over the
  *  log (the shape of the _meta.json write), so a crash mid-rewrite leaves
  *  either the old file or the new one. Synchronous and meant for launch,
  *  before anything can append to the log. */
 export function initLog(
   name: string,
-  opts: { header: string[]; maxAgeDays: number; clean?: (record: Record<string, unknown>) => Record<string, unknown> }
+  opts: { header: string[]; maxAgeDays: number } & LogScrub
 ): void {
   const file = logFilePath(name)
   let text = ''
@@ -70,16 +92,14 @@ export function initLog(
     return !Number.isFinite(t) || t >= cutoff
   })
   let cleaned = false
-  if (opts.clean) {
-    const clean = opts.clean
-    kept = kept.map(record => {
-      // A record that cannot be cleaned stays as it is: the log is kept.
-      let next = record
-      try { next = clean(record) } catch { return record }
-      if (JSON.stringify(next) !== JSON.stringify(record)) cleaned = true
-      return next
-    })
-  }
+  const scrub = scrubberOf(opts)
+  kept = kept.map(record => {
+    // A record that cannot be cleaned stays as it is: the log is kept.
+    let next = record
+    try { next = scrubDeep(record, scrub) } catch { return record }
+    if (JSON.stringify(next) !== JSON.stringify(record)) cleaned = true
+    return next
+  })
   const headerCurrent = header.join('\n') === opts.header.join('\n')
   if (text && headerCurrent && dropped === 0 && kept.length === records.length && !cleaned) return
   const tmp = `${file}.tmp`
@@ -98,12 +118,12 @@ export function initLog(
   }
 }
 
-/** Appends one record, flushed to disk before the call returns. Never
- *  throws: a log must not take down the job it describes, so a failed
+/** Appends one record, scrubbed, flushed to disk before the call returns.
+ *  Never throws: a log must not take down the job it describes, so a failed
  *  write is a console warning. */
-export function appendLogRecord(name: string, record: Record<string, unknown>): void {
-  const text = formatRecord({ time: localIsoTime(), app: app.getVersion(), ...record })
+export function appendLogRecord(name: string, record: Record<string, unknown>, opts?: LogScrub): void {
   try {
+    const text = formatRecord(scrubDeep({ time: localIsoTime(), app: app.getVersion(), ...record }, scrubberOf(opts)))
     const fd = fs.openSync(logFilePath(name), 'a')
     try {
       fs.writeSync(fd, text, null, 'utf-8')
@@ -121,15 +141,25 @@ export function previousLogFilePath(name: string): string {
   return logFilePath(`${name}.previous`)
 }
 
-/** Appends whole lines to a log of lines. A file that this write would
- *  take past maxBytes becomes `<name>.previous.log` first, in place of the
- *  one before it, so a log holds twice maxBytes at most; a file that is
- *  begun gets the header. The size is read from the disk each time, so a
- *  file the user has deleted while the app runs begins again as a new one.
- *  THROWS when the write fails and prints nothing: the app log is what the
- *  console prints, so a warning from here would be written into the log
+/** Appends whole lines to a log of lines, each scrubbed. A file that this
+ *  write would take past maxBytes becomes `<name>.previous.log` first, in
+ *  place of the one before it, so a log holds twice maxBytes at most; a file
+ *  that is begun gets the header. The size is read from the disk each time,
+ *  so a file the user has deleted while the app runs begins again as a new
+ *  one. THROWS when the write fails and prints nothing: the app log is what
+ *  the console prints, so a warning from here would be written into the log
  *  that just failed. The caller says it, in its own way. */
-export function appendLogLines(name: string, text: string, opts: { header: string[]; maxBytes: number }): void {
+export function appendLogLines(name: string, text: string, opts: { header: string[]; maxBytes: number } & LogScrub): void {
+  const scrub = scrubberOf(opts)
+  writeLines(name, text.split('\n').map(line => (line === '' ? line : scrub(line))).join('\n'), opts)
+}
+
+/** The write of `appendLogLines`, for text that is scrubbed already: a
+ *  record is scrubbed value by value before it becomes text, and its text
+ *  must not be scrubbed again as lines (a line of JSON reads `"name": null`
+ *  where a line of a console reads `name=value`). Not exported: nothing
+ *  outside this file writes into a log without the scrubber. */
+function writeLines(name: string, text: string, opts: { header: string[]; maxBytes: number }): void {
   const file = logFilePath(name)
   let size = 0
   try { size = fs.statSync(file).size } catch { /* a new log */ }
@@ -148,9 +178,9 @@ export function appendLogLines(name: string, text: string, opts: { header: strin
  *  The record is stamped like every record and the file is kept like a
  *  log of lines (`<name>.previous.log`), so it needs no `initLog`. Never
  *  throws: a failed write is a console warning. */
-export function appendSizedLogRecord(name: string, record: Record<string, unknown>, opts: { header: string[]; maxBytes: number }): void {
+export function appendSizedLogRecord(name: string, record: Record<string, unknown>, opts: { header: string[]; maxBytes: number } & LogScrub): void {
   try {
-    appendLogLines(name, formatRecord({ time: localIsoTime(), app: app.getVersion(), ...record }), opts)
+    writeLines(name, formatRecord(scrubDeep({ time: localIsoTime(), app: app.getVersion(), ...record }, scrubberOf(opts))), opts)
   } catch (err) {
     console.warn(`[logs] could not write ${name}.log:`, err)
   }

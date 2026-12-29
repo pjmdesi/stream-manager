@@ -2,7 +2,7 @@ import { app } from 'electron'
 import os from 'os'
 import path from 'path'
 import util from 'util'
-import { scrubLine } from '../../shared/logScrub'
+import { scrubForLog } from './logScrubber'
 import { formatLogLine, type LogLevel, type LogLine } from '../../shared/logLine'
 import { appendLogLines, localIsoTime, logFilePath } from './appLogs'
 
@@ -16,8 +16,10 @@ import { appendLogLines, localIsoTime, logFilePath } from './appLogs'
 // for a user to send). The page's errors are forwarded into the same log,
 // and so are the last lines of an ffmpeg that failed.
 //
-// Every line is scrubbed first (`shared/logScrub`): no stream key, secret or
-// token, and no user folder, in memory, in the file or on screen.
+// Every line is scrubbed first (`logScrubber.ts`, `shared/logScrub`): no
+// stream key, secret or token, and no user folder, in memory, in the file
+// or on screen. The log writer scrubs what it writes once more, as it does
+// for every log.
 //
 // The file is plain lines and not the JSON records of the other logs in the
 // folder (`appLogs`): those are a history written a record at a time and
@@ -59,71 +61,6 @@ const original = {
   info: console.info.bind(console),
   warn: console.warn.bind(console),
   error: console.error.bind(console),
-}
-
-// ── Scrubbing ───────────────────────────────────────────────────────────────
-
-let secretSource: (() => string[]) | null = null
-let secretsRead: { at: number; values: string[] } | null = null
-const SECRETS_FOR_MS = 5000
-// Every secret seen in this run stays on the list: a token that was just
-// replaced by a fresh one still opens the account for a while, and a line
-// that was on its way may still carry it.
-const secretsSeen = new Set<string>()
-
-/** Where the scrubber gets the secrets the app holds. Set once the stores
- *  can be read; until then a line is scrubbed by the shape of a secret only. */
-export function setLogSecretSource(source: () => string[]): void {
-  secretSource = source
-  secretsRead = null
-}
-
-function currentSecrets(): string[] {
-  if (!secretSource) return []
-  const now = Date.now()
-  if (secretsRead && now - secretsRead.at < SECRETS_FOR_MS) return secretsRead.values
-  let values: string[] = []
-  // Reading the stores can itself print (a store that fails to decrypt
-  // warns); that line is scrubbed with what was read before.
-  const before = secretsRead
-  secretsRead = { at: now, values: before?.values ?? [] }
-  try {
-    for (const value of secretSource()) {
-      if (typeof value === 'string' && value.length > 0) secretsSeen.add(value)
-    }
-  } catch { /* the list as it was */ }
-  values = [...secretsSeen]
-  secretsRead = { at: now, values }
-  return values
-}
-
-/** The user's folder as it can be printed: the long path, and the short
- *  path Windows gives a name of more than eight letters (C:\Users\LONGNA~1),
- *  which is how %TEMP% is often spelled. */
-const homes: string[] = (() => {
-  const found = new Set<string>()
-  const home = os.homedir()
-  if (home) found.add(home)
-  const users = home ? path.dirname(home) : ''
-  for (const value of [process.env.TEMP, process.env.TMP, process.env.USERPROFILE, process.env.APPDATA, process.env.LOCALAPPDATA]) {
-    if (!value || !users) continue
-    const rel = path.relative(users, value)
-    if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) continue
-    found.add(path.join(users, rel.split(path.sep)[0]))
-  }
-  return [...found]
-})()
-
-/** A line as it may be kept, shown, or sent to another log. */
-export function scrubForLog(text: string): string {
-  return scrubLine(text, { secrets: currentSecrets(), homes })
-}
-
-/** The same for a history of files (the conversion history, the auto-rules
- *  log): a file's name is kept as it stands, also where it has the shape of
- *  a stream key (`keepNames` in `shared/logScrub`). */
-export function scrubPathsForLog(text: string): string {
-  return scrubLine(text, { secrets: currentSecrets(), homes, keepNames: true })
 }
 
 // ── The file ────────────────────────────────────────────────────────────────

@@ -1,6 +1,7 @@
 // First, before anything else is loaded: from here on what the app prints
 // is kept in the app log (IDEA-6), the lines of the modules below included.
-import { flushAppLog, logRuntimeFacts, openAppLogFile, setLogSecretSource } from './services/appConsole'
+import { flushAppLog, logRuntimeFacts, openAppLogFile } from './services/appConsole'
+import { setLogSecretSource } from './services/logScrubber'
 import { app, BrowserWindow, shell, ipcMain, screen, Tray, Menu, MenuItem, nativeImage } from 'electron'
 import { join } from 'path'
 import fs from 'fs'

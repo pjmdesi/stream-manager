@@ -1,5 +1,4 @@
-import { appendLogRecord, initLog } from './appLogs'
-import { scrubPathsForLog } from './appConsole'
+import { appendLogRecord, initLog, type LogScrub } from './appLogs'
 import { buildRuleRecord, type RuleLogFields } from '../../shared/ruleLogRecord'
 
 // The auto-rules log (RULE-4): `logs/sm-auto-rules.log`, the history of
@@ -16,6 +15,9 @@ import { buildRuleRecord, type RuleLogFields } from '../../shared/ruleLogRecord'
 
 const LOG_NAME = 'sm-auto-rules'
 const MAX_AGE_DAYS = 365
+/** A history of files: the log writer scrubs every record, and here it
+ *  keeps a file's name as it stands. */
+const FILES: LogScrub = { keepFileNames: true }
 
 /** The `#` lines at the top of the file, for whoever opens it. */
 const HEADER = [
@@ -33,14 +35,14 @@ const HEADER = [
 
 /** Launch-time care for the log: the header, and the year's limit. */
 export function initRulesLog(): void {
-  initLog(LOG_NAME, { header: HEADER, maxAgeDays: MAX_AGE_DAYS })
+  initLog(LOG_NAME, { header: HEADER, maxAgeDays: MAX_AGE_DAYS, ...FILES })
 }
 
 /** Adds a record. Never throws: `appendLogRecord` reports a failed write
  *  itself, and a record that cannot be built must not stop a rule. */
 export function logRule(fields: RuleLogFields): void {
   try {
-    appendLogRecord(LOG_NAME, buildRuleRecord(fields, scrubPathsForLog))
+    appendLogRecord(LOG_NAME, buildRuleRecord(fields), FILES)
   } catch (err) {
     console.warn('[auto-rules log] a record could not be written:', err instanceof Error ? err.message : String(err))
   }

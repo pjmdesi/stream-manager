@@ -12,12 +12,11 @@
 // watcher itself writes `watching` with the rules in force when it starts,
 // and `stopped`.
 //
-// Paths go through the scrubber the main process hands over, which writes
-// the user's folder as %USERPROFILE%, as the app log does.
+// The log writer scrubs every string of a record before it is written
+// (`appLogs.ts`), so the user's folder reads %USERPROFILE% in the file, as
+// in the app log. This module only decides the record's shape.
 //
 // Pure: no Electron, no Node.
-
-export type Scrub = (text: string) => string
 
 /** A rule as a record names it. */
 export interface RuleLogRule {
@@ -58,31 +57,31 @@ export type RuleLogFields =
       retries?: number
     }
 
-/** The record as it is written: the short facts first, a field with nothing
- *  in it left out, every path and message scrubbed. */
-export function buildRuleRecord(fields: RuleLogFields, scrub: Scrub): Record<string, unknown> {
-  const rule = (r: RuleLogRule): Record<string, unknown> => ({ id: r.id, name: scrub(r.name) })
+/** The record as it is handed to the log writer: the short facts first, a
+ *  field with nothing in it left out. */
+export function buildRuleRecord(fields: RuleLogFields): Record<string, unknown> {
+  const rule = (r: RuleLogRule): Record<string, unknown> => ({ id: r.id, name: r.name })
   if (fields.event === 'watching') {
     return {
       event: fields.event,
-      rules: fields.rules.map(r => ({ ...rule(r), watchPath: scrub(r.watchPath), pattern: r.pattern, action: r.action, destination: scrub(r.destination) })),
+      rules: fields.rules.map(r => ({ ...rule(r), watchPath: r.watchPath, pattern: r.pattern, action: r.action, destination: r.destination })),
     }
   }
   if (fields.event === 'stopped') return { event: fields.event }
   if (fields.event === 'watch error') {
-    return { event: fields.event, ...(fields.rule ? { rule: rule(fields.rule) } : {}), error: scrub(fields.error) }
+    return { event: fields.event, ...(fields.rule ? { rule: rule(fields.rule) } : {}), error: fields.error }
   }
   const record: Record<string, unknown> = {
     event: fields.event,
     id: fields.id,
     rule: rule(fields.rule),
     action: fields.action,
-    file: scrub(fields.file),
+    file: fields.file,
   }
   if (typeof fields.bytes === 'number' && Number.isFinite(fields.bytes)) record.bytes = fields.bytes
-  if (fields.destination) record.destination = scrub(fields.destination)
-  if (fields.route) record.route = scrub(fields.route)
-  if (fields.error) record.error = scrub(fields.error)
+  if (fields.destination) record.destination = fields.destination
+  if (fields.route) record.route = fields.route
+  if (fields.error) record.error = fields.error
   if (typeof fields.ms === 'number') record.ms = Math.round(fields.ms)
   if (fields.retries) record.retries = fields.retries
   return record

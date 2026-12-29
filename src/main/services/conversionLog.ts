@@ -1,6 +1,4 @@
-import { appendLogRecord, initLog, localIsoTime } from './appLogs'
-import { scrubPathsForLog } from './appConsole'
-import { scrubDeep } from '../../shared/logScrub'
+import { appendLogRecord, initLog, localIsoTime, type LogScrub } from './appLogs'
 
 // The conversion log (CONV-4): `logs/sm-conversion-history.log`, a record of every
 // conversion, archive, clip export and combine the app actually ran. Each
@@ -12,12 +10,12 @@ import { scrubDeep } from '../../shared/logScrub'
 // that failed or was cancelled) gets both records at once. Queued jobs
 // that were removed before running write nothing. Kept for a year.
 //
-// Every string of a record goes through the scrubber before it is written:
-// the user's folder reads %USERPROFILE%, as in the other logs, and a custom
-// preset's arguments cannot carry a stream key or a token into the file. A
-// file's name is kept as it stands (`scrubPathsForLog`). Records written
-// before 2026-12-29 held full paths; they are brought to the same form the
-// first time the app starts with this rule.
+// The log writer scrubs every string of a record (`appLogs.ts`): the user's
+// folder reads %USERPROFILE%, as in the other logs, and a custom preset's
+// arguments cannot carry a stream key or a token into the file. This is a
+// history of files, so a file's name is kept as it stands (`FILES`).
+// Records written before 2026-12-29 held full paths; the writer brings
+// them to the same form the first time the app starts with this rule.
 //
 // The callers (ipc/converter.ts, ipc/combine.ts) report what happens; the
 // timing bookkeeping lives here so neither grows a clock of its own.
@@ -37,15 +35,8 @@ const HEADER = [
   'the app starts.',
 ]
 
-/** A record as the file holds it. A record that cannot be cleaned is not
- *  written with what it held: the log keeps that it happened. */
-function clean(record: Record<string, unknown>): Record<string, unknown> {
-  try {
-    return scrubDeep(record, scrubPathsForLog)
-  } catch {
-    return { event: record.event, id: record.id, note: 'this record could not be cleaned and is left out' }
-  }
-}
+/** A history of files: names are kept as they stand. */
+const FILES: LogScrub = { keepFileNames: true }
 
 export type JobLogKind = 'conversion' | 'archive' | 'clip-export' | 'combine'
 export type JobLogOutcome = 'done' | 'error' | 'cancelled' | 'interrupted'
@@ -198,7 +189,7 @@ export function endJobLog(
   // speed is media seconds per encoder second over that stretch.
   const percent = outcome === 'done' ? 100 : s.percent
   const encodedSec = s.durationSec * percent / 100
-  appendLogRecord(LOG_NAME, clean({
+  appendLogRecord(LOG_NAME, {
     event: 'end',
     id,
     ...identity(s),
@@ -215,7 +206,7 @@ export function endJobLog(
     firstEta: s.firstEta ?? undefined,
     outputBytes: opts?.outputBytes,
     keptOriginal: opts?.keptOriginal || undefined,
-  }))
+  }, FILES)
 }
 
 /** Ends every job still open, for a quit: the encoders die with the app,
@@ -229,17 +220,17 @@ export function endOpenJobLogs(reason: string): void {
  *  records past their year go. Synchronous, so it runs before any job can
  *  add a record the rewrite would lose. */
 export function initConversionLog(): void {
-  initLog(LOG_NAME, { header: HEADER, maxAgeDays: MAX_AGE_DAYS, clean })
+  initLog(LOG_NAME, { header: HEADER, maxAgeDays: MAX_AGE_DAYS, ...FILES })
 }
 
 function writeStart(s: JobLogState): void {
   s.startedAt = Date.now()
-  appendLogRecord(LOG_NAME, clean({
+  appendLogRecord(LOG_NAME, {
     event: 'start',
     id: s.id,
     ...identity(s),
     startedAt: localIsoTime(s.startedAt),
-  }))
+  }, FILES)
 }
 
 /** The fields both lines carry: what was made from what, with which

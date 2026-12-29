@@ -1,5 +1,5 @@
 import { appendSizedLogRecord, localIsoTime } from './appLogs'
-import { scrubForLog } from './appConsole'
+import { scrubForLog } from './logScrubber'
 import { apiServiceNames, buildApiRecord, buildPlainRecord, buildRelayStreamRecord, isServiceHost, isTextType, type ApiCall, type ApiService, type PlainRequest, type RelayStreamEvent } from '../../shared/apiLogRecord'
 
 // The network log (APP-2, INTG-3): `logs/sm-network.log`, a record of

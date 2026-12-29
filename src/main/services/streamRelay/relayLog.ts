@@ -1,5 +1,4 @@
 import { appendLogLines, localIsoTime } from '../appLogs'
-import { scrubForLog } from '../appConsole'
 
 // The relay log (INTG-3): `logs/sm-relay.log`, what the Stream Relay did.
 //
@@ -19,10 +18,10 @@ import { scrubForLog } from '../appConsole'
 // It is a log of lines like the app log, kept by size, and a file of its
 // own because the relay will grow more to say.
 //
-// No stream key in it: every line goes through the scrubber of the app log
-// (`scrubForLog`), which knows the keys the app holds and the shape of a
-// stream address, and the one line of ffmpeg that prints two keys side by
-// side is rewritten before it comes here.
+// No stream key in it: the log writer scrubs every line (`appLogs.ts`),
+// and the scrubber knows the keys the app holds and the shape of a stream
+// address. The one line of ffmpeg that prints two keys side by side is
+// rewritten before it comes here.
 
 const LOG_NAME = 'sm-relay'
 const MAX_FILE_BYTES = 1024 * 1024
@@ -52,7 +51,7 @@ function write(voice: RelayLogVoice, text: string): void {
   const body = text
     .split(/\r?\n/)
     .filter(line => line.trim() !== '')
-    .map(line => `${stamp}  ${voice.padEnd(7)}  ${scrubForLog(line.trimEnd())}\n`)
+    .map(line => `${stamp}  ${voice.padEnd(7)}  ${line.trimEnd()}\n`)
     .join('')
   if (body) appendLogLines(LOG_NAME, body, { header: HEADER, maxBytes: MAX_FILE_BYTES })
 }

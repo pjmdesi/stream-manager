@@ -136,3 +136,24 @@ test('every string of a record is scrubbed, and nothing else is touched', () => 
   // The record handed in is left as it was.
   assert.equal(record.output, 'C:\\Users\\somebody\\Videos\\out.mp4')
 })
+
+test('scrubbing a scrubbed line changes nothing: the log writer scrubs what a caller already did', () => {
+  const rules = { secrets: [KEY, 'made-up-client-secret-0001', 'maple-rocket-violin'], homes: ['C:\\Users\\somebody'] }
+  const lines = [
+    `Output #0, flv, to 'rtmp://a.rtmp.youtube.com/live2/${KEY}':`,
+    `Error opening output rtmp://a.rtmp.youtube.com/live2/${KEY}: Connection refused`,
+    'POST https://oauth2.googleapis.com/token?client_secret=made-up-client-secret-0001&code=made-up-code&x=1',
+    'Authorization: Bearer ya29.made-up-access-token-0001',
+    '{"access_token": "ya29.made-up-access-token-0001", "refresh_token": "1//made-up-refresh-token-0001"}',
+    'the relay key is maple-rocket-violin and a key of another channel is wxyz-wxyz-wxyz-wxyz',
+    'C:\\Users\\somebody\\Videos\\clip-0001-take-0002.mp4 could not be opened',
+    '2026-12-29T16:00:00-06:00  warn   main  [relay] ffmpeg: rtmp://127.0.0.1:1935/sm/maple-rocket-violin',
+    'nothing secret in this line: exit code 1, speed=1.0x, 12:34:56',
+  ]
+  for (const keepNames of [false, true]) {
+    for (const line of lines) {
+      const once = scrubLine(line, { ...rules, keepNames })
+      assert.equal(scrubLine(once, { ...rules, keepNames }), once, line)
+    }
+  }
+})

@@ -687,7 +687,7 @@
 - **INTG-2** [bug] [ui] [impact:1]
   The Integrations nav item can show Claude's dot orange while the Integrations page says connected. The dot comes from one request made at launch: any failure of it, a network error included, counts as a broken key, and it is not asked again until the app restarts or the key changes. The page asks afresh when it opens. Seen 2026-12-02; a restart turned the dot green. Wanted: a network failure keeps the previous verdict, as the comment on that check already intends, and the Claude check runs again when the Integrations page opens, as the YouTube and Twitch checks do.
 
-- **INTG-3** [impact:3] [needs-review]
+- **INTG-3** [impact:3] [done]
   The rest of the log of everything the app sends to and receives from outside. Decided 2026-12-02: the log is complete, every communication and not only the failures, because this is the app talking to third parties on the user's behalf. What it is for (2026-12-29): a user can hand over what a diagnosis needs, and anyone can see what the app does on the network with no tool from outside. A user can check the list of hosts in PRINCIPLES.md against it.
   Done with APP-2 (2026-12-29): every call to YouTube, Twitch, Claude, and GitHub with what was sent and what came back, in `sm-api-calls.log`, kept by size at about 20 MB, credentials left out.
   What APP-2 left open: (1) the two internet probes; (2) the favicon fetches for Launcher items; (3) the thumbnail downloads into the library; (4) the thumbnails a window loads straight from YouTube's image servers; (5) the relay's connection to YouTube's ingest server, its start and end and not the stream; (6) a log of the relay's runs, from LIVE-4, where a refused request left no trace: the stages of a run with their times, what YouTube refused, and how ffmpeg ended.
@@ -752,7 +752,7 @@
     c. The same goes for a file that was moved to a place the user did not expect: its row lets the user send it somewhere else.
   Open: what the best guess is built from (the nearest stream item by date, the RULE-2 cutoffs), which other choices a row offers (pick any stream item, leave the file), when the nav item's error clears, and what a row offers after a move that succeeded.
 
-- **RULE-4** [impact:2] [needs-review]
+- **RULE-4** [impact:2] [done]
   Auto-rules activity is not logged. What a rule matched, where it sent the file and why it failed exist only in the Activity list on the Auto-rules page, which is held in memory and is gone when the app closes. Write it to the same place as the other logs (the logs folder under the config directory, through services/appLogs, as the conversion history is): one record per rule event with the time, the rule, the file, the action, the destination chosen and the outcome or error. Raised 2026-11-27 with RULE-2, where the only trace of the failed move was a row in a running app.
   Built 2026-12-29, awaiting review: `sm-auto-rules.log` in the logs folder, kept for a year. A file a rule takes writes a record when it is matched and one with the outcome, which names the place it went to and how that place was chosen (for an automatic destination: the date read from the name, and whether the stream folder of that date or of the day before was taken, or none was found). The watcher writes the rules in force when it starts. The user folder is written as %USERPROFILE%. Checked in the built app with made-up files through a move and a copy rule. Not run: a file another program holds, a cancel, a convert rule, and a quit with a file under way.
 
