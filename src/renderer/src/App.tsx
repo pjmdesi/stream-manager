@@ -1848,7 +1848,7 @@ function AppInner() {
       <Modal
         isOpen={!loading && !!config.streamRelayLocalNoticeDue}
         onClose={() => { void updateConfig({ streamRelayLocalNoticeDue: false }) }}
-        title="A change to the Stream Relay"
+        title="Stream Relay Update"
         width="md"
         footer={
           <>
@@ -1863,13 +1863,14 @@ function AppInner() {
       >
         <div className="flex flex-col gap-3 text-sm text-label leading-relaxed">
           <p>
-            The Stream Relay takes a stream from this PC only now. Until this version it also took one from
-            other devices on your network, and any device there could have sent a stream to your channel.
+            The Stream Relay now takes a stream only from this PC by default. Until this version (v{appVersion}),
+            it also allowed connecting from other devices on your network. If your streaming software runs on
+            this PC you do not need to take any action.
           </p>
-          <p>If your streaming software runs on this PC, nothing changes.</p>
           <p>
-            If it runs on a second PC, open Integrations, turn on "Allow a stream from another device on my
-            network" in the Stream Relay card, and copy the new Stream Key into your streaming software.
+            If you send your stream from a second PC: open Integrations, turn on "Allow a stream from another
+            device on my network" in the Stream Relay card, and copy the new Stream Key into your streaming
+            software on the other device.
           </p>
         </div>
       </Modal>

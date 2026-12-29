@@ -769,7 +769,7 @@ export function IntegrationsPage({ initialStatus }: {
                     className="group flex items-center gap-3 px-2 py-1 btn-shape hover-layer transition-colors text-left"
                   >
                     <span className="text-xs text-secondary w-20 shrink-0">Server URL</span>
-                    <code className="font-mono text-xs font-semibold text-primary select-all">
+                    <code className="font-mono text-xs font-semibold text-primary">
                       rtmp://localhost:{srPort || 1935}/sm
                     </code>
                     {srCopied === 'server'
@@ -787,7 +787,7 @@ export function IntegrationsPage({ initialStatus }: {
                       className="group flex items-center gap-3 px-2 py-1 btn-shape hover-layer transition-colors text-left"
                     >
                       <span className="text-xs text-secondary w-20 shrink-0">Second PC</span>
-                      <code className="font-mono text-xs font-semibold text-primary select-all">
+                      <code className="font-mono text-xs font-semibold text-primary">
                         rtmp://{address}:{srPort || 1935}/sm
                       </code>
                       {srCopied === `net-${address}`
@@ -807,7 +807,7 @@ export function IntegrationsPage({ initialStatus }: {
                       className="group flex items-center gap-3 px-2 py-1 btn-shape hover-layer transition-colors text-left"
                     >
                       <span className="text-xs text-secondary w-20 shrink-0">Stream Key</span>
-                      <code className="font-mono text-xs font-semibold text-primary select-all">
+                      <code className="font-mono text-xs font-semibold text-primary">
                         {srListen.requireKey && !revealed.has('sr-net-key') ? '••••-••••-••••-••••-••••' : srListen.key}
                       </code>
                       {srCopied === 'key'
@@ -893,13 +893,12 @@ export function IntegrationsPage({ initialStatus }: {
                   disabled={srFieldsLocked}
                   label="Allow a stream from another device on my network"
                 />
-                {config.streamRelayAllowNetwork ? (
+                <p className="text-xs text-secondary pl-6">When off, the relay only takes a stream originating from this PC. When on, it can also accept a stream from another device on your network, such as a second PC.</p>
+                {config.streamRelayAllowNetwork && (
                   <div className="flex items-start gap-2 px-3 py-2 note-shape bg-caution-500/10 border-caution-500/30 text-xs text-caution-300">
                     <AlertCircle size={12} className="shrink-0 mt-0.5" />
                     <span>Any device on your network can reach the relay now. It only takes a stream that carries the Stream Key above, so keep that key to yourself. Every sender needs it, your streaming software on this PC included. Windows Firewall may ask about ffmpeg: allow it for your network.</span>
                   </div>
-                ) : (
-                  <p className="text-xs text-secondary pl-6">The relay takes a stream from this PC only. Turn this on if your streaming software runs on a second PC.</p>
                 )}
               </div>
 
