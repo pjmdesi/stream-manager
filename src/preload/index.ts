@@ -695,10 +695,11 @@ contextBridge.exposeInMainWorld('api', {
     ipcRenderer.invoke('twitch:getChannel'),
 
   // ── Video Popup ───────────────────────────────────────────────────────────
-  // offerSdp is the WebRTC offer SDP from the main renderer's RTCPeerConnection.
-  // The popup receives it, answers, and streams the video from the main window.
-  openVideoPopup: (offerSdp: string, videoWidth: number, videoHeight: number, cropMode?: string, cropX?: number) =>
-    ipcRenderer.invoke('popup:open', offerSdp, videoWidth, videoHeight, cropMode, cropX),
+  // Sizes, places, and shows the pop-out window. The page opens that window
+  // itself and hands it the picture first (lib/popoutWindow.ts); the answer
+  // is false when there is no window to show.
+  openVideoPopup: (videoWidth: number, videoHeight: number, cropMode?: string, cropX?: number): Promise<boolean> =>
+    ipcRenderer.invoke('popup:open', videoWidth, videoHeight, cropMode, cropX),
 
   closeVideoPopup: () =>
     ipcRenderer.invoke('popup:close'),
@@ -712,12 +713,6 @@ contextBridge.exposeInMainWorld('api', {
     return () => ipcRenderer.removeListener('popup:closed', handler)
   },
 
-  // WebRTC signaling: receive answer SDP from popup → main renderer
-  onPopupRtcSignal: (callback: (data: unknown) => void) => {
-    const handler = (_event: Electron.IpcRendererEvent, data: unknown) => callback(data)
-    ipcRenderer.on('popup:rtc-p2m', handler)
-    return () => ipcRenderer.removeListener('popup:rtc-p2m', handler)
-  },
 
   // ── Window Controls ───────────────────────────────────────────────────────
   windowMinimize: () => ipcRenderer.send('window:minimize'),

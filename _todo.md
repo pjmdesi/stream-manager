@@ -79,6 +79,8 @@
 75. THU-37
 76. LNCH-4
 77. STR-76
+78. PLR-47
+79. PLR-46
 
 ## Next up
 
@@ -426,15 +428,24 @@
   - Add new segments ending at the playhead
 
   The icons should be like this, if lucide versions of these are not available, try to match what we already are using like the border side icons in the theme editor, but with the arrows flipped and the centered one based on those:
-  - Starting: <-|
+  - Starting: |->
   - Centered: <-|->
-  - Ending: |->
+  - Ending: <-|
+
+  If the user happens to have the playhead at or near the start of the timeline and they have the "ending" option selected, it should place the clip region at the start of the timeline, and keep the default sizing, which in the case of the playhead being exactly at the start, any of the options would be indistinguishable from the "starting" option. The same, but reversed for the playhead placed at the end of the timeline.
 
 - **PLR-45** [bug] [impact:2]
-  Observed a user unable to move the popout window in the player. They tried clicking and dragging and the window to no avail, but they were able to resize the popup window.
+  Observed a user unable to move the pop-out window in the player. They tried clicking and dragging and the window to no avail, but they were able to resize the popup window. In the user's case, the bottom of the pop-out player was below the bounds of the desktop, so they could not resize their way to the position they wanted. We need to figure out why this user possibly could not move the pop-out window and prevent the pop-out from appearing positioned or sized to it falls outside the bounds of the desktop when opening it. The user should still be able to move and resize to whatever they want. If they had set it previously so that it lands outside the desktop bounds (or even on another monitor), it should reset to a more manageable position after closing and re-opening.
 
 - **PLR-46** [impact:1]
   Where do clip drafts get saved when a user opens and starts clipping for an external video? It doesn't seem like those are getting saved.
+
+- **PLR-47** [impact:1] [bug]
+  When in clipping mode, with a crop applied and the pop-out window open, moving the crop handles caused the pop-out window to move across the screen while continuing to hold the mouse button down, and it did not stop moving until the mouse button was released.
+
+- **PLR-48** [bug] [impact:3]
+  The pop-out video made Windows Firewall ask about the app. The picture reached the pop-out window over a WebRTC connection, and WebRTC opens sockets on every network address of the PC, also when both ends are windows of this app (measured 2026-12-29: six sockets in the app's own program while a connection was open). That also broke the style guide's rule on what the app listens on, and no setting keeps WebRTC to this PC. Found while checking the firewall prompt (INTG-1, INTG-6).
+  Built 2026-12-29, awaiting review: the pop-out is a child window of the main window now and gets the player's picture handed over directly, with no connection and without being compressed again. Checked in the built app with a test video: the picture while playing and while paused, closing and reopening, the 9:16 crop, the saved place, and no socket beyond this PC at any point. Lint bans a WebRTC connection in `src`. Not run: the dev server, a capture in OBS, and a new build that Windows has not seen.
 
 ### Thumbnail editor
 

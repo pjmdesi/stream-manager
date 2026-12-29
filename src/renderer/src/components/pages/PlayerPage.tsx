@@ -39,7 +39,7 @@ import { BADGE } from '../ui/chip'
 import { isClipExportCompatible } from '../../lib/clipExport'
 import { renderStreamTitle } from '../../lib/streamTitle'
 import { formatTimecode } from '../../lib/formatTimecode'
-import { injectSdpBandwidth, waitForIceComplete } from '../../lib/webrtc'
+import { clearPopout, showInPopout } from '../../lib/popoutWindow'
 import { VIDEO_EXTENSIONS, isVideoExtension } from '../../../../shared/videoExts'
 import { streamKeyOfFile, dateInName } from '../../../../shared/streamKey'
 import { nextClipDraftId } from '../../../../shared/clipDraftId'
@@ -2654,9 +2654,15 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
   // so they don't need to be recreated when seek changes.
   const seekRef     = useRef((t: number) => seek(t))
   const fastSeekRef = useRef((t: number) => fastSeek(t))
-  // WebRTC peer connection for popup streaming
-  const popupPCRef          = useRef<RTCPeerConnection | null>(null)
-  const popupRtcCleanupRef  = useRef<(() => void) | null>(null)
+  // The track of this window's <video> that the pop-out shows (PLR-48)
+  const popupTrackRef = useRef<MediaStreamTrack | null>(null)
+  // Puts the pop-out's picture away: the pop-out goes blank and the capture
+  // of the <video> ends. The window itself is the main process's to hide.
+  const releasePopupStream = useCallback(() => {
+    clearPopout()
+    popupTrackRef.current?.stop()
+    popupTrackRef.current = null
+  }, [])
 
   // Clears every piece of clip-mode state WITHOUT persisting anything.
   // exitClipMode (below) flushes first; the central file-change guard
@@ -2854,13 +2860,10 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
   useEffect(() => { if (isPlaying) pausedViewPinRef.current = false }, [isPlaying])
   useEffect(() => {
     if (duration > 0) setViewport({ viewStart: 0, viewEnd: duration })
-    // Close popup and tear down WebRTC whenever the loaded file changes or is cleared
+    // Close the popup and let go of its picture whenever the loaded file changes or is cleared
     window.api.closeVideoPopup().catch(() => {})
     setIsPopupOpen(false)
-    popupRtcCleanupRef.current?.()
-    popupRtcCleanupRef.current = null
-    popupPCRef.current?.close()
-    popupPCRef.current = null
+    releasePopupStream()
   }, [state.videoUrl]) // eslint-disable-line react-hooks/exhaustive-deps
 
 
@@ -4117,14 +4120,11 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
   isPopupOpenRef.current      = isPopupOpen
   isPlayingRef.current = isPlaying
 
-  // When popup closes: tear down WebRTC connection
+  // When the popup closes: let go of its picture
   useEffect(() => {
     return window.api.onVideoPopupClosed(() => {
       setIsPopupOpen(false)
-      popupRtcCleanupRef.current?.()
-      popupRtcCleanupRef.current = null
-      popupPCRef.current?.close()
-      popupPCRef.current = null
+      releasePopupStream()
     })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -4133,100 +4133,35 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
     const videoEl = videoRef.current
     if (!videoEl) return
 
-    // Tear down any previous connection before creating a new one
-    popupRtcCleanupRef.current?.()
-    popupRtcCleanupRef.current = null
-    popupPCRef.current?.close()
-    popupPCRef.current = null
+    // Let go of what the pop-out showed before handing it a new picture
+    releasePopupStream()
 
-    // Capture video-only stream from the main window's <video> element.
-    // captureStream() delivers already-decoded frames — the popup never
-    // touches the file or decoder directly, so there is no cold-start lag.
+    // Capture a video-only stream from this window's <video> element.
+    // captureStream() delivers already-decoded frames: the popup never
+    // touches the file or a decoder, so there is no cold-start lag, and the
+    // frames reach it as they are, with nothing compressed on the way.
     const rawStream = (videoEl as HTMLVideoElement & { captureStream(): MediaStream }).captureStream()
     const [videoTrack] = rawStream.getVideoTracks()
     if (!videoTrack) return
+    popupTrackRef.current = videoTrack
 
-    // For a local (in-memory) connection there is no real bandwidth limit.
-    // Target 2× the source bitrate so re-encoding never becomes the bottleneck,
-    // with a floor of 50 Mbps and a ceiling of 200 Mbps.
-    const sourceBps   = (videoInfo.videoBitrate && isFinite(videoInfo.videoBitrate)) ? videoInfo.videoBitrate : 0
-    const targetBps   = Math.min(200_000_000, Math.max(50_000_000, sourceBps * 2))
-
-    const pc = new RTCPeerConnection({ iceServers: [] })
-    popupPCRef.current = pc
-
-    // addTransceiver gives us direct access to codec preferences and encoding params
-    const transceiver = pc.addTransceiver(videoTrack, {
-      direction: 'sendonly',
-      sendEncodings: [{
-        maxBitrate: targetBps,
-        degradationPreference: 'maintain-resolution',
-      } as RTCRtpEncodingParameters],
-    })
-
-    // H264 is rejected by setCodecPreferences in this Electron build regardless
-    // of how it's listed — exclude it and prefer AV1 → VP9.
-    // Keep RTX/RED/FEC entries in the list (removing them causes validation errors).
-    const allCodecs = RTCRtpSender.getCapabilities('video')?.codecs ?? []
-    const codecPriority = (c: { mimeType: string }) => {
-      if (/av1/i.test(c.mimeType)) return 0
-      if (/vp9/i.test(c.mimeType)) return 1
-      return 2  // VP8, RTX, RED, ULPFEC, etc.
-    }
-    const sorted = [...allCodecs]
-      .filter(c => !/h264/i.test(c.mimeType))
-      .sort((a, b) => codecPriority(a) - codecPriority(b))
-    if (sorted.length > 0) {
-      try { transceiver.setCodecPreferences(sorted) } catch { /* fall back to browser default */ }
-    }
-
-    // Create offer and wait for ICE gathering to finish before sending.
-    // "Vanilla ICE": all candidates are embedded in the SDP so there's no
-    // trickle-ICE race condition between the two renderer processes.
-    const offer = await pc.createOffer()
-    await pc.setLocalDescription({ type: 'offer', sdp: injectSdpBandwidth(offer.sdp!, targetBps) })
-    await waitForIceComplete(pc)
-    const offerSdp = pc.localDescription!.sdp
-
-    // Listen for the answer SDP from the popup (one-shot)
-    popupRtcCleanupRef.current = window.api.onPopupRtcSignal(async (data) => {
-      const msg = data as { type: string; sdp?: string }
-      if (!popupPCRef.current || msg.type !== 'answer' || !msg.sdp) return
-      try {
-        await popupPCRef.current.setRemoteDescription(
-          new RTCSessionDescription({ type: 'answer', sdp: msg.sdp })
-        )
-      } catch {
-        // Stale answer for a superseded offer (rapid double-P: the popup
-        // answers both; the first answer doesn't match the current pc).
-        // Drop it — the answer for the CURRENT offer follows and applies.
-        return
-      }
-      // Reinforce the bitrate cap after negotiation — Chrome's congestion
-      // control can override encoding params; setting them again post-answer
-      // ensures the high cap is applied for the life of the connection.
-      const sender = popupPCRef.current.getSenders().find(s => s.track?.kind === 'video')
-      if (sender) {
-        const params = sender.getParameters()
-        if (params.encodings.length === 0) params.encodings = [{}]
-        params.encodings[0].maxBitrate = targetBps
-        ;(params.encodings[0] as any).degradationPreference = 'maintain-resolution'
-        sender.setParameters(params).catch(() => {})
-      }
-      setIsPopupOpen(true)
-    })
-
-    // Open popup window, passing the offer SDP so the popup can answer immediately.
+    // The pop-out is this window's child window, so the stream is handed to
+    // it as it is (lib/popoutWindow.ts). Then the main process sizes, places,
+    // and shows it.
     // cropX source: active region's cropX if present, else the session default.
     // Popup currently only honors '9:16' crops; other aspects are ignored visually.
     const popupCropX = activeCropRegion?.cropX ?? clipState.cropX
-    window.api.openVideoPopup(
-      offerSdp,
+    const shown = await showInPopout(new MediaStream([videoTrack])) && await window.api.openVideoPopup(
       videoInfo.width, videoInfo.height,
       clipState.cropAspect === '9:16' ? '9:16' : undefined,
       clipState.cropAspect === '9:16' ? popupCropX : undefined,
     )
-  }, [videoInfo, clipState.cropAspect, clipState.cropX, activeCropRegion])
+    // Asked twice in a row (a double P), the first call's track was let go
+    // by the second: only the call whose track is still the one says so.
+    if (popupTrackRef.current !== videoTrack) return
+    if (shown) setIsPopupOpen(true)
+    else releasePopupStream()
+  }, [videoInfo, clipState.cropAspect, clipState.cropX, activeCropRegion, releasePopupStream])
 
   // Push live crop changes to popup when the active region's crop changes.
   useEffect(() => {

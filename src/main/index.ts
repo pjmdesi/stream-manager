@@ -126,7 +126,7 @@ import { registerStreamsIPC, backupMetaOnQuit } from './ipc/streams'
 import { registerCombineIPC } from './ipc/combine'
 import { registerYouTubeIPC } from './ipc/youtube'
 import { registerTwitchIPC } from './ipc/twitch'
-import { registerVideoPopupIPC } from './ipc/videoPopup'
+import { adoptVideoPopup, isVideoPopupUrl, registerVideoPopupIPC, videoPopupWindowOptions } from './ipc/videoPopup'
 import { registerLauncherIPC, getLauncherGroups, launchGroupById } from './ipc/launcher'
 import { registerClaudeIPC } from './ipc/claude'
 import { registerNetIPC } from './ipc/net'
@@ -182,9 +182,19 @@ function createWindow(): BrowserWindow {
   mainWindow.on('resize', debouncedSave)
   mainWindow.on('close', () => saveWindowState(mainWindow))
 
+  // A page that asks for a new window gets none: the address goes to the
+  // system browser. The one exception is the app's own pop-out video page,
+  // which the main window opens as its child so that it can hand it the
+  // player's picture directly (PLR-48, see ipc/videoPopup.ts).
   mainWindow.webContents.setWindowOpenHandler((details) => {
+    if (isVideoPopupUrl(details.url)) {
+      return { action: 'allow', overrideBrowserWindowOptions: videoPopupWindowOptions() }
+    }
     shell.openExternal(details.url)
     return { action: 'deny' }
+  })
+  mainWindow.webContents.on('did-create-window', (childWindow, details) => {
+    if (isVideoPopupUrl(details.url)) adoptVideoPopup(childWindow)
   })
 
   // ── UI zoom shortcuts (Bugs #3, APP-12) ──────────────────────────────────

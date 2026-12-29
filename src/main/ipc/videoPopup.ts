@@ -1,7 +1,22 @@
 import { app, ipcMain, BrowserWindow, screen } from 'electron'
+import type { BrowserWindowConstructorOptions } from 'electron'
 import { join } from 'path'
+import { pathToFileURL } from 'url'
 import Store from 'electron-store'
 import { isDev, iconPath } from '../env'
+import { isPopoutPage } from '../../shared/popoutPage'
+
+// The pop-out video (PLR-48).
+//
+// The pop-out is a child window of the main window: the main window opens
+// the pop-out page with window.open and hands it the picture of its player
+// directly, as a stream of frames that are already decoded. Until PLR-48 the
+// two windows were strangers that passed the picture over a WebRTC
+// connection. WebRTC opens sockets on every network address of the PC, also
+// for a connection between two windows of one app, which made Windows
+// Firewall ask about the app and broke the rule that the app listens for
+// this PC only. A stream can only be handed to a window the sender opened,
+// which is why the main window opens it and this file adopts it.
 
 // ── Popup window state persistence ───────────────────────────────────────────
 interface PopupState { x: number; y: number; width: number; height: number }
@@ -30,8 +45,9 @@ function savePopupState(win: BrowserWindow): void {
   popupStateStore.set('popupState', { x, y, width, height })
 }
 
-// ── The popup window is created on first use and reused — hide/show rather than
-// destroy/recreate so the compositor surface stays warm between opens.
+// ── The popup window is opened by the main window on first use and reused:
+// hidden and shown rather than destroyed and recreated, so the compositor
+// surface stays warm between opens.
 let popupWindow: BrowserWindow | null = null
 let popupPageReady = false
 let senderWindow: BrowserWindow | null = null
@@ -131,11 +147,25 @@ function hidePopup() {
   }
 }
 
-function getOrCreatePopup(): BrowserWindow {
-  if (popupWindow && !popupWindow.isDestroyed()) return popupWindow
+/** The address of the app's own pop-out page. */
+function popoutPageUrl(): string {
+  // On the dev server the main window's page is the server's root, so the
+  // pop-out page it opens is the root's popup.html, whether or not the
+  // server's address was given with a slash at its end.
+  return isDev && process.env['ELECTRON_RENDERER_URL']
+    ? new URL('/popup.html', process.env['ELECTRON_RENDERER_URL']).href
+    : pathToFileURL(join(__dirname, '../renderer/popup.html')).href
+}
 
-  popupPageReady = false
-  popupWindow = new BrowserWindow({
+/** True when a page asks to open the app's own pop-out page. The main
+ *  window's open handler makes a window for this address alone. */
+export function isVideoPopupUrl(url: string): boolean {
+  return isPopoutPage(url, popoutPageUrl())
+}
+
+/** What the pop-out window is made with when the main window opens it. */
+export function videoPopupWindowOptions(): BrowserWindowConstructorOptions {
+  return {
     width: 640,
     height: 360,
     minWidth: 101,
@@ -146,53 +176,60 @@ function getOrCreatePopup(): BrowserWindow {
     title: 'Video Pop-Up',
     icon: iconPath,
     show: false,
+    // A window a page opens shares that page's process and takes most of
+    // its web settings from it. The preload below is taken; a
+    // backgroundThrottling setting here would not be (measured), so that one
+    // is set on the window itself in adoptVideoPopup.
     webPreferences: {
       preload: join(__dirname, '../preload/popup.js'),
       sandbox: false,
       webSecurity: false,
-      backgroundThrottling: false,
     },
-  })
-
-  if (isDev && process.env['ELECTRON_RENDERER_URL']) {
-    popupWindow.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/popup.html`)
-  } else {
-    popupWindow.loadFile(join(__dirname, '../renderer/popup.html'))
   }
+}
 
-  popupWindow.webContents.once('did-finish-load', () => {
+/** Takes over the window the main window just opened for the pop-out page.
+ *  It stays hidden until the main window asks for it (`popup:open`). */
+export function adoptVideoPopup(win: BrowserWindow): void {
+  popupWindow = win
+  // A streamer's capture reads this window while another program is in
+  // front of it. Without this the window stops drawing once it is covered.
+  win.webContents.setBackgroundThrottling(false)
+  popupPageReady = !win.webContents.isLoading()
+  const onLoaded = (): void => {
     popupPageReady = true
-    if (isDev) popupWindow?.webContents.openDevTools({ mode: 'detach' })
-  })
+    if (isDev) win.webContents.openDevTools({ mode: 'detach' })
+  }
+  if (popupPageReady) onLoaded()
+  else win.webContents.once('did-finish-load', onLoaded)
 
   // Debounced position/size save on every move or resize
   let saveTimer: ReturnType<typeof setTimeout> | null = null
   const debouncedSave = () => {
     if (saveTimer) clearTimeout(saveTimer)
     saveTimer = setTimeout(() => {
-      if (popupWindow && !popupWindow.isDestroyed()) savePopupState(popupWindow)
+      if (!win.isDestroyed()) savePopupState(win)
     }, 500)
   }
-  popupWindow.on('move',   debouncedSave)
-  popupWindow.on('resize', debouncedSave)
+  win.on('move',   debouncedSave)
+  win.on('resize', debouncedSave)
 
   // Hide instead of close when the user dismisses the popup — BUT allow the real
   // close when the app is actually quitting so window-all-closed can fire.
-  popupWindow.on('close', e => {
+  win.on('close', e => {
     if (!appIsQuitting) {
       e.preventDefault()
       hidePopup()
     }
   })
 
-  popupWindow.on('closed', () => {
+  win.on('closed', () => {
+    if (popupWindow !== win) return
     popupWindow = null
     popupPageReady = false
     senderWindow = null
     onSenderClosed = null
   })
-
-  return popupWindow
 }
 
 const onMouseDown = (_: Electron.IpcMainEvent, sx: number, sy: number) => {
@@ -219,33 +256,23 @@ export function registerVideoPopupIPC(): void {
   ipcMain.on('popup:mousedrag', onMouseDrag)
   ipcMain.on('popup:mouseup',   onMouseUp)
 
-  // ── WebRTC signaling relay ────────────────────────────────────────────────
-  // Popup → main renderer: answer SDP (vanilla ICE — all candidates in SDP)
-  ipcMain.on('popup:rtc-p2m', (_event, data) => {
-    senderWindow?.webContents.send('popup:rtc-p2m', data)
-  })
-
-  // popup:open now takes (offerSdp, videoWidth, videoHeight, cropMode?, cropX?)
-  // The offer SDP is forwarded to the popup as a 'webrtc-offer' command.
-  ipcMain.handle('popup:open', async (event, offerSdp: string, videoWidth: number, videoHeight: number, cropMode?: string, cropX?: number) => {
-    const popup = getOrCreatePopup()
+  // popup:open sizes, places, and shows the pop-out window. The main window
+  // opened that window and handed it the picture before asking; the answer
+  // is false when there is no such window to show.
+  ipcMain.handle('popup:open', async (event, videoWidth: number, videoHeight: number, cropMode?: string, cropX?: number): Promise<boolean> => {
+    const popup = popupWindow
+    if (!popup || popup.isDestroyed()) return false
 
     if (popup.isVisible()) {
-      // Re-negotiate instead of bailing. A visible popup can be holding a
-      // dead stream (a double-P raced the handshake; a previous offer was
-      // never answered) and re-pressing P was the user's only recovery
-      // gesture — early-returning dropped the fresh offer and left the
-      // popup frozen with no way back from the main window. Re-sending to
-      // a healthy popup is harmless: it answers the new offer and swaps
-      // streams seamlessly.
+      // Asked again while it shows: the main window has just handed over a
+      // fresh picture, so only the shape and the crop are brought up to date.
       const { aspectRatio: liveAspect } = computePopupSize(videoWidth, videoHeight, cropMode)
       popup.setAspectRatio(liveAspect)
       const [curW, curH] = popup.getSize()
       const liveCrop = computeCropStyle(curW, curH, videoWidth, videoHeight, cropMode, cropX)
       popup.webContents.send('popup:command', 'crop', liveCrop ?? null)
-      popup.webContents.send('popup:command', 'webrtc-offer', offerSdp)
       popup.focus()
-      return
+      return true
     }
 
     // Track which main window opened the popup so we can relay events back,
@@ -286,24 +313,24 @@ export function registerVideoPopupIPC(): void {
       popup.setSize(winW, winH)
     }
 
-    const sendOffer = () => {
+    const sendLayout = () => {
       const cropStyle = computeCropStyle(actualW, actualH, videoWidth, videoHeight, cropMode, cropX)
       popup.webContents.send('popup:command', 'zoom-reset')
       popup.webContents.send('popup:command', 'crop', cropStyle ?? null)
-      popup.webContents.send('popup:command', 'webrtc-offer', offerSdp)
     }
 
     if (popupPageReady) {
-      sendOffer()
+      sendLayout()
     } else {
       popup.webContents.once('did-finish-load', () => {
         popupPageReady = true
-        sendOffer()
+        sendLayout()
       })
     }
 
     popup.show()
     popup.focus()
+    return true
   })
 
   ipcMain.handle('popup:setcrop', async (_event, videoWidth: number, videoHeight: number, cropMode: string, cropX: number) => {

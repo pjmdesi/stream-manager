@@ -19,7 +19,18 @@ import reactHooks from 'eslint-plugin-react-hooks'
 // src/shared/appPackages.test.ts holds that side.
 const NETWORK_MESSAGE = 'A direct network call is banned (app rule, APP-2). Call an outside service through apiFetch (src/main/services/apiLog.ts), so that the call is in the log of API calls.'
 
-const networkGlobals = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'].map(name => ({ name, message: NETWORK_MESSAGE }))
+// App rule (PLR-48): a WebRTC connection opens sockets on every network
+// address of the PC, also when both of its ends are windows of this app, so
+// Windows Firewall asks about the app and the rule "what the app listens on
+// is for this PC only" is broken. No setting keeps it to this PC. A stream
+// goes to another window of the app as an object: the page opens that window
+// and hands the stream over, as the pop-out video does.
+const WEBRTC_MESSAGE = 'A WebRTC connection is banned (app rule, PLR-48): it opens sockets on every network address of the PC. To show a stream in another window of the app, open that window from the page and hand it the stream (src/renderer/src/lib/popoutWindow.ts).'
+
+const networkGlobals = [
+  ...['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'].map(name => ({ name, message: NETWORK_MESSAGE })),
+  ...['RTCPeerConnection', 'webkitRTCPeerConnection'].map(name => ({ name, message: WEBRTC_MESSAGE })),
+]
 
 // Node's own network modules. `http` stays importable for the local server
 // that takes the sign-in answer; its ways out are banned below.

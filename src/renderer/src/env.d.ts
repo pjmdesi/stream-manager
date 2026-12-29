@@ -329,11 +329,10 @@ declare global {
       twitchGetChannel(): Promise<{ title: string; gameName: string; tags: string[] } | null>
 
       // ── Video Popup ───────────────────────────────────────────────────────────
-      openVideoPopup(offerSdp: string, videoWidth: number, videoHeight: number, cropMode?: string, cropX?: number): Promise<void>
+      openVideoPopup(videoWidth: number, videoHeight: number, cropMode?: string, cropX?: number): Promise<boolean>
       closeVideoPopup(): Promise<void>
       setCropPopup(videoWidth: number, videoHeight: number, cropMode: string, cropX: number): Promise<void>
       onVideoPopupClosed(cb: () => void): () => void
-      onPopupRtcSignal(cb: (data: unknown) => void): () => void
 
       // ── Claude AI ────────────────────────────────────────────────────────────
       claudeGenerate(field: string, context: Record<string, unknown>): Promise<string | null>

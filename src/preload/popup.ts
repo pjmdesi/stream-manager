@@ -10,7 +10,4 @@ contextBridge.exposeInMainWorld('popupApi', {
   mouseDrag: (sx: number, sy: number) => ipcRenderer.send('popup:mousedrag', sx, sy),
   mouseUp:   (sx: number, sy: number) => ipcRenderer.send('popup:mouseup', sx, sy),
   close:     () => ipcRenderer.send('popup:close'),
-
-  // WebRTC signaling: popup → main renderer (answer SDP)
-  rtcSend: (data: unknown) => ipcRenderer.send('popup:rtc-p2m', data),
 })

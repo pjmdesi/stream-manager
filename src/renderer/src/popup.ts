@@ -1,10 +1,11 @@
-// Popup player — vanilla TS, no React.
-// Displays a MediaStream received from the main window via a local WebRTC
-// peer connection. The main window's <video> element is the sole decoder;
-// this window just renders the stream it sends, so there is no independent
-// disk I/O, hardware-decoder cold-start, or seek lag here.
+// Popup player: vanilla TS, no React.
+// Shows a stream that the main window hands it. The main window opens this
+// window and calls showStream below (see lib/popoutWindow.ts). The main
+// window's <video> element is the sole decoder; this window just shows the
+// frames it produces, so there is no independent disk I/O, hardware-decoder
+// cold-start, or seek lag here, and nothing goes over a connection.
 
-import { injectSdpBandwidth, waitForIceComplete } from './lib/webrtc'
+import type { PopoutWindow } from './lib/popoutWindow'
 
 declare global {
   interface Window {
@@ -14,7 +15,6 @@ declare global {
       mouseDrag: (sx: number, sy: number) => void
       mouseUp:   (sx: number, sy: number) => void
       close:     () => void
-      rtcSend:   (data: unknown) => void
     }
   }
 }
@@ -106,49 +106,20 @@ document.body.addEventListener('pointercancel', endGesture)
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') window.popupApi.close() })
 
-// ── WebRTC stream reception ──────────────────────────────────────────────────
+// ── The picture ──────────────────────────────────────────────────────────────
+// The window that opened this one hands over the stream to show, and null
+// when the pop-out is put away.
 
-let pc: RTCPeerConnection | null = null
-
-function closePc() {
-  if (pc) { pc.close(); pc = null }
-  video.srcObject = null
+const popout: PopoutWindow = window
+popout.showStream = stream => {
+  video.srcObject = stream
+  if (stream) video.play().catch(err => console.warn('[popup] play() failed:', err))
 }
 
 // ── Command channel ──────────────────────────────────────────────────────────
 
 window.popupApi.onCommand((cmd, ...args) => {
   switch (cmd) {
-    case 'webrtc-offer': {
-      const offerSdp = args[0] as string
-      closePc()
-
-      pc = new RTCPeerConnection({ iceServers: [] })
-
-      pc.ontrack = (e) => {
-        console.log('[popup] ontrack fired, streams:', e.streams.length)
-        if (!video.srcObject) {
-          video.srcObject = e.streams[0] ?? new MediaStream([e.track])
-          video.play().catch(err => console.warn('[popup] play() failed:', err))
-        }
-      }
-
-      pc.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp: offerSdp }))
-        .then(() => pc!.createAnswer())
-        .then(answer => pc!.setLocalDescription({
-          type: 'answer',
-          sdp: injectSdpBandwidth(answer.sdp!, 200_000_000),
-        }))
-        .then(() => waitForIceComplete(pc!))
-        .then(() => {
-          // Send the complete answer SDP (vanilla ICE — all candidates embedded)
-          window.popupApi.rtcSend({ type: 'answer', sdp: pc!.localDescription!.sdp })
-          console.log('[popup] Answer sent, ICE state:', pc!.iceGatheringState)
-        })
-        .catch(err => console.error('[popup] WebRTC setup error:', err))
-      break
-    }
-
     // A pop-out that opens shows the whole picture.
     case 'zoom-reset':
       setView(1, 0, 0)
