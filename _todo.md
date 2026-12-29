@@ -74,6 +74,8 @@
 70. PLR-44
 71. APP-52
 72. GIT-1
+73. THU-62
+74. PLR-45
 
 ## Next up
 
@@ -420,6 +422,12 @@
   - Centered: <-|->
   - Ending: |->
 
+- **PLR-45** [bug] [impact:2]
+  Observed a user unable to move the popout window in the player. They tried clicking and dragging and the window to no avail, but they were able to resize the popup window.
+
+- **PLR-46** [impact:1]
+  Where do clip drafts get saved when a user opens and starts clipping for an external video? It doesn't seem like those are getting saved.
+
 ### Thumbnail editor
 
 - **THU-3** [ui]
@@ -541,6 +549,9 @@
 - **THU-61** [impact:2]
   Add a button just for screenshot files that are created by SM via the player page. This button will take the user directly to that frame in the player. This button should be available in the files grid file items and the thumbnail editor asset panel items. It would open the video file in the player and seek to the location of the frame. If something is already open in the player, it would replace it unless one of the tools is open such as the clipping tool or the multi-track audio tool, in which case, it should ask the user if they still want to replace it.
 
+- **THU-62** [impact:2]
+  Clicking a swatch in the thumbnail editor swatch panel should automatically apply the color to the fill of all selected shapes. Observed a user struggling to understand how to assign colors to an object in the thumbnail editor.
+
 ### Converter
 
 - **CONV-3** [perf] [investigate]
@@ -626,11 +637,17 @@
 - **LNCH-1** [needs-design] [investigate]
   Add the ability for the launcher to track which of the apps in each launch group are still open and allow the user to quit them from the launcher. Need to discuss design. We could also add more options to the launcher group items after this such as 2 boolean options: Close with group (checked by default, unchecked means it won't quit when the user clicks the "Quit Group", for example, an app that the user would like to keep open after streaming), and Allow multiple instances (unchecked by default, checked means the app could be attempted to be launched multiple times when the group or individual launch buttons are clicked. Might need to check if it's possible to know if an app can have multiple instances so there's a smaller chance of conflict. If we can, the checkbox would not appear for those apps).
 
+- **LNCH-3**
+  Launch all button is not showing the tooltip with the shortcut key.
+
+- **LNCH-4**
+  When the user first sets up a new launch group, and that launch group is the only launch group in the list, it should automatically be set as the default and get the star pin checked.
+
 ### Integrations
 
 - **INTG-1** [investigate] [impact:3]
   Investigate binding the stream relay's listener to 127.0.0.1 by default instead of 0.0.0.0. A loopback-only listener does not trigger the Windows Firewall allow prompt, which currently appears for ffmpeg.exe on the first launch of every new version while the relay is enabled. The any-interface bind only matters when the streaming software runs on a different machine and sends to SM over the LAN, so that case should become an explicit toggle (something like "Allow connections from other devices") that switches the bind back. Needs a migration path: anyone who set up the relay under the old bind must get a warning modal on update explaining the change, since a LAN-based setup would otherwise silently stop receiving; offer the toggle right in that modal. Also confirm what Server URL the integrations card displays for same-machine setups (localhost vs LAN IP) to be sure those are unaffected.
-  Built 2026-12-29, awaiting review: the relay listens on 127.0.0.1 by default, so it takes a stream from this PC only. The reason grew on the way: on every interface any device on the network could send a stream into it, and ffmpeg does not check the stream key (a sender with another key is taken with a warning). The switch is in the Stream Relay card, "Allow a stream from another device on my network": it makes a stream key of its own, shows the address for a second PC, listens on every interface, and stops ffmpeg on a sender without the key before anything goes on to YouTube. The notice on update is built for a user who had the relay on; it points to Integrations in place of holding the switch, since the second PC needs the new key. Checked: the listening address in both modes and a refused sender in the built app, and the stop in time with test processes (no connection out in eight runs of eight). Not run: a real stream from OBS, and one with the right key through the app in network mode. Not observed: that the firewall prompt is gone for a relay on this PC.
+  Built 2026-12-29, awaiting review: the relay listens on 127.0.0.1 by default, so it takes a stream from this PC only. The reason grew on the way: on every interface any device on the network could send a stream into it, and ffmpeg does not check the stream key (a sender with another key is taken with a warning). The switch is in the Stream Relay card, "Allow a stream from another device on my network": it makes a stream key of its own, shows the address for a second PC, listens on every interface, and stops ffmpeg on a sender without the key before anything goes on to YouTube. The notice on update is built for a user who had the relay on; it points to Integrations in place of holding the switch, since the second PC needs the new key. Checked: the listening address in both modes and a refused sender in the built app, and the stop in time with test processes (no connection out in eight runs of eight). Seen 2026-12-29 with a tablet as the second device: a mistyped key was refused and the right one went through to YouTube. That typo (an l read as a 1) changed the key to three random words from EFF's long word list. Not run: a real stream from OBS on this PC. Not observed: that the firewall prompt is gone for a relay on this PC.
 
 - **INTG-2** [bug] [ui] [impact:1]
   The Integrations nav item can show Claude's dot orange while the Integrations page says connected. The dot comes from one request made at launch: any failure of it, a network error included, counts as a broken key, and it is not asked again until the app restarts or the key changes. The page asks afresh when it opens. Seen 2026-12-02; a restart turned the dot green. Wanted: a network failure keeps the previous verdict, as the comment on that check already intends, and the Claude check runs again when the Integrations page opens, as the YouTube and Twitch checks do.

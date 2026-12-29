@@ -2,8 +2,7 @@
 // Every key here is made up for the test.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { isRelayKey, LOCAL_LISTEN_HOST, LOCAL_RELAY_KEY, makeRelayKey, NETWORK_LISTEN_HOST, relayListen, sentWithWrongKey } from './relayGate.ts'
-import { scrubLine, SECRET_MARK } from './logScrub.ts'
+import { isRelayKey, LOCAL_LISTEN_HOST, LOCAL_RELAY_KEY, NETWORK_LISTEN_HOST, relayListen, sentWithWrongKey } from './relayGate.ts'
 
 // What ffmpeg 6.1.1 printed in the test of 2026-12-29, the addresses apart.
 const WRONG_APP = "[rtmp @ 0000020fae4235c0] App field don't match up: other-app <-> sm\n"
@@ -41,41 +40,32 @@ test('a line that arrives in two pieces is seen once the pieces are together', (
 })
 
 test('the relay listens on this PC unless the switch is on and there is a key', () => {
-  const key = 'abcd-efgh-ijkl-mnop-qrst'
+  const key = 'maple-rocket-violin'
   assert.deepEqual(relayListen({}), { host: LOCAL_LISTEN_HOST, key: LOCAL_RELAY_KEY, requireKey: false })
   assert.deepEqual(relayListen({ allowNetwork: false, networkKey: key }), { host: LOCAL_LISTEN_HOST, key: LOCAL_RELAY_KEY, requireKey: false })
   assert.deepEqual(relayListen({ allowNetwork: true, networkKey: key }), { host: NETWORK_LISTEN_HOST, key, requireKey: true })
   // The switch on with no key, or with a key that is none: this PC only.
   assert.equal(relayListen({ allowNetwork: true, networkKey: '' }).host, LOCAL_LISTEN_HOST)
   assert.equal(relayListen({ allowNetwork: true, networkKey: 'live' }).host, LOCAL_LISTEN_HOST)
-  assert.equal(relayListen({ allowNetwork: true, networkKey: 'abcd-efgh/ijkl-mnop-qrst' }).host, LOCAL_LISTEN_HOST)
+  assert.equal(relayListen({ allowNetwork: true, networkKey: 'maple-rocket/violin' }).host, LOCAL_LISTEN_HOST)
   // The key of a relay on this PC is the one in the settings.
   assert.equal(relayListen({ localKey: 'mine' }).key, 'mine')
   assert.equal(LOCAL_LISTEN_HOST, '127.0.0.1')
 })
 
-test('a new key has the shape of a stream key and uses what it is given', () => {
-  let calls = 0
-  const counting = (count: number): Uint8Array => { calls++; return Uint8Array.from({ length: count }, (_, i) => (i * 7 + calls * 13) % 256) }
-  const key = makeRelayKey(counting)
-  assert.match(key, /^[a-z0-9]{4}(-[a-z0-9]{4}){4}$/)
-  assert.equal(isRelayKey(key), true)
-  // Other bytes, another key.
-  const other = makeRelayKey(count => Uint8Array.from({ length: count }, (_, i) => (i * 11 + 5) % 256))
-  assert.notEqual(other, key)
-  // Bytes that would favor some characters are skipped, so it asks again.
-  let round = 0
-  const mostlyTooHigh = (count: number): Uint8Array => { round++; return new Uint8Array(count).fill(round < 3 ? 255 : 1) }
-  assert.equal(makeRelayKey(mostlyTooHigh), 'bbbb-bbbb-bbbb-bbbb-bbbb')
-  assert.equal(round, 3)
+test('a key is three words, or one of the first format, and nothing shorter', () => {
+  assert.equal(isRelayKey('maple-rocket-violin'), true)
+  assert.equal(isRelayKey('ace-bat-cat'), true)
+  // The first format (2026-12-29) goes on working.
+  assert.equal(isRelayKey('abcd-efgh-ijkl-mnop-qrst'), true)
+  assert.equal(isRelayKey('a1b2-c3d4-e5f6-g7h8-i9j0'), true)
+  // The word of a relay on this PC, and what a hand could leave behind.
   assert.equal(isRelayKey('live'), false)
-  assert.equal(isRelayKey('ABCD-EFGH-IJKL-MNOP-QRST'), false)
-})
-
-test('the log scrubber takes a relay key out by its shape alone', () => {
-  const key = makeRelayKey(count => Uint8Array.from({ length: count }, (_, i) => (i * 17 + 3) % 256))
-  const line = `[relay] Unexpected stream wrong, expecting ${key}`
-  const scrubbed = scrubLine(line, { secrets: [], homes: [] })
-  assert.ok(!scrubbed.includes(key), 'the key is still in the line')
-  assert.ok(scrubbed.includes(SECRET_MARK))
+  assert.equal(isRelayKey(''), false)
+  assert.equal(isRelayKey('too-short'), false)
+  assert.equal(isRelayKey('Maple-Rocket-Violin'), false)
+  assert.equal(isRelayKey('maple rocket violin'), false)
+  assert.equal(isRelayKey('maple-rocket-violin/extra'), false)
+  assert.equal(isRelayKey('-maple-rocket-violin'), false)
+  assert.equal(isRelayKey('maple--rocket-violin'), false)
 })

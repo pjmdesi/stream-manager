@@ -93,7 +93,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 ## Stream Relay
 
 - The Stream Relay takes a stream from this PC only. Before, any device on your network could send one to it, and the Stream Key shown in the card was not checked. If your streaming software runs on this PC, nothing changes.
-- For streaming software on a second PC, the Stream Relay card has a new switch, "Allow a stream from another device on my network". It gives the relay a stream key of its own, shows the address the second PC has to use, and refuses a stream that does not carry the key. If you had the relay on before this version, a notice at the first launch tells you about the change.
+- For streaming software on a second PC, the Stream Relay card has a new switch, "Allow a stream from another device on my network". It gives the relay a stream key of its own (three random words, easy to type on another device), shows the address the second PC has to use, and refuses a stream that does not carry the key. If you had the relay on before this version, a notice at the first launch tells you about the change.
 
 ## Troubleshooting
 

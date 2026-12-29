@@ -162,6 +162,10 @@ const THIRD_PARTY_LIBS: { name: string; url: string; role: string; group: (typeo
   { group: 'Files and data', name: 'image-size', url: 'https://codeberg.org/image-size/image-size', role: 'Image dimension probing' },
   { group: 'Files and data', name: 'electron-store', url: 'https://github.com/sindresorhus/electron-store', role: 'Settings storage' },
   { group: 'Files and data', name: 'uuid', url: 'https://github.com/uuidjs/uuid', role: 'Unique ids' },
+  // No library: the word list of the Electronic Frontier Foundation that a
+  // Stream Relay key is made of (`shared/relayWords.ts`). Its license asks
+  // for this credit.
+  { group: 'Files and data', name: 'EFF Long Wordlist', url: 'https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases', role: 'The words of a Stream Relay key (bundled, Creative Commons Attribution)' },
 ]
 
 /** One odometer transition: from/to strip positions per column plus the

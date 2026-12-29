@@ -55,36 +55,13 @@ export function relayListen(settings: { allowNetwork?: boolean; networkKey?: str
   return { host: LOCAL_LISTEN_HOST, key: (settings.localKey ?? '').trim() || LOCAL_RELAY_KEY, requireKey: false }
 }
 
-const KEY_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789'
-const KEY_GROUPS = 5
-const KEY_GROUP_LENGTH = 4
-const KEY_SHAPE = /^[a-z0-9]{4}(-[a-z0-9]{4}){4}$/
-
-/** Whether a text is a key as `makeRelayKey` makes them. A key edited by
- *  hand into something short or with a slash in it does not count, and the
- *  relay then stays on this PC. */
+/** Whether a text can be the key of a relay that is open to the network:
+ *  at least ten characters of lowercase letters, digits, and hyphens. That
+ *  takes a key of three words as `relayKey` makes them, and one of the
+ *  first format too (five groups of four letters and digits, 2026-12-29),
+ *  so a relay set up with such a key goes on working. The short word of a
+ *  relay on this PC does not count, nor a key edited by hand into something
+ *  with a slash or a space in it, and the relay then stays on this PC. */
 export function isRelayKey(text: string): boolean {
-  return KEY_SHAPE.test(text)
-}
-
-/** A new stream key for a relay that is open to the network: five groups of
- *  four letters and digits (about 100 bits). The shape is the one of a
- *  YouTube stream key on purpose: the log scrubber takes that shape out of
- *  every line, also where it does not know the value.
- *
- *  `randomBytes` gives that many random bytes (the page's
- *  `crypto.getRandomValues`). A byte that would favor some characters over
- *  others is thrown away. */
-export function makeRelayKey(randomBytes: (count: number) => Uint8Array): string {
-  const wanted = KEY_GROUPS * KEY_GROUP_LENGTH
-  const limit = 256 - (256 % KEY_ALPHABET.length)
-  let chars = ''
-  while (chars.length < wanted) {
-    for (const byte of randomBytes(wanted)) {
-      if (byte < limit && chars.length < wanted) chars += KEY_ALPHABET[byte % KEY_ALPHABET.length]
-    }
-  }
-  const groups: string[] = []
-  for (let i = 0; i < wanted; i += KEY_GROUP_LENGTH) groups.push(chars.slice(i, i + KEY_GROUP_LENGTH))
-  return groups.join('-')
+  return text.length >= 10 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(text)
 }

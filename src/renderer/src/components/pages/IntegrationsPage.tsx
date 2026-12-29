@@ -11,7 +11,8 @@ import { Tooltip } from '../ui/Tooltip'
 import { SegmentedRadio } from '../ui/SegmentedRadio'
 import { useStore } from '../../hooks/useStore'
 import { useOnlineStatus } from '../../hooks/useOnlineStatus'
-import { isRelayKey, makeRelayKey, relayListen } from '../../../../shared/relayGate'
+import { isRelayKey, relayListen } from '../../../../shared/relayGate'
+import { makeRelayKey } from '../../../../shared/relayKey'
 import { quotaColor } from '../../lib/quotaColor'
 import { cleanIpcError } from '../../lib/ipcError'
 import { YouTubeImportModal } from '../streams/YouTubeImportModal'
@@ -808,7 +809,7 @@ export function IntegrationsPage({ initialStatus }: {
                     >
                       <span className="text-xs text-secondary w-20 shrink-0">Stream Key</span>
                       <code className="font-mono text-xs font-semibold text-primary">
-                        {srListen.requireKey && !revealed.has('sr-net-key') ? '••••-••••-••••-••••-••••' : srListen.key}
+                        {srListen.requireKey && !revealed.has('sr-net-key') ? '••••••••••••••••' : srListen.key}
                       </code>
                       {srCopied === 'key'
                         ? <Check size={12} className="text-success-400 shrink-0" />
