@@ -1115,13 +1115,13 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
             />
           </div>
           {/* The shared logs folder (APP-20, CONV-4): what is recorded (the
-              conversion history, the app log, the relay log, and the network
-              log of APP-2 and INTG-3), the button that opens the folder, and
+              conversion history, the auto-rules log of RULE-4, the app log,
+              the relay log, and the network log of APP-2 and INTG-3), the button that opens the folder, and
               where it is. The app log
               (IDEA-6) has a window of its own, opened from here too. */}
           <div className="flex flex-col gap-1">
             <span className="text-sm font-medium text-primary">Logs</span>
-            <p className="text-xs text-secondary">Stream Manager logs the details of all conversion jobs, which are removed after 1 year. It keeps an app log of what it prints while it runs and a log of what the Stream Relay did, about 2 MB of each. A network log holds everything the app sends and receives, about 20 MB of it: its calls to {apiServiceNames('and')} with what was sent and received (video titles, descriptions, the text sent to Claude), and everything else as an address and a status with no content. Keys, tokens, and the name of your user folder are left out of all of them. Nothing in this folder is sent anywhere.</p>
+            <p className="text-xs text-secondary">Stream Manager logs the details of all conversion jobs and what its auto-rules did with each file. Both are removed after 1 year. It keeps an app log of what it prints while it runs and a log of what the Stream Relay did, about 2 MB of each. A network log holds everything the app sends and receives, about 20 MB of it: its calls to {apiServiceNames('and')} with what was sent and received (video titles, descriptions, the text sent to Claude), and everything else as an address and a status with no content. Keys and tokens are left out of every log. The name of your user folder is left out too, except in the conversion history, which keeps the full paths of its files. Nothing in this folder is sent anywhere.</p>
             <div className="flex items-center gap-3 min-w-0">
               <Tooltip content="Open the logs folder in Explorer" side="top">
                 <Button

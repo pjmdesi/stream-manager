@@ -9,6 +9,7 @@ import { getStreamsDir, getStreamMode } from '../ipc/store'
 import { isInFlightWrite } from './inFlightWrites'
 import { unlinkWithRetry } from './unlinkWithRetry'
 import { isStreamFolderName, streamFolderDate, streamFolderIndex, dateInName, recordingStart } from '../../shared/streamKey'
+import { logRule } from './rulesLog'
 
 const PROGRESS_THROTTLE_MS = 250
 
@@ -160,6 +161,30 @@ interface InFlightOp {
   attemptRunning: boolean
   cancelled: boolean
   event: WatchEvent
+  // For the auto-rules log (RULE-4).
+  /** Ties this file's records together. */
+  logId: string
+  startedAt: number
+  /** The size of the file when the rule took it. */
+  bytes?: number
+  /** The full path the file gets, once the rule has worked it out. */
+  target?: string
+  /** How the destination was chosen, or why none was found, in words. */
+  route?: string
+  /** Tries after the first, for a file another program held. */
+  retries: number
+}
+
+/** Where a rule sends a file, with how that was decided. */
+interface Route {
+  folder: string | null
+  route: string
+}
+
+let logCount = 0
+/** A short id for the records of one file's handling. */
+function nextLogId(): string {
+  return `${Date.now().toString(36)}-${(++logCount).toString(36)}`
 }
 
 class FileWatcher {
@@ -182,6 +207,17 @@ class FileWatcher {
     if (this.rules.length === 0) return
 
     const watchPaths = [...new Set(this.rules.map(r => r.watchPath))]
+    logRule({
+      event: 'watching',
+      rules: this.rules.map(r => ({
+        id: r.id,
+        name: r.name || r.watchPath,
+        watchPath: r.watchPath,
+        pattern: r.pattern,
+        action: r.action,
+        destination: r.action === 'rename' ? 'in place' : r.destinationMode === 'auto' || r.destinationMode === 'next-to-original' ? r.destinationMode : (r.destination ?? ''),
+      })),
+    })
 
     this.watcher = chokidar.watch(watchPaths, {
       ignoreInitial: true,
@@ -205,6 +241,7 @@ class FileWatcher {
 
     this.watcher.on('error', (err) => {
       console.error('Watcher error:', err)
+      logRule({ event: 'watch error', error: err instanceof Error ? err.message : String(err) })
     })
   }
 
@@ -212,6 +249,7 @@ class FileWatcher {
     if (this.watcher) {
       this.watcher.close()
       this.watcher = null
+      logRule({ event: 'stopped' })
     }
     // Waiting retries die with the watcher (as before). An actively-copying
     // op keeps running to completion and STAYS registered, so a restart's
@@ -235,6 +273,7 @@ class FileWatcher {
     // A running attempt cleans up and deregisters itself when the abort
     // lands in its catch; a waiting op has nothing running — finish here.
     if (!op.attemptRunning) this.inFlight.delete(eventId)
+    this.logOutcome(op, 'cancelled')
     this.emit({ ...op.event, status: 'cancelled' })
     return true
   }
@@ -246,6 +285,9 @@ class FileWatcher {
   async abortAllInFlight(): Promise<void> {
     const partials: string[] = []
     for (const [id, op] of this.inFlight) {
+      // The app is closing with this file under way: said in the log, so
+      // that a match with no outcome is not taken for a crash.
+      if (!op.cancelled) this.logOutcome(op, 'interrupted')
       op.cancelled = true
       if (op.retryTimer) { clearTimeout(op.retryTimer); op.retryTimer = null }
       op.controller.abort()
@@ -282,8 +324,9 @@ class FileWatcher {
           if (!micromatch.isMatch(entry.name, rule.pattern)) continue
           await this.handleFile(path.join(rule.watchPath, entry.name))
         }
-      } catch {
-        // Watch path inaccessible — skip silently
+      } catch (err) {
+        // Watch path inaccessible: nothing to process, and said in the log.
+        logRule({ event: 'watch error', rule: { id: rule.id, name: rule.name || rule.watchPath }, error: `the watch folder could not be read: ${err instanceof Error ? err.message : String(err)}` })
       }
     }
   }
@@ -302,6 +345,23 @@ class FileWatcher {
 
   private emit(event: WatchEvent): void {
     this.callbacks.forEach(cb => cb(event))
+  }
+
+  /** One record of a file's handling in the auto-rules log (RULE-4). */
+  private logOutcome(op: InFlightOp, event: 'matched' | 'waiting' | 'applied' | 'error' | 'cancelled' | 'interrupted', error?: string): void {
+    logRule({
+      event,
+      id: op.logId,
+      rule: { id: op.event.ruleId, name: op.event.ruleName },
+      action: op.event.action,
+      file: op.event.filePath,
+      bytes: event === 'matched' ? op.bytes : undefined,
+      destination: op.target,
+      route: op.route,
+      error,
+      ms: event === 'matched' ? undefined : Date.now() - op.startedAt,
+      retries: op.retries,
+    })
   }
 
   private async handleFile(filePath: string): Promise<void> {
@@ -341,8 +401,13 @@ class FileWatcher {
         attemptRunning: false,
         cancelled: false,
         event,
+        logId: nextLogId(),
+        startedAt: Date.now(),
+        retries: 0,
       }
+      try { op.bytes = fs.statSync(filePath).size } catch { /* the rule reports a file that is gone */ }
       this.inFlight.set(eventId, op)
+      this.logOutcome(op, 'matched')
       this.emit({ ...event, status: 'matched' })
 
       // The cancelled gate stops a throttled tracker tick that lands after
@@ -355,15 +420,19 @@ class FileWatcher {
       try {
         await this.applyRule(rule, filePath, onProgress, op)
         this.inFlight.delete(eventId)
+        this.logOutcome(op, 'applied')
         this.emit({ ...event, status: 'applied' })
       } catch (err: any) {
         if (op.cancelled) {
           this.inFlight.delete(eventId) // cancel() already emitted + cleaned up
         } else if (err.code === 'EBUSY') {
+          // Said once: the tries that follow are counted in the outcome.
+          this.logOutcome(op, 'waiting', err.message)
           this.emit({ ...event, status: 'waiting' })
           this.scheduleRetry(rule, filePath, op)
         } else {
           this.inFlight.delete(eventId)
+          this.logOutcome(op, 'error', err.message)
           this.emit({ ...event, status: 'error', error: err.message })
         }
       } finally {
@@ -386,9 +455,11 @@ class FileWatcher {
         if (!op.cancelled) this.emit({ ...op.event, status: 'waiting', lastChecked: Date.now(), progress: pct })
       }
       op.attemptRunning = true
+      op.retries++
       try {
         await this.applyRule(rule, filePath, onRetryProgress, op)
         this.inFlight.delete(op.event.id)
+        this.logOutcome(op, 'applied')
         this.emit({ ...op.event, status: 'applied', lastChecked: Date.now() })
       } catch (err: any) {
         if (op.cancelled) {
@@ -398,6 +469,7 @@ class FileWatcher {
           this.scheduleRetry(rule, filePath, op)
         } else {
           this.inFlight.delete(op.event.id)
+          this.logOutcome(op, 'error', err.message)
           this.emit({ ...op.event, status: 'error', error: err.message, lastChecked: Date.now() })
         }
       } finally {
@@ -407,20 +479,46 @@ class FileWatcher {
   }
 
   private resolveAutoDestination(rule: WatchRule, filePath: string): string | null {
-    if (!rule.autoMatchDate) return null
+    return this.findAutoDestination(rule, filePath).folder
+  }
+
+  /** The stream folder an automatic destination means for a file, with how
+   *  it was found or why there is none. The words go into the auto-rules
+   *  log (RULE-4): a file that landed somewhere unexpected, or nowhere, can
+   *  then be explained afterwards. */
+  private findAutoDestination(rule: WatchRule, filePath: string): Route {
+    if (!rule.autoMatchDate) return { folder: null, route: 'automatic, but matching by date is off in the rule' }
     const date = dateInName(path.basename(filePath))
-    if (!date) return null
-    if (!this.streamsDir) return null
+    if (!date) return { folder: null, route: 'automatic: the file name holds no date' }
+    if (!this.streamsDir) return { folder: null, route: 'automatic: no streams folder is set' }
     // Dump mode: the streams root IS the destination — no per-date folders exist.
-    if (this.streamMode === 'dump-folder') return this.streamsDir
+    if (this.streamMode === 'dump-folder') return { folder: this.streamsDir, route: 'automatic: the streams folder itself (the library is one folder)' }
     // Folder-per-stream: walk recursively so nested layouts (year, year/month, …) work too.
     const exact = findDatedFolderRecursive(this.streamsDir, date)
-    if (exact) return exact
+    if (exact) return { folder: exact, route: `automatic: the stream folder for ${date}, the date in the file name` }
     // Cross-midnight overflow → the previous day's LAST session.
     if (startedBeforeCutoff(filePath, date)) {
-      return findDatedFolderRecursive(this.streamsDir, prevIsoDay(date), 5, 'latest')
+      const dayBefore = prevIsoDay(date)
+      const previous = findDatedFolderRecursive(this.streamsDir, dayBefore, 5, 'latest')
+      return previous
+        ? { folder: previous, route: `automatic: no stream folder for ${date}; the recording began before ${OVERNIGHT_CUTOFF_HOUR}:00, so the last stream folder of ${dayBefore}` }
+        : { folder: null, route: `automatic: no stream folder for ${date}, and none for ${dayBefore} either (the recording began before ${OVERNIGHT_CUTOFF_HOUR}:00)` }
     }
-    return null
+    return { folder: null, route: `automatic: no stream folder for ${date}, the date in the file name` }
+  }
+
+  /** Where a rule sends a file: the folder, and how it was decided. The one
+   *  place both the move or copy and the convert of a rule ask. */
+  private routeFor(rule: WatchRule, filePath: string): Route {
+    let chosen: Route
+    if (rule.destinationMode === 'auto') chosen = this.findAutoDestination(rule, filePath)
+    else if (rule.destinationMode === 'next-to-original') chosen = { folder: path.dirname(filePath), route: 'next to the original file' }
+    else chosen = rule.destination ? { folder: rule.destination, route: 'the folder set in the rule' } : { folder: null, route: 'no folder is set in the rule' }
+    if (!chosen.folder) return chosen
+    const folder = this.resolveFolderPerStreamDestination(chosen.folder, filePath)
+    return folder === chosen.folder
+      ? chosen
+      : { folder, route: `${chosen.route}, which is the streams folder: sent on to the stream folder that fits the date in the file name` }
   }
 
   /**
@@ -505,15 +603,8 @@ class FileWatcher {
     }
 
     if (rule.action === 'move' || rule.action === 'copy') {
-      const rawDestination = rule.destinationMode === 'auto'
-        ? this.resolveAutoDestination(rule, filePath)
-        : rule.destinationMode === 'next-to-original'
-          ? path.dirname(filePath)
-          : (rule.destination ?? null)
-
-      const destination = rawDestination
-        ? this.resolveFolderPerStreamDestination(rawDestination, filePath)
-        : rawDestination
+      const { folder: destination, route } = this.routeFor(rule, filePath)
+      if (op) op.route = route
 
       if (!destination) throw new Error(
         rule.destinationMode === 'auto'
@@ -523,6 +614,7 @@ class FileWatcher {
 
       await fs.promises.mkdir(destination, { recursive: true })
       const destPath = path.join(destination, newName)
+      if (op) op.target = destPath
 
       if (rule.action === 'move') {
         try {
@@ -546,6 +638,7 @@ class FileWatcher {
     } else if (rule.action === 'rename') {
       const dir = path.dirname(filePath)
       const destPath = path.join(dir, newName)
+      if (op) { op.target = destPath; op.route = 'renamed where it is' }
       try {
         await fs.promises.rename(filePath, destPath)
       } catch (err: any) {
@@ -561,14 +654,8 @@ class FileWatcher {
       const preset = getPresetById(rule.conversionPresetId)
       if (!preset) throw new Error(`Conversion preset not found: ${rule.conversionPresetId}`)
 
-      const rawDestination = rule.destinationMode === 'auto'
-        ? this.resolveAutoDestination(rule, filePath)
-        : rule.destinationMode === 'next-to-original'
-          ? path.dirname(filePath)
-          : (rule.destination ?? null)
-      const destination = rawDestination
-        ? this.resolveFolderPerStreamDestination(rawDestination, filePath)
-        : rawDestination
+      const { folder: destination, route } = this.routeFor(rule, filePath)
+      if (op) op.route = route
       if (!destination) throw new Error(
         rule.destinationMode === 'auto'
           ? 'Could not find a matching stream folder for the date in the filename'
@@ -579,6 +666,10 @@ class FileWatcher {
       // Replace the matched file's extension with the preset's output extension
       const baseName = path.basename(newName, path.extname(newName))
       const outputPath = path.join(destination, `${baseName}.${preset.outputExtension}`)
+      if (op) {
+        op.target = outputPath
+        op.route = `${route}; ${rule.startImmediately ? 'converted right away' : 'put into the Converter\'s queue for a manual start'}`
+      }
       const jobStub = { id: '', inputFile: filePath, outputFile: outputPath, preset, status: 'queued' as const, progress: 0 }
 
       if (rule.startImmediately) {

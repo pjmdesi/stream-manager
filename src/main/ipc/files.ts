@@ -3,6 +3,7 @@ import fs from 'fs'
 import path from 'path'
 import { spawnSync, spawn, ChildProcess } from 'child_process'
 import { fileWatcher, WatchRule, WatchEvent } from '../services/fileWatcher'
+import { initRulesLog } from '../services/rulesLog'
 import { isInFlightWrite } from '../services/inFlightWrites'
 import { registerRowThumbIPC } from '../services/rowThumbs'
 import { getStreamsDir } from './store'
@@ -538,6 +539,8 @@ export function registerFilesIPC(): void {
   })
 
   // Watcher
+  // Its log (RULE-4): the header, and records older than the limit removed.
+  initRulesLog()
   ipcMain.handle('watcher:start', async (event, rules: WatchRule[]) => {
     fileWatcher.clearCallbacks()
     fileWatcher.onFileMatched((watchEvent: WatchEvent) => {

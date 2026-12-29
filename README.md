@@ -109,7 +109,7 @@ Press **Ctrl+Shift+\`** to open the app log: what the app's main process and its
 
 Everything the app sends and receives is recorded in `sm-network.log` in the same folder. A call to YouTube, Twitch, Claude, or GitHub is kept with what was sent, what came back, the status, and how long it took. Everything else (the internet check, a favicon, a thumbnail image, a stream the relay forwards) is kept as an address and a status with no content. Keys and tokens are replaced there too, but the records of the calls hold your own content (video titles, descriptions, the text sent to Claude), so read one before you share it.
 
-What the Stream Relay did is in `sm-relay.log`: when a stream arrived and ended, each step it asked of YouTube and what YouTube refused, and what ffmpeg printed, with the stream keys taken out.
+What the Stream Relay did is in `sm-relay.log`: when a stream arrived and ended, each step it asked of YouTube and what YouTube refused, and what ffmpeg printed, with the stream keys taken out. What the auto-rules did is in `sm-auto-rules.log`: each file a rule took, where it went and how that place was chosen, and why a rule failed.
 
 ### Project docs
 

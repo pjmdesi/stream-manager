@@ -107,6 +107,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - The app log starts with the versions the app runs on and the state of the graphics features, and it notes when one of the app's own processes dies or a window stops responding.
 - The app records everything it sends to and receives from outside in a file in the logs folder (`sm-network.log`), about 20 MB at most. Its calls to YouTube, Twitch, Claude, and GitHub are kept with what was sent, what came back, and any error. Everything else is kept as an address and a status: the internet check, a favicon for the Launcher, a thumbnail image, and the start and end of a stream the relay forwards. Keys and tokens are left out. The file stays on your machine.
 - The Stream Relay keeps a log of its own (`sm-relay.log`): when a stream arrived and ended, each step it asked of YouTube for the broadcast and what YouTube refused, and what ffmpeg printed. Stream keys are left out.
+- The auto-rules keep a log (`sm-auto-rules.log`): each file a rule took, where it went and how that place was chosen, and why a rule failed. Until now that stood only in the Activity list, which is empty again after a restart. It is kept for a year.
 - Fixed: when the stream relay failed, the error shown in the app could include the stream address with your stream key. The key is now taken out of it.
 
 ## About
