@@ -75,7 +75,12 @@ export function scrubLine(text: string, rules: ScrubRules): string {
     if (encoded !== value) out = out.split(encoded).join(SECRET_MARK)
   }
   out = out
-    .replace(STREAM_ADDRESS, (_all, head: string, key: string) => `${head}/${SECRET_MARK}${CLOSING_MARKS.exec(key)?.[0] ?? ''}`)
+    .replace(STREAM_ADDRESS, (_all, head: string, key: string) => {
+      // A key the app holds was replaced by value just above: the mark is
+      // in its place already, and its own bracket is no closing mark.
+      const rest = key.startsWith(SECRET_MARK) ? key.slice(SECRET_MARK.length) : key
+      return `${head}/${SECRET_MARK}${CLOSING_MARKS.exec(rest)?.[0] ?? ''}`
+    })
     .replace(NAMED_VALUE, `$1${SECRET_MARK}`)
     .replace(QUERY_VALUE, `$1${SECRET_MARK}`)
     .replace(BEARER, `$1${SECRET_MARK}`)

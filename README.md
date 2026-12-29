@@ -107,7 +107,9 @@ While the app is running, press **Ctrl+\`** to open the Chromium dev tools.
 
 Press **Ctrl+Shift+\`** to open the app log: what the app's main process and its pages have printed since it started, live, with a filter for warnings and errors and a Copy button. The same lines are in `sm-app.log` in the logs folder (Settings has a button that opens it). Keys, tokens, and the name of the user folder are taken out of every line before it is kept, so a copied log is safe to post in an issue.
 
-The app's calls to YouTube, Twitch, Claude, and GitHub are recorded in `sm-api-calls.log` in the same folder: what was sent, what came back, the status, and how long it took. Keys and tokens are replaced there too, but the records hold your own content (video titles, descriptions, the text sent to Claude), so read one before you share it.
+Everything the app sends and receives is recorded in `sm-network.log` in the same folder. A call to YouTube, Twitch, Claude, or GitHub is kept with what was sent, what came back, the status, and how long it took. Everything else (the internet check, a favicon, a thumbnail image, a stream the relay forwards) is kept as an address and a status with no content. Keys and tokens are replaced there too, but the records of the calls hold your own content (video titles, descriptions, the text sent to Claude), so read one before you share it.
+
+What the Stream Relay did is in `sm-relay.log`: when a stream arrived and ended, each step it asked of YouTube and what YouTube refused, and what ffmpeg printed, with the stream keys taken out.
 
 ### Project docs
 

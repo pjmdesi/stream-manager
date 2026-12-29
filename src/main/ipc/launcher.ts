@@ -1,4 +1,5 @@
-import { ipcMain, app, shell, net } from 'electron'
+import { ipcMain, app, shell } from 'electron'
+import { engineFetch } from '../services/outsideLoads'
 import fs from 'fs'
 import path from 'path'
 import { getStore } from './store'
@@ -71,12 +72,11 @@ async function fetchFaviconDataUrl(url: string, timeoutMs = 8000): Promise<strin
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), timeoutMs)
   try {
-    // net.fetch uses Chromium's network stack (browser-equivalent TLS + proxy),
+    // Fetched through Chromium's network stack (browser-equivalent TLS + proxy),
     // so bot-protected hosts that block Node's undici fetch still resolve.
     // No service call: the icon of a site in the Launcher, an image download
-    // with no sign-in.
-    // eslint-disable-next-line no-restricted-syntax
-    const res = await net.fetch(url, { signal: ctrl.signal, redirect: 'follow', headers: { 'User-Agent': FAVICON_UA } })
+    // with no sign-in. The request is in the network log as facts.
+    const res = await engineFetch('favicon', url, { signal: ctrl.signal, redirect: 'follow', headers: { 'User-Agent': FAVICON_UA } })
     const ct = (res.headers.get('content-type') ?? '').toLowerCase()
     // Cheap up-front reject for SPA catch-alls that serve their app HTML for
     // /favicon.ico (200 text/html) — avoids downloading a large page body.

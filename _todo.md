@@ -81,6 +81,7 @@
 77. STR-76
 78. PLR-47
 79. PLR-46
+80. GIT-2
 
 ## Next up
 
@@ -108,6 +109,7 @@
 22. RULE-5
 23. LNCH-5
 24. STR-32
+25. PLR-49
 
 ## Improvement ideas
 
@@ -447,6 +449,9 @@
   The pop-out video made Windows Firewall ask about the app. The picture reached the pop-out window over a WebRTC connection, and WebRTC opens sockets on every network address of the PC, also when both ends are windows of this app (measured 2026-12-29: six sockets in the app's own program while a connection was open). That also broke the style guide's rule on what the app listens on, and no setting keeps WebRTC to this PC. Found while checking the firewall prompt (INTG-1, INTG-6).
   Built 2026-12-29, awaiting review: the pop-out is a child window of the main window now and gets the player's picture handed over directly, with no connection and without being compressed again. Checked in the built app with a test video: the picture while playing and while paused, closing and reopening, the 9:16 crop, the saved place, and no socket beyond this PC at any point. Lint bans a WebRTC connection in `src`. Not run: the dev server, a capture in OBS, and a new build that Windows has not seen.
 
+- **PLR-49** [impact:4] [feature] [needs-design] [investigate]
+  Update the crop functionality of the player clipping tool. It should be called "Frames" instead of "crop". The idea here is that users would be able to place multiple crop regions down so that the exported video can show different parts of the video frames on the same frame. Several clipping tools do this already, and SM needs this to stay competitive. We will need to see if this is possible with ffmpeg or if there needs to be some sort of middleman process. This will also mean we need to extend the functionality of the preview window and probably add an in-window preview for the main window, with its own handles for the frame regions. The user would need to be able to add multiple crop windows, possibly overlapping. The other frames will need to be able to automatically adjust as the user resizes one frame so that they fully fit the pre-determined export proportions (we will still only offer 16:9, 1:1, 9:16). For example, for a 9:16 portrait export, if the user adds 2 frames, and one is a perfect square, the other frame will need to be a short rectangle either above or bellow to fit in the allotted space. We'll need to have the output size setting somewhere, possibly a new simple "output size" option in the toolbar.
+
 ### Thumbnail editor
 
 - **THU-3** [ui]
@@ -671,12 +676,13 @@
 - **INTG-2** [bug] [ui] [impact:1]
   The Integrations nav item can show Claude's dot orange while the Integrations page says connected. The dot comes from one request made at launch: any failure of it, a network error included, counts as a broken key, and it is not asked again until the app restarts or the key changes. The page asks afresh when it opens. Seen 2026-12-02; a restart turned the dot green. Wanted: a network failure keeps the previous verdict, as the comment on that check already intends, and the Claude check runs again when the Integrations page opens, as the YouTube and Twitch checks do.
 
-- **INTG-3** [needs-design] [impact:3]
+- **INTG-3** [impact:3]
   The rest of the log of everything the app sends to and receives from outside. Decided 2026-12-02: the log is complete, every communication and not only the failures, because this is the app talking to third parties on the user's behalf. What it is for (2026-12-29): a user can hand over what a diagnosis needs, and anyone can see what the app does on the network with no tool from outside. A user can check the list of hosts in PRINCIPLES.md against it.
   Done with APP-2 (2026-12-29): every call to YouTube, Twitch, Claude, and GitHub with what was sent and what came back, in `sm-api-calls.log`, kept by size at about 20 MB, credentials left out.
   Left: (1) the two internet probes; (2) the favicon fetches for Launcher items; (3) the thumbnail downloads into the library; (4) the thumbnails a window loads straight from YouTube's image servers; (5) the relay's connection to YouTube's ingest server, its start and end and not the stream; (6) a log of the relay's runs, from LIVE-4, where a refused request left no trace: the stages of a run with their times, what YouTube refused, and how ffmpeg ended.
   Found 2026-12-29: no one point sees all of it. In a test on the built app, Electron's request hook on the session saw 2 to 4 (what a window loads, and what the main process fetches through Chromium). It did not see Node's `fetch` (the service calls and the probes), and nothing in the app sees ffmpeg's connection. So the wrapper of APP-2 takes the probes, the hook takes 2 to 4, and the relay writes its own records. For 1 to 5 no body is kept (a probe's answer holds the user's IP address), and an image address is kept without its query, which can be a signature.
-  Open: one file for all of it or a second one beside `sm-api-calls.log`; a file of its own for the relay's runs or lines in the app log; whether ffmpeg's own lines are kept, since ffmpeg prints the address it sends to and the stream key is part of it.
+  Decided 2026-12-29: one file for all of it, `sm-network.log`, in place of `sm-api-calls.log` (that name was in no release); a file of its own for the relay's runs, `sm-relay.log`; ffmpeg's own lines are kept, with the stream keys taken out and one progress line a minute.
+  Built 2026-12-29, awaiting review: all six parts. Checked in the built app: a record each for the internet check, a favicon, a thumbnail download, an image a window loads, and a call to GitHub, none with a query or a key, and the relay log through a refused sender. Not run: a stream through the relay (its lines, the steps asked of YouTube, and the stream's two records in the network log), which needs a real stream.
 
 - **INTG-4** [investigate]
   If possible, download the auto-generated transcript from YouTube for uploaded/streamed videos connected to a stream item and allow it to show in the player, timed correctly to the speech in the video.
@@ -1174,6 +1180,9 @@
 
 - **GIT-1** [impact:2]
   Release notes formatting update: Put specific items in a summary detail element with a short summary per category. This will keep the release notes section short on a specific release page, but still contain all the information for users if they want to dive into them.
+
+- **GIT-2** [impact:2]
+  Release notes formatting for 2.9.0. Since this is such a huge update, we may need an additional level of hierarchy to make it easier for readers to find what they're interested in: location-based sections within "concerns" categories. For instance: UI, UX, Security, Performance, Bug Fixes etc. And within each will have the part of the app that is affected. For themes for instance, it would be under UI -> App-wide. For The player pop-out move from WebRTC, It would be under Performance -> Player.
 
 ## Other ideas (small)
 

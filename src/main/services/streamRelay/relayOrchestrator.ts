@@ -28,6 +28,7 @@
  */
 import { EventEmitter } from 'events'
 import { relayManager } from './relayManager'
+import { relayLog } from './relayLog'
 import { activeBroadcastService } from './activeBroadcast'
 import { bindBroadcast, unbindBroadcast, transitionBroadcast, findStreamIdByName, getStreamStatus, getBroadcastContentDetails, getBroadcastLifeCycleStatus } from '../youtubeApi'
 import { getConfig, setConfigPartial, getConfigDecrypted } from '../../ipc/store'
@@ -101,6 +102,41 @@ class RelayOrchestrator extends EventEmitter {
   private preBindInFlight = false
   private preBindQueued = false
 
+  // For the relay log (INTG-3): what was last written, so that a stage that
+  // is announced every second (the countdown of the grace period) and a
+  // refusal that repeats with every poll are one line each.
+  private lastAnnounced = ''
+  private lastNote = ''
+
+  /** A stage of the broadcast: into the relay log once, and to the windows
+   *  every time. */
+  private announce(ev: OrchestratorEvent): void {
+    const key = `${ev.stage}|${ev.broadcastId ?? ''}|${ev.error ?? ''}`
+    if (key !== this.lastAnnounced) {
+      this.lastAnnounced = key
+      this.lastNote = ''
+      const about = ev.broadcastId ? ` "${ev.broadcastTitle ?? ''}" (${ev.broadcastId})` : ''
+      const grace = ev.stage === 'grace' && ev.graceRemainingSec !== undefined
+        ? `: the stream stopped, the broadcast is completed in ${ev.graceRemainingSec} s unless it comes back`
+        : ''
+      relayLog('youtube', `${ev.stage}${about}${grace}${ev.error ? `: ${ev.error}` : ''}`)
+    }
+    this.emit('lifecycle', ev)
+  }
+
+  /** What happened between the stages and is shown nowhere: a call YouTube
+   *  refused where the relay goes on anyway, the state YouTube reports
+   *  while the relay waits. The same note twice in a row is one line. */
+  private note(text: string): void {
+    if (text === this.lastNote) return
+    this.lastNote = text
+    relayLog('youtube', text)
+  }
+
+  private static why(e: unknown): string {
+    return e instanceof Error ? e.message : String(e)
+  }
+
   constructor() {
     super()
     relayManager.on('stream-started', () => this.handleStreamStarted())
@@ -143,7 +179,11 @@ class RelayOrchestrator extends EventEmitter {
       if (this.preBoundId && this.preBoundId !== id) {
         try {
           await unbindBroadcast(this.preBoundId, clientId, clientSecret)
-        } catch { /* deleted/completed since — nothing left to unbind */ }
+          this.note(`released broadcast ${this.preBoundId} from the relay's stream (another one is picked)`)
+        } catch (e) {
+          // Deleted or completed since: nothing left to unbind.
+          this.note(`releasing broadcast ${this.preBoundId} was refused (it is gone or completed): ${RelayOrchestrator.why(e)}`)
+        }
         this.preBoundId = null
       }
       // No pick (or the pick is gone): leave the key unbound — streaming
@@ -153,8 +193,10 @@ class RelayOrchestrator extends EventEmitter {
         await bindBroadcast(id, streamId, clientId, clientSecret)
         this.preBoundId = id
         console.log(`[relay] pre-bound broadcast ${id} to stream ${streamId}`)
+        this.note(`bound broadcast ${id} to the relay's stream ahead of time, so a stream that arrives starts this broadcast`)
       } catch (e: any) {
         console.warn(`[relay] pre-bind failed (stream-start bind will retry): ${e?.message ?? e}`)
+        this.note(`binding broadcast ${id} ahead of time was refused (the bind at the start of the stream tries again): ${RelayOrchestrator.why(e)}`)
       }
     } finally {
       this.preBindInFlight = false
@@ -172,7 +214,7 @@ class RelayOrchestrator extends EventEmitter {
     // emit a 'live' update so the UI clears the "grace" indicator.
     if (this.graceTimer) {
       this.clearGraceTimer()
-      this.emit('lifecycle', {
+      this.announce({
         stage: 'live',
         broadcastId: this.liveBroadcastId ?? undefined,
         broadcastTitle: this.liveBroadcastTitle ?? undefined,
@@ -201,7 +243,7 @@ class RelayOrchestrator extends EventEmitter {
       // bytes flow to YouTube's default key and YouTube creates whatever
       // broadcast it would have without us. The UI surfaces this so the
       // user knows nothing was bound.
-      this.emit('lifecycle', { stage: 'no-broadcast' })
+      this.announce({ stage: 'no-broadcast' })
       return
     }
 
@@ -222,7 +264,7 @@ class RelayOrchestrator extends EventEmitter {
     const streamId = await this.getStreamId()
     if (cancelled()) return
     if (!streamId) {
-      this.emit('lifecycle', {
+      this.announce({
         stage: 'error',
         broadcastId,
         broadcastTitle,
@@ -232,7 +274,7 @@ class RelayOrchestrator extends EventEmitter {
     }
 
     // Bind broadcast to the stream
-    this.emit('lifecycle', { stage: 'binding', broadcastId, broadcastTitle })
+    this.announce({ stage: 'binding', broadcastId, broadcastTitle })
     try {
       const { clientId, clientSecret } = this.getCreds()
       await bindBroadcast(broadcastId, streamId, clientId, clientSecret)
@@ -241,7 +283,7 @@ class RelayOrchestrator extends EventEmitter {
       this.preBoundId = broadcastId
     } catch (e: any) {
       if (cancelled()) return
-      this.emit('lifecycle', {
+      this.announce({
         stage: 'error',
         broadcastId,
         broadcastTitle,
@@ -256,7 +298,7 @@ class RelayOrchestrator extends EventEmitter {
     // 'active' is the usual cause of "couldn't go live". Poll the ingest
     // status, surfacing a 'waiting-for-ingest' stage so the widget can say
     // "Waiting for YouTube to receive stream…".
-    this.emit('lifecycle', { stage: 'waiting-for-ingest', broadcastId, broadcastTitle })
+    this.announce({ stage: 'waiting-for-ingest', broadcastId, broadcastTitle })
     const ingestActive = await this.waitForStreamActive(streamId, cancelled)
     // An aborted wait means the session ended (or restarted) while we were
     // polling — say nothing. The old behavior let this poll run to its 90s
@@ -265,7 +307,7 @@ class RelayOrchestrator extends EventEmitter {
     // pending 'always' auto-push.
     if (ingestActive === 'aborted' || cancelled()) return
     if (!ingestActive) {
-      this.emit('lifecycle', {
+      this.announce({
         stage: 'error',
         broadcastId,
         broadcastTitle,
@@ -292,7 +334,8 @@ class RelayOrchestrator extends EventEmitter {
       // monitor-on broadcast.
       needsTestingTransition = cd?.enableMonitorStream !== false
       if (cancelled()) return
-    } catch {
+    } catch (e) {
+      this.note(`reading the broadcast's settings failed (the testing step is taken to be needed): ${RelayOrchestrator.why(e)}`)
       // ContentDetails lookup failed — fall back to assuming testing is
       // needed. Same reasoning as above: an extra testing call is far
       // less harmful than skipping a required one.
@@ -303,7 +346,9 @@ class RelayOrchestrator extends EventEmitter {
       try {
         const { clientId, clientSecret } = this.getCreds()
         await transitionBroadcast(broadcastId, 'testing', clientId, clientSecret)
-      } catch {
+        this.note('the testing step was taken')
+      } catch (e) {
+        this.note(`the testing step was refused (no matter when the broadcast needs none): ${RelayOrchestrator.why(e)}`)
         // If the broadcast doesn't actually need testing (enableMonitorStream:
         // false but our fallback assumed true), YouTube returns a
         // redundantTransition error — safe to ignore and proceed to live.
@@ -320,15 +365,15 @@ class RelayOrchestrator extends EventEmitter {
 
     // Stream is active — transition to live. A couple of quick retries cover
     // the brief window where 'active' is reported but transition still 409s.
-    this.emit('lifecycle', { stage: 'going-live', broadcastId, broadcastTitle })
+    this.announce({ stage: 'going-live', broadcastId, broadcastTitle })
     const ok = await this.transitionToLiveWithRetry(broadcastId, cancelled)
     if (cancelled()) return
     if (ok) {
       this.liveBroadcastId = broadcastId
       this.liveBroadcastTitle = broadcastTitle
-      this.emit('lifecycle', { stage: 'live', broadcastId, broadcastTitle })
+      this.announce({ stage: 'live', broadcastId, broadcastTitle })
     } else {
-      this.emit('lifecycle', {
+      this.announce({
         stage: 'error',
         broadcastId,
         broadcastTitle,
@@ -349,11 +394,13 @@ class RelayOrchestrator extends EventEmitter {
       if (cancelled()) return 'aborted'
       try {
         const { streamStatus } = await getStreamStatus(streamId, clientId, clientSecret)
+        this.note(`YouTube reports the relay's stream as "${streamStatus}"`)
         if (streamStatus === 'active') return true
         // 'error' is terminal — no point polling further.
         if (streamStatus === 'error') return false
-      } catch {
+      } catch (e) {
         // Transient API hiccup — keep polling until the deadline.
+        this.note(`asking YouTube for the state of the stream failed (asking again): ${RelayOrchestrator.why(e)}`)
       }
       await new Promise(r => setTimeout(r, RelayOrchestrator.INGEST_POLL_MS))
     }
@@ -385,15 +432,17 @@ class RelayOrchestrator extends EventEmitter {
           try {
             const { clientId, clientSecret } = this.getCreds()
             const status = await getBroadcastLifeCycleStatus(boundId, clientId, clientSecret)
+            this.note(`the stream ended before the relay set the broadcast live; YouTube reports broadcast ${boundId} as "${status}"`)
             wentLive = status === 'live' || status === 'liveStarting' || status === 'complete'
-          } catch {
+          } catch (e) {
+            this.note(`the stream ended before the relay set the broadcast live, and asking YouTube for the state of broadcast ${boundId} failed: ${RelayOrchestrator.why(e)}`)
             // Can't verify → treat as not-live. Worst case the user pushes
             // to Twitch manually; the false-start auto-push was the far
             // worse failure mode.
           }
         }
         if (boundId && wentLive) {
-          this.emit('lifecycle', {
+          this.announce({
             stage: 'completed',
             broadcastId: boundId,
             broadcastTitle: boundTitle,
@@ -401,7 +450,7 @@ class RelayOrchestrator extends EventEmitter {
         } else {
           // Clears any transitional stage (binding / waiting-for-ingest)
           // the widget may still be showing for the aborted session.
-          this.emit('lifecycle', { stage: 'idle' })
+          this.announce({ stage: 'idle' })
         }
         await activeBroadcastService.getUpcoming(true).catch(() => {})
         activeBroadcastService.unlockSession()
@@ -413,7 +462,7 @@ class RelayOrchestrator extends EventEmitter {
     const broadcastTitle = this.liveBroadcastTitle ?? undefined
     this.graceStartedAt = Date.now()
 
-    this.emit('lifecycle', {
+    this.announce({
       stage: 'grace',
       broadcastId,
       broadcastTitle,
@@ -424,7 +473,7 @@ class RelayOrchestrator extends EventEmitter {
     // render a countdown. Cancelled in clearGraceTimer().
     this.graceTick = setInterval(() => {
       const remaining = Math.max(0, Math.round((RelayOrchestrator.GRACE_MS - (Date.now() - this.graceStartedAt)) / 1000))
-      this.emit('lifecycle', {
+      this.announce({
         stage: 'grace',
         broadcastId,
         broadcastTitle,
@@ -434,12 +483,13 @@ class RelayOrchestrator extends EventEmitter {
 
     this.graceTimer = setTimeout(async () => {
       this.clearGraceTimer()
-      this.emit('lifecycle', { stage: 'completing', broadcastId, broadcastTitle })
+      this.announce({ stage: 'completing', broadcastId, broadcastTitle })
       try {
         const { clientId, clientSecret } = this.getCreds()
         await transitionBroadcast(broadcastId, 'complete', clientId, clientSecret)
-        this.emit('lifecycle', { stage: 'completed', broadcastId, broadcastTitle })
+        this.announce({ stage: 'completed', broadcastId, broadcastTitle })
       } catch (e: any) {
+        this.note(`completing the broadcast was refused: ${RelayOrchestrator.why(e)}`)
         // This call is a safety net: its job is that a broadcast does not
         // go on presenting as live once the stream is over. A refusal is
         // a failure only while the broadcast is still live. When it was
@@ -453,21 +503,23 @@ class RelayOrchestrator extends EventEmitter {
         try {
           const { clientId, clientSecret } = this.getCreds()
           const status = await getBroadcastLifeCycleStatus(broadcastId, clientId, clientSecret)
+          this.note(`YouTube reports the broadcast as "${status}"`)
           stillLive = status === 'live' || status === 'liveStarting'
-        } catch {
+        } catch (e) {
+          this.note(`asking YouTube for the state of the broadcast failed: ${RelayOrchestrator.why(e)}`)
           // Could not ask: unverified, so report the refusal.
         }
         if (stillLive) {
           // enableAutoStop still finalizes it within about a minute on
           // YouTube's side; the message says so.
-          this.emit('lifecycle', {
+          this.announce({
             stage: 'error',
             broadcastId,
             broadcastTitle,
             error: `Couldn't finalize broadcast cleanly (YouTube will auto-finalize within ~60s): ${e?.message ?? e}`,
           })
         } else {
-          this.emit('lifecycle', { stage: 'completed', broadcastId, broadcastTitle })
+          this.announce({ stage: 'completed', broadcastId, broadcastTitle })
         }
       }
       this.liveBroadcastId = null
@@ -503,6 +555,7 @@ class RelayOrchestrator extends EventEmitter {
         await transitionBroadcast(broadcastId, 'live', clientId, clientSecret)
         return true
       } catch (e: any) {
+        this.note(`going live, attempt ${attempt} of ${RelayOrchestrator.MAX_LIVE_ATTEMPTS}, was refused: ${RelayOrchestrator.why(e)}`)
         // Already live — happens when an externally-created broadcast has
         // Auto-start enabled: pre-binding means YouTube starts it itself the
         // moment ingest begins, and our transition comes back redundant.
@@ -533,8 +586,9 @@ class RelayOrchestrator extends EventEmitter {
         setConfigPartial({ streamRelayStreamId: found })
         return found
       }
-    } catch {
+    } catch (e) {
       // Lookup failure handled by caller (returns null → error event)
+      this.note(`looking up the YouTube stream of the relay's key failed: ${RelayOrchestrator.why(e)}`)
     }
     return null
   }

@@ -224,7 +224,7 @@ async function ytRequest(
   const token = await getValidToken(clientId, clientSecret)
   const url = `${BASE}${path}`
   // One line in the app log per call; what was sent and what came back
-  // is in the log of API calls (`apiFetch`).
+  // is in the network log (`apiFetch`).
   console.log('[YT api]', options.method ?? 'GET', url)
   const res = await apiFetch('youtube', url, {
     ...options,

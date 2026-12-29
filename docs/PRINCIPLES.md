@@ -77,20 +77,21 @@ Manager has no server of its own for anything to be sent to.
 *Where this lives:* the complete set of hosts the app contacts is
 `api.github.com` (updates), `googleapis.com` / `accounts.google.com` (YouTube,
 user's OAuth app), YouTube's ingest server while the Stream Relay forwards your
-stream (the address YouTube's API gives for it, `a.rtmp.youtube.com` when it
-gives none), YouTube's image servers when thumbnails of your channel's videos
-are shown (the link picker, a linked stream's sidebar, the import and bulk-link
-lists) or downloaded into your library during import or linking (the URLs come
-from the YouTube API response), `api.twitch.tv` / `id.twitch.tv` (Twitch),
-`api.anthropic.com` (user's key), the site of any website you add to a launch
-group, asked for its own `/favicon.ico` to show as the item's icon
-(`src/main/ipc/launcher.ts`; no third-party icon service), and the two
-connectivity probes above (`cloudflare.com` and `www.gstatic.com`). Links
-the app offers (GitHub, YouTube Studio, the Google Cloud console) open in your
-own browser and are not requests the app makes. Encryption at rest is
-`src/main/services/secretStorage.ts` (Electron `safeStorage`, DPAPI on Windows,
-`enc1:` marker prefix), applied at the write boundary in `youtubeAuth.ts`,
-`twitchAuth.ts`, and the config store's secret fields.
+stream (`a.rtmp.youtube.com`), YouTube's image servers when thumbnails of your
+channel's videos are shown (the link picker, a linked stream's sidebar, the
+import and bulk-link lists) or downloaded into your library during import or
+linking (the URLs come from the YouTube API response), `api.twitch.tv` /
+`id.twitch.tv` (Twitch), `api.anthropic.com` (user's key), the site of any
+website you add to a launch group, asked for its own `/favicon.ico` to show as
+the item's icon (`src/main/ipc/launcher.ts`; no third-party icon service), and
+the two connectivity probes above (`cloudflare.com` and `www.gstatic.com`).
+Links the app offers (GitHub, YouTube Studio, the Google Cloud console) open in
+your own browser and are not requests the app makes. You can hold this list
+against what the app did: every request is recorded in `sm-network.log` in the
+logs folder, which Settings opens (`src/main/services/apiLog.ts`). Encryption at
+rest is `src/main/services/secretStorage.ts` (Electron `safeStorage`, DPAPI on
+Windows, `enc1:` marker prefix), applied at the write boundary in
+`youtubeAuth.ts`, `twitchAuth.ts`, and the config store's secret fields.
 
 *What would break it:* adding a first-party backend, routing any user data
 through a host the user did not connect, or storing a new credential without

@@ -1,8 +1,9 @@
-// What a record of the API log holds and what may not stand in it (APP-2).
+// What a record of the network log holds and what may not stand in it
+// (APP-2 for the API calls, INTG-3 for the rest).
 // Run with `npm test`. Every value here is made up for the test.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { API_SERVICES, apiServiceNames, buildApiRecord, cleanForApiLog, describeRequestBody, describeTextBody, isServiceHost, isTextType, keptHeaders, MAX_BODY_CHARS, nameList, type ApiServiceRules } from './apiLogRecord.ts'
+import { addressWithoutQuery, API_SERVICES, apiServiceNames, buildApiRecord, buildPlainRecord, buildRelayStreamRecord, cleanForApiLog, describeRequestBody, describeTextBody, isServiceHost, isTextType, keptHeaders, MAX_BODY_CHARS, nameList, type ApiServiceRules } from './apiLogRecord.ts'
 import { scrubLine, SECRET_MARK, HOME_MARK } from './logScrub.ts'
 
 const STREAM_KEY = 'abcd-efgh-ijkl-mnop-qrst'
@@ -173,12 +174,13 @@ test('a whole record: the facts first, nothing secret, empty fields left out', (
     responseText: JSON.stringify({ items: [{ id: 's1', cdn: { ingestionInfo: { streamName: STREAM_KEY } } }] }),
     responseHeaders: [['content-type', 'application/json']],
   }, scrub)
-  assert.deepEqual(Object.keys(record), ['service', 'method', 'url', 'sent', 'ms', 'status', 'response'])
+  assert.deepEqual(Object.keys(record), ['kind', 'service', 'method', 'url', 'sent', 'ms', 'status', 'response'])
+  assert.equal(record.kind, 'API call')
   assertNoSecret(record)
 
   // A call that got no answer.
   const failed = buildApiRecord({ service: 'claude', method: 'POST', url: 'https://api.anthropic.com/v1/messages', sent: '2026-12-28T17:00:01-06:00', ms: 30, requestType: 'application/json', requestBody: '{"model":"m","messages":[]}', error: `fetch failed (ENOTFOUND) with key ${CLAUDE_KEY}` }, scrub)
-  assert.deepEqual(Object.keys(failed), ['service', 'method', 'url', 'sent', 'ms', 'error', 'request'])
+  assert.deepEqual(Object.keys(failed), ['kind', 'service', 'method', 'url', 'sent', 'ms', 'error', 'request'])
   assertNoSecret(failed)
 
   // A key in an address goes too.
@@ -248,4 +250,44 @@ test('the services are named as a sentence lists them', () => {
   const labels = Object.values(API_SERVICES).map(rules => rules.label)
   assert.equal(apiServiceNames('and'), nameList(labels, 'and'))
   for (const label of labels) assert.ok(apiServiceNames('or').includes(label))
+})
+
+// Traffic that is no API call (INTG-3): facts only.
+
+test('an address is kept without its query and its fragment', () => {
+  assert.equal(addressWithoutQuery('https://i.ytimg.com/vi/video-id-1/mqdefault.jpg'), 'https://i.ytimg.com/vi/video-id-1/mqdefault.jpg')
+  // A private video's thumbnail address is signed: the signature is the query.
+  assert.equal(addressWithoutQuery('https://i9.ytimg.com/vi/video-id-1/mqdefault.jpg?sqp=made-up&rs=made-up-signature-0001'), 'https://i9.ytimg.com/vi/video-id-1/mqdefault.jpg?[not recorded]')
+  assert.equal(addressWithoutQuery('https://example.com/favicon.ico#part'), 'https://example.com/favicon.ico')
+  assert.equal(addressWithoutQuery('https://user:made-up-password@example.com/a?b=1'), 'https://example.com/a?[not recorded]')
+  assert.equal(addressWithoutQuery('https://example.com/?'), 'https://example.com/')
+  assert.equal(addressWithoutQuery('no address'), '[an address that could not be read]')
+})
+
+test('a plain request is a line of facts: no content, no query, nothing empty', () => {
+  const check = buildPlainRecord({ kind: 'internet check', method: 'GET', url: 'https://cloudflare.com/cdn-cgi/trace', sent: '2026-12-29T16:00:00-06:00', ms: 41, status: 200, type: 'text/plain; charset=UTF-8', bytes: 277 }, scrub)
+  assert.deepEqual(check, { kind: 'internet check', method: 'GET', url: 'https://cloudflare.com/cdn-cgi/trace', sent: '2026-12-29T16:00:00-06:00', ms: 41, status: 200, type: 'text/plain', bytes: 277 })
+
+  const image = buildPlainRecord({ kind: 'window load', method: 'GET', url: 'https://i9.ytimg.com/vi/video-id-1/mqdefault.jpg?rs=made-up-signature-0001', sent: 'x', ms: 12, status: 200, resource: 'image', type: 'image/jpeg', bytes: null }, scrub)
+  assert.deepEqual(image, { kind: 'window load', method: 'GET', url: 'https://i9.ytimg.com/vi/video-id-1/mqdefault.jpg?[not recorded]', sent: 'x', ms: 12, status: 200, resource: 'image', type: 'image/jpeg' })
+  assert.ok(!JSON.stringify(image).includes('made-up-signature-0001'))
+
+  const failed = buildPlainRecord({ kind: 'favicon', method: 'GET', url: 'https://example.invalid/favicon.ico', sent: 'x', ms: 3, error: 'net::ERR_NAME_NOT_RESOLVED' }, scrub)
+  assert.deepEqual(failed, { kind: 'favicon', method: 'GET', url: 'https://example.invalid/favicon.ico', sent: 'x', ms: 3, error: 'net::ERR_NAME_NOT_RESOLVED' })
+})
+
+test('a secret in the path or the error of a plain request is scrubbed', () => {
+  const record = buildPlainRecord({ kind: 'app load', method: 'GET', url: `https://example.com/${CLAUDE_KEY}/file`, sent: 'x', ms: 1, error: `failed with ${CLIENT_SECRET} in ${HOME}\\file` }, scrub)
+  assertNoSecret(record)
+  assert.ok(String(record.error).includes(HOME_MARK))
+})
+
+test('a stream the relay forwards: where to, when, and never the key', () => {
+  const start = buildRelayStreamRecord({ event: 'start', server: 'rtmp://a.rtmp.youtube.com/live2', stream: 3 }, scrub)
+  assert.deepEqual(start, { kind: 'relay stream', event: 'start', to: `rtmp://a.rtmp.youtube.com/live2/${SECRET_MARK}`, stream: 3 })
+  const end = buildRelayStreamRecord({ event: 'end', server: 'rtmp://a.rtmp.youtube.com/live2', stream: 3, seconds: 3723.6, megabytes: 3349.26, ffmpegExit: 0 }, scrub)
+  assert.deepEqual(end, { kind: 'relay stream', event: 'end', to: `rtmp://a.rtmp.youtube.com/live2/${SECRET_MARK}`, stream: 3, seconds: 3724, megabytes: 3349.3, ffmpegExit: 0 })
+  // A caller that hands the key over by mistake: it goes all the same.
+  const wrong = buildRelayStreamRecord({ event: 'start', server: `rtmp://a.rtmp.youtube.com/live2/${STREAM_KEY}`, stream: 1 }, scrub)
+  assertNoSecret(wrong)
 })

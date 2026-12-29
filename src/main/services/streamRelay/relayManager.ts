@@ -24,6 +24,9 @@ import { requireFfmpegBin } from '../ffmpegService'
 import { trackChild } from '../ffmpegChildren'
 import { scrubForLog } from '../appConsole'
 import { sentWithWrongKey } from '../../../shared/relayGate'
+import { ffmpegLineForLog, isProgressLine, megabytesWritten, takeLines } from '../../../shared/relayLogLines'
+import { recordRelayStream } from '../apiLog'
+import { relayLog } from './relayLog'
 
 export interface RelayConfig {
   port: number
@@ -97,6 +100,17 @@ export class RelayManager extends EventEmitter {
   private outputBeforeStream = ''
   // The current ffmpeg was stopped by the key check. Its exit is no crash.
   private refusing = false
+  // For the relay log and the network log (INTG-3). The ffmpeg processes
+  // and the streams are numbered within a run of the app, so that a line
+  // says which one it is about.
+  private processNo = 0
+  private streamNo = 0
+  private streamBeganAt = 0
+  // What ffmpeg last said it had written, from its progress lines.
+  private megabytesSent = 0
+  // Output of the current ffmpeg that has not ended in a line yet.
+  private outputPending = ''
+  private progressLoggedAt = 0
 
   /** Start (or restart) the relay with the given config. Idempotent — calling
    *  with the same config while running is a no-op; calling with a different
@@ -111,6 +125,7 @@ export class RelayManager extends EventEmitter {
       clearTimeout(this.respawnTimer)
       this.respawnTimer = null
     }
+    const changed = this.child !== null
     if (this.child) {
       // Config changed — clean restart
       this.emitSyntheticStopIfStreaming()
@@ -119,6 +134,7 @@ export class RelayManager extends EventEmitter {
       this.child = null
     }
     this.config = config
+    relayLog('relay', `${changed ? 'settings changed, starting again' : 'switched on'}: listening on ${config.listenHost}:${config.port}, ${config.requireKey ? 'open to the network, a sender needs the stream key' : 'for this PC only'}; forwarding to ${config.youtubeBase}`)
     this.intentionalStop = false
     this.restartAttempts = 0
     this.spawn()
@@ -126,6 +142,7 @@ export class RelayManager extends EventEmitter {
 
   /** Stop the relay. No respawn. Idempotent. */
   stop(): void {
+    if (this.config) relayLog('relay', 'switched off')
     this.config = null
     this.intentionalStop = true
     if (this.respawnTimer) {
@@ -155,7 +172,19 @@ export class RelayManager extends EventEmitter {
   private emitSyntheticStopIfStreaming(): void {
     if (!this.streamingNow) return
     this.streamingNow = false
+    this.noteStreamEnd(undefined, 'the relay was stopped or started again')
     this.emit('stream-stopped', { code: null })
+  }
+
+  /** A stream is over: one line in the relay log, and the end of the
+   *  stream in the network log. */
+  private noteStreamEnd(code: number | null | undefined, why: string): void {
+    const seconds = this.streamBeganAt ? (Date.now() - this.streamBeganAt) / 1000 : 0
+    relayLog('relay', `stream ${this.streamNo} ended after ${Math.round(seconds)} s, about ${Math.round(this.megabytesSent)} MB sent (${why})`)
+    if (this.config) {
+      recordRelayStream({ event: 'end', server: this.config.youtubeBase, stream: this.streamNo, seconds, megabytes: this.megabytesSent, ...(code === undefined ? {} : { ffmpegExit: code }) })
+    }
+    this.streamBeganAt = 0
   }
 
   getStatus(): RelayStatus {
@@ -222,6 +251,10 @@ export class RelayManager extends EventEmitter {
     this.streamingNow = false
     this.outputBeforeStream = ''
     this.refusing = false
+    this.outputPending = ''
+    this.progressLoggedAt = 0
+    this.processNo++
+    relayLog('relay', `ffmpeg ${this.processNo} started${child.pid ? ` (process ${child.pid})` : ''}`)
     // Registered so quit kills it (a relay ffmpeg used to outlive the app
     // and hold the port) and so a replaced child that ignored SIGTERM is
     // swept (ffmpegChildren.ts).
@@ -235,13 +268,17 @@ export class RelayManager extends EventEmitter {
     child.stderr?.on('data', (chunk: Buffer) => {
       if (this.child !== child) return
       const text = chunk.toString()
-      // The key check comes before anything else reads the chunk: a sender
+      this.keepFfmpegOutput(text)
+      // The key check comes before anything else acts on the chunk: a sender
       // that is refused must never count as a stream that has started.
       if (cfg.requireKey && !this.streamingNow && this.refuseWithoutKey(child, text)) return
       this.handleStderr(text)
     })
     child.on('error', (err) => {
       if (this.child !== child) return
+      // The message alone: the error object also holds the arguments, and
+      // the last of them ends in the stream key.
+      relayLog('relay', `ffmpeg could not be started: ${err.message}`)
       this.emit('error', `ffmpeg spawn failed: ${err.message}`)
       this.updateStatus({ state: 'error', error: err.message })
     })
@@ -262,6 +299,25 @@ export class RelayManager extends EventEmitter {
     }, 500)
   }
 
+  /** ffmpeg's own lines into the relay log: whole lines, with the progress
+   *  lines thinned to one a minute (`shared/relayLogLines`). */
+  private keepFfmpegOutput(text: string): void {
+    const taken = takeLines(this.outputPending, text)
+    this.outputPending = taken.pending
+    for (const line of taken.lines) {
+      if (isProgressLine(line)) {
+        const megabytes = megabytesWritten(line)
+        if (megabytes !== null) this.megabytesSent = megabytes
+        const now = Date.now()
+        if (now - this.progressLoggedAt < 60_000) continue
+        this.progressLoggedAt = now
+        relayLog('ffmpeg', line.trim())
+        continue
+      }
+      relayLog('ffmpeg', ffmpegLineForLog(line))
+    }
+  }
+
   /** The key check of a relay that is open to the network. ffmpeg's
    *  listener takes a sender whatever key it carries and only prints a line
    *  about it, so the manager reads that line and stops ffmpeg at once. The
@@ -275,6 +331,7 @@ export class RelayManager extends EventEmitter {
     this.refusing = true
     try { child.kill('SIGKILL') } catch { /* already gone */ }
     console.warn('[relay] refused a stream that did not carry the stream key')
+    relayLog('relay', 'refused a sender that did not carry the stream key: ffmpeg was stopped before anything went on to YouTube')
     this.updateStatus({ refusedAt: Date.now() })
     return true
   }
@@ -285,6 +342,11 @@ export class RelayManager extends EventEmitter {
     // once it's negotiated codecs with the inbound stream and is ready to mux.
     if (text.includes('Stream mapping:') && !this.streamingNow) {
       this.streamingNow = true
+      this.streamNo++
+      this.streamBeganAt = Date.now()
+      this.megabytesSent = 0
+      relayLog('relay', `stream ${this.streamNo} began: a sender connected and ffmpeg is forwarding it`)
+      if (this.config) recordRelayStream({ event: 'start', server: this.config.youtubeBase, stream: this.streamNo })
       this.updateStatus({ state: 'streaming', streamStartedAt: Date.now(), refusedAt: undefined })
       this.emit('stream-started')
     }
@@ -336,8 +398,13 @@ export class RelayManager extends EventEmitter {
     const wasStreaming = this.streamingNow
     this.streamingNow = false
     this.child = null
+    // What ffmpeg printed last without a line end.
+    if (this.outputPending.trim()) relayLog('ffmpeg', ffmpegLineForLog(this.outputPending))
+    this.outputPending = ''
+    relayLog('relay', `ffmpeg ${this.processNo} ended: exit code ${code ?? 'none'}${_signal ? `, signal ${_signal}` : ''}`)
 
     if (wasStreaming) {
+      this.noteStreamEnd(code, 'ffmpeg ended')
       this.emit('stream-stopped', { code })
     }
 
@@ -355,6 +422,7 @@ export class RelayManager extends EventEmitter {
     // listener is back after a short pause.
     if (this.refusing) {
       this.refusing = false
+      relayLog('relay', 'listening again in 1 s (a refused sender does not count as a crash)')
       this.updateStatus({ state: 'restarting' })
       this.respawnTimer = setTimeout(() => {
         this.respawnTimer = null
@@ -373,6 +441,7 @@ export class RelayManager extends EventEmitter {
     }
     this.restartAttempts++
     if (this.restartAttempts > 2) {
+      relayLog('relay', `gave up: ffmpeg ended three times within five seconds${this.lastErrorLine ? `. Its last error: ${this.lastErrorLine}` : ''}`)
       this.updateStatus({
         state: 'error',
         error: `Relay crashed repeatedly within a short window. Disable + re-enable to retry.${
@@ -387,6 +456,7 @@ export class RelayManager extends EventEmitter {
     // and will retry — we want to be back up before it gives up).
     // Crash while idle → small delay to avoid tight loop on bad config.
     const delay = wasStreaming ? 200 : 1500
+    relayLog('relay', `starting ffmpeg again in ${delay} ms (restart ${this.restartAttempts} of 2 within five seconds)`)
     this.respawnTimer = setTimeout(() => {
       this.respawnTimer = null
       this.spawn()
@@ -394,6 +464,7 @@ export class RelayManager extends EventEmitter {
   }
 
   private updateStatus(patch: Partial<RelayStatus>): void {
+    if (patch.state && patch.state !== this.status.state) relayLog('relay', `state: ${patch.state}`)
     this.status = { ...this.status, ...patch }
     this.emit('status-change', this.status)
   }

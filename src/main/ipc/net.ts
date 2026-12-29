@@ -1,4 +1,5 @@
 import { ipcMain } from 'electron'
+import { plainFetch } from '../services/apiLog'
 
 // Internet reachability probe. Used by the renderer to classify a failed
 // YouTube request while the OS reports the network interface as up:
@@ -26,9 +27,10 @@ async function probeOne(url: string): Promise<boolean> {
   const t = setTimeout(() => ctrl.abort(), PROBE_TIMEOUT_MS)
   try {
     // No service call: it asks two public addresses whether the internet
-    // answers, sends nothing of the user's, and keeps nothing of the answer.
-    // eslint-disable-next-line no-restricted-globals
-    const res = await fetch(url, { method: 'GET', signal: ctrl.signal })
+    // answers and sends nothing of the user's. The request is in the network
+    // log as facts; nothing of the answer is kept (it holds the IP address
+    // the user has on the internet).
+    const res = await plainFetch('internet check', url, { method: 'GET', signal: ctrl.signal })
     return res.ok || res.status === 204
   } catch {
     return false

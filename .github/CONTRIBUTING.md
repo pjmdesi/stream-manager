@@ -25,7 +25,7 @@ Check `_todo.md` first; the feature you want may already be planned.
 3. Keep changes focused: one feature or fix per PR.
 4. Match the existing code style. TypeScript strict, functional React components, Tailwind for styling.
 5. Test your change manually against the affected workflows. Automated tests cover only the shared rules in `src/shared`; run `npm test` if you touch that folder or add a package.
-6. Run `npm run lint`. It holds the app's hard rules. One of them: a call to an outside service (YouTube, Twitch, an AI provider) goes through `apiFetch` in `src/main/services/apiLog.ts`, which records it in the user's local log of API calls with keys and tokens left out. A new service starts with its entry in `API_SERVICES` (`src/shared/apiLogRecord.ts`); the style guide in `docs/` has the steps.
+6. Run `npm run lint`. It holds the app's hard rules. One of them: a call to an outside service (YouTube, Twitch, an AI provider) goes through `apiFetch` in `src/main/services/apiLog.ts`, which records it in the user's local network log with keys and tokens left out. A new service starts with its entry in `API_SERVICES` (`src/shared/apiLogRecord.ts`); the style guide in `docs/` has the steps.
 7. Open a PR with a clear description of what changed and why.
 
 ## Scope

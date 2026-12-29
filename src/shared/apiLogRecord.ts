@@ -1,10 +1,19 @@
-/** One record of the log of API calls (APP-2): what it holds, and what it
- *  must not.
+/** One record of the network log (APP-2, INTG-3): what it holds, and what
+ *  it must not.
  *
- *  The log is for the day a call to YouTube, Twitch, Claude, or GitHub does
- *  not do what it should: it keeps what was sent and what came back. That
- *  is also where every secret of the app travels, so a record is cleaned
- *  before it is written, by three nets:
+ *  The network log holds everything the app sends to and receives from
+ *  outside. It has two sorts of record:
+ *
+ *  - A call to the API of a service (YouTube, Twitch, Claude, GitHub), kept
+ *    with what was sent and what came back, for the day one of them does not
+ *    do what it should.
+ *  - Everything else (the internet check, a favicon, a thumbnail download,
+ *    what a window loads, a stream the relay forwards), kept as a line of
+ *    facts with no content: see `buildPlainRecord` and
+ *    `buildRelayStreamRecord` at the end of this file.
+ *
+ *  An API call is where every secret of the app travels, so its record is
+ *  cleaned before it is written, by three nets:
  *
  *  - No request header is recorded at all: that is where the token and the
  *    API key ride. Of the answer's headers a short list is kept (the
@@ -211,10 +220,31 @@ export interface ApiCall {
   error?: string
 }
 
+/** What a record of the network log is about. Every record names it first,
+ *  so the file can be read and searched by it. */
+export type NetworkKind =
+  /** A call to the API of a service on `API_SERVICES`. */
+  | 'API call'
+  /** The question whether the internet answers at all. */
+  | 'internet check'
+  /** The icon of a site in the Launcher. */
+  | 'favicon'
+  /** A video's thumbnail image, saved into the library. */
+  | 'thumbnail download'
+  /** What a window of the app loads from outside: a thumbnail it shows. */
+  | 'window load'
+  /** What the app itself loads through the browser engine, when no caller
+   *  named its purpose. */
+  | 'app load'
+  /** A stream the relay forwards: when it began and when it ended. */
+  | 'relay stream'
+
 /** The record as it is written: the short facts first, then the bodies.
  *  A field with nothing in it is left out. */
 export function buildApiRecord(call: ApiCall, scrub: Scrub): Record<string, unknown> {
+  const kind: NetworkKind = 'API call'
   const record: Record<string, unknown> = {
+    kind,
     service: call.service,
     method: call.method,
     url: scrub(call.url),
@@ -231,5 +261,98 @@ export function buildApiRecord(call: ApiCall, scrub: Scrub): Record<string, unkn
     ? describeTextBody(call.responseText, call.responseType ?? null, scrub)
     : call.responseNote
   if (response !== undefined) record.response = response
+  return record
+}
+
+// ── Traffic that is no API call (INTG-3) ────────────────────────────────────
+// The network log is complete: a user can hold the list of hosts in
+// PRINCIPLES.md against it. So the traffic that is no call to a service's
+// API is in it too, as facts only. Nothing of its content is kept: the
+// answer to the internet check holds the user's IP address, and an image is
+// an image.
+
+/** An address as a record of such traffic holds it: without its query and
+ *  its fragment, and with a note where a query was. A query can be a
+ *  signature (the address of a private video's thumbnail is signed), and
+ *  what stands before it says which host and which file. */
+export function addressWithoutQuery(url: string): string {
+  let parsed: URL
+  try { parsed = new URL(url) } catch { return '[an address that could not be read]' }
+  const hadQuery = parsed.search.length > 1
+  parsed.search = ''
+  parsed.hash = ''
+  parsed.username = ''
+  parsed.password = ''
+  return parsed.href + (hadQuery ? '?[not recorded]' : '')
+}
+
+export interface PlainRequest {
+  kind: Exclude<NetworkKind, 'API call' | 'relay stream'>
+  method: string
+  url: string
+  /** When the request left, as local time with its offset. */
+  sent: string
+  /** From the request leaving to its end. */
+  ms: number
+  status?: number
+  /** The kind of content that came back, as its header names it. */
+  type?: string | null
+  /** The size of what came back, as its header gives it. */
+  bytes?: number | null
+  /** What a window asked for, as the browser engine names it (an image). */
+  resource?: string
+  /** A request that got no answer: what went wrong. */
+  error?: string
+}
+
+/** The record of a request that is no API call. No body, no header, and
+ *  the address without its query. */
+export function buildPlainRecord(request: PlainRequest, scrub: Scrub): Record<string, unknown> {
+  const record: Record<string, unknown> = {
+    kind: request.kind,
+    method: request.method,
+    url: scrub(addressWithoutQuery(request.url)),
+    sent: request.sent,
+    ms: request.ms,
+  }
+  if (request.status !== undefined) record.status = request.status
+  if (request.error !== undefined) record.error = scrub(request.error)
+  if (request.resource) record.resource = request.resource
+  if (request.type) record.type = request.type.split(';')[0].trim()
+  if (typeof request.bytes === 'number' && Number.isFinite(request.bytes)) record.bytes = request.bytes
+  return record
+}
+
+export interface RelayStreamEvent {
+  event: 'start' | 'end'
+  /** The server the relay sends to and the first part of its path, WITHOUT
+   *  the stream key that follows it. */
+  server: string
+  /** The number of the stream in this run of the app, as the relay log
+   *  counts it. */
+  stream: number
+  /** For the end: how long the stream ran. */
+  seconds?: number
+  /** For the end: how much ffmpeg said it had sent. */
+  megabytes?: number
+  /** For the end: how ffmpeg ended, when it ended by itself. */
+  ffmpegExit?: number | null
+}
+
+/** The record of a stream the relay forwards: that it began or ended, and
+ *  where to. The stream itself is no part of it, and neither is its key:
+ *  the caller hands over the server alone, and a key that came along anyway
+ *  is replaced. */
+export function buildRelayStreamRecord(ev: RelayStreamEvent, scrub: Scrub): Record<string, unknown> {
+  const kind: NetworkKind = 'relay stream'
+  const record: Record<string, unknown> = {
+    kind,
+    event: ev.event,
+    to: `${scrub(ev.server)}/${SECRET_MARK}`,
+    stream: ev.stream,
+  }
+  if (ev.seconds !== undefined) record.seconds = Math.round(ev.seconds)
+  if (ev.megabytes !== undefined) record.megabytes = Math.round(ev.megabytes * 10) / 10
+  if (ev.ffmpegExit !== undefined) record.ffmpegExit = ev.ffmpegExit
   return record
 }

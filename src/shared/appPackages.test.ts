@@ -2,7 +2,7 @@
 // network (rule, APP-2). Run with `npm test`.
 //
 // Every call to an outside service goes through `apiFetch`, which writes it
-// to the log of API calls, and lint keeps the app's own code from calling
+// to the network log, and lint keeps the app's own code from calling
 // out any other way. A package makes its calls inside itself, where lint
 // does not look. So a package comes in only after someone has looked at it:
 // this test fails on an import of a package that is not in the list below.

@@ -1,5 +1,6 @@
 import { ipcMain } from 'electron'
 import { broadcast } from '../services/broadcast'
+import { engineFetch } from '../services/outsideLoads'
 import fs from 'fs'
 import path from 'path'
 import crypto from 'crypto'
@@ -183,11 +184,9 @@ export function registerYouTubeIPC(): void {
   ipcMain.handle('youtube:downloadThumbnail', async (_e, targetDir: string, url: string): Promise<{ filename: string; hash: string } | null> => {
     try {
       if (!targetDir || !url) return null
-      const { net } = await import('electron')
       // No service call: the download of a thumbnail image from its public
-      // address, with no sign-in.
-      // eslint-disable-next-line no-restricted-syntax
-      const res = await net.fetch(url)
+      // address, with no sign-in. The request is in the network log as facts.
+      const res = await engineFetch('thumbnail download', url)
       if (!res.ok) return null
       const buf = Buffer.from(await res.arrayBuffer())
       if (buf.length === 0) return null

@@ -9,15 +9,17 @@ import reactHooks from 'eslint-plugin-react-hooks'
  */
 
 // App rule (APP-2): every call to an outside service goes through `apiFetch`
-// (src/main/services/apiLog.ts), which writes the call to the log of API
-// calls. A network call made any other way would be missing from that log,
-// so none may stand anywhere in `src`: the main process, the preload
-// scripts, the shared modules, and the pages. The wrapper itself and the few
-// calls that are no service call (the internet check, favicons, an image
-// download) carry an inline eslint-disable comment and a line that says why.
+// (src/main/services/apiLog.ts), which writes the call to the network log.
+// A network call made any other way would be missing from that log, so none
+// may stand anywhere in `src`: the main process, the preload scripts, the
+// shared modules, and the pages. The wrapper itself and the two ways around
+// it carry an inline eslint-disable comment and a line that says why: the
+// internet check (`plainFetch`, recorded where it is made) and what the main
+// process loads through the browser engine (`engineFetch`, recorded by the
+// request hook in src/main/services/outsideLoads.ts).
 // A package that makes its own calls is out of lint's sight: the test in
 // src/shared/appPackages.test.ts holds that side.
-const NETWORK_MESSAGE = 'A direct network call is banned (app rule, APP-2). Call an outside service through apiFetch (src/main/services/apiLog.ts), so that the call is in the log of API calls.'
+const NETWORK_MESSAGE = 'A direct network call is banned (app rule, APP-2). Call an outside service through apiFetch (src/main/services/apiLog.ts), so that the call is in the network log.'
 
 // App rule (PLR-48): a WebRTC connection opens sockets on every network
 // address of the PC, also when both of its ends are windows of this app, so

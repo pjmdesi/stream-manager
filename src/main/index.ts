@@ -130,6 +130,7 @@ import { adoptVideoPopup, isVideoPopupUrl, registerVideoPopupIPC, videoPopupWind
 import { registerLauncherIPC, getLauncherGroups, launchGroupById } from './ipc/launcher'
 import { registerClaudeIPC } from './ipc/claude'
 import { registerNetIPC } from './ipc/net'
+import { watchOutsideLoads } from './services/outsideLoads'
 import { registerThumbnailIPC } from './ipc/thumbnail'
 import { registerCloudSyncIPC } from './ipc/cloudSync'
 import { registerStreamRelayIPC } from './ipc/streamRelay'
@@ -540,6 +541,10 @@ app.whenReady().then(() => {
   // Re-register the startup entry on each launch to self-heal if the app
   // has been moved (applyLoginItem is a no-op in unpackaged builds).
   if (getConfig().startWithWindows) applyLoginItem(true)
+
+  // Before the first window loads anything: what the browser engine sends
+  // outside goes into the network log (INTG-3).
+  watchOutsideLoads()
 
   const mainWindow = createWindow()
 

@@ -85,3 +85,12 @@ test('a line of the log begins with its time, and later lines of its text are in
   assert.equal(formatLogLine(line), '2026-12-28T15:04:05-06:00 WARN  main   first\n    second\n    third')
   assert.equal(formatLogLine({ ...line, level: 'error', from: 'ffmpeg', text: 'x' }), '2026-12-28T15:04:05-06:00 ERROR ffmpeg x')
 })
+
+test('a key the app holds, inside a stream address, leaves one mark and no stray bracket', () => {
+  const rules = { secrets: [KEY, 'maple-rocket-violin'], homes: [] }
+  assert.equal(scrubLine(`Output #0, flv, to 'rtmp://a.rtmp.youtube.com/live2/${KEY}':`, rules), `Output #0, flv, to 'rtmp://a.rtmp.youtube.com/live2/${SECRET_MARK}':`)
+  assert.equal(scrubLine(`Error opening output rtmp://a.rtmp.youtube.com/live2/${KEY}: Connection refused`, rules), `Error opening output rtmp://a.rtmp.youtube.com/live2/${SECRET_MARK}: Connection refused`)
+  assert.equal(scrubLine("Input #0, flv, from 'rtmp://0.0.0.0:1935/sm/maple-rocket-violin':", rules), `Input #0, flv, from 'rtmp://0.0.0.0:1935/sm/${SECRET_MARK}':`)
+  // What stands behind a held key in the same part of the address goes too.
+  assert.equal(scrubLine(`rtmp://a.rtmp.youtube.com/live2/${KEY}extra)`, rules), `rtmp://a.rtmp.youtube.com/live2/${SECRET_MARK})`)
+})
