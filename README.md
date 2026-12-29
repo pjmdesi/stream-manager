@@ -107,6 +107,8 @@ While the app is running, press **Ctrl+\`** to open the Chromium dev tools.
 
 Press **Ctrl+Shift+\`** to open the app log: what the app's main process and its pages have printed since it started, live, with a filter for warnings and errors and a Copy button. The same lines are in `sm-app.log` in the logs folder (Settings has a button that opens it). Keys, tokens, and the name of the user folder are taken out of every line before it is kept, so a copied log is safe to post in an issue.
 
+The app's calls to YouTube, Twitch, Claude, and GitHub are recorded in `sm-api-calls.log` in the same folder: what was sent, what came back, the status, and how long it took. Keys and tokens are replaced there too, but the records hold your own content (video titles, descriptions, the text sent to Claude), so read one before you share it.
+
 ### Project docs
 
 - [CONTRIBUTING.md](.github/CONTRIBUTING.md): how to report bugs and submit changes.

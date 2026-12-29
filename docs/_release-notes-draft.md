@@ -94,6 +94,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 
 - The app keeps a log of what it prints while it runs, and Ctrl+Shift+` opens it in a window of its own: live, with a filter for warnings and errors and a Copy button. Settings has a button for it beside Open logs folder. Errors on a page, and the last lines of a conversion that failed, are in it too. Keys, tokens, and the name of your user folder are taken out of every line, so a copied log is safe to share when you report a problem.
 - The app log starts with the versions the app runs on and the state of the graphics features, and it notes when one of the app's own processes dies or a window stops responding.
+- The app records its calls to YouTube, Twitch, Claude, and GitHub in a file in the logs folder (`sm-api-calls.log`): what was sent, what came back, and any error, about 20 MB at most. Keys and tokens are left out. The file stays on your machine.
 - Fixed: when the stream relay failed, the error shown in the app could include the stream address with your stream key. The key is now taken out of it.
 
 ## About

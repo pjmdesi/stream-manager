@@ -3,6 +3,7 @@ import { shell } from 'electron'
 import Store from 'electron-store'
 import { canEncryptSecrets, encryptSecret, readSecret } from './secretStorage'
 import { oauthResultPage } from './oauthCallbackPage'
+import { apiFetch } from './apiLog'
 
 const REDIRECT_PORT = 42813
 export const REDIRECT_URI = `http://localhost:${REDIRECT_PORT}/oauth2callback`
@@ -111,7 +112,7 @@ export async function exchangeCode(
   clientId: string,
   clientSecret: string
 ): Promise<YouTubeTokens> {
-  const res = await fetch(TOKEN_ENDPOINT, {
+  const res = await apiFetch('youtube', TOKEN_ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
@@ -157,7 +158,7 @@ async function doRefreshAccessToken(
   const tokens = getTokens()
   if (!tokens?.refreshToken) throw new Error('Not connected to YouTube')
 
-  const res = await fetch(TOKEN_ENDPOINT, {
+  const res = await apiFetch('youtube', TOKEN_ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({

@@ -1,4 +1,5 @@
 import { getValidToken } from './twitchAuth'
+import { apiFetch } from './apiLog'
 
 const BASE = 'https://api.twitch.tv/helix'
 
@@ -9,7 +10,7 @@ async function twitchRequest(
   clientSecret: string
 ): Promise<any> {
   const token = await getValidToken(clientId, clientSecret)
-  const res = await fetch(`${BASE}${path}`, {
+  const res = await apiFetch('twitch', `${BASE}${path}`, {
     ...options,
     headers: {
       'Authorization': `Bearer ${token}`,

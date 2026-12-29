@@ -3,6 +3,7 @@ import path from 'path'
 import { imageSize } from 'image-size'
 import { checkLocalFiles } from '../ipc/files'
 import { getValidToken } from './youtubeAuth'
+import { apiFetch } from './apiLog'
 import * as ytQuotaState from './ytQuotaState'
 
 const BASE = 'https://www.googleapis.com/youtube/v3'
@@ -17,7 +18,7 @@ export function clearChannelIdCache(): void { cachedChannelId = null }
 export async function getMyChannelId(clientId: string, clientSecret: string): Promise<string> {
   if (cachedChannelId) return cachedChannelId
   const token = await getValidToken(clientId, clientSecret)
-  const res = await fetch(`${BASE}/channels?part=id&mine=true`, {
+  const res = await apiFetch('youtube', `${BASE}/channels?part=id&mine=true`, {
     headers: { 'Authorization': `Bearer ${token}` },
   })
   if (!res.ok) {
@@ -128,7 +129,7 @@ export async function uploadThumbnail(
   const ext = path.extname(imagePath).toLowerCase()
   const contentType = MIME[ext] ?? 'image/jpeg'
   const url = `https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}&uploadType=media`
-  const res = await fetch(url, {
+  const res = await apiFetch('youtube', url, {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${token}`,
@@ -222,9 +223,10 @@ async function ytRequest(
   }
   const token = await getValidToken(clientId, clientSecret)
   const url = `${BASE}${path}`
-  console.log('[YT api]', options.method, url)
-  if (options.body) console.log('[YT api] body:', options.body)
-  const res = await fetch(url, {
+  // One line in the app log per call; what was sent and what came back
+  // is in the log of API calls (`apiFetch`).
+  console.log('[YT api]', options.method ?? 'GET', url)
+  const res = await apiFetch('youtube', url, {
     ...options,
     headers: {
       'Authorization': `Bearer ${token}`,
@@ -232,10 +234,9 @@ async function ytRequest(
       ...(options.headers ?? {}),
     },
   })
-  console.log('[YT api] response status:', res.status)
   if (!res.ok) {
     const err = await res.json().catch(() => ({})) as any
-    console.error('[YT api] error body:', JSON.stringify(err))
+    console.error('[YT api] failed:', res.status, err?.error?.message ?? '')
     // Detect quota-exceeded via the documented `errors[].reason`
     // value. 403 status alone isn't sufficient — perms-related 403s
     // shouldn't trip the quota banner / refresh suppression.

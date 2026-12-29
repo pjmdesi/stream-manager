@@ -14,7 +14,9 @@ import path from 'path'
 //   still parses: a record opens with `{` at the start of a line and closes
 //   with `}` at the start of a line, and the indent gives nothing else that
 //   shape. Every record is stamped with `time` and the app version here, so
-//   pruning can read any log the same way. Kept by age.
+//   pruning can read any log the same way. Kept by age; or by size, like a
+//   log of lines, when it grows too fast to be read whole at every launch
+//   (`appendSizedLogRecord`).
 // - A log of lines (`appendLogLines`): a console, many short lines read by
 //   eye. Kept by size.
 //
@@ -121,6 +123,20 @@ export function appendLogLines(name: string, text: string, opts: { header: strin
     size = 0
   }
   fs.appendFileSync(file, (size === 0 ? formatHeader(opts.header) : '') + text, 'utf-8')
+}
+
+/** Appends one record to a log of records that is kept by size: a log
+ *  that grows fast (the calls to outside services), where reading the
+ *  whole file at every launch to drop old records would cost too much.
+ *  The record is stamped like every record and the file is kept like a
+ *  log of lines (`<name>.previous.log`), so it needs no `initLog`. Never
+ *  throws: a failed write is a console warning. */
+export function appendSizedLogRecord(name: string, record: Record<string, unknown>, opts: { header: string[]; maxBytes: number }): void {
+  try {
+    appendLogLines(name, formatRecord({ time: localIsoTime(), app: app.getVersion(), ...record }), opts)
+  } catch (err) {
+    console.warn(`[logs] could not write ${name}.log:`, err)
+  }
 }
 
 /** Reads a log back as records. A record the file cuts off (a write the

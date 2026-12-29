@@ -1,5 +1,6 @@
 import { ipcMain } from 'electron'
 import { getConfig, getConfigDecrypted } from './store'
+import { apiFetch } from '../services/apiLog'
 
 const ANTHROPIC_API = 'https://api.anthropic.com/v1/messages'
 const ANTHROPIC_MODELS_API = 'https://api.anthropic.com/v1/models'
@@ -68,7 +69,7 @@ function buildInstruction(
 // Sonnet 5), thinking tokens count against max_tokens — too small a budget
 // can starve the visible text entirely and come back empty.
 async function callAnthropic(apiKey: string, model: string, system: string, userMessage: string, maxTokens = 1024): Promise<Response> {
-  return fetch(ANTHROPIC_API, {
+  return apiFetch('claude', ANTHROPIC_API, {
     method: 'POST',
     headers: {
       'x-api-key': apiKey,
@@ -161,7 +162,7 @@ export function registerClaudeIPC() {
     const key = apiKey?.trim()
     if (!key) return { ok: false as const, error: 'No API key' }
     try {
-      const res = await fetch(`${ANTHROPIC_MODELS_API}?limit=1000`, {
+      const res = await apiFetch('claude', `${ANTHROPIC_MODELS_API}?limit=1000`, {
         headers: {
           'x-api-key': key,
           'anthropic-version': '2023-06-01',

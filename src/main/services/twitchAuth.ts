@@ -3,6 +3,7 @@ import { shell } from 'electron'
 import Store from 'electron-store'
 import { canEncryptSecrets, encryptSecret, readSecret } from './secretStorage'
 import { oauthResultPage } from './oauthCallbackPage'
+import { apiFetch } from './apiLog'
 
 const REDIRECT_PORT = 42814
 export const REDIRECT_URI = `http://localhost:${REDIRECT_PORT}/oauth2callback`
@@ -105,7 +106,7 @@ export async function exchangeCode(
   clientId: string,
   clientSecret: string
 ): Promise<TwitchTokens> {
-  const res = await fetch(TOKEN_ENDPOINT, {
+  const res = await apiFetch('twitch', TOKEN_ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
@@ -135,7 +136,7 @@ export async function refreshAccessToken(
   const tokens = getTokens()
   if (!tokens?.refreshToken) throw new Error('Not connected to Twitch')
 
-  const res = await fetch(TOKEN_ENDPOINT, {
+  const res = await apiFetch('twitch', TOKEN_ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({

@@ -1,6 +1,7 @@
 import { app, ipcMain } from 'electron'
 import { getStore, getConfig } from '../ipc/store'
 import { getGitBranch } from '../env'
+import { apiFetch } from './apiLog'
 
 const REPO_OWNER = 'pjmdesi'
 const REPO_NAME = 'stream-manager'
@@ -45,7 +46,7 @@ function compareVersions(a: string, b: string): number {
 
 async function fetchLatestRelease(): Promise<{ tag: string; url: string; notes: string } | null> {
   try {
-    const res = await fetch(RELEASE_API, {
+    const res = await apiFetch('github', RELEASE_API, {
       headers: {
         // Some user-agent is required by the GitHub API.
         'User-Agent': `${REPO_NAME}-app/${app.getVersion()}`,
