@@ -46,6 +46,24 @@ const NETWORK_MODULES = '/^(node:)?(https|http2|net|tls|dgram)$/'
 // src/shared/relayGate.ts hold its address.)
 const LISTEN_MESSAGE = 'Opening a port here is banned (app rule, INTG-6). Start a listener through listenOnThisPc (src/main/services/localListener.ts), so that only this PC can reach it.'
 
+// App rule (APP-76): a link of the app opens in the system browser through
+// openInBrowser, which hands Windows web addresses only. Windows opens an
+// address with whatever program is registered for its scheme, so a direct
+// `shell.openExternal` anywhere else in `src` is an error. (The Launcher
+// starts what the user put on its list and carries the one exception.)
+const OPEN_MESSAGE = 'Handing an address to Windows here is banned (app rule, APP-76). Open a link through openInBrowser (src/main/services/openInBrowser.ts), so that only web addresses are opened.'
+
+// App rule (APP-76): the app's functions are for the app's own pages only.
+// A preload script hands them over through exposeToOwnPage, which asks the
+// main process whether the page is one of the app's own, so a direct
+// `contextBridge.exposeInMainWorld` anywhere else in `src` is an error.
+const EXPOSE_MESSAGE = 'Handing functions to a page here is banned (app rule, APP-76). Use exposeToOwnPage (src/preload/exposeApi.ts), so that only the app\'s own pages get them.'
+
+const windowSyntax = [
+  { selector: "CallExpression[callee.type='MemberExpression'][callee.property.name='openExternal']", message: OPEN_MESSAGE },
+  { selector: "CallExpression[callee.type='MemberExpression'][callee.property.name='exposeInMainWorld']", message: EXPOSE_MESSAGE },
+]
+
 const networkSyntax = [
   { selector: "CallExpression[callee.type='MemberExpression'][callee.property.name='listen']", message: LISTEN_MESSAGE },
   // net.fetch, session.fetch, and any other `.fetch(...)`.
@@ -105,7 +123,7 @@ export default [
     linterOptions: { reportUnusedDisableDirectives: 'off' },
     rules: {
       'no-restricted-globals': ['error', { globals: networkGlobals, checkGlobalObject: true, globalObjects: ['globalThis', 'window', 'self', 'global'] }],
-      'no-restricted-syntax': ['error', ...networkSyntax],
+      'no-restricted-syntax': ['error', ...networkSyntax, ...windowSyntax],
     },
   },
   {
@@ -123,9 +141,9 @@ export default [
       // whatever render happens to take the early path. Lint catches it at
       // the desk instead (enabled 2026-09-19 after ThumbImage shipped one).
       'react-hooks/rules-of-hooks': 'error',
-      // A block's list replaces the one before it, so the network selectors
-      // are named again here beside the pages' own.
-      'no-restricted-syntax': ['error', ...networkSyntax, ...uiSyntax],
+      // A block's list replaces the one before it, so the selectors of the
+      // block above are named again here beside the pages' own.
+      'no-restricted-syntax': ['error', ...networkSyntax, ...windowSyntax, ...uiSyntax],
     },
   },
 ]

@@ -1,8 +1,9 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { ipcRenderer } from 'electron'
+import { exposeToOwnPage } from './exposeApi'
 
 // The bridge of the log window (IDEA-6): what its page may ask of the main
 // process, and nothing of the app's own bridge.
-contextBridge.exposeInMainWorld('logApi', {
+exposeToOwnPage('logApi', {
   /** The lines kept in memory, and whether the file is being written. */
   get: () => ipcRenderer.invoke('log:get'),
   /** Each line as it is added. Returns the function that stops it. */

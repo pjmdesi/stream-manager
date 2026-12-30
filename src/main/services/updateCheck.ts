@@ -2,10 +2,12 @@ import { app, ipcMain } from 'electron'
 import { getStore, getConfig } from '../ipc/store'
 import { getGitBranch } from '../env'
 import { apiFetch } from './apiLog'
+import { releasePage } from '../../shared/releasePage'
 
 const REPO_OWNER = 'pjmdesi'
 const REPO_NAME = 'stream-manager'
-const RELEASE_API = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`
+const REPO = `${REPO_OWNER}/${REPO_NAME}`
+const RELEASE_API = `https://api.github.com/repos/${REPO}/releases/latest`
 /** Every launch asks GitHub (that is what the setting promises); a result
  *  this fresh is reused only to absorb back-to-back calls, such as the dev
  *  server mounting the renderer twice. The stored result otherwise serves
@@ -55,8 +57,10 @@ async function fetchLatestRelease(): Promise<{ tag: string; url: string; notes: 
     })
     if (!res.ok) return null
     const data = await res.json() as { tag_name?: string; html_url?: string; body?: string }
-    if (!data.tag_name || !data.html_url) return null
-    return { tag: data.tag_name, url: data.html_url, notes: data.body ?? '' }
+    if (!data.tag_name) return null
+    // The page the answer names is opened only when it is a release page of
+    // this repository (src/shared/releasePage.ts).
+    return { tag: data.tag_name, url: releasePage(data.html_url, REPO), notes: data.body ?? '' }
   } catch {
     return null
   }
@@ -120,7 +124,8 @@ export async function checkForUpdate(force = false): Promise<UpdateCheckResult> 
     current,
     latest: entry.latest,
     hasUpdate: compareVersions(entry.latest, current) > 0,
-    releaseUrl: entry.releaseUrl,
+    // Checked again here: the stored answer may be older than the check.
+    releaseUrl: releasePage(entry.releaseUrl, REPO),
     releaseNotes: entry.releaseNotes,
   }
 }

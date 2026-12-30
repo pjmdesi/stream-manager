@@ -1,6 +1,6 @@
 import { randomBytes } from 'crypto'
 import type { ServerResponse } from 'http'
-import { shell } from 'electron'
+import { openInBrowser } from './openInBrowser'
 import { listenOnThisPc, type LocalListener } from './localListener'
 import { oauthResultPage } from './oauthCallbackPage'
 import { readOAuthReturn } from '../../shared/oauthReturn'
@@ -75,7 +75,7 @@ export function signInThroughBrowser(signIn: BrowserSignIn): Promise<string> {
       started => {
         listener = started
         if (done) started.close()
-        else void shell.openExternal(signIn.authUrl(state))
+        else void openInBrowser(signIn.authUrl(state))
       },
       err => finish(() => reject(err)),
     )

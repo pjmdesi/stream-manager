@@ -58,7 +58,9 @@ function createLogWindow(): BrowserWindow {
     title: 'App log',
     icon: iconPath,
     show: false,
-    webPreferences: { preload: join(__dirname, '../preload/log.js'), sandbox: false },
+    // navigateOnDragDrop is Electron's default, written out: a drop on the
+    // window loads nothing.
+    webPreferences: { preload: join(__dirname, '../preload/log.js'), sandbox: false, navigateOnDragDrop: false },
   })
   if (isDev && process.env['ELECTRON_RENDERER_URL']) win.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/log.html`)
   else win.loadFile(join(__dirname, '../renderer/log.html'))

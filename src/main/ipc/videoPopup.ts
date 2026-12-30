@@ -1,10 +1,10 @@
 import { app, ipcMain, BrowserWindow, screen } from 'electron'
 import type { BrowserWindowConstructorOptions } from 'electron'
 import { join } from 'path'
-import { pathToFileURL } from 'url'
 import Store from 'electron-store'
 import { isDev, iconPath } from '../env'
 import { isPopoutPage } from '../../shared/popoutPage'
+import { ownPageUrl } from '../services/ownPages'
 
 // The pop-out video (PLR-48).
 //
@@ -149,12 +149,7 @@ function hidePopup() {
 
 /** The address of the app's own pop-out page. */
 function popoutPageUrl(): string {
-  // On the dev server the main window's page is the server's root, so the
-  // pop-out page it opens is the root's popup.html, whether or not the
-  // server's address was given with a slash at its end.
-  return isDev && process.env['ELECTRON_RENDERER_URL']
-    ? new URL('/popup.html', process.env['ELECTRON_RENDERER_URL']).href
-    : pathToFileURL(join(__dirname, '../renderer/popup.html')).href
+  return ownPageUrl('popup.html')
 }
 
 /** True when a page asks to open the app's own pop-out page. The main
@@ -184,6 +179,8 @@ export function videoPopupWindowOptions(): BrowserWindowConstructorOptions {
       preload: join(__dirname, '../preload/popup.js'),
       sandbox: false,
       webSecurity: false,
+      // Electron's default, written out: a drop on the window loads nothing.
+      navigateOnDragDrop: false,
     },
   }
 }

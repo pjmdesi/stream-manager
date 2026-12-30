@@ -104,6 +104,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 ## Security
 
 - A download can be checked from this version on: the release exe carries a proof that it was built from the public repository, and a published release can no longer be changed. The repository's new Security page says how to check a file, and how to report a flaw privately.
+- Hardening: the app's windows only ever show the app's own pages, and links from the app only open web addresses.
 
 ## Troubleshooting
 

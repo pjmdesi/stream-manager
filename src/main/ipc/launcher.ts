@@ -20,6 +20,7 @@ const isUrl = (p: string): boolean => /^[a-z][a-z\d+.-]*:\/\//i.test(p)
 // validated here, before ShellExecute ever gets a chance to show UI.
 const openTarget = async (target: string): Promise<void> => {
   if (isUrl(target)) {
+    // eslint-disable-next-line no-restricted-syntax -- the Launcher starts what the user put on its list, of any scheme: its own call, not a link of the app
     await shell.openExternal(target)
     return
   }

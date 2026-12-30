@@ -9,6 +9,7 @@ import { registerRowThumbIPC } from '../services/rowThumbs'
 import { getStreamsDir } from './store'
 import { OFFLINE_MASK } from '../services/cfapi'
 import { logsDir } from '../services/appLogs'
+import { openInBrowser } from '../services/openInBrowser'
 
 const activeDownloadPollers = new Map<string, ReturnType<typeof setInterval>>()
 
@@ -335,8 +336,9 @@ export function registerFilesIPC(): void {
     fs.mkdirSync(dirPath, { recursive: true })
   })
 
-  ipcMain.handle('files:openUrl', async (_event, url: string) => {
-    await shell.openExternal(url)
+  // A link of the app, opened in the system browser. Web addresses only.
+  ipcMain.handle('files:openUrl', async (_event, url: unknown) => {
+    await openInBrowser(url)
   })
 
   // The shared logs folder (APP-20), for the Settings button that opens it.

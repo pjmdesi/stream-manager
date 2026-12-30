@@ -1,6 +1,7 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { ipcRenderer } from 'electron'
+import { exposeToOwnPage } from './exposeApi'
 
-contextBridge.exposeInMainWorld('popupApi', {
+exposeToOwnPage('popupApi', {
   onCommand: (cb: (cmd: string, ...args: any[]) => void) => {
     const handler = (_: Electron.IpcRendererEvent, cmd: string, ...args: any[]) => cb(cmd, ...args)
     ipcRenderer.on('popup:command', handler)

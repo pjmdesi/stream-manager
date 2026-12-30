@@ -1,7 +1,8 @@
-import { contextBridge, ipcRenderer, webUtils } from 'electron'
+import { ipcRenderer, webUtils } from 'electron'
+import { exposeToOwnPage } from './exposeApi'
 
 // Expose a typed API surface to the renderer process
-contextBridge.exposeInMainWorld('api', {
+exposeToOwnPage('api', {
   // ── Video ──────────────────────────────────────────────────────────────────
   probeFile: (filePath: string) =>
     ipcRenderer.invoke('video:probe', filePath),

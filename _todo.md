@@ -772,6 +772,9 @@
 - **RULE-5**
   UI overhaul for auto-rules. It should match the same general layout design as the streams and launcher page: a list of items on the left with an adaptive sidebar on the right. Clicking an item opens the options (which are currently in a modal), in the adaptive sidebar.
 
+- **RULE-6** [impact:1]
+  Thumbnail new tag: this is less a feature and more of a use case for a larger feature that will be required in the auto-rules page to do it. A "New" tag on a thumbnail which will help viewers know whether a youtube video is a new one right in the thumbnail. Stream manager will have to automatically add it to a thumbnail if the video is within a certain age range (say, 3 days), generate the thumbnail, upload it to YouTube to the correct video or VOD, and then when the video falls out of the age range, remove it then upload again. This will require automatic upload features, some way for the user to determine the design of the "New" tag, and automatically edit thumbnails and run the rasterization. The user will need to be able to select one of a set of new tags (perhaps some are included OOTB, and they can design more), match that tag to rules such as a stream item's tags, restrict the new tag addition to certain videos (again, the tagging system may be sufficient), and set the age range for the videos. And it will have to run at some regular interval.
+
 ### AI assistance
 
 - **AI-1**
@@ -1148,8 +1151,10 @@
   Fold the remaining segmented switches into the shared radio (`ui/SegmentedRadio.tsx`). The thumbnail editor's blend, gradient kind and case switches moved to it on 2026-12-14. Three more in the thumbnail editor were left as they are, because they have a smaller form of their own with segments as wide as their text: the badge switch in the preview bar (none, duration, LIVE, Upcoming), Solid / Gradient in a fill's header, and Edit / Preview in the Layers header. The shared radio needs a form for them (segments as wide as their content, and the smaller size) before they can move without changing how they look. Worth a look in the same pass: other switches of this look outside the thumbnail editor, such as the first day of the week and the theme picker in Settings and the theme editor's tabs.
   Built 2026-12-17, awaiting review: all thirteen that were made by hand use the shared one, which is drawn as joined buttons now: the chosen part Primary, the others Secondary, one line between neighbors, the corners and side borders of buttons at the two ends. It has the three sizes of inputs, parts as wide as their words, icons beside words, and choices that are off. Watched and Light in the thumbnail preview, two toggles that were missed when toggles became buttons, are the shared toggle.
 
-- **APP-76** [investigate]
+- **APP-76** [investigate] [partial]
   The app's windows run with two of Electron's protections switched off (`sandbox: false` and `webSecurity: false`, in `src/main/index.ts` and for the pop-out video), the second so that local video and pictures can be read. To look into: what each still has to be off for, what can be turned back on, and what else belongs to hardening the windows. Raised 2026-12-18 during the review of theme imports; the notes from that review are kept outside the repository.
+  2026-12-29, a first part is built and awaits review: a window shows the app's own pages only, the app's functions are handed to those pages only, and a link opens a web address only (two rules in the style guide).
+  Left: the two settings named above.
 
 - **APP-75** [ui] [done]
   A switch for options that are turned on or off, in place of the checkboxes that do that job. A checkbox reads as "yes, this is true", as in a form; a setting such as Disable animations is something that is on or off. The switch is a new shared component without a label of its own (the label stays beside it, as a checkbox's does), and what is inside it moves smoothly from one side to the other. It follows the theme like the other controls, and the settings for animations (off, slow). To do: build it with a specimen on the Elements page, then go through the checkboxes of the app one at a time and decide which are options (Settings, the calendar's settings, Integrations) and which stay checkboxes (a row that is selected, a choice in a dialog, Archived).

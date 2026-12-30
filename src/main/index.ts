@@ -2,7 +2,7 @@
 // is kept in the app log (IDEA-6), the lines of the modules below included.
 import { flushAppLog, logRuntimeFacts, openAppLogFile } from './services/appConsole'
 import { setLogSecretSource } from './services/logScrubber'
-import { app, BrowserWindow, shell, ipcMain, screen, Tray, Menu, MenuItem, nativeImage } from 'electron'
+import { app, BrowserWindow, ipcMain, screen, Tray, Menu, MenuItem, nativeImage } from 'electron'
 import { join } from 'path'
 import fs from 'fs'
 import Store from 'electron-store'
@@ -132,6 +132,8 @@ import { registerLauncherIPC, getLauncherGroups, launchGroupById } from './ipc/l
 import { registerClaudeIPC } from './ipc/claude'
 import { registerNetIPC } from './ipc/net'
 import { watchOutsideLoads } from './services/outsideLoads'
+import { keepWindowsOnOwnPages } from './services/ownPages'
+import { openInBrowser } from './services/openInBrowser'
 import { registerThumbnailIPC } from './ipc/thumbnail'
 import { registerCloudSyncIPC } from './ipc/cloudSync'
 import { registerStreamRelayIPC } from './ipc/streamRelay'
@@ -164,6 +166,9 @@ function createWindow(): BrowserWindow {
       sandbox: false,
       webSecurity: false, // Required for local file:// audio/video
       allowRunningInsecureContent: false,
+      // Electron's default, written out: a file or a link dropped on the
+      // window loads nothing. The drop zones take their drops as before.
+      navigateOnDragDrop: false,
       // Electron's built-in spell checker is on by default, but set
       // explicitly so the context-menu handler below can rely on
       // params.misspelledWord / params.dictionarySuggestions being
@@ -184,15 +189,16 @@ function createWindow(): BrowserWindow {
   mainWindow.on('resize', debouncedSave)
   mainWindow.on('close', () => saveWindowState(mainWindow))
 
-  // A page that asks for a new window gets none: the address goes to the
-  // system browser. The one exception is the app's own pop-out video page,
+  // A page that asks for a new window gets none: a web address goes to the
+  // system browser, and any other address is dropped (openInBrowser). The
+  // one exception is the app's own pop-out video page,
   // which the main window opens as its child so that it can hand it the
   // player's picture directly (PLR-48, see ipc/videoPopup.ts).
   mainWindow.webContents.setWindowOpenHandler((details) => {
     if (isVideoPopupUrl(details.url)) {
       return { action: 'allow', overrideBrowserWindowOptions: videoPopupWindowOptions() }
     }
-    shell.openExternal(details.url)
+    void openInBrowser(details.url)
     return { action: 'deny' }
   })
   mainWindow.webContents.on('did-create-window', (childWindow, details) => {
@@ -485,6 +491,10 @@ process.on('uncaughtException', (err) => {
 process.on('unhandledRejection', (reason) => {
   console.error('[main] unhandled rejection:', (reason as Error)?.stack ?? reason)
 })
+
+// Before any window exists: every window stays on the app's own pages, and
+// only those pages are handed the app's functions (APP-76).
+keepWindowsOnOwnPages()
 
 app.whenReady().then(() => {
   // Belt and braces for the single-instance exit above: should the hard
