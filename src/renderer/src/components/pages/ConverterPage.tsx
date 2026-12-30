@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useConversionJobs } from '../../context/ConversionContext'
-import { XCircle, Zap, CheckCircle, AlertCircle, AlertTriangle, Clock, RefreshCw, Trash2, ListX, Archive, Ban, Pause, Play, Cloud, SlidersHorizontal, ChevronDown, RotateCcw, Loader2, GripVertical, ShieldCheck } from 'lucide-react'
+import { XCircle, Zap, Check, CheckCircle, AlertCircle, AlertTriangle, Clock, RefreshCw, Trash2, ListX, Archive, Ban, Pause, Play, Cloud, SlidersHorizontal, ChevronDown, RotateCcw, Loader2, GripVertical, ShieldCheck } from 'lucide-react'
 import { v4 as uuidv4 } from 'uuid'
 import type { ConversionPreset, ConversionJob, AudioTrackInfo } from '../../types'
 import { Button } from '../ui/Button'
@@ -966,8 +966,10 @@ export function ConverterPage({ pending, onNavigateToStream, onOpenStreamByKey }
         </div>
         {/* Left: all content */}
         <div className="flex-1 min-w-0 flex flex-col gap-1.5">
-          {/* Filenames row */}
-          <div className="flex items-center gap-2">
+          {/* Filenames row. In a narrow row (the History beside the page
+              takes 288 of it) the preset's name drops to a line of its own
+              under the names, so the names keep the room. */}
+          <div className="flex flex-wrap @[700px]:flex-nowrap items-center gap-x-2 gap-y-1">
             {/* Each name carries its size in small text: the source's logical
                 size, and the output as it grows or its final size once done. */}
             <div className="shrink-0 max-w-[30%] min-w-0 flex items-baseline gap-1.5">
@@ -986,7 +988,7 @@ export function ConverterPage({ pending, onNavigateToStream, onOpenStreamByKey }
                 <span className="text-[11px] text-muted tabular-nums shrink-0">{formatBytes(outputBytesNow)}</span>
               )}
             </div>
-            <span className="text-xs text-secondary shrink-0">{job.preset.name}</span>
+            <span className="text-xs text-secondary shrink-0 basis-full @[700px]:basis-auto">{job.preset.name}</span>
           </div>
 
           {/* Link back to the source stream (only for files sent from one). */}
@@ -1029,23 +1031,26 @@ export function ConverterPage({ pending, onNavigateToStream, onOpenStreamByKey }
             </div>
           )}
 
-          {/* One line: the figures keep their order, the folder link stays
-              on the same line, truncating first, and whatever still does
-              not fit is clipped at the column's edge rather than run under
-              the buttons (seen 2026-10-26 at about 800 px). */}
+          {/* One line in a wide row: the figures keep their order, the folder
+              link stays on the same line, truncating first, and whatever
+              still does not fit is clipped at the column's edge rather than
+              run under the buttons (seen 2026-10-26 at about 800 px). In a
+              narrow row the figures wrap, and the row grows with them. */}
           {isActive && (
-            <div className="flex items-center gap-3 overflow-hidden text-xs text-secondary tabular-nums">
+            <div className="flex flex-wrap @[700px]:flex-nowrap items-center gap-x-3 gap-y-0.5 overflow-hidden text-xs text-secondary tabular-nums">
               {elapsed > 0 && <span className="whitespace-nowrap">Elapsed: {formatTimecode(elapsed / 1000)}</span>}
               <span className="whitespace-nowrap">
                 {job.progress === 0
                   ? 'Starting…'
                   : `Remaining: ${eta !== null && eta > 0 ? formatTimecode(eta / 1000) : 'Estimating…'}`}
               </span>
-              <Tooltip content="Estimated final size, from what the encoder has written so far; shown once 5 percent is done" side="top">
-                <span className="whitespace-nowrap cursor-default">Final size: {sizeEstimate ?? 'estimating…'}</span>
+              {/* The longest figure: in a narrow row it may break in two
+                  rather than be cut at the column's edge. */}
+              <Tooltip content="Estimated final size, from what the encoder has written so far; shown once 5 percent is done" side="top" triggerClassName="flex min-w-0">
+                <span className="@[700px]:whitespace-nowrap cursor-default">Final size: {sizeEstimate ?? 'estimating…'}</span>
               </Tooltip>
               {!job.replaceInput && (
-                <Tooltip content={`Open output folder: ${outputDirText}`} maxWidth="max-w-md" side="top" triggerClassName="ml-auto min-w-0">
+                <Tooltip content={`Open output folder: ${outputDirText}`} maxWidth="max-w-md" side="top" triggerClassName="min-w-0 @[700px]:ml-auto">
                   <button
                     onClick={() => window.api.openInExplorer(outputDir)}
                     className="block max-w-full text-secondary hover:text-label transition-colors truncate"
@@ -1058,11 +1063,11 @@ export function ConverterPage({ pending, onNavigateToStream, onOpenStreamByKey }
           )}
 
           {isDone && (
-            <div className="flex items-center gap-3 overflow-hidden text-xs text-secondary tabular-nums">
+            <div className="flex flex-wrap @[700px]:flex-nowrap items-center gap-x-3 gap-y-0.5 overflow-hidden text-xs text-secondary tabular-nums">
               {finalElapsed > 0 && <span className="whitespace-nowrap">Elapsed: {formatTimecode(finalElapsed / 1000)}</span>}
-              {finalSizeText && <span className="whitespace-nowrap">Final size: {finalSizeText}</span>}
+              {finalSizeText && <span className="@[700px]:whitespace-nowrap">Final size: {finalSizeText}</span>}
               {!job.replaceInput && (
-                <Tooltip content={`Open output folder: ${outputDirText}`} maxWidth="max-w-md" side="top" triggerClassName="ml-auto min-w-0">
+                <Tooltip content={`Open output folder: ${outputDirText}`} maxWidth="max-w-md" side="top" triggerClassName="min-w-0 @[700px]:ml-auto">
                   <button
                     onClick={() => window.api.openInExplorer(outputDir)}
                     className="block max-w-full text-secondary hover:text-label transition-colors truncate"
@@ -1091,13 +1096,13 @@ export function ConverterPage({ pending, onNavigateToStream, onOpenStreamByKey }
           )}
 
           {isCancelled && (
-            <div className="flex items-center gap-3 overflow-hidden text-xs text-secondary tabular-nums">
+            <div className="flex flex-wrap @[700px]:flex-nowrap items-center gap-x-3 gap-y-0.5 overflow-hidden text-xs text-secondary tabular-nums">
               <span className="whitespace-nowrap">Conversion cancelled</span>
               {/* A kept partial is a file in the output folder, so the folder
                   link stays; it goes only when the setting deletes partials
                   (and for archive swaps, whose temp is always removed). */}
               {!job.replaceInput && !autoDeletePartial && (
-                <Tooltip content={`Open output folder: ${outputDirText}`} maxWidth="max-w-md" side="top" triggerClassName="ml-auto min-w-0">
+                <Tooltip content={`Open output folder: ${outputDirText}`} maxWidth="max-w-md" side="top" triggerClassName="min-w-0 @[700px]:ml-auto">
                   <button
                     onClick={() => window.api.openInExplorer(outputDir)}
                     className="block max-w-full text-secondary hover:text-label transition-colors truncate"
@@ -1210,14 +1215,18 @@ export function ConverterPage({ pending, onNavigateToStream, onOpenStreamByKey }
                   a wide one: the History beside the page takes 288 of it. */}
               <div className="@container border-b border-line-soft">
               <div className="flex items-center flex-wrap gap-x-3 gap-y-2 px-4 py-2">
-                <span className="font-heading text-xs font-medium text-secondary whitespace-nowrap">{queuedFiles.length} file(s) ready</span>
+                <span className="order-1 font-heading text-xs font-medium text-secondary whitespace-nowrap">{queuedFiles.length} file(s) ready</span>
                 {/* Set all: left-aligned after the count so its dropdowns line
                     up over the rows' own. In a narrow card it takes a line of
                     its own under the count, and its dropdowns stack there
-                    when even that line is too short for them; Start all
-                    stays where it is, at the right of the first line. */}
-                <div className="hidden @[760px]:block w-px h-4 bg-line shrink-0" />
-                <div className="order-last basis-full @[760px]:order-none @[760px]:basis-auto min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                    when even that line is too short for them. Start all is
+                    at the right of the first line at every width: beside
+                    the count in a narrow card, after the group in a wide
+                    one, where the group takes the room between and wraps
+                    inside it before it would push the button down. Under
+                    760 both buttons show their icon alone. */}
+                <div className="order-1 hidden @[640px]:block w-px h-4 bg-line shrink-0" />
+                <div className="order-3 basis-full @[640px]:order-2 @[640px]:basis-0 @[640px]:flex-1 min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1.5">
                   <span className="text-[11px] text-muted whitespace-nowrap shrink-0">Set all</span>
                   <Tooltip content="Encode preset to apply to every file in the list" side="top">
                     <PresetSelect
@@ -1241,6 +1250,8 @@ export function ConverterPage({ pending, onNavigateToStream, onOpenStreamByKey }
                     <Button
                       variant="secondary"
                       size="sm"
+                      icon={<Check size={12} />}
+                      collapsibleLabel="@[760px]:grid-cols-[1fr] @[760px]:ms-0"
                       onClick={applyToAll}
                       disabled={!setAllPreset || queuedFiles.length === 0}
                     >
@@ -1248,11 +1259,12 @@ export function ConverterPage({ pending, onNavigateToStream, onOpenStreamByKey }
                     </Button>
                   </Tooltip>
                 </div>
-                <Tooltip content="Queue every ready file for conversion" side="top" triggerClassName="ml-auto flex">
+                <Tooltip content="Queue every ready file for conversion" side="top" triggerClassName="order-2 ml-auto @[640px]:order-3 @[640px]:ml-0 flex">
                   <Button
                     variant="success"
                     size="sm"
                     icon={<Zap size={12} />}
+                    collapsibleLabel="@[760px]:grid-cols-[1fr] @[760px]:ms-0"
                     onClick={startAll}
                     disabled={!defaultPreset || queuedFiles.length === 0}
                   >
