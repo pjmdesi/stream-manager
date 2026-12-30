@@ -48,81 +48,73 @@
 44. RULE-4
 45. CONV-6
 46. APP-31
-47. APP-19
-48. APP-39
-49. STR-36
-50. STR-31
-51. STR-25
-52. APP-25
-53. APP-34
-54. APP-35
-55. STR-44
-56. THU-41
-57. STR-49
-58. APP-58
-59. THU-44
-60. CONV-27
-61. CONV-29
-62. THU-48
-63. THU-51
-64. THU-50
-65. THU-49
-66. CONV-30
-67. SYNC-10
-68. THU-54
-69. CONV-32
-70. APP-76
-71. APP-101
-72. PLR-44
-73. APP-52
-74. GIT-1
-75. THU-62
-76. PLR-45
+47. THU-54
+48. CONV-32
+49. APP-76
+50. STR-64
+51. PLR-38
+52. PLR-42
+53. LIVE-4
+54. APP-66
+55. APP-71
+56. APP-73
+57. APP-19
+58. APP-39
+59. APP-101
+60. APP-25
+61. APP-35
+62. APP-58
+63. APP-67
+64. STR-66
+65. STR-25
+66. STR-44
+67. STR-76
+68. STR-49
+69. CONV-29
+70. CONV-30
+71. THU-51
+72. THU-50
+73. THU-49
+74. THU-36
+75. THU-48
+76. THU-62
 77. THU-37
-78. LNCH-4
-79. STR-76
+78. PLR-44
+79. PLR-45
 80. PLR-47
 81. PLR-46
-82. GIT-2
-83. APP-67
-84. STR-64
-85. PLR-38
-86. PLR-42
-87. LIVE-4
-88. APP-66
-89. APP-71
-90. APP-73
-91. LNCH-6
+82. LNCH-4
+83. LNCH-6
+84. SYNC-10
+85. GIT-2
+86. GIT-1
 
 ## Next up
 
 1. LIVE-5
 2. PLR-39
 3. THU-53
-4. STR-66
-5. STR-34
-6. APP-94
-7. APP-95
-8. APP-96
-9. APP-8
-10. THU-52
-11. STR-59
-12. APP-60
-13. STR-48
-14. SYNC-7
-15. APP-26
-16. THU-39
-17. THU-36
-18. THU-38
-19. STR-26
-20. INTG-4
-21. CONV-5
-22. RULE-5
-23. LNCH-5
-24. STR-32
-25. PLR-49
-26. APP-105
-27. IDEA-5
+4. THU-52
+5. STR-59
+6. APP-26
+7. THU-39
+8. THU-38
+9. STR-26
+10. INTG-4
+11. CONV-5
+12. RULE-5
+13. LNCH-5
+14. STR-32
+15. PLR-49
+16. APP-105
+17. IDEA-5
+18. APP-34
+19. THU-44
+20. APP-52
+21. APP-8
+22. STR-34
+23. SYNC-7
+24. APP-60
 
 ## Improvement ideas
 
@@ -268,7 +260,7 @@
 - **STR-46** [bug] [ui] [impact:2]
   Linking a normal YouTube upload to a stream item dated today or later leaves the sidebar footer stuck: the privacy field shows "Loading…" forever, Push to YouTube stays disabled, and nothing offers an unlink (the paste field hides once linked and Unlink only appears when the video is known-deleted). Reproduced 2026-10-13 on the 2026-10-13 item linked to M_Pp183rt-M: the broadcast lookup returns null (it is an upload, not a broadcast) and the video lookup returns it with privacy private. Cause: the linked record is read from `isPastStream ? ytVods : ytBroadcasts`, and the paste-URL path seeds `ytVods`, so a same-day item never finds it; the single-record fallback then asks the broadcasts endpoint only. Fix in two parts: (1) an escape hatch in every linked state, an Unlink control that does not depend on the record resolving, and a "Loading…" that gives up into "Could not load video details" with Unlink and Retry once the lookup has returned nothing; (2) resolve the link across both pools and fall back from the broadcast lookup to the video lookup, so an upload linked to a same-day item resolves at once. Left alone, the item resolves on its own the next day, when its date counts as past.
 
-- **STR-48** [impact:1]
+- **STR-48** [impact:1] [done]
   Rework badges: Update badge icons in stream rows to be new narrow column next to thumbnail instead of being in the same row as the date/name text in that column. Might need to decide some other things as well: What icons will go there (add/remove any?). Should any colors change (I think archive might need to switch from green because it can be kind of confusing since green also means "success", etc. This would mean updating the badge color in all locations, the color of the rows in the converter.)
 
 - **STR-49** [impact:2]
@@ -453,7 +445,7 @@
   Observed a user unable to move the pop-out window in the player. They tried clicking and dragging and the window to no avail, but they were able to resize the popup window. In the user's case, the bottom of the pop-out player was below the bounds of the desktop, so they could not resize their way to the position they wanted. We need to figure out why this user possibly could not move the pop-out window and prevent the pop-out from appearing positioned or sized to it falls outside the bounds of the desktop when opening it. The user should still be able to move and resize to whatever they want. If they had set it previously so that it lands outside the desktop bounds (or even on another monitor), it should reset to a more manageable position after closing and re-opening.
 
 - **PLR-46** [impact:1]
-  Where do clip drafts get saved when a user opens and starts clipping for an external video? It doesn't seem like those are getting saved.
+  Where do clip drafts get saved when a user opens and starts clipping for an external video? It doesn't seem like those are getting saved. They should save next to the video file and be read if the same video file is reopened in SM.
 
 - **PLR-47** [impact:1] [bug]
   When in clipping mode, with a crop applied and the pop-out window open, moving the crop handles caused the pop-out window to move across the screen while continuing to hold the mouse button down, and it did not stop moving until the mouse button was released.
@@ -539,7 +531,7 @@
   The thumbnail editor fell to the page error (React error 185, a state update loop) once on 2026-10-27, on the 2026-11-1 stream's thumbnail, during the v2.8.0 sweep. The last action was a click and drag on the canvas, aimed at a loose text layer (no group, no mask, several effects and a gradient); the same steps did not bring it back, and reopening the thumbnail worked without a restart, nothing lost. The minified stack ends in the layer actions tab's measurement, which re-measures from a layout effect whenever the selection or the layers change, so something changed one of those on every render for that moment. Read without finding the loop: the canvas drag writes no React state per move, the two effects that write the selection return the same array when nothing changes, and no effect rewrites the layers from the layers. First suspects by date: THU-35 (the selection following the layers) and THU-43 (multi-layer moves), both from 2026-10-26. Next step when it recurs: the same steps on the dev server (the Dev pane's Dev button) for the full error with the component stack. Filed 2026-10-27.
 
 - **THU-48** [impact:2]
-  Add option to switch to rendering bounding box wrapped to clipping mask for groups. This means that the bounding (selection) box would use a layer's clipping mask as the bounds of the layer instead of the whole layer. This would help users size and position layers based on how they render visually instead of what the layer physically contains. After the option is added the clip-wrapped version should be the default.
+  Add option to switch to rendering bounding box wrapped to clipping mask for groups. This means that the bounding (selection) box would use a layer's clipping mask as the bounds of the layer instead of the whole layer. This would help users size and position layers based on how they render visually instead of what the layer physically contains. After the option is added the clip-wrapped version should be the default. Perhaps this is a new button in the floating panel that contains the alignment buttons. It should also affect how the layers align. When multiple items are selected, it will switch all of them which are applicable (anything with a mask). The app should remember which bounding box setting the user had set, so it should be stored in the JSON file. If multiple items are selected with different bounding box settings, it should default to setting them all to the clipped bounding mode.
 
 - **THU-49** [bug] [impact:2]
   The arrow shape in the thumbnail editor doesn't seem to be able to be resized correctly from all handles. It seems to be different based on the rotation of the shape as well. The right and bottom handles seem to resize correctly only when shift is held (ratio unlock), but all handles seem to resize from the wrong origin otherwise and some handles don't resize in the correct direction at all.
@@ -606,6 +598,9 @@
   Two things the conversion history does not record right, found 2026-12-29 while reading it for CONV-6. An archive's record names its temporary file as the output, a file that is gone once the archive has replaced the original, so the record points at nothing. And when a converted file comes out larger than its original and is kept beside it, nothing is written when that is settled (replaced, discarded, or run out), so the record says "original kept" for good.
   Built 2026-12-29 with CONV-6, awaiting review. A record now names the file an archive becomes, and the History reads an older record's temporary name as that file. What became of a kept output is a third record with the job's id, `kept` (replaced, discarded, or expired). Seen with two real jobs on made-up files: one that took its original's place, and one that came out larger and was then put in place with Replace anyway.
 
+- **CONV-35** [ui] [impact:2]
+  The rows of the Converter page in a narrow card, to be gone over again. With the History open beside it (CONV-6) the page can get narrow, and on 2026-12-29 its rows were made to hold up there without a redesign: the dropdowns of a ready row stack, a Converting or Finished row puts the preset's name and its figures on lines of their own, and Start all and Apply show their icon alone. The result was judged acceptable and no more. Still tight at the smallest window: a job row's input name is down to a letter or two, and the rows get tall. To decide when this is taken up: what a row shows first when there is little room, and whether the row gets a layout of its own for a narrow card.
+
 - **CONV-7** [investigate]
   Plan the exit from fluent-ffmpeg. Its repo went readonly with a "no longer maintained, no longer works properly with recent ffmpeg versions" warning (noticed 2026-09-05). Risk today is LOW: ffmpeg-static pins the exact ffmpeg binary the wrapper talks to, so the pairing is frozen and tested together, and the library has no network surface. The exposure is the future ffmpeg-static or Electron bump where an abandoned wrapper becomes the blocker. SM already builds raw ffmpeg argument strings for presets; fluent's remaining value is spawn lifecycle, progress parsing, and the kill/pause plumbing, all ownable in ffmpegService with direct child_process spawning. Do the migration assessment BEFORE the next ffmpeg-static bump, and treat any ffmpeg upgrade as blocked on it.
 
@@ -638,10 +633,10 @@
   Refreshing the UI with ctrl+r resets the ETA for conversion items. Very minor issue, basically only for me, but would still like the fix it if possible.
 
 - **CONV-29** [impact:1]
-  Converter queue needs a clear all button. This will need to ask for confirmation.
+  Converter queue needs a clear all button. This will need to ask for confirmation, probably the inline one.
 
 - **CONV-30** [impact:1]
-  Converter needs to show active state when anything is in the queue, it can say simple "[N] Items queued" in the nav button subtitle when nothing has been started or finished.
+  The converter nav item needs to show active state when anything is in the queue, it can say simple "[N] Items queued" in the nav button subtitle when nothing has been started or finished.
 
 - **CONV-32** [bug] [ui] [impact:1] [done]
   A clip export's row shows "Final size: estimating…" for the whole run and no size beside the output name, while it runs or once it is done. The clip export never reported how much it had written. Its percentage also stood still and then jumped, because it was read from an old line of the encoder's output. Reported 2026-12-03.
@@ -1167,7 +1162,7 @@
   Fold the remaining segmented switches into the shared radio (`ui/SegmentedRadio.tsx`). The thumbnail editor's blend, gradient kind and case switches moved to it on 2026-12-14. Three more in the thumbnail editor were left as they are, because they have a smaller form of their own with segments as wide as their text: the badge switch in the preview bar (none, duration, LIVE, Upcoming), Solid / Gradient in a fill's header, and Edit / Preview in the Layers header. The shared radio needs a form for them (segments as wide as their content, and the smaller size) before they can move without changing how they look. Worth a look in the same pass: other switches of this look outside the thumbnail editor, such as the first day of the week and the theme picker in Settings and the theme editor's tabs.
   Built 2026-12-17, awaiting review: all thirteen that were made by hand use the shared one, which is drawn as joined buttons now: the chosen part Primary, the others Secondary, one line between neighbors, the corners and side borders of buttons at the two ends. It has the three sizes of inputs, parts as wide as their words, icons beside words, and choices that are off. Watched and Light in the thumbnail preview, two toggles that were missed when toggles became buttons, are the shared toggle.
 
-- **APP-76** [investigate] [partial]
+- **APP-76** [investigate] [done]
   The app's windows run with two of Electron's protections switched off (`sandbox: false` and `webSecurity: false`, in `src/main/index.ts` and for the pop-out video), the second so that local video and pictures can be read. To look into: what each still has to be off for, what can be turned back on, and what else belongs to hardening the windows. Raised 2026-12-18 during the review of theme imports; the notes from that review are kept outside the repository.
   2026-12-29, a first part is built and awaits review: a window shows the app's own pages only, the app's functions are handed to those pages only, and a link opens a web address only (two rules in the style guide).
   Left: the two settings named above.
