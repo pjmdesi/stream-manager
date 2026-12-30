@@ -88,6 +88,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 
 - The Converter page has a History at its right: everything the app converted, archived, exported as a clip, or combined in the last year, newest first. It is still there after a restart and after the Finished list is cleared. An item opens to show its files, its stream, the preset, and how long it took, and a file's name opens its folder while the file is still there. The History folds away to a rail, like the sidebar of the Streams page.
 - The conversion history names the file an archive became. It named a temporary file that is gone once the archive is done. It also records what became of a converted file that was kept beside its original because it came out larger.
+- In a narrow window the dropdowns of the Converter's ready list stack under each other, and a row grows with them. Beside the open History they were cut off. Start all keeps its place at the top right.
 
 ## Settings
 

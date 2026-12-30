@@ -51,7 +51,7 @@ function PresetSelect({ value, onChange, builtinPresets, importedPresets }: {
   importedPresets: ConversionPreset[]
 }) {
   return (
-    <Select size="dense" value={value} onChange={e => onChange(e.target.value)} aria-label="Preset" wrapperClassName="shrink-0 max-w-[180px]">
+    <Select size="dense" value={value} onChange={e => onChange(e.target.value)} aria-label="Preset" wrapperClassName="min-w-0 max-w-[180px]">
         <optgroup label="Built-in">
           {builtinPresets.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
         </optgroup>
@@ -79,7 +79,7 @@ function OutputDirSelect({ value, pickedDir, onChange }: {
     <Select
         size="dense"
         aria-label="Output folder"
-        wrapperClassName="shrink-0 max-w-[220px]"
+        wrapperClassName="min-w-0 max-w-[220px]"
         value={value || ''}
         onChange={async e => {
           const v = e.target.value
@@ -1206,14 +1206,19 @@ export function ConverterPage({ pending, onNavigateToStream, onOpenStreamByKey }
 
         <div className="flex-1 overflow-hidden pr-2"><div ref={pageScrollRef} className="h-full overflow-y-auto p-4 flex flex-col gap-4">
           <div className="bg-card border-line-soft card-shape overflow-hidden shrink-0">
-              <div className="flex items-center flex-wrap gap-x-3 gap-y-2 px-4 py-2 border-b border-line-soft">
-                <span className="font-heading text-xs font-medium text-secondary">{queuedFiles.length} file(s) ready</span>
+              {/* A container, so that the header can tell a narrow card from
+                  a wide one: the History beside the page takes 288 of it. */}
+              <div className="@container border-b border-line-soft">
+              <div className="flex items-center flex-wrap gap-x-3 gap-y-2 px-4 py-2">
+                <span className="font-heading text-xs font-medium text-secondary whitespace-nowrap">{queuedFiles.length} file(s) ready</span>
                 {/* Set all: left-aligned after the count so its dropdowns line
-                    up over the rows' own; wraps under the count when the
-                    panel is narrow. */}
-                <div className="w-px h-4 bg-line shrink-0" />
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-muted">Set all</span>
+                    up over the rows' own. In a narrow card it takes a line of
+                    its own under the count, and its dropdowns stack there
+                    when even that line is too short for them; Start all
+                    stays where it is, at the right of the first line. */}
+                <div className="hidden @[760px]:block w-px h-4 bg-line shrink-0" />
+                <div className="order-last basis-full @[760px]:order-none @[760px]:basis-auto min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                  <span className="text-[11px] text-muted whitespace-nowrap shrink-0">Set all</span>
                   <Tooltip content="Encode preset to apply to every file in the list" side="top">
                     <PresetSelect
                       value={setAllPreset?.id ?? ''}
@@ -1254,6 +1259,7 @@ export function ConverterPage({ pending, onNavigateToStream, onOpenStreamByKey }
                     Start all
                   </Button>
                 </Tooltip>
+              </div>
               </div>
               {queuedFiles.length === 0 && jobs.length === 0 && (
                 <div className="px-4 py-6 text-center text-xs text-secondary">No files queued</div>
@@ -1305,7 +1311,9 @@ export function ConverterPage({ pending, onNavigateToStream, onOpenStreamByKey }
                           </button>
                         </Tooltip>
                       )}
-                      <div className="flex items-center gap-2 min-w-0">
+                      {/* The dropdowns stack when the row has no room for them
+                          side by side, and the row grows with them. */}
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 min-w-0">
                         <PresetSelect
                           value={preset?.id ?? ''}
                           onChange={id => setFilePreset(path, id)}
@@ -1329,11 +1337,11 @@ export function ConverterPage({ pending, onNavigateToStream, onOpenStreamByKey }
                             {/* Dropdown first — it sits exactly where the real
                                 track picker appears once the download lands. */}
                             <Tooltip content="The audio track list becomes available once the download finishes." side="top">
-                              <Select size="dense" disabled aria-label="Audio track" wrapperClassName="shrink-0 max-w-[200px]">
+                              <Select size="dense" disabled aria-label="Audio track" wrapperClassName="min-w-0 max-w-[200px]">
                                 <option>Audio track…</option>
                               </Select>
                             </Tooltip>
-                            <span className="flex items-center gap-1.5 text-[11px] text-cloud-300 shrink-0">
+                            <span className="flex items-center gap-1.5 text-[11px] text-cloud-300 whitespace-nowrap min-w-0">
                               <Loader2 size={12} className="animate-spin shrink-0" /> Downloading from cloud…
                             </span>
                           </>
@@ -1347,7 +1355,7 @@ export function ConverterPage({ pending, onNavigateToStream, onOpenStreamByKey }
                             onChange={e => setFileAudioTrack(path, Number(e.target.value))}
                             options={audioTracksByPath[path].map(t => ({ value: String(t.index), label: audioTrackLabel(t, config.defaultAudioTrackNames, trackOverrideFor(path, t.index)) }))}
                             aria-label="Audio track"
-                            wrapperClassName="shrink-0 max-w-[200px]"
+                            wrapperClassName="min-w-0 max-w-[200px]"
                           />
                         )}
                       </div>
