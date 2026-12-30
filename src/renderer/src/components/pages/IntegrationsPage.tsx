@@ -1201,7 +1201,7 @@ export function IntegrationsPage({ initialStatus }: {
           <ul className="flex flex-col gap-1.5 text-xs text-secondary leading-relaxed list-disc list-outside ps-4 marker:text-faint">
             <li>Never share this with anyone.</li>
             <li>Make sure you are not currently streaming or recording your screen.</li>
-            <li>Close this view when you are done.</li>
+            <li>Hide the fields when you are done.</li>
           </ul>
         </div>
       </Modal>
