@@ -1198,10 +1198,12 @@ export function IntegrationsPage({ initialStatus }: {
               ? 'These values are sensitive and should be kept private.'
               : 'This value is sensitive and should be kept private.'}
           </p>
-          <ul className="flex flex-col gap-1.5 text-xs text-secondary leading-relaxed list-disc list-outside ps-4 marker:text-faint">
-            <li>Never share this with anyone.</li>
+          {/* The points are the warning itself, so they take the strength of
+              the sentence above them. */}
+          <ul className="flex flex-col gap-1.5 text-xs text-label leading-relaxed list-disc list-outside ps-4 marker:text-muted">
+            <li>{pendingReveal === 'all' ? 'Never share these with anyone.' : 'Never share this with anyone.'}</li>
             <li>Make sure you are not currently streaming or recording your screen.</li>
-            <li>Hide the fields when you are done.</li>
+            <li>{pendingReveal === 'all' ? 'Hide the fields when you are done.' : 'Hide the field when you are done.'}</li>
           </ul>
         </div>
       </Modal>

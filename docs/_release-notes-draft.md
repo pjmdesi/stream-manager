@@ -95,7 +95,8 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 
 - The sign-in for YouTube and Twitch can be reached from this PC only. Before, another device on your network could reach it for the few minutes a sign-in was open. Windows Firewall no longer asks about Stream Manager during a sign-in.
 - The YouTube setup guide describes Google's new "Google hasn't verified this app" screen, where the way on is a link in a red box that ends in "(unsafe)".
-- The warning before a key or secret is shown ends with "Hide the fields when you are done." It spoke of closing a view, and there is none to close.
+- The warning before a key or secret is shown is easier to read, and its last line now says to hide the field again when you are done. It spoke of closing a view, and there is none to close.
+- The dialog that offers to update Twitch after a stream names the right place for its setting: Integrations, under Twitch.
 
 ## Stream Relay
 

@@ -136,15 +136,15 @@ export function PostStreamTwitchModal() {
           </div>
         </div>
 
-        <ul className="text-xs text-secondary leading-relaxed list-disc pl-5 flex flex-col gap-1">
+        <ul className="text-xs text-secondary leading-relaxed list-disc list-outside ps-4 marker:text-muted flex flex-col gap-1">
           <li><strong className="text-label">Update</strong> — push this one time.</li>
           <li><strong className="text-label">Always</strong> — push now and silently push after every future stream.</li>
           <li><strong className="text-label">Never</strong> — don't push, and don't ask again.</li>
           <li><strong className="text-label">Cancel</strong> — dismiss for now; the prompt will reappear after the next stream.</li>
         </ul>
 
-        <p className="text-xs text-muted">
-          You can change this anytime in Settings → Integrations → Twitch.
+        <p className="text-xs text-secondary">
+          You can change this anytime in Integrations, under Twitch.
         </p>
 
         {error && (
