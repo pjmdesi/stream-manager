@@ -6,6 +6,7 @@ import { v4 as uuidv4 } from 'uuid'
 import { getStore, getConfig, getStreamsDir, getStreamMode } from './store'
 import { readAllMeta, writeAllMeta } from './streams'
 import { streamKeyOfFile } from '../../shared/streamKey'
+import { archiveFinalPath } from '../../shared/conversionHistory'
 import { HYDRATE_CONCURRENCY } from '../services/cfapi'
 import { registerInFlightWritePredicate } from '../services/inFlightWrites'
 import { expectSelfWrite } from '../services/selfWrites'
@@ -14,7 +15,8 @@ import { tempOutputPath, muxerForPath, verifyFinishedOutput, commitOutput } from
 import { requestOrphanSweep, type ChildOwner } from '../services/ffmpegChildren'
 import {
   openJobLog, dropJobLog, startJobLog, endJobLog, noteDownloadStart, noteDownloadEnd,
-  noteJobPaused, noteJobResumed, noteJobProgress, initConversionLog, type JobLogFields, type JobLogProbe,
+  noteJobPaused, noteJobResumed, noteJobProgress, initConversionLog, noteKeptOutput, readConversionHistory,
+  type JobLogFields, type JobLogProbe,
 } from '../services/conversionLog'
 import type { VideoInfo } from '../services/ffmpegService'
 
@@ -312,7 +314,9 @@ function jobLogFields(job: ConversionJob): JobLogFields {
     kind,
     stream,
     inputs: [{ path: job.inputFile, bytes: job.inputSize }],
-    output: job.outputFile,
+    // An archive that takes its original's place is written to a working
+    // file first; the record names the file it becomes (CONV-34).
+    output: job.replaceInput ? finalPathForReplace(job) : job.outputFile,
     preset: preset
       ? { id: preset.id, name: preset.name, builtin: preset.isBuiltin, source: preset.source, args: preset.ffmpegArgs }
       : null,
@@ -1339,9 +1343,7 @@ function broadcastJob(id: string): void {
  *  input renamed to the preset's extension when the container changes
  *  (archiving an .mp4 with an mkv-output preset). */
 function finalPathForReplace(job: Pick<ConversionJob, 'inputFile' | 'outputFile'>): string {
-  const inputExt = (job.inputFile.match(/\.[^.]+$/)?.[0] ?? '').toLowerCase()
-  const outputExt = (job.outputFile.match(/\.[^.]+$/)?.[0] ?? '').toLowerCase()
-  return inputExt === outputExt ? job.inputFile : job.inputFile.replace(/\.[^.]+$/, outputExt)
+  return archiveFinalPath(job.inputFile, job.outputFile)
 }
 
 /** Swap a verified archive output into its original's place.
@@ -1436,6 +1438,7 @@ export function discardKeptOutputsForQuit(): void {
     const p = writePathOf(j)
     expectSelfWrite(p)
     try { if (fs.existsSync(p)) fs.unlinkSync(p) } catch { leftovers.push(p) }
+    noteKeptOutput(j.id, 'discarded', { reason: 'app closed' })
   }
   getStore().set(QUIT_PARTIALS_KEY, [...new Set(leftovers)])
 }
@@ -1446,6 +1449,7 @@ function discardKeptOutput(id: string, reason: 'discarded' | 'expired'): void {
   if (!j?.keptOriginal || j.keptOriginal.resolved) return
   deleteWithRetry(writePathOf(j), 'kept larger archive output')
   jobs.set(id, { ...j, keptOriginal: { ...j.keptOriginal, resolved: reason } })
+  noteKeptOutput(id, reason)
   broadcastJob(id)
 }
 
@@ -1458,6 +1462,7 @@ function replaceKeptOutput(id: string): void {
   const writePath = writePathOf(j)
   const fail = (message: string): void => {
     jobs.set(id, { ...j, status: 'error', error: message, keptOriginal: { ...kept, resolved: 'discarded' } })
+    noteKeptOutput(id, 'discarded', { reason: message })
     broadcast('converter:jobError', { jobId: id, error: message })
     broadcastJob(id)
   }
@@ -1466,7 +1471,9 @@ function replaceKeptOutput(id: string): void {
   broadcast('converter:jobStatus', { jobId: id, status: 'replacing' })
   const swap = swapReplaceInput(j, writePath)
   if (!swap.ok) { fail(swap.message); return }
-  jobs.set(id, { ...j, status: 'done', progress: 100, outputSize: fileSizeOrZero(swap.finalPath), keptOriginal: { ...kept, resolved: 'replaced' } })
+  const replacedBytes = fileSizeOrZero(swap.finalPath)
+  jobs.set(id, { ...j, status: 'done', progress: 100, outputSize: replacedBytes, keptOriginal: { ...kept, resolved: 'replaced' } })
+  noteKeptOutput(id, 'replaced', { output: swap.finalPath, outputBytes: replacedBytes })
   broadcast('converter:jobStatus', { jobId: id, status: 'done' })
   broadcastJob(id)
   notifyStreamOutput(j.inputFile)
@@ -1687,6 +1694,19 @@ export function registerConverterIPC(): void {
   // The conversion log (CONV-4): created, and pruned, before any job can
   // write to it.
   initConversionLog()
+
+  // The History panel of the Converter page (CONV-6): the conversion log as
+  // one entry per job, and which of a few files are still where the log
+  // says. Looking does not download a file the cloud holds.
+  ipcMain.handle('conversionHistory:list', async () => readConversionHistory())
+  ipcMain.handle('conversionHistory:exists', async (_event, paths: unknown): Promise<Record<string, boolean>> => {
+    const found: Record<string, boolean> = {}
+    if (!Array.isArray(paths)) return found
+    for (const p of paths.slice(0, 200)) {
+      if (typeof p === 'string' && p) found[p] = fs.existsSync(p)
+    }
+    return found
+  })
 
   ipcMain.handle('converter:getBuiltinPresets', async () => BUILTIN_PRESETS)
 

@@ -84,6 +84,11 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - A rectangle can have beveled corners: a switch above its corner radius chooses between round corners and corners cut straight.
 - The selection tools under a selected layer keep clear of the zoom control in the lower left corner. They could cover it.
 
+## Converter
+
+- The Converter page has a History at its right: everything the app converted, archived, exported as a clip, or combined in the last year, newest first. It is still there after a restart and after the Finished list is cleared. An item opens to show its files, its stream, the preset, and how long it took, and a file's name opens its folder while the file is still there. The History folds away to a rail, like the sidebar of the Streams page.
+- The conversion history names the file an archive became. It named a temporary file that is gone once the archive is done. It also records what became of a converted file that was kept beside its original because it came out larger.
+
 ## Settings
 
 - Options that are turned on or off are switches now: every option in Settings, the calendar's settings, the Enable of a section in the thumbnail editor, and a rule that is on, among others. Checkboxes stay where you pick items or confirm a choice in a dialog. A theme shapes the switches with its settings for checkboxes.

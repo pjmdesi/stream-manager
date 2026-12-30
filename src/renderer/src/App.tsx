@@ -1662,7 +1662,7 @@ function AppInner() {
             />
           </PersistentPage>
           <PersistentPage active={page === 'converter'}>
-            <ConverterPage pending={pendingConverter} onNavigateToStream={navigateToStream} />
+            <ConverterPage pending={pendingConverter} onNavigateToStream={navigateToStream} onOpenStreamByKey={navigateToStreamByKey} />
           </PersistentPage>
           <PersistentPage active={page === 'thumbnails'}>
             <ThumbnailPage isVisible={page === 'thumbnails'} onNavigateToStream={navigateToStream} />

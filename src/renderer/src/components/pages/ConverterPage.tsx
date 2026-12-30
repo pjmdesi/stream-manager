@@ -23,6 +23,9 @@ import { CLOUD_WAIT_HINT, CLOUD_WAIT_HINT_MS, formatWait } from '../CloudOpsModa
 import { resolveTrackName } from '../../lib/trackNames'
 import { rowActionClass } from '../ui/rowAction'
 import { VIDEO_EXTENSIONS } from '../../../../shared/videoExts'
+import { CollapsibleSidebar } from '../ui/CollapsibleSidebar'
+import { ConversionHistory } from '../converter/ConversionHistory'
+import { useAnimationConfig } from '../../hooks/useAnimationConfig'
 import type { AudioTrackSetting } from '../../types'
 
 /** Shorten an output directory for the per-file dropdown so the drive letter
@@ -310,8 +313,14 @@ function audioTrackOutputSuffix(
 
 interface PendingConverter { paths: string[]; token: number; stream?: { folderPath: string; label: string } }
 
-export function ConverterPage({ pending, onNavigateToStream }: { pending?: PendingConverter | null; onNavigateToStream?: (folderPath: string) => void }) {
+export function ConverterPage({ pending, onNavigateToStream, onOpenStreamByKey }: {
+  pending?: PendingConverter | null
+  onNavigateToStream?: (folderPath: string) => void
+  /** The History knows a job's stream by its key, as the log holds it. */
+  onOpenStreamByKey?: (streamKey: string) => void
+}) {
   const { config, updateConfig } = useStore()
+  const anim = useAnimationConfig()
   // The page scrolls as one; a ready-list row dragged near its top or
   // bottom edge scrolls it (style guide, drag in scrollable containers).
   const pageScrollRef = useRef<HTMLDivElement>(null)
@@ -387,6 +396,8 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
   // a debounce on streams:changed — this page stays mounted for the app's
   // lifetime, so the reload must not run per-event.
   const [streamTitles, setStreamTitles] = useState<Record<string, string>>({})
+  // The same titles by stream key, for the History (CONV-6).
+  const [streamTitlesByKey, setStreamTitlesByKey] = useState<Record<string, string>>({})
   // Per-file track renames from each stream's metadata (PLR-23), keyed by
   // normalized folder path, then filename, then track index. Lets the
   // audio-track picker and the output file name show the same names the
@@ -411,15 +422,20 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
       window.api.listStreams(dir, 'folder-per-stream', { light: true }).then(folders => {
         if (disposed) return
         const map: Record<string, string> = {}
+        const byKey: Record<string, string> = {}
         const overrides: Record<string, Record<string, Record<number, AudioTrackSetting>>> = {}
         for (const f of folders) {
           const key = f.folderPath.replace(/\\/g, '/').toLowerCase()
           if (f.meta?.audioSettings) overrides[key] = f.meta.audioSettings
           if (!(f.meta?.ytTitle?.trim() || f.meta?.twitchTitle?.trim())) continue
           const title = renderStreamTitle(f, folders).trim()
-          if (title) map[key] = title
+          if (title) {
+            map[key] = title
+            byKey[f.relativePath.replace(/\\/g, '/').toLowerCase()] = title
+          }
         }
         setStreamTitles(map)
+        setStreamTitlesByKey(byKey)
         setTrackNameOverrides(overrides)
       }).catch(() => {})
     }
@@ -1176,7 +1192,10 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
 
   return (
     <>
-    <div className="flex flex-col h-full overflow-hidden">
+    <div className="flex h-full overflow-hidden">
+    {/* Left column: the header and the lists. The History sidebar at the
+        right spans the page's full height, as the other pages' sidebars do. */}
+    <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden">
       {/* Header */}
       <div className="px-6 py-4 border-b border-line-soft flex items-center gap-3 shrink-0">
         <h1 className="text-lg font-semibold flex-1">Converter</h1>
@@ -1470,6 +1489,22 @@ export function ConverterPage({ pending, onNavigateToStream }: { pending?: Pendi
             </>
           )}
         </div></div>
+    </div>
+
+    {/* History (CONV-6): what was converted, archived, exported and combined,
+        from the conversion log. It folds to a rail like the Streams page's
+        sidebar, and the page remembers which way it was left. */}
+    <CollapsibleSidebar
+      label="History"
+      collapsed={!!config.converterHistoryCollapsed}
+      onToggle={() => { void updateConfig({ converterHistoryCollapsed: !config.converterHistoryCollapsed }) }}
+      durationMs={anim.duration(200)}
+    >
+      <ConversionHistory
+        streamTitleOf={key => streamTitlesByKey[key.replace(/\\/g, '/').toLowerCase()]}
+        onOpenStream={onOpenStreamByKey}
+      />
+    </CollapsibleSidebar>
     </div>
 
     <Modal

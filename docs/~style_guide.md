@@ -350,6 +350,14 @@ The narrow vertical gradient bar with its arrow track: one ◄ per stop at the s
 
 `Card` is a box on a page (`bg-card`, `border-line-soft`, `card-shape`); `CardHeader` is its optional top strip, which takes layout classes for an icon and a title (`flex items-center gap-2`; the title is `text-xs font-medium text-secondary`, the icon `text-accent-400`). The content keeps its own padding, normally `px-4 py-4 flex flex-col gap-4`. The Settings sections and the Integrations cards are built from it, and both pages limit their content to `max-w-2xl`, centered, with `p-6` and `gap-6`. A control track that sits on a card uses `bg-field`.
 
+### Sidebar that folds (`CollapsibleSidebar.tsx`, CONV-6)
+
+A page's right-hand sidebar that can be put away: 288 wide when open, a rail of 40 when folded, with a chevron and the name of what it holds written up its side. A strip on its left edge folds it and opens it again (the edge line takes the accent color under the pointer), and the whole rail opens it too. Whether it is folded is a setting of its page, so it is the same after a restart. The Streams page had it first (its sidebar with the calendar, while no stream is open); the Converter page's History is the second. `SidebarEdgeToggle` and `SidebarRail` are the two pieces, `SIDEBAR_WIDTH` and `SIDEBAR_RAIL_WIDTH` the two widths, and `CollapsibleSidebar` puts them together for a page that lays its sidebar out beside its content. A new sidebar that folds uses these and a setting of its own, named like `converterHistoryCollapsed`.
+
+### Activity list (`ActivityList.tsx`, CONV-6)
+
+A list of things that happened, for a sidebar: the Auto-Rules page's Activity and the Converter page's History. `ActivityHeader` is the title strip (small capitals, and to its right whatever the page puts there), `ActivityScroll` the part that scrolls, `ActivityEmpty` what it says while it is empty, and `ActivityItem` one entry: a 12 px mark for how it went (`ActivityBadge`: done, error, cancelled, pending, warning, interrupted), its name in `text-label`, and a line of detail in `text-secondary`. With `unfold` an item opens: its name and detail become the button that opens and closes it, a chevron shows which way it is, and what it holds is in the page only while it is open. A list of this kind in another sidebar is built from these.
+
 ### Modal (`Modal.tsx`)
 
 - Props: `isOpen`, `onClose`, `title` (header text, **not** a tooltip), `width` (`sm`→`2xl`, maps to `max-w-sm`…`max-w-4xl`), `footer`, `dismissible`, `headerExtra`, `autoFocus` (`default`/`initial-only`/`none`), `noOverlay`.

@@ -123,6 +123,8 @@ export interface AppConfig {
    *  effective when no item is selected; selecting forces the sidebar open
    *  regardless. Default false (open). */
   streamsNewSidebarCollapsed: boolean
+  /** The Converter page's History sidebar is folded to its rail (CONV-6). */
+  converterHistoryCollapsed: boolean
   /** Which page the app opens to on launch. Set via the hover-revealed
    *  star icon next to each functional nav item (streams, player,
    *  converter, combine, thumbnails, launcher; integrations and settings
@@ -241,6 +243,7 @@ export const CONFIG_DEFAULTS: AppConfig = {
   streamRelayLocalNoticeDue: false,
   autoUpdateTwitchAfterStream: 'ask',
   streamsNewSidebarCollapsed: false,
+  converterHistoryCollapsed: false,
   startupPage: 'streams',
   calendarFirstDayOfWeek: 'sunday',
   calendarShowWeekNumbers: false,

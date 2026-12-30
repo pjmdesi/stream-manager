@@ -1,4 +1,7 @@
-import { appendLogRecord, initLog, localIsoTime, type LogScrub } from './appLogs'
+import os from 'os'
+import { appendLogRecord, initLog, localIsoTime, readLogRecords, type LogScrub } from './appLogs'
+import { broadcast } from './broadcast'
+import { historyEntries, type HistoryEntry, type KeptOutcome } from '../../shared/conversionHistory'
 
 // The conversion log (CONV-4): `logs/sm-conversion-history.log`, a record of every
 // conversion, archive, clip export and combine the app actually ran. Each
@@ -9,6 +12,16 @@ import { appendLogRecord, initLog, localIsoTime, type LogScrub } from './appLogs
 // did not live to finish. A job that never reached its encoder (a download
 // that failed or was cancelled) gets both records at once. Queued jobs
 // that were removed before running write nothing. Kept for a year.
+//
+// A third record, `kept`, belongs to an archive whose result came out
+// larger than its original: the original stays, the result is kept beside
+// it for a while, and what became of it (it replaced the original after
+// all, was discarded, or ran out) is written with the job's id when that
+// is settled (CONV-34).
+//
+// The History panel of the Converter page shows this log (CONV-6):
+// `readConversionHistory` turns the records into one entry per job, and
+// every write here tells the pages that the history changed.
 //
 // The log writer scrubs every string of a record (`appLogs.ts`): the user's
 // folder reads %USERPROFILE%, as in the other logs, and a custom preset's
@@ -30,9 +43,11 @@ const HEADER = [
   'Every conversion, archive, clip export and combine writes a "start" record',
   'when its encoder begins and an "end" record when it finishes; the two share',
   'an id. A start with no later end for the same id is a job the app did not',
-  'live to finish. The user folder is written as %USERPROFILE%. Times are',
-  'local with their UTC offset. Records older than a year are removed when',
-  'the app starts.',
+  'live to finish. An archive that came out larger than its original leaves',
+  'the original in place; what became of the larger file is a third record,',
+  '"kept", with the same id. The user folder is written as %USERPROFILE%.',
+  'Times are local with their UTC offset. Records older than a year are',
+  'removed when the app starts.',
 ]
 
 /** A history of files: names are kept as they stand. */
@@ -91,6 +106,12 @@ interface JobLogState {
 }
 
 const states = new Map<string, JobLogState>()
+
+/** One record into the log, and word to the pages that the history changed. */
+function write(record: Record<string, unknown>): void {
+  appendLogRecord(LOG_NAME, record, FILES)
+  broadcast('conversionHistory:changed')
+}
 
 /** Takes a job on. Idempotent: a job that downloads first and starts
  *  later keeps the state that holds its download time. */
@@ -189,7 +210,7 @@ export function endJobLog(
   // speed is media seconds per encoder second over that stretch.
   const percent = outcome === 'done' ? 100 : s.percent
   const encodedSec = s.durationSec * percent / 100
-  appendLogRecord(LOG_NAME, {
+  write({
     event: 'end',
     id,
     ...identity(s),
@@ -206,7 +227,26 @@ export function endJobLog(
     firstEta: s.firstEta ?? undefined,
     outputBytes: opts?.outputBytes,
     keptOriginal: opts?.keptOriginal || undefined,
-  }, FILES)
+  })
+}
+
+/** Writes what became of an output that was kept beside its original: it
+ *  replaced the original after all (`output` is then where it is now), was
+ *  discarded, or ran out of its time. The job's end record is in the log
+ *  already; this one carries its id. */
+export function noteKeptOutput(
+  id: string,
+  outcome: KeptOutcome,
+  opts?: { output?: string; outputBytes?: number; reason?: string }
+): void {
+  write({ event: 'kept', id, outcome, output: opts?.output, outputBytes: opts?.outputBytes, reason: opts?.reason })
+}
+
+/** The log as the History panel shows it: one entry per job, newest first,
+ *  with the user's folder put back into the paths. A job that is under way
+ *  right now is left out until it ends. */
+export function readConversionHistory(): HistoryEntry[] {
+  return historyEntries(readLogRecords(LOG_NAME), new Set(states.keys()), os.homedir())
 }
 
 /** Ends every job still open, for a quit: the encoders die with the app,
@@ -225,12 +265,12 @@ export function initConversionLog(): void {
 
 function writeStart(s: JobLogState): void {
   s.startedAt = Date.now()
-  appendLogRecord(LOG_NAME, {
+  write({
     event: 'start',
     id: s.id,
     ...identity(s),
     startedAt: localIsoTime(s.startedAt),
-  }, FILES)
+  })
 }
 
 /** The fields both lines carry: what was made from what, with which

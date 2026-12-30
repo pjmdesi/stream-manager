@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Plus, Trash2, CheckCircle, AlertCircle, Clock, Ban, X } from 'lucide-react'
+import { Plus, Trash2, AlertCircle, X } from 'lucide-react'
 import { v4 as uuidv4 } from 'uuid'
 import type { WatchRule, WatchEvent, ConversionPreset } from '../../types'
 import { Button } from '../ui/Button'
@@ -8,6 +8,7 @@ import { Switch } from '../ui/Switch'
 import { Input, Select } from '../ui/Input'
 import { Modal } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
+import { ActivityEmpty, ActivityHeader, ActivityItem, ActivityScroll, type ActivityStatus } from '../ui/ActivityList'
 import { useWatcher } from '../../context/WatcherContext'
 import { useStore } from '../../hooks/useStore'
 
@@ -193,16 +194,9 @@ function RuleModal({
   )
 }
 
-function EventBadge({ status }: { status: WatchEvent['status'] }) {
-  return (
-    <div className="w-3 h-3 shrink-0 flex items-center justify-center mt-0.5">
-      {status === 'applied'                      && <CheckCircle size={12} className="text-success-400" />}
-      {status === 'error'                        && <AlertCircle size={12} className="text-danger-400" />}
-      {status === 'cancelled'                    && <Ban size={12} className="text-muted" />}
-      {(status === 'matched' || status === 'waiting') && <Clock size={12} className="text-caution-500" />}
-    </div>
-  )
-}
+/** An event's status as the shared list marks it. */
+const statusOf = (status: WatchEvent['status']): ActivityStatus =>
+  status === 'applied' ? 'done' : status === 'error' ? 'error' : status === 'cancelled' ? 'cancelled' : 'pending'
 
 export function RulesPage() {
   const { rules, running, events, saveRules, toggleRule } = useWatcher()
@@ -310,25 +304,39 @@ export function RulesPage() {
 
         {/* Event log — full-height sidebar on the right */}
         <div className="w-72 bg-sidebar border-l border-line-soft flex flex-col shrink-0">
-          <div className="px-4 py-3 border-b border-line-soft flex items-center justify-between">
-            <h3 className="text-xs font-semibold text-secondary uppercase tracking-wider">Activity</h3>
+          <ActivityHeader title="Activity">
             {running && (
               <span className="flex items-center gap-1 text-xs text-success-400">
                 <span className="w-1.5 h-1.5 status-dot bg-success-dot animate-pulse" />
                 Live
               </span>
             )}
-          </div>
-          <div className="flex-1 overflow-hidden pr-2"><div className="h-full overflow-y-auto">
-            {events.length === 0 && (
-              <div className="text-center text-xs text-secondary py-8">No events yet</div>
-            )}
+          </ActivityHeader>
+          <ActivityScroll>
+            {events.length === 0 && <ActivityEmpty>No events yet</ActivityEmpty>}
             {events.map((ev) => (
-              <div key={ev.id} className="px-3 py-2 border-b border-line-soft flex items-start gap-2">
-                <EventBadge status={ev.status} />
-                <div className="min-w-0 w-full">
-                  <div className="text-xs text-label truncate">{ev.filePath.split(/[\\/]/).pop()}</div>
-                  <div className="text-xs text-secondary">{ev.action} · {new Date(ev.timestamp).toLocaleTimeString()}</div>
+              <ActivityItem
+                key={ev.id}
+                status={statusOf(ev.status)}
+                title={ev.filePath.split(/[\\/]/).pop()}
+                detail={<>{ev.action} · {new Date(ev.timestamp).toLocaleTimeString()}</>}
+                trailing={
+                  // Cancel: only for in-progress transfers and busy-waits. Convert
+                  // rows are converter jobs — they cancel from the Converter page.
+                  ev.action !== 'convert' &&
+                  (ev.status === 'waiting' || (ev.status === 'matched' && ev.progress !== undefined && ev.progress < 100)) ? (
+                    <Tooltip content="Cancel — removes the partial destination file; the original stays in place" triggerClassName="shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => { void window.api.cancelWatcherEvent(ev.id) }}
+                        className="p-1 btn-shape text-secondary hover:text-danger-400 hover-layer transition-colors"
+                      >
+                        <X size={12} />
+                      </button>
+                    </Tooltip>
+                  ) : undefined
+                }
+              >
                   {ev.progress !== undefined && ev.status !== 'applied' && ev.status !== 'error' && ev.status !== 'cancelled' && (
                     <div className="mt-1">
                       <div className="w-full h-1 bg-fill rounded-full overflow-hidden">
@@ -352,24 +360,9 @@ export function RulesPage() {
                   {ev.status === 'error' && ev.error && (
                     <div className="text-xs text-danger-400 break-words whitespace-pre-wrap">{ev.error}</div>
                   )}
-                </div>
-                {/* Cancel: only for in-progress transfers and busy-waits. Convert
-                    rows are converter jobs — they cancel from the Converter page. */}
-                {ev.action !== 'convert' &&
-                  (ev.status === 'waiting' || (ev.status === 'matched' && ev.progress !== undefined && ev.progress < 100)) && (
-                  <Tooltip content="Cancel — removes the partial destination file; the original stays in place" triggerClassName="shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => { void window.api.cancelWatcherEvent(ev.id) }}
-                      className="p-1 btn-shape text-secondary hover:text-danger-400 hover-layer transition-colors"
-                    >
-                      <X size={12} />
-                    </button>
-                  </Tooltip>
-                )}
-              </div>
+              </ActivityItem>
             ))}
-          </div></div>
+          </ActivityScroll>
         </div>
 
       {showEdit && (

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Radio, Search, Film, Zap, Combine, Image as ImageIcon, Rocket, Plug, Shuffle, Scissors, Archive, Tag, Hash, MessageSquare, PencilLine, FolderOpen, CalendarClock, Keyboard, PanelRight, Layers, AlertTriangle, Upload, TrendingUpDown, LayoutGrid, Type, Braces, Star, Link2, SquareDashedText, Palette, Bookmark, CircleHelp } from 'lucide-react'
+import { Radio, Search, Film, Zap, Combine, Image as ImageIcon, Rocket, Plug, Shuffle, Scissors, Archive, Tag, Hash, MessageSquare, PencilLine, FolderOpen, CalendarClock, Keyboard, PanelRight, Layers, AlertTriangle, Upload, TrendingUpDown, LayoutGrid, Type, Braces, Star, Link2, SquareDashedText, Palette, Bookmark, CircleHelp , History } from 'lucide-react'
 import { Youtube, Twitch, Claude } from './ui/BrandIcons'
 import { Modal } from './ui/Modal'
 import { buttonClass } from './ui/Button'
@@ -412,6 +412,11 @@ function getItems(isDumpMode: boolean): HelpItem[] {
 
         <ElementSection icon={<Layers size={14} />} title="In the navigation">
           <p>While at least one job is queued, running, paused, or errored, the Converter's nav item shows the live status underneath it: combined progress, a status label, job count, and an ETA when one is available. Cloud-placeholder files that need to download before encoding can start are surfaced separately. It slides away when the last job finishes.</p>
+        </ElementSection>
+
+        <ElementSection icon={<History size={14} />} title="History">
+          <p>The History at the right of the page lists what the app has converted, archived, exported as a clip, and combined, newest first. It goes back a year, and it is still there after a restart and after the Finished list is cleared. Click an item for its details: the files, the stream, the preset, and how long it took. A file's name opens its folder while the file is still there.</p>
+          <p>The strip on the History's left edge folds it away to a narrow rail, and the rail opens it again.</p>
         </ElementSection>
       </>
     ),

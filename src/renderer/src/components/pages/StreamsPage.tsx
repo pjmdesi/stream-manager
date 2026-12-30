@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { Youtube as LucideYoutube, Twitch as LucideTwitch } from '../ui/BrandIcons'
 import { Tooltip } from '../ui/Tooltip'
+import { SidebarEdgeToggle, SidebarRail, SIDEBAR_RAIL_WIDTH, SIDEBAR_WIDTH } from '../ui/CollapsibleSidebar'
 import { TruncatedText } from '../ui/TruncatedText'
 import { Button, buttonClass } from '../ui/Button'
 import { CollapsibleLabel } from '../ui/CollapsibleLabel'
@@ -3770,7 +3771,7 @@ export function StreamsPage({
     containerObsRef.current = obs
   }, [])
 
-  const normalSidebarWidth = sidebarCollapsedPref ? 40 : 288
+  const normalSidebarWidth = sidebarCollapsedPref ? SIDEBAR_RAIL_WIDTH : SIDEBAR_WIDTH
   // Structural widths use CSS calc() — they're correct on first paint
   // without depending on the JS-measured containerWidth. Transitions
   // between `calc(100% - Npx)` and `${M}px` interpolate (both are
@@ -4437,21 +4438,7 @@ export function StreamsPage({
         {/* Edge toggle — only present when no stream is selected. The
             sidebar isn't collapsible while a stream is open (the user
             has to deselect first via the X). */}
-        {!selectedStreamKey && (
-          <Tooltip
-            content={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            side="left"
-            triggerClassName="group/edge absolute left-0 inset-y-0 w-2 z-20"
-          >
-            <button
-              type="button"
-              onClick={toggleSidebar}
-              className="absolute inset-0 cursor-col-resize"
-              aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            />
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-px bg-line-soft group-hover/edge:w-0.5 group-hover/edge:bg-accent-500 transition-all duration-150" />
-          </Tooltip>
-        )}
+        {!selectedStreamKey && <SidebarEdgeToggle collapsed={sidebarCollapsed} onToggle={toggleSidebar} />}
 
         {/* Layer 1: no-selection content. Anchored left, sized to the
             settled-small width. Stays at opacity 1 always — the detail
@@ -4467,17 +4454,7 @@ export function StreamsPage({
           {...inertWhen(!!selectedStreamKey)}
         >
           {sidebarCollapsedPref ? (
-            <Tooltip content="Expand sidebar" side="left" triggerClassName="block h-full w-full">
-            <button
-              type="button"
-              onClick={toggleSidebar}
-              className="flex flex-col items-center justify-start pt-4 gap-2 h-full w-full text-secondary hover:text-primary hover-layer transition-colors"
-              aria-label="Expand sidebar"
-            >
-              <ChevronLeft size={16} />
-              <span className="[writing-mode:vertical-rl] rotate-180 text-[10px] font-semibold uppercase tracking-wider text-muted mt-2">Calendar</span>
-            </button>
-            </Tooltip>
+            <SidebarRail label="Calendar" onExpand={toggleSidebar} />
           ) : (
             <div className="h-full flex flex-col">
               {/* Fixed-height calendar widget pinned to the top; the out-of-sync

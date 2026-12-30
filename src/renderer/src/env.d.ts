@@ -72,6 +72,9 @@ declare global {
       listFilesRecursive(dir: string, maxDepth?: number): Promise<FileInfo[]>
       listFileNames(dirPath: string): Promise<{ name: string; isDirectory: boolean }[]>
       fileExists(filePath: string): Promise<boolean>
+      getConversionHistory(): Promise<import('../../shared/conversionHistory').HistoryEntry[]>
+      conversionHistoryFilesExist(paths: string[]): Promise<Record<string, boolean>>
+      onConversionHistoryChanged(callback: () => void): () => void
       /** 'dir' for a folder, 'file' for anything else that exists. */
       pathKinds(paths: string[]): Promise<Array<'file' | 'dir' | 'missing'>>
       mkdir(dirPath: string): Promise<void>

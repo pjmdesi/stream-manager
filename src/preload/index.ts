@@ -336,6 +336,20 @@ exposeToOwnPage('api', {
     return () => ipcRenderer.removeListener('converter:jobProgress', handler)
   },
 
+  // ── Conversion history (CONV-6) ────────────────────────────
+  /** Every job the conversion log holds, newest first. */
+  getConversionHistory: () =>
+    ipcRenderer.invoke('conversionHistory:list'),
+  /** Which of these files are still there. */
+  conversionHistoryFilesExist: (paths: string[]): Promise<Record<string, boolean>> =>
+    ipcRenderer.invoke('conversionHistory:exists', paths),
+  /** A job began or ended, or a kept output was settled. */
+  onConversionHistoryChanged: (callback: () => void) => {
+    const handler = (): void => callback()
+    ipcRenderer.on('conversionHistory:changed', handler)
+    return () => ipcRenderer.removeListener('conversionHistory:changed', handler)
+  },
+
   onJobComplete: (callback: (data: { jobId: string; outputPath: string }) => void) => {
     const handler = (_event: Electron.IpcRendererEvent, data: any) => callback(data)
     ipcRenderer.on('converter:jobComplete', handler)
