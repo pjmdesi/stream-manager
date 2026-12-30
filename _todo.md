@@ -92,6 +92,7 @@
 88. APP-66
 89. APP-71
 90. APP-73
+91. LNCH-6
 
 ## Next up
 
@@ -678,6 +679,17 @@
 
 - **LNCH-5**
   Launcher layout update: add a permanent sidebar listing activity like the auto-rules currently has. This will bring it more in line with the streams page layout design (adaptive sidebar).
+
+- **LNCH-6** [impact:2]
+  The Launcher keeps its own copy of a shortcut. Today a dropped or browsed .lnk is saved by its path and launched from there (since 5eed70b, which keeps its arguments, "Start in" folder, and "Run as administrator"). If the user deletes or moves the shortcut, the item fails with "Shortcut file not found". Copy the shortcut into the app's data folder when it is added, and launch the copy, so a desktop shortcut can be dropped in and then deleted.
+    - Copy the file as it is. Don't rebuild it or resolve it to its target, or the arguments, folder, and administrator flag are lost again.
+    - Remember the original path. If the copy's target is gone (some apps move their exe when they update) and the original still exists, copy it again before reporting an error.
+    - Items added before this: copy their shortcuts the first time the app runs with the change. Leave an item alone if its shortcut is already gone.
+    - The path under an item, and "Open file location", should show the app or the original shortcut, not the copy in the data folder.
+    - Duplicating a group, or adding a previously added app, can leave two items on one copy. Delete a copy only when no item uses it.
+    - The drop area doesn't check file types, so a .url (Steam's desktop shortcuts) can be dropped too. Give it the same treatment.
+    - Exe files and websites stay as they are.
+    Website copy for this is written and waits for the release.
 
 ### Integrations
 

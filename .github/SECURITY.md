@@ -27,7 +27,7 @@ Every release since v2.5.0 is built by a public workflow from its tag: [release.
 gh attestation verify "path\to\the downloaded.exe" --repo pjmdesi/stream-manager
 ```
 
-A file that did not come out of this repository's build fails that check.
+For a genuine file the answer says `Verification succeeded!` and names this repository and its release workflow as the builder. Any other file is refused: the answer is an error such as `HTTP 404: Not Found`, which means GitHub holds no proof for that file.
 
 ## What the app does on the network
 
