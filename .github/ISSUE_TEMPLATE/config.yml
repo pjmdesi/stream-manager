@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Report a security flaw
+    url: https://github.com/pjmdesi/stream-manager/security/advisories/new
+    about: A security flaw is reported privately, through this form.
   - name: Discord community
     url: https://discord.gg/ufMSh9d8hu
     about: Ask questions or chat about Stream Manager with other users.

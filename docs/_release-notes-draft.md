@@ -101,6 +101,10 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - The Stream Relay takes a stream from this PC only. Before, any device on your network could send one to it, and the Stream Key shown in the card was not checked. If your streaming software runs on this PC, nothing changes.
 - For streaming software on a second PC, the Stream Relay card has a new switch, "Allow a stream from another device on my network". It gives the relay a stream key of its own (three random words, easy to type on another device), shows the address the second PC has to use, and refuses a stream that does not carry the key. If you had the relay on before this version, a notice at the first launch tells you about the change.
 
+## Security
+
+- A download can be checked from this version on: the release exe carries a proof that it was built from the public repository, and a published release can no longer be changed. The repository's new Security page says how to check a file, and how to report a flaw privately.
+
 ## Troubleshooting
 
 - The app keeps a log of what it prints while it runs, and Ctrl+Shift+` opens it in a window of its own: live, with a filter for warnings and errors and a Copy button. Settings has a button for it beside Open logs folder. Errors on a page, and the last lines of a conversion that failed, are in it too. Keys, tokens, and the name of your user folder are taken out of every line, so a copied log is safe to share when you report a problem.

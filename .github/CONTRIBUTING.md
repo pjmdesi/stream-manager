@@ -4,6 +4,8 @@ Thanks for your interest in contributing. This is a side project maintained by o
 
 ## Reporting bugs
 
+A security flaw is the exception to what follows: report it privately, as [SECURITY.md](SECURITY.md) says.
+
 Open an issue using the **Bug report** template. Please include:
 
 - Stream Manager version (shown at the bottom of the navigation; clicking it opens About)

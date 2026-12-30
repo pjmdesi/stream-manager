@@ -30,6 +30,11 @@ on:
 permissions:
   # Needed to create the draft release and upload its asset.
   contents: write
+  # Needed for the proof of origin of the exe (the attest step): the run
+  # proves to the signing service which workflow it is, and may store the
+  # record with this repo.
+  id-token: write
+  attestations: write
 
 # Every action below is named by the full id of one commit, with its version
 # in a comment beside it. A version label such as `v4` is a tag its author
@@ -68,6 +73,17 @@ jobs:
       - run: npm test
 
       - run: npm run dist
+
+      # A proof of origin for the exe: a signed record, kept by GitHub, that
+      # this very file was built by this workflow from this commit. Anyone
+      # can check a download against it:
+      #   gh attestation verify "<the exe>" --repo pjmdesi/stream-manager
+      # Made on every run, the manual ones too, so that a manual run proves
+      # this step before a release depends on it.
+      - name: Attest the exe
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*.exe
 
       # Always upload the exe as a run artifact — this is what dispatch
       # (iteration) runs produce, and it doubles as a backup for tag runs.

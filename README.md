@@ -114,6 +114,7 @@ What the Stream Relay did is in `sm-relay.log`: when a stream arrived and ended,
 ### Project docs
 
 - [CONTRIBUTING.md](.github/CONTRIBUTING.md): how to report bugs and submit changes.
+- [SECURITY.md](.github/SECURITY.md): how to report a security flaw privately, and how to check that a download is the real thing.
 - [PRINCIPLES.md](docs/PRINCIPLES.md): the design principles, each with where it lives in the code and what would break it.
 - [`~style_guide.md`](docs/~style_guide.md): UI conventions and app-level rules.
 - [`_todo.md`](_todo.md): the backlog and the current release queue.

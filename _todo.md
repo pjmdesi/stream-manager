@@ -952,8 +952,8 @@
     c. The name: the license covers the code and leaves the name and the logo out. The README says that a fork takes a name and a logo of its own. The new name is a distinctive one, and it stays out of this repo until its domain, its GitHub name, and its handles are taken. No trademark is filed for now (decided 2026-12-27, for the cost): the first public use of a name gives the claim to it, and a filing is looked at again if the app grows. Before the name is settled, a search that nobody else holds it.
     d. The release channel: the accounts and settings that a release depends on get a review. What it finds stays out of this file.
   The updater's part is in APP-68. To check before it is built: what GitHub offers today for attestations and for releases that cannot be changed afterwards.
-  2026-12-29, of point d: the accounts and the repository's settings were gone through, published releases and their tags can no longer be changed, and the actions of the release workflow are pinned to exact commits.
-  Left: points a, b, and c; of d, a page that says how to report a flaw.
+  2026-12-29, of points b and d: the accounts and the repository's settings were gone through, published releases and their tags can no longer be changed, the actions of the release workflow are pinned to exact commits, the workflow attests each exe, and the repository has a Security page that says how to report a flaw and how to check a download.
+  Left: points a and c, and of b the signature.
 
 - **APP-91** [impact:2] [done]
   Versions of the theme file. A saved theme carries `format: 1` and nothing reads it yet. To build before the form of the file changes: check the format on load and on import, convert an older form, refuse a newer one with a sentence that says so, and write down the rules for changing the theme system so that saved themes keep working.
