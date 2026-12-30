@@ -68,6 +68,7 @@ Build: Stream Manager <version>_DEV.exe from dev @ <commit>
 - [ ] README.md reviewed against the shipped app (features, prerequisites, links, hero screenshot, layout block). Open the Discord invite in a browser: a dead invite still answers 200, so a status check proves nothing (caught 2026-10-05)
 - [ ] CONTRIBUTING.md and PRINCIPLES.md still accurate (principles: code citations resolve)
 - [ ] `npm audit` read, both ways: the full count and `npm audit --omit=dev` (what ships). Anything in the shipped set gets fixed or a written reason in the todo before promotion
+- [ ] The actions of `.github/workflows/release.yml` checked for newer versions. They are pinned to exact commits, so nothing moves them but an edit of the file; its opening comment says how to take a newer one
 ```
 
 ## Promotion (dev → master)

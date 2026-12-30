@@ -31,13 +31,23 @@ permissions:
   # Needed to create the draft release and upload its asset.
   contents: write
 
+# Every action below is named by the full id of one commit, with its version
+# in a comment beside it. A version label such as `v4` is a tag its author
+# can move to other code at any time, and that code would then run inside
+# the release build with the right to write this repo's releases. A commit
+# id always means the same code. The repo's settings refuse an action that
+# is not pinned this way.
+# To take a newer version: read its release notes, look up the commit its
+# version tag points to (`git ls-remote https://github.com/<owner>/<repo>
+# "refs/tags/<version>^{}"`, or without `^{}` when that prints nothing),
+# put both in here, and run the workflow once by hand before the next tag.
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: npm
@@ -62,7 +72,7 @@ jobs:
       # Always upload the exe as a run artifact — this is what dispatch
       # (iteration) runs produce, and it doubles as a backup for tag runs.
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: portable-exe
           path: dist/*.exe
@@ -72,7 +82,7 @@ jobs:
       # tag (created if it doesn't exist yet). Publish stays manual.
       - name: Attach exe to draft release
         if: github.ref_type == 'tag'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           draft: true
           files: dist/*.exe
