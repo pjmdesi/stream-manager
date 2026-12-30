@@ -178,6 +178,18 @@ export interface AppConfig {
   devForceYouTubeQuotaExceeded: boolean
 }
 
+/** The settings fields that hold a secret. Each is stored encrypted
+ *  (src/main/services/secretStorage.ts) and read in plain only through
+ *  `getConfigDecrypted`; the plain `getConfig` does not have these fields in
+ *  its type, so code that reads one from it does not compile. A new field
+ *  that holds a secret is added here. The test in configSecrets.test.ts
+ *  holds that no field with a secret's name is left off the list. */
+export const SECRET_CONFIG_KEYS = ['youtubeClientSecret', 'twitchClientSecret', 'claudeApiKey', 'streamRelayNetworkKey', 'streamRelayOutboundKey'] as const satisfies readonly (keyof AppConfig)[]
+export type SecretConfigKey = (typeof SECRET_CONFIG_KEYS)[number]
+/** The settings for code that needs no secret: the secret fields are left
+ *  out of the type. */
+export type ConfigWithoutSecrets = Omit<AppConfig, SecretConfigKey>
+
 /** Defaults for every key. `defaultWatchDir` is '' here and the user's
  *  Videos folder once main overlays it. */
 export const CONFIG_DEFAULTS: AppConfig = {

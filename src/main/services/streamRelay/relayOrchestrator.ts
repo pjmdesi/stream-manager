@@ -581,7 +581,8 @@ class RelayOrchestrator extends EventEmitter {
     // No cached id (user pasted the key without auto-fill) — look it up.
     try {
       const { clientId, clientSecret } = this.getCreds()
-      const found = await findStreamIdByName(cfg.streamRelayOutboundKey, clientId, clientSecret)
+      // The stream key is a stored secret, so it is read decrypted.
+      const found = await findStreamIdByName(getConfigDecrypted().streamRelayOutboundKey, clientId, clientSecret)
       if (found) {
         setConfigPartial({ streamRelayStreamId: found })
         return found

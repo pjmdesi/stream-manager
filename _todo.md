@@ -720,6 +720,10 @@
   The sign-in for YouTube and Twitch waits for the browser's return on every network interface (for up to five minutes per sign-in). It should listen for this PC only, as the style guide's rule on what the app listens on says: nothing but the user's own browser has a reason to reach it, and Windows Firewall can ask about the app during a sign-in because of it. The return address (`http://localhost:<port>/oauth2callback`) is registered in each user's own Google project and Twitch app, so it stays as it is. The proof needs a real sign-in on both services. Found 2026-12-29 while checking the relay's listener (INTG-1); the notes on it are kept outside the repository.
   Built 2026-12-29, awaiting review: both sign-ins share one listener that takes this PC only (`listenOnThisPc`, the one place the app opens a port, held by lint), and a return is taken only when it carries the one-time value of the sign-in that is waiting. Checked in the built app without a browser: the listening addresses, a refused connection by the network address, and that a stray request neither finishes nor ends a sign-in. Not run: a real sign-in on either service.
 
+- **INTG-7** [impact:2] [needs-review]
+  The Stream Relay's YouTube stream key is stored encrypted in the settings, like the app's other keys and tokens. A key that an older version saved is converted the first time this version starts.
+  Built 2026-12-29, awaiting review. The fields that hold a secret are one list (`SECRET_CONFIG_KEYS` in `src/shared/config.ts`), a test holds that a field with a secret's name is on it or was looked at, and the main process reads a secret through `getConfigDecrypted` only (the plain `getConfig` does not have those fields in its type). An older version started on the same settings afterwards cannot read the key; Auto-fill in the relay's card fetches it again. Not run: a stream through the relay with a real key.
+
 ### YouTube & Twitch sync
 
 - **SYNC-1**
@@ -774,6 +778,9 @@
 
 - **RULE-6** [impact:1]
   Thumbnail new tag: this is less a feature and more of a use case for a larger feature that will be required in the auto-rules page to do it. A "New" tag on a thumbnail which will help viewers know whether a youtube video is a new one right in the thumbnail. Stream manager will have to automatically add it to a thumbnail if the video is within a certain age range (say, 3 days), generate the thumbnail, upload it to YouTube to the correct video or VOD, and then when the video falls out of the age range, remove it then upload again. This will require automatic upload features, some way for the user to determine the design of the "New" tag, and automatically edit thumbnails and run the rasterization. The user will need to be able to select one of a set of new tags (perhaps some are included OOTB, and they can design more), match that tag to rules such as a stream item's tags, restrict the new tag addition to certain videos (again, the tagging system may be sufficient), and set the age range for the videos. And it will have to run at some regular interval.
+
+- **RULE-7** [impact:1]
+  Auto cloud offload/download: Again, like RULE-6, and this will probably be true for a lot of RULE tickets, this is a goal in search of a feature set. The user should be able to take advantage of SM's knowledge of streams and their files and automatically offload files when a stream item passes a certain age or a set of conditions including age and tags (For instance, streams with certain tags should never get offloaded, no matter the age). The user should also be able to say which files get offloaded (recordings, archived only, clips, etc.). They should also be able to download (and keep downloaded) items with certain conditions as well. This could be used as an easier way to bulk-download items matching certain conditions automatically without having to do a search in the streams, bulk select, and click the download button.
 
 ### AI assistance
 

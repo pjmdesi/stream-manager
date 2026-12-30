@@ -4,7 +4,7 @@ import { app } from 'electron'
 import { canEncryptSecrets, encryptSecret, isEncryptedSecret, readSecretOrEmpty } from '../services/secretStorage'
 import { broadcast } from '../services/broadcast'
 import { isDevBuild } from '../env'
-import { CONFIG_DEFAULTS, type AppConfig, type StreamMode } from '../../shared/config'
+import { CONFIG_DEFAULTS, SECRET_CONFIG_KEYS, type AppConfig, type ConfigWithoutSecrets, type StreamMode } from '../../shared/config'
 
 export interface YTTitleTemplate { id: string; name: string; template: string }
 export interface YTDescriptionTemplate { id: string; name: string; description: string }
@@ -106,10 +106,10 @@ export function applyUiZoomToWindows(percent: number, announce: boolean): void {
   }
 }
 
-// The config fields holding secrets — encrypted at rest via safeStorage
-// (see services/secretStorage). Only these fields are touched: the rest of
-// app-config stays readable, hand-editable JSON.
-const SECRET_CONFIG_KEYS = ['youtubeClientSecret', 'twitchClientSecret', 'claudeApiKey', 'streamRelayNetworkKey'] as const
+// The config fields holding secrets (SECRET_CONFIG_KEYS in shared/config)
+// are encrypted at rest via safeStorage (see services/secretStorage). Only
+// these fields are touched: the rest of app-config stays readable,
+// hand-editable JSON.
 
 export function setConfigPartial(partial: Partial<AppConfig>): void {
   const s = getStore()
@@ -125,19 +125,11 @@ export function setConfigPartial(partial: Partial<AppConfig>): void {
   broadcast('config:changed')
 }
 
-/** The config with defaults merged, legacy shapes migrated, and secret
- *  fields DECRYPTED — the single read path for anything that consumes a
- *  secret (IPC to the renderer, getCreds in the youtube/twitch/claude/relay
- *  modules). A raw getStore().get('config') keeps working for every
- *  non-secret field but returns ciphertext for these three. */
-/** The config as main-side code reads it: every key present (defaults
- *  merged under the stored values) and legacy shapes migrated, with secret
- *  fields left as stored (encrypted). The one read path for main; a private
- *  `getStore().get('config') as {...}` cast skips the defaults merge and
- *  makes each site invent its own fallback for a key an older config file
- *  lacks (APP-49). Code that needs a secret's plaintext uses
- *  `getConfigDecrypted`. */
-export function getConfig(): AppConfig {
+/** The config as it is stored: every key present (defaults merged under
+ *  the stored values) and legacy shapes migrated, with the secret fields
+ *  still encrypted. Private to this file: the two functions below are the
+ *  read paths. */
+function storedConfig(): AppConfig {
   // Merge defaults so the returned config always has every key. Older
   // persisted configs predating a setting leave that key `undefined`,
   // which makes the Settings page's dirty-check misfire (toggling a
@@ -156,9 +148,21 @@ export function getConfig(): AppConfig {
   return stored
 }
 
-/** `getConfig` with the secret fields decrypted, for the integrations. */
+/** The config as main-side code reads it. The one read path for main; a
+ *  private `getStore().get('config') as {...}` cast skips the defaults merge
+ *  and makes each site invent its own fallback for a key an older config
+ *  file lacks (APP-49). The secret fields are not in the returned type (in
+ *  the object they are still encrypted), so code that needs a secret has to
+ *  ask `getConfigDecrypted` for it. */
+export function getConfig(): ConfigWithoutSecrets {
+  return storedConfig()
+}
+
+/** The config with the secret fields decrypted: the single read path for
+ *  anything that consumes a secret (the IPC to the pages, getCreds in the
+ *  youtube/twitch/claude modules, the relay, the log scrubber). */
 export function getConfigDecrypted(): AppConfig {
-  const config = getConfig()
+  const config = storedConfig()
   for (const key of SECRET_CONFIG_KEYS) {
     config[key] = readSecretOrEmpty(config[key], `config.${key}`)
   }
