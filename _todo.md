@@ -66,36 +66,33 @@
 62. APP-39
 63. APP-101
 64. APP-25
-65. APP-35
-66. APP-58
-67. APP-67
-68. STR-66
-69. STR-25
-70. STR-44
-71. STR-76
-72. STR-49
-73. CONV-29
-74. CONV-30
-75. THU-51
-76. THU-50
-77. THU-49
-78. THU-36
-79. THU-48
-80. THU-62
-81. THU-37
-82. PLR-44
-83. PLR-45
-84. PLR-47
-85. PLR-46
-86. PLR-50
-87. PLR-51
-88. PLR-52
-89. PLR-53
-90. LNCH-4
-91. LNCH-6
-92. SYNC-10
-93. GIT-2
-94. GIT-1
+65. APP-67
+66. STR-66
+67. STR-25
+68. STR-44
+69. STR-76
+70. STR-49
+71. CONV-29
+72. CONV-30
+73. THU-51
+74. THU-50
+75. THU-49
+76. THU-36
+77. THU-48
+78. THU-62
+79. THU-37
+80. PLR-44
+81. PLR-45
+82. PLR-47
+83. PLR-46
+84. PLR-50
+85. PLR-52
+86. PLR-53
+87. LNCH-4
+88. LNCH-6
+89. SYNC-10
+90. GIT-2
+91. GIT-1
 
 ## Next up
 
@@ -123,6 +120,9 @@
 22. STR-34
 23. SYNC-7
 24. APP-60
+25. APP-35
+26. APP-58
+27. PLR-51
 
 ## Improvement ideas
 
@@ -1083,6 +1083,7 @@
   What still places itself: six menus drawn inside their parent with `top-full` or `bottom-full` and no check for room (the thumbnail editor's Asset sources menu and thumbnail picker, the Streams calendar's month picker and Calendar settings, the date picker's inline form, the Player's Crop menu), and about fifteen popups that go through a portal with placement math of their own (the episode pickers of `StreamNavButtons` and of the relay widget, the Launcher's list of items added before, the Player's track color picker and session videos popup, the template select of the Streams page, the thumbnail editor's gradient swatch popover and add-mask menu, the palette popup of `ColorField`, `BroadcastPicker`, the date picker's popup, the three pickers of Manage Tags, `VideoCountTooltip`).
   To do: one base (portal, anchor, side priority, clamp, following) with `Tooltip`, `BesidePopup`, and a new `DropdownMenu` as skins on it (click to open, a click elsewhere and Escape to close, menu chrome, rows that keep the menu open for switch items); then the popups above move over one at a time, and `useDropdownPlacement` goes with its last caller. Drawing through a portal also frees a menu from an ancestor that clips. To settle when it is built: whether the base grows from `Tooltip`'s placement, as first planned, or from `placeBeside` and `useAnchorRect`, which already follow their anchor. `AnchoredPanel` (the tools under a selection) is another job and stays as it is, and so does the legacy streams module.
   No longer part of it: the type and game filter menus of the Streams page, which went with the tag search (STR-30), and the native selects of the two YouTube dialogs, which are the shared `Select` since the fields work, so no `SelectMenu` is needed.
+  Read again 2026-12-31, every popup listed anew. Changed since: the date picker's own popup has no caller (all three uses are inline) and goes; the broadcast picker's file is gone; the Asset sources menu flips through `useDropdownPlacement` but is still drawn inside a panel that clips; the relay widget's popup picks a broadcast. Not on the list above: the Player's session videos popup and the video count card of the streams list, which open on hover, and the popups that live in the timeline's own space (the marker, handle, and bleep popups), which stay as they are, like `AnchoredPanel`. Three popups of the Streams page did not close on Escape (the month picker, Calendar settings, the template select), nor did the month grid of the date picker: a miss of APP-62, mended the same day. Fifteen popups carry their own copy of the click-elsewhere effect.
 
 - **APP-40** [ui] [needs-design]
   Wheel scrolling during a drag. Every reorder and move drag in the app uses native HTML5 `draggable`, and Chromium delivers no wheel events while such a drag is in progress (confirmed 2026-09-16 in the layers panel and the converter's ready list), so a long list can only be traversed mid-drag by the edge auto-scroll (THU-34, `hooks/useDragAutoScroll.ts`). The style guide's rule wants the wheel to work too. The only route is a pointer-event drag (pointer capture, a moved ghost, our own hit-testing for the drop slot) in place of `draggable` on the surfaces where lists get long: the layers panel first, then the converter ready list and the combine queue. Native drag stays where it must: file drops from Explorer, swatch drags onto color fields, asset drags onto the canvas. Design points: one shared pointer-drag hook rather than three copies; keep the existing drop-slot logic (half-row threshold, marker inside the row) and the auto-scroll; a ghost that matches the current drag image; Escape cancels. Not queued; filed 2026-09-16.
@@ -1137,7 +1138,7 @@
   Observed 2026-10-23 on the 2.7.1 release build and on a current dist: the release build shows little of it (a slight increase while a conversion runs); the dist stutters at idle, most of all for a few seconds right after the files grid's cloud status lands (scrolling the detail sidebar or the streams list shows it), and much more often while a conversion runs. Task Manager lists the app as four processes plus a background one, so which one is busy is not known yet. A later look showed no process above 10 percent during a stall, and the rows cannot be told apart by name, so Task Manager alone will not settle it. Deferred until the next release shows how much of an issue it is there. Observed 2026-10-26: after the machine restarted (a bugcheck on 2026-10-25, 0x50: the minidump shows NTFS faulting on a bad pointer inside a file query that the Malwarebytes anti-ransomware filter, farflt11.sys, updated 2026-10-16, and the Mullvad split-tunnel driver were handling as a process started; the dist launch was that process start, the trigger and not the cause; the machine had been up for 74 hours), the same dist ran without the hangs, so the machine's state matters to the stalls; worth noting the uptime and the running apps the next time they appear.
   Cause found 2026-11-18 (STR-58): in the portable build every start of ffprobe or ffmpeg holds the main process for 0.7 to 1.8 s, because the build runs from a new folder under %TEMP%, where the security software on the development machine rescans an executable at every start (360 ms for ffprobe.exe from a bare script, 5 ms from the repo folder). Also measured: the sync-root check at launch is a blocking PowerShell call of 0.55 s, and the cache limit pass takes 1.3 s (APP-61).
 
-- **APP-62** [ui] [impact:3] [needs-review]
+- **APP-62** [ui] [impact:3] [done]
   Escape sweep: the Escape key is missing or inconsistent in several places. Known cases:
     a. Streams sidebar: Escape in the description field should blur it, which confirms any changes, when no AI suggestion is on offer.
     b. Thumbnail editor, Player and Launcher: with nothing focused or selected, Escape should close the session.

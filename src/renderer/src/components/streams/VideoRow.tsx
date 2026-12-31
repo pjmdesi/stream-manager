@@ -4,7 +4,7 @@ import type { LiveBroadcast } from '../../types'
 import { TruncatedText } from '../ui/TruncatedText'
 import { Tooltip } from '../ui/Tooltip'
 import { formatScheduledTime } from '../../lib/formatScheduledTime'
-import { formatDateOnly } from '../ui/BroadcastPicker'
+import { formatDateOnly } from '../../lib/formatScheduledTime'
 
 /** The row a YouTube video or scheduled broadcast takes in the link
  *  picker (STR-39) and in the sidebar's linked-video footer: 64 px tall,

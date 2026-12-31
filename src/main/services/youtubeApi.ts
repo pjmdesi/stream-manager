@@ -610,8 +610,8 @@ export async function getChannelVideos(
     pageToken = page?.nextPageToken
   } while (pageToken)
 
-  // Hide the persistent "default" broadcast (no scheduled time) — same detection
-  // as the broadcast picker (isLikelyDefaultBroadcast). It shouldn't back an
+  // Hide the persistent "default" broadcast, which is told by having no
+  // scheduled time (an event broadcast always has one). It shouldn't back an
   // imported stream item. Non-fatal: if broadcasts can't be fetched, don't hide.
   const defaultIds = new Set<string>()
   try {

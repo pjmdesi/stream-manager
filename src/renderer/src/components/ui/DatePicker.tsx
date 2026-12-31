@@ -129,6 +129,9 @@ export function DatePicker({
   // Escape closes the calendar, and a dialog the field is in stays open
   // for that press (lib/escape.ts).
   useEscapeCloses(open, () => setOpen(false))
+  // The grid of months and years inside the calendar: Escape closes it, and
+  // a dialog the calendar is in stays open for that press.
+  useEscapeCloses(monthPickerOpen, () => setMonthPickerOpen(false))
 
   // 6-week grid (42 cells) starting on the first-day-of-week column on or
   // before the 1st of the viewed month. Same start-index math as the

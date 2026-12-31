@@ -620,6 +620,15 @@ export interface YouTubeTemplate {
   tags: string[]
 }
 
+/** A stream that is linked to a broadcast, for telling the user when two
+ *  streams point at the same one. Lets them spot a double link by mistake
+ *  without stopping one that is meant. */
+export interface BroadcastLinkRef {
+  broadcastId: string
+  folderDate: string
+  folderTitle?: string
+}
+
 export interface LiveBroadcast {
   id: string
   snippet: {

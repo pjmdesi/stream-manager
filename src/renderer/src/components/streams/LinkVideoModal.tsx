@@ -11,7 +11,7 @@ import { TogglePill } from '../ui/TogglePill'
 import { TruncatedText } from '../ui/TruncatedText'
 import { ThumbImage } from './ThumbImage'
 import { VideoRow, RowChip, bustThumbUrl } from './VideoRow'
-import { type BroadcastLinkRef } from '../ui/BroadcastPicker'
+import type { BroadcastLinkRef } from '../../types'
 
 /** Where the channel-wide video list stands (STR-39). `loading` is the
  *  first walk of the channel with pages still landing; `checking` is the

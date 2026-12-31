@@ -49,7 +49,7 @@ import { ClampedComment } from '../streams/ClampedComment'
 import { CloudDownloadModal, type CloudDownloadDestination } from '../streams/CloudDownloadModal'
 import { YouTubeImportModal } from '../streams/YouTubeImportModal'
 import { pickColorForNewTag } from '../../constants/tags'
-import { usePageEscapeLevel, useCloseKey } from '../../lib/escape'
+import { useEscapeCloses, usePageEscapeLevel, useCloseKey } from '../../lib/escape'
 import { ManageTagsModal } from '../ui/ManageTagsModal'
 import { TemplatesModal } from '../ui/TemplatesModal'
 import { TagChipEditor } from '../ui/TagChipEditor'
@@ -58,7 +58,7 @@ import { TemplateBodyEditor, MergeFieldPicker, MERGE_FIELD_CHIP_CLASS } from '..
 import { TwitchCategoryRenamePrompt } from '../ui/TwitchCategoryRenamePrompt'
 import { v4 as uuidv4 } from 'uuid'
 import type { ConversionPreset, ConversionJob, LiveBroadcast } from '../../types'
-import { BroadcastLinkRef } from '../ui/BroadcastPicker'
+import type { BroadcastLinkRef } from '../../types'
 import { LinkVideoModal, type VodListState } from '../streams/LinkVideoModal'
 import { mergeStreamList, sameStreamFolder, thumbnailOverwritten } from '../../lib/streamListMerge'
 import { VideoRow, bustThumbUrl } from '../streams/VideoRow'
@@ -1107,7 +1107,7 @@ export function StreamsPage({
     window.api.youtubeGetStatus().then(s => {
       setYtConnected(s.connected)
       // Eager-load upcoming/scheduled broadcasts so the sidebar's
-      // BroadcastPicker has data ready the moment the user opens a
+      // picker of broadcasts has data ready the moment the user opens a
       // future-dated stream. VODs stay lazy — see loadAllVods.
       if (s.connected) loadYtBootstrapRef.current()
     }).catch(() => {})
@@ -6118,6 +6118,8 @@ function SidebarMonthCalendar({
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
   }, [pickerOpen])
+  // Escape closes it, before the page's own levels get a press (lib/escape.ts).
+  useEscapeCloses(pickerOpen, () => setPickerOpen(false))
 
   // Close settings popover on outside click
   useEffect(() => {
@@ -6130,6 +6132,7 @@ function SidebarMonthCalendar({
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
   }, [settingsOpen])
+  useEscapeCloses(settingsOpen, () => setSettingsOpen(false))
 
   // Day-of-week header. Sunday-first is `['S','M','T','W','T','F','S']`;
   // Monday-first rotates by one (`['M','T','W','T','F','S','S']`).
@@ -9954,6 +9957,9 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
   }, [open])
+  // Escape closes the list, and the sidebar it is in stays open for that
+  // press (lib/escape.ts).
+  useEscapeCloses(open, close)
 
   const rect = anchorRef.current?.getBoundingClientRect()
 
