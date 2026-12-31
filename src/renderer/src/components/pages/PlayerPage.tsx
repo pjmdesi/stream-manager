@@ -1194,7 +1194,6 @@ function CropAspectSelector({ value, onChange, videoW, videoH }: {
 }) {
   const [open, setOpen] = useState(false)
   const anchorRef = useRef<HTMLButtonElement>(null)
-  const dropdownRef = useRef<HTMLDivElement>(null)
 
   // Hide 'Original' if the video's aspect ratio matches one of the presets (within 1%)
   const nativeRatio = videoW && videoH ? videoW / videoH : undefined
@@ -1215,19 +1214,6 @@ function CropAspectSelector({ value, onChange, videoW, videoH }: {
   const current = options.find(o => o.value === value) ?? options[0]
   const isOn = value !== 'off'
 
-  useEffect(() => {
-    if (!open) return
-    const onDoc = (e: MouseEvent) => {
-      const target = e.target as Node
-      // Keep open if the click is inside the anchor OR the dropdown itself
-      if (anchorRef.current?.contains(target) || dropdownRef.current?.contains(target)) return
-      setOpen(false)
-    }
-    document.addEventListener('mousedown', onDoc)
-    return () => document.removeEventListener('mousedown', onDoc)
-  }, [open])
-  useEscapeCloses(open, () => setOpen(false))
-
   // Short label: preset value without the descriptive word ("16:9", not
   // "16:9 Widescreen"). Plain text (no CollapsibleLabel): the on-video
   // panel has no @container ancestor, so container variants would never
@@ -1237,7 +1223,7 @@ function CropAspectSelector({ value, onChange, videoW, videoH }: {
     // flex (not block): the closed state's Tooltip trigger is inline-flex,
     // and on a block wrapper its text baseline added a 1px line-height
     // strut that made this control taller than its toolbar siblings.
-    <div className="relative flex">
+    <div className="flex">
       {/* Tooltip only wraps the button so it doesn't obscure the dropdown when open */}
       {open ? (
         <button
@@ -1261,7 +1247,11 @@ function CropAspectSelector({ value, onChange, videoW, videoH }: {
         </Tooltip>
       )}
       {open && (
-        <div ref={dropdownRef} className="absolute bottom-full mb-1 left-0 z-50 bg-panel border-line menu-shape shadow-xl overflow-hidden min-w-[150px]">
+        // Above its button, their left edges together, since the tools sit
+        // under the crop region; below it when there is no room above
+        // (ui/Popup.tsx, which also closes it on a click elsewhere and on
+        // Escape). A column, so that it is as wide as its widest row.
+        <Popup anchor={anchorRef} onClose={() => setOpen(false)} sides={['above', 'below']} className="flex flex-col bg-panel border-line menu-shape shadow-xl overflow-hidden min-w-[150px]">
           {options.map(o => (
             <button
               key={o.value}
@@ -1273,7 +1263,7 @@ function CropAspectSelector({ value, onChange, videoW, videoH }: {
               {o.label}
             </button>
           ))}
-        </div>
+        </Popup>
       )}
     </div>
   )

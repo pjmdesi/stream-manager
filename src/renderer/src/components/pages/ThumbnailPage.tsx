@@ -68,7 +68,6 @@ import { useOpenItems } from '../../context/OpenItemsContext'
 import { usePageActivity } from '../../context/PageActivityContext'
 import { useStore } from '../../hooks/useStore'
 import { useAnimationConfig } from '../../hooks/useAnimationConfig'
-import { useDropdownPlacement } from '../../hooks/useDropdownPlacement'
 import { useDragAutoScroll } from '../../hooks/useDragAutoScroll'
 import { formatBytes } from '../../lib/formatBytes'
 import { accentColor, usePageColor, usePageIsLight } from '../../themes/liveColors'
@@ -4066,13 +4065,13 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
   const { config, updateConfig } = useStore()
   const { setThumbnailHasCanvas, setNavSubtext } = usePageActivity()
   // Assets-panel options dropdown (show-from-season / show-from-topic-game).
+  // The Asset sources menu opens under its button, their right edges
+  // together, or above it when the Assets header has slid to the sidebar's
+  // foot (a collapsed list, a short window). ui/Popup.tsx places it, follows
+  // the button (the header slides the moment a menu item empties the list),
+  // and closes it on a click elsewhere and on Escape.
   const [assetOptionsOpen, setAssetOptionsOpen] = useState(false)
   const assetOptionsRef = useRef<HTMLDivElement>(null)
-  // The menu opens below its button, or above it when the Assets header
-  // has slid to the sidebar's foot (a collapsed list, a short window) and
-  // the menu would be cut off by the window's bottom edge.
-  const assetOptionsMenuRef = useRef<HTMLDivElement>(null)
-  const assetOptionsPlacement = useDropdownPlacement(assetOptionsOpen, assetOptionsRef, assetOptionsMenuRef)
   // Assets-panel collapse — just the header when collapsed (options button
   // and list hidden). Persisted UI pref, same pattern as the files grid.
   // Palette panel collapse (thumbnails #1) — same persistence pattern as
@@ -4348,15 +4347,6 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
     setPropertiesCollapsed(next)
     localStorage.setItem('thumbPropertiesCollapsed', String(next))
   }
-  useEffect(() => {
-    if (!assetOptionsOpen) return
-    const onDown = (e: MouseEvent) => {
-      if (assetOptionsRef.current && !assetOptionsRef.current.contains(e.target as Node)) setAssetOptionsOpen(false)
-    }
-    document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
-  }, [assetOptionsOpen])
-  useEscapeCloses(assetOptionsOpen, () => setAssetOptionsOpen(false))
 
   // ── Mode ─────────────────────────────────────────────────────────────────
   const [mode, setMode] = useState<'overview' | 'editor'>('overview')
@@ -4409,7 +4399,9 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
   }, [mode, currentStream, currentVariant, setOpenItems])
   useEffect(() => () => setOpenItems('thumbnail', []), [setOpenItems])
   // Variant switcher dropdown state. `variantPickerOpen` toggles the
-  // popover; an outside-click effect (further down) closes it.
+  // popover, which ui/Popup.tsx places under the picker and closes on a
+  // click elsewhere and on Escape (the Delete button beside the picker is
+  // part of what it hangs from, so a click on it is no click elsewhere).
   // `variantPreviewKey` is bumped after each successful canvas save so
   // every preview <img> in the popover re-fetches the underlying PNG —
   // the browser caches `file://` URLs aggressively, so without a
@@ -4417,17 +4409,6 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
   const [variantPickerOpen, setVariantPickerOpen] = useState(false)
   const variantPickerRef = useRef<HTMLDivElement>(null)
   const [variantPreviewKey, setVariantPreviewKey] = useState(0)
-  useEffect(() => {
-    if (!variantPickerOpen) return
-    const onDown = (e: MouseEvent) => {
-      if (variantPickerRef.current && !variantPickerRef.current.contains(e.target as Node)) {
-        setVariantPickerOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
-  }, [variantPickerOpen])
-  useEscapeCloses(variantPickerOpen, () => setVariantPickerOpen(false))
   // Close the picker when the editor switches streams — avoids the
   // dropdown lingering open across an unrelated open/load.
   useEffect(() => { setVariantPickerOpen(false) }, [currentStream?.folderPath, currentStream?.date])
@@ -7617,7 +7598,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   so users see "Thumbnail 1, Thumbnail 2…" contiguously
                   even when a delete leaves a gap in the file ordinals. */}
               {currentStream && (
-                <div ref={variantPickerRef} className="relative flex items-center gap-1 ml-2 shrink-0">
+                <div ref={variantPickerRef} className="flex items-center gap-1 ml-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => setVariantPickerOpen(v => !v)}
@@ -7636,7 +7617,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                     </button>
                   </Tooltip>
                   {variantPickerOpen && (
-                    <div className="absolute top-full left-0 mt-1.5 z-30 min-w-[200px] bg-panel border-line menu-shape shadow-xl overflow-hidden py-1">
+                    <Popup anchor={variantPickerRef} onClose={() => setVariantPickerOpen(false)} gap={6} className="min-w-[200px] bg-panel border-line menu-shape shadow-xl overflow-hidden py-1">
                       {variants.map((ord, i) => {
                         const isCurrent = ord === currentVariant
                         const suffix = ord <= 1 ? '' : `-${ord}`
@@ -7674,7 +7655,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                         </span>
                         New thumbnail
                       </button>
-                    </div>
+                    </Popup>
                   )}
                 </div>
               )}
@@ -9392,7 +9373,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   {/* flex wrapper + flex button: the SVG is inline by default,
                       so a block wrapper reserved baseline/descender space and
                       shoved the icon above center. */}
-                  <div ref={assetOptionsRef} className={`ml-auto relative flex items-center${assetsCollapsed ? ' hidden' : ''}`}>
+                  <div ref={assetOptionsRef} className={`ml-auto flex items-center${assetsCollapsed ? ' hidden' : ''}`}>
                     <Tooltip content="Asset sources">
                     {/* Bordered + filled like a real control (matches the
                         Edit/Preview toggle's chrome) — the bare-icon version
@@ -9411,7 +9392,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                     </button>
                     </Tooltip>
                     {assetOptionsOpen && (
-                      <div ref={assetOptionsMenuRef} className={`absolute right-0 z-30 w-60 bg-panel border-line menu-shape shadow-xl p-1 ${assetOptionsPlacement === 'above' ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
+                      <Popup anchor={assetOptionsRef} onClose={() => setAssetOptionsOpen(false)} align="end" className="w-60 bg-panel border-line menu-shape shadow-xl p-1">
                         {(() => {
                           // Topic/Game implies season — when it's on, the
                           // season row is forced-checked + disabled.
@@ -9446,7 +9427,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                             </>
                           )
                         })()}
-                      </div>
+                      </Popup>
                     )}
                   </div>
                 </div>

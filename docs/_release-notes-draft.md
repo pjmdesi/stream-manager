@@ -111,7 +111,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 
 ## Menus and pickers
 
-- Menus and pickers that open from a button now stay with it and inside the window. They open above when there is no room below, follow their button when its panel scrolls, and close on Escape, on a click elsewhere, and on a second click on their button. This covers the template lists in a stream's sidebar, the color, texture, and link pickers of Manage Tags, the Launcher's list of items, the Player's track color picker, and in the Thumbnail editor the palette popups and the mask menu. Before, most of them always opened below and could run off the window, and several came loose from their button on a scroll.
+- Menus and pickers that open from a button now stay with it and inside the window. They open above when there is no room below, follow their button when its panel scrolls, and close on Escape, on a click elsewhere, and on a second click on their button. This covers the template lists in a stream's sidebar, the month grid and the settings of the Streams calendar, the month grid of the date dialogs, the color, texture, and link pickers of Manage Tags, the Launcher's list of items, the Player's track color picker and Crop menu, and in the Thumbnail editor the thumbnail picker, the Asset sources menu, the palette popups, and the mask menu. Before, most of them always opened on one side and could run off the window or be cut off by their panel, and several came loose from their button on a scroll.
 
 ## Keyboard
 

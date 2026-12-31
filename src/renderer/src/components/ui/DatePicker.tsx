@@ -1,10 +1,9 @@
-import React, { useState, useRef, useEffect, useMemo, useLayoutEffect, Fragment } from 'react'
-import { useEscapeCloses } from '../../lib/escape'
-import ReactDOM from 'react-dom'
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import React, { useState, useRef, useEffect, useMemo, Fragment } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useStore } from '../../hooks/useStore'
+import { Popup } from './Popup'
 
-/** A single date's marker for the popup's stream dots. `archived` adds a
+/** A single date's marker for the calendar's stream dots. `archived` adds a
  *  green ring to that dot (matching the sidebar calendar). The array
  *  length drives how many dots render (capped at 4). */
 export interface DateMark { archived?: boolean }
@@ -23,115 +22,55 @@ function isoToday(): string {
 function pad(n: number) { return String(n).padStart(2, '0') }
 
 /**
- * DatePicker — a date field that keeps the native `<input type="date">`
- * for typing + arrow-key editing (locale-correct, free), but hides the
- * native calendar dropdown and replaces it with a custom popup that
- * honors the app's first-day-of-week setting and can render per-day
- * stream dots. Value is a `YYYY-MM-DD` string (or '' for empty).
+ * DatePicker: a calendar with a date field under it, as one panel, for the
+ * date steps of dialogs (Reschedule, New stream or episode), where there is
+ * room to show it. The calendar honors the app's first-day-of-week setting
+ * and can show each day's stream dots. The field is the native
+ * `<input type="date">`, for typing and arrow-key editing (locale-correct,
+ * free), with the native calendar dropdown hidden. The panel has a fixed
+ * width (about the calendar of the empty Streams sidebar) and centers
+ * itself. Value is a `YYYY-MM-DD` string (or '' for empty).
  */
 export function DatePicker({
-  value, onChange, disabled, className, markedDates, min, inline,
+  value, onChange, disabled, className, markedDates, min,
 }: {
   value: string
   onChange: (v: string) => void
   disabled?: boolean
   className?: string
-  /** ISO date → markers. Drives the stream dots in the popup. */
+  /** ISO date → markers. Drives the stream dots in the calendar. */
   markedDates?: Map<string, DateMark[]>
   /** Optional minimum selectable date (YYYY-MM-DD). Days before it are
-   *  disabled in the popup; the native input also gets the `min`. */
+   *  disabled in the calendar; the native input also gets the `min`. */
   min?: string
-  /** Render the calendar permanently, stacked above the input as one
-   *  combined panel, instead of a click-to-open popup. For modal date
-   *  steps (Reschedule, New stream/episode) where there's room to just
-   *  show it. The panel is fixed-width (~the empty-sidebar calendar)
-   *  rather than stretching to the modal. */
-  inline?: boolean
 }) {
   const { config } = useStore()
   const firstDayMondayBased = config.calendarFirstDayOfWeek === 'monday'
 
-  const [open, setOpen] = useState(false)
-  const wrapRef = useRef<HTMLDivElement>(null)
-  const popupRef = useRef<HTMLDivElement>(null)
-  // Portal popup position (fixed-coords), measured from the input so the
-  // popup escapes the modal's overflow:auto clipping. Flips above the
-  // field when there isn't room below.
-  const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
-
   const today = useMemo(() => isoToday(), [])
 
-  // View month — initialized from the value (or today) and re-synced to
-  // the value each time the popup opens so it lands on the current pick.
+  // View month: starts at the value (or today) and follows the value.
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(value)
   const base = valid ? value : today
   const [viewYear, setViewYear] = useState(() => parseInt(base.slice(0, 4), 10))
   const [viewMonth, setViewMonth] = useState(() => parseInt(base.slice(5, 7), 10) - 1)
 
-  // Month/year quick-nav (opens on the month label click) — mirrors the
-  // sidebar calendar's behavior.
+  // The grid of months and years (the month's name opens it and closes it
+  // again), as in the sidebar calendar. ui/Popup.tsx places it and closes it
+  // on a click elsewhere and on Escape; a dialog the calendar is in stays
+  // open for that press.
   const [monthPickerOpen, setMonthPickerOpen] = useState(false)
   const [pickerYear, setPickerYear] = useState(viewYear)
+  const monthLabelRef = useRef<HTMLButtonElement>(null)
 
+  // The calendar follows the VALUE, so typing a date in the input walks it
+  // to that month (picking a day passes through here too, which is a no-op
+  // month-wise).
   useEffect(() => {
-    if (!open) return
-    const b = /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : today
-    setViewYear(parseInt(b.slice(0, 4), 10))
-    setViewMonth(parseInt(b.slice(5, 7), 10) - 1)
-    setMonthPickerOpen(false)
-  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Inline mode has no "open" moment to re-sync on — follow the VALUE
-  // instead, so typing a date in the input walks the always-visible
-  // calendar to that month (picking a day passes through here too,
-  // which is a no-op month-wise).
-  useEffect(() => {
-    if (!inline) return
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return
     setViewYear(parseInt(value.slice(0, 4), 10))
     setViewMonth(parseInt(value.slice(5, 7), 10) - 1)
-  }, [inline, value])
-
-  // Close on outside click — the popup is portaled out of the wrapper,
-  // so the check excludes both the wrapper (input + calendar button)
-  // and the popup itself.
-  useEffect(() => {
-    if (!open) return
-    const handler = (e: MouseEvent) => {
-      const t = e.target as Node
-      if (wrapRef.current?.contains(t)) return
-      if (popupRef.current?.contains(t)) return
-      setOpen(false)
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [open])
-
-  // Position the portaled popup from the input's rect before paint.
-  useLayoutEffect(() => {
-    if (!open) { setPos(null); return }
-    const anchor = wrapRef.current
-    const pop = popupRef.current
-    if (!anchor) return
-    const r = anchor.getBoundingClientRect()
-    const popH = pop?.offsetHeight ?? 300
-    const popW = pop?.offsetWidth ?? 240 // w-60
-    const gap = 4
-    const below = r.bottom + gap
-    const fitsBelow = below + popH <= window.innerHeight - 8
-    const top = fitsBelow ? below : Math.max(8, r.top - gap - popH)
-    // Right-align the popup's right edge with the input's (matches the
-    // calendar icon's position). Clamp so it never runs off either edge.
-    const left = Math.min(window.innerWidth - 8 - popW, Math.max(8, r.right - popW))
-    setPos({ left, top })
-  }, [open, viewYear, viewMonth, monthPickerOpen])
-
-  // Escape closes the calendar, and a dialog the field is in stays open
-  // for that press (lib/escape.ts).
-  useEscapeCloses(open, () => setOpen(false))
-  // The grid of months and years inside the calendar: Escape closes it, and
-  // a dialog the calendar is in stays open for that press.
-  useEscapeCloses(monthPickerOpen, () => setMonthPickerOpen(false))
+  }, [value])
 
   // 6-week grid (42 cells) starting on the first-day-of-week column on or
   // before the 1st of the viewed month. Same start-index math as the
@@ -160,14 +99,13 @@ export function DatePicker({
   const nextMonth = () => {
     setViewMonth(m => { if (m === 11) { setViewYear(y => y + 1); return 0 } return m + 1 })
   }
-  const pick = (iso: string) => { onChange(iso); if (!inline) setOpen(false) }
+  const pick = (iso: string) => onChange(iso)
 
-  // Shared calendar markup — the click-to-open popup and the inline
-  // panel render exactly this, so the two variants can't drift.
+  // The calendar: the month's header, the days of the week, and the days.
   const calendarBody = (
     <>
       {/* Month header with nav */}
-          <div className="relative flex items-center justify-between mb-2">
+          <div className="flex items-center justify-between mb-2">
             <button
               type="button"
               onClick={prevMonth}
@@ -177,6 +115,7 @@ export function DatePicker({
               <ChevronLeft size={14} />
             </button>
             <button
+              ref={monthLabelRef}
               type="button"
               onClick={() => { setPickerYear(viewYear); setMonthPickerOpen(o => !o) }}
               className="font-heading text-xs font-medium text-primary hover:text-strong px-2 py-0.5 btn-shape hover-layer transition-colors"
@@ -193,7 +132,9 @@ export function DatePicker({
             </button>
 
             {monthPickerOpen && (
-              <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 z-10 bg-panel border-line menu-shape shadow-lg p-2 w-56">
+              // Centered under the month's name, 5 px below it, as in the
+              // sidebar calendar.
+              <Popup anchor={monthLabelRef} onClose={() => setMonthPickerOpen(false)} align="center" gap={5} className="bg-panel border-line menu-shape shadow-lg p-2 w-56">
                 <div className="flex items-center justify-between mb-2">
                   <button type="button" onClick={() => setPickerYear(y => y - 1)} className="p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors" aria-label="Previous year">
                     <ChevronLeft size={14} />
@@ -221,7 +162,7 @@ export function DatePicker({
                     )
                   })}
                 </div>
-              </div>
+              </Popup>
             )}
           </div>
 
@@ -282,75 +223,36 @@ export function DatePicker({
     </>
   )
 
-  // Inline: one combined panel — calendar permanently on top, the
-  // typed-entry input below it. Fixed width (~the empty-sidebar
-  // calendar) instead of stretching to the container; the calendar
-  // half grays out and ignores clicks while disabled (the input's own
-  // disabled attribute covers the rest).
-  if (inline) {
-    return (
-      // mx-auto: the panel is a fixed-width block, so it centers itself
-      // in whatever container it's dropped into (the modal content box).
-      <div className="w-64 mx-auto bg-well border-line menu-shape p-2 flex flex-col gap-1.5">
-        <div className={disabled ? 'opacity-60 pointer-events-none' : ''}>
-          {calendarBody}
-        </div>
-        {/* Typed-entry footer — deliberately frameless (no border-in-
-            border nesting): a full-bleed hairline separates it from the
-            calendar and the input sits directly on the panel background,
-            so the combined element reads as ONE control. The native
-            date-segment highlight plus a focus tint carry the focus
-            affordance. `date-picker-input` hides the native calendar
-            indicator (see index.css) — the calendar above IS the
-            calendar; typing + arrow-key editing stay native. */}
-        <div className="border-t border-line -mx-2 px-2 pt-1.5">
-          <input
-            type="date"
-            value={value}
-            min={min}
-            onChange={e => onChange(e.target.value)}
-            disabled={disabled}
-            className={`date-picker-input w-full bg-transparent font-input text-xs text-primary text-center px-1 py-0.5 rounded focus:outline-none focus:bg-hover disabled:opacity-60 [color-scheme:dark] ${className ?? ''}`}
-          />
-        </div>
-      </div>
-    )
-  }
-
+  // One combined panel: the calendar on top, the typed-entry input below
+  // it. Fixed width (about the empty-sidebar calendar) instead of
+  // stretching to the container; the calendar half grays out and ignores
+  // clicks while disabled (the input's own disabled attribute covers the
+  // rest).
   return (
-    <div ref={wrapRef} className="relative">
-      <input
-        type="date"
-        value={value}
-        min={min}
-        onChange={e => onChange(e.target.value)}
-        disabled={disabled}
-        // `date-picker-input` hides the native calendar dropdown
-        // indicator (see index.css) so only our custom popup opens; the
-        // text-segment typing + arrow-key editing stay native.
-        className={`date-picker-input ${className ?? ''}`}
-      />
-      <button
-        type="button"
-        onClick={() => !disabled && setOpen(o => !o)}
-        disabled={disabled}
-        aria-label="Open calendar"
-        className="absolute right-2 top-1/2 -translate-y-1/2 text-secondary hover:text-primary transition-colors disabled:dim-40 disabled:cursor-not-allowed"
-        tabIndex={-1}
-      >
-        <CalendarDays size={14} />
-      </button>
-
-      {open && ReactDOM.createPortal(
-        <div
-          ref={popupRef}
-          style={{ position: 'fixed', top: pos?.top ?? -9999, left: pos?.left ?? -9999, visibility: pos ? 'visible' : 'hidden' }}
-          className="z-[9999] bg-panel border-line menu-shape shadow-xl p-2 w-60"
-        >
-          {calendarBody}
-        </div>,
-        document.body
-      )}
+    // mx-auto: the panel is a fixed-width block, so it centers itself
+    // in whatever container it's dropped into (the modal content box).
+    <div className="w-64 mx-auto bg-well border-line menu-shape p-2 flex flex-col gap-1.5">
+      <div className={disabled ? 'opacity-60 pointer-events-none' : ''}>
+        {calendarBody}
+      </div>
+      {/* Typed-entry footer — deliberately frameless (no border-in-
+          border nesting): a full-bleed hairline separates it from the
+          calendar and the input sits directly on the panel background,
+          so the combined element reads as ONE control. The native
+          date-segment highlight plus a focus tint carry the focus
+          affordance. `date-picker-input` hides the native calendar
+          indicator (see index.css) — the calendar above IS the
+          calendar; typing + arrow-key editing stay native. */}
+      <div className="border-t border-line -mx-2 px-2 pt-1.5">
+        <input
+          type="date"
+          value={value}
+          min={min}
+          onChange={e => onChange(e.target.value)}
+          disabled={disabled}
+          className={`date-picker-input w-full bg-transparent font-input text-xs text-primary text-center px-1 py-0.5 rounded focus:outline-none focus:bg-hover disabled:opacity-60 [color-scheme:dark] ${className ?? ''}`}
+        />
+      </div>
     </div>
   )
 }

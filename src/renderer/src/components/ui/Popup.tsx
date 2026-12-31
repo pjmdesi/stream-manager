@@ -7,6 +7,13 @@ import { useEscapeCloses } from '../../lib/escape'
  *  style guide): a popup stays under it. */
 const TITLE_BAR = 40
 
+/** The frames in a row on which the anchor must be out of sight before the
+ *  popup closes. One such frame is not yet "gone": an anchor that is placed
+ *  by state of its own (the tools under the Player's crop region) is a frame
+ *  behind when the window changes size, and for that frame something else
+ *  is drawn where it still says it is. */
+const OUT_OF_SIGHT_FRAMES = 3
+
 export interface PopupProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
   /** What the popup belongs to: the element, or a ref to it. The popup
    *  follows it, and a click on it does not count as a click elsewhere, so
@@ -64,6 +71,12 @@ export interface PopupProps extends Omit<React.HTMLAttributes<HTMLDivElement>, '
  * padding, and its size, so a menu, a picker, and a list can differ. It
  * exists only while it is open; the owner draws it then and takes it away
  * in `onClose`.
+ *
+ * A popup with no width of its own is as wide as its content, measured
+ * with nothing around it to hold it in. Rows that are plain buttons then
+ * count side by side, and the popup comes out as wide as all of them in one
+ * line: a menu of such rows takes `flex flex-col` (as wide as its widest
+ * row) or a width.
  */
 export function Popup({ anchor, onClose, sides = ['below', 'above'], align = 'start', sideAlign = 'start', gap = 4, avoidPanel = false, prefer, width, inside, focusBack, dismiss = true, popRef, className = '', style, onClick, children, ...rest }: PopupProps) {
   const ownRef = useRef<HTMLDivElement>(null)
@@ -80,14 +93,19 @@ export function Popup({ anchor, onClose, sides = ['below', 'above'], align = 'st
   useLayoutEffect(() => {
     let frame = 0
     let last = ''
+    let unseen = 0
     const follow = (): void => {
       frame = requestAnimationFrame(follow)
       const el = anchorEl(), pop = ref.current
       if (!el || !pop) return
       const o = now.current
       const a = el.getBoundingClientRect()
+      // Its own size to the part of a pixel: `offsetHeight` is a whole
+      // number, which would leave a popup that sits above its anchor up to
+      // half a pixel off.
+      const own = pop.getBoundingClientRect()
       const asWide = o.width === 'anchor' ? a.width : undefined
-      const place = placePopup(a, asWide ?? pop.offsetWidth, pop.offsetHeight, window.innerWidth, window.innerHeight, {
+      const place = placePopup(a, asWide ?? own.width, own.height, window.innerWidth, window.innerHeight, {
         sides: o.sides, align: o.align, sideAlign: o.sideAlign, gap: o.gap, topInset: TITLE_BAR, prefer: o.prefer,
         avoid: o.avoidPanel ? el.closest('[data-popup-avoid]')?.getBoundingClientRect() : undefined,
       })
@@ -97,7 +115,8 @@ export function Popup({ anchor, onClose, sides = ['below', 'above'], align = 'st
       // reaches there in a window too small for it, where it must not
       // close itself.)
       const hit = document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2)
-      if (!hit || (!el.contains(hit) && !pop.contains(hit))) { o.onClose(); return }
+      if (hit && (el.contains(hit) || pop.contains(hit))) unseen = 0
+      else if (++unseen >= OUT_OF_SIGHT_FRAMES) { o.onClose(); return }
       const key = `${place.left},${place.top},${asWide ?? ''}`
       if (key !== last) { last = key; setPos({ left: place.left, top: place.top, width: asWide }) }
     }

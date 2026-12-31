@@ -363,7 +363,7 @@ export function ElementsPage() {
             </Spec>
             <Textarea label="Text area" value={area} onChange={e => setArea(e.target.value)} rows={3} />
             <Spec label="Date picker (the calendar with its field, as dialogs show it)">
-              <DatePicker inline value={date} onChange={setDate} />
+              <DatePicker value={date} onChange={setDate} />
             </Spec>
             <PathAndNameSpecs />
             <Spec label="Topic select">

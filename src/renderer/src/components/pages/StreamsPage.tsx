@@ -5985,7 +5985,7 @@ function SidebarMonthCalendar({
   // Month picker (opens on month-label click)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pickerYear, setPickerYear] = useState(now.getFullYear())
-  const pickerRef = useRef<HTMLDivElement>(null)
+  const monthLabelRef = useRef<HTMLButtonElement>(null)
 
   // User prefs for the calendar — first day of week, week-numbers
   // column, adjacent-month days. Stored alongside other per-user UI
@@ -6090,9 +6090,10 @@ function SidebarMonthCalendar({
     setViewMonth(n.getMonth())
   }
 
-  const openPicker = () => {
+  // The month's name opens the grid of months, and closes it again.
+  const togglePicker = () => {
     setPickerYear(viewYear)
-    setPickerOpen(true)
+    setPickerOpen(open => !open)
   }
   const pickMonth = (y: number, m: number) => {
     setViewYear(y)
@@ -6107,32 +6108,9 @@ function SidebarMonthCalendar({
   }
   const prevPickerYearDisabled = earliestY !== null && pickerYear <= earliestY
 
-  // Close picker on outside click
-  useEffect(() => {
-    if (!pickerOpen) return
-    const handler = (e: MouseEvent) => {
-      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
-        setPickerOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [pickerOpen])
-  // Escape closes it, before the page's own levels get a press (lib/escape.ts).
-  useEscapeCloses(pickerOpen, () => setPickerOpen(false))
-
-  // Close settings popover on outside click
-  useEffect(() => {
-    if (!settingsOpen) return
-    const handler = (e: MouseEvent) => {
-      if (settingsRef.current && !settingsRef.current.contains(e.target as Node)) {
-        setSettingsOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [settingsOpen])
-  useEscapeCloses(settingsOpen, () => setSettingsOpen(false))
+  // The calendar's two popups (the grid of months, the settings) are drawn
+  // with ui/Popup.tsx: it places them, and closes them on a click elsewhere
+  // and on Escape, before the page's own levels get a press.
 
   // Day-of-week header. Sunday-first is `['S','M','T','W','T','F','S']`;
   // Monday-first rotates by one (`['M','T','W','T','F','S','S']`).
@@ -6154,9 +6132,8 @@ function SidebarMonthCalendar({
 
   return (
     <div className="flex h-full flex-col px-3 pt-3 pb-4">
-      {/* Month header with nav. Relative so the picker dropdown can anchor
-          below the label. */}
-      <div className="relative flex items-center justify-between mb-2">
+      {/* Month header with nav. */}
+      <div className="flex items-center justify-between mb-2">
         <button
           type="button"
           onClick={prevMonth}
@@ -6168,7 +6145,8 @@ function SidebarMonthCalendar({
         </button>
         <button
           type="button"
-          onClick={openPicker}
+          ref={monthLabelRef}
+          onClick={togglePicker}
           className="font-heading text-xs font-medium text-primary hover:text-strong px-2 py-0.5 btn-shape hover-layer transition-colors"
         >
           {monthLabel}
@@ -6183,9 +6161,14 @@ function SidebarMonthCalendar({
         </button>
 
         {pickerOpen && (
-          <div
-            ref={pickerRef}
-            className="absolute top-full left-1/2 -translate-x-1/2 mt-1 z-30 bg-panel border-line menu-shape shadow-lg p-2 w-56"
+          // Centered under the month's name, 5 px below it: where it sat
+          // when it hung from this row.
+          <Popup
+            anchor={monthLabelRef}
+            onClose={() => setPickerOpen(false)}
+            align="center"
+            gap={5}
+            className="bg-panel border-line menu-shape shadow-lg p-2 w-56"
           >
             {/* Year nav */}
             <div className="flex items-center justify-between mb-2">
@@ -6233,7 +6216,7 @@ function SidebarMonthCalendar({
                 )
               })}
             </div>
-          </div>
+          </Popup>
         )}
       </div>
 
@@ -6430,11 +6413,18 @@ function SidebarMonthCalendar({
           </button>
         </Tooltip>
         {settingsOpen && (
-          // Anchored to both edges of the footer (which is bounded by
-          // the calendar widget's px-3 inset, same as the day grid),
-          // so the popover's width naturally matches the calendar
-          // content width regardless of the sidebar's overall width.
-          <div className="absolute top-full left-0 right-0 mt-1.5 z-20 bg-panel border-line menu-shape shadow-lg p-2.5 flex flex-col gap-2.5">
+          // As wide as the footer (which is bounded by the calendar
+          // widget's px-3 inset, same as the day grid), so the popover's
+          // width matches the calendar content width regardless of the
+          // sidebar's overall width. Under the footer, or above it when
+          // the window has no room below.
+          <Popup
+            anchor={settingsRef}
+            onClose={() => setSettingsOpen(false)}
+            width="anchor"
+            gap={6}
+            className="bg-panel border-line menu-shape shadow-lg p-2.5 flex flex-col gap-2.5"
+          >
             {/* First day of week: a switch */}
             <div className="flex flex-col gap-1">
               <span className="text-[10px] font-medium uppercase tracking-wider text-secondary">First day of week</span>
@@ -6455,7 +6445,7 @@ function SidebarMonthCalendar({
               onChange={v => updateConfig({ calendarShowAdjacentMonthDays: v })}
               label="Show days from adjacent months"
             />
-          </div>
+          </Popup>
         )}
       </div>
     </div>
@@ -10687,7 +10677,6 @@ function RescheduleModal({
               self-explanatory, and a left-anchored label over the
               centered panel read lopsided. */}
           <DatePicker
-            inline
             value={newDate}
             onChange={setNewDate}
             disabled={busy || pullMode}
@@ -11400,7 +11389,6 @@ function NewStreamModal({
         {/* No label — the modal title + helper copy already say "pick
             the date", and the combined picker is self-evident. */}
         <DatePicker
-          inline
           value={date}
           onChange={setDate}
           disabled={busy}
