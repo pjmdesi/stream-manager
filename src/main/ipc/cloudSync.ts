@@ -67,6 +67,13 @@ const unitQueue: Record<Direction, Unit[]> = { offload: [], hydrate: [] }
 const activeWorkers: Record<Direction, number> = { offload: 0, hydrate: 0 }
 const liveBatches: Record<Direction, Set<BatchState>> = { offload: new Set(), hydrate: new Set() }
 
+/** Cloud files that are not settled yet, waiting or in flight, for the
+ *  question before quitting (src/shared/quitQuestion.ts). */
+export function getActiveCloudCounts(): { cloudDownloads: number; cloudOffloads: number } {
+  const unsettled = (direction: Direction): number => [...liveBatches[direction]].reduce((n, b) => n + b.remaining, 0)
+  return { cloudDownloads: unsettled('hydrate'), cloudOffloads: unsettled('offload') }
+}
+
 // Cancel semantics for hydrations already in flight (settled 2026-09-04):
 // transfers cannot be interrupted (neither CFAPI nor Synology aborts a
 // recall in progress), and auto-dehydrating a finished download would

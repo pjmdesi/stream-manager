@@ -124,7 +124,7 @@ import { registerAppLogIPC, toggleLogWindow, destroyLogWindow, isLogWindow } fro
 import { getTokens as getYouTubeTokens } from './services/youtubeAuth'
 import { getTokens as getTwitchTokens } from './services/twitchAuth'
 import { registerStreamsIPC, backupMetaOnQuit } from './ipc/streams'
-import { registerCombineIPC } from './ipc/combine'
+import { registerCombineIPC, isCombineRunning } from './ipc/combine'
 import { registerYouTubeIPC } from './ipc/youtube'
 import { registerTwitchIPC } from './ipc/twitch'
 import { adoptVideoPopup, isVideoPopupUrl, registerVideoPopupIPC, videoPopupWindowOptions } from './ipc/videoPopup'
@@ -135,8 +135,10 @@ import { watchOutsideLoads } from './services/outsideLoads'
 import { keepWindowsOnOwnPages } from './services/ownPages'
 import { openInBrowser } from './services/openInBrowser'
 import { registerThumbnailIPC } from './ipc/thumbnail'
-import { registerCloudSyncIPC } from './ipc/cloudSync'
+import { registerCloudSyncIPC, getActiveCloudCounts } from './ipc/cloudSync'
 import { registerStreamRelayIPC } from './ipc/streamRelay'
+import { relayManager } from './services/streamRelay/relayManager'
+import { holdsQuit, type QuitBlockers } from '../shared/quitQuestion'
 import { endOpenJobLogs } from './services/conversionLog'
 import { registerUpdateCheckIPC } from './services/updateCheck'
 import { tempManager } from './services/tempManager'
@@ -620,11 +622,14 @@ app.whenReady().then(() => {
     mainWindow.hide()
   })
 
-  // Confirm before quitting if conversions or auto-rule file operations are
-  // still running, or the Settings page holds an unsaved draft. Intercepts
-  // the window's 'close' event and asks the renderer to show its own styled
-  // modal; the renderer calls back via 'app:proceedQuit'. Because app.quit()
-  // routes through this close event too, tray Quit and Alt+F4 are covered.
+  // Confirm before quitting while anything is going on that a quit would cut
+  // off: conversions, a combine, the file operations of auto-rules, a stream
+  // going through the relay, cloud files that are not settled, or an unsaved
+  // Settings draft (src/shared/quitQuestion.ts words the question, APP-107).
+  // Intercepts the window's 'close' event and asks the renderer to show its
+  // own styled modal; the renderer calls back via 'app:proceedQuit'. Because
+  // app.quit() routes through this close event too, tray Quit and Alt+F4
+  // are covered.
   let confirmedClose = false
   // Mirrored from the renderer (SettingsPage → App → here) so the close
   // path can see the draft state the in-app nav guard already tracks.
@@ -634,9 +639,15 @@ app.whenReady().then(() => {
   })
   mainWindow.on('close', (event) => {
     if (confirmedClose) return
-    const { running, queued } = getActiveConversionCounts()
-    const fileOps = fileWatcher.getActiveFileOpCount()
-    if (running === 0 && fileOps === 0 && !rendererSettingsDirty) {
+    const blockers: QuitBlockers = {
+      ...getActiveConversionCounts(),
+      fileOps: fileWatcher.getActiveFileOpCount(),
+      settingsDirty: rendererSettingsDirty,
+      relayStreaming: relayManager.getStatus().state === 'streaming',
+      combining: isCombineRunning(),
+      ...getActiveCloudCounts(),
+    }
+    if (!holdsQuit(blockers)) {
       // Nothing to confirm, but archive outputs kept for "Replace anyway"
       // (CONV-15) end with the app; the confirmed-quit path below covers
       // them through prepareConverterForQuit, this path has to do it here.
@@ -648,7 +659,7 @@ app.whenReady().then(() => {
       mainWindow.show()
       mainWindow.focus()
     }
-    mainWindow.webContents.send('app:confirmQuit', { running, queued, fileOps, settingsDirty: rendererSettingsDirty })
+    mainWindow.webContents.send('app:confirmQuit', blockers)
   })
   ipcMain.on('app:proceedQuit', async () => {
     confirmedClose = true

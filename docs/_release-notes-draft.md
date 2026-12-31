@@ -109,6 +109,10 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - The Stream Relay takes a stream from this PC only. Before, any device on your network could send one to it, and the Stream Key shown in the card was not checked. If your streaming software runs on this PC, nothing changes.
 - For streaming software on a second PC, the Stream Relay card has a new switch, "Allow a stream from another device on my network". It gives the relay a stream key of its own (three random words, easy to type on another device), shows the address the second PC has to use, and refuses a stream that does not carry the key. If you had the relay on before this version, a notice at the first launch tells you about the change.
 
+## Quitting
+
+- The app now also asks before it quits while a stream is going through the Stream Relay, while a combine is running, and while cloud downloads or offloads are not finished. Before, it asked only for conversions, auto-rule file operations, and unsaved Settings.
+
 ## Security
 
 - A download can be checked from this version on: the release exe carries a proof that it was built from the public repository, and a published release can no longer be changed. The repository's new Security page says how to check a file, and how to report a flaw privately.

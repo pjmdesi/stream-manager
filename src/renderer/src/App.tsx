@@ -5,6 +5,7 @@ import { Youtube as BrandYoutube, Twitch as BrandTwitch, Claude as BrandClaude }
 import { SlideOpen, SlideBlock } from './components/ui/Slide'
 import { Button } from './components/ui/Button'
 import { Modal } from './components/ui/Modal'
+import { quitQuestion, NO_QUIT_BLOCKERS, type QuitBlockers } from '../../shared/quitQuestion'
 import { Tooltip } from './components/ui/Tooltip'
 import { GroupIcon } from './components/ui/GroupIcon'
 import logoUrl from './assets/stream-manager-logo.svg'
@@ -900,7 +901,8 @@ function AppInner() {
   // store for UI-only prefs (matches the streams page's viewMode pattern).
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem('sidebarCollapsed') === 'true')
   useEffect(() => { localStorage.setItem('sidebarCollapsed', String(sidebarCollapsed)) }, [sidebarCollapsed])
-  const [quitConfirm, setQuitConfirm] = useState<{ running: number; queued: number; fileOps: number; settingsDirty: boolean } | null>(null)
+  const [quitConfirm, setQuitConfirm] = useState<QuitBlockers | null>(null)
+  const quitText = quitConfirm ? quitQuestion(quitConfirm) : null
   // Ctrl+L in-flight latch — OS key-repeat and double-presses must not stack
   // launchGroup calls (each repeat opened another browser tab per URL item).
   const launchHotkeyBusyRef = useRef(false)
@@ -1092,9 +1094,7 @@ function AppInner() {
   }, [config.claudeApiKey])
 
   useEffect(() => {
-    return window.api.onConfirmQuit(({ running, queued, fileOps, settingsDirty: dirtyDraft }) => {
-      setQuitConfirm({ running, queued, fileOps: fileOps ?? 0, settingsDirty: !!dirtyDraft })
-    })
+    return window.api.onConfirmQuit(blockers => setQuitConfirm({ ...NO_QUIT_BLOCKERS, ...blockers }))
   }, [])
 
   useEffect(() => {
@@ -1777,10 +1777,7 @@ function AppInner() {
       <Modal
         isOpen={!!quitConfirm}
         onClose={() => setQuitConfirm(null)}
-        title={!quitConfirm ? 'Conversions in progress'
-          : quitConfirm.running > 0 ? 'Conversions in progress'
-          : quitConfirm.fileOps > 0 ? 'File operations in progress'
-          : 'Unsaved settings'}
+        title={quitText?.title ?? ''}
         width="md"
         footer={
           <>
@@ -1791,32 +1788,14 @@ function AppInner() {
           </>
         }
       >
-        {quitConfirm && (
+        {/* What holds the quit, and what quitting now does to it
+            (src/shared/quitQuestion.ts). */}
+        {quitText && (
           <div className="flex gap-3 py-1">
             <AlertTriangle size={20} className="text-caution-400 shrink-0 mt-0.5" />
             <div className="flex flex-col gap-1.5 text-sm">
-              {quitConfirm.running > 0 && (
-                <p className="text-primary">
-                  {quitConfirm.running} conversion{quitConfirm.running === 1 ? ' is' : 's are'} still running
-                  {quitConfirm.queued > 0 ? ` (and ${quitConfirm.queued} queued)` : ''}.
-                </p>
-              )}
-              {quitConfirm.fileOps > 0 && (
-                <p className="text-primary">
-                  {quitConfirm.fileOps} auto-rule file operation{quitConfirm.fileOps === 1 ? ' is' : 's are'} still
-                  moving or copying files.
-                </p>
-              )}
-              {quitConfirm.settingsDirty && (
-                <p className="text-primary">
-                  The Settings page has unsaved changes.
-                </p>
-              )}
-              <p className="text-secondary">
-                {(quitConfirm.running > 0 || quitConfirm.fileOps > 0) &&
-                  'Quitting now stops all conversions and their encoding progress will be lost. Regular conversions will be waiting in the Converter next launch. You can start them manually. Archive batches and clip exports are not restored. A partially-converted file is cleaned up and its original stays in place.'}
-                {quitConfirm.settingsDirty && 'Unsaved Settings changes will be discarded.'}
-              </p>
+              {quitText.what.map(line => <p key={line} className="text-primary">{line}</p>)}
+              <p className="text-secondary">{quitText.consequences.join(' ')}</p>
             </div>
           </div>
         )}

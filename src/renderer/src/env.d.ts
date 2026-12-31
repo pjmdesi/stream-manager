@@ -30,6 +30,7 @@ import type {
   StoredRecentSwatch,
   LibrarySize,
 } from './types'
+import type { QuitBlockers } from '../../shared/quitQuestion'
 
 declare global {
   interface Window {
@@ -402,7 +403,7 @@ declare global {
       editRedo(): void
       windowIsMaximized(): Promise<boolean>
       onMaximizeChange(cb: (maximized: boolean) => void): () => void
-      onConfirmQuit(cb: (data: { running: number; queued: number; fileOps: number; settingsDirty: boolean }) => void): () => void
+      onConfirmQuit(cb: (data: QuitBlockers) => void): () => void
       onZoomChanged(cb: (data: { percent: number }) => void): () => void
       proceedQuit(): void
       setSettingsDirty(dirty: boolean): void

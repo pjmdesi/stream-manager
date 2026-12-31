@@ -84,13 +84,14 @@
 80. PLR-45
 81. PLR-47
 82. PLR-46
-83. LNCH-4
-84. LNCH-6
-85. SYNC-10
-86. GIT-2
-87. GIT-1
-88. PLR-50
-89. PLR-51
+83. PLR-50
+84. PLR-51
+85. PLR-52
+86. LNCH-4
+87. LNCH-6
+88. SYNC-10
+89. GIT-2
+90. GIT-1
 
 ## Next up
 
@@ -465,6 +466,12 @@
 
 - **PLR-51**
   New markers for where the user has saved a frame as an image (the built in "Save frame grab" functionality). This would need to scan for and match the files in the stream item folder, and save them in the new file (or _meta, whatever we decide) from PRL-50. It will help users know whether they have already grabbed a frame from the video and where, and take them directly there. These should probably be a different kind of marker, added only by the frame grab functionality, and only removeable by deleting the frame grab image file. We might want to tag frame with a comment or other metadata label grabs as well so SM can tell that it made the file. Probably not necessary for this functionality but maybe for future functionality. I'm thinking the markers will appear as smaller ice cream cone shapes in the same row as the current timeline markers, when hovered they will popup a small preview of the image (sized to around how big the thumbnails in the thumbnail track get when they are hovered). Clicking will still place the cursor. And maybe the frame grab button gets disabled when the playhead is exactly on the same timecode as a frame grab (to prevent copies).
+
+- **PLR-52** [impact:2]
+  popup player needs a better way to close. Observed a user getting confused that simply clicking on the pop-out closed it. If possible, I think a floating panel with buttons that is pinned to the window (and therefore not captured by a streaming app) would work. It should change the side its pinned to based on the pop-out's position relative to the desktop bounds. If it's too close to the top, the panel should go to the bottom. I think bottom and top are the only ones needed, but it should slide left and right if the user chooses to push the pop-out window off screen to a large extent. This panel could contain extra controls in addition to the close button. When this panel is added, left-click on the pop-out itself should play/pause. The new panel could have:
+  - play/pause
+  - simple playback scrubbable playback timeline (maybe it gets the markers?)
+  - close button for the pop-out
 
 ### Thumbnail editor
 
@@ -1003,7 +1010,7 @@
     - The open mismatches listed in `_color-catalog.md`.
   Built 2026-12-21, awaiting review. The 27 backgrounds take the named surface of their kind (menus, tooltips and the thumbnail editor's dialogs Panel, placeholders for a missing picture Well), which changes Slate by a shade or two there. Every plain hover is the hover layer now, and the linter refuses the plain form. The arrow of a list field is drawn from the theme's secondary text color. The two pill messages have the shape of the other tags. Of the catalog's mismatches, the Twitch tag text is fixed and the rest were resolved by earlier work; the sign-in result page stays dark (decided 2026-12-21). A sweep found 12 more places where a fixed white or black sat on a themed part (the line under the streams table's header, frames of color swatches, the arrows beside a gradient bar, the hover timecode of the Player, the White tag's waveform, the close button under the pointer and others): they take the theme's strongest text color or a named surface. Two fixes after the review the same day: the X of the close button takes the text of a Solid button on the red (white, dark once a theme's red is light), since the strongest text color read worse in a light theme; and the Player's hover timecode lies over the viewport scrollbar, which had drawn its bar across it. Left as they are, on purpose: the dark veil behind dialogs, black shadows, the Player's bleep block and marker halos. Two more misses found at review and fixed the same day: the rows of the Player's Session Videos (videos and clip drafts) have the theme's button corners, with what is inside them unchanged, and the floating panel of tools (the crop controls, the thumbnail editor's selection tools) has the theme's menu shape. Corner sweep the same day, after Slate went to squircles: the 83 places that still wrote a radius out on a button, a row, a tab, a note, a small label or a floating readout take the shape class of their kind (the kinds are listed in the style guide); pictures, swatches, marks over a picture and handles keep theirs, and so does the broadcast picker, whose items reach its edge. The tags in Manage Tags lost a weight of their own. Both pill messages and the White waveform were seen in the app that day.
 
-- **APP-19** [impact:2] [needs-review]
+- **APP-19** [impact:2] [done]
   One list for the tag palette. The colors themselves have been the theme file's `tags` section since 2026-12-12, but the list of colors and how each is drawn was written out several times: for chips, for waveforms, and for markers, with the exceptions of the four neutral colors in three places, and the colors of the kinds of files in the files grid and again in the video rows. A structure change with nothing to see, and the keys stored in users' data stay as they are.
   Built 2026-12-31, awaiting review: `src/shared/tagPalette.ts` is the one list (key, label, the theme's name, every look, and the colors of the kinds of files). The Tailwind config keeps the classes the list hands out, the linter refuses a tag color's class in a page, and tests hold that the list and the default theme name the same colors, that the stored keys stay, and that a look changes only on purpose. What is particular to tags (textures, the look of a topic tag) is `constants/tags.ts`.
 
@@ -1126,6 +1133,22 @@
     b. Thumbnail editor, Player and Launcher: with nothing focused or selected, Escape should close the session.
     c. Streams page: with a value in the search field, the sidebar closed and nothing focused, Escape should clear the search.
     d. The "Close sidebar" button, and every other button that does what Escape does after this pass, needs the shortcut hint in its tooltip.
+  Found 2026-12-31 by reading the code, with nothing run and no rule set yet:
+    e. There is no shared mechanism. Each page, dialog, and popup listens for the key itself, and which one acts is decided by where its listener sits.
+    f. The Streams page today: a focused search is cleared and left in one press, any other focused field takes nothing, then select mode ends, then the sidebar closes. The select mode of the files in the sidebar has no Escape, so the press closes the sidebar under it. Help lists the old order.
+    g. A dialog closes on Escape whatever has the focus. Where a field or a popup inside it does not stop the press, both act at once: the new-tag field and the color, texture, and link pickers of Manage Tags, the add-app dropdown of the Launcher, and the rows that save something under a name.
+    h. Escape means different things in fields: a rename and a track name are canceled, a tag field keeps its text (and takes one press when it has nothing to close), a color field is set to black and an opacity to 0, and a plain field does nothing.
+    i. Popups that close on a click elsewhere and not on Escape: the Player's track color picker and aspect dropdown, the Thumbnail editor's asset options and variant picker, the relay widget, the stream navigation menu, and the broadcast picker. The Thumbnail editor's Delete confirm ignores the key.
+    j. The Player takes Escape for its marker popup and its small time fields only. The Thumbnail editor has it for two popups, and the Launcher has none.
+  Decided 2026-12-31, the rules:
+    k. Escape goes back one level per press. On a page, in this order: a popup that was opened on purpose (a calendar, a color picker, the list of a select, a menu) or an AI suggestion on offer closes; a field that needs Enter (a rename, a track name, a name to save under) is canceled; whatever shows the focus is left, and a field that saves by itself saves; then the page's own levels. A button that a click focused shows no focus and is no level. A list of suggestions that shows only while typing (tags) is part of its field: the press that leaves the field takes the list with it.
+    l. The levels of the Streams page: the select mode of the files in the sidebar, the sidebar, the search (cleared), the select mode of the list. With a stream open and the search focused and filled, three presses: leave the field, close the sidebar, clear the search.
+    m. A dialog closes at once, whatever has the focus, as its Cancel or Close button would. A dialog that needs an answer does not close on Escape (the onboarding dialog).
+    n. Escape changes no value: a color field is left like any other field. Ctrl+Backspace, in either part of a color field, sets it to black, and to fully transparent where it has an opacity.
+    o. Ctrl+W closes what a page has open: the sidebar of the Streams page and of the Launcher, the Player's video, and the Thumbnail editor's session. With nothing open it does nothing, and it never closes the window (today the hidden menu closes the window with it, APP-106). Escape closes the two sidebars as a level of its own, and closes neither the video nor the session.
+    p. Ctrl+Q quits the app, through the same question a quit asks today. Decided against the worry that Q sits beside W: Alt+F4 needs the Fn key on many keyboards, and everything is saved.
+    q. In the Thumbnail editor Escape deselects the selected layers, as a level of its own. The Player has no level of its own beyond its popups and fields.
+  Open: nothing. What a quit did not ask about (APP-107) was built first, on 2026-12-31.
 
 - **APP-63** [perf] [maybe] [impact:4]
   Start helper processes (ffprobe, ffmpeg, PowerShell) from a worker so that the main process never waits on a process start, on any machine. Background in STR-58: a start is a blocking call, and where security software scans an executable at every start it holds the whole app (0.7 to 1.8 s per start in the portable build on the development machine). About 28 call sites in 7 files; the ffmpeg ones read progress from the process and kill it directly, so each needs a relay through the worker. Not yet proven: that starting a process from a worker works in Electron's main process. Only worth doing if starts are still slow somewhere once the helper copy from STR-58 is in.
@@ -1192,6 +1215,13 @@
 
 - **APP-105** [investigate] [impact:3]
   An independent security review of the app, by a reviewer that did not write the code: a separate AI session, another AI service, or a person. Planned for 2.10.0, so that it comes before 3.0.0 and its updater (APP-68). The question to answer: what could let someone take over a user's channel or files through the app. To go after: where the tokens and keys sit and what can read them; what can make the app run code or hand out a token (the windows' settings of APP-76, imported theme and preset files, the library's own data in a synced folder, raw ffmpeg arguments in a preset); everything the app opens or sends on the network (the relay, the sign-in, and the pop-out video were closed in 2026-12: INTG-1, INTG-6, PLR-48); the release channel (APP-102); and the packages the app ships. A review by an AI finds classes of mistakes and is no proof that nothing is left. Its result is a list of findings, each with how it was shown, and each becomes a ticket. A finding stays out of this file until it is fixed. Asked for 2026-12-29.
+
+- **APP-106** [investigate] [impact:2]
+  The app runs with Electron's hidden default menu, and that menu owns keys: Ctrl+W closes the window, Ctrl+R and Ctrl+Shift+R reload the page, F11 goes full screen, Ctrl+M minimizes, and Ctrl+Shift+I opens the developer tools. Read from the running test app on 2026-12-31 while looking at keys for APP-62. None of them was pressed, and the portable build was not checked. Decide which of them stay, and take the others away.
+
+- **APP-107** [bug] [impact:3] [needs-review]
+  A quit does not ask about everything it cuts off. The question before quitting comes up for conversions, for the file operations of auto-rules, and for an unsaved Settings change. It does not come up while the Stream Relay carries a stream, which then ends, nor while a combine runs, which is then killed. Read from the code on 2026-12-31 while deciding on a quit key for APP-62, and not run.
+  Built 2026-12-31, awaiting review: the question also comes up for a stream going through the relay, for a running or paused combine, and for cloud downloads and offloads that are not settled (decided the same day, the cloud files on top of the two that were found). What counts and the dialog's words are in `src/shared/quitQuestion.ts`, with tests, and every kind of ffmpeg child has to say how the question covers it. Tested in the built app with a real combine and real cloud requests for made-up files. Not run: a stream through the relay.
 
 ### Onboarding & Setup
 

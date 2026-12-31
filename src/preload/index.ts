@@ -1,5 +1,6 @@
 import { ipcRenderer, webUtils } from 'electron'
 import { exposeToOwnPage } from './exposeApi'
+import type { QuitBlockers } from '../shared/quitQuestion'
 
 // Expose a typed API surface to the renderer process
 exposeToOwnPage('api', {
@@ -748,8 +749,8 @@ exposeToOwnPage('api', {
   },
 
   // ── Quit confirmation ─────────────────────────────────────────────────────
-  onConfirmQuit: (cb: (data: { running: number; queued: number }) => void) => {
-    const handler = (_: Electron.IpcRendererEvent, data: { running: number; queued: number }) => cb(data)
+  onConfirmQuit: (cb: (data: QuitBlockers) => void) => {
+    const handler = (_: Electron.IpcRendererEvent, data: QuitBlockers) => cb(data)
     ipcRenderer.on('app:confirmQuit', handler)
     return () => ipcRenderer.removeListener('app:confirmQuit', handler)
   },

@@ -18,6 +18,10 @@ import { openJobLog, startJobLog, endJobLog, noteJobPaused, noteJobResumed, note
 // run in the conversion log (CONV-4).
 let activeCombine: { logId: string; cancelled: boolean; paused: boolean; kill: () => void; pause: () => void; resume: () => void } | null = null
 
+/** Whether a combine is running or paused, for the question before quitting
+ *  (src/shared/quitQuestion.ts). */
+export function isCombineRunning(): boolean { return activeCombine !== null }
+
 /** What the conversion log records a combine as: its inputs, the output,
  *  and the stream the output (or failing that, the first input) lives in. */
 function combineLogFields(files: string[], outputPath: string): JobLogFields {

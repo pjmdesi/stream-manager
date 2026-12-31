@@ -28,6 +28,22 @@ export type FfmpegPurpose =
   | 'relay'
   | 'probe'         // encoder list and encoder runtime tests
 
+/** How the question before quitting covers each kind of child (APP-107,
+ *  src/shared/quitQuestion.ts). A quit kills every child, so each purpose
+ *  says here what asks first, or why nothing has to. The list has to name
+ *  every purpose, so a new kind of child cannot be added without that
+ *  decision. */
+export const QUIT_QUESTION_COVERS: Record<FfmpegPurpose, string> = {
+  convert: 'asked: counted with the converter\'s jobs',
+  'clip-segment': 'asked: a clip export is a converter job',
+  'clip-export': 'asked: a clip export is a converter job',
+  combine: 'asked: the Combine page\'s one run',
+  relay: 'asked while it carries a stream; a relay that only listens ends without a question',
+  'audio-extract': 'not asked: the Player extracts the tracks again when they are needed',
+  waveform: 'not asked: a waveform is read again when it is needed',
+  probe: 'not asked: a test of the encoders that takes seconds and is run again',
+}
+
 /** The state a spawn site hands over: who owns the child in SM's terms and
  *  how to ask whether that owner still wants it. */
 export interface ChildOwner {
