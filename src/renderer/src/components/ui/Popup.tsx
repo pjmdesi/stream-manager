@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import { placePopup, type PopupAlign, type PopupSide } from '../../../../shared/popupPlacement'
+import { placePopup, type PopupAlign, type PopupPlace, type PopupSide, type PopupSideAlign } from '../../../../shared/popupPlacement'
 import { useEscapeCloses } from '../../lib/escape'
 
 /** The window's title bar is part of the page (the `top-10` rule of the
@@ -14,20 +14,18 @@ const TITLE_BAR = 40
  *  is drawn where it still says it is. */
 const OUT_OF_SIGHT_FRAMES = 3
 
-export interface PopupProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
+interface PopupBase extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
   /** What the popup belongs to: the element, or a ref to it. The popup
    *  follows it, and a click on it does not count as a click elsewhere, so
    *  the control that opens the popup can close it again. */
   anchor: RefObject<HTMLElement | null> | HTMLElement | null
-  /** Called for a click elsewhere, for Escape, and when the anchor is no
-   *  longer in sight. The caller takes the popup away. */
-  onClose: () => void
   /** The sides to try, in this order (src/shared/popupPlacement.ts). */
   sides?: PopupSide[]
   /** How it lines up with the anchor below or above it. */
   align?: PopupAlign
-  /** How it lines up with the anchor to its left or right. */
-  sideAlign?: PopupAlign
+  /** How it lines up with the anchor to its left or right; `room` is the
+   *  end of the anchor from which the window has more room. */
+  sideAlign?: PopupSideAlign
   /** The space between the anchor and the popup. */
   gap?: number
   /** Stays off the whole panel the anchor sits in, where that panel is
@@ -36,20 +34,39 @@ export interface PopupProps extends Omit<React.HTMLAttributes<HTMLDivElement>, '
    *  it fits there. */
   avoidPanel?: boolean
   prefer?: 'left' | 'right'
-  /** `anchor`: as wide as the anchor, as a list under a field is. */
+  /** `anchor`: as wide as the anchor, as a list under a field is (a
+   *  `minWidth` in `style` still holds). */
   width?: 'anchor'
+  /** For a list that can scroll: the tallest it gets in pixels, or `room`
+   *  when only the window limits it. The popup is then never taller than
+   *  the room on its side. What scrolls is the caller's choice: the popup
+   *  itself (`overflow-y-auto`), or a part of it (the popup a column, that
+   *  part `min-h-0 overflow-y-auto`). */
+  maxHeight?: number | 'room'
   /** More that counts as inside for a click elsewhere, besides the popup,
    *  what is drawn from inside it, and the anchor. */
   inside?: RefObject<HTMLElement | null>[]
   /** Gets the focus when Escape closes the popup. */
   focusBack?: RefObject<HTMLElement | null>
-  /** False for a popup whose owner closes it on a click elsewhere and on
-   *  Escape itself (`usePopupDismiss`). */
-  dismiss?: boolean
   /** The popup's element, for an owner that needs it. */
   popRef?: RefObject<HTMLDivElement>
   children: ReactNode
 }
+
+export type PopupProps = PopupBase & ({
+  /** Called for a click elsewhere, for Escape, and when the anchor is no
+   *  longer in sight. The caller takes the popup away. */
+  onClose: () => void
+  dismiss?: true
+} | {
+  /** False for a popup whose owner decides when it is there: a click
+   *  elsewhere and Escape are the owner's to act on (`usePopupDismiss`, or
+   *  a field that shows the popup while it is typed in). */
+  dismiss: false
+  /** Called when the anchor is no longer in sight. Left out, the popup is
+   *  hidden for as long and is back when the anchor is. */
+  onClose?: () => void
+})
 
 /**
  * THE popup: everything that opens from a control and floats beside it (a
@@ -59,7 +76,8 @@ export interface PopupProps extends Omit<React.HTMLAttributes<HTMLDivElement>, '
  *   can cut it off, above dialogs and panels and under tooltips.
  * - Where it goes is the one rule of src/shared/popupPlacement.ts: the first
  *   of `sides` with room, lined up as `align` says, kept inside the window
- *   and under the title bar.
+ *   and under the title bar. A list that can scroll (`maxHeight`) is cut to
+ *   the room on its side.
  * - It follows its anchor. The anchor can move under it (a panel that
  *   scrolls or is dragged, a window that is resized, a layout that
  *   changes), so the popup looks where the anchor is on every frame. If the
@@ -78,37 +96,44 @@ export interface PopupProps extends Omit<React.HTMLAttributes<HTMLDivElement>, '
  * line: a menu of such rows takes `flex flex-col` (as wide as its widest
  * row) or a width.
  */
-export function Popup({ anchor, onClose, sides = ['below', 'above'], align = 'start', sideAlign = 'start', gap = 4, avoidPanel = false, prefer, width, inside, focusBack, dismiss = true, popRef, className = '', style, onClick, children, ...rest }: PopupProps) {
+export function Popup({ anchor, onClose, sides = ['below', 'above'], align = 'start', sideAlign = 'start', gap = 4, avoidPanel = false, prefer, width, maxHeight, inside, focusBack, dismiss = true, popRef, className = '', style, onClick, children, ...rest }: PopupProps) {
   const ownRef = useRef<HTMLDivElement>(null)
   const ref = popRef ?? ownRef
-  const [pos, setPos] = useState<{ left: number; top: number; width?: number } | null>(null)
   // What the frame loop and the listeners go by: always the newest.
-  const now = useRef({ anchor, onClose, sides, align, sideAlign, gap, avoidPanel, prefer, width, inside })
-  now.current = { anchor, onClose, sides, align, sideAlign, gap, avoidPanel, prefer, width, inside }
+  const now = useRef({ anchor, onClose, sides, align, sideAlign, gap, avoidPanel, prefer, width, maxHeight, inside })
+  now.current = { anchor, onClose, sides, align, sideAlign, gap, avoidPanel, prefer, width, maxHeight, inside }
   const anchorEl = (): HTMLElement | null => {
     const a = now.current.anchor
     return a instanceof HTMLElement ? a : a?.current ?? null
   }
 
+  // Its place is written to the element itself, on the frame it is found,
+  // and not through React's state, which draws a frame later: a popup above
+  // its anchor would trail its own height while a list in it is typed in,
+  // and every popup its anchor while a panel scrolls. React is given none
+  // of these style properties after the first draw, so it does not take
+  // them back.
   useLayoutEffect(() => {
+    const pop = ref.current
+    if (!pop) return
+    const written: Record<string, string> = {}
+    const write = (key: 'left' | 'top' | 'width' | 'maxHeight' | 'opacity' | 'visibility', value: string): boolean => {
+      if (written[key] === value) return false
+      written[key] = value
+      pop.style[key] = value
+      return true
+    }
+    // Until it has a place it is see-through (and not hidden, which would
+    // refuse the focus to a field in it).
+    write('opacity', '0')
     let frame = 0
-    let last = ''
     let unseen = 0
     const follow = (): void => {
       frame = requestAnimationFrame(follow)
-      const el = anchorEl(), pop = ref.current
-      if (!el || !pop) return
+      const el = anchorEl()
+      if (!el) return
       const o = now.current
       const a = el.getBoundingClientRect()
-      // Its own size to the part of a pixel: `offsetHeight` is a whole
-      // number, which would leave a popup that sits above its anchor up to
-      // half a pixel off.
-      const own = pop.getBoundingClientRect()
-      const asWide = o.width === 'anchor' ? a.width : undefined
-      const place = placePopup(a, asWide ?? own.width, own.height, window.innerWidth, window.innerHeight, {
-        sides: o.sides, align: o.align, sideAlign: o.sideAlign, gap: o.gap, topInset: TITLE_BAR, prefer: o.prefer,
-        avoid: o.avoidPanel ? el.closest('[data-popup-avoid]')?.getBoundingClientRect() : undefined,
-      })
       // Scrolled out of its panel or out of the window, or covered by
       // something that opened: whatever is at the anchor's middle is then
       // no part of the anchor, or nothing is. (The popup itself only ever
@@ -116,9 +141,34 @@ export function Popup({ anchor, onClose, sides = ['below', 'above'], align = 'st
       // close itself.)
       const hit = document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2)
       if (hit && (el.contains(hit) || pop.contains(hit))) unseen = 0
-      else if (++unseen >= OUT_OF_SIGHT_FRAMES) { o.onClose(); return }
-      const key = `${place.left},${place.top},${asWide ?? ''}`
-      if (key !== last) { last = key; setPos({ left: place.left, top: place.top, width: asWide }) }
+      else if (++unseen >= OUT_OF_SIGHT_FRAMES) {
+        if (o.onClose) o.onClose()
+        else write('visibility', 'hidden')
+        return
+      }
+      if (o.width === 'anchor') write('width', `${a.width}px`)
+      const list = o.maxHeight !== undefined
+      const place = (): PopupPlace => {
+        // Its own size to the part of a pixel: `offsetHeight` is a whole
+        // number, which would leave a popup that sits above its anchor up
+        // to half a pixel off. A list that scrolls itself is measured by
+        // all it holds, whatever it is cut to at the moment.
+        const own = pop.getBoundingClientRect()
+        return placePopup(a, own.width, own.height + (list ? pop.scrollHeight - pop.clientHeight : 0), window.innerWidth, window.innerHeight, {
+          sides: o.sides, align: o.align, sideAlign: o.sideAlign, gap: o.gap, topInset: TITLE_BAR, prefer: o.prefer,
+          avoid: o.avoidPanel ? el.closest('[data-popup-avoid]')?.getBoundingClientRect() : undefined,
+          maxHeight: o.maxHeight === 'room' ? Infinity : o.maxHeight,
+        })
+      }
+      let at = place()
+      // A list is cut to the room on its side first, and placed by the
+      // height it then has (a list of which a part scrolls only shows its
+      // height once it is cut).
+      if (at.maxHeight !== undefined && write('maxHeight', `${at.maxHeight}px`)) at = place()
+      write('left', `${at.left}px`)
+      write('top', `${at.top}px`)
+      write('opacity', '')
+      write('visibility', '')
     }
     follow()
     return () => cancelAnimationFrame(frame)
@@ -136,20 +186,21 @@ export function Popup({ anchor, onClose, sides = ['below', 'above'], align = 'st
       const t = e.target as Node
       if (ref.current?.contains(t) || anchorEl()?.contains(t)) return
       if (now.current.inside?.some(r => r.current?.contains(t))) return
-      now.current.onClose()
+      now.current.onClose?.()
     }
     document.addEventListener('mousedown', onDown)
     return () => document.removeEventListener('mousedown', onDown)
   }, [ref, dismiss])
-  useEscapeCloses(dismiss, () => { now.current.onClose(); focusBack?.current?.focus() })
+  useEscapeCloses(dismiss, () => { now.current.onClose?.(); focusBack?.current?.focus() })
 
   return createPortal(
     <div
       {...rest}
       ref={ref}
       className={`fixed z-[10000] ${className}`}
-      // Out of sight until it has been measured and placed.
-      style={{ ...style, ...(pos ? { left: pos.left, top: pos.top, ...(pos.width !== undefined ? { width: pos.width } : {}) } : { left: 0, top: 0, visibility: 'hidden' }) }}
+      // The window's corner until it has been measured and placed, where
+      // nothing holds its size in.
+      style={{ left: 0, top: 0, ...style }}
       // The note lasts for this one press: it is taken back right after, heard at the document or not.
       onMouseDownCapture={e => { pressedInside.current = true; setTimeout(() => { pressedInside.current = false }, 0); rest.onMouseDownCapture?.(e) }}
       // The popup is drawn elsewhere on the page but is a child of its

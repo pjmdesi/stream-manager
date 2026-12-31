@@ -27,6 +27,9 @@ export interface PopupPlace {
   left: number
   top: number
   side: PopupSide
+  /** For a list that can scroll (`maxHeight` in the options): how tall it
+   *  may be where it was placed. */
+  maxHeight?: number
 }
 
 const clamp = (n: number, min: number, max: number): number => Math.max(min, Math.min(n, max))
@@ -36,13 +39,20 @@ const clamp = (n: number, min: number, max: number): number => Math.max(min, Mat
  *  edges (right edges, or bottoms). */
 export type PopupAlign = 'start' | 'center' | 'end'
 
+/** How a popup lines up with its anchor when it sits to its left or right:
+ *  as above, or `room`, the end of the anchor from which the window has
+ *  more room. That is tops together in the upper part of the window and
+ *  bottoms together in the lower part, so the popup grows to where the room
+ *  is. */
+export type PopupSideAlign = PopupAlign | 'room'
+
 export interface PlaceOptions {
   /** The sides to try, in this order. The first with room is taken. */
   sides?: PopupSide[]
   /** How it lines up with the anchor when it is below or above it. */
   align?: PopupAlign
   /** How it lines up with the anchor when it is to its left or right. */
-  sideAlign?: PopupAlign
+  sideAlign?: PopupSideAlign
   /** The space between the anchor and the popup. */
   gap?: number
   /** The space kept to the window's edges. */
@@ -54,6 +64,11 @@ export interface PlaceOptions {
   avoid?: Box
   /** The side of `avoid` it takes whenever it fits there. */
   prefer?: 'left' | 'right'
+  /** For a list that can scroll: the tallest it gets, or Infinity when only
+   *  the window limits it. `height` is then what the list would take with
+   *  nothing holding it in, and the answer's `maxHeight` says how tall it may
+   *  be where it was placed. */
+  maxHeight?: number
 }
 
 /** The top left corner of a popup of `width` by `height` at `anchor`, in a
@@ -70,39 +85,60 @@ export interface PlaceOptions {
  *  With `avoid`, the popup goes to the left or the right of that panel,
  *  whichever has more room (or `prefer`, when it fits there), at the
  *  anchor's height, and only if neither has any is it placed by the anchor
- *  alone. */
+ *  alone.
+ *
+ *  With `maxHeight`, the popup is a list that can scroll. It is never
+ *  taller than the room on its side, so it is never pushed over its anchor
+ *  or out of the window: beside the anchor it stays lined up with it and is
+ *  cut to the room from there. Below and above, a list with a tallest size
+ *  is judged by that size and not by what it holds right now, so that it
+ *  does not change sides while it is typed in; a list with none (Infinity)
+ *  is judged by all it holds. */
 export function placePopup(anchor: Box, width: number, height: number, viewWidth: number, viewHeight: number, options: PlaceOptions = {}): PopupPlace {
-  const { sides = ['below', 'above', 'left', 'right'], align = 'end', sideAlign = 'start', gap = 6, pad = 8, topInset = 0, avoid, prefer } = options
-  const minTop = pad + topInset
+  const { sides = ['below', 'above', 'left', 'right'], align = 'end', sideAlign = 'start', gap = 6, pad = 8, topInset = 0, avoid, prefer, maxHeight } = options
+  const minTop = pad + topInset, maxBottom = viewHeight - pad
   const lined = (how: PopupAlign, from: number, to: number, size: number): number => (how === 'start' ? from : how === 'end' ? to - size : from + (to - from - size) / 2)
   const inX = (left: number): number => clamp(left, pad, Math.max(pad, viewWidth - width - pad))
-  const inY = (top: number): number => clamp(top, minTop, Math.max(minTop, viewHeight - height - pad))
+  const inY = (top: number, tall: number): number => clamp(top, minTop, Math.max(minTop, maxBottom - tall))
+  // Beside the anchor: the end of it the popup lines up with.
+  const beside: PopupAlign = sideAlign === 'room' ? (maxBottom - anchor.top >= anchor.bottom - minTop ? 'start' : 'end') : sideAlign
   if (avoid) {
     const leftRoom = avoid.left - gap - pad - width, rightRoom = viewWidth - pad - (avoid.right + gap) - width
     if (leftRoom >= 0 || rightRoom >= 0) {
       const toLeft = prefer === 'left' && leftRoom >= 0 ? true : prefer === 'right' && rightRoom >= 0 ? false : leftRoom >= rightRoom
-      const top = inY(lined(sideAlign, anchor.top, anchor.bottom, height))
+      const top = inY(lined(beside, anchor.top, anchor.bottom, height), height)
       return toLeft ? { left: avoid.left - gap - width, top, side: 'left' } : { left: avoid.right + gap, top, side: 'right' }
     }
   }
+  // The height that is free on each side: below and above the anchor, and
+  // beside it from the end the popup lines up with.
+  const freeBeside = beside === 'start' ? maxBottom - Math.max(minTop, anchor.top) : beside === 'end' ? Math.min(maxBottom, anchor.bottom) - minTop : maxBottom - minTop
+  const free: Record<PopupSide, number> = { below: maxBottom - (anchor.bottom + gap), above: anchor.top - gap - minTop, left: freeBeside, right: freeBeside }
+  // What a side below or above must have room for.
+  const want = maxHeight !== undefined && Number.isFinite(maxHeight) ? maxHeight : height
   const room: Record<PopupSide, number> = {
-    below: viewHeight - pad - (anchor.bottom + gap) - height,
-    above: anchor.top - gap - minTop - height,
+    below: free.below - want,
+    above: free.above - want,
     left: anchor.left - gap - pad - width,
     right: viewWidth - pad - (anchor.right + gap) - width,
   }
   const at = (side: PopupSide): PopupPlace => {
-    if (side === 'below') return { left: inX(lined(align, anchor.left, anchor.right, width)), top: anchor.bottom + gap, side }
-    if (side === 'above') return { left: inX(lined(align, anchor.left, anchor.right, width)), top: anchor.top - gap - height, side }
-    if (side === 'left') return { left: anchor.left - gap - width, top: inY(lined(sideAlign, anchor.top, anchor.bottom, height)), side }
-    return { left: anchor.right + gap, top: inY(lined(sideAlign, anchor.top, anchor.bottom, height)), side }
+    // A list is cut to the room on its side; anything else is as tall as it is.
+    const cap = maxHeight === undefined ? undefined : Math.max(0, Math.min(maxHeight, free[side]))
+    const tall = cap === undefined ? height : Math.min(height, cap)
+    const list = cap === undefined ? {} : { maxHeight: cap }
+    if (side === 'below') return { left: inX(lined(align, anchor.left, anchor.right, width)), top: anchor.bottom + gap, side, ...list }
+    if (side === 'above') return { left: inX(lined(align, anchor.left, anchor.right, width)), top: anchor.top - gap - tall, side, ...list }
+    const top = cap === undefined || beside === 'center' ? inY(lined(beside, anchor.top, anchor.bottom, tall), tall)
+      : beside === 'start' ? Math.max(minTop, anchor.top) : Math.min(maxBottom, anchor.bottom) - tall
+    return { left: side === 'left' ? anchor.left - gap - width : anchor.right + gap, top, side, ...list }
   }
   const fits = sides.find(side => room[side] >= 0)
   if (fits) return at(fits)
   // Nowhere to go whole: the side with the most room, kept inside the window.
   const best = sides.reduce((a, b) => (room[b] > room[a] ? b : a))
   const place = at(best)
-  return { left: inX(place.left), top: inY(place.top), side: best }
+  return { ...place, left: inX(place.left), top: maxHeight === undefined ? inY(place.top, height) : place.top }
 }
 
 /** A popup beside its anchor that may never cover it (the color picker

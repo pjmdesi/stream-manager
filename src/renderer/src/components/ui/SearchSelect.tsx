@@ -1,10 +1,8 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { useEscapeCloses } from '../../lib/escape'
-import { createPortal } from 'react-dom'
+import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { SearchField } from './SearchField'
 import { SELECT_PAD } from './Input'
 import { fieldClass, type FieldSize, type FieldTone } from './field'
-import { useAnchorRect } from '../../hooks/useAnchorRect'
+import { Popup } from './Popup'
 
 export interface SearchSelectOption {
   value: string
@@ -39,10 +37,10 @@ const ROW: Record<FieldSize, string> = {
   sm: 'px-3 py-1.5 [contain-intrinsic-size:auto_1.75rem]',
   dense: 'px-2 py-1 [contain-intrinsic-size:auto_1.5rem]',
 }
-/** The space between the field and its list, the space kept to the window's
- *  edges, the tallest the list of options gets, what the search row takes,
- *  and the narrowest the list is. */
-const GAP = 4, PAD = 8, LIST_MAX = 280, SEARCH_ROW = 34, MIN_WIDTH = 220
+/** The tallest the list of options gets, what the search row over it takes,
+ *  the two border lines of the popup they are in, and the narrowest that
+ *  popup is. */
+const LIST_MAX = 280, SEARCH_ROW = 33, BORDERS = 2, MIN_WIDTH = 220
 /** How many options Page Up and Page Down move by. */
 const PAGE = 8
 
@@ -57,11 +55,13 @@ const PAGE = 8
  * and Tab close it. With the focus on the closed field, typing a letter
  * opens the list with that letter searched for.
  *
- * The list is drawn in a portal, so a scrolling panel does not cut it off,
- * below the field or above it when there is more room there, and it stays
- * with the field while the panel scrolls. Rows that are not on screen are
- * not laid out, so a long list whose rows each show something costly (a
- * sample in its own font) opens at once.
+ * The list is drawn with `Popup`, so a scrolling panel does not cut it
+ * off: below the field, or above it when only there it has room for its
+ * full height, never taller than the room, and with the field while the
+ * panel scrolls. It goes by its tallest size and not by what the search has
+ * left in it, so it does not change sides while it is typed in. Rows that
+ * are not on screen are not laid out, so a long list whose rows each show
+ * something costly (a sample in its own font) opens at once.
  */
 export function SearchSelect({
   value, onChange, options, size = 'lg', tone, 'aria-label': ariaLabel,
@@ -71,13 +71,11 @@ export function SearchSelect({
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   /** The next scroll to the marked row centers it (on opening) instead of
    *  moving just far enough. */
   const center = useRef(false)
   const listId = useId()
-  const rect = useAnchorRect(triggerRef, open)
 
   const chosen = options.find(o => o.value === value)
   const needle = query.trim().toLowerCase()
@@ -109,49 +107,31 @@ export function SearchSelect({
     close(true)
   }
 
-  // A press outside the field and its list closes the list.
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e: MouseEvent): void => {
-      const target = e.target as Node
-      if (!triggerRef.current?.contains(target) && !panelRef.current?.contains(target)) setOpen(false)
-    }
-    document.addEventListener('mousedown', onDown)
-    return () => { document.removeEventListener('mousedown', onDown) }
-  }, [open])
-  // Escape closes the list and the focus goes back to the field. The press
-  // does not also close a dialog the field is in (lib/escape.ts).
-  useEscapeCloses(open, () => { setOpen(false); triggerRef.current?.focus() })
-
-  // The field scrolled out of its panel: the list goes with it.
-  const placed = useRef(false)
-  useEffect(() => {
-    if (!open) { placed.current = false; return }
-    if (rect) placed.current = true
-    else if (placed.current) setOpen(false)
-  }, [open, rect])
-
-  // Keeps the marked row in view.
+  // Keeps the marked row in view. (The popup has cut the list to its room
+  // by now: its layout effect runs before this one.)
   useLayoutEffect(() => {
-    if (!open || !rect) return
+    if (!open) return
     const row = listRef.current?.querySelector<HTMLElement>('[data-active="true"]')
     row?.scrollIntoView({ block: center.current ? 'center' : 'nearest' })
     center.current = false
-    // `rect` is in the list so the first scroll happens once the list is drawn.
-  }, [open, active, needle, rect === null]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, active, needle])
 
   const move = (by: number): void => setActive(i => Math.min(shown.length - 1, Math.max(0, i + by)))
 
+  // A press outside the field and its list closes the list, and so does
+  // the field scrolling out of its panel. Escape closes it with the focus
+  // going back to the field, and a dialog the field is in stays open for
+  // that press (ui/Popup.tsx).
   let panel: ReactNode = null
-  if (open && rect) {
-    const below = window.innerHeight - rect.bottom - GAP - PAD, above = rect.top - GAP - PAD
-    const up = below < Math.min(LIST_MAX, 180) + SEARCH_ROW && above > below
-    const width = Math.max(rect.width, MIN_WIDTH)
-    const left = Math.max(PAD, Math.min(rect.left, window.innerWidth - PAD - width))
-    panel = createPortal(
-      <div
-        ref={panelRef}
-        style={{ position: 'fixed', left, width, zIndex: 9999, ...(up ? { bottom: window.innerHeight - rect.top + GAP } : { top: rect.bottom + GAP }) }}
+  if (open) {
+    panel = (
+      <Popup
+        anchor={triggerRef}
+        onClose={() => setOpen(false)}
+        focusBack={triggerRef}
+        width="anchor"
+        style={{ minWidth: MIN_WIDTH }}
+        maxHeight={LIST_MAX + SEARCH_ROW + BORDERS}
         className="bg-panel border-line menu-shape shadow-xl overflow-hidden flex flex-col"
         onKeyDown={e => {
           const by = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : e.key === 'PageDown' ? PAGE : e.key === 'PageUp' ? -PAGE : 0
@@ -179,8 +159,7 @@ export function SearchSelect({
           id={listId}
           role="listbox"
           aria-label={ariaLabel}
-          className="overflow-y-auto"
-          style={{ maxHeight: Math.max(72, Math.min(LIST_MAX, (up ? above : below) - SEARCH_ROW)) }}
+          className="overflow-y-auto min-h-0"
           // The search box keeps the focus while the list is used with the mouse.
           onMouseDown={e => e.preventDefault()}
         >
@@ -203,8 +182,7 @@ export function SearchSelect({
             </div>
           ))}
         </div>
-      </div>,
-      document.body,
+      </Popup>
     )
   }
 

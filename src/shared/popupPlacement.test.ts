@@ -3,7 +3,7 @@
 // the imports carry their extension for Node.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { placeBeside, placePopup, boxesOverlap, type Box } from './popupPlacement.ts'
+import { placeBeside, placePopup, boxesOverlap, type Box, type PopupSide } from './popupPlacement.ts'
 
 // The picker's popup and the app's smallest window.
 const W = 330, H = 490, VIEW_W = 1000, VIEW_H = 700
@@ -154,4 +154,52 @@ test('beside a panel it stays off, it lines up with the anchor as told', () => {
   const panel: Box = { left: 300, top: 100, right: 700, bottom: 600 }
   assert.deepEqual(placePopup(button, 200, 100, ...VIEW, { avoid: panel, sideAlign: 'start' }), { left: 706, top: 300, side: 'right' })
   assert.deepEqual(placePopup(button, 200, 100, ...VIEW, { avoid: panel, sideAlign: 'center' }), { left: 706, top: 262, side: 'right' })
+})
+
+// Lists that scroll (APP-39, third batch): a tallest size, and never more than the room.
+test('a list is as tall as its tallest size where there is room for that', () => {
+  assert.deepEqual(placePopup(button, 200, 900, ...VIEW, { sides: ['below', 'above'], align: 'start', gap: 4, maxHeight: 300 }), { left: 500, top: 328, side: 'below', maxHeight: 300 })
+})
+
+test('a list with a tallest size goes by that size, so typing in it does not move it to the other side', () => {
+  // 200 free below the button, 600 above it. Long or narrowed down to a few rows, the list is above.
+  const low: Box = { left: 500, top: 564, right: 620, bottom: 588 }
+  const long = placePopup(low, 200, 900, ...VIEW, { sides: ['below', 'above'], align: 'start', gap: 4, topInset: 40, maxHeight: 300 })
+  assert.deepEqual(long, { left: 500, top: 564 - 4 - 300, side: 'above', maxHeight: 300 })
+  const short = placePopup(low, 200, 90, ...VIEW, { sides: ['below', 'above'], align: 'start', gap: 4, topInset: 40, maxHeight: 300 })
+  assert.deepEqual(short, { left: 500, top: 564 - 4 - 90, side: 'above', maxHeight: 300 })
+})
+
+test('with room for its tallest size on neither side, a list takes the side with more and is cut to it', () => {
+  const mid: Box = { left: 500, top: 400, right: 620, bottom: 424 }
+  // Below: 800 - 8 - 428 = 364. Above: 400 - 4 - 48 = 348.
+  assert.deepEqual(placePopup(mid, 200, 900, ...VIEW, { sides: ['below', 'above'], align: 'start', gap: 4, topInset: 40, maxHeight: 500 }), { left: 500, top: 428, side: 'below', maxHeight: 364 })
+})
+
+test('a list that only the window limits goes by all it holds, and is cut to the room on its side', () => {
+  const opts = { sides: ['below', 'above'] as const, align: 'start' as const, gap: 4, topInset: 40, maxHeight: Infinity }
+  const low: Box = { left: 500, top: 564, right: 620, bottom: 588 }
+  // 150 high: it fits in the 200 below. 400 high: only above. 900 high: nowhere, so above, cut to the 512 there.
+  assert.deepEqual(placePopup(low, 200, 150, ...VIEW, { ...opts, sides: [...opts.sides] }), { left: 500, top: 592, side: 'below', maxHeight: 200 })
+  assert.deepEqual(placePopup(low, 200, 400, ...VIEW, { ...opts, sides: [...opts.sides] }), { left: 500, top: 564 - 4 - 400, side: 'above', maxHeight: 512 })
+  assert.deepEqual(placePopup(low, 200, 900, ...VIEW, { ...opts, sides: [...opts.sides] }), { left: 500, top: 48, side: 'above', maxHeight: 512 })
+})
+
+test('beside its anchor a list stays lined up with it and is cut to the room from there', () => {
+  // Tops together: it is not pushed up to fit, as a popup that cannot scroll is.
+  const beside = placePopup(button, 200, 900, ...VIEW, { sides: ['left'], gap: 8, topInset: 40, maxHeight: Infinity })
+  assert.deepEqual(beside, { left: 500 - 8 - 200, top: 300, side: 'left', maxHeight: 800 - 8 - 300 })
+  assert.equal(placePopup(button, 200, 900, ...VIEW, { sides: ['left'], gap: 8, topInset: 40 }).top, 48)
+})
+
+test('lined up by room, a list beside its anchor grows to where the room is', () => {
+  const opts = { sides: ['right'] as PopupSide[], sideAlign: 'room' as const, gap: 4, topInset: 40, maxHeight: Infinity }
+  // In the upper part of the window: tops together, it grows down.
+  const high: Box = { left: 0, top: 100, right: 208, bottom: 144 }
+  assert.deepEqual(placePopup(high, 288, 276, ...VIEW, opts), { left: 212, top: 100, side: 'right', maxHeight: 800 - 8 - 100 })
+  // At the foot of the window: bottoms together, it grows up.
+  const low: Box = { left: 0, top: 700, right: 208, bottom: 744 }
+  assert.deepEqual(placePopup(low, 288, 276, ...VIEW, opts), { left: 212, top: 744 - 276, side: 'right', maxHeight: 744 - 48 })
+  // And a list longer than the room there ends under the title bar.
+  assert.equal(placePopup(low, 288, 2000, ...VIEW, opts).top, 48)
 })

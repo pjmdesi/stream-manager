@@ -1,11 +1,10 @@
 import React, { useEffect, useState, useRef } from 'react'
-import ReactDOM from 'react-dom'
 import { TrendingUpDown, Calendar, RotateCcw, X, Loader2 } from 'lucide-react'
 import { useStore } from '../hooks/useStore'
 import { useAdaptivePoll } from '../hooks/useAdaptivePoll'
 import { useAnimationConfig } from '../hooks/useAnimationConfig'
 import { Tooltip } from './ui/Tooltip'
-import { useEscapeCloses } from '../lib/escape'
+import { Popup } from './ui/Popup'
 import { SlideOpen } from './ui/Slide'
 import { TruncatedText } from './ui/TruncatedText'
 import { formatTimecode } from '../lib/formatTimecode'
@@ -50,7 +49,6 @@ export function StreamRelayWidget({
   const [upcoming, setUpcoming] = useState<LiveBroadcast[]>([])
   const [lifecycle, setLifecycle] = useState<OrchestratorEvent | null>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
-  useEscapeCloses(pickerOpen, () => setPickerOpen(false))
   // Two anchors, one per mode: since the choreography keeps BOTH modes'
   // trigger elements mounted simultaneously (the expanded body persists
   // at zero height while collapsed), a single shared ref would be left
@@ -130,89 +128,70 @@ export function StreamRelayWidget({
   const broadcast = active.broadcast
   const broadcastTitle = broadcast?.snippet?.title?.trim() || 'Untitled broadcast'
 
-  // Picker dropdown — portalled out so the nav's overflow-hidden doesn't clip
-  // it, anchored to whichever pickerAnchorRef element is mounted (the compact
-  // collapsed trigger or the expanded active-broadcast row). Shared by both
-  // modes so the broadcast can be picked without expanding the sidebar.
+  // The list of broadcasts, drawn with `Popup` so the nav's overflow-hidden
+  // does not clip it. It hangs from whichever of the two anchors is there
+  // (the compact collapsed trigger or the expanded active-broadcast row), so
+  // the broadcast can be picked without expanding the sidebar: to the right
+  // of it, lined up with the end of it that has more room in the window.
+  // At the nav's foot, the widget's usual home, that is bottoms together,
+  // growing upward (APP-13: tops together, it ran past the window's bottom
+  // edge). It is never taller than the room it has, and scrolls.
   const renderPickerDropdown = () => {
     const anchor = (collapsed ? collapsedAnchorRef.current : expandedAnchorRef.current)
       ?? expandedAnchorRef.current ?? collapsedAnchorRef.current
     if (!pickerOpen || !anchor) return null
-    const rect = anchor.getBoundingClientRect()
-    // Anchor in the lower half (the widget's usual home at the nav's
-    // bottom): align the popup's BOTTOM with the anchor and let it grow
-    // upward — top-aligning with the 160px maxHeight floor ran the box
-    // past the window's bottom edge (APP-13). Upper half keeps the
-    // original top-aligned, grow-down behavior. Same flip scheme as the
-    // sidebar's episode picker, adapted for side placement.
-    const alignBottom = rect.top > window.innerHeight / 2
-    const positionStyle: React.CSSProperties = alignBottom
-      ? {
-          position: 'fixed',
-          bottom: Math.max(8, window.innerHeight - rect.bottom),
-          left: rect.right + 4,
-          zIndex: 61,
-          maxHeight: Math.max(160, rect.bottom - 12),
-        }
-      : {
-          position: 'fixed',
-          top: rect.top,
-          left: rect.right + 4,
-          zIndex: 61,
-          maxHeight: Math.max(160, window.innerHeight - rect.top - 12),
-        }
-    return ReactDOM.createPortal(
-      <>
-        <div className="fixed inset-0 z-[60]" onClick={() => setPickerOpen(false)} />
-        <div
-          style={positionStyle}
-          className="bg-panel border-line menu-shape shadow-xl w-72 overflow-y-auto"
-        >
-          <div className="sticky top-0 z-10 bg-panel px-3 py-2 border-b border-line-soft flex items-center gap-2">
-            <span className="text-[10px] uppercase tracking-wider text-secondary font-semibold">Pick a broadcast</span>
-            <Tooltip content="Refresh from YouTube" side="bottom">
-              <button
-                onClick={refreshUpcoming}
-                className="ml-auto p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors"
-              >
-                <RotateCcw size={11} />
-              </button>
-            </Tooltip>
-          </div>
-          {/* Auto-pick row — clears the manual override */}
-          <button
-            onClick={() => pickBroadcast(null)}
-            className={`flex flex-col items-start w-full px-3 py-2 text-left transition-colors border-b border-line-soft ${
-              !active.isManual ? 'bg-accent-600/20 text-accent-200' : 'text-label hover-layer'
-            }`}
-          >
-            <span className="text-[11px] font-medium">Use today's broadcast (auto)</span>
-            <span className="text-[10px] text-secondary">SM auto-picks the same-day broadcast nearest to now</span>
-          </button>
-          {upcoming.length === 0 ? (
-            <p className="px-3 py-3 text-[11px] text-secondary italic">No upcoming broadcasts.</p>
-          ) : upcoming.map(b => {
-            const isCurrent = active.isManual && active.broadcast?.id === b.id
-            const title = b.snippet?.title?.trim() || 'Untitled broadcast'
-            const when = b.snippet?.scheduledStartTime
-              ? formatScheduledTime(b.snippet.scheduledStartTime)
-              : ''
-            return (
-              <button
-                key={b.id}
-                onClick={() => pickBroadcast(b.id)}
-                className={`flex flex-col items-start w-full px-3 py-1.5 text-left transition-colors ${
-                  isCurrent ? 'bg-accent-600/20 text-accent-200' : 'text-label hover-layer'
-                }`}
-              >
-                <span className="text-[11px] truncate w-full">{title}</span>
-                <span className="text-[10px] text-secondary tabular-nums">{when}</span>
-              </button>
-            )
-          })}
+    return (
+      <Popup
+        anchor={anchor}
+        onClose={() => setPickerOpen(false)}
+        sides={['right']}
+        sideAlign="room"
+        maxHeight="room"
+        className="bg-panel border-line menu-shape shadow-xl w-72 overflow-y-auto"
+      >
+        <div className="sticky top-0 z-10 bg-panel px-3 py-2 border-b border-line-soft flex items-center gap-2">
+          <span className="text-[10px] uppercase tracking-wider text-secondary font-semibold">Pick a broadcast</span>
+          <Tooltip content="Refresh from YouTube" side="bottom">
+            <button
+              onClick={refreshUpcoming}
+              className="ml-auto p-1 btn-shape text-secondary hover:text-primary hover-layer transition-colors"
+            >
+              <RotateCcw size={11} />
+            </button>
+          </Tooltip>
         </div>
-      </>,
-      document.body,
+        {/* Auto-pick row — clears the manual override */}
+        <button
+          onClick={() => pickBroadcast(null)}
+          className={`flex flex-col items-start w-full px-3 py-2 text-left transition-colors border-b border-line-soft ${
+            !active.isManual ? 'bg-accent-600/20 text-accent-200' : 'text-label hover-layer'
+          }`}
+        >
+          <span className="text-[11px] font-medium">Use today's broadcast (auto)</span>
+          <span className="text-[10px] text-secondary">SM auto-picks the same-day broadcast nearest to now</span>
+        </button>
+        {upcoming.length === 0 ? (
+          <p className="px-3 py-3 text-[11px] text-secondary italic">No upcoming broadcasts.</p>
+        ) : upcoming.map(b => {
+          const isCurrent = active.isManual && active.broadcast?.id === b.id
+          const title = b.snippet?.title?.trim() || 'Untitled broadcast'
+          const when = b.snippet?.scheduledStartTime
+            ? formatScheduledTime(b.snippet.scheduledStartTime)
+            : ''
+          return (
+            <button
+              key={b.id}
+              onClick={() => pickBroadcast(b.id)}
+              className={`flex flex-col items-start w-full px-3 py-1.5 text-left transition-colors ${
+                isCurrent ? 'bg-accent-600/20 text-accent-200' : 'text-label hover-layer'
+              }`}
+            >
+              <span className="text-[11px] truncate w-full">{title}</span>
+              <span className="text-[10px] text-secondary tabular-nums">{when}</span>
+            </button>
+          )
+        })}
+      </Popup>
     )
   }
 

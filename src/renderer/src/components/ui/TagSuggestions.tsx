@@ -1,8 +1,7 @@
 import React from 'react'
-import ReactDOM from 'react-dom'
 import { TOPIC_TAG_COLOR } from '../../constants/tags'
 import { paletteColor } from '../../../../shared/tagPalette'
-import { useAnchorRect } from '../../hooks/useAnchorRect'
+import { Popup } from './Popup'
 
 /** A tag's name with the typed part of it set off: bold, and in `tone`. */
 function HighlightMatch({ text, query, tone }: { text: string; query: string; tone: string }) {
@@ -21,20 +20,20 @@ function HighlightMatch({ text, query, tone }: { text: string; query: string; to
   )
 }
 
-/** The floating box under a field: it follows the field, as wide as the
- *  field is, and is gone while the field is scrolled out of view
- *  (hooks/useAnchorRect.ts says why). */
-function SuggestionsPortal({ anchorRef, children }: { anchorRef: React.RefObject<HTMLElement | null>; children: React.ReactNode }) {
-  const rect = useAnchorRect(anchorRef)
-  if (!rect) return null
-  return ReactDOM.createPortal(
-    <div
-      style={{ position: 'fixed', top: rect.bottom + 4, left: rect.left, width: rect.width, zIndex: 9999 }}
-      className="bg-panel border-line menu-shape shadow-xl overflow-hidden max-h-44 overflow-y-auto"
-    >
+/** The tallest the box of suggestions gets before it scrolls. */
+const TALLEST = 176
+
+/** The floating box under a field (ui/Popup.tsx): it follows the field, as
+ *  wide as the field is, and goes above the field where there is no room
+ *  for it below. The field decides when it is there, so a click elsewhere
+ *  and Escape are the field's to act on. While the field is scrolled out of
+ *  view the box is hidden: a box that stayed up would sit over whatever is
+ *  at that place instead (a modal's header, for one). */
+function SuggestionsPopup({ anchorRef, children }: { anchorRef: React.RefObject<HTMLElement | null>; children: React.ReactNode }) {
+  return (
+    <Popup anchor={anchorRef} dismiss={false} width="anchor" maxHeight={TALLEST} className="bg-panel border-line menu-shape shadow-xl overflow-hidden overflow-y-auto">
       {children}
-    </div>,
-    document.body
+    </Popup>
   )
 }
 
@@ -68,7 +67,7 @@ interface TagSuggestionsProps {
  *  which Enter picks, has a ring. A click keeps the focus in the field. */
 export function TagSuggestions({ anchorRef, options, query, highlightedIndex, onHighlight, onPick, tagColors, topics, label, dimmed, children }: TagSuggestionsProps) {
   return (
-    <SuggestionsPortal anchorRef={anchorRef}>
+    <SuggestionsPopup anchorRef={anchorRef}>
       {label && options.length > 0 && (
         <p className="px-2 pt-1.5 text-[10px] uppercase tracking-wider text-muted">{label}</p>
       )}
@@ -99,6 +98,6 @@ export function TagSuggestions({ anchorRef, options, query, highlightedIndex, on
         </div>
       )}
       {children}
-    </SuggestionsPortal>
+    </SuggestionsPopup>
   )
 }

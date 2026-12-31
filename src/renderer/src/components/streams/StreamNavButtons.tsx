@@ -1,8 +1,7 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import ReactDOM from 'react-dom'
+import React, { useEffect, useRef, useState } from 'react'
 import { ChevronUp, ChevronDown, ChevronsUp, ChevronsDown, List } from 'lucide-react'
 import { Tooltip } from '../ui/Tooltip'
-import { useEscapeCloses } from '../../lib/escape'
+import { Popup } from '../ui/Popup'
 import { TruncatedText } from '../ui/TruncatedText'
 import { renderStreamTitle, isStandalone } from '../../lib/streamTitle'
 import type { SeriesNav } from '../../lib/seriesNav'
@@ -94,28 +93,11 @@ export function StreamNavButtons({
 
   // Jump-to-episode picker: click the List button, pick a row or click
   // outside to close; closes when the current stream changes so a click
-  // in one stream cannot leave it open in the next. Portal-rendered so a
-  // scrolling, overflow-hidden parent cannot clip it.
+  // in one stream cannot leave it open in the next. Drawn with `Popup`, so
+  // a scrolling, overflow-hidden parent cannot clip it.
   const [pickerOpen, setPickerOpen] = useState(false)
-  useEscapeCloses(pickerOpen, () => setPickerOpen(false))
   const anchorRef = useRef<HTMLButtonElement>(null)
   useEffect(() => { setPickerOpen(false) }, [current?.relativePath])
-  // Row layouts center the panel on the List button, as the tooltips are
-  // centered on theirs (THU-42; right-aligned, the panel ran under the nav
-  // rail beside the thumbnail page's top bar). The panel's width depends
-  // on its titles, so the center is set once the panel exists, before
-  // paint, and clamped 8 px inside the window.
-  const panelRef = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    if (!pickerOpen || column) return
-    const el = panelRef.current
-    const a = anchorRef.current
-    if (!el || !a) return
-    const r = a.getBoundingClientRect()
-    const w = el.offsetWidth
-    const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), Math.max(8, window.innerWidth - 8 - w))
-    el.style.left = `${left}px`
-  }, [pickerOpen, column])
 
   const streamTip = (label: 'Previous' | 'Next', f: StreamFolder | null) =>
     pending ? loadingTip : f ? `${label} stream: ${f.date} · ${titleOf(f)}` : `No ${label.toLowerCase()} stream`
@@ -168,73 +150,52 @@ export function StreamNavButtons({
     </Tooltip>
   )
 
-  // Anchored to the List button's screen rect. Row layouts drop below it
-  // (flipping up from the bottom half of the viewport) and right-align to
-  // it; the rail opens to the left with its top aligned. Height clamps to
-  // the available space either way.
-  const picker = pickerOpen && current && anchorRef.current && ReactDOM.createPortal(
-    (() => {
-      const r = anchorRef.current.getBoundingClientRect()
-      let positionStyle: React.CSSProperties
-      if (column) {
-        positionStyle = {
-          position: 'fixed',
-          top: Math.max(8, r.top),
-          right: Math.max(8, window.innerWidth - r.left + 8),
-          zIndex: 61,
-          maxHeight: Math.max(160, window.innerHeight - r.top - 12),
-        }
-      } else {
-        // Centered on the button across (the layout effect above sets the
-        // exact left once the panel's width is known; this first value is
-        // the center for the panel's minimum width, so nothing jumps), and
-        // along it opens below the button or above it from the bottom
-        // half, clamped 8 px inside the window. One engine for every
-        // anchored popup is APP-39; this picker is on its list.
-        const dropUp = r.top > window.innerHeight / 2
-        const along: React.CSSProperties = dropUp
-          ? { bottom: window.innerHeight - r.top + 4, maxHeight: Math.max(160, r.top - 16) }
-          : { top: r.bottom + 4, maxHeight: Math.max(160, window.innerHeight - r.bottom - 16) }
-        positionStyle = { position: 'fixed', zIndex: 61, maxWidth: Math.min(320, window.innerWidth - 16), left: Math.max(8, r.left + r.width / 2 - 120), ...along }
-      }
-      return (
-        <>
-          <div className="fixed inset-0 z-[60]" onClick={() => setPickerOpen(false)} />
-          <div ref={panelRef} style={positionStyle} className="bg-panel border-line menu-shape shadow-xl min-w-[240px] max-w-[320px] overflow-y-auto py-1">
-            {/* Newest episode at the top, even though siblings is sorted
-                ascending for the prev/next semantics; slice() so the
-                reverse cannot mutate the caller's list. */}
-            {series.siblings.slice().reverse().map(ep => {
-              const isCurrent = ep.relativePath === current?.relativePath
-              const unavailable = !isCurrent && !!isEpisodeUnavailable?.(ep)
-              const disabled = isCurrent || unavailable
-              const epNum = ep.meta?.ytEpisode || '?'
-              const tone = isCurrent ? 'text-accent-300' : 'text-secondary'
-              return (
-                <button
-                  key={ep.relativePath}
-                  type="button"
-                  onClick={() => { if (disabled) return; onPickEpisode(ep); setPickerOpen(false) }}
-                  disabled={disabled}
-                  className={`flex items-baseline gap-2 w-full px-3 py-1 text-xs text-left transition-colors ${
-                    isCurrent ? 'bg-accent-900/25 text-accent-300 cursor-default'
-                      : unavailable ? 'text-secondary cursor-default'
-                      : 'text-label hover-layer'
-                  }`}
-                >
-                  <span className={`tabular-nums shrink-0 w-6 text-right ${tone}`}>{epNum}:</span>
-                  <span className={`tabular-nums shrink-0 ${tone}`}>{ep.date}</span>
-                  <span className={`shrink-0 ${tone}`}>·</span>
-                  <TruncatedText text={titleOf(ep)} className={`truncate ${isCurrent ? 'text-accent-300 font-medium' : unavailable ? 'text-secondary' : 'text-primary'}`} />
-                  {unavailable && <span className="shrink-0 text-secondary italic">(no videos)</span>}
-                </button>
-              )
-            })}
-          </div>
-        </>
-      )
-    })(),
-    document.body,
+  // The list hangs from the List button (ui/Popup.tsx). Row layouts: under
+  // it, or above it when it has room for all its episodes only there, and
+  // centered on it, as the tooltips are on theirs (THU-42; right-aligned,
+  // it ran under the nav rail beside the thumbnail page's top bar). The
+  // rail: to its left, their tops together. Either way it is never taller
+  // than the room it has, and scrolls.
+  const picker = pickerOpen && current && (
+    <Popup
+      anchor={anchorRef}
+      onClose={() => setPickerOpen(false)}
+      sides={column ? ['left'] : ['below', 'above']}
+      align="center"
+      gap={column ? 8 : 4}
+      maxHeight="room"
+      className="bg-panel border-line menu-shape shadow-xl min-w-[240px] max-w-[320px] overflow-y-auto py-1"
+    >
+      {/* Newest episode at the top, even though siblings is sorted
+          ascending for the prev/next semantics; slice() so the
+          reverse cannot mutate the caller's list. */}
+      {series.siblings.slice().reverse().map(ep => {
+        const isCurrent = ep.relativePath === current?.relativePath
+        const unavailable = !isCurrent && !!isEpisodeUnavailable?.(ep)
+        const disabled = isCurrent || unavailable
+        const epNum = ep.meta?.ytEpisode || '?'
+        const tone = isCurrent ? 'text-accent-300' : 'text-secondary'
+        return (
+          <button
+            key={ep.relativePath}
+            type="button"
+            onClick={() => { if (disabled) return; onPickEpisode(ep); setPickerOpen(false) }}
+            disabled={disabled}
+            className={`flex items-baseline gap-2 w-full px-3 py-1 text-xs text-left transition-colors ${
+              isCurrent ? 'bg-accent-900/25 text-accent-300 cursor-default'
+                : unavailable ? 'text-secondary cursor-default'
+                : 'text-label hover-layer'
+            }`}
+          >
+            <span className={`tabular-nums shrink-0 w-6 text-right ${tone}`}>{epNum}:</span>
+            <span className={`tabular-nums shrink-0 ${tone}`}>{ep.date}</span>
+            <span className={`shrink-0 ${tone}`}>·</span>
+            <TruncatedText text={titleOf(ep)} className={`truncate ${isCurrent ? 'text-accent-300 font-medium' : unavailable ? 'text-secondary' : 'text-primary'}`} />
+            {unavailable && <span className="shrink-0 text-secondary italic">(no videos)</span>}
+          </button>
+        )
+      })}
+    </Popup>
   )
 
   if (column) {
