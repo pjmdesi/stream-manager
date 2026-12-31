@@ -1,6 +1,7 @@
 import React, { useState, useRef, useMemo, useEffect, useLayoutEffect, useCallback } from 'react'
 import { X } from 'lucide-react'
-import { getTagColor, getTagTextureStyle, TOPIC_TAG_COLOR } from '../../constants/tagColors'
+import { getTagTextureStyle, TOPIC_TAG_COLOR } from '../../constants/tags'
+import { paletteColor } from '../../../../shared/tagPalette'
 import { Tooltip } from './Tooltip'
 import { fieldClass } from './field'
 import { TagSuggestions } from './TagSuggestions'
@@ -237,7 +238,7 @@ export function TagComboBox({
       onClick={() => inputRef.current?.focus()}
     >
       {values.map((v, idx) => {
-        const color = topics ? TOPIC_TAG_COLOR : getTagColor(tagColors?.[v])
+        const color = topics ? TOPIC_TAG_COLOR : paletteColor(tagColors?.[v])
         return (
           <ComboTagChip
             key={v}

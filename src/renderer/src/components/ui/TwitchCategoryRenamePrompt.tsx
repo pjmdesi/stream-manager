@@ -2,7 +2,7 @@ import React from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Modal } from './Modal'
 import { Button } from './Button'
-import { TOPIC_TAG_LOOK } from '../../constants/tagColors'
+import { TOPIC_TAG_LOOK } from '../../constants/tags'
 
 interface TwitchCategoryRenamePromptProps {
   isOpen: boolean

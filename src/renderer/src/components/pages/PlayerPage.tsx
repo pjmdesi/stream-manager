@@ -1,7 +1,7 @@
 import React, { useRef, useCallback, useEffect, useLayoutEffect, useState, useMemo } from 'react'
 import ReactDOM from 'react-dom'
 import { Play, Pause, FolderOpen, Info, Layers, RotateCcw, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ChevronUp, ChevronDown, Camera, X, Loader2, Scissors, Crop, AudioWaveform, AudioLines, VolumeX, Upload, Tv2, Lock, Unlock, Repeat, PlusSquare, PencilLine, Trash2, GitMerge, Film, Cloud, SkipBack, SkipForward, Bookmark, TriangleAlert, GripVertical, CircleHelp } from 'lucide-react'
-import { TAG_COLOR_MAP, DEFAULT_TRACK_COLORS, getWaveformFillClass, getMarkerFillClass, DEFAULT_MARKER_COLOR } from '../../constants/tagColors'
+import { paletteColor, DEFAULT_TRACK_COLORS, DEFAULT_MARKER_COLOR } from '../../../../shared/tagPalette'
 import { v4 as uuidv4 } from 'uuid'
 import { useConversionJobs } from '../../context/ConversionContext'
 import { useOpenItems } from '../../context/OpenItemsContext'
@@ -5235,8 +5235,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       // fall back to the per-index default rotation so
                       // every track has a distinct look out of the box.
                       const effectiveColorKey = track.color ?? DEFAULT_TRACK_COLORS[track.index % DEFAULT_TRACK_COLORS.length]
-                      const swatchClass = TAG_COLOR_MAP[effectiveColorKey]?.swatch ?? 'bg-accent-500'
-                      const fillClass = getWaveformFillClass(effectiveColorKey)
+                      const swatchClass = paletteColor(effectiveColorKey).swatch
+                      const fillClass = paletteColor(effectiveColorKey).waveform
                       const colorDot = (
                         <Tooltip content="Change track color" triggerClassName="shrink-0">
                           <button
@@ -5964,7 +5964,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                 spread parameter, so stacking the same 1px
                                 shadow is how it gets its density. */}
                             <svg width="12" height="9" viewBox="0 0 12 9" className="block [filter:drop-shadow(0_0_1px_rgba(0,0,0,0.9))_drop-shadow(0_0_1px_rgba(0,0,0,0.9))]">
-                              <path d="M0.5 0.5 H11.5 L6 8.5 Z" className={`${getMarkerFillClass(m.color)} stroke-white/30`} strokeWidth="1" />
+                              <path d="M0.5 0.5 H11.5 L6 8.5 Z" className={`${paletteColor(m.color, DEFAULT_MARKER_COLOR).marker} stroke-white/30`} strokeWidth="1" />
                             </svg>
                           </button>
                         </Tooltip>
@@ -6047,7 +6047,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                   {displayMarkers.list.map(({ marker: m }) => (
                     <div
                       key={m.id}
-                      className={`absolute top-[3px] bottom-[3px] w-[3px] -translate-x-1/2 z-20 pointer-events-none ${(TAG_COLOR_MAP[m.color ?? DEFAULT_MARKER_COLOR] ?? TAG_COLOR_MAP[DEFAULT_MARKER_COLOR]).swatch}`}
+                      className={`absolute top-[3px] bottom-[3px] w-[3px] -translate-x-1/2 z-20 pointer-events-none ${paletteColor(m.color, DEFAULT_MARKER_COLOR).swatch}`}
                       style={{ left: `${(m.time / duration) * 100}%` }}
                     />
                   ))}

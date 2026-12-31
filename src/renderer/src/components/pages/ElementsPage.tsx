@@ -49,7 +49,8 @@ import { DisplayTagChip } from '../streams/DisplayTagChip'
 import { ClampedComment } from '../streams/ClampedComment'
 import { SaveAsTemplateButton } from '../streams/SaveAsTemplateButton'
 import { SaveNameRow } from '../ui/SaveNameRow'
-import { TAG_COLORS, TAG_TEXTURES, getTagColor, getTagTextureStyle, DEFAULT_TAG_COLOR, TOPIC_TAG_LOOK } from '../../constants/tagColors'
+import { TAG_TEXTURES, getTagTextureStyle, TOPIC_TAG_LOOK } from '../../constants/tags'
+import { TAG_PALETTE, paletteColor, DEFAULT_TAG_COLOR } from '../../../../shared/tagPalette'
 import { TagColorSwatches } from '../ui/TagColorSwatches'
 
 // The Elements page (reached from the theme editor): every reusable piece of the UI on one page,
@@ -485,7 +486,7 @@ export function ElementsPage() {
         <Group title="Tag chips">
           <div className="overflow-x-auto">
             <div className="grid gap-x-2 gap-y-1.5 w-fit" style={{ gridTemplateColumns: `repeat(${TAG_TEXTURES.length}, max-content)` }}>
-              {TAG_COLORS.map(c => TAG_TEXTURES.map(t => (
+              {TAG_PALETTE.map(c => TAG_TEXTURES.map(t => (
                 <DisplayTagChip
                   key={`${c.key}-${t.key}`}
                   text={`${c.label} ${t.label}`}
@@ -502,10 +503,10 @@ export function ElementsPage() {
               circle, which the last pair shows for good. */}
           <Spec label="Tags of a stream row: point at the first, the second filters already, the last two as with Alt held">
             <div className="flex flex-wrap items-center gap-1">
-              <DisplayTagChip text="Playthrough" filterSign="add" onClick={() => {}} className={`inline-block text-xs leading-tight tag-chip truncate max-w-full ${getTagColor('teal').chip}`} />
+              <DisplayTagChip text="Playthrough" filterSign="add" onClick={() => {}} className={`inline-block text-xs leading-tight tag-chip truncate max-w-full ${paletteColor('teal').chip}`} />
               <DisplayTagChip text="Factorio" filterSign="clear" onClick={() => {}} className={`inline-block text-[10px] leading-tight tag-chip [--tag-px:0.375rem] ${TOPIC_TAG_LOOK} truncate max-w-full`} />
               <span className="group/list contents" data-exclude="">
-                <DisplayTagChip text="Playthrough" filterSign="clear" onClick={() => {}} className={`inline-block text-xs leading-tight tag-chip truncate max-w-full ${getTagColor('teal').chip}`} />
+                <DisplayTagChip text="Playthrough" filterSign="clear" onClick={() => {}} className={`inline-block text-xs leading-tight tag-chip truncate max-w-full ${paletteColor('teal').chip}`} />
                 <DisplayTagChip text="Factorio" filterSign="clear" onClick={() => {}} className={`inline-block text-[10px] leading-tight tag-chip [--tag-px:0.375rem] ${TOPIC_TAG_LOOK} truncate max-w-full`} />
               </span>
             </div>
@@ -659,7 +660,7 @@ function TagSearchSpec() {
           {
             kind: 'type',
             options: SAMPLE_TOPICS,
-            chipClass: tag => `text-[11px] tag-chip tag-chip-compact ${getTagColor(SAMPLE_TAG_COLORS[tag]).chip}`,
+            chipClass: tag => `text-[11px] tag-chip tag-chip-compact ${paletteColor(SAMPLE_TAG_COLORS[tag]).chip}`,
             chipStyle: tag => getTagTextureStyle(SAMPLE_TAG_TEXTURES[tag], SAMPLE_TAG_COLORS[tag]),
             tagColors: SAMPLE_TAG_COLORS,
           },

@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
-import { getTagColor, TOPIC_TAG_COLOR } from '../../constants/tagColors'
+import { TOPIC_TAG_COLOR } from '../../constants/tags'
+import { paletteColor } from '../../../../shared/tagPalette'
 import { useAnchorRect } from '../../hooks/useAnchorRect'
 
 /** A tag's name with the typed part of it set off: bold, and in `tone`. */
@@ -74,7 +75,7 @@ export function TagSuggestions({ anchorRef, options, query, highlightedIndex, on
       {options.length > 0 && (
         <div className="p-2 flex flex-wrap gap-1.5" role="listbox" aria-label={label}>
           {options.map((option, i) => {
-            const color = topics ? TOPIC_TAG_COLOR : getTagColor(tagColors?.[option])
+            const color = topics ? TOPIC_TAG_COLOR : paletteColor(tagColors?.[option])
             const off = dimmed?.has(option) ?? false
             const highlighted = i === highlightedIndex && !off
             return (

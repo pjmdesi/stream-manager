@@ -48,7 +48,7 @@ import { DisplayTagChip } from '../streams/DisplayTagChip'
 import { ClampedComment } from '../streams/ClampedComment'
 import { CloudDownloadModal, type CloudDownloadDestination } from '../streams/CloudDownloadModal'
 import { YouTubeImportModal } from '../streams/YouTubeImportModal'
-import { pickColorForNewTag } from '../../constants/tagColors'
+import { pickColorForNewTag } from '../../constants/tags'
 import { ManageTagsModal } from '../ui/ManageTagsModal'
 import { TemplatesModal } from '../ui/TemplatesModal'
 import { TagChipEditor } from '../ui/TagChipEditor'
@@ -65,7 +65,8 @@ import { StreamMark } from '../streams/StreamMark'
 import { TogglePill } from '../ui/TogglePill'
 import { Globe, Lock, Link as LinkIcon, Link2, Unlink } from 'lucide-react'
 import { useFieldSuggestion } from '../../hooks/useFieldSuggestion'
-import { getTagColor, getTagTextureStyle, TOPIC_TAG_LOOK } from '../../constants/tagColors'
+import { getTagTextureStyle, TOPIC_TAG_LOOK } from '../../constants/tags'
+import { paletteColor } from '../../../../shared/tagPalette'
 import { videoMapKey, streamMetaKey } from '../../lib/videoMapKey'
 import { streamFolderIndex } from '../../../../shared/streamKey'
 import { isArchivable, awaitsKindCheck } from '../../../../shared/videoKind'
@@ -3529,7 +3530,7 @@ export function StreamsPage({
     {
       kind: 'type',
       options: allStreamTypes,
-      chipClass: tag => `text-[11px] tag-chip tag-chip-compact ${getTagColor(tagColors[tag]).chip}`,
+      chipClass: tag => `text-[11px] tag-chip tag-chip-compact ${paletteColor(tagColors[tag]).chip}`,
       chipStyle: tag => getTagTextureStyle(tagTextures[tag], tagColors[tag]),
       tagColors,
       dimmed: dimmedTags.types,
@@ -5869,7 +5870,7 @@ const StreamListItem = memo(function StreamListItem({
             {meta ? (
               <div className="flex flex-wrap gap-1">
                 {normalizeStreamTypes(meta.streamType).map(t => {
-                  const color = getTagColor(tagColors[t])
+                  const color = paletteColor(tagColors[t])
                   const filters = filterTypes.includes(t)
                   return (
                     <DisplayTagChip

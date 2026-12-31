@@ -224,7 +224,7 @@ export interface AudioTrackSetting {
   muted?: boolean
   solo?: boolean
   volume?: number
-  /** Tag-color key (see constants/tagColors). Drives the waveform fill +
+  /** A key of the tag palette (src/shared/tagPalette.ts). Drives the waveform fill +
    *  the swatch dot in the track-control row. Omitted = use the index-
    *  based default rotation. */
   color?: string
@@ -280,7 +280,7 @@ export interface VideoMarker {
   /** Seconds from video start. Clamped to the video duration on create/edit. */
   time: number
   name?: string
-  /** Tag-color key (constants/tagColors). Absent = default marker color. */
+  /** A key of the tag palette (src/shared/tagPalette.ts). Absent = default marker color. */
   color?: string
   /** Set when this marker is a user edit of a file-embedded chapter: the
    *  chapter's original start time in seconds (its identity). The display

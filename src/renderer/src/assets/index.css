@@ -411,7 +411,7 @@ h1, h2, h3, h4,
    is the small form of a tag field, which has no padding above and below,
    and the topic chips of the streams list set --tag-px for their narrower
    sides.
-   The border's color is the tag's own (constants/tagColors.ts). */
+   The border's color is the tag's own (src/shared/tagPalette.ts). */
 @layer components {
   .tag-chip {
     --tag-px: 0.5rem;
@@ -709,7 +709,7 @@ h1, h2, h3, h4,
    - How far a switched-off control is dimmed (`dim-25`, `dim-30`, `dim-40`
      below): the same opacity reads much fainter on a light page, so it is
      0.15 more there.
-   - The ink a tag's texture is drawn with (constants/tagColors.ts): a chip
+   - The ink a tag's texture is drawn with (src/shared/tagPalette.ts): a chip
      is dark on a dark page and light on a light one, and black at one half,
      right for a dark chip, buried the label of a light one. Two chips do
      not follow the page: Black is dark everywhere (a light ink) and White
@@ -735,7 +735,7 @@ h1, h2, h3, h4,
   --tag-ink-on-slate: color-mix(in srgb, var(--tag-ink-on-dark) calc(var(--page-light, 0) * 100%), var(--tag-ink-on-dark-chip));
   --wash: calc(1 + var(--page-light, 0));
 }
-/* The chips of the neutral tags (constants/tagColors.ts). A tag of a hue is
+/* The chips of the neutral tags (src/shared/tagPalette.ts). A tag of a hue is
    told by its hue, so its chip may be a dark tint on a dark page and a pale
    one on a light page. White, Gray, Slate and Black are told by how light
    they are, and with ramps that run the other way all four came out white

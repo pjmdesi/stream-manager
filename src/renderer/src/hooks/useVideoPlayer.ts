@@ -21,7 +21,7 @@ export interface TrackState {
   /** 0–1. */
   volume: number
   /** Tag-color key for the swatch dot + waveform fill. Undefined =
-   *  fall back to the index-based default rotation in tagColors. */
+   *  fall back to the index-based default rotation of the tag palette. */
   color?: string
   /** Per-file rename (PLR-23); undefined = none. Display resolution
    *  (rename, embedded title, Settings default, "Track N") happens in

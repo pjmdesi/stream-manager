@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react'
-import { TAG_COLORS } from '../../constants/tagColors'
+import { TAG_PALETTE } from '../../../../shared/tagPalette'
 import { Tooltip } from './Tooltip'
 
 /** How wide the grid is, and so how wide a popup that holds it must be:
@@ -28,7 +28,7 @@ export function TagColorSwatches({ currentKey, onPick }: {
 }) {
   return (
     <div className="grid grid-cols-8 gap-1" style={{ width: TAG_SWATCHES_WIDTH }}>
-      {TAG_COLORS.map(c => (
+      {TAG_PALETTE.map(c => (
         <Tooltip key={c.key} content={c.label}>
           <button
             type="button"

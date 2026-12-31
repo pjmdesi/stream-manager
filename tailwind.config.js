@@ -6,6 +6,7 @@ const { buttonKindRule, BUTTON_KINDS } = require('./src/shared/themeButtons.ts')
 const { shapeRule, aroundRule, BOXES } = require('./src/shared/themeShapes.ts')
 const { SURFACE_STEPS, STEPPED_SURFACES } = require('./src/shared/themeSurfaces.ts')
 const { themeVariables, familyShades } = require('./src/shared/themeVariables.ts')
+const { TAG_PALETTE, tagPaletteClasses } = require('./src/shared/tagPalette.ts')
 
 // Themed colors. Every color the app's classes use is written once, as a hex
 // value, in a theme file. Slate is the default theme: its values become CSS
@@ -63,6 +64,14 @@ for (const [name, color] of Object.entries(slate.tags ?? {})) {
   themedColors[`tag-${name}`] = {}
   for (const shade of Object.keys(tagRamp(color))) themedColors[`tag-${name}`][shade] = `rgb(var(--c-tag-${name}-${shade}) / <alpha-value>)`
 }
+// The colors of the theme's `tags` section and the colors of the tag palette
+// (src/shared/tagPalette.ts) are the same list: a color in one and not in
+// the other would be a tag with no color, or a color no tag can have.
+{
+  const inTheme = Object.keys(slate.tags ?? {}).join(' ')
+  const inPalette = TAG_PALETTE.map(color => color.theme).join(' ')
+  if (inTheme !== inPalette) throw new Error(`the tag colors of the default theme (${inTheme}) are not those of the tag palette (${inPalette})`)
+}
 for (const name of [...Object.keys(slate.surfaces), ...OVERLAY_NAMES, ...FILL_STEP_NAMES]) {
   if (name in themedColors) throw new Error(`surface ${name} has the name of a color family`)
   // Never past full: a surface's opacity may be more than 1 (see above).
@@ -107,6 +116,10 @@ module.exports = {
     './src/renderer/index.html',
     './src/renderer/src/**/*.{js,ts,jsx,tsx}'
   ],
+  // The classes of the tag palette are put together from a color's name, so
+  // no page has them written out for Tailwind to find. The palette lists
+  // every class it can hand out, and all of them are kept.
+  safelist: tagPaletteClasses(),
   theme: {
     extend: {
       screens: {

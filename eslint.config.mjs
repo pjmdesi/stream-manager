@@ -77,6 +77,9 @@ const networkSyntax = [
   { selector: "ImportDeclaration[source.value=/^(node:)?http$/] > ImportSpecifier[imported.name=/^(request|get)$/]", message: NETWORK_MESSAGE },
 ]
 
+const TAG_CLASS = '/\\btag-[a-z]+-(\\d{2,3}|chip|name)\\b/'
+const TAG_CLASS_MESSAGE = 'A class of the tag palette is banned in a page (app rule, APP-19). Take the look from paletteColor() or fileKindLook() (src/shared/tagPalette.ts), so that a color is written in one place.'
+
 const uiSyntax = [
   {
     // App rule: ALL tooltips go through the custom <Tooltip> component,
@@ -109,6 +112,12 @@ const uiSyntax = [
     selector: "TemplateElement[value.raw=/(^|\\s)hover:bg-hover(\\s|$)/]",
     message: 'hover:bg-hover is banned (app rule). Use the class hover-layer.',
   },
+  // App rule (APP-19): the colors of the tag palette are drawn from one list
+  // (src/shared/tagPalette.ts), which also tells Tailwind which classes to
+  // keep. A `tag-<name>-<shade>` class written in a page would be a second
+  // home for a color, and one the list knows nothing of.
+  { selector: `Literal[value=${TAG_CLASS}]`, message: TAG_CLASS_MESSAGE },
+  { selector: `TemplateElement[value.raw=${TAG_CLASS}]`, message: TAG_CLASS_MESSAGE },
 ]
 
 export default [

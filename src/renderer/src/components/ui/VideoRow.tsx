@@ -6,6 +6,7 @@ import { BADGE } from './chip'
 import type { VideoEntry, VideoInfo } from '../../types'
 import { formatBytes } from '../../lib/formatBytes'
 import { formatTimecode } from '../../lib/formatTimecode'
+import { fileKindLook, type ColoredFileKind } from '../../../../shared/tagPalette'
 
 // Module-level probe memo: the video-count tooltip remounts its rows on every
 // hover, and each remount re-spawned ffprobe for entries with no duration.
@@ -28,25 +29,25 @@ function probeOnce(path: string): Promise<VideoInfo | null> {
 }
 
 // What each kind of video is called on its badge, and its color. The color
-// is the one of its class, as on the tags of the files grid: the tag
-// palette's red for a recording, purple for a short, pink for a clip, and
-// orange for a combined video (~style_guide.md, "File-class colors"). A
-// plain video, one that is no recording and that the app did not make, is
-// gray and keeps quiet (STR-63).
+// is the one of its kind, as on the tags of the files grid, and comes from
+// the tag palette (src/shared/tagPalette.ts, "The kinds of a stream's
+// files"; ~style_guide.md, "File-class colors"). A plain video, one that is
+// no recording and that the app did not make, is gray and keeps quiet
+// (STR-63).
 const CAT_LABEL: Record<string, string> = { full: 'REC', short: 'SHORT', clip: 'CLIP', combined: 'COMBINED', video: 'VID' }
-const CAT_STYLE: Record<string, string> = {
-  video: 'text-label border-text-600/40',
-  full: 'text-tag-red-300 border-tag-red-400/40',
-  short: 'text-tag-purple-300 border-tag-purple-400/40',
-  clip: 'text-tag-pink-300 border-tag-pink-400/40',
-  combined: 'text-tag-orange-300 border-tag-orange-400/40',
+// A recording is `full` in the data.
+const CAT_KIND = new Map<string, ColoredFileKind>([['full', 'recording'], ['short', 'short'], ['clip', 'clip'], ['combined', 'combined']])
+const PLAIN_VIDEO_BADGE = 'text-label border-text-600/40'
+function badgeLook(category: string): string {
+  const kind = CAT_KIND.get(category)
+  return kind ? fileKindLook(kind).badge : category === 'video' ? PLAIN_VIDEO_BADGE : ''
 }
 
 /** The kind of a video as a small badge: REC, SHORT, CLIP, COMBINED, VID. It is
  *  the one home of that badge: the Player's Session Videos and every other
  *  list of videos draw it through `VideoRow`. */
 export function CategoryBadge({ category }: { category: string }) {
-  return <span className={`${BADGE} ${CAT_STYLE[category] ?? ''}`}>{CAT_LABEL[category] ?? category}</span>
+  return <span className={`${BADGE} ${badgeLook(category)}`}>{CAT_LABEL[category] ?? category}</span>
 }
 
 export interface VideoRowProps {

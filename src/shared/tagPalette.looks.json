@@ -1,0 +1,203 @@
+{
+  "colors": {
+    "red": {
+      "label": "Red",
+      "chip": "bg-tag-red-900/40 text-tag-red-300 border-tag-red-300/30",
+      "text": "text-tag-red-300",
+      "swatch": "bg-tag-red-500",
+      "ring": "ring-tag-red-400/70",
+      "waveform": "fill-tag-red-400/70",
+      "marker": "fill-tag-red-500",
+      "ink": "--tag-ink"
+    },
+    "orange": {
+      "label": "Orange",
+      "chip": "bg-tag-orange-900/40 text-tag-orange-300 border-tag-orange-300/30",
+      "text": "text-tag-orange-300",
+      "swatch": "bg-tag-orange-500",
+      "ring": "ring-tag-orange-400/70",
+      "waveform": "fill-tag-orange-400/70",
+      "marker": "fill-tag-orange-500",
+      "ink": "--tag-ink"
+    },
+    "amber": {
+      "label": "Amber",
+      "chip": "bg-tag-amber-900/40 text-tag-amber-300 border-tag-amber-300/30",
+      "text": "text-tag-amber-300",
+      "swatch": "bg-tag-amber-500",
+      "ring": "ring-tag-amber-400/70",
+      "waveform": "fill-tag-amber-400/70",
+      "marker": "fill-tag-amber-500",
+      "ink": "--tag-ink"
+    },
+    "yellow": {
+      "label": "Yellow",
+      "chip": "bg-tag-yellow-900/40 text-tag-yellow-400 border-tag-yellow-400/30",
+      "text": "text-tag-yellow-400",
+      "swatch": "bg-tag-yellow-500",
+      "ring": "ring-tag-yellow-500/70",
+      "waveform": "fill-tag-yellow-500/70",
+      "marker": "fill-tag-yellow-500",
+      "ink": "--tag-ink"
+    },
+    "lime": {
+      "label": "Lime",
+      "chip": "bg-tag-lime-900/40 text-tag-lime-300 border-tag-lime-300/30",
+      "text": "text-tag-lime-300",
+      "swatch": "bg-tag-lime-500",
+      "ring": "ring-tag-lime-400/70",
+      "waveform": "fill-tag-lime-400/70",
+      "marker": "fill-tag-lime-500",
+      "ink": "--tag-ink"
+    },
+    "green": {
+      "label": "Green",
+      "chip": "bg-tag-green-900/40 text-tag-green-300 border-tag-green-300/30",
+      "text": "text-tag-green-300",
+      "swatch": "bg-tag-green-500",
+      "ring": "ring-tag-green-400/70",
+      "waveform": "fill-tag-green-400/70",
+      "marker": "fill-tag-green-500",
+      "ink": "--tag-ink"
+    },
+    "teal": {
+      "label": "Teal",
+      "chip": "bg-tag-teal-900/40 text-tag-teal-300 border-tag-teal-300/30",
+      "text": "text-tag-teal-300",
+      "swatch": "bg-tag-teal-500",
+      "ring": "ring-tag-teal-400/70",
+      "waveform": "fill-tag-teal-400/70",
+      "marker": "fill-tag-teal-500",
+      "ink": "--tag-ink"
+    },
+    "cyan": {
+      "label": "Cyan",
+      "chip": "bg-tag-cyan-900/40 text-tag-cyan-300 border-tag-cyan-300/30",
+      "text": "text-tag-cyan-300",
+      "swatch": "bg-tag-cyan-500",
+      "ring": "ring-tag-cyan-400/70",
+      "waveform": "fill-tag-cyan-400/70",
+      "marker": "fill-tag-cyan-500",
+      "ink": "--tag-ink"
+    },
+    "blue": {
+      "label": "Blue",
+      "chip": "bg-tag-blue-900/40 text-tag-blue-300 border-tag-blue-300/30",
+      "text": "text-tag-blue-300",
+      "swatch": "bg-tag-blue-500",
+      "ring": "ring-tag-blue-400/70",
+      "waveform": "fill-tag-blue-400/70",
+      "marker": "fill-tag-blue-500",
+      "ink": "--tag-ink"
+    },
+    "true-purple": {
+      "label": "Purple",
+      "chip": "bg-tag-purple-900/40 text-tag-purple-300 border-tag-purple-300/30",
+      "text": "text-tag-purple-300",
+      "swatch": "bg-tag-purple-500",
+      "ring": "ring-tag-purple-400/70",
+      "waveform": "fill-tag-purple-400/70",
+      "marker": "fill-tag-purple-500",
+      "ink": "--tag-ink"
+    },
+    "pink": {
+      "label": "Pink",
+      "chip": "bg-tag-pink-900/40 text-tag-pink-300 border-tag-pink-300/30",
+      "text": "text-tag-pink-300",
+      "swatch": "bg-tag-pink-500",
+      "ring": "ring-tag-pink-400/70",
+      "waveform": "fill-tag-pink-400/70",
+      "marker": "fill-tag-pink-500",
+      "ink": "--tag-ink"
+    },
+    "brown": {
+      "label": "Brown",
+      "chip": "bg-tag-brown-900/40 text-tag-brown-300 border-tag-brown-300/30",
+      "text": "text-tag-brown-300",
+      "swatch": "bg-tag-brown-500",
+      "ring": "ring-tag-brown-400/70",
+      "waveform": "fill-tag-brown-400/70",
+      "marker": "fill-tag-brown-500",
+      "ink": "--tag-ink"
+    },
+    "white": {
+      "label": "White",
+      "chip": "bg-tag-white-500/90 text-[#28292a] border-[#747677]/40",
+      "text": "text-tag-white-name",
+      "swatch": "bg-tag-white-500",
+      "ring": "ring-strong/80",
+      "check": "text-[#28292a]",
+      "waveform": "fill-strong/70",
+      "marker": "fill-tag-white-500",
+      "ink": "--tag-ink-on-light"
+    },
+    "purple": {
+      "label": "Gray",
+      "chip": "bg-tag-gray-chip text-tag-gray-50 border-tag-gray-50/30",
+      "text": "text-tag-gray-50",
+      "swatch": "bg-tag-gray-500",
+      "ring": "ring-tag-gray-200/70",
+      "waveform": "fill-tag-gray-200/70",
+      "marker": "fill-tag-gray-500",
+      "ink": "--tag-ink"
+    },
+    "slate": {
+      "label": "Slate",
+      "chip": "bg-tag-slate-chip text-tag-slate-chip border-tag-slate-chip",
+      "text": "text-tag-slate-200",
+      "swatch": "bg-tag-slate-500",
+      "ring": "ring-tag-slate-400/70",
+      "waveform": "fill-tag-slate-400/70",
+      "marker": "fill-tag-slate-500",
+      "ink": "--tag-ink-on-slate"
+    },
+    "black": {
+      "label": "Black",
+      "chip": "bg-tag-black-chip text-[#dcdee2] border-white/25",
+      "text": "text-tag-black-100",
+      "swatch": "bg-tag-black-500 border border-white/30",
+      "ring": "ring-tag-black-200/70",
+      "waveform": "fill-tag-black-300/70",
+      "marker": "fill-tag-black-500",
+      "ink": "--tag-ink-on-dark"
+    }
+  },
+  "fileKinds": {
+    "recording": {
+      "outline": "border-tag-red-400/70",
+      "outlineOnHover": "border-transparent group-hover/file:border-tag-red-400/70",
+      "tray": "bg-tag-red-500/20 text-tag-red-100",
+      "filterEdge": "!border-tag-red-400 [--btn-line:var(--c-tag-red-400)] [--btn-line-a:1]",
+      "badge": "text-tag-red-300 border-tag-red-400/40"
+    },
+    "clip": {
+      "outline": "border-tag-pink-400/70",
+      "outlineOnHover": "border-transparent group-hover/file:border-tag-pink-400/70",
+      "tray": "bg-tag-pink-500/20 text-tag-pink-100",
+      "filterEdge": "!border-tag-pink-400 [--btn-line:var(--c-tag-pink-400)] [--btn-line-a:1]",
+      "badge": "text-tag-pink-300 border-tag-pink-400/40"
+    },
+    "short": {
+      "outline": "border-tag-purple-400/70",
+      "outlineOnHover": "border-transparent group-hover/file:border-tag-purple-400/70",
+      "tray": "bg-tag-purple-500/20 text-tag-purple-100",
+      "filterEdge": "!border-tag-purple-400 [--btn-line:var(--c-tag-purple-400)] [--btn-line-a:1]",
+      "badge": "text-tag-purple-300 border-tag-purple-400/40"
+    },
+    "combined": {
+      "outline": "border-tag-orange-400/70",
+      "outlineOnHover": "border-transparent group-hover/file:border-tag-orange-400/70",
+      "tray": "bg-tag-orange-500/20 text-tag-orange-100",
+      "filterEdge": "!border-tag-orange-400 [--btn-line:var(--c-tag-orange-400)] [--btn-line-a:1]",
+      "badge": "text-tag-orange-300 border-tag-orange-400/40"
+    },
+    "thumbnail": {
+      "outline": "border-tag-teal-400/70",
+      "outlineOnHover": "border-transparent group-hover/file:border-tag-teal-400/70",
+      "tray": "bg-tag-teal-500/20 text-tag-teal-100",
+      "filterEdge": "!border-tag-teal-400 [--btn-line:var(--c-tag-teal-400)] [--btn-line-a:1]",
+      "badge": "text-tag-teal-300 border-tag-teal-400/40"
+    }
+  },
+  "clipDrafts": "text-tag-pink-300 border-tag-pink-300/40 hover-tone-tag-pink"
+}

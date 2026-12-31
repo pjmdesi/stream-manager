@@ -22,6 +22,7 @@ import { videoMapKey } from '../../lib/videoMapKey'
 import { formatTimecode } from '../../lib/formatTimecode'
 import type { ClipDraft, StreamFolder, VideoEntry, VideoInfo } from '../../types'
 import type { LooseKind } from '../../../../shared/videoKind'
+import { fileKindLook, CLIP_DRAFTS_LOOK, type ColoredFileKind, type FileKindLook } from '../../../../shared/tagPalette'
 
 function extOf(name: string): string {
   const e = name.includes('.') ? name.split('.').pop() ?? '' : ''
@@ -42,46 +43,21 @@ const TYPE_ICON = 'shrink-0 relative -top-0.5'
 const META_LINE = 'text-[11px] text-secondary mt-0.5 flex items-center gap-1 min-w-0'
 const META_SECONDARY = 'text-[11px] text-muted truncate'
 // A tag "wraps" its thumbnail: a colored ring around the frame plus a label
-// tray that pops out of the bottom edge. (Class strings are full literals so
-// Tailwind's JIT picks them up — don't build them dynamically.)
-// File-class tag palette: the VIDEO class is the warm family — red
-// (Recording), pink (Clip), violet (Short), orange (Combined) — while
-// IMAGES are cool: teal (selected thumbnail) + neutral gray (alternates).
-// A plain video, one that is no recording and that the app did not make,
-// has the neutral gray too, and keeps quiet (STR-63).
-// Blue is deliberately unassigned (reserved for a future marker). Shorts
-// use Tailwind's real `violet-*`, NOT the app's `accent-*` tokens — those
-// are remapped to the slate accent and would collide with selection rings.
-type TagColor = 'red' | 'pink' | 'violet' | 'orange' | 'teal' | 'blue' | 'neutral'
-// 1px border in the tag color: top + sides on the thumbnail, sides + bottom on
+// tray that pops out of the bottom edge. The 1px border in the tag's color
+// runs along the top and sides of the thumbnail and the sides and bottom of
 // the tray, so together they form one outline around the grouped pair.
-const TAG_BORDER_STATIC: Record<TagColor, string> = {
-  red: 'border-tag-red-400/70',
-  pink: 'border-tag-pink-400/70',
-  violet: 'border-tag-purple-400/70',
-  orange: 'border-tag-orange-400/70',
-  teal: 'border-tag-teal-400/70',
-  blue: 'border-tag-blue-400/70',
-  neutral: 'border-strong/40',
+// The color is the one of the file's kind and comes from the tag palette
+// (src/shared/tagPalette.ts, "The kinds of a stream's files"). An image that
+// is no thumbnail and a plain video, one that is no recording and that the
+// app did not make, have no color of the palette: they are the neutral gray
+// here, and a plain video keeps quiet (STR-63).
+type TagKind = ColoredFileKind | 'neutral'
+const NEUTRAL_TAG: Pick<FileKindLook, 'outline' | 'outlineOnHover' | 'tray'> = {
+  outline: 'border-strong/40',
+  outlineOnHover: 'border-transparent group-hover/file:border-strong/40',
+  tray: 'bg-card text-primary',
 }
-const TAG_BORDER_HOVER: Record<TagColor, string> = {
-  red: 'border-transparent group-hover/file:border-tag-red-400/70',
-  pink: 'border-transparent group-hover/file:border-tag-pink-400/70',
-  violet: 'border-transparent group-hover/file:border-tag-purple-400/70',
-  orange: 'border-transparent group-hover/file:border-tag-orange-400/70',
-  teal: 'border-transparent group-hover/file:border-tag-teal-400/70',
-  blue: 'border-transparent group-hover/file:border-tag-blue-400/70',
-  neutral: 'border-transparent group-hover/file:border-strong/40',
-}
-const TAG_TRAY_BG: Record<TagColor, string> = {
-  red: 'bg-tag-red-500/20 text-tag-red-100',
-  pink: 'bg-tag-pink-500/20 text-tag-pink-100',
-  violet: 'bg-tag-purple-500/20 text-tag-purple-100',
-  orange: 'bg-tag-orange-500/20 text-tag-orange-100',
-  teal: 'bg-tag-teal-500/20 text-tag-teal-100',
-  blue: 'bg-tag-blue-500/20 text-tag-blue-100',
-  neutral: 'bg-card text-primary',
-}
+const tagLook = (kind: TagKind): typeof NEUTRAL_TAG => (kind === 'neutral' ? NEUTRAL_TAG : fileKindLook(kind))
 const TRAY_CLS = 'flex w-full items-center justify-center gap-1 px-1.5 rounded-b-md border border-t-0 font-tag text-[9px] uppercase tracking-wide leading-[15px] whitespace-nowrap'
 
 // ── The kinds of files and their filters (STR-75) ───────────────────────────
@@ -93,27 +69,27 @@ const TRAY_CLS = 'flex w-full items-center justify-center gap-1 px-1.5 rounded-b
 const FILE_KINDS = ['recording', 'clip', 'short', 'combined', 'thumbnail', 'other'] as const
 type FileKind = typeof FILE_KINDS[number]
 /** `noun` is for a tooltip ("Hide clips"), `one` and `many` for a count
- *  ("1 clip", "2 combined"), and `edge` the outline of the kind's filter
- *  button in its tag color, the one the files' cards are outlined in
- *  (TAG_BORDER_STATIC above). `edge` colors the button's border whether the
- *  filter is on or off, and the line of a button look that draws one
- *  (`--btn-line`, index.css). "Other" has no tag color and keeps the plain
- *  outline of a toggle. A small dot in the color was tried first and was
- *  too hard to tell apart across the row (2026-12-28).
+ *  ("1 clip", "2 combined"). A kind's filter button is outlined in the
+ *  kind's color, the one the files' cards are outlined in (`kindEdge`
+ *  below). "Other" has no color and keeps the plain outline of a toggle. A
+ *  small dot in the color was tried first and was too hard to tell apart
+ *  across the row (2026-12-28).
  *  `Icon` is what tells the kinds apart without color, which is all there
  *  is to go by for some eyes and some screens once the names have folded.
  *  They are the icons of the files' cards, but for shorts: a card gives a
  *  short the scissors of a clip, and two buttons cannot share an icon, so
  *  the short's button has a phone, the screen a short is made for. */
-const KIND_INFO: Record<FileKind, { label: string; noun: string; one: string; many: string; edge: string; Icon: typeof Film }> = {
-  recording: { label: 'Recordings', noun: 'recordings', one: 'recording', many: 'recordings', edge: '!border-tag-red-400 [--btn-line:var(--c-tag-red-400)] [--btn-line-a:1]', Icon: Film },
-  clip: { label: 'Clips', noun: 'clips', one: 'clip', many: 'clips', edge: '!border-tag-pink-400 [--btn-line:var(--c-tag-pink-400)] [--btn-line-a:1]', Icon: Scissors },
-  short: { label: 'Shorts', noun: 'shorts', one: 'short', many: 'shorts', edge: '!border-tag-purple-400 [--btn-line:var(--c-tag-purple-400)] [--btn-line-a:1]', Icon: Smartphone },
+const KIND_INFO: Record<FileKind, { label: string; noun: string; one: string; many: string; Icon: typeof Film }> = {
+  recording: { label: 'Recordings', noun: 'recordings', one: 'recording', many: 'recordings', Icon: Film },
+  clip: { label: 'Clips', noun: 'clips', one: 'clip', many: 'clips', Icon: Scissors },
+  short: { label: 'Shorts', noun: 'shorts', one: 'short', many: 'shorts', Icon: Smartphone },
   // "combined" reads as its own plural ("2 combined").
-  combined: { label: 'Combined', noun: 'combined videos', one: 'combined', many: 'combined', edge: '!border-tag-orange-400 [--btn-line:var(--c-tag-orange-400)] [--btn-line-a:1]', Icon: Combine },
-  thumbnail: { label: 'Thumbnails', noun: 'thumbnails', one: 'thumbnail', many: 'thumbnails', edge: '!border-tag-teal-400 [--btn-line:var(--c-tag-teal-400)] [--btn-line-a:1]', Icon: ImageIcon },
-  other: { label: 'Other files', noun: 'other files', one: 'other file', many: 'other files', edge: '', Icon: FileIcon },
+  combined: { label: 'Combined', noun: 'combined videos', one: 'combined', many: 'combined', Icon: Combine },
+  thumbnail: { label: 'Thumbnails', noun: 'thumbnails', one: 'thumbnail', many: 'thumbnails', Icon: ImageIcon },
+  other: { label: 'Other files', noun: 'other files', one: 'other file', many: 'other files', Icon: FileIcon },
 }
+/** The outline of a kind's filter button, in the kind's color. */
+const kindEdge = (kind: FileKind): string => (kind === 'other' ? '' : fileKindLook(kind).filterEdge)
 
 // Which kinds the filters hide. Kept outside the component, so the choice
 // holds from one stream to the next whatever the grid does in between (it
@@ -200,7 +176,7 @@ function CloudAction({ isLocal, active, busy, onOffload, onPin, offloadBlockReas
 }
 
 interface TagSpec {
-  color: TagColor
+  kind: TagKind
   label: string
   icon?: React.ReactNode
   /** Ring + tray only appear on card hover (used by the "set thumbnail" affordance). */
@@ -221,12 +197,13 @@ function TaggedThumb({ thumb, tag, suppressHover }: { thumb: React.ReactNode; ta
   // them on hover. `suppressHover` (select mode) keeps that reserved layout but
   // never reveals them, so cards don't resize when toggling select mode.
   const reveal = tag.hoverOnly && !suppressHover
+  const look = tagLook(tag.kind)
   const bc = !tag.hoverOnly
-    ? TAG_BORDER_STATIC[tag.color]
-    : reveal ? TAG_BORDER_HOVER[tag.color] : 'border-transparent'
+    ? look.outline
+    : reveal ? look.outlineOnHover : 'border-transparent'
   const vis = tag.hoverOnly ? (reveal ? 'opacity-0 group-hover/file:opacity-100 transition-opacity' : 'opacity-0') : ''
   const inner = <>{tag.icon}{tag.label}</>
-  const trayCls = `${TRAY_CLS} ${bc} ${TAG_TRAY_BG[tag.color]} ${vis}`
+  const trayCls = `${TRAY_CLS} ${bc} ${look.tray} ${vis}`
   const trayEl = tag.onClick
     ? <button type="button" onClick={tag.onClick} className={trayCls}>{inner}</button>
     : <div className={trayCls}>{inner}</div>
@@ -408,11 +385,11 @@ function VideoCard({ path, entry, probed, isLocal, cloudSyncActive, busy, archiv
                 </span>
               ),
             })
-            return isShort ? { color: 'violet' as const, label: 'Short', ...markTag }
-              : isClip ? { color: 'pink' as const, label: 'Clip', ...markTag }
-              : isCombined ? { color: 'orange' as const, label: 'Combined', ...markTag }
-              : isRecording ? { color: 'red' as const, label: 'Recording', ...markTag, ...flip('video') }
-              : isVideo ? { color: 'neutral' as const, label: 'Video', ...markTag, ...flip('full') }
+            return isShort ? { kind: 'short' as const, label: 'Short', ...markTag }
+              : isClip ? { kind: 'clip' as const, label: 'Clip', ...markTag }
+              : isCombined ? { kind: 'combined' as const, label: 'Combined', ...markTag }
+              : isRecording ? { kind: 'recording' as const, label: 'Recording', ...markTag, ...flip('video') }
+              : isVideo ? { kind: 'neutral' as const, label: 'Video', ...markTag, ...flip('full') }
               : null
           })()}
         />
@@ -440,7 +417,7 @@ function VideoCard({ path, entry, probed, isLocal, cloudSyncActive, busy, archiv
             >
               <button
                 onClick={() => onSendToPlayer(path)}
-                className="shrink-0 inline-flex items-center gap-0.5 chip-shape chip-badge [--chip-py:1px] text-[10px] text-tag-pink-300 border-tag-pink-300/40 hover-layer hover-tone-tag-pink transition-colors"
+                className={`shrink-0 inline-flex items-center gap-0.5 chip-shape chip-badge [--chip-py:1px] text-[10px] ${CLIP_DRAFTS_LOOK} hover-layer transition-colors`}
               >
                 <Scissors size={9} /> {drafts.length}
               </button>
@@ -581,7 +558,7 @@ function ImageCard({ path, thumbIndex, isLocal, cloudIsLocal, cloudSyncActive, b
             </div>
           }
           tag={isPreferred
-            ? { color: 'teal', label: 'Thumbnail', icon: <Bookmark size={9} className="text-caution-300" fill="currentColor" />, tooltip: 'Stream item thumbnail' }
+            ? { kind: 'thumbnail', label: 'Thumbnail', icon: <Bookmark size={9} className="text-caution-300" fill="currentColor" />, tooltip: 'Stream item thumbnail' }
             // SM-made alternates keep their tag ALWAYS visible so they read
             // as app files, not stray images; non-SM images keep the
             // hover-only set-as-thumbnail affordance. STR-10: images that
@@ -589,9 +566,9 @@ function ImageCard({ path, thumbIndex, isLocal, cloudIsLocal, cloudSyncActive, b
             // hidden entirely for regular images, kept but unclickable for
             // SM alternates (the tag doubles as their app-file identity).
             : eligibleForThumbnail
-              ? { color: 'neutral', label: 'Thumbnail', icon: <Bookmark size={9} />, hoverOnly: !isSm, tooltip: 'Set as stream item thumbnail', onClick: () => onSetThumbnail(path) }
+              ? { kind: 'neutral', label: 'Thumbnail', icon: <Bookmark size={9} />, hoverOnly: !isSm, tooltip: 'Set as stream item thumbnail', onClick: () => onSetThumbnail(path) }
               : isSm
-                ? { color: 'neutral', label: 'Thumbnail', icon: <Bookmark size={9} />, tooltip: "Can't be set as the stream item thumbnail: this image doesn't fit YouTube's thumbnail requirements (thumbnail-shaped aspect at 720p or larger, JPG, PNG, GIF, or WebP, 2 MB max)." }
+                ? { kind: 'neutral', label: 'Thumbnail', icon: <Bookmark size={9} />, tooltip: "Can't be set as the stream item thumbnail: this image doesn't fit YouTube's thumbnail requirements (thumbnail-shaped aspect at 720p or larger, JPG, PNG, GIF, or WebP, 2 MB max)." }
                 : null
           }
           suppressHover={selectMode}
@@ -1687,7 +1664,7 @@ function KindFilter({ kind, none, shown, alone, onToggle }: {
   /** `alone` is an Alt-click. AltGr is Ctrl and Alt together and is none. */
   onToggle: (alone: boolean) => void
 }) {
-  const { label, noun, edge, Icon } = KIND_INFO[kind]
+  const { label, noun, Icon } = KIND_INFO[kind]
   const tooltip = none
     ? `This stream has no ${noun}`
     : `${shown ? 'Hide' : 'Show'} ${noun}. ${alone ? 'Alt-click to show every kind again.' : `Alt-click to show only ${noun}.`}`
@@ -1696,7 +1673,7 @@ function KindFilter({ kind, none, shown, alone, onToggle }: {
       <button
         onClick={e => onToggle(e.altKey && !e.ctrlKey)}
         disabled={none}
-        className={toggleClass({ checked: shown, size: 'dense', className: edge })} aria-pressed={shown}
+        className={toggleClass({ checked: shown, size: 'dense', className: kindEdge(kind) })} aria-pressed={shown}
       >
         <ToggleCheck checked={shown} />
         <Icon size={12} className="shrink-0" />

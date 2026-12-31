@@ -76,7 +76,7 @@ export interface AudioTrackSetting {
   muted?: boolean
   solo?: boolean
   volume?: number
-  /** Tag-color key (see renderer constants/tagColors). */
+  /** A key of the tag palette (src/shared/tagPalette.ts). */
   color?: string
 }
 

@@ -13,6 +13,6 @@ export const PLAIN_CHIP = 'chip-shape chip-look'
 /** A tag of YouTube or Twitch. */
 export const PLAIN_TAG = `inline-flex items-center gap-1 text-[10px] max-w-full ${PLAIN_CHIP}`
 
-/** A badge in a line of small text; its color comes beside it
- *  (`text-tag-pink-300 border-tag-pink-400/40`). */
+/** A badge in a line of small text; its color comes beside it (a kind of
+ *  file's `badge` look, src/shared/tagPalette.ts). */
 export const BADGE = 'shrink-0 inline-block text-[9px] font-mono leading-tight chip-shape chip-badge'

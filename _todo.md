@@ -59,35 +59,38 @@
 55. APP-71
 56. APP-73
 57. APP-19
-58. APP-39
-59. APP-101
-60. APP-25
-61. APP-35
-62. APP-58
-63. APP-67
-64. STR-66
-65. STR-25
-66. STR-44
-67. STR-76
-68. STR-49
-69. CONV-29
-70. CONV-30
-71. THU-51
-72. THU-50
-73. THU-49
-74. THU-36
-75. THU-48
-76. THU-62
-77. THU-37
-78. PLR-44
-79. PLR-45
-80. PLR-47
-81. PLR-46
-82. LNCH-4
-83. LNCH-6
-84. SYNC-10
-85. GIT-2
-86. GIT-1
+58. APP-62
+59. APP-39
+60. APP-101
+61. APP-25
+62. APP-35
+63. APP-58
+64. APP-67
+65. STR-66
+66. STR-25
+67. STR-44
+68. STR-76
+69. STR-49
+70. CONV-29
+71. CONV-30
+72. THU-51
+73. THU-50
+74. THU-49
+75. THU-36
+76. THU-48
+77. THU-62
+78. THU-37
+79. PLR-44
+80. PLR-45
+81. PLR-47
+82. PLR-46
+83. LNCH-4
+84. LNCH-6
+85. SYNC-10
+86. GIT-2
+87. GIT-1
+88. PLR-50
+89. PLR-51
 
 ## Next up
 
@@ -456,6 +459,12 @@
 
 - **PLR-49** [impact:4] [feature] [needs-design] [investigate]
   Update the crop functionality of the player clipping tool. It should be called "Frames" instead of "crop". The idea here is that users would be able to place multiple crop regions down so that the exported video can show different parts of the video frames on the same frame. Several clipping tools do this already, and SM needs this to stay competitive. We will need to see if this is possible with ffmpeg or if there needs to be some sort of middleman process. This will also mean we need to extend the functionality of the preview window and probably add an in-window preview for the main window, with its own handles for the frame regions. The user would need to be able to add multiple crop windows, possibly overlapping. The other frames will need to be able to automatically adjust as the user resizes one frame so that they fully fit the pre-determined export proportions (we will still only offer 16:9, 1:1, 9:16). For example, for a 9:16 portrait export, if the user adds 2 frames, and one is a perfect square, the other frame will need to be a short rectangle either above or bellow to fit in the allotted space. We'll need to have the output size setting somewhere, possibly a new simple "output size" option in the toolbar.
+
+- **PLR-50**
+  When opening a video in the player page and while no current video is already opened there, the timeline zoom seems to remember what it was last set at, meaning the new video opens at that zoom level. It probably shouldn't. The zoom should reset when a new video is opened. However, the player can remember the last zoom for a particular video, which would need to be saved in _meta and/or (to go along with PLR-47) a new file that saves next to videos which will remember this kind of information.
+
+- **PLR-51**
+  New markers for where the user has saved a frame as an image (the built in "Save frame grab" functionality). This would need to scan for and match the files in the stream item folder, and save them in the new file (or _meta, whatever we decide) from PRL-50. It will help users know whether they have already grabbed a frame from the video and where, and take them directly there. These should probably be a different kind of marker, added only by the frame grab functionality, and only removeable by deleting the frame grab image file. We might want to tag frame with a comment or other metadata label grabs as well so SM can tell that it made the file. Probably not necessary for this functionality but maybe for future functionality. I'm thinking the markers will appear as smaller ice cream cone shapes in the same row as the current timeline markers, when hovered they will popup a small preview of the image (sized to around how big the thumbnails in the thumbnail track get when they are hovered). Clicking will still place the cursor. And maybe the frame grab button gets disabled when the playhead is exactly on the same timecode as a frame grab (to prevent copies).
 
 ### Thumbnail editor
 
@@ -994,8 +1003,9 @@
     - The open mismatches listed in `_color-catalog.md`.
   Built 2026-12-21, awaiting review. The 27 backgrounds take the named surface of their kind (menus, tooltips and the thumbnail editor's dialogs Panel, placeholders for a missing picture Well), which changes Slate by a shade or two there. Every plain hover is the hover layer now, and the linter refuses the plain form. The arrow of a list field is drawn from the theme's secondary text color. The two pill messages have the shape of the other tags. Of the catalog's mismatches, the Twitch tag text is fixed and the rest were resolved by earlier work; the sign-in result page stays dark (decided 2026-12-21). A sweep found 12 more places where a fixed white or black sat on a themed part (the line under the streams table's header, frames of color swatches, the arrows beside a gradient bar, the hover timecode of the Player, the White tag's waveform, the close button under the pointer and others): they take the theme's strongest text color or a named surface. Two fixes after the review the same day: the X of the close button takes the text of a Solid button on the red (white, dark once a theme's red is light), since the strongest text color read worse in a light theme; and the Player's hover timecode lies over the viewport scrollbar, which had drawn its bar across it. Left as they are, on purpose: the dark veil behind dialogs, black shadows, the Player's bleep block and marker halos. Two more misses found at review and fixed the same day: the rows of the Player's Session Videos (videos and clip drafts) have the theme's button corners, with what is inside them unchanged, and the floating panel of tools (the crop controls, the thumbnail editor's selection tools) has the theme's menu shape. Corner sweep the same day, after Slate went to squircles: the 83 places that still wrote a radius out on a button, a row, a tab, a note, a small label or a floating readout take the shape class of their kind (the kinds are listed in the style guide); pictures, swatches, marks over a picture and handles keep theirs, and so does the broadcast picker, whose items reach its edge. The tags in Manage Tags lost a weight of their own. Both pill messages and the White waveform were seen in the app that day.
 
-- **APP-19** [impact:2]
-  Promote the tag color palette to a shared app-level palette module. constants/tagColors.ts is already the de-facto shared content-color palette (tag chips, audio track colors, waveform fills, and future consumers like player markers and milestone cards), so rename and reshape it as the app's reusable palette (e.g. constants/palette.ts) with the color KEYS byte-stable, since they are persisted in users' tag and track color data. Pure refactor, no visual change. Deliberately NOT part of the theming chain (APP-16/15/14): this palette is user-content color choice, which the APP-15 catalog explicitly excludes. Two coordination notes: the Gray entry's purple-* utility classes will be renamed by APP-16's sweep, so whichever of these lands second touches that file; and when APP-14 themes land, give this palette a quick contrast check on Light and OLED. No blockers either direction: marker or card work landing first simply imports tagColors and this refactor updates the import later.
+- **APP-19** [impact:2] [needs-review]
+  One list for the tag palette. The colors themselves have been the theme file's `tags` section since 2026-12-12, but the list of colors and how each is drawn was written out several times: for chips, for waveforms, and for markers, with the exceptions of the four neutral colors in three places, and the colors of the kinds of files in the files grid and again in the video rows. A structure change with nothing to see, and the keys stored in users' data stay as they are.
+  Built 2026-12-31, awaiting review: `src/shared/tagPalette.ts` is the one list (key, label, the theme's name, every look, and the colors of the kinds of files). The Tailwind config keeps the classes the list hands out, the linter refuses a tag color's class in a page, and tests hold that the list and the default theme name the same colors, that the stored keys stay, and that a look changes only on purpose. What is particular to tags (textures, the look of a topic tag) is `constants/tags.ts`.
 
 - **APP-69** [ui] [impact:2]
   Warn when two tag colors are too close. Tag colors can be changed in the theme editor's tag palette, so two of them can end up hard to tell apart. Detect colors that are too close to one another and say so in the editor, so another can be picked. Raised 2026-12-12, to be tackled later.

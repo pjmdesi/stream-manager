@@ -21,7 +21,7 @@ Where the color lives: `ThumbnailPage.tsx` 748, `StreamsPage.tsx` 608, `PlayerPa
 
 ### By color family
 
-Counts leave out the tag palette (`constants/tagColors.ts`), which is user content and listed under "Not themed".
+Counts leave out the tag palette (`constants/tagColors.ts` then, `src/shared/tagPalette.ts` since 2026-12-31), which is user content and listed under "Not themed".
 
 | Family | Uses | Files | Mostly used as |
 |---|---|---|---|
@@ -128,7 +128,7 @@ Borders hold a long tail: 131 distinct colors across 730 uses (tag palette inclu
 
 A status color usually arrives as a set: light text (`red-300`, `amber-200`), a dark see-through fill (`red-900/30`, `amber-500/10`) and a see-through border (`red-500/30`). The set assumes a dark background.
 
-The files grid has its own small palette for file classes (`streams/StreamFilesGrid.tsx`): red for a Recording, pink for a Clip, violet for a Short, orange for a Combined file, teal for the selected thumbnail image, neutral for the other images. Blue is held back there for a later marker.
+The files grid has its own small palette for file classes (`streams/StreamFilesGrid.tsx`): red for a Recording, pink for a Clip, violet for a Short, orange for a Combined file, teal for the selected thumbnail image, neutral for the other images. Blue is held back there for a later marker. Since 2026-12-31 these colors are one map in `src/shared/tagPalette.ts`, which the files grid and the video rows share.
 
 ### Uses by purpose (sorted 2026-12-12)
 
@@ -173,7 +173,7 @@ The modal backdrop is `bg-black/60 backdrop-blur-sm`, in `Modal.tsx` and written
 
 These hold color that belongs to the user's content or to someone else's brand.
 
-- **Tag palette** (`constants/tagColors.ts`, 152 uses): tag chips, audio track colors, waveform fills. APP-19 covers its future. Until 2026-12-12 it drew on the color ramps, the accent and the text ramp, so it did follow a theme; since then its colors are a section of their own in the theme file (`tags`, one color per tag color, its shades worked out from that color and used as `tag-<name>-<shade>`).
+- **Tag palette** (`constants/tagColors.ts` at the time of the count, 152 uses): tag chips, audio track colors, waveform fills. Since APP-19 (2026-12-31) the one list of its colors and of their looks is `src/shared/tagPalette.ts`. Until 2026-12-12 it drew on the color ramps, the accent and the text ramp, so it did follow a theme; since then its colors are a section of their own in the theme file (`tags`, one color per tag color, its shades worked out from that color and used as `tag-<name>-<shade>`).
 - **Thumbnail editor content**: layer fills and strokes, the swatch list, the gradient tool, and the YouTube preview mockups, which copy YouTube's own colors (`#0f0f0f`, `#606060`, `#aaaaaa`).
 - **Brand colors**: `twitch-*` (16), `claude-*` (2), YouTube red, and the logo gradient in the splash screen. YouTube's red was the themed `red-400` until 2026-12-12; it is `youtube-*` now, fixed like the other two.
 - **Video surfaces**: the black behind a video, in the player, the pop-out window and `popup.html`.

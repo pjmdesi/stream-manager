@@ -7,7 +7,8 @@ import { SegmentedRadio } from './SegmentedRadio'
 import { Tooltip } from './Tooltip'
 import { RenameField } from './RenameField'
 import { TagColorSwatches, TAG_SWATCHES_WIDTH } from './TagColorSwatches'
-import { getTagColor, pickColorForNewTag, TAG_TEXTURES, getTagTextureStyle, pickTextureForNewTag, DEFAULT_TAG_TEXTURE, TOPIC_TAG_LOOK } from '../../constants/tagColors'
+import { pickColorForNewTag, TAG_TEXTURES, getTagTextureStyle, pickTextureForNewTag, DEFAULT_TAG_TEXTURE, TOPIC_TAG_LOOK } from '../../constants/tags'
+import { paletteColor, DEFAULT_TAG_COLOR } from '../../../../shared/tagPalette'
 import { normalizeStreamTypes } from '../../lib/streamTitle'
 import type { StreamFolder } from '../../types'
 
@@ -320,7 +321,7 @@ function TagListPanel({
   }, [newTag !== null]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const openNewTag = () => {
-    setNewTag({ name: '', colorKey: getDefaultColor?.() ?? 'purple', textureKey: getDefaultTexture?.() ?? DEFAULT_TAG_TEXTURE })
+    setNewTag({ name: '', colorKey: getDefaultColor?.() ?? DEFAULT_TAG_COLOR, textureKey: getDefaultTexture?.() ?? DEFAULT_TAG_TEXTURE })
     setNewTagError('')
     setNewTagColorOpen(false)
     setNewTagTextureOpen(false)
@@ -420,7 +421,7 @@ function TagListPanel({
           // back so the chip keeps its picked styling instead of flashing
           // the default for the tail of the rewrite.
           const styleKey = isRenameBusy && tagColors && !(item in tagColors) ? renameBusy!.to : item
-          const resolvedChip = chipClass ?? getTagColor(tagColors?.[styleKey]).chip
+          const resolvedChip = chipClass ?? paletteColor(tagColors?.[styleKey]).chip
 
           return (
             <div
@@ -638,7 +639,7 @@ function TagListPanel({
         <div className="flex items-center gap-3 mt-1 px-3 py-2.5 card-shape bg-card-soft border-line">
           {/* Chip with inline input */}
           <span
-            className={`inline-flex items-center text-xs tag-chip ${newTagError ? 'bg-danger-900/30 text-danger-300 border-danger-700/50' : getTagColor(newTag.colorKey).chip}`}
+            className={`inline-flex items-center text-xs tag-chip ${newTagError ? 'bg-danger-900/30 text-danger-300 border-danger-700/50' : paletteColor(newTag.colorKey).chip}`}
             style={newTagError ? {} : getTagTextureStyle(newTag.textureKey, newTag.colorKey)}
           >
             <input
@@ -754,7 +755,7 @@ function TagListPanel({
           )}
           {selected.length === 1 && (
             <span>
-              <span className={`font-medium ${chipClass ? 'text-accent-300' : getTagColor(tagColors?.[selected[0]]).text}`}>
+              <span className={`font-medium ${chipClass ? 'text-accent-300' : paletteColor(tagColors?.[selected[0]]).text}`}>
                 {selected[0]}
               </span>
               {' '}will survive. Select at least one more to merge into it.
@@ -762,14 +763,14 @@ function TagListPanel({
           )}
           {selected.length >= 2 && (
             <span>
-              <span className={`font-medium ${chipClass ? 'text-accent-300' : getTagColor(tagColors?.[selected[0]]).text}`}>
+              <span className={`font-medium ${chipClass ? 'text-accent-300' : paletteColor(tagColors?.[selected[0]]).text}`}>
                 {selected[0]}
               </span>
               {' '}will absorb{' '}
               {selected.slice(1).map((t, i) => (
                 <React.Fragment key={t}>
                   {i > 0 && ', '}
-                  <span className={`font-medium ${chipClass ? 'text-accent-300' : getTagColor(tagColors?.[t]).text}`}>
+                  <span className={`font-medium ${chipClass ? 'text-accent-300' : paletteColor(tagColors?.[t]).text}`}>
                     {t}
                   </span>
                 </React.Fragment>
