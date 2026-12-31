@@ -1,6 +1,6 @@
 import { Fragment, memo, useState, useEffect, useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { useAdaptivePoll } from '../../hooks/useAdaptivePoll'
-import ReactDOM from 'react-dom'
+import { Popup } from '../ui/Popup'
 import { useAnimationConfig } from '../../hooks/useAnimationConfig'
 import {
   Radio, ChevronRight, ChevronLeft, ChevronUp, ChevronDown, X,
@@ -9941,27 +9941,8 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
 }) {
   const [open, setOpen] = useState(false)
   const anchorRef = useRef<HTMLButtonElement>(null)
-  const dropdownRef = useRef<HTMLDivElement>(null)
   const selected = items.find(t => t.id === value)
   const close = () => setOpen(false)
-
-  useEffect(() => {
-    if (!open) return
-    const handler = (e: MouseEvent) => {
-      const target = e.target as Node
-      if (
-        anchorRef.current && !anchorRef.current.contains(target) &&
-        dropdownRef.current && !dropdownRef.current.contains(target)
-      ) close()
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [open])
-  // Escape closes the list, and the sidebar it is in stays open for that
-  // press (lib/escape.ts).
-  useEscapeCloses(open, close)
-
-  const rect = anchorRef.current?.getBoundingClientRect()
 
   return (
     <>
@@ -9983,10 +9964,15 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
         <span>{labelOverride ?? (selected ? selected.name : placeholder)}</span>
         <ChevronDown size={9} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && rect && ReactDOM.createPortal(
-        <div
-          ref={dropdownRef}
-          style={{ position: 'fixed', top: rect.bottom + 4, right: window.innerWidth - rect.right, zIndex: 9999, minWidth: 160, width: 'max-content', maxWidth: 320 }}
+      {/* The list: under the button, their right edges together (ui/Popup.tsx
+          places it, follows the button, and closes it on a click elsewhere
+          and on Escape). A press on it leaves the focus where it is. */}
+      {open && (
+        <Popup
+          anchor={anchorRef}
+          onClose={close}
+          align="end"
+          style={{ minWidth: 160, width: 'max-content', maxWidth: 320 }}
           className="bg-panel border-line menu-shape shadow-xl overflow-hidden max-h-72 overflow-y-auto"
           onMouseDown={e => e.preventDefault()}
         >
@@ -10012,8 +9998,7 @@ function InlineTemplateSelect<T extends { id: string; name: string }>({
               {t.name}
             </button>
           ))}
-        </div>,
-        document.body
+        </Popup>
       )}
     </>
   )

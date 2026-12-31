@@ -32,7 +32,8 @@ import { RenameField } from '../ui/RenameField'
 import { CollapsibleLabel } from '../ui/CollapsibleLabel'
 import { Modal } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
-import { TagColorSwatches, TAG_SWATCHES_WIDTH } from '../ui/TagColorSwatches'
+import { TagColorSwatches } from '../ui/TagColorSwatches'
+import { Popup } from '../ui/Popup'
 import { TruncatedText } from '../ui/TruncatedText'
 import { Checkbox } from '../ui/Checkbox'
 import { VideoRow } from '../ui/VideoRow'
@@ -413,37 +414,22 @@ function TrackWaveformStrip({
   )
 }
 
-// ── Per-track color picker portal. Anchored to a snapshotted rect (the
-// dot's bounding rect at click time) so the picker stays put if the row
-// re-renders. Click outside or on a swatch closes it.
+// ── Per-track color picker. Under the track's color dot, their left edges
+// together (ui/Popup.tsx places it, keeps it inside the window, follows
+// the dot, and closes it on a click elsewhere and on Escape). A swatch
+// closes it too.
 function TrackColorPicker({
-  rect, currentKey, onPick, onClose,
+  anchor, currentKey, onPick, onClose,
 }: {
-  rect: DOMRect
+  anchor: HTMLElement
   currentKey: string | undefined
   onPick: (colorKey: string) => void
   onClose: () => void
 }) {
-  const pickerRef = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) onClose()
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [onClose])
-  useEscapeCloses(true, onClose)
-  return ReactDOM.createPortal(
-    <div
-      ref={pickerRef}
-      // The popup is the grid plus its own padding and border; near the
-      // window's right edge it moves left to stay inside.
-      style={{ position: 'fixed', top: rect.bottom + 6, left: Math.max(8, Math.min(rect.left, window.innerWidth - (TAG_SWATCHES_WIDTH + 18) - 8)), zIndex: 10000 }}
-      className="bg-panel border-line menu-shape shadow-2xl p-2"
-    >
+  return (
+    <Popup anchor={anchor} onClose={onClose} gap={6} className="bg-panel border-line menu-shape shadow-2xl p-2">
       <TagColorSwatches currentKey={currentKey} onPick={onPick} />
-    </div>,
-    document.body
+    </Popup>
   )
 }
 
@@ -2599,7 +2585,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
   // Per-track color picker state. Snapshotted rect (not a live element)
   // so the picker stays anchored even if the row re-renders or the dot
   // unmounts due to a status flip.
-  const [colorPicker, setColorPicker] = useState<{ trackIndex: number; rect: DOMRect } | null>(null)
+  const [colorPicker, setColorPicker] = useState<{ trackIndex: number; anchor: HTMLElement } | null>(null)
   // Reset the checkbox each time the modal closes so a previous session's
   // toggle doesn't carry over into the next open.
   useEffect(() => {
@@ -5255,7 +5241,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       const colorDot = (
                         <Tooltip content="Change track color" triggerClassName="shrink-0">
                           <button
-                            onClick={e => setColorPicker({ trackIndex: track.index, rect: e.currentTarget.getBoundingClientRect() })}
+                            onClick={e => { const anchor = e.currentTarget; setColorPicker(open => (open?.trackIndex === track.index ? null : { trackIndex: track.index, anchor })) }}
                             className={`w-3 h-3 rounded-full block transition-transform hover:scale-110 ${swatchClass}`}
                           />
                         </Tooltip>
@@ -7078,7 +7064,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
           relative-positioned multi-track stack. */}
       {colorPicker && (
         <TrackColorPicker
-          rect={colorPicker.rect}
+          anchor={colorPicker.anchor}
           currentKey={tracks.find(t => t.index === colorPicker.trackIndex)?.color}
           onPick={key => { setTrackColor(colorPicker.trackIndex, key); setColorPicker(null) }}
           onClose={() => setColorPicker(null)}

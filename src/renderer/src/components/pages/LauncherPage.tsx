@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react'
-import { useEscapeCloses, usePageEscapeLevel, useCloseKey } from '../../lib/escape'
-import ReactDOM from 'react-dom'
+import { usePageEscapeLevel, useCloseKey } from '../../lib/escape'
+import { Popup } from '../ui/Popup'
 import { Plus, Trash2, FolderOpen, Rocket, Pencil, Check, X, GripVertical, ChevronDown, Upload, Star, Play, Globe, Copy } from 'lucide-react'
 import { GroupIcon } from '../ui/GroupIcon'
 import { v4 as uuidv4 } from 'uuid'
@@ -233,7 +233,6 @@ function AddAppModal({
   const { path, name } = entries[itemType]
   const changeEntry = (type: ItemType, patch: Partial<{ path: string; name: string }>): void => setEntries(all => ({ ...all, [type]: { ...all[type], ...patch } }))
   const anchorRef = useRef<HTMLButtonElement>(null)
-  const dropdownRef = useRef<HTMLDivElement>(null)
 
   // Reset when opened, applying prefill if provided
   useEffect(() => {
@@ -258,21 +257,6 @@ function AddAppModal({
 
   const selectedExisting = existingApps.find(a => a.id === selectedExistingId) ?? null
 
-  useEffect(() => {
-    if (!dropdownOpen) return
-    const handler = (e: MouseEvent) => {
-      const t = e.target as Node
-      if (
-        anchorRef.current && !anchorRef.current.contains(t) &&
-        dropdownRef.current && !dropdownRef.current.contains(t)
-      ) setDropdownOpen(false)
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [dropdownOpen])
-  // Escape closes the dropdown, and the dialog it is in stays open for that
-  // press (lib/escape.ts).
-  useEscapeCloses(dropdownOpen, () => setDropdownOpen(false))
 
   const browse = async () => {
     const paths = await window.api.openFileDialog({
@@ -340,16 +324,14 @@ function AddAppModal({
               )}
               <ChevronDown size={13} className={`shrink-0 text-secondary transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
             </button>
-            {dropdownOpen && anchorRef.current && ReactDOM.createPortal(
-              <div
-                ref={dropdownRef}
-                style={{
-                  position: 'fixed',
-                  top: anchorRef.current.getBoundingClientRect().bottom + 4,
-                  left: anchorRef.current.getBoundingClientRect().left,
-                  width: anchorRef.current.getBoundingClientRect().width,
-                  zIndex: 9999,
-                }}
+            {/* The list: under the field and as wide as it (ui/Popup.tsx places
+                it, follows the field, and closes it on a click elsewhere and
+                on Escape, with the dialog staying open for that press). */}
+            {dropdownOpen && (
+              <Popup
+                anchor={anchorRef}
+                onClose={() => setDropdownOpen(false)}
+                width="anchor"
                 className="bg-panel border-line menu-shape shadow-xl overflow-hidden"
                 onMouseDown={e => e.preventDefault()}
               >
@@ -379,8 +361,7 @@ function AddAppModal({
                     </button>
                   ))}
                 </div>
-              </div>,
-              document.body
+              </Popup>
             )}
           </div>
         )}

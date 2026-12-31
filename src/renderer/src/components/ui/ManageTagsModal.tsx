@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react'
-import ReactDOM from 'react-dom'
+import { Popup } from './Popup'
 import { useEscapeCloses } from '../../lib/escape'
 import { SwatchBook, Trash2, Star, X, GitMerge, Check, Plus, Layers, PencilLine, Link2, Link2Off, Loader2 } from 'lucide-react'
 import { Modal } from './Modal'
@@ -7,7 +7,7 @@ import { Button, buttonClass } from './Button'
 import { SegmentedRadio } from './SegmentedRadio'
 import { Tooltip } from './Tooltip'
 import { RenameField } from './RenameField'
-import { TagColorSwatches, TAG_SWATCHES_WIDTH } from './TagColorSwatches'
+import { TagColorSwatches } from './TagColorSwatches'
 import { pickColorForNewTag, TAG_TEXTURES, getTagTextureStyle, pickTextureForNewTag, DEFAULT_TAG_TEXTURE, TOPIC_TAG_LOOK } from '../../constants/tags'
 import { paletteColor, DEFAULT_TAG_COLOR } from '../../../../shared/tagPalette'
 import { normalizeStreamTypes } from '../../lib/streamTitle'
@@ -26,35 +26,13 @@ function SwatchPicker({
   onPick: (colorKey: string) => void
   onClose: () => void
 }) {
-  const rect = anchorRef.current?.getBoundingClientRect()
-  const pickerRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (
-        pickerRef.current && !pickerRef.current.contains(e.target as Node) &&
-        anchorRef.current && !anchorRef.current.contains(e.target as Node)
-      ) onClose()
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [onClose, anchorRef])
-  // Escape closes the picker, and Manage Tags stays open for that press.
-  useEscapeCloses(true, onClose)
-
-  if (!rect) return null
-
-  return ReactDOM.createPortal(
-    <div
-      ref={pickerRef}
-      // The popup is the grid plus its own padding and border; near the
-      // window's right edge it moves left to stay inside.
-      style={{ position: 'fixed', top: rect.bottom + 6, left: Math.max(8, Math.min(rect.left, window.innerWidth - (TAG_SWATCHES_WIDTH + 18) - 8)), zIndex: 10000 }}
-      className="bg-panel border-line menu-shape shadow-2xl p-2"
-    >
+  // Under its button, their left edges together (ui/Popup.tsx places it,
+  // keeps it inside the window, follows the button, and closes it on a
+  // click elsewhere and on Escape, with Manage Tags staying open).
+  return (
+    <Popup anchor={anchorRef} onClose={onClose} gap={6} className="bg-panel border-line menu-shape shadow-2xl p-2">
       <TagColorSwatches currentKey={currentKey} onPick={onPick} />
-    </div>,
-    document.body
+    </Popup>
   )
 }
 
@@ -73,30 +51,8 @@ function TexturePicker({
   onPick: (textureKey: string) => void
   onClose: () => void
 }) {
-  const rect = anchorRef.current?.getBoundingClientRect()
-  const pickerRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (
-        pickerRef.current && !pickerRef.current.contains(e.target as Node) &&
-        anchorRef.current && !anchorRef.current.contains(e.target as Node)
-      ) onClose()
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [onClose, anchorRef])
-  // Escape closes the picker, and Manage Tags stays open for that press.
-  useEscapeCloses(true, onClose)
-
-  if (!rect) return null
-
-  return ReactDOM.createPortal(
-    <div
-      ref={pickerRef}
-      style={{ position: 'fixed', top: rect.bottom + 6, left: rect.left, zIndex: 10000 }}
-      className="bg-panel border-line menu-shape shadow-2xl p-2"
-    >
+  return (
+    <Popup anchor={anchorRef} onClose={onClose} gap={6} className="bg-panel border-line menu-shape shadow-2xl p-2">
       <div className="grid grid-cols-3 gap-1.5">
         {TAG_TEXTURES.map((t, i) => (
           <Tooltip key={t.key} content={t.label} side={i < 3 ? 'top' : 'bottom'}>
@@ -115,8 +71,7 @@ function TexturePicker({
           </Tooltip>
         ))}
       </div>
-    </div>,
-    document.body
+    </Popup>
   )
 }
 
@@ -137,41 +92,16 @@ function TagTemplateLinkPicker({
   onPick: (id: string) => void
   onClose: () => void
 }) {
-  const rect = anchorRef.current?.getBoundingClientRect()
-  const pickerRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (
-        pickerRef.current && !pickerRef.current.contains(e.target as Node) &&
-        anchorRef.current && !anchorRef.current.contains(e.target as Node)
-      ) onClose()
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [onClose, anchorRef])
-  // Escape closes the picker, and Manage Tags stays open for that press.
-  useEscapeCloses(true, onClose)
-
-  if (!rect) return null
-
   const suggestedId = (() => {
     if (currentId) return null
     const lower = gameName.trim().toLowerCase()
     return templates.find(t => t.name.trim().toLowerCase() === lower)?.id ?? null
   })()
 
-  // Anchor right-edge under the button (the row's action cluster sits at
-  // the row's right side, so a right-aligned dropdown stays on-screen).
-  const width = 260
-  const left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.right - width))
-
-  return ReactDOM.createPortal(
-    <div
-      ref={pickerRef}
-      style={{ position: 'fixed', top: rect.bottom + 6, left, width, zIndex: 10000 }}
-      className="bg-panel border-line menu-shape shadow-2xl p-2 max-h-72 overflow-y-auto"
-    >
+  // Its right edge under the button's: the row's actions sit at the row's
+  // right side.
+  return (
+    <Popup anchor={anchorRef} onClose={onClose} align="end" gap={6} style={{ width: 260 }} className="bg-panel border-line menu-shape shadow-2xl p-2 max-h-72 overflow-y-auto">
       <p className="text-[11px] text-secondary px-2 py-1">Link YT tags template</p>
       {templates.length === 0 ? (
         <p className="text-xs text-secondary italic px-2 py-2">No templates yet. Create one in Templates first.</p>
@@ -215,8 +145,7 @@ function TagTemplateLinkPicker({
           })}
         </div>
       )}
-    </div>,
-    document.body
+    </Popup>
   )
 }
 

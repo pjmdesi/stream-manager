@@ -109,6 +109,10 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - The Stream Relay takes a stream from this PC only. Before, any device on your network could send one to it, and the Stream Key shown in the card was not checked. If your streaming software runs on this PC, nothing changes.
 - For streaming software on a second PC, the Stream Relay card has a new switch, "Allow a stream from another device on my network". It gives the relay a stream key of its own (three random words, easy to type on another device), shows the address the second PC has to use, and refuses a stream that does not carry the key. If you had the relay on before this version, a notice at the first launch tells you about the change.
 
+## Menus and pickers
+
+- Menus and pickers that open from a button now stay with it and inside the window. They open above when there is no room below, follow their button when its panel scrolls, and close on Escape, on a click elsewhere, and on a second click on their button. This covers the template lists in a stream's sidebar, the color, texture, and link pickers of Manage Tags, the Launcher's list of items, the Player's track color picker, and in the Thumbnail editor the palette popups and the mask menu. Before, most of them always opened below and could run off the window, and several came loose from their button on a scroll.
+
 ## Keyboard
 
 - Escape goes back one step per press, everywhere in the app. It first closes what is open (a popup, a menu, a dialog), then leaves the field you are in, which saves it, and then goes through the page's own steps. On the Streams page those are the files' select mode, the detail sidebar, the search, and the list's select mode. Before, one press sometimes did two things, and several popups did not answer to the key.

@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useRef, useContext, createContext } from 'react'
-import { createPortal } from 'react-dom'
 import { Palette } from 'lucide-react'
 import { Tooltip } from './Tooltip'
 import { fieldClass } from './field'
 import { NumberInput } from './Input'
 import { ColorCube } from './ColorCube'
 import { BesidePopup, usePopupDismiss } from './BesidePopup'
-import { useEscapeCloses } from '../../lib/escape'
+import { Popup } from './Popup'
 import { cssGradientOfKind } from '../../lib/gradient'
 import type { GradientGeometry } from '../../lib/gradient'
 import type { PaletteSwatch, GradientSwatchData } from '../../types'
@@ -325,8 +324,6 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
   const wrapRef = useRef<HTMLDivElement>(null)
   const swatchRef = useRef<HTMLButtonElement>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
-  // Escape closes the palette popover, wherever the focus is.
-  useEscapeCloses(paletteOpen, () => setPaletteOpen(false))
   // The color picker's popup. While it is open every move in it changes the
   // color at once; the color it is closed on is the one worth remembering,
   // so that one is recorded, if it is another than the one it opened on.
@@ -375,20 +372,13 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
     const m = /^#?([0-9a-fA-F]*)$/.exec(t)
     return !m || m[1].length > 8
   })()
-  const popRef = useRef<HTMLDivElement>(null)
   // Anchor for the PORTALED popover: rendered inline it was clipped by the
   // sidebar's overflow-hidden (a 246px popover in a 256px sidebar).
-  // Right-aligned to the field, flipping above when the field sits near the
-  // bottom of the window.
-  const [popPos, setPopPos] = useState<{ top?: number; bottom?: number; right: number } | null>(null)
+  // Under the field, their right edges together, and above it near the
+  // window's bottom (ui/Popup.tsx places it, follows the field, and closes
+  // it on a click elsewhere and on Escape; the field counts as inside).
   const openPopover = () => {
     if (pickerOpen) closePicker()
-    const r = wrapRef.current?.getBoundingClientRect()
-    if (!r) return
-    const estimatedHeight = 220
-    setPopPos(r.bottom + estimatedHeight > window.innerHeight
-      ? { bottom: window.innerHeight - r.top + 4, right: window.innerWidth - r.right }
-      : { top: r.bottom + 4, right: window.innerWidth - r.right })
     setPaletteOpen(true)
   }
 
@@ -397,19 +387,6 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
   // dialog the field sits in, or zero the field's own inputs
   // (usePopupDismiss).
   usePopupDismiss(pickerOpen, [wrapRef, pickerRef], () => closePickerRef.current(), swatchRef)
-
-  // Outside-click closes the palette popover. The popover is portaled, so
-  // both the field and the popover count as "inside".
-  useEffect(() => {
-    if (!paletteOpen) return
-    const onDown = (e: MouseEvent) => {
-      const t = e.target as Node
-      if (wrapRef.current?.contains(t) || popRef.current?.contains(t)) return
-      setPaletteOpen(false)
-    }
-    document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
-  }, [paletteOpen])
 
   // Swatches are FULL snapshots — applying one applies its opacity too
   // (the old keep-target-alpha rule died with the rgb-only palette).
@@ -593,11 +570,12 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
           onClose={closePicker}
         />
       )}
-      {paletteOpen && popPos && createPortal(
-        <div
-          ref={popRef}
-          className="fixed z-50 w-[246px] bg-panel border-line menu-shape shadow-xl p-2 flex flex-col gap-2"
-          style={{ top: popPos.top, bottom: popPos.bottom, right: popPos.right }}
+      {paletteOpen && (
+        <Popup
+          anchor={wrapRef}
+          onClose={() => setPaletteOpen(false)}
+          align="end"
+          className="w-[246px] bg-panel border-line menu-shape shadow-xl p-2 flex flex-col gap-2"
         >
           <SwatchPopoverBody
             onApplySolid={applySwatch}
@@ -608,8 +586,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
               ? g => { onApplyGradient(g); setPaletteOpen(false) }
               : undefined}
           />
-        </div>,
-        document.body,
+        </Popup>
       )}
     </div>
   )

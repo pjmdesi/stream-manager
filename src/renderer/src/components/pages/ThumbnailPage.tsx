@@ -1,7 +1,7 @@
 import React, {
   useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, useContext, useSyncExternalStore,
 } from 'react'
-import { createPortal, flushSync } from 'react-dom'
+import { flushSync } from 'react-dom'
 import { Stage, Layer, Group as KonvaGroup, Image as KonvaImage, Text as KonvaText, Transformer, Rect as KonvaRect, Ellipse as KonvaEllipse, Shape as KonvaShape } from 'react-konva'
 import useImage from 'use-image'
 import Konva from 'konva'
@@ -29,6 +29,7 @@ import {
 import { Button, buttonClass } from '../ui/Button'
 import { Switch, SwitchMark } from '../ui/Switch'
 import { Tooltip } from '../ui/Tooltip'
+import { Popup } from '../ui/Popup'
 import { useEscapeCloses, useEscapeClosesDialog, usePageEscapeLevel, useCloseKey } from '../../lib/escape'
 import { RecentRow, SmoothThumb } from '../ui/RecentRow'
 import { ValueBar } from '../ui/ValueBar'
@@ -2519,32 +2520,13 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill' }: {
   // Header-row gradient popover (gradient mode): same portal treatment as
   // the field popover — inline it would be clipped by the sidebar.
   const [gradPopOpen, setGradPopOpen] = useState(false)
-  const [gradPopPos, setGradPopPos] = useState<{ top?: number; bottom?: number; right: number } | null>(null)
   const gradPopBtnRef = useRef<HTMLButtonElement>(null)
-  const gradPopRef = useRef<HTMLDivElement>(null)
   const [gradDragHover, setGradDragHover] = useState(false)
-  const openGradPopover = () => {
-    const r = gradPopBtnRef.current?.getBoundingClientRect()
-    if (!r) return
-    const estimatedHeight = 220
-    setGradPopPos(r.bottom + estimatedHeight > window.innerHeight
-      ? { bottom: window.innerHeight - r.top + 4, right: window.innerWidth - r.right }
-      : { top: r.bottom + 4, right: window.innerWidth - r.right })
-    setGradPopOpen(true)
-  }
-  // A click elsewhere closes it, and so does Escape, before the editor's
-  // own level for the key (deselect) gets a press (lib/escape.ts).
-  useEffect(() => {
-    if (!gradPopOpen) return
-    const onDown = (e: MouseEvent) => {
-      const t = e.target as Node
-      if (gradPopBtnRef.current?.contains(t) || gradPopRef.current?.contains(t)) return
-      setGradPopOpen(false)
-    }
-    document.addEventListener('mousedown', onDown)
-    return () => { document.removeEventListener('mousedown', onDown) }
-  }, [gradPopOpen])
-  useEscapeCloses(gradPopOpen, () => setGradPopOpen(false))
+  // Under its button, their right edges together, and above it near the
+  // window's bottom (ui/Popup.tsx places it, follows the button, and closes
+  // it on a click elsewhere and on Escape, before the editor's own level
+  // for the key, deselect, gets a press).
+  const openGradPopover = () => setGradPopOpen(true)
 
   const setStop = (idx: number, color: string) => {
     lastTouchedRef.current = idx
@@ -2653,18 +2635,18 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill' }: {
           header row with the mode switch, or beside the kind switch when
           the card owns the header. Gradient mode only: in solid mode the
           color field's own popover carries gradients. */}
-      {gradPopOpen && gradPopPos && createPortal(
-        <div
-          ref={gradPopRef}
-          className="fixed z-50 w-[246px] bg-panel border-line menu-shape shadow-xl p-2 flex flex-col gap-2"
-          style={{ top: gradPopPos.top, bottom: gradPopPos.bottom, right: gradPopPos.right }}
+      {gradPopOpen && (
+        <Popup
+          anchor={gradPopBtnRef}
+          onClose={() => setGradPopOpen(false)}
+          align="end"
+          className="w-[246px] bg-panel border-line menu-shape shadow-xl p-2 flex flex-col gap-2"
         >
           {/* Gradients only: this popover applies whole fills, and in
               gradient mode a solid pick has no whole-fill meaning. Picks
               keep it open — try several, close by Esc/outside/toggle. */}
           <SwatchPopoverBody onApplyGradient={applyGradientSwatch} />
-        </div>,
-        document.body,
+        </Popup>
       )}
       {!isGradient ? (
         <ColorAlphaField
@@ -6473,8 +6455,10 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
   // The group whose empty slot is the current drop target, lit amber.
   const [slotDrop, setSlotDrop] = useState<string | null>(null)
   // The empty slot's menu: pick a shape already in the group, or create one.
-  const [maskSlotMenu, setMaskSlotMenu] = useState<{ groupId: string; anchor: DOMRect } | null>(null)
-  useEscapeCloses(maskSlotMenu !== null, () => setMaskSlotMenu(null))
+  const [maskSlotMenu, setMaskSlotMenu] = useState<{ groupId: string; anchor: HTMLElement } | null>(null)
+  /** Opens the menu of a group's empty mask slot at the control that was
+   *  used, or closes it when it is that group's menu that is open. */
+  const toggleMaskSlotMenu = (groupId: string, anchor: HTMLElement): void => setMaskSlotMenu(open => (open?.groupId === groupId ? null : { groupId, anchor }))
 
   // ── Escape and Ctrl+W (APP-62, lib/escape.ts) ──────────────────────────────
   // The confirmation for deleting a thumbnail covers the editor like a
@@ -8500,16 +8484,15 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
               </>
             )}
 
-            {/* Empty mask slot menu (THU-21): portal-rendered so the
-                scrolling layers list cannot clip it. Hovering a shape
-                lights its row in amber, as the tab's mask actions do. */}
+            {/* Empty mask slot menu (THU-21): under the slot's control, their
+                right edges together, and above it near the window's bottom
+                (ui/Popup.tsx: the scrolling layers list cannot clip it, it
+                follows the control, and a click elsewhere or Escape closes
+                it). Hovering a shape lights its row in amber, as the tab's
+                mask actions do. */}
             {maskSlotMenu && (() => {
               const { groupId, anchor } = maskSlotMenu
               const shapes = childrenOf(layers, groupId).filter(l => l.type === 'shape')
-              const dropUp = anchor.bottom > window.innerHeight - 240
-              const style: React.CSSProperties = dropUp
-                ? { position: 'fixed', bottom: window.innerHeight - anchor.top + 4, right: Math.max(8, window.innerWidth - anchor.right), zIndex: 61 }
-                : { position: 'fixed', top: anchor.bottom + 4, right: Math.max(8, window.innerWidth - anchor.right), zIndex: 61 }
               const close = () => { setMaskSlotMenu(null); setHighlighted(NO_HIGHLIGHT) }
               // A pick from a collapsed group's row expands the group so the
               // new mask row is on screen.
@@ -8520,10 +8503,9 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                 return next
               })
               const item = 'flex items-center gap-2 w-full px-3 py-1.5 text-xs text-left text-label hover-layer transition-colors'
-              return createPortal(
+              return (
                 <>
-                  <div className="fixed inset-0 z-[60]" onClick={close} />
-                  <div style={style} className="w-60 bg-panel border-line menu-shape shadow-xl overflow-hidden py-1">
+                  <Popup anchor={anchor} onClose={close} align="end" className="w-60 bg-panel border-line menu-shape shadow-xl overflow-hidden py-1">
                     {shapes.length > 0 && (
                       <>
                         <div className="px-3 pt-1 pb-0.5 text-[10px] uppercase tracking-wider text-secondary">Use a shape in this group</div>
@@ -8554,9 +8536,8 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                         <span>{label}</span>
                       </button>
                     ))}
-                  </div>
-                </>,
-                document.body,
+                  </Popup>
+                </>
               )
             })()}
 
@@ -8820,7 +8801,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                               <Tooltip content="No mask. Click to add one, or drop a shape here." side="top" triggerClassName="shrink-0 flex">
                                 <button
                                   type="button"
-                                  onClick={e => { e.stopPropagation(); setMaskSlotMenu({ groupId: layer.id, anchor: e.currentTarget.getBoundingClientRect() }) }}
+                                  onClick={e => { e.stopPropagation(); toggleMaskSlotMenu(layer.id, e.currentTarget) }}
                                   // Same drop target as the expanded slot row:
                                   // a shape dropped here becomes the mask and
                                   // the group expands to show it. The row's own
@@ -8890,8 +8871,8 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                               <div
                                 role="button"
                                 tabIndex={0}
-                                onClick={e => setMaskSlotMenu({ groupId: layer.id, anchor: e.currentTarget.getBoundingClientRect() })}
-                                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMaskSlotMenu({ groupId: layer.id, anchor: e.currentTarget.getBoundingClientRect() }) } }}
+                                onClick={e => toggleMaskSlotMenu(layer.id, e.currentTarget)}
+                                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleMaskSlotMenu(layer.id, e.currentTarget) } }}
                                 // Drop target: a dragged shape can be dropped
                                 // straight into the slot (it moves into the group
                                 // and becomes its mask); the slot lights amber.
