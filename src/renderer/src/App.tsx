@@ -1778,7 +1778,7 @@ function AppInner() {
         isOpen={!!quitConfirm}
         onClose={() => setQuitConfirm(null)}
         title={quitText?.title ?? ''}
-        width="md"
+        width="lg"
         footer={
           <>
             <Button variant="ghost" onClick={() => setQuitConfirm(null)}>Cancel</Button>
@@ -1793,9 +1793,13 @@ function AppInner() {
         {quitText && (
           <div className="flex gap-3 py-1">
             <AlertTriangle size={20} className="text-caution-400 shrink-0 mt-0.5" />
-            <div className="flex flex-col gap-1.5 text-sm">
-              {quitText.what.map(line => <p key={line} className="text-primary">{line}</p>)}
-              <p className="text-secondary">{quitText.consequences.join(' ')}</p>
+            <div className="flex flex-col gap-3 text-sm text-pretty">
+              {quitText.parts.map(part => (
+                <div key={part.what} className="flex flex-col gap-0.5">
+                  <p className="text-primary">{part.what}</p>
+                  <p className="text-secondary">{part.detail}</p>
+                </div>
+              ))}
             </div>
           </div>
         )}

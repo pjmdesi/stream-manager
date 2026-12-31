@@ -59,39 +59,41 @@
 55. APP-71
 56. APP-73
 57. APP-19
-58. APP-62
-59. APP-39
-60. APP-101
-61. APP-25
-62. APP-35
-63. APP-58
-64. APP-67
-65. STR-66
-66. STR-25
-67. STR-44
-68. STR-76
-69. STR-49
-70. CONV-29
-71. CONV-30
-72. THU-51
-73. THU-50
-74. THU-49
-75. THU-36
-76. THU-48
-77. THU-62
-78. THU-37
-79. PLR-44
-80. PLR-45
-81. PLR-47
-82. PLR-46
-83. PLR-50
-84. PLR-51
-85. PLR-52
-86. LNCH-4
-87. LNCH-6
-88. SYNC-10
-89. GIT-2
-90. GIT-1
+58. APP-107
+59. CONV-34
+60. APP-62
+61. APP-39
+62. APP-101
+63. APP-25
+64. APP-35
+65. APP-58
+66. APP-67
+67. STR-66
+68. STR-25
+69. STR-44
+70. STR-76
+71. STR-49
+72. CONV-29
+73. CONV-30
+74. THU-51
+75. THU-50
+76. THU-49
+77. THU-36
+78. THU-48
+79. THU-62
+80. THU-37
+81. PLR-44
+82. PLR-45
+83. PLR-47
+84. PLR-46
+85. PLR-50
+86. PLR-51
+87. PLR-52
+88. LNCH-4
+89. LNCH-6
+90. SYNC-10
+91. GIT-2
+92. GIT-1
 
 ## Next up
 
@@ -1222,6 +1224,7 @@
 - **APP-107** [bug] [impact:3] [needs-review]
   A quit does not ask about everything it cuts off. The question before quitting comes up for conversions, for the file operations of auto-rules, and for an unsaved Settings change. It does not come up while the Stream Relay carries a stream, which then ends, nor while a combine runs, which is then killed. Read from the code on 2026-12-31 while deciding on a quit key for APP-62, and not run.
   Built 2026-12-31, awaiting review: the question also comes up for a stream going through the relay, for a running or paused combine, and for cloud downloads and offloads that are not settled (decided the same day, the cloud files on top of the two that were found). What counts and the dialog's words are in `src/shared/quitQuestion.ts`, with tests, and every kind of ffmpeg child has to say how the question covers it. Tested in the built app with a real combine and real cloud requests for made-up files. Not run: a stream through the relay.
+  Follow-up 2026-12-31, after the review: each line of the dialog has what quitting does to it right under it, the dialog is one step wider so that no line breaks before its last word, cloud downloads and offloads share one line, and file operations have a detail of their own (they showed the text for conversions).
 
 ### Onboarding & Setup
 

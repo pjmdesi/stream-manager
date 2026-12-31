@@ -49,10 +49,9 @@ export function holdsQuit(b: QuitBlockers): boolean {
 
 export interface QuitQuestion {
   title: string
-  /** What is going on, one line each. */
-  what: string[]
-  /** What quitting now does to it, as sentences of one paragraph. */
-  consequences: string[]
+  /** What is going on, one part for each kind of work: a line that says
+   *  it, and under it what quitting now does to it. */
+  parts: { what: string; detail: string }[]
 }
 
 const isAre = (n: number): string => (n === 1 ? ' is' : 's are')
@@ -68,29 +67,40 @@ export function quitQuestion(b: QuitBlockers): QuitQuestion {
     [b.cloudDownloads > 0 || b.cloudOffloads > 0, 'Cloud transfers in progress'],
     [b.settingsDirty, 'Unsaved settings'],
   ]
-  const what: string[] = []
-  const consequences: string[] = []
-  if (b.relayStreaming) {
-    what.push('A stream is going to YouTube through the Stream Relay.')
-    consequences.push('Quitting now ends the stream.')
-  }
-  if (b.running > 0) what.push(`${b.running} conversion${isAre(b.running)} still running${b.queued > 0 ? ` (and ${b.queued} queued)` : ''}.`)
-  if (b.combining) {
-    what.push('A combine is still running.')
-    consequences.push('The combine is stopped and has to be started again.')
-  }
-  if (b.fileOps > 0) what.push(`${b.fileOps} auto-rule file operation${isAre(b.fileOps)} still moving or copying files.`)
-  if (b.running > 0 || b.fileOps > 0) {
-    consequences.push('Quitting now stops all conversions and their encoding progress will be lost. Regular conversions will be waiting in the Converter next launch. You can start them manually. Archive batches and clip exports are not restored. A partially-converted file is cleaned up and its original stays in place.')
-  }
-  if (b.cloudDownloads > 0) what.push(`${b.cloudDownloads} cloud download${isAre(b.cloudDownloads)} not finished.`)
-  if (b.cloudOffloads > 0) what.push(`${b.cloudOffloads} cloud offload${isAre(b.cloudOffloads)} not finished.`)
+  const parts: QuitQuestion['parts'] = []
+  if (b.relayStreaming) parts.push({
+    what: 'A stream is going to YouTube through the Stream Relay.',
+    detail: 'Quitting now ends the stream.',
+  })
+  if (b.running > 0) parts.push({
+    what: `${b.running} conversion${isAre(b.running)} still running${b.queued > 0 ? ` (and ${b.queued} queued)` : ''}.`,
+    detail: 'Quitting now stops all conversions and their encoding progress will be lost. Regular conversions will be waiting in the Converter next launch. You can start them manually. Archive batches and clip exports are not restored. A partially-converted file is cleaned up and its original stays in place.',
+  })
+  if (b.combining) parts.push({
+    what: 'A combine is still running.',
+    detail: 'The combine is stopped and has to be started again.',
+  })
+  // What a quit does to a file an auto-rule is moving or copying
+  // (`abortAllInFlight` in src/main/services/fileWatcher.ts): the copy is
+  // stopped and removed, and a move deletes the original only after a
+  // copy that was checked.
+  if (b.fileOps > 0) parts.push({
+    what: `${b.fileOps} auto-rule file operation${isAre(b.fileOps)} still moving or copying files.`,
+    detail: 'A file that is being moved or copied stays where it was, and its unfinished copy is removed.',
+  })
   if (b.cloudDownloads > 0 || b.cloudOffloads > 0) {
-    consequences.push('Cloud files that have not started are left as they are, and a transfer that is already running may still finish on its own.')
+    const kinds = [
+      b.cloudDownloads > 0 ? `${b.cloudDownloads} cloud download${b.cloudDownloads === 1 ? '' : 's'}` : '',
+      b.cloudOffloads > 0 ? `${b.cloudOffloads} cloud offload${b.cloudOffloads === 1 ? '' : 's'}` : '',
+    ].filter(Boolean)
+    parts.push({
+      what: `${kinds.join(' and ')} ${b.cloudDownloads + b.cloudOffloads === 1 ? 'is' : 'are'} not finished.`,
+      detail: 'Cloud files that have not started are left as they are, and a transfer that is already running may still finish on its own.',
+    })
   }
-  if (b.settingsDirty) {
-    what.push('The Settings page has unsaved changes.')
-    consequences.push('Unsaved Settings changes will be discarded.')
-  }
-  return { title: titles.find(([applies]) => applies)?.[1] ?? '', what, consequences }
+  if (b.settingsDirty) parts.push({
+    what: 'The Settings page has unsaved changes.',
+    detail: 'Unsaved Settings changes will be discarded.',
+  })
+  return { title: titles.find(([applies]) => applies)?.[1] ?? '', parts }
 }
