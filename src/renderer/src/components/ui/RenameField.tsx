@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useEscapeCloses } from '../../lib/escape'
 import { Tooltip } from './Tooltip'
 import { fieldClass } from './field'
 
@@ -35,6 +36,9 @@ export function RenameField({ value, onSave, onClose, check, allowEmpty = false,
   useEffect(() => { inputRef.current?.focus(); inputRef.current?.select() }, [])
 
   const close = (): void => { done.current = true; onClose() }
+  // Escape keeps the old name: the field was opened to change a value in
+  // place, so the key cancels it (lib/escape.ts).
+  useEscapeCloses(true, close)
   const save = async (): Promise<void> => {
     if (done.current) return
     const next = draft.trim()
@@ -58,7 +62,6 @@ export function RenameField({ value, onSave, onClose, check, allowEmpty = false,
         onKeyDown={e => {
           e.stopPropagation()
           if (e.key === 'Enter') { e.preventDefault(); void save() }
-          else if (e.key === 'Escape') { e.preventDefault(); close() }
         }}
         onBlur={() => { void save() }}
         onClick={e => e.stopPropagation()}

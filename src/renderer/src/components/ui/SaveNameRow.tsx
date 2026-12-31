@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
+import { useEscapeCloses } from '../../lib/escape'
 import { X, Check } from 'lucide-react'
 import { Tooltip } from './Tooltip'
 import { fieldClass } from './field'
@@ -69,6 +70,10 @@ export function SaveNameRow({
     } finally { setSaving(false) }
   }
 
+  // Escape cancels the row, and a dialog it is in stays open for that
+  // press (lib/escape.ts).
+  useEscapeCloses(true, onClose)
+
   const icon = fill ? 14 : 12
   const action = fill ? 'p-1.5 btn-shape hover-layer' : 'p-0.5'
   const row = (
@@ -85,7 +90,6 @@ export function SaveNameRow({
         onChange={e => setName(e.target.value)}
         onKeyDown={e => {
           if (e.key === 'Enter') { e.preventDefault(); void save() }
-          else if (e.key === 'Escape') { e.preventDefault(); onClose() }
         }}
         placeholder={placeholder}
         maxLength={maxLength}

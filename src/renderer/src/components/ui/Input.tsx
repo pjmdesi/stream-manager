@@ -365,10 +365,10 @@ interface NumberInputProps {
    *  ColorAlphaField's unified swatch|hex|opacity control. */
   frameless?: boolean
   merged?: boolean
-  /** Escape pressed while the field is focused. Wired by callers that give
-   *  Escape a "zero this field" meaning (e.g. ColorAlphaField's opacity).
-   *  The key event is consumed, so it never reaches page-level handlers. */
-  onEscape?: () => void
+  /** Ctrl+Backspace pressed while the field is focused, for a caller that
+   *  has something to empty the field to (ColorAlphaField clears its color
+   *  with it). Without it the key deletes a word, as in any field. */
+  onClear?: () => void
   /** Opt out of the Shift = ×10 stepping for tiny-range fields where a ×10
    *  jump spans most of the range (max simultaneous conversions, the relay
    *  port). Also drops the "(Shift = ×10)" note from the spinner tooltips,
@@ -404,7 +404,7 @@ interface NumberInputProps {
  */
 export const NumberInput: React.FC<NumberInputProps> = ({
   value, onChange, min, max, step = 1, placeholder, disabled, className = '', title,
-  inlineNote, size = 'dense', frameless = false, merged = false, onEscape, disableShiftStep = false,
+  inlineNote, size = 'dense', frameless = false, merged = false, onClear, disableShiftStep = false,
   snapToStep = false, wrap, 'aria-label': ariaLabel,
 }) => {
   const clamp = (n: number) => {
@@ -491,10 +491,9 @@ export const NumberInput: React.FC<NumberInputProps> = ({
           } else if (e.key === 'ArrowDown') {
             e.preventDefault()
             stepBy(-1, e.shiftKey)
-          } else if (e.key === 'Escape' && onEscape) {
+          } else if (e.key === 'Backspace' && (e.ctrlKey || e.metaKey) && onClear) {
             e.preventDefault()
-            e.stopPropagation()
-            onEscape()
+            onClear()
           } else if (e.key === 'Enter') {
             // Enter settles the field the way leaving it does (wrap runs
             // in onBlur).

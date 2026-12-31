@@ -22,6 +22,7 @@ import { videoMapKey } from '../../lib/videoMapKey'
 import { formatTimecode } from '../../lib/formatTimecode'
 import type { ClipDraft, StreamFolder, VideoEntry, VideoInfo } from '../../types'
 import type { LooseKind } from '../../../../shared/videoKind'
+import { usePageEscapeLevel } from '../../lib/escape'
 import { fileKindLook, CLIP_DRAFTS_LOOK, type ColoredFileKind, type FileKindLook } from '../../../../shared/tagPalette'
 
 function extOf(name: string): string {
@@ -1003,6 +1004,12 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
   }
   const clearSelection = () => { setSelected(new Set()); lastClickedRef.current = null }
   const exitSelectMode = () => { setSelectMode(false); clearSelection() }
+  // Escape ends the select mode before it closes the sidebar the files are
+  // in (the first of the Streams page's levels, lib/escape.ts). The grid
+  // stays in place while another page is shown, so the level counts only
+  // while the grid is in view.
+  const rootRef = useRef<HTMLDivElement>(null)
+  usePageEscapeLevel(selectMode, 1, exitSelectMode, rootRef)
   // Shift/Ctrl-click on a card outside select mode: quick entry — enter
   // select mode with that file selected and anchored for shift-ranges.
   const enterSelectWith = (path: string) => {
@@ -1309,7 +1316,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
   }
 
   const gridBody = (
-    <div className="bg-well border-line card-shape-around p-2">
+    <div ref={rootRef} className="bg-well border-line card-shape-around p-2">
       <div className="flex items-center gap-1.5 flex-wrap px-1 pb-1.5 border-b border-line-soft">
         <Tooltip content="Collapse the files grid" side="top">
           <button
@@ -1400,7 +1407,7 @@ export const StreamFilesGrid = forwardRef<FilesGridHandle, Props>(function Strea
                   </button>
                 </Tooltip>
                 <div className="w-px h-5 bg-line mx-1 self-center" />
-                <Tooltip content="Exit selection mode" side="top" shortcut="Ctrl+Shift+A">
+                <Tooltip content="Exit selection mode" side="top" shortcut="Esc or Ctrl+Shift+A">
                   <button onClick={exitSelectMode} className={rowActionClass('gray', 'sm')}><X size={12} /><CollapsibleLabel expandClass="@[920px]:grid-cols-[1fr] @[920px]:ms-0" collapsedMarginStart="-ms-1">Stop</CollapsibleLabel></button>
                 </Tooltip>
               </div>

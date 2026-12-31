@@ -2,6 +2,7 @@ import React, { useState, useRef, useMemo } from 'react'
 import ReactDOM from 'react-dom'
 import { ChevronDown, Loader2, AlertTriangle, Link2, Radio } from 'lucide-react'
 import { Tooltip } from './Tooltip'
+import { useEscapeCloses } from '../../lib/escape'
 import { formatScheduledTime } from '../../lib/formatScheduledTime'
 import type { LiveBroadcast } from '../../types'
 
@@ -73,6 +74,7 @@ export function BroadcastPicker({
   triggerHint,
 }: BroadcastPickerProps) {
   const [open, setOpen] = useState(false)
+  useEscapeCloses(open, () => setOpen(false))
   const anchorRef = useRef<HTMLButtonElement>(null)
 
   // Pre-index cross-links for O(1) lookup while rendering rows.

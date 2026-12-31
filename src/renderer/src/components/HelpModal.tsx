@@ -204,6 +204,9 @@ function getItems(isDumpMode: boolean): HelpItem[] {
             { keys: ['Ctrl', '0'], label: 'Reset the app UI zoom' },
           ]} />
           <ShortcutGroup title="Actions" rows={[
+            { keys: ['Esc'], label: 'Go back one step: close what is open, or leave the field you are in' },
+            { keys: ['Ctrl', 'W'], label: 'Close what the page has open: a sidebar, the Player\'s video, or the Thumbnail editor\'s session' },
+            { keys: ['Ctrl', 'Q'], label: 'Quit the app' },
             { keys: ['Ctrl', 'L'], label: 'Launch the pinned launch group (the Launcher nav item’s button)' },
             { keys: ['Ctrl', 'Shift', '`'], label: 'Open the app log: what the app has printed while running, for when something goes wrong' },
           ]} />
@@ -213,7 +216,7 @@ function getItems(isDumpMode: boolean): HelpItem[] {
           <ShortcutGroup title="General" rows={[
             { keys: ['Ctrl', 'N'], label: 'New stream' },
             { keys: ['/'], label: 'Focus the search box' },
-            { keys: ['Esc'], label: 'Clear search → exit select mode → close the detail sidebar' },
+            { keys: ['Esc'], label: 'One step back per press: leave the field → close the detail sidebar → clear the search → exit select mode' },
           ]} />
           <ShortcutGroup title="Multi-select" rows={[
             { keys: ['Ctrl', 'Shift', 'A'], label: 'Toggle multi-select mode' },
@@ -271,6 +274,7 @@ function getItems(isDumpMode: boolean): HelpItem[] {
           ]} />
           <ShortcutGroup title="File & capture" rows={[
             { keys: ['Ctrl', 'O'], label: 'Open video file' },
+            { keys: ['Ctrl', 'W'], label: 'Close the session' },
             { keys: ['Ctrl', 'Shift', 'S'], label: 'Capture screenshot' },
             { keys: ['Ctrl', '↑/↓'], label: 'Next / previous stream' },
             { keys: ['Ctrl', 'Shift', '↑/↓'], label: 'Next / previous episode in the series' },
@@ -295,6 +299,8 @@ function getItems(isDumpMode: boolean): HelpItem[] {
             { keys: ['Ctrl', 'V'], label: 'Paste' },
             { keys: ['Ctrl', 'S'], label: 'Save thumbnail' },
             { keys: ['Delete'], label: 'Delete selected layers' },
+            { keys: ['Esc'], label: 'Deselect the selected layers' },
+            { keys: ['Ctrl', 'W'], label: 'Close the session' },
             { keys: ['Ctrl', 'G'], label: 'Group the selected layers (two or more, in the same place)' },
             { keys: ['Ctrl', 'Shift', 'G'], label: 'Ungroup the selected groups' },
             { keys: ['Double-click'], label: 'Select a layer inside a group on the canvas' },

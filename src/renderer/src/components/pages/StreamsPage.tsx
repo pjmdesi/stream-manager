@@ -49,6 +49,7 @@ import { ClampedComment } from '../streams/ClampedComment'
 import { CloudDownloadModal, type CloudDownloadDestination } from '../streams/CloudDownloadModal'
 import { YouTubeImportModal } from '../streams/YouTubeImportModal'
 import { pickColorForNewTag } from '../../constants/tags'
+import { usePageEscapeLevel, useCloseKey } from '../../lib/escape'
 import { ManageTagsModal } from '../ui/ManageTagsModal'
 import { TemplatesModal } from '../ui/TemplatesModal'
 import { TagChipEditor } from '../ui/TagChipEditor'
@@ -3593,28 +3594,28 @@ export function StreamsPage({
     }
   }, [isVisible])
 
+  // ── Escape and Ctrl+W (APP-62, lib/escape.ts) ──────────────────────────────
+  // The page's own levels for Escape. They come after anything that is open
+  // on the page and after whatever shows the focus, one a press: the select
+  // mode of the files in the sidebar (the files grid gives that level
+  // itself), the sidebar, the search, the select mode of the list. So with
+  // a stream open and the search focused and filled it is three presses:
+  // leave the field, close the sidebar, clear the search.
+  // Ctrl+W closes the sidebar at once.
+  usePageEscapeLevel(isVisible && !!selectedStreamKey, 2, () => setSelectedStreamKey(null))
+  usePageEscapeLevel(isVisible && (searchQuery !== '' || tagChips.length > 0), 3, clearSearch)
+  usePageEscapeLevel(isVisible && selectMode, 4, toggleSelectMode)
+  useCloseKey(isVisible && !!selectedStreamKey, () => setSelectedStreamKey(null))
+
   // ── Streams-page keyboard shortcuts ────────────────────────────────────────
-  // Active only while the streams page is visible and no modal is open. Esc is
-  // special-cased so it still clears the focused search box; everything else
-  // stands down while the user is typing in a field.
+  // Active only while the streams page is visible and no modal is open, and
+  // they stand down while the user is typing in a field. Escape is not
+  // among them: its levels are given below (lib/escape.ts).
   useEffect(() => {
     if (!isVisible) return
     const onKey = (e: KeyboardEvent) => {
       if (isAnyModalOpen()) return
       const mod = e.ctrlKey || e.metaKey
-
-      // Esc — works even with the search box focused (to clear it).
-      if (e.key === 'Escape' && !mod) {
-        if (document.activeElement === searchInputRef.current) {
-          if (searchQuery) setSearchQuery('')
-          searchInputRef.current?.blur()
-          return
-        }
-        if (isTypingTarget(e.target)) return
-        if (selectMode) { toggleSelectMode(); return }
-        if (selectedStreamKey) { setSelectedStreamKey(null); return }
-        return
-      }
 
       // Everything below stands down while typing in a field.
       if (isTypingTarget(e.target)) return
@@ -7862,7 +7863,7 @@ function SidebarDetail({
           {/* Labeled like the player/thumbnail close-session buttons
               (sentence case matches theirs); collapses to icon-only at
               the same sidebar breakpoint as New episode. */}
-          <Tooltip content="Close sidebar" side="bottom" triggerClassName="shrink-0">
+          <Tooltip content="Close sidebar" shortcut="Esc or Ctrl+W" side="bottom" triggerClassName="shrink-0">
             <Button
               variant="secondary"
               size="sm"

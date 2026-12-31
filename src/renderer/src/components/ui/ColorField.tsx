@@ -6,6 +6,7 @@ import { fieldClass } from './field'
 import { NumberInput } from './Input'
 import { ColorCube } from './ColorCube'
 import { BesidePopup, usePopupDismiss } from './BesidePopup'
+import { useEscapeCloses } from '../../lib/escape'
 import { cssGradientOfKind } from '../../lib/gradient'
 import type { GradientGeometry } from '../../lib/gradient'
 import type { PaletteSwatch, GradientSwatchData } from '../../types'
@@ -305,15 +306,27 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
   const { recordRecent, breakRecentTie } = paletteCtx
   const hasPalette = paletteCtx !== NO_PALETTE
 
-  // A COMMIT — picker close, hex entry, opacity change, Esc-zero, swatch
-  // apply/drop — records the FULL field snapshot (color incl. alpha).
+  // A COMMIT (picker close, hex entry, opacity change, a clear, swatch
+  // apply/drop) records the FULL field snapshot (color incl. alpha).
   const commitRecent = (fullColor: string) => {
     if (onCommitColor) onCommitColor(fullColor)
     else recordRecent({ color: fullColor }, recentKey)
   }
+  // Ctrl+Backspace in either part of the field clears the color: black, and
+  // fully transparent where the field has an opacity. The draft of the hex
+  // part goes too, or the cleared color would stay hidden behind whatever
+  // was being typed.
+  const clearColor = (): void => {
+    setHexDraft(null)
+    const cleared = joinColorAlpha('#000000', showAlpha ? 0 : alpha)
+    onChange(cleared)
+    commitRecent(cleared)
+  }
   const wrapRef = useRef<HTMLDivElement>(null)
   const swatchRef = useRef<HTMLButtonElement>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  // Escape closes the palette popover, wherever the focus is.
+  useEscapeCloses(paletteOpen, () => setPaletteOpen(false))
   // The color picker's popup. While it is open every move in it changes the
   // color at once; the color it is closed on is the one worth remembering,
   // so that one is recorded, if it is another than the one it opened on.
@@ -509,23 +522,12 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
               if (parsed) commitRecent(joinColorAlpha(parsed.rgb, parsed.alpha ?? alpha))
               setHexDraft(null)
             }}
-            // Escape zeroes the field (#000000 is the zero color, matching
-            // the opacity field's Esc → 0) — the keyboard replacement for
-            // the removed clear button. Alpha is untouched: this segment
-            // owns rgb only. An open palette popover takes Escape first,
-            // innermost-overlay-wins.
+            // Ctrl+Backspace clears the color (APP-62). Escape did that
+            // until then; it leaves the field now, like any other field.
             onKeyDown={e => {
-              if (e.key !== 'Escape') return
+              if (e.key !== 'Backspace' || !(e.ctrlKey || e.metaKey)) return
               e.preventDefault()
-              e.stopPropagation()
-              if (paletteOpen) { setPaletteOpen(false); return }
-              // (An open color picker takes Escape before it gets here.)
-              // Drop the draft too, or the zeroed color would stay hidden
-              // behind whatever text was mid-edit.
-              setHexDraft(null)
-              const zeroed = joinColorAlpha('#000000', alpha)
-              onChange(zeroed)
-              commitRecent(zeroed)
+              clearColor()
             }}
             // 9 = '#' + 8 digits, the longest valid form. Deliberately NOT
             // narrowed to 8 for the now-bare display: the limit is applied
@@ -541,7 +543,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
           />
         )}
         {showAlpha && (
-        <Tooltip content="Opacity in percent. Press Esc to clear it to 0." triggerClassName="flex w-11 shrink-0 border-l border-line">
+        <Tooltip content="Opacity in percent" shortcut="Ctrl+Backspace clears the color" triggerClassName="flex w-11 shrink-0 border-l border-line">
           <NumberInput
             min={0}
             max={100}
@@ -556,13 +558,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
             className="w-full"
             frameless
             merged
-            // Replaces the old clear button: Esc here = fully transparent.
-            onEscape={() => {
-              if (paletteOpen) { setPaletteOpen(false); return }
-              const next = joinColorAlpha(rgb, 0)
-              onChange(next)
-              commitRecent(next)
-            }}
+            onClear={clearColor}
           />
         </Tooltip>
         )}
@@ -602,7 +598,6 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
           ref={popRef}
           className="fixed z-50 w-[246px] bg-panel border-line menu-shape shadow-xl p-2 flex flex-col gap-2"
           style={{ top: popPos.top, bottom: popPos.bottom, right: popPos.right }}
-          onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); setPaletteOpen(false) } }}
         >
           <SwatchPopoverBody
             onApplySolid={applySwatch}

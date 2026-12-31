@@ -755,6 +755,13 @@ exposeToOwnPage('api', {
     return () => ipcRenderer.removeListener('app:confirmQuit', handler)
   },
   proceedQuit: () => ipcRenderer.send('app:proceedQuit'),
+  // Ctrl+W, which the main process takes and hands on: close what the page
+  // has open (APP-62, src/renderer/src/lib/escape.ts).
+  onCloseOpenKey: (cb: () => void) => {
+    const handler = (): void => cb()
+    ipcRenderer.on('app:closeOpen', handler)
+    return () => ipcRenderer.removeListener('app:closeOpen', handler)
+  },
   onZoomChanged: (cb: (data: { percent: number }) => void) => {
     const handler = (_: Electron.IpcRendererEvent, data: { percent: number }) => cb(data)
     ipcRenderer.on('app:zoomChanged', handler)

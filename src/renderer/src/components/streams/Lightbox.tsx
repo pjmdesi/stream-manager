@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { useEscapeClosesDialog } from '../../lib/escape'
 import { PencilLine, X, ChevronLeft, ChevronRight, Check, Trash2, Bookmark } from 'lucide-react'
 import { useModalOpenRegistration } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
@@ -54,15 +55,16 @@ export function Lightbox({ thumbnails, index, thumbsKey, preferredThumbnail, onS
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null)
   useEffect(() => { setDeleteConfirm(null) }, [currentPath])
 
+  // It covers the page like a dialog, so Escape closes it like one.
+  useEscapeClosesDialog(true, onClose)
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
       if (e.key === 'ArrowLeft')  onNavigate(Math.max(0, index - 1))
       if (e.key === 'ArrowRight') onNavigate(Math.min(total - 1, index + 1))
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [index, total, onClose, onNavigate])
+  }, [index, total, onNavigate])
 
   // Keep the active filmstrip thumbnail in view as the user navigates.
   useEffect(() => {

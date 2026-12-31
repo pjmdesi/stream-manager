@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEscapeCloses } from '../../lib/escape'
 import { createPortal } from 'react-dom'
 import { SearchField } from './SearchField'
 import { SELECT_PAD } from './Input'
@@ -115,22 +116,12 @@ export function SearchSelect({
       const target = e.target as Node
       if (!triggerRef.current?.contains(target) && !panelRef.current?.contains(target)) setOpen(false)
     }
-    // Escape is taken before anything else gets it, so the one press that
-    // closes the list does not also close the dialog the field is in.
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key !== 'Escape') return
-      e.stopPropagation()
-      e.preventDefault()
-      setOpen(false)
-      triggerRef.current?.focus()
-    }
     document.addEventListener('mousedown', onDown)
-    window.addEventListener('keydown', onKey, true)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      window.removeEventListener('keydown', onKey, true)
-    }
+    return () => { document.removeEventListener('mousedown', onDown) }
   }, [open])
+  // Escape closes the list and the focus goes back to the field. The press
+  // does not also close a dialog the field is in (lib/escape.ts).
+  useEscapeCloses(open, () => { setOpen(false); triggerRef.current?.focus() })
 
   // The field scrolled out of its panel: the list goes with it.
   const placed = useRef(false)

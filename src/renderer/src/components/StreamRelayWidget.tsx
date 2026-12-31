@@ -5,6 +5,7 @@ import { useStore } from '../hooks/useStore'
 import { useAdaptivePoll } from '../hooks/useAdaptivePoll'
 import { useAnimationConfig } from '../hooks/useAnimationConfig'
 import { Tooltip } from './ui/Tooltip'
+import { useEscapeCloses } from '../lib/escape'
 import { SlideOpen } from './ui/Slide'
 import { TruncatedText } from './ui/TruncatedText'
 import { formatTimecode } from '../lib/formatTimecode'
@@ -49,6 +50,7 @@ export function StreamRelayWidget({
   const [upcoming, setUpcoming] = useState<LiveBroadcast[]>([])
   const [lifecycle, setLifecycle] = useState<OrchestratorEvent | null>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
+  useEscapeCloses(pickerOpen, () => setPickerOpen(false))
   // Two anchors, one per mode: since the choreography keeps BOTH modes'
   // trigger elements mounted simultaneously (the expanded body persists
   // at zero height while collapsed), a single shared ref would be left

@@ -1,4 +1,5 @@
 import { useRef, useState, useLayoutEffect, useEffect, useCallback } from 'react'
+import { useEscapeCloses } from '../lib/escape'
 import { cleanIpcError } from '../lib/ipcError'
 
 type FieldEl = HTMLInputElement | HTMLTextAreaElement
@@ -127,14 +128,17 @@ export function useFieldSuggestion(
       requestAnimationFrame(() => {
         ref.current?.setSelectionRange(pos + sug.length, pos + sug.length)
       })
-    } else if (e.key === 'Escape') {
-      e.preventDefault()
-      onRejectRef.current?.(suggestionRef.current)
-      dismiss()
     }
     // All other keys fall through — the browser replaces the selection with
     // the typed character, then onChange fires and clears the suggestion state
   }
+
+  // Escape turns the suggestion down, and the field keeps the focus: the
+  // press after that leaves the field (lib/escape.ts).
+  useEscapeCloses(suggestion !== '', () => {
+    onRejectRef.current?.(suggestionRef.current)
+    dismiss()
+  })
 
   const handleChange = (e: React.ChangeEvent<FieldEl>) => {
     if (suggestionRef.current) setSuggestion('')

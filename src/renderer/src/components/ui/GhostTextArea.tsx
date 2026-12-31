@@ -11,6 +11,7 @@
  *   rows             — minimum visible rows (drives min-height)
  */
 import React, { useRef, useLayoutEffect, forwardRef, useImperativeHandle } from 'react'
+import { useEscapeCloses } from '../../lib/escape'
 
 export interface GhostTextAreaHandle {
   focus(): void
@@ -226,6 +227,8 @@ export const GhostTextArea = forwardRef<GhostTextAreaHandle, Props>(function Gho
     const offset = insertAt ?? extractText(el).length
     insertGhost(el, suggestion, offset)
   }, [suggestion, insertAt])
+  // Escape turns the suggestion down (lib/escape.ts).
+  useEscapeCloses(!!suggestion, () => onDismiss?.())
 
   // ── Handlers ────────────────────────────────────────────────────────────────
 
@@ -261,11 +264,6 @@ export const GhostTextArea = forwardRef<GhostTextAreaHandle, Props>(function Gho
       if (e.key === 'Tab') {
         e.preventDefault()
         onAccept?.()
-        return
-      }
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        onDismiss?.()
         return
       }
       // Any printable key — dismiss ghost so the browser replaces it naturally

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react'
+import { useEscapeCloses, usePageEscapeLevel, useCloseKey } from '../../lib/escape'
 import ReactDOM from 'react-dom'
 import { Plus, Trash2, FolderOpen, Rocket, Pencil, Check, X, GripVertical, ChevronDown, Upload, Star, Play, Globe, Copy } from 'lucide-react'
 import { GroupIcon } from '../ui/GroupIcon'
@@ -269,6 +270,9 @@ function AddAppModal({
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
   }, [dropdownOpen])
+  // Escape closes the dropdown, and the dialog it is in stays open for that
+  // press (lib/escape.ts).
+  useEscapeCloses(dropdownOpen, () => setDropdownOpen(false))
 
   const browse = async () => {
     const paths = await window.api.openFileDialog({
@@ -716,6 +720,12 @@ export function LauncherPage() {
 
   const [groups, setGroups] = useState<LauncherGroup[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  // Escape closes the sidebar of the open group, after anything that is
+  // open on the page and after whatever shows the focus, as on the Streams
+  // page. Ctrl+W closes it at once (lib/escape.ts). The page is in place
+  // only while it is shown.
+  usePageEscapeLevel(selectedId !== null, 2, () => setSelectedId(null))
+  useCloseKey(selectedId !== null, () => setSelectedId(null))
   const [launching, setLaunching] = useState<string | null>(null)
   const [launchFeedback, setLaunchFeedback] = useState<Record<string, string>>({})
   // Per-app launch errors keyed by app id. Set when a launch fails (missing
@@ -1067,7 +1077,7 @@ export function LauncherPage() {
                   {launchFeedback[sidebarGroup.id] ?? 'Launch All'}
                 </Button>
                 {/* Matches the streams detail sidebar's close control. */}
-                <Tooltip content="Close" side="left">
+                <Tooltip content="Close" shortcut="Esc or Ctrl+W" side="left">
                   <Button
                     variant="secondary"
                     size="sm"

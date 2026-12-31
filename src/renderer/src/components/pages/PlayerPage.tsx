@@ -8,6 +8,7 @@ import { useOpenItems } from '../../context/OpenItemsContext'
 import { getCachedHydration, rememberHydration, rememberHydrationOne, stalePaths } from '../../lib/hydrationCache'
 import { usePageActivity } from '../../context/PageActivityContext'
 import { isAnyModalOpen } from '../../lib/shortcuts'
+import { useEscapeCloses, useCloseKey } from '../../lib/escape'
 import { useStore } from '../../hooks/useStore'
 import { AnchoredPanel } from '../ui/AnchoredPanel'
 import type { AudioTrackSetting, BleepRegion, ClipRegion, ClipState, CropAspect, StreamMeta, StreamFolder, TimelineViewport, PlayerRecentEntry, VideoCategory, VideoEntry, VideoMarker } from '../../types'
@@ -431,6 +432,7 @@ function TrackColorPicker({
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
   }, [onClose])
+  useEscapeCloses(true, onClose)
   return ReactDOM.createPortal(
     <div
       ref={pickerRef}
@@ -689,7 +691,6 @@ function MarkerEditPopup({
       style={leftPx === null
         ? { left: `${leftPct}%`, bottom: '100%', marginBottom: 6, transform: 'translateX(-50%)' }
         : { left: leftPx, bottom: '100%', marginBottom: 6 }}
-      onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }}
       onMouseDown={e => e.stopPropagation()}
       onClick={e => e.stopPropagation()}
       onDoubleClick={e => e.stopPropagation()}
@@ -1239,6 +1240,7 @@ function CropAspectSelector({ value, onChange, videoW, videoH }: {
     document.addEventListener('mousedown', onDoc)
     return () => document.removeEventListener('mousedown', onDoc)
   }, [open])
+  useEscapeCloses(open, () => setOpen(false))
 
   // Short label: preset value without the descriptive word ("16:9", not
   // "16:9 Widescreen"). Plain text (no CollapsibleLabel): the on-video
@@ -4225,6 +4227,22 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
     return out
   }, [siblingFiles, folderDrafts])
 
+  // ── Escape and Ctrl+W (APP-62, lib/escape.ts) ──────────────────────────────
+  // Escape closes what is open on the page, the one opened last first: the
+  // marker's popup, and the small fields that open to change a time in
+  // place (a segment's length, a handle's timecode, a bleep's length, the
+  // playhead's timecode), which are closed without their value. The page
+  // has no level of its own beyond these, so Escape never closes the video.
+  // Ctrl+W does: it closes the session, as the Close Session button does.
+  // The page stays in place while another one is shown, hence `isVisible`.
+  useEscapeCloses(isVisible && markerPopupId !== null, () => setMarkerPopupId(null))
+  useEscapeCloses(isVisible && editingDurationId !== null, () => setEditingDurationId(null))
+  useEscapeCloses(isVisible && handlePopup !== null, () => setHandlePopup(null))
+  useEscapeCloses(isVisible && activeBleepId !== null, () => setActiveBleepId(null))
+  useEscapeCloses(isVisible && editingTimecode, () => setEditingTimecode(false))
+  const closeSession = (): void => { if (videoInfo) closeVideo(); setSelectedStreamKey(null) }
+  useCloseKey(isVisible && !!(videoInfo || selectedStreamFolder), closeSession)
+
   useEffect(() => {
     // Kept-alive page: only listen while actually visible — otherwise every
     // one of these document-level shortcuts fires from the other pages too
@@ -4263,14 +4281,11 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
       if (clipModeModal || draftPendingDelete || showExportDialog) return
       // …or any app-level modal (Help, delete confirms, post-stream prompt).
       if (isAnyModalOpen()) return
-      // Marker edit popup open — Escape closes it, everything else is
-      // muted so transport shortcuts can't fire under an active edit.
-      // (Typing inside its inputs never reaches here — the tag guard
-      // above already returns for INPUT targets.)
-      if (markerPopupIdRef.current) {
-        if (e.key === 'Escape') { e.preventDefault(); setMarkerPopupId(null) }
-        return
-      }
+      // Marker edit popup open: every key is muted, so that the transport
+      // shortcuts cannot fire under an edit. Escape closes the popup; that
+      // is its level, given above (lib/escape.ts). Typing inside its
+      // inputs never reaches here, since the guard above returns for them.
+      if (markerPopupIdRef.current) return
 
       const ctrl = e.ctrlKey || e.metaKey
       const shift = e.shiftKey
@@ -5672,14 +5687,12 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                     setClipState(s => ({ ...s, clipRegions: s.clipRegions.map(c => c.id === seg.id ? { ...c, outPoint: newOut } : c) }))
                                     seek(newOut)
                                   }
-                                  if (e.key === 'Enter' || e.key === 'Escape') {
-                                    if (e.key === 'Enter') {
-                                      const t = parseTimecode(durationInput, videoInfo?.fps)
-                                      if (t !== null && t >= frameTime) {
-                                        const newOut = Math.min(duration, seg.inPoint + t)
-                                        setClipState(s => ({ ...s, clipRegions: s.clipRegions.map(c => c.id === seg.id ? { ...c, outPoint: newOut } : c) }))
-                                        seek(newOut)
-                                      }
+                                  if (e.key === 'Enter') {
+                                    const t = parseTimecode(durationInput, videoInfo?.fps)
+                                    if (t !== null && t >= frameTime) {
+                                      const newOut = Math.min(duration, seg.inPoint + t)
+                                      setClipState(s => ({ ...s, clipRegions: s.clipRegions.map(c => c.id === seg.id ? { ...c, outPoint: newOut } : c) }))
+                                      seek(newOut)
                                     }
                                     setEditingDurationId(null)
                                   }
@@ -5800,7 +5813,6 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                 }
                                 setHandlePopup(null)
                               }
-                              if (e.key === 'Escape') setHandlePopup(null)
                             }}
                             onBlur={() => {
                               const t = parseTimecode(handlePopup.value, fps)
@@ -5847,7 +5859,6 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                 }
                                 setActiveBleepId(null)
                               }
-                              if (e.key === 'Escape') setActiveBleepId(null)
                               if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
                                 e.preventDefault()
                                 const current = parseFloat(bleepLengthInput)
@@ -6255,7 +6266,6 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         if (t !== null) seekRef.current(Math.max(0, Math.min(t, duration)))
                         setEditingTimecode(false)
                       }
-                      if (e.key === 'Escape') setEditingTimecode(false)
                       const arrow = applyTimecodeArrow(e, timecodeInput, timecodeInputRef, videoInfo?.fps, 0, duration)
                       if (arrow) { setTimecodeInput(arrow.newValue); seekRef.current(arrow.newTime) }
                     }}
@@ -6541,9 +6551,9 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                         Close Session leaves the player view the same way. */}
                     {(videoInfo || selectedStreamFolder) && (
                       <>
-                        <Tooltip content="Close session" side="left">
+                        <Tooltip content="Close session" shortcut="Ctrl+W" side="left">
                           <button
-                            onClick={() => { if (videoInfo) closeVideo(); setSelectedStreamKey(null) }}
+                            onClick={closeSession}
                             className={buttonClass({ variant: 'secondary', size: panelCollapsed ? 'icon-sm' : 'sm', className: panelCollapsed ? 'shrink-0' : 'w-full min-w-0' })}
                           >
                             <X size={14} className="shrink-0" />

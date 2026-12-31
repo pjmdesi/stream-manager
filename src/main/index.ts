@@ -207,6 +207,25 @@ function createWindow(): BrowserWindow {
     if (isVideoPopupUrl(details.url)) adoptVideoPopup(childWindow)
   })
 
+  // ── Ctrl+W and Ctrl+Q (APP-62) ───────────────────────────────────────────
+  // Ctrl+W closes what the page has open (a sidebar, the Player's video, the
+  // Thumbnail editor's session). The key is taken here and handed to the
+  // page, which knows what that is; with nothing open it does nothing. Until
+  // this, Electron's hidden default menu had the key and closed the window
+  // with it (APP-106). Ctrl+Q quits through the window's `close`, so the
+  // question before quitting is asked as for any quit.
+  // preventDefault keeps the key from the page and from the menu. A held
+  // key acts once.
+  mainWindow.webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown' || !input.control || input.alt || input.meta || input.shift) return
+    const key = input.key.toLowerCase()
+    if (key !== 'w' && key !== 'q') return
+    event.preventDefault()
+    if (input.isAutoRepeat) return
+    if (key === 'w') mainWindow.webContents.send('app:closeOpen')
+    else mainWindow.close()
+  })
+
   // ── UI zoom shortcuts (Bugs #3, APP-12) ──────────────────────────────────
   // ALL zoom handling lives here now. Electron's invisible default menu
   // previously owned Ctrl+- / Ctrl+0 while the Bugs #3 fix owned only

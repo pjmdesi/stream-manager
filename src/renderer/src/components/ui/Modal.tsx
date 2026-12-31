@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react'
+import { useEscapeClosesDialog } from '../../lib/escape'
 import { X } from 'lucide-react'
 
 // Global open-modal tracker so app/page keyboard shortcuts can suppress
@@ -61,19 +62,15 @@ export const Modal: React.FC<ModalProps> = ({
   noOverlay = false,
   autoFocus = 'default',
 }) => {
+  // Escape closes the dialog at once, whatever has the focus in it, as its
+  // Cancel or Close button would (lib/escape.ts). A dialog that needs an
+  // answer holds the key, so that nothing under it acts on the press.
+  useEscapeClosesDialog(isOpen, dismissible ? onClose : null)
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && dismissible) onClose()
-    }
-    if (isOpen) {
-      window.addEventListener('keydown', handler)
-      if (!noOverlay) document.body.style.overflow = 'hidden'
-    }
-    return () => {
-      window.removeEventListener('keydown', handler)
-      if (!noOverlay) document.body.style.overflow = ''
-    }
-  }, [isOpen, onClose, noOverlay])
+    if (!isOpen || noOverlay) return
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = '' }
+  }, [isOpen, noOverlay])
 
   // Count this modal as open for isAnyModalOpen() while it's mounted + open.
   useEffect(() => {

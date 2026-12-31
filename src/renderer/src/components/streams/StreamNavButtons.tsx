@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import ReactDOM from 'react-dom'
 import { ChevronUp, ChevronDown, ChevronsUp, ChevronsDown, List } from 'lucide-react'
 import { Tooltip } from '../ui/Tooltip'
+import { useEscapeCloses } from '../../lib/escape'
 import { TruncatedText } from '../ui/TruncatedText'
 import { renderStreamTitle, isStandalone } from '../../lib/streamTitle'
 import type { SeriesNav } from '../../lib/seriesNav'
@@ -96,6 +97,7 @@ export function StreamNavButtons({
   // in one stream cannot leave it open in the next. Portal-rendered so a
   // scrolling, overflow-hidden parent cannot clip it.
   const [pickerOpen, setPickerOpen] = useState(false)
+  useEscapeCloses(pickerOpen, () => setPickerOpen(false))
   const anchorRef = useRef<HTMLButtonElement>(null)
   useEffect(() => { setPickerOpen(false) }, [current?.relativePath])
   // Row layouts center the panel on the List button, as the tooltips are

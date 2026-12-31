@@ -29,6 +29,7 @@ import {
 import { Button, buttonClass } from '../ui/Button'
 import { Switch, SwitchMark } from '../ui/Switch'
 import { Tooltip } from '../ui/Tooltip'
+import { useEscapeCloses, useEscapeClosesDialog, usePageEscapeLevel, useCloseKey } from '../../lib/escape'
 import { RecentRow, SmoothThumb } from '../ui/RecentRow'
 import { ValueBar } from '../ui/ValueBar'
 import { NumberInput, Select } from '../ui/Input'
@@ -2531,8 +2532,8 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill' }: {
       : { top: r.bottom + 4, right: window.innerWidth - r.right })
     setGradPopOpen(true)
   }
-  // Outside click / Escape close. Capture-phase Escape so an open popover
-  // swallows the key before editor-level shortcuts (deselect) see it.
+  // A click elsewhere closes it, and so does Escape, before the editor's
+  // own level for the key (deselect) gets a press (lib/escape.ts).
   useEffect(() => {
     if (!gradPopOpen) return
     const onDown = (e: MouseEvent) => {
@@ -2540,18 +2541,10 @@ function GradientFillControl({ layer, update, fallback, paint = 'fill' }: {
       if (gradPopBtnRef.current?.contains(t) || gradPopRef.current?.contains(t)) return
       setGradPopOpen(false)
     }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.stopPropagation()
-      setGradPopOpen(false)
-    }
     document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey, true)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey, true)
-    }
+    return () => { document.removeEventListener('mousedown', onDown) }
   }, [gradPopOpen])
+  useEscapeCloses(gradPopOpen, () => setGradPopOpen(false))
 
   const setStop = (idx: number, color: string) => {
     lastTouchedRef.current = idx
@@ -4381,6 +4374,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
     document.addEventListener('mousedown', onDown)
     return () => document.removeEventListener('mousedown', onDown)
   }, [assetOptionsOpen])
+  useEscapeCloses(assetOptionsOpen, () => setAssetOptionsOpen(false))
 
   // ── Mode ─────────────────────────────────────────────────────────────────
   const [mode, setMode] = useState<'overview' | 'editor'>('overview')
@@ -4451,6 +4445,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
     document.addEventListener('mousedown', onDown)
     return () => document.removeEventListener('mousedown', onDown)
   }, [variantPickerOpen])
+  useEscapeCloses(variantPickerOpen, () => setVariantPickerOpen(false))
   // Close the picker when the editor switches streams — avoids the
   // dropdown lingering open across an unrelated open/load.
   useEffect(() => { setVariantPickerOpen(false) }, [currentStream?.folderPath, currentStream?.date])
@@ -6479,12 +6474,18 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
   const [slotDrop, setSlotDrop] = useState<string | null>(null)
   // The empty slot's menu: pick a shape already in the group, or create one.
   const [maskSlotMenu, setMaskSlotMenu] = useState<{ groupId: string; anchor: DOMRect } | null>(null)
-  useEffect(() => {
-    if (!maskSlotMenu) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMaskSlotMenu(null) }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [maskSlotMenu])
+  useEscapeCloses(maskSlotMenu !== null, () => setMaskSlotMenu(null))
+
+  // ── Escape and Ctrl+W (APP-62, lib/escape.ts) ──────────────────────────────
+  // The confirmation for deleting a thumbnail covers the editor like a
+  // dialog, so Escape closes it like one (it is its Cancel).
+  // The editor's own level for Escape: the selected layers are deselected,
+  // after anything that is open and after whatever shows the focus. Escape
+  // never closes the session. Ctrl+W does, as the Close session button does.
+  // The page stays in place while another one is shown, hence `isVisible`.
+  useEscapeClosesDialog(isVisible && deleteThumbOpen, () => setDeleteThumbOpen(false))
+  usePageEscapeLevel(isVisible && mode === 'editor' && selectedIds.length > 0, 1, () => setSelectedIds([]))
+  useCloseKey(isVisible && mode === 'editor', () => { void closeSession() })
 
   const layerTabActions = useMemo<LayerTabAction[]>(() => {
     if (selectedIds.length === 0) return []
@@ -7784,7 +7785,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                   the canvas-ops band by a divider; collapses to
                   icon-only below ~1300px viewport (animated). */}
               <div className="w-px h-4 bg-line mx-1" />
-              <Tooltip content="Close session" side="bottom">
+              <Tooltip content="Close session" shortcut="Ctrl+W" side="bottom">
                 <Button
                   variant="secondary"
                   size="sm"

@@ -109,6 +109,15 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - The Stream Relay takes a stream from this PC only. Before, any device on your network could send one to it, and the Stream Key shown in the card was not checked. If your streaming software runs on this PC, nothing changes.
 - For streaming software on a second PC, the Stream Relay card has a new switch, "Allow a stream from another device on my network". It gives the relay a stream key of its own (three random words, easy to type on another device), shows the address the second PC has to use, and refuses a stream that does not carry the key. If you had the relay on before this version, a notice at the first launch tells you about the change.
 
+## Keyboard
+
+- Escape goes back one step per press, everywhere in the app. It first closes what is open (a popup, a menu, a dialog), then leaves the field you are in, which saves it, and then goes through the page's own steps. On the Streams page those are the files' select mode, the detail sidebar, the search, and the list's select mode. Before, one press sometimes did two things, and several popups did not answer to the key.
+- Ctrl+W closes what the page has open: the sidebar on the Streams page and in the Launcher, the video in the Player, and the session in the Thumbnail editor. With nothing open it does nothing. Before, it closed the app.
+- Ctrl+Q quits the app.
+- In the Thumbnail editor, Escape deselects the selected layers.
+- In a color field, Escape no longer sets the color to black. It leaves the field, and Ctrl+Backspace clears the color.
+- In the search of the Streams page, Escape leaves the field first and clears the search on a later press. Before, it cleared what you had typed at once.
+
 ## Quitting
 
 - The app now also asks before it quits while a stream is going through the Stream Relay, while a combine is running, and while cloud downloads or offloads are not finished. Before, it asked only for conversions, auto-rule file operations, and unsaved Settings.

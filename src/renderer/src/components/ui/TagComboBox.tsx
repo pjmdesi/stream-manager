@@ -275,12 +275,6 @@ export function TagComboBox({
             e.preventDefault()
             if (open && suggestions.length > 0) add(suggestions[highlightedIndex])
             else add()
-          } else if (e.key === 'Escape') {
-            if (open) {
-              e.preventDefault()
-              e.stopPropagation()
-              setOpen(false)
-            }
           } else if (e.key === 'Backspace' && input === '' && values.length > 0) {
             remove(values[values.length - 1])
           }

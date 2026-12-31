@@ -406,6 +406,7 @@ declare global {
       onConfirmQuit(cb: (data: QuitBlockers) => void): () => void
       onZoomChanged(cb: (data: { percent: number }) => void): () => void
       proceedQuit(): void
+      onCloseOpenKey(cb: () => void): () => void
       setSettingsDirty(dirty: boolean): void
       getStartupSettings(): Promise<{ startWithWindows: boolean; startMinimized: boolean }>
       setStartupSettings(startWithWindows: boolean): Promise<void>

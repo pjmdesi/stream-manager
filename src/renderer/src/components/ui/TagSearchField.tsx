@@ -100,8 +100,6 @@ export const TagSearchField = React.forwardRef<HTMLTextAreaElement, TagSearchFie
   const linesRef = useRef<HTMLDivElement>(null)
   const [caret, setCaret] = useState(0)
   const [focused, setFocused] = useState(false)
-  /** Where the wrappers stand that Escape closed: they stay plain text. */
-  const [dismissed, setDismissed] = useState<number[]>([])
   const [highlight, setHighlight] = useState(0)
   /** Where the caret goes once a change of the text made here has landed. */
   const caretAfter = useRef<number | null>(null)
@@ -118,13 +116,13 @@ export const TagSearchField = React.forwardRef<HTMLTextAreaElement, TagSearchFie
     if (focused) {
       for (const at of [...openAtCaret].reverse()) {
         const g = groupOf(at.kind)
-        if (!g || dismissed.includes(at.start)) continue
+        if (!g) continue
         const tags = tagsOffered(g.options, new Set(chips.filter(c => c.kind === at.kind).map(c => c.tag)), at.query)
         if (tags.length > 0) return { open: at, group: g, offered: tags }
       }
     }
     return { open: null, group: undefined, offered: [] }
-  }, [focused, openAtCaret, dismissed, groups, chips])
+  }, [focused, openAtCaret, groups, chips])
   const dimmed = dimmedOf(group, open?.negated ?? false)
   const pickable = (i: number): boolean => i >= 0 && i < offered.length && !dimmed?.has(offered[i])
   const showing = !!open && !!group
@@ -138,14 +136,6 @@ export const TagSearchField = React.forwardRef<HTMLTextAreaElement, TagSearchFie
     const first = offered.findIndex((_, i) => pickable(i))
     setHighlight(first === -1 ? 0 : first)
   }, [offeredKey, open?.kind, open?.negated])
-
-  // A wrapper that Escape closed stays closed while it is open at the
-  // caret. Once the caret has left it, or it is gone, its mark goes too.
-  useEffect(() => {
-    if (dismissed.length === 0) return
-    const still = dismissed.filter(start => openAtCaret.some(at => at.start === start))
-    if (still.length !== dismissed.length) setDismissed(still)
-  }, [openAtCaret, dismissed])
 
   useLayoutEffect(() => {
     if (caretAfter.current === null) return
@@ -211,14 +201,6 @@ export const TagSearchField = React.forwardRef<HTMLTextAreaElement, TagSearchFie
       if (e.key === 'Enter') {
         e.preventDefault()
         if (pickable(highlight)) pick(offered[highlight])
-        return
-      }
-      if (e.key === 'Escape') {
-        // The popup alone closes: the page's own Escape (clear and leave
-        // the field) is for the next press.
-        e.preventDefault()
-        e.stopPropagation()
-        setDismissed(openAtCaret.map(at => at.start))
         return
       }
     }

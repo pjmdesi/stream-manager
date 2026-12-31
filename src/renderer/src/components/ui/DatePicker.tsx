@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo, useLayoutEffect, Fragment } from 'react'
+import { useEscapeCloses } from '../../lib/escape'
 import ReactDOM from 'react-dom'
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useStore } from '../../hooks/useStore'
@@ -125,20 +126,9 @@ export function DatePicker({
     setPos({ left, top })
   }, [open, viewYear, viewMonth, monthPickerOpen])
 
-  // Close on Escape. Capture phase + stopPropagation so the Esc that
-  // closes the CALENDAR is consumed here and can't also reach the
-  // containing Modal's own Escape handler — one keypress used to close
-  // the calendar AND the whole New Stream / Reschedule modal behind it.
-  useEffect(() => {
-    if (!open) return
-    const handler = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.stopPropagation()
-      setOpen(false)
-    }
-    window.addEventListener('keydown', handler, true)
-    return () => window.removeEventListener('keydown', handler, true)
-  }, [open])
+  // Escape closes the calendar, and a dialog the field is in stays open
+  // for that press (lib/escape.ts).
+  useEscapeCloses(open, () => setOpen(false))
 
   // 6-week grid (42 cells) starting on the first-day-of-week column on or
   // before the 1st of the viewed month. Same start-index math as the

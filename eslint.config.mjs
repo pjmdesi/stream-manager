@@ -120,6 +120,18 @@ const uiSyntax = [
   { selector: `TemplateElement[value.raw=${TAG_CLASS}]`, message: TAG_CLASS_MESSAGE },
 ]
 
+// App rule (APP-62): the Escape key has one listener (src/renderer/src/
+// lib/escape.ts), which goes back one level per press. A dialog, a popup, a
+// field, or a page says what Escape closes through that file's hooks, and
+// the listener picks the one level a press acts on. A second listener for
+// the key would be a second thing one press does, so the key's name
+// anywhere else in the pages is an error. The pop-out video is a window of
+// its own with nothing but the video in it, and closes on the key itself.
+const ESCAPE_MESSAGE = 'Listening for Escape here is banned (app rule, APP-62). Say what Escape closes with a hook of src/renderer/src/lib/escape.ts (useEscapeCloses, useEscapeClosesDialog, usePageEscapeLevel), so that one press does one thing.'
+const escapeSyntax = [
+  { selector: "Literal[value='Escape']", message: ESCAPE_MESSAGE },
+]
+
 export default [
   {
     // Everything the app is built from.
@@ -152,6 +164,13 @@ export default [
       'react-hooks/rules-of-hooks': 'error',
       // A block's list replaces the one before it, so the selectors of the
       // block above are named again here beside the pages' own.
+      'no-restricted-syntax': ['error', ...networkSyntax, ...windowSyntax, ...uiSyntax, ...escapeSyntax],
+    },
+  },
+  {
+    // The two homes of the Escape key (see ESCAPE_MESSAGE above).
+    files: ['src/renderer/src/lib/escape.ts', 'src/renderer/src/popup.ts'],
+    rules: {
       'no-restricted-syntax': ['error', ...networkSyntax, ...windowSyntax, ...uiSyntax],
     },
   },

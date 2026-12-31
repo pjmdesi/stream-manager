@@ -59,41 +59,42 @@
 55. APP-71
 56. APP-73
 57. APP-19
-58. APP-107
-59. CONV-34
-60. APP-62
-61. APP-39
-62. APP-101
-63. APP-25
-64. APP-35
-65. APP-58
-66. APP-67
-67. STR-66
-68. STR-25
-69. STR-44
-70. STR-76
-71. STR-49
-72. CONV-29
-73. CONV-30
-74. THU-51
-75. THU-50
-76. THU-49
-77. THU-36
-78. THU-48
-79. THU-62
-80. THU-37
-81. PLR-44
-82. PLR-45
-83. PLR-47
-84. PLR-46
-85. PLR-50
-86. PLR-51
-87. PLR-52
-88. LNCH-4
-89. LNCH-6
-90. SYNC-10
-91. GIT-2
-92. GIT-1
+58. INTG-7
+59. APP-107
+60. CONV-34
+61. APP-62
+62. APP-39
+63. APP-101
+64. APP-25
+65. APP-35
+66. APP-58
+67. APP-67
+68. STR-66
+69. STR-25
+70. STR-44
+71. STR-76
+72. STR-49
+73. CONV-29
+74. CONV-30
+75. THU-51
+76. THU-50
+77. THU-49
+78. THU-36
+79. THU-48
+80. THU-62
+81. THU-37
+82. PLR-44
+83. PLR-45
+84. PLR-47
+85. PLR-46
+86. PLR-50
+87. PLR-51
+88. PLR-52
+89. LNCH-4
+90. LNCH-6
+91. SYNC-10
+92. GIT-2
+93. GIT-1
 
 ## Next up
 
@@ -612,7 +613,7 @@
   History panel for past conversions based on the logging system in the todo item above. This would provide a historical list of the conversions and clip exports a user has done. Each history item should include links to the output file and input file (if they exist), the stream item they are associated with (if applicable), a final status icon (completed, cancelled, errored out, etc.), and an accordion element which will expose the other details of the item when opened (Conversion time, encoding preset/settings, etc.). Not sure how we should handle duplicate entries like if a conversion process errors out for some reason and then the user tries again and it is then successful... probably show both.
   Built 2026-12-29, awaiting review, as decided that day: the History is a sidebar of the Converter page that folds to a rail like the Streams page's sidebar (its rail reads History), its items are those of the Auto-Rules page's Activity, and both were lifted into shared pieces that the two older pages now use too (`ui/CollapsibleSidebar.tsx`, `ui/ActivityList.tsx`). It lists all four kinds of job without a filter, newest first under the day they ended, a hundred at a time. It only shows: nothing in it changes a file or the log. An item opens to its files (a name opens its folder while the file is there), its stream, the preset and encoder, the final size, and the timings; a job the app did not live to finish is its own status, Interrupted. The Finished list is as it was. Seen in the built test app with made-up records of every kind and three real jobs on made-up files. Not run: the portable build, a real library, a log of a whole year. At the smallest window the Finished rows get tight beside the open History; folding it gives the room back.
 
-- **CONV-34** [bug] [impact:2] [needs-review]
+- **CONV-34** [bug] [impact:2] [done]
   Two things the conversion history does not record right, found 2026-12-29 while reading it for CONV-6. An archive's record names its temporary file as the output, a file that is gone once the archive has replaced the original, so the record points at nothing. And when a converted file comes out larger than its original and is kept beside it, nothing is written when that is settled (replaced, discarded, or run out), so the record says "original kept" for good.
   Built 2026-12-29 with CONV-6, awaiting review. A record now names the file an archive becomes, and the History reads an older record's temporary name as that file. What became of a kept output is a third record with the job's id, `kept` (replaced, discarded, or expired). Seen with two real jobs on made-up files: one that took its original's place, and one that came out larger and was then put in place with Replace anyway.
 
@@ -742,7 +743,7 @@
   The sign-in for YouTube and Twitch waits for the browser's return on every network interface (for up to five minutes per sign-in). It should listen for this PC only, as the style guide's rule on what the app listens on says: nothing but the user's own browser has a reason to reach it, and Windows Firewall can ask about the app during a sign-in because of it. The return address (`http://localhost:<port>/oauth2callback`) is registered in each user's own Google project and Twitch app, so it stays as it is. The proof needs a real sign-in on both services. Found 2026-12-29 while checking the relay's listener (INTG-1); the notes on it are kept outside the repository.
   Built 2026-12-29, awaiting review: both sign-ins share one listener that takes this PC only (`listenOnThisPc`, the one place the app opens a port, held by lint), and a return is taken only when it carries the one-time value of the sign-in that is waiting. Checked in the built app without a browser: the listening addresses, a refused connection by the network address, and that a stray request neither finishes nor ends a sign-in. Not run: a real sign-in on either service.
 
-- **INTG-7** [impact:2] [needs-review]
+- **INTG-7** [impact:2] [done]
   The Stream Relay's YouTube stream key is stored encrypted in the settings, like the app's other keys and tokens. A key that an older version saved is converted the first time this version starts.
   Built 2026-12-29, awaiting review. The fields that hold a secret are one list (`SECRET_CONFIG_KEYS` in `src/shared/config.ts`), a test holds that a field with a secret's name is on it or was looked at, and the main process reads a secret through `getConfigDecrypted` only (the plain `getConfig` does not have those fields in its type). An older version started on the same settings afterwards cannot read the key; Auto-fill in the relay's card fetches it again. Not run: a stream through the relay with a real key.
 
@@ -1129,7 +1130,7 @@
   Observed 2026-10-23 on the 2.7.1 release build and on a current dist: the release build shows little of it (a slight increase while a conversion runs); the dist stutters at idle, most of all for a few seconds right after the files grid's cloud status lands (scrolling the detail sidebar or the streams list shows it), and much more often while a conversion runs. Task Manager lists the app as four processes plus a background one, so which one is busy is not known yet. A later look showed no process above 10 percent during a stall, and the rows cannot be told apart by name, so Task Manager alone will not settle it. Deferred until the next release shows how much of an issue it is there. Observed 2026-10-26: after the machine restarted (a bugcheck on 2026-10-25, 0x50: the minidump shows NTFS faulting on a bad pointer inside a file query that the Malwarebytes anti-ransomware filter, farflt11.sys, updated 2026-10-16, and the Mullvad split-tunnel driver were handling as a process started; the dist launch was that process start, the trigger and not the cause; the machine had been up for 74 hours), the same dist ran without the hangs, so the machine's state matters to the stalls; worth noting the uptime and the running apps the next time they appear.
   Cause found 2026-11-18 (STR-58): in the portable build every start of ffprobe or ffmpeg holds the main process for 0.7 to 1.8 s, because the build runs from a new folder under %TEMP%, where the security software on the development machine rescans an executable at every start (360 ms for ffprobe.exe from a bare script, 5 ms from the repo folder). Also measured: the sync-root check at launch is a blocking PowerShell call of 0.55 s, and the cache limit pass takes 1.3 s (APP-61).
 
-- **APP-62** [ui] [impact:3]
+- **APP-62** [ui] [impact:3] [needs-review]
   Escape sweep: the Escape key is missing or inconsistent in several places. Known cases:
     a. Streams sidebar: Escape in the description field should blur it, which confirms any changes, when no AI suggestion is on offer.
     b. Thumbnail editor, Player and Launcher: with nothing focused or selected, Escape should close the session.
@@ -1151,6 +1152,7 @@
     p. Ctrl+Q quits the app, through the same question a quit asks today. Decided against the worry that Q sits beside W: Alt+F4 needs the Fn key on many keyboards, and everything is saved.
     q. In the Thumbnail editor Escape deselects the selected layers, as a level of its own. The Player has no level of its own beyond its popups and fields.
   Open: nothing. What a quit did not ask about (APP-107) was built first, on 2026-12-31.
+  Built 2026-12-31, awaiting review: one listener for the key (`src/renderer/src/lib/escape.ts`) and the order of the levels as a tested module (`src/shared/escapeLevels.ts`); every dialog, popup, field, and page is on it, the popups of point i and the Delete confirm included, and the linter refuses the key's name anywhere else in the pages. Ctrl+W and Ctrl+Q are taken in the main process. Decided while building: a field that was opened to change a value in place is canceled before the dialog it is in closes; a held key acts once; the search field's tag popup is closed by leaving the field only; the Close buttons of the two sidebars name both keys. Of point b only the Launcher's sidebar closes on Escape. Tested in the built app on the test profile (41 checks). Not run: an AI suggestion, the onboarding dialog, the popups that need a YouTube connection, the Launcher with a group, the portable build.
 
 - **APP-63** [perf] [maybe] [impact:4]
   Start helper processes (ffprobe, ffmpeg, PowerShell) from a worker so that the main process never waits on a process start, on any machine. Background in STR-58: a start is a blocking call, and where security software scans an executable at every start it holds the whole app (0.7 to 1.8 s per start in the portable build on the development machine). About 28 call sites in 7 files; the ffmpeg ones read progress from the process and kill it directly, so each needs a relay through the worker. Not yet proven: that starting a process from a worker works in Electron's main process. Only worth doing if starts are still slow somewhere once the helper copy from STR-58 is in.
@@ -1220,8 +1222,9 @@
 
 - **APP-106** [investigate] [impact:2]
   The app runs with Electron's hidden default menu, and that menu owns keys: Ctrl+W closes the window, Ctrl+R and Ctrl+Shift+R reload the page, F11 goes full screen, Ctrl+M minimizes, and Ctrl+Shift+I opens the developer tools. Read from the running test app on 2026-12-31 while looking at keys for APP-62. None of them was pressed, and the portable build was not checked. Decide which of them stay, and take the others away.
+  Since APP-62 (2026-12-31) the app takes Ctrl+W and Ctrl+Q itself, before the menu. The other keys stand as found.
 
-- **APP-107** [bug] [impact:3] [needs-review]
+- **APP-107** [bug] [impact:3] [done]
   A quit does not ask about everything it cuts off. The question before quitting comes up for conversions, for the file operations of auto-rules, and for an unsaved Settings change. It does not come up while the Stream Relay carries a stream, which then ends, nor while a combine runs, which is then killed. Read from the code on 2026-12-31 while deciding on a quit key for APP-62, and not run.
   Built 2026-12-31, awaiting review: the question also comes up for a stream going through the relay, for a running or paused combine, and for cloud downloads and offloads that are not settled (decided the same day, the cloud files on top of the two that were found). What counts and the dialog's words are in `src/shared/quitQuestion.ts`, with tests, and every kind of ffmpeg child has to say how the question covers it. Tested in the built app with a real combine and real cloud requests for made-up files. Not run: a stream through the relay.
   Follow-up 2026-12-31, after the review: each line of the dialog has what quitting does to it right under it, the dialog is one step wider so that no line breaks before its last word, cloud downloads and offloads share one line, and file operations have a detail of their own (they showed the text for conversions).

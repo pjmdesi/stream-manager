@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react'
+import { useEscapeCloses } from '../../lib/escape'
 import { GripHorizontal, Loader2, AlertTriangle } from 'lucide-react'
 import { Tooltip } from './Tooltip'
 import { fieldClass, type FieldSize } from './field'
@@ -504,6 +505,25 @@ export function TemplateBodyEditor({
    *  called before discrete operations: paste, cut, chip insert, AI splice. */
   const histBreak = () => { histLastPushRef.current = 0 }
 
+  // Escape turns an AI suggestion down: it is spliced back out, and the
+  // caret goes to where it was. Escape is the one way that counts as a
+  // rejection (it feeds the memory of rejected suggestions); accepting by
+  // leaving the field and typing over it do not. The field keeps the focus,
+  // and the press after that leaves it (lib/escape.ts).
+  useEscapeCloses(aiPending !== null, () => {
+    const p = aiPendingRef.current
+    if (!p) return
+    const base = localRef.current
+    onAiRejectRef.current?.(base.slice(p.start, p.start + p.length))
+    histBreak()
+    setLocal(base.slice(0, p.start) + base.slice(p.start + p.length))
+    setAiPending(null)
+    requestAnimationFrame(() => {
+      const el = editorRef.current
+      if (el) { el.focus(); setCursorOffset(el, p.start) }
+    })
+  })
+
   // Focus-aware refresh — only sync from props when the user isn't
   // mid-edit. Same pattern as EditableTextField. An external value is a
   // fresh baseline, not an undoable edit.
@@ -767,23 +787,6 @@ export function TemplateBodyEditor({
         requestAnimationFrame(() => {
           const el = editorRef.current
           if (el) { el.focus(); setCursorOffset(el, p.start + p.length) }
-        })
-        return
-      }
-      if (e.key === 'Escape') {
-        // Dismiss — splice the suggestion back out, caret to where it was.
-        // Esc is the one path that counts as a rejection (feeds the
-        // rejected-suggestions memory); blur-accept and typing-over don't.
-        e.preventDefault()
-        const p = aiPendingRef.current
-        const base = localRef.current
-        onAiRejectRef.current?.(base.slice(p.start, p.start + p.length))
-        histBreak()
-        setLocal(base.slice(0, p.start) + base.slice(p.start + p.length))
-        setAiPending(null)
-        requestAnimationFrame(() => {
-          const el = editorRef.current
-          if (el) { el.focus(); setCursorOffset(el, p.start) }
         })
         return
       }

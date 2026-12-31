@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEscapeCloses } from '../../lib/escape'
 import { createPortal } from 'react-dom'
 import { placeBeside } from '../../../../shared/popupPlacement'
 
@@ -95,18 +96,8 @@ export function usePopupDismiss(open: boolean, inside: RefObject<HTMLElement>[],
       if (insideRef.current.some(ref => ref.current?.contains(t))) return
       closeRef.current()
     }
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key !== 'Escape') return
-      e.preventDefault()
-      e.stopPropagation()
-      closeRef.current()
-      focusBack?.current?.focus()
-    }
     document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey, true)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey, true)
-    }
-  }, [open, focusBack])
+    return () => { document.removeEventListener('mousedown', onDown) }
+  }, [open])
+  useEscapeCloses(open, () => { closeRef.current(); focusBack?.current?.focus() })
 }

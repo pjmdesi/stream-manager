@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react'
 import ReactDOM from 'react-dom'
+import { useEscapeCloses } from '../../lib/escape'
 import { SwatchBook, Trash2, Star, X, GitMerge, Check, Plus, Layers, PencilLine, Link2, Link2Off, Loader2 } from 'lucide-react'
 import { Modal } from './Modal'
 import { Button, buttonClass } from './Button'
@@ -38,6 +39,8 @@ function SwatchPicker({
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
   }, [onClose, anchorRef])
+  // Escape closes the picker, and Manage Tags stays open for that press.
+  useEscapeCloses(true, onClose)
 
   if (!rect) return null
 
@@ -83,6 +86,8 @@ function TexturePicker({
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
   }, [onClose, anchorRef])
+  // Escape closes the picker, and Manage Tags stays open for that press.
+  useEscapeCloses(true, onClose)
 
   if (!rect) return null
 
@@ -145,6 +150,8 @@ function TagTemplateLinkPicker({
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
   }, [onClose, anchorRef])
+  // Escape closes the picker, and Manage Tags stays open for that press.
+  useEscapeCloses(true, onClose)
 
   if (!rect) return null
 
@@ -306,6 +313,9 @@ function TagListPanel({
 
   // New-tag inline state
   const [newTag, setNewTag] = useState<{ name: string; colorKey: string; textureKey: string } | null>(null)
+  // Escape cancels a tag that is being added, and Manage Tags stays open
+  // for that press (lib/escape.ts).
+  useEscapeCloses(newTag !== null, () => cancelNewTag())
   const [newTagColorOpen, setNewTagColorOpen] = useState(false)
   const [newTagTextureOpen, setNewTagTextureOpen] = useState(false)
   const [newTagError, setNewTagError] = useState('')
@@ -649,7 +659,6 @@ function TagListPanel({
               onChange={e => { setNewTag(t => t ? { ...t, name: e.target.value } : t); setNewTagError('') }}
               onKeyDown={e => {
                 if (e.key === 'Enter') { e.preventDefault(); commitNewTag() }
-                if (e.key === 'Escape') { e.preventDefault(); cancelNewTag() }
               }}
               placeholder="tag name…"
               className="bg-transparent outline-none w-28 min-w-0 placeholder:opacity-40"
