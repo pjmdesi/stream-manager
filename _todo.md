@@ -90,11 +90,12 @@
 86. PLR-50
 87. PLR-51
 88. PLR-52
-89. LNCH-4
-90. LNCH-6
-91. SYNC-10
-92. GIT-2
-93. GIT-1
+89. PLR-53
+90. LNCH-4
+91. LNCH-6
+92. SYNC-10
+93. GIT-2
+94. GIT-1
 
 ## Next up
 
@@ -475,6 +476,12 @@
   - play/pause
   - simple playback scrubbable playback timeline (maybe it gets the markers?)
   - close button for the pop-out
+
+- **PLR-53** [bug] [ui] [impact:2]
+  Three things about the clip tools of the Player, found 2026-12-31 while checking the Escape key:
+    a. Split Segment with the playhead at the start or the end of a clip region: the button is off, and its tooltip ("Split the current segment into 2 at the playhead") lies over a popup of its own that says "Too close to segment edge". That popup shows for a moment only, while the tooltip fades after the pointer has left the button.
+    b. The timecode trays attached to a clip region have plain rounded corners in every theme. They change their shape as they move, which may not fit a theme's corners. If it does fit, they take the theme's corners.
+    c. The field for a bleep's length: a click on it does not highlight the value in it, and it has no corners from the theme either. The bleep may be due for a new design as a whole.
 
 ### Thumbnail editor
 

@@ -129,8 +129,28 @@ function onKeyDown(e: KeyboardEvent): void {
   e.stopPropagation()
   // A held key does not run through the levels.
   if (e.repeat) return
-  if (step.take === 'focus') focused?.blur()
+  if (step.take === 'focus') leave(focused)
   else levels.get(step.id)?.act()
+}
+
+/** Leaves the focused element. Text that is highlighted in it is let go of
+ *  as well: a text area and an editable box keep showing their highlight
+ *  when they lose the focus this way (seen on the description of a
+ *  stream), where a click elsewhere would have moved it. */
+function leave(el: HTMLElement | null): void {
+  if (!el) return
+  el.blur()
+  if (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement) {
+    // The caret stays where the highlight ended. A kind of input that has
+    // no text to highlight (a date, a checkbox) refuses this, and has
+    // nothing to let go of.
+    try { const end = el.selectionEnd; if (end !== null) el.setSelectionRange(end, end) } catch { /* nothing highlighted */ }
+  }
+  // The page's own selection, where it is in the element or is the element
+  // (a text area's highlight is a selection around it).
+  const selection = window.getSelection()
+  const node = selection?.anchorNode
+  if (selection && node && selection.rangeCount > 0 && (el.contains(node) || node.contains(el))) selection.removeAllRanges()
 }
 
 function onCloseKey(): void {
