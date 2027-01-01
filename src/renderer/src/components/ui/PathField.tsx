@@ -2,11 +2,14 @@ import React from 'react'
 import { FolderOpen } from 'lucide-react'
 import { Button } from './Button'
 import { Input } from './Input'
+import { shownPath } from '../../lib/displayPath'
 
 /** A folder or a file: its path with a Browse button beside it.
  *  With `onChange` the path can be typed too. Without it the path is picked
  *  only: the field has the quieter fill, and a click on it opens the same
- *  dialog as the button. Without `onBrowse` it only shows a path. */
+ *  dialog as the button. Without `onBrowse` it only shows a path.
+ *  A path that is only shown or picked reads without the user's folder
+ *  (APP-101, lib/displayPath.ts); one that can be typed is the path as it is. */
 export function PathField({ value, onChange, onBrowse, label, hint, lead, placeholder, className = '', 'aria-label': ariaLabel }: {
   /** The path, or for a picked one any short name of it. */
   value: string
@@ -24,7 +27,7 @@ export function PathField({ value, onChange, onBrowse, label, hint, lead, placeh
   const field = (
     <div className="flex gap-2">
       <Input
-        value={value}
+        value={onChange ? value : shownPath(value)}
         onChange={onChange ? e => onChange(e.target.value) : undefined}
         readOnly={!onChange}
         quiet={!onChange}

@@ -6,6 +6,7 @@ import { Button } from './ui/Button'
 import { PathField } from './ui/PathField'
 import { Input } from './ui/Input'
 import { Tooltip } from './ui/Tooltip'
+import { shownPath } from '../lib/displayPath'
 import { DumpConvertExplainer } from './DumpConvertExplainer'
 import type { StreamMode, WatchRule, DetectedStructure } from '../types'
 
@@ -371,7 +372,7 @@ function StepDone({ mode, streamsDir, convertResult, autoRule }: StepDoneProps) 
           </div>
           <div className="flex items-start justify-between gap-4 px-4 py-3">
             <span className="text-sm text-secondary shrink-0">Streams directory</span>
-            <span className="text-sm text-primary font-medium text-right break-all">{streamsDir}</span>
+            <span className="text-sm text-primary font-medium text-right break-all">{shownPath(streamsDir)}</span>
           </div>
           {convertResult && (
             <div className="flex items-center justify-between px-4 py-3">
@@ -384,7 +385,7 @@ function StepDone({ mode, streamsDir, convertResult, autoRule }: StepDoneProps) 
           {autoRule && (
             <div className="flex items-start justify-between gap-4 px-4 py-3">
               <span className="text-sm text-secondary shrink-0">Auto-rule created</span>
-              <span className="text-sm text-primary font-medium text-right break-all">{autoRule.watchPath}</span>
+              <span className="text-sm text-primary font-medium text-right break-all">{shownPath(autoRule.watchPath)}</span>
             </div>
           )}
         </div>

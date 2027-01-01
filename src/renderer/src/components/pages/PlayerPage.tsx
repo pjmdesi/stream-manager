@@ -31,6 +31,7 @@ import { RenameField } from '../ui/RenameField'
 import { CollapsibleLabel } from '../ui/CollapsibleLabel'
 import { Modal } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
+import { shownPath } from '../../lib/displayPath'
 import { TagColorSwatches } from '../ui/TagColorSwatches'
 import { Popup } from '../ui/Popup'
 import { TruncatedText } from '../ui/TruncatedText'
@@ -911,7 +912,7 @@ function ExportClipDialog({ defaultPresetId, defaultSuffix, filePath, hasBleepsO
             </>
           )}
           {saveNextToSource && (
-            <p className="text-xs text-secondary break-all">{sourceDir}</p>
+            <p className="text-xs text-secondary break-all">{shownPath(sourceDir)}</p>
           )}
         </div>
 
@@ -4588,7 +4589,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                           <span className="truncate min-w-0">
                             {r.folder
                               ? `${r.folder.videoCount} video${r.folder.videoCount === 1 ? '' : 's'}`
-                              : r.filePath}
+                              : shownPath(r.filePath)}
                           </span>
                           {hydratingRecentPaths.has(r.filePath) ? (
                             <Tooltip content="Downloading from the cloud. It opens here when it lands; progress is in the cloud sync widget.">
@@ -6963,7 +6964,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                           content={
                             panelCollapsed
                               ? `${videoInfo.width}×${videoInfo.height}${videoInfo.fps ? ` · ${videoInfo.fps.toFixed(2)} fps` : ''} · ${videoInfo.videoCodec}${state.filePath ? `\n${state.filePath.split(/[\\/]/).pop()}` : ''}`
-                              : (state.filePath ? `Show in Explorer: ${state.filePath}` : '')
+                              : (state.filePath ? `Show in Explorer: ${shownPath(state.filePath)}` : '')
                           }
                           side="right"
                         >

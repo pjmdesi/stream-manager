@@ -72,6 +72,10 @@ const homes: string[] = (() => {
   return [...found]
 })()
 
+/** The user's folder in every spelling, for the pages, which show paths
+ *  without it too (APP-101, `homeFolders.ts`). */
+export const homeFolders = (): readonly string[] => homes
+
 /** A line as it may be kept, shown, or sent to another log. */
 export function scrubForLog(text: string): string {
   return scrubLine(text, { secrets: currentSecrets(), homes })

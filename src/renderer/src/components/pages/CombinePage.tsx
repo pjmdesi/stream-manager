@@ -11,7 +11,7 @@ import { Tooltip } from '../ui/Tooltip'
 import { VideoThumb } from '../ui/VideoThumb'
 import { FileDropZone } from '../ui/FileDropZone'
 import { useOpenItems } from '../../context/OpenItemsContext'
-import { displayPath } from '../../lib/displayPath'
+import { displayPath, shownPath } from '../../lib/displayPath'
 import { formatBytes } from '../../lib/formatBytes'
 import { formatTimecode } from '../../lib/formatTimecode'
 import { rowActionClass } from '../ui/rowAction'
@@ -247,7 +247,7 @@ function CompletedRow({ path, elapsedMs, stream, onNavigateToStream }: {
       {/* Left: all content */}
       <div className="flex-1 min-w-0 flex flex-col gap-1.5">
         <div className="flex items-center gap-2">
-          <Tooltip content={path} maxWidth="max-w-md" triggerClassName="flex-1 min-w-0">
+          <Tooltip content={shownPath(path)} maxWidth="max-w-md" triggerClassName="flex-1 min-w-0">
             <span className="block font-mono text-sm text-primary truncate">{nameOf(path)}</span>
           </Tooltip>
           {/* Output metadata where the converter shows its preset. */}
@@ -1015,7 +1015,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
 
                         {/* Info column: filename, stream link, detail chips */}
                         <div className="flex-1 min-w-0 flex flex-col justify-center gap-0.5">
-                          <Tooltip content={f.deleted ? `${f.path} (moved to the recycle bin)` : f.path} maxWidth="max-w-md" triggerClassName="block w-fit max-w-full min-w-0">
+                          <Tooltip content={f.deleted ? `${shownPath(f.path)} (moved to the recycle bin)` : shownPath(f.path)} maxWidth="max-w-md" triggerClassName="block w-fit max-w-full min-w-0">
                             <span className={`block text-sm text-primary truncate font-mono ${f.deleted ? 'line-through' : ''}`}>
                               {f.name}
                             </span>
@@ -1189,7 +1189,7 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                         <div className="flex-1 min-w-0 flex flex-col gap-1.5">
                           <div className="flex items-center gap-2">
                             <div className="flex-1 min-w-0 flex items-baseline gap-1.5">
-                              <Tooltip content={g.outputPath} maxWidth="max-w-md" triggerClassName="min-w-0">
+                              <Tooltip content={shownPath(g.outputPath)} maxWidth="max-w-md" triggerClassName="min-w-0">
                                 <span className="block font-mono text-sm text-primary truncate">{nameOf(g.outputPath)}</span>
                               </Tooltip>
                               {runOutputBytes != null && !downloading && (

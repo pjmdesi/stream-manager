@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { Youtube as LucideYoutube, Twitch as LucideTwitch } from '../ui/BrandIcons'
 import { Tooltip } from '../ui/Tooltip'
+import { shownPath } from '../../lib/displayPath'
 import { SidebarEdgeToggle, SidebarRail, SIDEBAR_RAIL_WIDTH, SIDEBAR_WIDTH } from '../ui/CollapsibleSidebar'
 import { TruncatedText } from '../ui/TruncatedText'
 import { Button, buttonClass } from '../ui/Button'
@@ -5200,7 +5201,7 @@ export function StreamsPage({
                 {pendingArchiveDecision.taggedFiles.map(p => {
                   const name = p.split(/[\\/]/).pop() ?? p
                   return (
-                    <Tooltip key={p} content={p} maxWidth="max-w-md" triggerClassName="block min-w-0">
+                    <Tooltip key={p} content={shownPath(p)} maxWidth="max-w-md" triggerClassName="block min-w-0">
                       <div className="px-3 py-1.5 text-xs text-secondary truncate">{name}</div>
                     </Tooltip>
                   )

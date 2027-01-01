@@ -73,6 +73,7 @@ import { formatBytes } from '../../lib/formatBytes'
 import { accentColor, usePageColor, usePageIsLight } from '../../themes/liveColors'
 import { renderStreamTitle, renderTitleFromMeta, resolvePrimaryGame, detectTotalEpisodes } from '../../lib/streamTitle'
 import { cleanIpcError } from '../../lib/ipcError'
+import { shownPath } from '../../lib/displayPath'
 import { streamMetaKey } from '../../lib/videoMapKey'
 import { Modal } from '../ui/Modal'
 import type { ThumbnailLayer, ThumbnailShadow, ThumbnailTemplate, ThumbnailCanvasFile, ThumbnailRecentEntry, StreamMeta, StreamFolder, PaletteSwatch, GradientSwatchData } from '../../types'
@@ -7818,7 +7819,7 @@ export function ThumbnailPage({ isVisible, onNavigateToStream }: {
                 {missingImageLayers.length === 1
                   ? <>The image for the layer <span className="font-semibold">{missingImageLayers[0].name}</span> could not be loaded.</>
                   : <>The images for {missingImageLayers.length} layers could not be loaded.</>}
-                {missingImagesDir && <> Stream Manager looked in <span className="font-semibold break-all">{missingImagesDir}</span>.</>}
+                {missingImagesDir && <> Stream Manager looked in <span className="font-semibold break-all">{shownPath(missingImagesDir)}</span>.</>}
                 {' '}Thumbnail image updates are paused so the saved image isn't overwritten without {missingImageLayers.length === 1 ? 'it' : 'them'} (your layer edits are still being saved). Once the {missingImageLayers.length === 1 ? 'file is' : 'files are'} back, close this thumbnail and open it again, or replace or remove the {missingImageLayers.length === 1 ? 'layer' : 'layers'}.
               </span>
               {currentStream && (

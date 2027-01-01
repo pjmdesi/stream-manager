@@ -145,6 +145,39 @@ const portalSyntax = [
   { selector: "CallExpression[callee.property.name='createPortal']", message: PORTAL_MESSAGE },
 ]
 
+// App rule (APP-101): a page shows no path with the user's folder in it.
+// `C:\Users\<name>` carries the name of the Windows account, often a real
+// name, and the app is on screen during a stream. A path is drawn through
+// shownPath or displayPath (src/renderer/src/lib/displayPath.ts), which
+// write `%USERPROFILE%` in the folder's place, so a path drawn as it is
+// stored is an error. Lint cannot know what a value holds, so the rule goes
+// by its name: one that ends in path, dir, folder, root, or location, where
+// it is what gets drawn (text between tags, or a tooltip, a label, and the
+// like), alone, in a template, or on the shown side of a choice. A field
+// the user types a path into is no part of this (`value`): it holds the
+// path as it is.
+const PATH_NAME = '/(?:[Pp]ath|[Dd]ir|[Ff]older|Root|[Ll]ocation)$/'
+const PATH_MESSAGE = 'A path is drawn through shownPath or displayPath (src/renderer/src/lib/displayPath.ts), which take the user\'s folder out of it (app rule, APP-101). The rule goes by the name of what is drawn: give a value that is no path another name.'
+const SHOWN_ATTRIBUTE = '/^(content|title|placeholder|aria-label|label|tooltip|text|hint|message|detail|description|subtitle|note)$/'
+const pathSyntax = (() => {
+  const values = [`Identifier[name=${PATH_NAME}]`, `MemberExpression[computed=false][property.name=${PATH_NAME}]`]
+  const as = (value, field) => value.replace('[', `.${field}[`)
+  // Where a value is what gets drawn.
+  const spots = value => [
+    value,
+    `TemplateLiteral > ${value}`,
+    `ConditionalExpression > ${as(value, 'consequent')}`,
+    `ConditionalExpression > ${as(value, 'alternate')}`,
+    `ConditionalExpression > TemplateLiteral.consequent > ${value}`,
+    `ConditionalExpression > TemplateLiteral.alternate > ${value}`,
+    `LogicalExpression > ${as(value, 'right')}`,
+    `LogicalExpression[operator=/^(\\|\\||\\?\\?)$/] > ${as(value, 'left')}`,
+    `LogicalExpression > TemplateLiteral.right > ${value}`,
+  ]
+  const holders = ['JSXElement > JSXExpressionContainer', 'JSXFragment > JSXExpressionContainer', `JSXAttribute[name.name=${SHOWN_ATTRIBUTE}] > JSXExpressionContainer`]
+  return holders.flatMap(holder => values.flatMap(value => spots(value).map(spot => ({ selector: `${holder} > ${spot}`, message: PATH_MESSAGE }))))
+})()
+
 export default [
   {
     // Everything the app is built from.
@@ -177,21 +210,21 @@ export default [
       'react-hooks/rules-of-hooks': 'error',
       // A block's list replaces the one before it, so the selectors of the
       // block above are named again here beside the pages' own.
-      'no-restricted-syntax': ['error', ...networkSyntax, ...windowSyntax, ...uiSyntax, ...escapeSyntax, ...portalSyntax],
+      'no-restricted-syntax': ['error', ...networkSyntax, ...windowSyntax, ...uiSyntax, ...escapeSyntax, ...portalSyntax, ...pathSyntax],
     },
   },
   {
     // The two homes of the Escape key (see ESCAPE_MESSAGE above).
     files: ['src/renderer/src/lib/escape.ts', 'src/renderer/src/popup.ts'],
     rules: {
-      'no-restricted-syntax': ['error', ...networkSyntax, ...windowSyntax, ...uiSyntax, ...portalSyntax],
+      'no-restricted-syntax': ['error', ...networkSyntax, ...windowSyntax, ...uiSyntax, ...portalSyntax, ...pathSyntax],
     },
   },
   {
     // The two that draw through a portal (see PORTAL_MESSAGE above).
     files: ['src/renderer/src/components/ui/Popup.tsx', 'src/renderer/src/components/ThemeEditorPanel.tsx'],
     rules: {
-      'no-restricted-syntax': ['error', ...networkSyntax, ...windowSyntax, ...uiSyntax, ...escapeSyntax],
+      'no-restricted-syntax': ['error', ...networkSyntax, ...windowSyntax, ...uiSyntax, ...escapeSyntax, ...pathSyntax],
     },
   },
 ]

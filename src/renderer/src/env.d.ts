@@ -392,6 +392,9 @@ declare global {
 
       // ── File utilities ───────────────────────────────────────────────────────
       getPathForFile(file: File): string
+      /** The user's folder in every spelling Windows prints it in. For
+       *  `lib/displayPath.ts` alone: a page shows a path through that. */
+      homeFolders: string[]
 
       // ── Window Controls ──────────────────────────────────────────────────────
       windowMinimize(): void

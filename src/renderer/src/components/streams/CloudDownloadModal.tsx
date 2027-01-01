@@ -1,6 +1,7 @@
 import { CloudDownload } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { Modal } from '../ui/Modal'
+import { shownPath } from '../../lib/displayPath'
 
 /** Where the file goes once it has downloaded. Only 'player' is wired to
  *  a quiet (non-navigating) hand-off today; the others read the same way
@@ -62,7 +63,7 @@ export function CloudDownloadModal({
         <p className="text-xs text-secondary">
           The download runs in the background (progress shows in the cloud sync widget), and when it finishes the file will {copy.verb} automatically. Stream Manager cannot interrupt a download once it has started.
         </p>
-        <p className="text-xs text-secondary font-mono break-all">{filePath}</p>
+        <p className="text-xs text-secondary font-mono break-all">{shownPath(filePath)}</p>
       </div>
     </Modal>
   )

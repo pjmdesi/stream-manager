@@ -8,6 +8,7 @@ import type { LauncherGroup, LauncherApp } from '../../types'
 import { Button } from '../ui/Button'
 import { Modal } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
+import { shownPath } from '../../lib/displayPath'
 import { fieldClass } from '../ui/field'
 import { Input } from '../ui/Input'
 import { PathField } from '../ui/PathField'
@@ -392,7 +393,7 @@ function AddAppModal({
             aria-label="Application"
           />
           {path && (
-            <p className="text-[11px] text-secondary font-mono truncate px-1">{path}</p>
+            <p className="text-[11px] text-secondary font-mono truncate px-1">{shownPath(path)}</p>
           )}
         </div>
         )}
@@ -538,7 +539,7 @@ function AppRow({
                     onClick={() => { void window.api.openInExplorer(app.path) }}
                     className="block max-w-full text-left text-xs text-secondary hover:text-label truncate font-mono transition-colors"
                   >
-                    {app.path}
+                    {shownPath(app.path)}
                   </button>
                 </Tooltip>
               ) : (

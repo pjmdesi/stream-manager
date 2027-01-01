@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Modal } from './ui/Modal'
 import { Button } from './ui/Button'
 import { Tooltip } from './ui/Tooltip'
+import { shownPath } from '../lib/displayPath'
 import { Loader2, CheckCircle2, XCircle, Cloud, CloudAlert, CloudCheck, CloudDownload, CloudOff, Pin, Ban, Info, RotateCw } from 'lucide-react'
 import { useCloudOps, isRetryable, type CloudOpItem, type CloudOpItemStatus, type CloudOpDirection } from '../context/CloudOpsContext'
 import { formatBytes } from '../lib/formatBytes'
@@ -262,7 +263,7 @@ function CloudOpsSection({ direction, items, active, hasPending, cancelling, onC
                 data-row={it.path}
                 className="grid grid-cols-[1fr_auto_auto] gap-x-4 px-3 h-7 text-xs items-center hover-layer transition-colors"
               >
-                <Tooltip content={it.path} maxWidth="max-w-md" triggerClassName="block min-w-0">
+                <Tooltip content={shownPath(it.path)} maxWidth="max-w-md" triggerClassName="block min-w-0">
                   <span className="block truncate text-label">{it.name}</span>
                 </Tooltip>
                 <span className="text-right tabular-nums text-secondary">{it.size > 0 ? formatBytes(it.size) : ''}</span>

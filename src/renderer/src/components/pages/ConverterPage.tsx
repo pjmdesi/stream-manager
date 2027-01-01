@@ -17,7 +17,8 @@ import { PresetsModal } from '../preset-editor/PresetsModal'
 import { CollapsibleLabel } from '../ui/CollapsibleLabel'
 import { VideoThumb } from '../ui/VideoThumb'
 import { subscribeHydration } from '../../lib/hydrationCache'
-import { displayPath } from '../../lib/displayPath'
+import { displayPath, shownPath } from '../../lib/displayPath'
+import { HOME_MARK } from '../../../../shared/homeFolder'
 import { renderStreamTitle } from '../../lib/streamTitle'
 import { CLOUD_WAIT_HINT, CLOUD_WAIT_HINT_MS, formatWait } from '../CloudOpsModal'
 import { resolveTrackName } from '../../lib/trackNames'
@@ -30,15 +31,17 @@ import type { AudioTrackSetting } from '../../types'
 
 /** Shorten an output directory for the per-file dropdown so the drive letter
  *  and the final directory stay visible (native selects clip the END, hiding
- *  exactly what matters), e.g. `D:\…older\subfolder`. */
+ *  exactly what matters), e.g. `D:\…older\subfolder`. A folder under the
+ *  user's folder starts from `%USERPROFILE%` in place of a drive, as every
+ *  shown path does (lib/displayPath.ts). */
 function shortenDir(dir: string): string {
-  const norm = dir.replace(/[\\/]+$/, '')
-  const m = norm.match(/^([a-zA-Z]:)[\\/]?(.*)$/)
-  if (!m) return norm
-  const [, drive, rest] = m
+  const norm = shownPath(dir).replace(/[\\/]+$/, '')
+  const start = norm.startsWith(HOME_MARK) ? HOME_MARK : norm.match(/^[a-zA-Z]:/)?.[0]
+  if (!start) return norm
+  const rest = norm.slice(start.length).replace(/^[\\/]/, '')
   const MAX = 20
   if (rest.length <= MAX) return norm
-  return `${drive}\\…${rest.slice(rest.length - MAX)}`
+  return `${start}\\…${rest.slice(rest.length - MAX)}`
 }
 
 // The ready list's two per-file dropdowns, shared with the header's

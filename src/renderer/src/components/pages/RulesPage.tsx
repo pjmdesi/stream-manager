@@ -8,6 +8,7 @@ import { Switch } from '../ui/Switch'
 import { Input, Select } from '../ui/Input'
 import { Modal } from '../ui/Modal'
 import { Tooltip } from '../ui/Tooltip'
+import { shownPath } from '../../lib/displayPath'
 import { ActivityEmpty, ActivityHeader, ActivityItem, ActivityScroll, type ActivityStatus } from '../ui/ActivityList'
 import { useWatcher } from '../../context/WatcherContext'
 import { useStore } from '../../hooks/useStore'
@@ -268,7 +269,7 @@ export function RulesPage() {
                   <div className="text-sm font-medium text-primary truncate mb-1">{rule.name}</div>
                 )}
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-mono text-label truncate">{rule.watchPath}</span>
+                  <span className="text-sm font-mono text-label truncate">{shownPath(rule.watchPath)}</span>
                   <span className="text-xs bg-fill text-accent-300 chip-shape [--chip-px:0.5rem] border-transparent">{rule.pattern}</span>
                   <span className={`text-xs chip-shape [--chip-px:0.5rem] border-transparent ${
                     rule.action === 'move' ? 'bg-info-900/30 text-info-300' :
@@ -285,7 +286,7 @@ export function RulesPage() {
                 ) : rule.destinationMode === 'next-to-original' ? (
                   <div className="text-xs text-secondary mt-1">→ <span className="text-accent-400">next to original</span></div>
                 ) : rule.destination ? (
-                  <div className="text-xs text-secondary mt-1 truncate">→ {rule.destination}</div>
+                  <div className="text-xs text-secondary mt-1 truncate">→ {shownPath(rule.destination)}</div>
                 ) : null}
                 {rule.namePattern && (
                   <div className="text-xs text-secondary mt-0.5">rename: {rule.namePattern}</div>

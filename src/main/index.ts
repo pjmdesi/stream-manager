@@ -133,6 +133,7 @@ import { registerClaudeIPC } from './ipc/claude'
 import { registerNetIPC } from './ipc/net'
 import { watchOutsideLoads } from './services/outsideLoads'
 import { keepWindowsOnOwnPages } from './services/ownPages'
+import { answerHomeFolders } from './services/homeFolders'
 import { openInBrowser } from './services/openInBrowser'
 import { registerThumbnailIPC } from './ipc/thumbnail'
 import { registerCloudSyncIPC, getActiveCloudCounts } from './ipc/cloudSync'
@@ -516,6 +517,7 @@ process.on('unhandledRejection', (reason) => {
 // Before any window exists: every window stays on the app's own pages, and
 // only those pages are handed the app's functions (APP-76).
 keepWindowsOnOwnPages()
+answerHomeFolders()
 
 app.whenReady().then(() => {
   // Belt and braces for the single-instance exit above: should the hard

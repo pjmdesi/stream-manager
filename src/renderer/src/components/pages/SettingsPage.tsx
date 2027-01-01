@@ -18,6 +18,7 @@ import { PathField } from '../ui/PathField'
 import { Modal } from '../ui/Modal'
 import { RecycleBinNote } from '../ui/RecycleBinNote'
 import { Tooltip } from '../ui/Tooltip'
+import { shownPath } from '../../lib/displayPath'
 import { TruncatedText } from '../ui/TruncatedText'
 import { DumpConvertModal } from '../DumpRetirement'
 import type { ConversionPreset, Page } from '../../types'
@@ -357,7 +358,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
     setThemeNote(null)
     const result = await exportCustomTheme(chosenThemeId)
     if ('canceled' in result) return
-    setThemeNote(result.ok ? { failed: false, text: `Exported to ${result.path}` } : { failed: true, text: `The theme could not be exported: ${result.error}` })
+    setThemeNote(result.ok ? { failed: false, text: `Exported to ${shownPath(result.path)}` } : { failed: true, text: `The theme could not be exported: ${result.error}` })
   }
   const deleteTheTheme = async (id: string): Promise<void> => {
     setThemeNote(null)
@@ -1002,7 +1003,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                   onClick={() => { if (cacheDir) window.api.openInExplorer(cacheDir) }}
                   className="text-xs font-mono text-secondary hover:text-label transition-colors truncate text-left"
                 >
-                  {cacheDir || '…'}
+                  {cacheDir ? shownPath(cacheDir) : '…'}
                 </button>
               </Tooltip>
             </div>
@@ -1063,7 +1064,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                     onClick={() => window.api.openInExplorer(helperCopy.dir)}
                     className="text-xs font-mono text-secondary hover:text-label transition-colors truncate text-left"
                   >
-                    {helperCopy.dir}
+                    {shownPath(helperCopy.dir)}
                   </button>
                 </Tooltip>
               </div>
@@ -1138,7 +1139,7 @@ export function SettingsPage({ onOpenOnboarding, onDirtyChange, onNavigate, pend
                   Open app log
                 </Button>
               </Tooltip>
-              <TruncatedText text={logsDir || '…'} className="truncate text-xs font-mono text-secondary" triggerClassName="flex-1 min-w-0" />
+              <TruncatedText text={logsDir ? shownPath(logsDir) : '…'} className="truncate text-xs font-mono text-secondary" triggerClassName="flex-1 min-w-0" />
             </div>
           </div>
         </Section>

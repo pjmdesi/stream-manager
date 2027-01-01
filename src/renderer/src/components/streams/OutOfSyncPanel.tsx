@@ -508,10 +508,10 @@ export function OutOfSyncPanel({
         {confirm && (
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1 max-h-52 overflow-y-auto pr-1">
-              {[...confirm.pushItems.map(i => ({ it: i, dir: 'push' as const })), ...confirm.pullItems.map(i => ({ it: i, dir: 'pull' as const }))].map(({ it, dir }) => (
+              {[...confirm.pushItems.map(i => ({ it: i, way: 'push' as const })), ...confirm.pullItems.map(i => ({ it: i, way: 'pull' as const }))].map(({ it, way }) => (
                 <div key={it.folder.folderPath} className="flex items-baseline justify-between gap-3 text-xs">
                   <span className="text-primary truncate">{renderStreamTitle(it.folder, folders)}</span>
-                  <span className={`shrink-0 text-[10px] uppercase tracking-wide ${dir === 'push' ? 'text-info-300' : 'text-changed-300'}`}>{dir}</span>
+                  <span className={`shrink-0 text-[10px] uppercase tracking-wide ${way === 'push' ? 'text-info-300' : 'text-changed-300'}`}>{way}</span>
                 </div>
               ))}
             </div>

@@ -1,6 +1,7 @@
 import { ipcRenderer, webUtils } from 'electron'
 import { exposeToOwnPage } from './exposeApi'
 import type { QuitBlockers } from '../shared/quitQuestion'
+import { HOME_FOLDERS_QUESTION } from '../shared/homeFolder'
 
 // Expose a typed API surface to the renderer process
 exposeToOwnPage('api', {
@@ -940,5 +941,10 @@ exposeToOwnPage('api', {
 
   // ── File utilities ────────────────────────────────────────────────────────
   // File.prototype.path was removed in Electron 34; use webUtils instead.
-  getPathForFile: (file: File): string => webUtils.getPathForFile(file)
+  getPathForFile: (file: File): string => webUtils.getPathForFile(file),
+
+  // ── Shown paths ────────────────────────────────────────────────────
+  // The user's folder in every spelling, asked once as the page loads, so a
+  // path is shown without it from the first draw (lib/displayPath.ts).
+  homeFolders: ipcRenderer.sendSync(HOME_FOLDERS_QUESTION) as string[]
 })

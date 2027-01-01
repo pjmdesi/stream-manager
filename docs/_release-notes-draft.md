@@ -130,6 +130,10 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 
 - The app now also asks before it quits while a stream is going through the Stream Relay, while a combine is running, and while cloud downloads or offloads are not finished. Before, it asked only for conversions, auto-rule file operations, and unsaved Settings.
 
+## Privacy
+
+- Paths shown in the app no longer show your Windows user folder. A path under it reads `%USERPROFILE%\...` (for example `%USERPROFILE%\Videos\Streams`), so the name of your Windows account stays off screen while the app is visible on a stream. Explorer opens such a path as it opens the full one. A field you type a path into still shows the full path.
+
 ## Security
 
 - A download can be checked from this version on: the release exe carries a proof that it was built from the public repository, and a published release can no longer be changed. The repository's new Security page says how to check a file, and how to report a flaw privately.

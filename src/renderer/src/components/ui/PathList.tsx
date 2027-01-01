@@ -1,13 +1,16 @@
 import React from 'react'
 import { Folder } from 'lucide-react'
 import { Tooltip } from './Tooltip'
+import { shownPath } from '../../lib/displayPath'
 
 /** The file and folder listing inside confirm and preview modals (stream
  *  delete, files-grid delete, reschedule preview, the converter's partial
  *  file prompt). One look for all of them: a dark box, monospace names
  *  truncated with the full path as tooltip, an optional folder line on
  *  top and an optional trailing note per row (a size, "In use"). Private
- *  copies had drifted in color, size and row shape (2026-10-12). */
+ *  copies had drifted in color, size and row shape (2026-10-12).
+ *  Whatever it is given, it shows no path with the user's folder in it
+ *  (APP-101, lib/displayPath.ts). */
 
 export interface PathListItem {
   key: string
@@ -41,6 +44,9 @@ function Rename({ from, to, icon }: { from: React.ReactNode; to: string; icon?: 
   )
 }
 
+/** A tooltip that is text is shown as a path is. */
+const shown = (tip: React.ReactNode): React.ReactNode => (typeof tip === 'string' ? shownPath(tip) : tip)
+
 export function PathList({ folder, folderTo, items, empty, maxHeight = 'max-h-64', className = '', children }: {
   /** Folder line shown above the rows, as given ("name/"). */
   folder?: string
@@ -60,7 +66,7 @@ export function PathList({ folder, folderTo, items, empty, maxHeight = 'max-h-64
       {folder && (
         <div className="flex items-center gap-1.5 text-label mb-1 min-w-0">
           <Folder size={13} className="shrink-0 text-secondary" />
-          {folderTo ? <Rename from={folder} to={folderTo} /> : <span className="truncate">{folder}</span>}
+          {folderTo ? <Rename from={shownPath(folder)} to={shownPath(folderTo)} /> : <span className="truncate">{shownPath(folder)}</span>}
         </div>
       )}
       {children != null ? children : items.length === 0 ? (
@@ -68,10 +74,10 @@ export function PathList({ folder, folderTo, items, empty, maxHeight = 'max-h-64
       ) : items.map(i => (
         <div key={i.key} className={`flex items-center gap-1.5 py-px ${i.tone === 'danger' ? 'text-danger-400' : ''}`}>
           <span className="shrink-0 text-secondary">·</span>
-          <Tooltip content={i.tooltip ?? (i.to ? `${i.label} → ${i.to}` : i.label)} maxWidth="max-w-md" triggerClassName="block min-w-0 flex-1">
+          <Tooltip content={shown(i.tooltip ?? (i.to ? `${i.label} → ${i.to}` : i.label))} maxWidth="max-w-md" triggerClassName="block min-w-0 flex-1">
             {i.to
-              ? <Rename from={i.label} to={i.to} icon={i.icon} />
-              : <span className={`block truncate ${i.struck ? 'line-through text-secondary' : ''}`}>{i.icon}{i.label}</span>}
+              ? <Rename from={shownPath(i.label)} to={shownPath(i.to)} icon={i.icon} />
+              : <span className={`block truncate ${i.struck ? 'line-through text-secondary' : ''}`}>{i.icon}{shownPath(i.label)}</span>}
           </Tooltip>
           {i.trailing != null && i.trailing !== '' && (
             <span className="shrink-0 text-xs text-secondary">{i.trailing}</span>

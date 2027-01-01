@@ -15,12 +15,14 @@
  *
  *  The user's own folder goes as well (APP-101): its name is often the
  *  user's name, and a path reads the same with `%USERPROFILE%` in its
- *  place.
+ *  place. That rule is `homeFolder.ts`, which the screen goes by too.
  *
  *  Pure: no Electron, no Node. The main process gives it the values. */
 
+import { HOME_MARK, hideHome } from './homeFolder'
+
 export const SECRET_MARK = '[secret]'
-export const HOME_MARK = '%USERPROFILE%'
+export { HOME_MARK }
 
 export interface ScrubRules {
   /** The secrets the app holds at the moment. Short ones are left alone:
@@ -40,16 +42,6 @@ export interface ScrubRules {
 
 /** Below this length a value is not looked for: too likely to be a word. */
 const MIN_SECRET_LENGTH = 8
-
-const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
-/** A path as a pattern that matches it with either slash, with the
- *  backslashes doubled (as JSON prints them), and in any letter case. */
-function pathPattern(folder: string): RegExp | null {
-  const parts = folder.split(/[\\/]+/).filter(Boolean)
-  if (parts.length < 2) return null
-  return new RegExp(parts.map(escapeRegExp).join('(?:\\\\\\\\|\\\\|/)'), 'gi')
-}
 
 // A stream address: the server and the first part of its path stay, since
 // they say which service and which app; what follows is the stream key.
@@ -93,14 +85,7 @@ export function scrubLine(text: string, rules: ScrubRules): string {
     .replace(BEARER, `$1${SECRET_MARK}`)
     .replace(KNOWN_PREFIX, SECRET_MARK)
   if (!rules.keepNames) out = out.replace(STREAM_KEY_SHAPE, SECRET_MARK)
-  // The longest spelling first: the short path is no part of the long one,
-  // but a folder inside the other would otherwise be cut in two.
-  const homes = [...new Set(rules.homes.filter(Boolean))].sort((a, b) => b.length - a.length)
-  for (const home of homes) {
-    const pattern = pathPattern(home)
-    if (pattern) out = out.replace(pattern, HOME_MARK)
-  }
-  return out
+  return hideHome(out, rules.homes)
 }
 
 /** A record with every string in it scrubbed: the values of its fields, at
