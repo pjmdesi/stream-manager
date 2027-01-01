@@ -21,7 +21,7 @@ export const SIDEBAR_RAIL_WIDTH = 40
 export function SidebarEdgeToggle({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar'
   return (
-    <Tooltip content={label} side="left" triggerClassName="group/edge absolute left-0 inset-y-0 w-2 z-20">
+    <Tooltip content={label} side="left" atPointer triggerClassName="group/edge absolute left-0 inset-y-0 w-2 z-20">
       <button
         type="button"
         onClick={onToggle}

@@ -6497,7 +6497,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
               shrinks to an icon strip; expanded shows icons + labels. */}
           <div className={`relative bg-sidebar flex flex-col shrink-0 transition-all duration-200 ${panelCollapsed ? 'w-12 overflow-hidden' : 'w-64 overflow-hidden'}`}>
             {/* Left edge — collapse/expand handle */}
-            <Tooltip content={panelCollapsed ? 'Expand panel' : 'Collapse panel'} side="left" triggerClassName="group/edge absolute left-0 inset-y-0 w-2 z-20">
+            <Tooltip content={panelCollapsed ? 'Expand panel' : 'Collapse panel'} side="left" atPointer triggerClassName="group/edge absolute left-0 inset-y-0 w-2 z-20">
               <button
                 onClick={() => setPanelCollapsed(v => !v)}
                 className="absolute inset-0 cursor-col-resize"

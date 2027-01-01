@@ -55,6 +55,11 @@ interface PopupBase extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children
    *  the middle of what it is on can be covered while the pointer is on
    *  another part of it.) */
   seen?: (anchor: HTMLElement, popup: HTMLElement) => boolean
+  /** The part of the anchor the popup is placed by, when that is not all of
+   *  it: given the anchor's box, the box to go by. Asked on every frame. (A
+   *  tooltip on the long edge of a panel goes by where the pointer is on
+   *  that edge.) `onPlace` is told this box. */
+  anchorPart?: (anchor: DOMRect) => DOMRect
   /** Called with each new place, for a popup that draws something that
    *  depends on it (a tooltip's arrow). */
   onPlace?: (place: PopupPlace, anchor: DOMRect, popup: HTMLElement) => void
@@ -111,12 +116,12 @@ export type PopupProps = PopupBase & ({
  * line: a menu of such rows takes `flex flex-col` (as wide as its widest
  * row) or a width.
  */
-export function Popup({ anchor, onClose, sides = ['below', 'above'], align = 'start', sideAlign = 'start', gap = 4, avoidPanel = false, prefer, width, maxHeight, whole, overTitleBar, seen, onPlace, inside, focusBack, dismiss = true, popRef, className = '', style, onClick, children, ...rest }: PopupProps) {
+export function Popup({ anchor, onClose, sides = ['below', 'above'], align = 'start', sideAlign = 'start', gap = 4, avoidPanel = false, prefer, width, maxHeight, whole, overTitleBar, seen, anchorPart, onPlace, inside, focusBack, dismiss = true, popRef, className = '', style, onClick, children, ...rest }: PopupProps) {
   const ownRef = useRef<HTMLDivElement>(null)
   const ref = popRef ?? ownRef
   // What the frame loop and the listeners go by: always the newest.
-  const now = useRef({ anchor, onClose, sides, align, sideAlign, gap, avoidPanel, prefer, width, maxHeight, whole, overTitleBar, seen, onPlace, inside })
-  now.current = { anchor, onClose, sides, align, sideAlign, gap, avoidPanel, prefer, width, maxHeight, whole, overTitleBar, seen, onPlace, inside }
+  const now = useRef({ anchor, onClose, sides, align, sideAlign, gap, avoidPanel, prefer, width, maxHeight, whole, overTitleBar, seen, anchorPart, onPlace, inside })
+  now.current = { anchor, onClose, sides, align, sideAlign, gap, avoidPanel, prefer, width, maxHeight, whole, overTitleBar, seen, anchorPart, onPlace, inside }
   const anchorEl = (): HTMLElement | null => {
     const a = now.current.anchor
     return a instanceof HTMLElement ? a : a?.current ?? null
@@ -149,7 +154,7 @@ export function Popup({ anchor, onClose, sides = ['below', 'above'], align = 'st
       const el = anchorEl()
       if (!el) return
       const o = now.current
-      const a = el.getBoundingClientRect()
+      const box = el.getBoundingClientRect()
       // Scrolled out of its panel or out of the window, or covered by
       // something that opened: whatever is at the anchor's middle is then
       // no part of the anchor, or nothing is. (The popup itself only ever
@@ -157,7 +162,7 @@ export function Popup({ anchor, onClose, sides = ['below', 'above'], align = 'st
       // close itself.)
       const inSight = (): boolean => {
         if (o.seen) return o.seen(el, pop)
-        const hit = document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2)
+        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
         return !!hit && (el.contains(hit) || pop.contains(hit))
       }
       if (inSight()) unseen = 0
@@ -166,7 +171,9 @@ export function Popup({ anchor, onClose, sides = ['below', 'above'], align = 'st
         else write('visibility', 'hidden')
         return
       }
-      if (o.width === 'anchor') write('width', `${a.width}px`)
+      if (o.width === 'anchor') write('width', `${box.width}px`)
+      // What it is placed by: the anchor, or the part of it that was asked for.
+      const a = o.anchorPart ? o.anchorPart(box) : box
       const list = o.maxHeight !== undefined
       const place = (): PopupPlace => {
         // Its own size to the part of a pixel: `offsetHeight` is a whole

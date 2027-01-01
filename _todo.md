@@ -123,6 +123,7 @@
 25. APP-35
 26. APP-58
 27. PLR-51
+28. STR-77
 
 ## Improvement ideas
 
@@ -350,6 +351,11 @@
 
 - **STR-76** [impact:1]
   The privacy switch in the sidebar footer should remember the last option the user picked so that they don't have to recheck that it is set correctly when they're ready to push. Currently, if the user sets without pushing, closes then repones the same stream item, the selection is reset to the default (Public).
+- **STR-77** [ui] [needs-design] [impact:3]
+  The count column of a stream's row tells two groups of files apart: recordings together with combined videos (the film icon), and clips together with shorts (the scissors). A plain video is counted in neither. The filter row of the files grid in the stream sidebar tells six kinds apart (STR-75): Recordings, Clips, Shorts, Combined, Thumbnails, and Other files, each with an icon and a color of its own. The counts of the row should match it: the same kinds, icons, and colors. Asked for 2027-01-01.
+    a. Six counts do not fit the column as it is (44 px wide, one count above the other), so the column needs a new layout and not only more icons.
+    b. The icons and numbers adapt to the height of the row, as the counts of views, likes, and dislikes do (STR-3: two sizes, by the height of the thumbnail).
+    c. Open: whether the card that shows on hover, which lists the stream's videos, lists its thumbnails and other files too.
 
 ### Player
 
@@ -1077,7 +1083,7 @@
   Move every remaining `<select>` onto the shared `select-themed` skin (APP-29). About twenty sites still use the older pattern of `appearance-none` plus a wrapper `div.relative` with an absolutely positioned ChevronDown: the Settings page's five template, preset, and category selects, the Converter page's preset, output, and audio-track selects (including the `ROW_SELECT` constant), the player's clip export preset select, the preset editor form, the Integrations page's Claude model select, the streams sidebar's privacy select, the YouTube link and import modals (their `SELECT_CLS` constants), and the archive preset picker in the legacy streams module. They render correctly, so this is housekeeping: switch each to `select-themed` with explicit `pl`/`pr` padding per the style guide's native select rule, delete the wrapper and the icon, and check any layout that depended on the wrapper (flex sizing, max widths). End state: one way to draw a select, and the style guide's "raw selects still exist in 12 files" line goes away. filed 2026-09-15.
   Done along the way while the inputs were sorted for the theme editor (APP-81). Checked 2026-12-18: the renderer has one `<select>` left, the shared `Select`'s own, which carries the skin; the wrapper pattern, the `SELECT_CLS` and `ROW_SELECT` constants and the style guide's line are gone. Marked done 2026-12-18.
 
-- **APP-39** [cleanup] [ui] [impact:4] [needs-review]
+- **APP-39** [cleanup] [ui] [impact:4] [done]
   One positioning engine for every anchored popup. A popup that opens from a control (a menu, a picker, a list, a tooltip) is drawn through a portal, placed beside its anchor on the side that has room, kept inside the window, and follows its anchor while it is open. Today each popup brings its own version of that. Not queued. Filed 2026-09-16, after the Assets options menu ran off the window; rewritten 2026-12-26, since the theme work added shared pieces without joining them.
   What exists, read from the code 2026-12-26: `Tooltip` has its own placement (side priority with a fallback, a clamp on the other axis) and does not follow its anchor while it is open. `BesidePopup`, with `placeBeside` (`src/shared/popupPlacement.ts`, tested) and `usePopupDismiss`, places a popup beside its anchor, follows it, and closes on a click elsewhere or Escape: the color picker and the theme editor's contrast note. `useAnchorRect` follows an anchor for a list under a field: the font picker (`SearchSelect`) and the lists of the tag fields and the tag search (`TagSuggestions`). `useDropdownPlacement` has one caller, the Asset sources menu.
   What still places itself: six menus drawn inside their parent with `top-full` or `bottom-full` and no check for room (the thumbnail editor's Asset sources menu and thumbnail picker, the Streams calendar's month picker and Calendar settings, the date picker's inline form, the Player's Crop menu), and about fifteen popups that go through a portal with placement math of their own (the episode pickers of `StreamNavButtons` and of the relay widget, the Launcher's list of items added before, the Player's track color picker and session videos popup, the template select of the Streams page, the thumbnail editor's gradient swatch popover and add-mask menu, the palette popup of `ColorField`, `BroadcastPicker`, the date picker's popup, the three pickers of Manage Tags, `VideoCountTooltip`).

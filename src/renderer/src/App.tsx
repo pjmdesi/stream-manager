@@ -1327,7 +1327,7 @@ function AppInner() {
           className={`relative ${widthCollapsed ? 'w-12' : 'w-52'} bg-sidebar flex flex-col shrink-0 transition-[width] overflow-hidden`}
         >
           {/* Right edge — collapse/expand handle */}
-          <Tooltip content={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} side="right" triggerClassName="group/edge absolute right-0 inset-y-0 w-2 z-20">
+          <Tooltip content={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} side="right" atPointer triggerClassName="group/edge absolute right-0 inset-y-0 w-2 z-20">
             <button
               onClick={() => setSidebarCollapsed(c => !c)}
               className="absolute inset-0 cursor-col-resize"

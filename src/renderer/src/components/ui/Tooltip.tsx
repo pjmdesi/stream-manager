@@ -43,6 +43,11 @@ interface TooltipProps {
    *  visual element so the tooltip is placed at the right spot. Leave
    *  undefined for the standard hover-driven behavior. */
   open?: boolean
+  /** For a trigger that is one long line (the edge of a panel, clicked to
+   *  fold it): the bubble sits where the pointer is along the line and
+   *  follows it there. At the line's middle it could be far from the
+   *  pointer and go unseen. */
+  atPointer?: boolean
   children: React.ReactNode
 }
 
@@ -83,7 +88,7 @@ window.addEventListener('mousemove', e => { pointer.x = e.clientX; pointer.y = e
  * on the side it was given, or the next where it fits whole, centered on
  * its trigger and following it.
  */
-export function Tooltip({ content, side = 'top', width = 'w-max', maxWidth = 'max-w-xs', triggerClassName, triggerStyle, interactive, open, shortcut, children }: TooltipProps) {
+export function Tooltip({ content, side = 'top', width = 'w-max', maxWidth = 'max-w-xs', triggerClassName, triggerStyle, interactive, open, atPointer, shortcut, children }: TooltipProps) {
   const [visible, setVisible] = useState(false)
   const triggerRef            = useRef<HTMLDivElement>(null)
   const arrowRef              = useRef<HTMLDivElement>(null)
@@ -153,9 +158,19 @@ export function Tooltip({ content, side = 'top', width = 'w-max', maxWidth = 'ma
     return !!hit && (trigger.contains(hit) || bubble.contains(hit))
   }, [wantsInternalHover])
 
-  // The arrow points at the middle of the trigger, also where the bubble
-  // had to be pushed along its side to stay in the window. (Its offset is
-  // counted from inside the bubble's border, hence `clientLeft`.)
+  // `atPointer`: of a long line, the spot the pointer is at, along the
+  // line's longer side. The bubble and its arrow are placed by that spot.
+  const pointerSpot = useCallback((line: DOMRect): DOMRect => {
+    const within = (n: number, from: number, to: number): number => Math.max(from, Math.min(to, n))
+    return line.height >= line.width
+      ? new DOMRect(line.left, within(pointer.y, line.top, line.bottom), line.width, 0)
+      : new DOMRect(within(pointer.x, line.left, line.right), line.top, 0, line.height)
+  }, [])
+
+  // The arrow points at the middle of the trigger (or of the spot it goes
+  // by), also where the bubble had to be pushed along its side to stay in
+  // the window. (Its offset is counted from inside the bubble's border,
+  // hence `clientLeft`.)
   const placeArrow = useCallback((place: PopupPlace, trigger: DOMRect, bubble: HTMLElement) => {
     const arrow = arrowRef.current
     if (!arrow) return
@@ -207,7 +222,10 @@ export function Tooltip({ content, side = 'top', width = 'w-max', maxWidth = 'ma
           align="center"
           sideAlign="center"
           gap={GAP}
-          whole
+          // At the pointer it keeps its side and stops at the window's edge,
+          // where changing sides would make it jump under a moving pointer.
+          whole={!atPointer}
+          anchorPart={atPointer ? pointerSpot : undefined}
           overTitleBar
           seen={seen}
           onPlace={placeArrow}
