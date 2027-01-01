@@ -17,7 +17,7 @@ import { PresetsModal } from '../preset-editor/PresetsModal'
 import { CollapsibleLabel } from '../ui/CollapsibleLabel'
 import { VideoThumb } from '../ui/VideoThumb'
 import { subscribeHydration } from '../../lib/hydrationCache'
-import { displayPath, shownPath } from '../../lib/displayPath'
+import { shownPath } from '../../lib/shownPath'
 import { HOME_MARK } from '../../../../shared/homeFolder'
 import { renderStreamTitle } from '../../lib/streamTitle'
 import { CLOUD_WAIT_HINT, CLOUD_WAIT_HINT_MS, formatWait } from '../CloudOpsModal'
@@ -33,7 +33,7 @@ import type { AudioTrackSetting } from '../../types'
  *  and the final directory stay visible (native selects clip the END, hiding
  *  exactly what matters), e.g. `D:\…older\subfolder`. A folder under the
  *  user's folder starts from `%USERPROFILE%` in place of a drive, as every
- *  shown path does (lib/displayPath.ts). */
+ *  shown path does (lib/shownPath.ts). */
 function shortenDir(dir: string): string {
   const norm = shownPath(dir).replace(/[\\/]+$/, '')
   const start = norm.startsWith(HOME_MARK) ? HOME_MARK : norm.match(/^[a-zA-Z]:/)?.[0]
@@ -928,9 +928,9 @@ export function ConverterPage({ pending, onNavigateToStream, onOpenStreamByKey }
     const outputDir = job.outputFile.replace(/[\\/][^\\/]+$/, '')
     const outputName = job.outputFile.split(/[\\/]/).pop()
     // The raw dir keeps whichever separators built it ("\" from main's
-    // path.join, "/" from clip exports) — display normalizes to "/"
-    // (displayPath); openInExplorer still gets the raw path.
-    const outputDirText = displayPath(outputDir)
+    // path.join, "/" from clip exports). What is shown has backslashes
+    // throughout (shownPath); openInExplorer still gets the raw path.
+    const outputDirText = shownPath(outputDir)
     // Stream link: prefer the explicit origin captured when the file was
     // sent from a stream (session state, nicest label), else DERIVE it
     // from the path — any input inside a stream folder gets the link.

@@ -6,7 +6,7 @@ import { Button } from './ui/Button'
 import { PathField } from './ui/PathField'
 import { Input } from './ui/Input'
 import { Tooltip } from './ui/Tooltip'
-import { shownPath } from '../lib/displayPath'
+import { shownPath } from '../lib/shownPath'
 import { DumpConvertExplainer } from './DumpConvertExplainer'
 import type { StreamMode, WatchRule, DetectedStructure } from '../types'
 

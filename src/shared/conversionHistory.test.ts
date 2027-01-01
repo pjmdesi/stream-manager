@@ -2,7 +2,8 @@
 // Every path, name and id is made up.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { archiveFinalPath, expandHome, historyEntries } from './conversionHistory.ts'
+import { archiveFinalPath, historyEntries } from './conversionHistory.ts'
+import { expandHome } from './homeFolder.ts'
 
 const HOME = 'C:\\Users\\someone'
 const base = (id: string, more: Record<string, unknown> = {}): Record<string, unknown> => ({

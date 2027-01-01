@@ -1,15 +1,19 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { FolderOpen } from 'lucide-react'
 import { Button } from './Button'
 import { Input } from './Input'
-import { shownPath } from '../../lib/displayPath'
+import { realPath, shownPath } from '../../lib/shownPath'
 
 /** A folder or a file: its path with a Browse button beside it.
  *  With `onChange` the path can be typed too. Without it the path is picked
  *  only: the field has the quieter fill, and a click on it opens the same
  *  dialog as the button. Without `onBrowse` it only shows a path.
- *  A path that is only shown or picked reads without the user's folder
- *  (APP-101, lib/displayPath.ts); one that can be typed is the path as it is. */
+ *  A path reads without the user's folder (APP-101, lib/shownPath.ts):
+ *  `%USERPROFILE%\...`. That holds for a path that was picked with Browse or
+ *  that the app put there. What the user types is left as typed, for as
+ *  long as the field holds that path: a typed path is not rewritten under
+ *  the hand. The short form can be typed on from, and the owner of the
+ *  field is always given the real path. */
 export function PathField({ value, onChange, onBrowse, label, hint, lead, placeholder, className = '', 'aria-label': ariaLabel }: {
   /** The path, or for a picked one any short name of it. */
   value: string
@@ -24,11 +28,20 @@ export function PathField({ value, onChange, onBrowse, label, hint, lead, placeh
   className?: string
   'aria-label'?: string
 }) {
+  // What was typed, and the path it stands for. Once the field holds another
+  // path (one that was picked, or set by its owner), this no longer counts.
+  const [typed, setTyped] = useState<{ text: string; path: string } | null>(null)
+  const shown = onChange && typed && typed.path === value ? typed.text : shownPath(value)
+  const type = (text: string): void => {
+    const path = realPath(text)
+    setTyped({ text, path })
+    onChange?.(path)
+  }
   const field = (
     <div className="flex gap-2">
       <Input
-        value={onChange ? value : shownPath(value)}
-        onChange={onChange ? e => onChange(e.target.value) : undefined}
+        value={shown}
+        onChange={onChange ? e => type(e.target.value) : undefined}
         readOnly={!onChange}
         quiet={!onChange}
         onClick={!onChange && onBrowse ? onBrowse : undefined}

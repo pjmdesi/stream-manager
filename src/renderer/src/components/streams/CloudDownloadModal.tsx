@@ -1,7 +1,7 @@
 import { CloudDownload } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { Modal } from '../ui/Modal'
-import { shownPath } from '../../lib/displayPath'
+import { shownPath } from '../../lib/shownPath'
 
 /** Where the file goes once it has downloaded. Only 'player' is wired to
  *  a quiet (non-navigating) hand-off today; the others read the same way

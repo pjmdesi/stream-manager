@@ -1,11 +1,12 @@
 import { ipcRenderer } from 'electron'
 import { exposeToOwnPage } from './exposeApi'
+import { off, on } from './door'
 
 exposeToOwnPage('popupApi', {
   onCommand: (cb: (cmd: string, ...args: any[]) => void) => {
     const handler = (_: Electron.IpcRendererEvent, cmd: string, ...args: any[]) => cb(cmd, ...args)
-    ipcRenderer.on('popup:command', handler)
-    return () => ipcRenderer.removeListener('popup:command', handler)
+    on('popup:command', handler)
+    return () => off('popup:command', handler)
   },
   mouseDown: (sx: number, sy: number) => ipcRenderer.send('popup:mousedown', sx, sy),
   mouseDrag: (sx: number, sy: number) => ipcRenderer.send('popup:mousedrag', sx, sy),

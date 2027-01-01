@@ -1,7 +1,7 @@
 import React from 'react'
 import { Folder } from 'lucide-react'
 import { Tooltip } from './Tooltip'
-import { shownPath } from '../../lib/displayPath'
+import { shownPath } from '../../lib/shownPath'
 
 /** The file and folder listing inside confirm and preview modals (stream
  *  delete, files-grid delete, reschedule preview, the converter's partial
@@ -10,7 +10,7 @@ import { shownPath } from '../../lib/displayPath'
  *  top and an optional trailing note per row (a size, "In use"). Private
  *  copies had drifted in color, size and row shape (2026-10-12).
  *  Whatever it is given, it shows no path with the user's folder in it
- *  (APP-101, lib/displayPath.ts). */
+ *  (APP-101, lib/shownPath.ts). */
 
 export interface PathListItem {
   key: string

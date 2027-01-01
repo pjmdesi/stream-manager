@@ -6,7 +6,7 @@
  *  it reads `%USERPROFILE%\...`. Explorer and a file dialog open that as
  *  they open the full path.
  *
- *  One rule for the screen (`lib/displayPath.ts` in the pages) and for the
+ *  One rule for the screen (`lib/shownPath.ts` in the pages) and for the
  *  logs (`logScrub.ts`). Pure: the caller gives the folder, in every
  *  spelling it can be printed in. */
 
@@ -62,4 +62,77 @@ export function hideHome(text: string, homes: readonly string[]): string {
     if (pattern) out = out.replace(pattern, HOME_MARK)
   }
   return out
+}
+
+/** A path from a drive, from a network share, or from the user's folder. */
+const FULL_PATH = /^(?:[A-Za-z]:[\\/]|\\\\|%USERPROFILE%(?:[\\/]|$))/
+
+/** A path as a page shows it: without the user's folder, and a full path
+ *  with backslashes, as Windows writes it. Paths arrive with whichever
+ *  separator built them (the main process joins with "\", a page's own
+ *  joins with "/"), so one place could otherwise show both. A name, or a
+ *  path inside a stream's folder ("clips/a.mp4"), comes back as it is. */
+export function pathAsShown(path: string, homes: readonly string[]): string {
+  const shown = hideHome(path, homes)
+  return FULL_PATH.test(shown) ? shown.replace(/\//g, '\\') : shown
+}
+
+/** A path that begins with the mark, with the user's folder put back in its
+ *  place: the reverse of `hideHome`, for a path that was written with the
+ *  mark (a line of a log) or typed with it (a path field). A path elsewhere,
+ *  and a name that only begins like the mark, come back as they are. */
+export function expandHome(path: string, home: string): string {
+  if (!home || !path.startsWith(HOME_MARK)) return path
+  const rest = path.slice(HOME_MARK.length)
+  if (rest !== '' && !/^[\\/]/.test(rest)) return path
+  return home.replace(/[\\/]+$/, '') + rest
+}
+
+/** The names under which a message from the main process carries text that
+ *  says what went wrong. Node, Windows, and ffmpeg name the file they failed
+ *  on, so such a text can hold a path. */
+const ERROR_FIELDS: ReadonlySet<string> = new Set(['error', 'errors', 'reason', 'detail', 'failed', 'message', 'stack', 'stderr'])
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> => {
+  if (value === null || typeof value !== 'object') return false
+  const proto: unknown = Object.getPrototypeOf(value)
+  return proto === Object.prototype || proto === null
+}
+
+/** A message from the main process with the user's folder taken out of its
+ *  error text: each text that stands under one of `ERROR_FIELDS`, or in a
+ *  list under one, at any depth. Everything else stays as it is: a path in
+ *  another field is a path the page works with (it opens it, sends it back),
+ *  and is shown through `shownPath` where it is shown.
+ *
+ *  It changes the message it is given, which is why it is for a message
+ *  that has just arrived and belongs to nobody else. */
+export function hideHomeInErrors<T>(message: T, homes: readonly string[]): T {
+  if (homes.length === 0) return message
+  const walk = (value: unknown, depth: number): void => {
+    // Deep enough for any message the app sends; a drawing's tree of layers
+    // goes deeper and holds no error text.
+    if (depth > 12) return
+    if (Array.isArray(value)) {
+      for (const item of value) walk(item, depth + 1)
+      return
+    }
+    if (!isPlainObject(value)) return
+    for (const key of Object.keys(value)) {
+      const item = value[key]
+      if (ERROR_FIELDS.has(key)) {
+        if (typeof item === 'string') { value[key] = hideHome(item, homes); continue }
+        if (Array.isArray(item)) {
+          for (let i = 0; i < item.length; i++) {
+            if (typeof item[i] === 'string') item[i] = hideHome(item[i] as string, homes)
+            else walk(item[i], depth + 1)
+          }
+          continue
+        }
+      }
+      walk(item, depth + 1)
+    }
+  }
+  walk(message, 0)
+  return message
 }

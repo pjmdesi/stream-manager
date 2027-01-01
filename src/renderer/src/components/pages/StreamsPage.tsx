@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import { Youtube as LucideYoutube, Twitch as LucideTwitch } from '../ui/BrandIcons'
 import { Tooltip } from '../ui/Tooltip'
-import { shownPath } from '../../lib/displayPath'
+import { shownPath } from '../../lib/shownPath'
 import { SidebarEdgeToggle, SidebarRail, SIDEBAR_RAIL_WIDTH, SIDEBAR_WIDTH } from '../ui/CollapsibleSidebar'
 import { TruncatedText } from '../ui/TruncatedText'
 import { Button, buttonClass } from '../ui/Button'

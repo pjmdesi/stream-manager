@@ -148,16 +148,16 @@ const portalSyntax = [
 // App rule (APP-101): a page shows no path with the user's folder in it.
 // `C:\Users\<name>` carries the name of the Windows account, often a real
 // name, and the app is on screen during a stream. A path is drawn through
-// shownPath or displayPath (src/renderer/src/lib/displayPath.ts), which
-// write `%USERPROFILE%` in the folder's place, so a path drawn as it is
-// stored is an error. Lint cannot know what a value holds, so the rule goes
+// shownPath (src/renderer/src/lib/shownPath.ts), which writes
+// `%USERPROFILE%` in the folder's place, so a path drawn as it is stored
+// is an error. Lint cannot know what a value holds, so the rule goes
 // by its name: one that ends in path, dir, folder, root, or location, where
 // it is what gets drawn (text between tags, or a tooltip, a label, and the
 // like), alone, in a template, or on the shown side of a choice. A field
 // the user types a path into is no part of this (`value`): it holds the
 // path as it is.
 const PATH_NAME = '/(?:[Pp]ath|[Dd]ir|[Ff]older|Root|[Ll]ocation)$/'
-const PATH_MESSAGE = 'A path is drawn through shownPath or displayPath (src/renderer/src/lib/displayPath.ts), which take the user\'s folder out of it (app rule, APP-101). The rule goes by the name of what is drawn: give a value that is no path another name.'
+const PATH_MESSAGE = 'A path is drawn through shownPath (src/renderer/src/lib/shownPath.ts), which takes the user\'s folder out of it (app rule, APP-101). The rule goes by the name of what is drawn: give a value that is no path another name.'
 const SHOWN_ATTRIBUTE = '/^(content|title|placeholder|aria-label|label|tooltip|text|hint|message|detail|description|subtitle|note)$/'
 const pathSyntax = (() => {
   const values = [`Identifier[name=${PATH_NAME}]`, `MemberExpression[computed=false][property.name=${PATH_NAME}]`]
@@ -178,6 +178,16 @@ const pathSyntax = (() => {
   return holders.flatMap(holder => values.flatMap(value => spots(value).map(spot => ({ selector: `${holder} > ${spot}`, message: PATH_MESSAGE }))))
 })()
 
+// App rule (APP-101): no error text reaches a page with the user's folder
+// in it. Every answer and every event of the main process comes through
+// src/preload/door.ts, which takes the folder out of the text of a failed
+// call and of each error field. A preload script that called or listened
+// through `ipcRenderer` itself would be a way around that door.
+const DOOR_MESSAGE = 'Calling or listening through ipcRenderer here is banned (app rule, APP-101). Use invoke, on, and off of src/preload/door.ts, which take the user\'s folder out of error text on its way to a page.'
+const doorSyntax = [
+  { selector: "CallExpression[callee.object.name='ipcRenderer'][callee.property.name=/^(invoke|on|once|addListener|removeListener|off|removeAllListeners)$/]", message: DOOR_MESSAGE },
+]
+
 export default [
   {
     // Everything the app is built from.
@@ -190,6 +200,20 @@ export default [
     linterOptions: { reportUnusedDisableDirectives: 'off' },
     rules: {
       'no-restricted-globals': ['error', { globals: networkGlobals, checkGlobalObject: true, globalObjects: ['globalThis', 'window', 'self', 'global'] }],
+      'no-restricted-syntax': ['error', ...networkSyntax, ...windowSyntax],
+    },
+  },
+  {
+    // The preload scripts reach the main process through the one door.
+    files: ['src/preload/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', ...networkSyntax, ...windowSyntax, ...doorSyntax],
+    },
+  },
+  {
+    // The door itself (see DOOR_MESSAGE above).
+    files: ['src/preload/door.ts'],
+    rules: {
       'no-restricted-syntax': ['error', ...networkSyntax, ...windowSyntax],
     },
   },

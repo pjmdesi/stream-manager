@@ -8,7 +8,7 @@
 // the Converter page. Pure, with tests: the log is a plain file a person
 // can edit, so nothing in a record is taken on trust.
 
-import { HOME_MARK } from './logScrub'
+import { expandHome } from './homeFolder'
 
 export type HistoryKind = 'conversion' | 'archive' | 'clip-export' | 'combine'
 /** How a job ended. `interrupted`: the app closed, or did not live to
@@ -86,14 +86,6 @@ export function archiveFinalPath(inputPath: string, outputPath: string): string 
 
 /** True for the name the Streams page gives an archive's working file. */
 const isArchiveWorkFile = (path: string): boolean => /__arc_tmp\.[^.\\/]+$/i.test(path)
-
-/** A path of the log with the user's folder put back in place of its mark. */
-export function expandHome(path: string, home: string): string {
-  if (!home || !path.startsWith(HOME_MARK)) return path
-  const rest = path.slice(HOME_MARK.length)
-  if (rest !== '' && !/^[\\/]/.test(rest)) return path
-  return home.replace(/[\\/]+$/, '') + rest
-}
 
 function inputsOf(v: unknown): HistoryInput[] {
   if (!Array.isArray(v)) return []

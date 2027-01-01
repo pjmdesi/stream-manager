@@ -90,6 +90,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - The Converter page has a History at its right: everything the app converted, archived, exported as a clip, or combined in the last year, newest first. It is still there after a restart and after the Finished list is cleared. An item opens to show its files, its stream, the preset, and how long it took, and a file's name opens its folder while the file is still there. The History folds away to a rail, like the sidebar of the Streams page.
 - The conversion history names the file an archive became. It named a temporary file that is gone once the archive is done. It also records what became of a converted file that was kept beside its original because it came out larger.
 - The Converter page keeps everything in view in a narrow window, where the open History takes part of its width: the dropdowns of the ready list stack under each other, the Converting and Finished rows put the preset's name and their figures on lines of their own, and Start all and Apply show their icon alone. Start all keeps its place at the top right at every width.
+- A folder shown by the Converter, its History, or Combine is written with backslashes, as Windows and the rest of the app write it. They showed forward slashes.
 
 ## Settings
 
@@ -132,7 +133,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 
 ## Privacy
 
-- Paths shown in the app no longer show your Windows user folder. A path under it reads `%USERPROFILE%\...` (for example `%USERPROFILE%\Videos\Streams`), so the name of your Windows account stays off screen while the app is visible on a stream. Explorer opens such a path as it opens the full one. A field you type a path into still shows the full path.
+- Paths shown in the app no longer show your Windows user folder. A path under it reads `%USERPROFILE%\...` (for example `%USERPROFILE%\Videos\Streams`), so the name of your Windows account stays off screen while the app is visible on a stream. Explorer opens such a path as it opens the full one. An error message that names a file reads the same way. In a field for a folder, a folder picked with Browse reads short, and what you type stays as you typed it.
 
 ## Security
 

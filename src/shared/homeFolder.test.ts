@@ -2,7 +2,7 @@
 // Every name here is made up for the test.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { hideHome, HOME_MARK } from './homeFolder.ts'
+import { expandHome, hideHome, hideHomeInErrors, HOME_MARK, pathAsShown } from './homeFolder.ts'
 
 const HOMES = ['C:\\Users\\Some Person', 'C:\\Users\\SOMEPE~1']
 
@@ -48,4 +48,64 @@ test('no folder to look for, or a drive alone, changes nothing', () => {
 test('a name with signs of a pattern in it is taken as it stands', () => {
   assert.equal(hideHome('C:\\Users\\a.b (c)+d\\x', ['C:\\Users\\a.b (c)+d']), `${HOME_MARK}\\x`)
   assert.equal(hideHome('C:\\Users\\aXb (c)+d\\x', ['C:\\Users\\a.b (c)+d']), 'C:\\Users\\aXb (c)+d\\x')
+})
+
+test('the mark at the start of a path is put back as the folder', () => {
+  const home = 'C:\\Users\\Some Person'
+  assert.equal(expandHome('%USERPROFILE%\\Videos\\a.mkv', home), 'C:\\Users\\Some Person\\Videos\\a.mkv')
+  assert.equal(expandHome('%USERPROFILE%', home), home)
+  // What was hidden comes back as it was.
+  for (const path of ['C:\\Users\\Some Person\\Videos\\a.mkv', 'C:\\Users\\Some Person']) assert.equal(expandHome(hideHome(path, [home]), home), path)
+  // A path elsewhere, a name that only begins like the mark, and the mark in the middle of a text stay.
+  for (const path of ['D:\\Streams\\a.mkv', '%USERPROFILE%2\\a.mkv', 'in %USERPROFILE%\\a.mkv', '']) assert.equal(expandHome(path, home), path)
+  assert.equal(expandHome('%USERPROFILE%\\a.mkv', ''), '%USERPROFILE%\\a.mkv')
+})
+
+test('a message loses the folder in its error text and nowhere else', () => {
+  const file = 'C:\\Users\\Some Person\\Videos\\a.mkv'
+  const message = {
+    jobId: 'made-up',
+    outputFile: file,
+    error: `EPERM: operation not permitted, rename '${file}.tmp' -> '${file}'`,
+    failed: [{ path: file, reason: `ENOENT: no such file or directory, open '${file}'` }],
+    status: { error: `spawn C:\\Users\\SOMEPE~1\\AppData\\Local\\app\\ffmpeg.exe ENOENT`, running: false, port: 1935 },
+  }
+  const got = hideHomeInErrors(message, HOMES)
+  assert.equal(got, message)
+  assert.equal(got.outputFile, file)
+  assert.equal(got.failed[0].path, file)
+  assert.equal(got.error, `EPERM: operation not permitted, rename '${HOME_MARK}\\Videos\\a.mkv.tmp' -> '${HOME_MARK}\\Videos\\a.mkv'`)
+  assert.equal(got.failed[0].reason, `ENOENT: no such file or directory, open '${HOME_MARK}\\Videos\\a.mkv'`)
+  assert.equal(got.status.error, `spawn ${HOME_MARK}\\AppData\\Local\\app\\ffmpeg.exe ENOENT`)
+  assert.equal(got.status.port, 1935)
+})
+
+test('a list of texts under an error name loses the folder in each', () => {
+  const got = hideHomeInErrors({ failed: ['C:\\Users\\Some Person\\AppData\\Local\\Temp\\x.wav: EBUSY', 'D:\\cache\\y.wav: EBUSY'], remaining: 2 }, HOMES)
+  assert.deepEqual(got, { failed: [`${HOME_MARK}\\AppData\\Local\\Temp\\x.wav: EBUSY`, 'D:\\cache\\y.wav: EBUSY'], remaining: 2 })
+})
+
+test('what is no plain message is left alone', () => {
+  const bytes = new Uint8Array([1, 2, 3]), when = new Date(0)
+  assert.equal(hideHomeInErrors(bytes, HOMES), bytes)
+  assert.equal(hideHomeInErrors('C:\\Users\\Some Person\\a.mkv', HOMES), 'C:\\Users\\Some Person\\a.mkv')
+  assert.equal(hideHomeInErrors(null, HOMES), null)
+  assert.equal(hideHomeInErrors(undefined, HOMES), undefined)
+  const held = { error: when, list: [bytes], failed: 3 }
+  assert.deepEqual(hideHomeInErrors(held, HOMES), { error: when, list: [bytes], failed: 3 })
+  // No folder to look for: nothing is walked.
+  const same = { error: 'C:\\Users\\Some Person\\a.mkv' }
+  assert.equal(hideHomeInErrors(same, []).error, 'C:\\Users\\Some Person\\a.mkv')
+})
+
+test('a full path is shown with backslashes, whatever built it', () => {
+  assert.equal(pathAsShown('D:/Streams/2026-11-10/clip.mp4', HOMES), 'D:\\Streams\\2026-11-10\\clip.mp4')
+  assert.equal(pathAsShown('D:\\Streams\\2026-11-10/clips/a.mp4', HOMES), 'D:\\Streams\\2026-11-10\\clips\\a.mp4')
+  assert.equal(pathAsShown('C:/Users/Some Person/Videos/a.mkv', HOMES), `${HOME_MARK}\\Videos\\a.mkv`)
+  assert.equal(pathAsShown('C:\\Users\\Some Person', HOMES), HOME_MARK)
+  assert.equal(pathAsShown('//nas/share/streams/a.mkv'.replace(/\//g, '\\'), HOMES), '\\\\nas\\share\\streams\\a.mkv')
+})
+
+test('a name, or a path inside a folder, is shown as it is', () => {
+  for (const name of ['clip.mp4', 'clips/a.mp4', '2026-11-10/', 'recordings/2026-11-10 18-25-17.mkv', 'a → b', '']) assert.equal(pathAsShown(name, HOMES), name)
 })

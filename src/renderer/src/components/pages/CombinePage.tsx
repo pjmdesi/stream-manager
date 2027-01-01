@@ -11,7 +11,7 @@ import { Tooltip } from '../ui/Tooltip'
 import { VideoThumb } from '../ui/VideoThumb'
 import { FileDropZone } from '../ui/FileDropZone'
 import { useOpenItems } from '../../context/OpenItemsContext'
-import { displayPath, shownPath } from '../../lib/displayPath'
+import { shownPath } from '../../lib/shownPath'
 import { formatBytes } from '../../lib/formatBytes'
 import { formatTimecode } from '../../lib/formatTimecode'
 import { rowActionClass } from '../ui/rowAction'
@@ -277,12 +277,12 @@ function CompletedRow({ path, elapsedMs, stream, onNavigateToStream }: {
           <span className="whitespace-nowrap">100%</span>
           <span className="whitespace-nowrap">Elapsed: {formatTimecode(elapsedMs / 1000)}</span>
           {outInfo?.size != null && <span className="whitespace-nowrap">Final size: {formatBytes(outInfo.size)}</span>}
-          <Tooltip content={`Open output folder: ${displayPath(outDir)}`} maxWidth="max-w-md" side="top" triggerClassName="ml-auto min-w-0">
+          <Tooltip content={`Open output folder: ${shownPath(outDir)}`} maxWidth="max-w-md" side="top" triggerClassName="ml-auto min-w-0">
             <button
               onClick={() => window.api.openInExplorer(outDir)}
               className="block max-w-full text-secondary hover:text-label transition-colors truncate"
             >
-              {displayPath(outDir)}
+              {shownPath(outDir)}
             </button>
           </Tooltip>
         </div>
@@ -1250,12 +1250,12 @@ export function CombinePage({ initialFiles, onNavigateToStream }: {
                                   })()}
                                 </>
                               )}
-                            <Tooltip content={`Open output folder: ${displayPath(dirOf(g.outputPath))}`} maxWidth="max-w-md" side="top" triggerClassName="ml-auto min-w-0">
+                            <Tooltip content={`Open output folder: ${shownPath(dirOf(g.outputPath))}`} maxWidth="max-w-md" side="top" triggerClassName="ml-auto min-w-0">
                               <button
                                 onClick={() => window.api.openInExplorer(dirOf(g.outputPath))}
                                 className="block max-w-full text-secondary hover:text-label transition-colors truncate"
                               >
-                                {displayPath(dirOf(g.outputPath))}
+                                {shownPath(dirOf(g.outputPath))}
                               </button>
                             </Tooltip>
                           </div>

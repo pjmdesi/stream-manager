@@ -5,7 +5,7 @@ import { Button } from '../ui/Button'
 import { Tooltip } from '../ui/Tooltip'
 import { formatBytes } from '../../lib/formatBytes'
 import { formatTimecode } from '../../lib/formatTimecode'
-import { displayPath } from '../../lib/displayPath'
+import { shownPath } from '../../lib/shownPath'
 import { useAnimationConfig } from '../../hooks/useAnimationConfig'
 
 // The History of the Converter page (CONV-6): what the app converted,
@@ -93,7 +93,7 @@ function FileLine({ path, bytes, present, gone }: {
   return (
     <div className="flex items-baseline gap-2 min-w-0">
       {present ? (
-        <Tooltip content={`Show in folder: ${displayPath(folderOf(path))}`} maxWidth="max-w-md" side="top" triggerClassName="block min-w-0">
+        <Tooltip content={`Show in folder: ${shownPath(folderOf(path))}`} maxWidth="max-w-md" side="top" triggerClassName="block min-w-0">
           <button
             type="button"
             onClick={() => { void window.api.openInExplorer(path) }}
@@ -103,7 +103,7 @@ function FileLine({ path, bytes, present, gone }: {
           </button>
         </Tooltip>
       ) : (
-        <Tooltip content={gone ?? (present === false ? `No longer there: ${displayPath(path)}` : displayPath(path))} maxWidth="max-w-md" side="top" triggerClassName="block min-w-0">
+        <Tooltip content={gone ?? (present === false ? `No longer there: ${shownPath(path)}` : shownPath(path))} maxWidth="max-w-md" side="top" triggerClassName="block min-w-0">
           <span className="block truncate text-secondary">{name}</span>
         </Tooltip>
       )}
