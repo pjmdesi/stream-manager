@@ -4,7 +4,7 @@ import { Tooltip } from './Tooltip'
 import { fieldClass } from './field'
 import { NumberInput } from './Input'
 import { ColorCube } from './ColorCube'
-import { BesidePopup, usePopupDismiss } from './BesidePopup'
+import { BesidePopup } from './BesidePopup'
 import { Popup } from './Popup'
 import { cssGradientOfKind } from '../../lib/gradient'
 import type { GradientGeometry } from '../../lib/gradient'
@@ -251,9 +251,10 @@ export function SwatchPopoverBody({ onApplySolid, onApplyGradient }: {
  *  on it: the field's swatch is where the picked color and its opacity show
  *  (ui/BesidePopup, which also follows the field and closes when the field
  *  is out of sight). */
-function PickerPopup({ anchorRef, popRef, rgb, alpha, onRgb, onAlpha, onClose }: {
+function PickerPopup({ anchorRef, popRef, focusBack, rgb, alpha, onRgb, onAlpha, onClose }: {
   anchorRef: React.RefObject<HTMLDivElement>
   popRef: React.RefObject<HTMLDivElement>
+  focusBack: React.RefObject<HTMLElement | null>
   rgb: string
   /** Left out for a color that has no opacity of its own. */
   alpha?: number
@@ -262,7 +263,7 @@ function PickerPopup({ anchorRef, popRef, rgb, alpha, onRgb, onAlpha, onClose }:
   onClose: () => void
 }) {
   return (
-    <BesidePopup anchorRef={anchorRef} popRef={popRef} label="Color picker" onClose={onClose} className="p-3" data-color-picker>
+    <BesidePopup anchorRef={anchorRef} popRef={popRef} focusBack={focusBack} label="Color picker" onClose={onClose} className="p-3" data-color-picker>
       <ColorCube value={rgb} onChange={onRgb} alpha={alpha} onAlphaChange={onAlpha} />
     </BesidePopup>
   )
@@ -342,8 +343,6 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
     setPickerOpen(false)
     if (currentRef.current !== openedOn.current) commitRecent(currentRef.current)
   }
-  const closePickerRef = useRef(closePicker)
-  closePickerRef.current = closePicker
   const [dragHover, setDragHover] = useState(false)
   // In-progress hex text. While non-null it OWNS what the field shows, so
   // the two alpha digits of an 8-digit entry stay on screen and editable
@@ -383,10 +382,10 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
   }
 
   // A click outside the field and the picker closes the picker, and so
-  // does Escape, wherever the focus is; Escape must not also close a
-  // dialog the field sits in, or zero the field's own inputs
-  // (usePopupDismiss).
-  usePopupDismiss(pickerOpen, [wrapRef, pickerRef], () => closePickerRef.current(), swatchRef)
+  // does Escape, wherever the focus is; Escape does not also close a
+  // dialog the field sits in, or zero the field's own inputs. That is the
+  // popup's own doing (ui/Popup.tsx); the focus then goes back to the
+  // swatch.
 
   // Swatches are FULL snapshots — applying one applies its opacity too
   // (the old keep-target-alpha rule died with the rgb-only palette).
@@ -563,6 +562,7 @@ export function ColorAlphaField({ value, fallback, onChange, showHex = false, sh
         <PickerPopup
           anchorRef={wrapRef}
           popRef={pickerRef}
+          focusBack={swatchRef}
           rgb={rgb}
           alpha={showAlpha ? alpha : undefined}
           onRgb={hex => onChange(joinColorAlpha(hex, alpha))}

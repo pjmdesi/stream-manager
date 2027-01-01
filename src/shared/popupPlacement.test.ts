@@ -203,3 +203,22 @@ test('lined up by room, a list beside its anchor grows to where the room is', ()
   // And a list longer than the room there ends under the title bar.
   assert.equal(placePopup(low, 288, 2000, ...VIEW, opts).top, 48)
 })
+
+// A tooltip (APP-39, fourth batch): centered on its control, and on a side only where it fits there whole.
+test('a tooltip changes sides before it leaves the middle of its control', () => {
+  const tip = { sides: ['above', 'left', 'right', 'below'] as PopupSide[], align: 'center' as const, sideAlign: 'center' as const, gap: 8, whole: true }
+  // In the open it is above, centered.
+  assert.deepEqual(placePopup(button, 200, 40, ...VIEW, tip), { left: 460, top: 300 - 8 - 40, side: 'above' })
+  // At the window's right edge, centered above would run out of the window: it goes to the left, centered there.
+  const atRight: Box = { left: 1150, top: 300, right: 1190, bottom: 324 }
+  assert.deepEqual(placePopup(atRight, 200, 40, ...VIEW, tip), { left: 1150 - 8 - 200, top: 292, side: 'left' })
+  // The same popup that does not ask for a side whole stays above and is pushed in.
+  assert.deepEqual(placePopup(atRight, 200, 40, ...VIEW, { ...tip, whole: false }), { left: 1200 - 8 - 200, top: 252, side: 'above' })
+})
+
+test('a tooltip that no side takes whole goes to the first with room and is pushed in', () => {
+  const tip = { sides: ['above', 'left', 'right', 'below'] as PopupSide[], align: 'center' as const, sideAlign: 'center' as const, gap: 8, whole: true }
+  // A wide tooltip over a button in the window's lower right corner: too wide for a side beside it, no room below.
+  const corner: Box = { left: 1100, top: 760, right: 1190, bottom: 790 }
+  assert.deepEqual(placePopup(corner, 1120, 40, ...VIEW, tip), { left: 1200 - 8 - 1120, top: 760 - 8 - 40, side: 'above' })
+})

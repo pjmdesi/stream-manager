@@ -69,6 +69,11 @@ export interface PlaceOptions {
    *  nothing holding it in, and the answer's `maxHeight` says how tall it may
    *  be where it was placed. */
   maxHeight?: number
+  /** A side counts first only if the popup fits there as it lines up,
+   *  without being pushed along it: a tooltip, which is centered on its
+   *  control and would sooner change sides than leave the middle. Where no
+   *  side takes it whole, it goes on as any popup does. */
+  whole?: boolean
 }
 
 /** The top left corner of a popup of `width` by `height` at `anchor`, in a
@@ -95,7 +100,7 @@ export interface PlaceOptions {
  *  does not change sides while it is typed in; a list with none (Infinity)
  *  is judged by all it holds. */
 export function placePopup(anchor: Box, width: number, height: number, viewWidth: number, viewHeight: number, options: PlaceOptions = {}): PopupPlace {
-  const { sides = ['below', 'above', 'left', 'right'], align = 'end', sideAlign = 'start', gap = 6, pad = 8, topInset = 0, avoid, prefer, maxHeight } = options
+  const { sides = ['below', 'above', 'left', 'right'], align = 'end', sideAlign = 'start', gap = 6, pad = 8, topInset = 0, avoid, prefer, maxHeight, whole = false } = options
   const minTop = pad + topInset, maxBottom = viewHeight - pad
   const lined = (how: PopupAlign, from: number, to: number, size: number): number => (how === 'start' ? from : how === 'end' ? to - size : from + (to - from - size) / 2)
   const inX = (left: number): number => clamp(left, pad, Math.max(pad, viewWidth - width - pad))
@@ -133,7 +138,13 @@ export function placePopup(anchor: Box, width: number, height: number, viewWidth
       : beside === 'start' ? Math.max(minTop, anchor.top) : Math.min(maxBottom, anchor.bottom) - tall
     return { left: side === 'left' ? anchor.left - gap - width : anchor.right + gap, top, side, ...list }
   }
-  const fits = sides.find(side => room[side] >= 0)
+  // Whether the popup, lined up as asked, is inside the window along a side.
+  const unpushed = (side: PopupSide): boolean => {
+    if (side === 'below' || side === 'above') { const left = lined(align, anchor.left, anchor.right, width); return left >= pad && left + width <= viewWidth - pad }
+    const top = lined(beside, anchor.top, anchor.bottom, height)
+    return top >= minTop && top + height <= maxBottom
+  }
+  const fits = (whole ? sides.find(side => room[side] >= 0 && unpushed(side)) : undefined) ?? sides.find(side => room[side] >= 0)
   if (fits) return at(fits)
   // Nowhere to go whole: the side with the most room, kept inside the window.
   const best = sides.reduce((a, b) => (room[b] > room[a] ? b : a))

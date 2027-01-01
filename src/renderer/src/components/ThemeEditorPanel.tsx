@@ -36,7 +36,7 @@ import { nearestWeight, type FontAxis, type FontInfo } from '../lib/fontInfo'
 import { ELEMENTS_SEEN_KEY, NOTICES_RESET_EVENT } from '../lib/oneTimeNotices'
 import { APP_FONT, BUNDLED_FONTS, FONT_KINDS, FONT_SIZE, FONT_SPACING, FONT_WEIGHT, OWN_AXES, kindAxes, type FontKind } from '../../../shared/themeFonts'
 import { FontPicker } from './ui/FontPicker'
-import { BesidePopup, usePopupDismiss } from './ui/BesidePopup'
+import { BesidePopup } from './ui/BesidePopup'
 
 // The theme editor (Settings, Appearance): a floating panel that changes the
 // current theme's colors while the app stays usable behind it. Every change
@@ -522,7 +522,6 @@ function ContrastWarning({ themeId, draft, id, title, what, warning }: { themeId
   const buttonRef = useRef<HTMLButtonElement>(null)
   const popRef = useRef<HTMLDivElement>(null)
   const short = fallsShort(row.worst)
-  usePopupDismiss(open && short, [buttonRef, popRef], () => onOpen(false), buttonRef)
   // A note whose color passes again is done with: it does not come back by
   // itself when the color falls short a second time.
   useEffect(() => { if (open && !short) onOpen(false) }, [open, short, onOpen])
@@ -563,7 +562,7 @@ function ContrastWarning({ themeId, draft, id, title, what, warning }: { themeId
       {open && fixes && (
         // On the panel's right where it fits, since the mark that opens it
         // is at the panel's right edge; on the left where it does not.
-        <BesidePopup anchorRef={buttonRef} popRef={popRef} label={`${what}: contrast`} onClose={() => onOpen(false)} prefer="right" className="w-[268px] p-3 flex flex-col gap-2.5 text-xs text-primary">
+        <BesidePopup anchorRef={buttonRef} popRef={popRef} focusBack={buttonRef} label={`${what}: contrast`} onClose={() => onOpen(false)} prefer="right" className="w-[268px] p-3 flex flex-col gap-2.5 text-xs text-primary">
           <span className="font-heading text-sm font-semibold leading-snug">{id.kind === 'text' ? `${title} is hard to read` : `The label of the ${title} button is hard to read`}</span>
           <div className="flex flex-col gap-0.5">
             {failing.slice(0, NOTE_ROWS).map(on => (

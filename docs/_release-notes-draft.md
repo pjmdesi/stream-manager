@@ -112,6 +112,8 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 ## Menus and pickers
 
 - Menus and pickers that open from a button now stay with it and inside the window. They open above when there is no room below, follow their button when its panel scrolls, and close on Escape, on a click elsewhere, and on a second click on their button. A long list is never taller than the room it has, and scrolls. This covers the template lists in a stream's sidebar, the episode list, the tag suggestions, the font list, the Stream Relay's list of broadcasts, the month grid and the settings of the Streams calendar, the month grid of the date dialogs, the color, texture, and link pickers of Manage Tags, the Launcher's list of items, the Player's track color picker and Crop menu, and in the Thumbnail editor the thumbnail picker, the Asset sources menu, the palette popups, and the mask menu. Before, most of them always opened on one side and could run off the window or be cut off by their panel, and several came loose from their button on a scroll.
+- Tooltips follow what they belong to, and go when it scrolls away from under the pointer. A tooltip with no room on any side could be drawn outside the window, as the one of Show in Explorer in the Player was with a long path; it now stays inside.
+- The list of a stream's videos that shows on its video count no longer reaches over the title bar; a long one scrolls.
 
 ## Keyboard
 

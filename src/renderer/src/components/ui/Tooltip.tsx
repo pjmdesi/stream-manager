@@ -1,5 +1,6 @@
-import React, { useState, useRef, useCallback, useLayoutEffect, useEffect } from 'react'
-import { createPortal } from 'react-dom'
+import React, { useState, useRef, useCallback, useEffect } from 'react'
+import { Popup } from './Popup'
+import type { PopupPlace, PopupSide } from '../../../../shared/popupPlacement'
 
 type TooltipSide = 'top' | 'bottom' | 'left' | 'right'
 
@@ -39,56 +40,52 @@ interface TooltipProps {
    *  consumers that can't make the actual visual element a React
    *  child (e.g. tokens inside a contenteditable). The caller is
    *  responsible for positioning the trigger wrapper over the real
-   *  visual element so getBoundingClientRect() anchors the tooltip
-   *  at the right spot. Leave undefined for the standard
-   *  hover-driven behavior. */
+   *  visual element so the tooltip is placed at the right spot. Leave
+   *  undefined for the standard hover-driven behavior. */
   open?: boolean
   children: React.ReactNode
 }
 
-const TRANSFORM: Record<TooltipSide, string> = {
-  top:    'translate(-50%, -100%)',
-  bottom: 'translate(-50%, 0)',
-  left:   'translate(-100%, -50%)',
-  right:  'translate(0, -50%)',
+/** The sides a tooltip tries, the one it was given first. It takes the
+ *  first where it fits whole, centered on its trigger
+ *  (src/shared/popupPlacement.ts, `whole`). */
+const SIDES: Record<TooltipSide, PopupSide[]> = {
+  top:    ['above', 'left',  'right', 'below'],
+  bottom: ['below', 'left',  'right', 'above'],
+  left:   ['left',  'above', 'below', 'right'],
+  right:  ['right', 'above', 'below', 'left'],
 }
 
-const ARROW: Record<TooltipSide, string> = {
-  top:    'absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-line',
-  bottom: 'absolute bottom-full left-1/2 -translate-x-1/2 border-4 border-transparent border-b-line',
-  left:   'absolute left-full top-1/2 -translate-y-1/2 border-4 border-transparent border-l-line',
-  right:  'absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-line',
-}
-
-// Fallback order when the preferred side doesn't fit
-const SIDE_PRIORITY: Record<TooltipSide, TooltipSide[]> = {
-  top:    ['top',    'left',  'right', 'bottom'],
-  bottom: ['bottom', 'left',  'right', 'top'   ],
-  left:   ['left',   'top',   'bottom','right'  ],
-  right:  ['right',  'top',   'bottom','left'   ],
+/** The arrow on the bubble's edge, by the side of the trigger the bubble is
+ *  on. Where along that edge it sits is set with the bubble's place. */
+const ARROW: Record<PopupSide, string> = {
+  above: 'absolute top-full -translate-x-1/2 border-4 border-transparent border-t-line',
+  below: 'absolute bottom-full -translate-x-1/2 border-4 border-transparent border-b-line',
+  left:  'absolute left-full -translate-y-1/2 border-4 border-transparent border-l-line',
+  right: 'absolute right-full -translate-y-1/2 border-4 border-transparent border-r-line',
 }
 
 const GAP = 8
+/** The arrow keeps this far from the bubble's corners. */
+const ARROW_INSET = 6
 
-function computeAnchor(r: DOMRect, s: TooltipSide): { top: number; left: number } {
-  switch (s) {
-    case 'top':    return { top: r.top    - GAP,           left: r.left + r.width  / 2 }
-    case 'bottom': return { top: r.bottom + GAP,           left: r.left + r.width  / 2 }
-    case 'left':   return { top: r.top    + r.height / 2,  left: r.left  - GAP         }
-    case 'right':  return { top: r.top    + r.height / 2,  left: r.right + GAP         }
-  }
-}
+/** Where the pointer is, for every tooltip: one listener for the app. A
+ *  tooltip that shows on hover is in sight for as long as the pointer is on
+ *  its trigger, which is not the same as "until the pointer leaves": the
+ *  page can scroll under a pointer at rest, and something can open over the
+ *  trigger, and neither tells the trigger that the pointer has left. */
+const pointer = { x: -1, y: -1 }
+window.addEventListener('mousemove', e => { pointer.x = e.clientX; pointer.y = e.clientY }, { capture: true, passive: true })
 
-function fits(rect: DOMRect, vw: number, vh: number): boolean {
-  return rect.left >= GAP && rect.right <= vw - GAP &&
-         rect.top  >= GAP && rect.bottom <= vh - GAP
-}
-
+/**
+ * The app's tooltip: a bubble with an arrow at the thing it explains. It is
+ * a `Popup` (ui/Popup.tsx, the one popup of the app) that shows on hover:
+ * on the side it was given, or the next where it fits whole, centered on
+ * its trigger and following it.
+ */
 export function Tooltip({ content, side = 'top', width = 'w-max', maxWidth = 'max-w-xs', triggerClassName, triggerStyle, interactive, open, shortcut, children }: TooltipProps) {
   const [visible, setVisible] = useState(false)
-  const [pos, setPos]         = useState({ top: 0, left: 0 })
   const triggerRef            = useRef<HTMLDivElement>(null)
-  const tooltipRef            = useRef<HTMLDivElement>(null)
   const arrowRef              = useRef<HTMLDivElement>(null)
   const closeTimerRef         = useRef<ReturnType<typeof setTimeout> | null>(null)
   // When `open` is supplied, externally-controlled visibility wins —
@@ -106,14 +103,16 @@ export function Tooltip({ content, side = 'top', width = 'w-max', maxWidth = 'ma
     }
   }, [])
 
-  const show = useCallback(() => {
+  const show = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    // What the trigger draws in a portal of its own (a popup that opened
+    // from it) is its child for React, so the pointer over that arrives
+    // here too. It is not the pointer over the trigger.
+    if (!e.currentTarget.contains(e.target as Node)) return
     cancelClose()
-    if (!triggerRef.current) return
-    const r = triggerRef.current.getBoundingClientRect()
-    const { top, left } = computeAnchor(r, side)
-    setPos({ top, left })
+    pointer.x = e.clientX
+    pointer.y = e.clientY
     setVisible(true)
-  }, [side, cancelClose])
+  }, [cancelClose])
 
   // For interactive tooltips the user needs a moment to traverse the
   // gap between the trigger and the tooltip body without it disappearing.
@@ -144,64 +143,32 @@ export function Tooltip({ content, side = 'top', width = 'w-max', maxWidth = 'ma
   // tooltip — with no pointer near it — the moment control returned to hover.
   useEffect(() => { hideNow() }, [wantsInternalHover, hideNow])
 
-  // When externally opened, re-anchor pos from the trigger ref before
-  // the side-priority layout effect runs (no-op when hover-driven —
-  // `show()` already did this). Runs in layout phase so position is
-  // committed before paint.
-  useLayoutEffect(() => {
-    if (open !== true) return
-    const trig = triggerRef.current
-    if (!trig) return
-    const r = trig.getBoundingClientRect()
-    const { top, left } = computeAnchor(r, side)
-    setPos(prev => prev.top === top && prev.left === left ? prev : { top, left })
-  })
+  // In sight: shown by its owner (`open`), always, since the owner decides.
+  // Shown on hover, while what is under the pointer is the trigger or the
+  // bubble. On the way from one to the other (an interactive tooltip, with
+  // its moment to cross the gap) the wait that is running decides.
+  const seen = useCallback((trigger: HTMLElement, bubble: HTMLElement): boolean => {
+    if (!wantsInternalHover || closeTimerRef.current) return true
+    const hit = document.elementFromPoint(pointer.x, pointer.y)
+    return !!hit && (trigger.contains(hit) || bubble.contains(hit))
+  }, [wantsInternalHover])
 
-  // After the tooltip portal renders, try each fallback side in priority order
-  // until one fits inside the viewport. Runs before paint — no visible flash.
-  useLayoutEffect(() => {
-    if (!effectiveVisible || !tooltipRef.current || !triggerRef.current) return
-    const el      = tooltipRef.current
-    const arrowEl = arrowRef.current
-    const r       = triggerRef.current.getBoundingClientRect()
-    const vw      = window.innerWidth
-    const vh      = window.innerHeight
-
-    for (const trySide of SIDE_PRIORITY[side]) {
-      const { top, left } = computeAnchor(r, trySide)
-      el.style.top       = `${top}px`
-      el.style.left      = `${left}px`
-      el.style.transform = TRANSFORM[trySide]
-      if (arrowEl) { arrowEl.className = ARROW[trySide]; arrowEl.style.left = ''; arrowEl.style.top = '' }
-      if (fits(el.getBoundingClientRect(), vw, vh)) return
-    }
-
-    // Nothing fit cleanly on any side. Leaving the tooltip on the last-tried
-    // fallback ('bottom' for a top-preferred trigger) can shove it off-screen
-    // — that's the intermittent "delete tooltip shows below the button" bug: a
-    // wide tooltip above a wide button in the bottom-right corner overflows the
-    // right edge, so top/left/right all fail and it lands on bottom. Instead
-    // keep the PREFERRED side and clamp along the cross axis so it stays in
-    // view, then nudge the arrow back toward the trigger so it still points at
-    // it.
-    const { top, left } = computeAnchor(r, side)
-    el.style.transform = TRANSFORM[side]
-    if (arrowEl) { arrowEl.className = ARROW[side]; arrowEl.style.left = ''; arrowEl.style.top = '' }
-    const { width: tw, height: th } = el.getBoundingClientRect()
-    if (side === 'top' || side === 'bottom') {
-      const half = tw / 2
-      const clamped = Math.max(GAP + half, Math.min(vw - GAP - half, left))
-      el.style.left = `${clamped}px`
-      el.style.top  = `${top}px`
-      if (arrowEl) arrowEl.style.left = `${left - clamped + half}px`
+  // The arrow points at the middle of the trigger, also where the bubble
+  // had to be pushed along its side to stay in the window. (Its offset is
+  // counted from inside the bubble's border, hence `clientLeft`.)
+  const placeArrow = useCallback((place: PopupPlace, trigger: DOMRect, bubble: HTMLElement) => {
+    const arrow = arrowRef.current
+    if (!arrow) return
+    const within = (n: number, size: number): string => `${Math.max(ARROW_INSET, Math.min(size - ARROW_INSET, n))}px`
+    arrow.className = ARROW[place.side]
+    if (place.side === 'above' || place.side === 'below') {
+      arrow.style.left = within(trigger.left + trigger.width / 2 - place.left - bubble.clientLeft, bubble.clientWidth)
+      arrow.style.top = ''
     } else {
-      const half = th / 2
-      const clamped = Math.max(GAP + half, Math.min(vh - GAP - half, top))
-      el.style.top  = `${clamped}px`
-      el.style.left = `${left}px`
-      if (arrowEl) arrowEl.style.top = `${top - clamped + half}px`
+      arrow.style.top = within(trigger.top + trigger.height / 2 - place.top - bubble.clientTop, bubble.clientHeight)
+      arrow.style.left = ''
     }
-  }, [effectiveVisible, pos, side])
+  }, [])
 
   return (
     <>
@@ -230,20 +197,32 @@ export function Tooltip({ content, side = 'top', width = 'w-max', maxWidth = 'ma
       >
         {children}
       </div>
-      {effectiveVisible && createPortal(
-        <div
-          ref={tooltipRef}
-          className={`fixed ${interactive ? 'pointer-events-auto' : 'pointer-events-none'} z-[10001] ${width} ${maxWidth} menu-shape bg-panel border-line px-3 py-2.5 text-xs text-label leading-relaxed shadow-xl`}
-          style={{ top: pos.top, left: pos.left, transform: TRANSFORM[side] }}
+      {effectiveVisible && (
+        <Popup
+          anchor={triggerRef}
+          // Its owner decides when it shows: the hover, or `open`.
+          dismiss={false}
+          onClose={hideNow}
+          sides={SIDES[side]}
+          align="center"
+          sideAlign="center"
+          gap={GAP}
+          whole
+          overTitleBar
+          seen={seen}
+          onPlace={placeArrow}
+          // Over every other popup (which are at 10000).
+          style={{ zIndex: 10001 }}
+          className={`${interactive ? 'pointer-events-auto' : 'pointer-events-none'} ${width} ${maxWidth} menu-shape bg-panel border-line px-3 py-2.5 text-xs text-label leading-relaxed shadow-xl`}
           onMouseEnter={interactive ? cancelClose : undefined}
           onMouseLeave={interactive ? close : undefined}
           onClick={interactive ? () => setVisible(false) : undefined}
         >
           {content}
           {shortcut != null && <div className="mt-1 text-[10px] text-center text-secondary">{shortcut}</div>}
-          <div ref={arrowRef} className={ARROW[side]} />
-        </div>,
-        document.body
+          {/* Its classes and its place along the edge come with the bubble's place (placeArrow). */}
+          <div ref={arrowRef} />
+        </Popup>
       )}
     </>
   )

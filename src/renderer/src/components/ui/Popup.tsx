@@ -43,6 +43,21 @@ interface PopupBase extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children
    *  itself (`overflow-y-auto`), or a part of it (the popup a column, that
    *  part `min-h-0 overflow-y-auto`). */
   maxHeight?: number | 'room'
+  /** A side counts first only if the popup fits there without being pushed
+   *  along it (a tooltip, centered on its control). */
+  whole?: boolean
+  /** May lie over the window's title bar, as a tooltip does, which takes
+   *  no clicks. */
+  overTitleBar?: boolean
+  /** How the popup knows that its anchor is still in sight, when the rule
+   *  below does not fit it: by default, whatever is at the anchor's middle
+   *  is a part of the anchor. (A tooltip goes by what is under the pointer:
+   *  the middle of what it is on can be covered while the pointer is on
+   *  another part of it.) */
+  seen?: (anchor: HTMLElement, popup: HTMLElement) => boolean
+  /** Called with each new place, for a popup that draws something that
+   *  depends on it (a tooltip's arrow). */
+  onPlace?: (place: PopupPlace, anchor: DOMRect, popup: HTMLElement) => void
   /** More that counts as inside for a click elsewhere, besides the popup,
    *  what is drawn from inside it, and the anchor. */
   inside?: RefObject<HTMLElement | null>[]
@@ -60,8 +75,8 @@ export type PopupProps = PopupBase & ({
   dismiss?: true
 } | {
   /** False for a popup whose owner decides when it is there: a click
-   *  elsewhere and Escape are the owner's to act on (`usePopupDismiss`, or
-   *  a field that shows the popup while it is typed in). */
+   *  elsewhere and Escape are the owner's to act on (a tooltip, a card that
+   *  shows on hover, a field that shows the popup while it is typed in). */
   dismiss: false
   /** Called when the anchor is no longer in sight. Left out, the popup is
    *  hidden for as long and is back when the anchor is. */
@@ -96,12 +111,12 @@ export type PopupProps = PopupBase & ({
  * line: a menu of such rows takes `flex flex-col` (as wide as its widest
  * row) or a width.
  */
-export function Popup({ anchor, onClose, sides = ['below', 'above'], align = 'start', sideAlign = 'start', gap = 4, avoidPanel = false, prefer, width, maxHeight, inside, focusBack, dismiss = true, popRef, className = '', style, onClick, children, ...rest }: PopupProps) {
+export function Popup({ anchor, onClose, sides = ['below', 'above'], align = 'start', sideAlign = 'start', gap = 4, avoidPanel = false, prefer, width, maxHeight, whole, overTitleBar, seen, onPlace, inside, focusBack, dismiss = true, popRef, className = '', style, onClick, children, ...rest }: PopupProps) {
   const ownRef = useRef<HTMLDivElement>(null)
   const ref = popRef ?? ownRef
   // What the frame loop and the listeners go by: always the newest.
-  const now = useRef({ anchor, onClose, sides, align, sideAlign, gap, avoidPanel, prefer, width, maxHeight, inside })
-  now.current = { anchor, onClose, sides, align, sideAlign, gap, avoidPanel, prefer, width, maxHeight, inside }
+  const now = useRef({ anchor, onClose, sides, align, sideAlign, gap, avoidPanel, prefer, width, maxHeight, whole, overTitleBar, seen, onPlace, inside })
+  now.current = { anchor, onClose, sides, align, sideAlign, gap, avoidPanel, prefer, width, maxHeight, whole, overTitleBar, seen, onPlace, inside }
   const anchorEl = (): HTMLElement | null => {
     const a = now.current.anchor
     return a instanceof HTMLElement ? a : a?.current ?? null
@@ -128,6 +143,7 @@ export function Popup({ anchor, onClose, sides = ['below', 'above'], align = 'st
     write('opacity', '0')
     let frame = 0
     let unseen = 0
+    let told = ''
     const follow = (): void => {
       frame = requestAnimationFrame(follow)
       const el = anchorEl()
@@ -139,8 +155,12 @@ export function Popup({ anchor, onClose, sides = ['below', 'above'], align = 'st
       // no part of the anchor, or nothing is. (The popup itself only ever
       // reaches there in a window too small for it, where it must not
       // close itself.)
-      const hit = document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2)
-      if (hit && (el.contains(hit) || pop.contains(hit))) unseen = 0
+      const inSight = (): boolean => {
+        if (o.seen) return o.seen(el, pop)
+        const hit = document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2)
+        return !!hit && (el.contains(hit) || pop.contains(hit))
+      }
+      if (inSight()) unseen = 0
       else if (++unseen >= OUT_OF_SIGHT_FRAMES) {
         if (o.onClose) o.onClose()
         else write('visibility', 'hidden')
@@ -155,7 +175,7 @@ export function Popup({ anchor, onClose, sides = ['below', 'above'], align = 'st
         // all it holds, whatever it is cut to at the moment.
         const own = pop.getBoundingClientRect()
         return placePopup(a, own.width, own.height + (list ? pop.scrollHeight - pop.clientHeight : 0), window.innerWidth, window.innerHeight, {
-          sides: o.sides, align: o.align, sideAlign: o.sideAlign, gap: o.gap, topInset: TITLE_BAR, prefer: o.prefer,
+          sides: o.sides, align: o.align, sideAlign: o.sideAlign, gap: o.gap, topInset: o.overTitleBar ? 0 : TITLE_BAR, prefer: o.prefer, whole: o.whole,
           avoid: o.avoidPanel ? el.closest('[data-popup-avoid]')?.getBoundingClientRect() : undefined,
           maxHeight: o.maxHeight === 'room' ? Infinity : o.maxHeight,
         })
@@ -167,6 +187,10 @@ export function Popup({ anchor, onClose, sides = ['below', 'above'], align = 'st
       if (at.maxHeight !== undefined && write('maxHeight', `${at.maxHeight}px`)) at = place()
       write('left', `${at.left}px`)
       write('top', `${at.top}px`)
+      if (o.onPlace) {
+        const key = `${at.left},${at.top},${at.side},${a.left},${a.top},${a.width},${a.height}`
+        if (key !== told) { told = key; o.onPlace(at, a, pop) }
+      }
       write('opacity', '')
       write('visibility', '')
     }

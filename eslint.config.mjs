@@ -132,6 +132,19 @@ const escapeSyntax = [
   { selector: "Literal[value='Escape']", message: ESCAPE_MESSAGE },
 ]
 
+// App rule (APP-39): one popup. What opens from a control and floats beside
+// it (a menu, a list, a picker, a tooltip, a card that shows on hover) is
+// drawn with ui/Popup.tsx, the one place that draws through a portal: it
+// places by the one rule (src/shared/popupPlacement.ts), follows its
+// control, and closes. A portal anywhere else in the pages would be a popup
+// with a placement of its own. The theme editor's panel is the one other
+// user: a panel that floats over the whole app and belongs to no control.
+const PORTAL_MESSAGE = 'Drawing through a portal here is banned (app rule, APP-39). What opens from a control and floats beside it is drawn with <Popup> (ui/Popup.tsx), and a tooltip with <Tooltip>.'
+const portalSyntax = [
+  { selector: "CallExpression[callee.name='createPortal']", message: PORTAL_MESSAGE },
+  { selector: "CallExpression[callee.property.name='createPortal']", message: PORTAL_MESSAGE },
+]
+
 export default [
   {
     // Everything the app is built from.
@@ -164,14 +177,21 @@ export default [
       'react-hooks/rules-of-hooks': 'error',
       // A block's list replaces the one before it, so the selectors of the
       // block above are named again here beside the pages' own.
-      'no-restricted-syntax': ['error', ...networkSyntax, ...windowSyntax, ...uiSyntax, ...escapeSyntax],
+      'no-restricted-syntax': ['error', ...networkSyntax, ...windowSyntax, ...uiSyntax, ...escapeSyntax, ...portalSyntax],
     },
   },
   {
     // The two homes of the Escape key (see ESCAPE_MESSAGE above).
     files: ['src/renderer/src/lib/escape.ts', 'src/renderer/src/popup.ts'],
     rules: {
-      'no-restricted-syntax': ['error', ...networkSyntax, ...windowSyntax, ...uiSyntax],
+      'no-restricted-syntax': ['error', ...networkSyntax, ...windowSyntax, ...uiSyntax, ...portalSyntax],
+    },
+  },
+  {
+    // The two that draw through a portal (see PORTAL_MESSAGE above).
+    files: ['src/renderer/src/components/ui/Popup.tsx', 'src/renderer/src/components/ThemeEditorPanel.tsx'],
+    rules: {
+      'no-restricted-syntax': ['error', ...networkSyntax, ...windowSyntax, ...uiSyntax, ...escapeSyntax],
     },
   },
 ]

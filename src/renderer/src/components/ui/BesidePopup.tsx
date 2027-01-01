@@ -1,5 +1,4 @@
-import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
-import { useEscapeCloses } from '../../lib/escape'
+import type { ReactNode, RefObject } from 'react'
 import { Popup } from './Popup'
 
 /**
@@ -13,15 +12,19 @@ import { Popup } from './Popup'
  * It is `Popup` (the one popup of the app, ui/Popup.tsx) with these
  * choices and this look: below the anchor when there is room, else above,
  * else to a side; following the anchor; closing when the anchor is no
- * longer in sight. Closing on a click elsewhere and on Escape is its
- * owner's, through `usePopupDismiss`, below.
+ * longer in sight, on a click outside it and its anchor, and on Escape,
+ * wherever the focus is. Escape is taken before anything else hears it: it
+ * does not also close a dialog the anchor sits in, or clear a field.
  */
-export function BesidePopup({ anchorRef, popRef, label, onClose, prefer, className = '', children, ...rest }: {
+export function BesidePopup({ anchorRef, popRef, label, onClose, focusBack, prefer, className = '', children, ...rest }: {
   anchorRef: RefObject<HTMLElement>
   popRef: RefObject<HTMLDivElement>
   /** What the popup is, for a screen reader. */
   label: string
   onClose: () => void
+  /** Gets the focus when Escape closes the popup: the button that opened
+   *  it. */
+  focusBack?: RefObject<HTMLElement | null>
   /** The side of a panel it avoids that the popup takes when it fits
    *  there; without one it takes the side with more room. */
   prefer?: 'left' | 'right'
@@ -35,7 +38,7 @@ export function BesidePopup({ anchorRef, popRef, label, onClose, prefer, classNa
       anchor={anchorRef}
       popRef={popRef}
       onClose={onClose}
-      dismiss={false}
+      focusBack={focusBack}
       sides={['below', 'above', 'left', 'right']}
       align="end"
       gap={6}
@@ -48,29 +51,4 @@ export function BesidePopup({ anchorRef, popRef, label, onClose, prefer, classNa
       {children}
     </Popup>
   )
-}
-
-/**
- * What closes a popup that is open: a click outside it and outside what
- * opened it (`inside`), and Escape, wherever the focus is. Escape is taken
- * before anything else hears it (innermost overlay wins): it must not also
- * close a dialog the popup's anchor sits in, or clear a field. The focus
- * then goes back to `focusBack`, the button that opened the popup.
- */
-export function usePopupDismiss(open: boolean, inside: RefObject<HTMLElement>[], onClose: () => void, focusBack?: RefObject<HTMLElement>): void {
-  const closeRef = useRef(onClose)
-  closeRef.current = onClose
-  const insideRef = useRef(inside)
-  insideRef.current = inside
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e: MouseEvent): void => {
-      const t = e.target as Node
-      if (insideRef.current.some(ref => ref.current?.contains(t))) return
-      closeRef.current()
-    }
-    document.addEventListener('mousedown', onDown)
-    return () => { document.removeEventListener('mousedown', onDown) }
-  }, [open])
-  useEscapeCloses(open, () => { closeRef.current(); focusBack?.current?.focus() })
 }

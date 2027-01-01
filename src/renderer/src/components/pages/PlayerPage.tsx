@@ -1,5 +1,4 @@
 import React, { useRef, useCallback, useEffect, useLayoutEffect, useState, useMemo } from 'react'
-import ReactDOM from 'react-dom'
 import { Play, Pause, FolderOpen, Info, Layers, RotateCcw, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ChevronUp, ChevronDown, Camera, X, Loader2, Scissors, Crop, AudioWaveform, AudioLines, VolumeX, Upload, Tv2, Lock, Unlock, Repeat, PlusSquare, PencilLine, Trash2, GitMerge, Film, Cloud, SkipBack, SkipForward, Bookmark, TriangleAlert, GripVertical, CircleHelp } from 'lucide-react'
 import { paletteColor, DEFAULT_TRACK_COLORS, DEFAULT_MARKER_COLOR } from '../../../../shared/tagPalette'
 import { v4 as uuidv4 } from 'uuid'
@@ -6837,32 +6836,28 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                                 bottom of the sidebar in collapsed mode now
                                 that the SV section is no longer flex-1. */}
                             <div className="flex-1 min-h-0" />
-                            {sessionVideosPopupOpen && sessionVideosTriggerRef.current && ReactDOM.createPortal(
-                              (() => {
-                                const r = sessionVideosTriggerRef.current.getBoundingClientRect()
-                                // Pop out to the LEFT of the sidebar with a
-                                // small gap. Width matches the expanded
-                                // sidebar so the panel feels familiar.
-                                const top = Math.max(8, r.top)
-                                return (
-                                  <div
-                                    onMouseEnter={openSessionVideosPopup}
-                                    onMouseLeave={scheduleCloseSessionVideosPopup}
-                                    style={{
-                                      position: 'fixed',
-                                      top,
-                                      right: Math.max(8, window.innerWidth - r.left + 8),
-                                      maxHeight: Math.max(120, window.innerHeight - top - 12),
-                                      width: 256,
-                                      zIndex: 50,
-                                    }}
-                                    className="bg-panel border-line menu-shape shadow-2xl overflow-y-auto"
-                                  >
-                                    {renderSessionVideos()}
-                                  </div>
-                                )
-                              })(),
-                              document.body,
+                            {sessionVideosPopupOpen && (
+                              // Pop out to the LEFT of the sidebar with a
+                              // small gap, their tops together, never
+                              // taller than the room from there down
+                              // (ui/Popup.tsx). Width matches the expanded
+                              // sidebar so the panel feels familiar. It
+                              // shows on hover, so a click elsewhere and
+                              // Escape are not what closes it.
+                              <Popup
+                                anchor={sessionVideosTriggerRef}
+                                dismiss={false}
+                                onClose={() => setSessionVideosPopupOpen(false)}
+                                sides={['left']}
+                                gap={8}
+                                maxHeight="room"
+                                style={{ width: 256 }}
+                                className="bg-panel border-line menu-shape shadow-2xl overflow-y-auto"
+                                onMouseEnter={openSessionVideosPopup}
+                                onMouseLeave={scheduleCloseSessionVideosPopup}
+                              >
+                                {renderSessionVideos()}
+                              </Popup>
                             )}
                           </>
                         )
