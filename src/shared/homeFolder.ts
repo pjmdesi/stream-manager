@@ -64,17 +64,18 @@ export function hideHome(text: string, homes: readonly string[]): string {
   return out
 }
 
-/** A path from a drive, from a network share, or from the user's folder. */
-const FULL_PATH = /^(?:[A-Za-z]:[\\/]|\\\\|%USERPROFILE%(?:[\\/]|$))/
+/** A web address, which is no path and keeps its slashes. */
+const WEB_ADDRESS = /^[A-Za-z][A-Za-z0-9+.-]*:\/\//
 
-/** A path as a page shows it: without the user's folder, and a full path
- *  with backslashes, as Windows writes it. Paths arrive with whichever
- *  separator built them (the main process joins with "\", a page's own
- *  joins with "/"), so one place could otherwise show both. A name, or a
- *  path inside a stream's folder ("clips/a.mp4"), comes back as it is. */
+/** A path as a page shows it: without the user's folder, and with
+ *  backslashes, as Windows writes it. Paths arrive with whichever separator
+ *  built them (the main process joins with "\", a page's own joins with "/",
+ *  and a path inside a stream's folder is kept with "/"), so one place could
+ *  otherwise show both. That holds for a full path and for one inside a
+ *  folder ("clips\a.mp4", "2026-11-10\"). */
 export function pathAsShown(path: string, homes: readonly string[]): string {
   const shown = hideHome(path, homes)
-  return FULL_PATH.test(shown) ? shown.replace(/\//g, '\\') : shown
+  return WEB_ADDRESS.test(shown) ? shown : shown.replace(/\//g, '\\')
 }
 
 /** A path that begins with the mark, with the user's folder put back in its

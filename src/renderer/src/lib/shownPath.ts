@@ -11,7 +11,8 @@ import { expandHome, pathAsShown } from '../../../shared/homeFolder'
 // names a path has lost the folder before it reaches a page: see
 // src/preload/door.ts.)
 //
-// A full path is shown with backslashes, as Windows writes it. The rule for
+// A path is shown with backslashes, as Windows writes it, whether it is a
+// full path or one inside a stream's folder ("clips\a.mp4"). The rule for
 // both is `pathAsShown` (src/shared/homeFolder.ts, with tests).
 
 /** The user's folder in every spelling, told by the main process as the
@@ -19,9 +20,8 @@ import { expandHome, pathAsShown } from '../../../shared/homeFolder'
  *  Windows itself gives. */
 const homes = (): readonly string[] => window.api?.homeFolders ?? []
 
-/** A path as it is shown: without the user's folder, and a full path with
- *  backslashes. A name, or a path inside a stream's folder ("clips/a.mp4"),
- *  comes back as it is. */
+/** A path as it is shown: without the user's folder, and with backslashes.
+ *  A name comes back as it is, and so does a web address. */
 export function shownPath(path: string): string {
   return pathAsShown(path, homes())
 }

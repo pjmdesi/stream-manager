@@ -45,7 +45,7 @@ function describeDetection(d: DetectedStructure): { tone: DetectionTone; headlin
   }
   if (d.layoutKind === 'nested') {
     const sample = d.groupingHints[0]
-    const example = sample ? ` (e.g. ${sample}/)` : ''
+    const example = sample ? ` (e.g. ${shownPath(`${sample}/`)})` : ''
     return {
       tone: 'info',
       headline: `${d.sessionCount} stream${d.sessionCount === 1 ? '' : 's'} detected — folder per stream (nested ${d.nestingDepth} level${d.nestingDepth === 1 ? '' : 's'} deep)`,

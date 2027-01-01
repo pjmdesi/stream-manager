@@ -3,6 +3,7 @@ import { Popup } from '../ui/Popup'
 import { VideoRow } from '../ui/VideoRow'
 import { getCachedHydration, rememberHydration, stalePaths, subscribeHydration } from '../../lib/hydrationCache'
 import { videoMapKey } from '../../lib/videoMapKey'
+import { shownPath } from '../../lib/shownPath'
 
 export function VideoCountTooltip({ videos, videoMap, folderPath, cloudSyncActive, onVideoClick, children }: { videos: string[]; videoMap?: Record<string, import('../../types').VideoEntry>; folderPath: string; cloudSyncActive: boolean; onVideoClick?: (path: string) => void; children: React.ReactNode }) {
   const [visible, setVisible] = useState(false)
@@ -94,7 +95,7 @@ export function VideoCountTooltip({ videos, videoMap, folderPath, cloudSyncActiv
             const relKey = videoMapKey(folderPath, v)
             // For nested files (clips/, recordings/, …), show the sub-folder
             // path so the user can tell which file is which.
-            const display = relKey.includes('/') ? relKey : name
+            const display = relKey.includes('/') ? shownPath(relKey) : name
             return (
               <VideoRow
                 key={v}

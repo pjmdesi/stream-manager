@@ -106,6 +106,13 @@ test('a full path is shown with backslashes, whatever built it', () => {
   assert.equal(pathAsShown('//nas/share/streams/a.mkv'.replace(/\//g, '\\'), HOMES), '\\\\nas\\share\\streams\\a.mkv')
 })
 
-test('a name, or a path inside a folder, is shown as it is', () => {
-  for (const name of ['clip.mp4', 'clips/a.mp4', '2026-11-10/', 'recordings/2026-11-10 18-25-17.mkv', 'a → b', '']) assert.equal(pathAsShown(name, HOMES), name)
+test('a path inside a folder is shown with backslashes too', () => {
+  assert.equal(pathAsShown('clips/a.mp4', HOMES), 'clips\\a.mp4')
+  assert.equal(pathAsShown('2026-11-10/', HOMES), '2026-11-10\\')
+  assert.equal(pathAsShown('recordings/2026-11-10 18-25-17.mkv', HOMES), 'recordings\\2026-11-10 18-25-17.mkv')
+  assert.equal(pathAsShown('a/b → a/c', HOMES), 'a\\b → a\\c')
+})
+
+test('a name and a web address are shown as they are', () => {
+  for (const text of ['clip.mp4', 'a → b', '', 'https://example.com/watch?v=made-up', 'file:///D:/Streams/a.mp4']) assert.equal(pathAsShown(text, HOMES), text)
 })

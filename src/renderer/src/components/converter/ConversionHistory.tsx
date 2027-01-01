@@ -179,13 +179,13 @@ function Details({ entry, present, streamTitle, onOpenStream }: {
         )}
         {entry.stream && (
           <Row label="Stream">
-            <Tooltip content={`Open “${streamTitle ?? entry.stream}” on the streams page`} side="top" triggerClassName="block w-fit max-w-full min-w-0">
+            <Tooltip content={`Open “${streamTitle ?? shownPath(entry.stream)}” on the streams page`} side="top" triggerClassName="block w-fit max-w-full min-w-0">
               <button
                 type="button"
                 onClick={() => onOpenStream?.(entry.stream!)}
                 className="block max-w-full truncate text-accent-300/90 hover:text-accent-200 hover:underline transition-colors"
               >
-                {streamTitle ?? entry.stream}
+                {streamTitle ?? shownPath(entry.stream)}
               </button>
             </Tooltip>
           </Row>

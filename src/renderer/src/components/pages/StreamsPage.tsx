@@ -11051,7 +11051,7 @@ function DeleteModal({
         empty={isDumpMode ? 'No files found for this date.' : '(empty)'}
         items={(filesInFolder ?? []).map(f => {
           // Show paths relative to the folder root so subfolders are
-          // visible (e.g. "thumbnails/thumb.png" instead of just
+          // visible (e.g. "thumbnails\thumb.png" instead of just
           // "thumb.png"). For dump-mode paths that aren't under the
           // folder root, fall back to the basename.
           let display = f
@@ -11062,8 +11062,7 @@ function DeleteModal({
           } else {
             display = display.split(/[\\/]/).pop() ?? display
           }
-          // Normalize to forward slashes for readability.
-          display = display.replace(/\\/g, '/')
+          // PathList shows it with backslashes, as every path is shown.
           return { key: f, label: display, tooltip: f }
         })}
       >
