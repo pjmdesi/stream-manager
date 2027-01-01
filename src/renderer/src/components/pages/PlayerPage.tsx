@@ -6040,6 +6040,8 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                   {/* The zoom region: a thumb between two resize handles, each
                       with a live tooltip. The handles tell their view bound,
                       the thumb the visible length, all with the zoom level
+                      on a second line and named ("2.5× zoom"), since a bare
+                      "2.5×" beside a time reads as a playback speed
                       (PLR-32: the readout they replace sat in the clip
                       toolbar, where it had no business). The handles are
                       siblings of the thumb, not children, so a hover on one
@@ -6052,7 +6054,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                       meanwhile, since the pointer crosses them as the UI
                       catches up and their hover tooltips flashed. */}
                   <Tooltip
-                    content={`${formatViewTime(vSpan, videoInfo?.fps)} visible · ${zoomLevel.toFixed(1)}×`}
+                    content={<>{formatViewTime(vSpan, videoInfo?.fps)} visible<br />{zoomLevel.toFixed(1)}× zoom</>}
                     open={barDrag === null ? undefined : barDrag === 'pan'}
                     triggerClassName="absolute inset-y-0"
                     triggerStyle={{ left: `${(vStart / duration) * 100}%`, width: `${(vSpan / duration) * 100}%`, minWidth: 4 }}
@@ -6088,7 +6090,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                     />
                   </Tooltip>
                   <Tooltip
-                    content={`${formatViewTime(vStart, videoInfo?.fps)} · ${zoomLevel.toFixed(1)}×`}
+                    content={<>{formatViewTime(vStart, videoInfo?.fps)}<br />{zoomLevel.toFixed(1)}× zoom</>}
                     open={barDrag === null ? undefined : barDrag === 'start'}
                     triggerClassName="absolute top-0 bottom-0 w-2.5 z-10"
                     triggerStyle={{ left: `calc(${(vStart / duration) * 100}% - 10px)` }}
@@ -6121,7 +6123,7 @@ export function PlayerPage({ isVisible, initialFile, onNavigateToConverter, onNa
                     />
                   </Tooltip>
                   <Tooltip
-                    content={`${formatViewTime(vEnd, videoInfo?.fps)} · ${zoomLevel.toFixed(1)}×`}
+                    content={<>{formatViewTime(vEnd, videoInfo?.fps)}<br />{zoomLevel.toFixed(1)}× zoom</>}
                     open={barDrag === null ? undefined : barDrag === 'end'}
                     triggerClassName="absolute top-0 bottom-0 w-2.5 z-10"
                     triggerStyle={{ left: `${(vEnd / duration) * 100}%` }}

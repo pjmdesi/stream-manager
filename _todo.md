@@ -124,6 +124,7 @@
 26. APP-58
 27. PLR-51
 28. STR-77
+29. IDEA-10
 
 ## Improvement ideas
 
@@ -351,6 +352,7 @@
 
 - **STR-76** [impact:1]
   The privacy switch in the sidebar footer should remember the last option the user picked so that they don't have to recheck that it is set correctly when they're ready to push. Currently, if the user sets without pushing, closes then repones the same stream item, the selection is reset to the default (Public).
+
 - **STR-77** [ui] [needs-design] [impact:3]
   The count column of a stream's row tells two groups of files apart: recordings together with combined videos (the film icon), and clips together with shorts (the scissors). A plain video is counted in neither. The filter row of the files grid in the stream sidebar tells six kinds apart (STR-75): Recordings, Clips, Shorts, Combined, Thumbnails, and Other files, each with an icon and a color of its own. The counts of the row should match it: the same kinds, icons, and colors. Asked for 2027-01-01.
     a. Six counts do not fit the column as it is (44 px wide, one count above the other), so the column needs a new layout and not only more icons.
@@ -1248,6 +1250,11 @@
   Built 2026-12-31, awaiting review: the question also comes up for a stream going through the relay, for a running or paused combine, and for cloud downloads and offloads that are not settled (decided the same day, the cloud files on top of the two that were found). What counts and the dialog's words are in `src/shared/quitQuestion.ts`, with tests, and every kind of ffmpeg child has to say how the question covers it. Tested in the built app with a real combine and real cloud requests for made-up files. Not run: a stream through the relay.
   Follow-up 2026-12-31, after the review: each line of the dialog has what quitting does to it right under it, the dialog is one step wider so that no line breaks before its last word, cloud downloads and offloads share one line, and file operations have a detail of their own (they showed the text for conversions).
 
+- **APP-108** [ui] [maybe] [impact:2]
+  A tooltip shows the moment the pointer is on a control. That serves a new user, who learns what a button does before clicking it. It may bother a practiced one: crossing a toolbar flashes a bubble for every button, and a bubble can cover the control beside it. Nobody has reported it, so this waits for feedback from users.
+    a. If it is wanted: one setting for a short wait before the first tooltip, with the next ones shown at once while the pointer moves on from control to control, as Windows and most apps do it. The default stays as it is. It is one place in the code (`Tooltip`).
+    b. Decided against, 2027-01-01: a switch that turns off the tooltips that only name their control. Every tooltip would have to be sorted into one of two kinds, and each new one too; many are the only name an icon button has; and the ones that say why a button is off have to stay.
+
 ### Onboarding & Setup
 
 - **ONB-1** [investigate]
@@ -1299,11 +1306,13 @@
 
 ## Other ideas (small)
 
-- **IDEA-3**
+- **IDEA-3** [done]
   Maybe add a button to a completed conversion task to send the source and output files to my other app ClpChk if it's detected on the user's machine. Since it's a deployable app, I may need to update it to add a registry key or something to indicate its location for other apps to find it. This button would send the current stream item or video file to ClpChk for checking and fixing any issues with the clips before uploading.
   2026-09-02 triage notes: keep, not self-promotion if these three rules hold. (1) Detection-gated and silent when absent: the button only exists when ClpChk is installed, with no upsell state; the one mention for non-users is a Help modal line answering "how do I compare quality before and after conversion". (2) Contextual and small: an action on completed converter rows and archive rows, where SM holds both paths and comparing is the natural next step (combine rows excluded; copy-as-is output has no quality delta). (3) Disclosed relationship in the tooltip: free, open source, by the same developer. Mechanics: ClpChk self-registers on launch by writing its location to an HKCU App Paths key (portable app, no installer to do it), updating if moved; SM reads the key and hides the button if it is missing or stale. ClpChk accepts two file paths as command-line arguments; that is the whole contract. ClpChk-side work (self-registration + CLI args) is a prerequisite tracked in that repo, not here.
 
-- **IDEA-5** [differentiator]
+  Dropped on 1/1/2026
+
+- **IDEA-5** [differentiator] [impact:4]
   More merge fields for the stream item details. A snippets manager (basically user-created merge fields). Snippet examples:
    1. Collaborators (like co-streamers or guests), names & links to profiles
    2. Game links like to the store page and their marketing descriptions
@@ -1327,14 +1336,14 @@
   - Renderer half (added 2026-10-27, after a page error during the v2.8.0 sweep left only a minified stack in the devtools console, THU-47): the renderer forwards its errors to main's log over IPC so they land in the same file and viewer: the page error boundary's catch with React's component stack, the window's error and unhandledrejection events, and console.error and console.warn teed the way main's are. Each line carries the page and, when one is open, the stream. The file is then the record a user can paste from the logs folder when the app shows "Something went wrong on this page", in place of a console that only a dev build shows in full.
   Built 2026-12-28, awaiting review: the log is a window of its own, the file is `sm-app.log` in the logs folder, and every line is scrubbed of secrets and of the user folder before it is kept.
 
-- **IDEA-10**
+- **IDEA-10** [impact:3]
   If possible, we should attempt to measure and store the time it takes for files to hydrate from the cloud. After enough samples, we could use that data to estimate how long it will take to hydrate a file based on its size and the user's connection speed. We could then add this estimate to the various tooltips, & modals where hydration is involved. This would give the user a good idea of how long it will take to hydrate a file before they start the process, and they can plan accordingly. Since it's not possible to actually track the connection speed or the actual rate of download while its happening, we would make it clear that this is a rough estimate somehow. If multiple files are being downloaded at once, the estimates would probably be very inaccurate (for instance when pinning several items local at the same time).
   2026-09-03 triage notes: same learned-from-history pattern as CONV-5 (measure real operations, store samples, predict), but the easier case: throughput is size over elapsed, no machine scoring. Whichever builds first establishes the sample-store idiom (rolling window, recency-weighted). Design rules: bucket samples per cloud provider (NAS over LAN vs OneDrive over WAN are different worlds); present a RANGE from the sample spread, never a fake-precise point; show nothing until enough samples exist (no made-up cold-start default); tag samples with the concurrent-download count and qualify the estimate while several hydrations run instead of pretending the math holds; estimating reads only metadata SM already has, never probes placeholder files.
 
 - **IDEA-12** [investigate]
   Split from IDEA-4 (2026-09-02): can player markers become YouTube description chapters honestly? The blockers found so far: (1) clock offset, marker timecodes live on the recording's timeline while description chapters apply to the VOD's timeline, shifted by the gap between recording start and broadcast start; (2) Studio trimming, the ~5 minute starting-soon trim shifts everything by one offset (solvable with a per-item offset field, or derived from relay session logs since the relay observes when the broadcast ran), but MID-VIDEO removals shift every later timestamp piecewise and the YouTube API does not expose trim edits, so fully automatic mapping is impossible in the general case. Shapes worth investigating: offset-only support with an honest "only valid if the VOD is untrimmed or start-trimmed" gate; semi-manual (SM renders the chapter lines from markers, the user pastes and adjusts against the VOD timeline in Studio); or confirming there is no API surface for trims and documenting the limitation. Whatever ships must validate YouTube's chapter rules (first at 0:00, minimum three, each at least 10 seconds) and auto-prepend a 0:00 entry rather than letting a push silently produce no chapters.
 
-- **IDEA-13** [needs-design]
+- **IDEA-13** [needs-design] [impact:3] [differentiator]
   Split from IDEA-5 (2026-09-02): a "Fill from Steam" content helper, using the pipeline verified in BIG-3 (game name to app id to store URL plus the official short description), which is the "Game on Steam" snippet workflow in one click. Deliberately its own ticket because of a design tension to resolve first: SM stays agnostic about what a snippet is FOR (snippets are faithful reusable blocks, not typed objects), and a snippet-specific Steam button would bake purpose into them. Candidate resolution: make it an editor-level helper instead, a generic "insert game info" lookup available wherever text is edited (snippet variant editor included), so the agnosticism holds and the convenience lands anywhere it is useful. Think on the shape before scheduling.
 
 ## Other ideas (big)

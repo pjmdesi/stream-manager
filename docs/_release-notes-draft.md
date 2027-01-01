@@ -76,6 +76,7 @@ Target: TBD · emptied 2026-12-07 after the v2.8.0 release. The "Questions and b
 - In the Export Clip dialog, the audio tracks to include are toggle buttons now: a track that is on is filled and shows a check.
 - The prompt for a video with more than one audio track says correctly which tracks an exported clip gets, and its buttons no longer wrap.
 - The pop-out video gets its picture straight from the player now, without being compressed again on the way. Opening it no longer makes Windows Firewall ask about Stream Manager.
+- The tooltips of the timeline's zoom bar name the zoom level ("2.5× zoom") on a line of its own, under the time. A bare "2.5×" beside a time could be read as a playback speed.
 
 ## Thumbnail editor
 
